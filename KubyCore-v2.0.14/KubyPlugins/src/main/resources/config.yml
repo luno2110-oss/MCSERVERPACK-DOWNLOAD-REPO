@@ -2845,3 +2845,9 @@ guide:
             - "> No griefing on other islands - the server protects them."
             - "> No bug abuse, no hacks."
             - "> All rules: `/regeln`"
+
+# Technobunker (v2.07): DJ-Ränge zum Songs-Wünschen (Juwelen). DJ+ landet in der Warteliste immer auf Platz 2 bis 5;
+# vom DJ auf DJ+ zahlt man nur die Differenz.
+techno:
+  preis-dj: 450
+  preis-djplus: 950

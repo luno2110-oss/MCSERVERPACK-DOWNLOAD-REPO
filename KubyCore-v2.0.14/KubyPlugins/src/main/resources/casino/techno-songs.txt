@@ -1,0 +1,3 @@
+# Technobunker-Songs: id|Name|BPM|Ticks je Teil (2 Takte)|Ablauf-Datei (tools/build_techno.py, tools/build_techno_rotterdam.py)
+bunker|Bunker Dub|128|75|/casino/techno.txt
+rotterdam|Rotterdam Rave|150|64|/casino/techno-rotterdam.txt

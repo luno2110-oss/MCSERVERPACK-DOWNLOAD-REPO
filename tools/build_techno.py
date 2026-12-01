@@ -375,7 +375,8 @@ def main():
     os.makedirs(out, exist_ok=True)
     sj = os.path.join(PACK, "sounds.json")
     data = json.load(open(sj, encoding="utf-8"))
-    for k in [k for k in data if k.startswith("techno.")]:
+    # nur die eigenen Muster ersetzen (weitere Songs, z. B. tools/build_techno_rotterdam.py, bleiben stehen)
+    for k in [k for k in data if k.startswith("techno.") and k[len("techno."):].rsplit("_", 1)[0] in stems]:
         del data[k]
     total = 0
     for name, x in stems.items():

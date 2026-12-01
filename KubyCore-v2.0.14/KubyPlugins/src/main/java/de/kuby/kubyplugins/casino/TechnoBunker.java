@@ -65,26 +65,69 @@ public final class TechnoBunker {
     /** Ein Teil des Ablaufs: Muster je Quellen-Gruppe. */
     record Part(List<String> mitte, String ecken, String buehne, String hinten, String name) {}
 
-    static final int TICKS = 75;                 // 2 Takte bei 128 BPM
-    static final double BEAT_TICKS = 75 / 8.0;   // 9,375
+    /** Ein Song: Name, Tempo, Ticks je Teil (2 Takte), Ablauf. */
+    public record Song(String id, String name, int bpm, int ticks, List<Part> parts) {
+        public int seconds() {
+            return parts.size() * ticks / 20;
+        }
+    }
+
+    /** Wunsch in der Warteliste (v2.07: nur DJs; DJ+ landet auf Platz 2 bis 5). */
+    public record Request(java.util.UUID player, String name, String song, boolean plus) {}
 
     private final KubyPlugins plugin;
     private final File file;
     private final List<Floor> floors = new ArrayList<>();
-    private final List<Part> parts = new ArrayList<>();
+    private List<Part> parts = new ArrayList<>();
+    private final List<Song> songs = new ArrayList<>();
+    private Song song;
+    private int ticksPerPart = 75;
+    private int partTick;
+    private final java.util.LinkedList<Request> queue = new java.util.LinkedList<>();
+    /** DJ-Ränge: 1 = DJ, 2 = DJ+ (techno-dj.yml). */
+    private final java.util.Map<java.util.UUID, Integer> djs = new java.util.HashMap<>();
+    private final File djFile;
+    private final java.util.Random rnd = new java.util.Random();
     private long tick;
     private int part;
 
     public TechnoBunker(KubyPlugins plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "technobunker.yml");
-        loadArrangement();
+        this.djFile = new File(plugin.getDataFolder(), "techno-dj.yml");
+        loadSongs();
         load();
+        YamlConfiguration dj = YamlConfiguration.loadConfiguration(djFile);
+        for (String k : dj.getKeys(false)) {
+            try {
+                djs.put(java.util.UUID.fromString(k), dj.getInt(k));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
     }
 
-    private void loadArrangement() {
-        try (InputStream in = TechnoBunker.class.getResourceAsStream("/casino/techno.txt")) {
+    private void loadSongs() {
+        try (InputStream in = TechnoBunker.class.getResourceAsStream("/casino/techno-songs.txt")) {
             if (in == null) return;
+            BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.isBlank() || line.startsWith("#")) continue;
+                String[] p = line.split("\\|");
+                if (p.length < 5) continue;
+                List<Part> ps = parse(p[4].trim());
+                if (!ps.isEmpty()) songs.add(new Song(p[0], p[1], Integer.parseInt(p[2].trim()), Integer.parseInt(p[3].trim()), ps));
+            }
+        } catch (IOException | NumberFormatException e) {
+            plugin.getLogger().warning("casino/techno-songs.txt nicht lesbar: " + e.getMessage());
+        }
+        if (!songs.isEmpty()) switchTo(songs.get(0));
+    }
+
+    private List<Part> parse(String path) throws IOException {
+        List<Part> out = new ArrayList<>();
+        try (InputStream in = TechnoBunker.class.getResourceAsStream(path)) {
+            if (in == null) return out;
             BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
             String line;
             while ((line = r.readLine()) != null) {
@@ -92,12 +135,31 @@ public final class TechnoBunker {
                 String[] p = line.split("\\|", -1);
                 if (p.length < 4) continue;
                 List<String> mid = new ArrayList<>();
-                for (String s : p[0].split("\\+")) if (!s.isBlank()) mid.add(s);
-                parts.add(new Part(mid, blank(p[1]), blank(p[2]), blank(p[3]), p.length > 4 ? blank(p[4]) : null));
+                for (String x : p[0].split("\\+")) if (!x.isBlank()) mid.add(x);
+                out.add(new Part(mid, blank(p[1]), blank(p[2]), blank(p[3]), p.length > 4 ? blank(p[4]) : null));
             }
-        } catch (IOException e) {
-            plugin.getLogger().warning("casino/techno.txt nicht lesbar: " + e.getMessage());
         }
+        return out;
+    }
+
+    private void switchTo(Song s) {
+        song = s;
+        parts = s.parts();
+        ticksPerPart = s.ticks();
+        part = 0;
+        partTick = 0;
+    }
+
+    public List<Song> songs() {
+        return songs;
+    }
+
+    public Song song() {
+        return song;
+    }
+
+    public List<Request> queue() {
+        return queue;
     }
 
     private static String blank(String s) {
@@ -145,21 +207,108 @@ public final class TechnoBunker {
     // =================================================================================================================
 
     private void tick() {
+        tick++;
         if (floors.isEmpty() || parts.isEmpty()) return;
-        long t = tick++;
-        long inPart = t % TICKS;
-        if (inPart == 0) {
+        if (partTick == 0) {
+            if (part >= parts.size()) nextSong();
             Part p = parts.get(part);
-            part = (part + 1) % parts.size();
             for (Floor f : floors) if (f.on) play(f, p);
         }
-        // Licht auf jedem Schlag (9,375 Ticks: abwechselnd 9 und 10)
-        long beat = (long) Math.floor(inPart / BEAT_TICKS);
-        long beatStart = (long) Math.ceil(beat * BEAT_TICKS);
-        if (inPart == beatStart) {
-            Part cur = parts.get(Math.floorMod(part - 1, parts.size()));
-            if (cur.mitte().contains("kick")) for (Floor f : floors) if (f.on) pulse(f, (int) beat, cur);
+        // Licht auf jedem Schlag (Ticks je Schlag = Teil / 8, bei 128 BPM 9,375, bei 150 BPM 8)
+        double beatTicks = ticksPerPart / 8.0;
+        long beat = (long) Math.floor(partTick / beatTicks);
+        long beatStart = (long) Math.ceil(beat * beatTicks);
+        if (partTick == beatStart) {
+            Part cur = parts.get(Math.min(part, parts.size() - 1));
+            if (cur.mitte().stream().anyMatch(m -> m.contains("kick"))) for (Floor f : floors) if (f.on) pulse(f, (int) beat, cur);
         }
+        if (++partTick >= ticksPerPart) {
+            partTick = 0;
+            part++;
+        }
+    }
+
+    /** Song zu Ende: der nächste Wunsch aus der Warteliste, sonst der nächste Song der Reihe. */
+    private void nextSong() {
+        Request r = queue.poll();
+        Song next = null;
+        if (r != null) for (Song s : songs) if (s.id().equals(r.song())) next = s;
+        if (next == null) next = songs.get((songs.indexOf(song) + 1) % songs.size());
+        switchTo(next);
+        String msg = "<#FF2A3C>♫ TECHNOBUNKER</#FF2A3C> <gray>›</gray> <white>" + next.name() + "</white> <dark_gray>(" + next.bpm()
+                + " BPM)</dark_gray>" + (r != null ? " <gray>· gewünscht von</gray> <white>" + Msg.escape(r.name()) + "</white>"
+                + (r.plus() ? " <#FF6A74>[DJ+]</#FF6A74>" : " <#FF6A74>[DJ]</#FF6A74>") : "");
+        for (Floor f : floors) {
+            if (f.center.getWorld() == null) continue;
+            for (Player pl : f.center.getWorld().getPlayers()) if (pl.getLocation().distanceSquared(f.center) < 72 * 72) Msg.send(pl, msg);
+        }
+    }
+
+    /** Nächster Song sofort (Admins). */
+    public void skip() {
+        part = parts.size();
+        partTick = 0;
+    }
+
+    // =================================================================================================================
+    // DJ-Ränge und Warteliste (v2.07: „die Songs können nur Leute mit dem Extra-Rang DJ steuern; mehrere Anfragen kommen in
+    // eine Warteliste und werden nacheinander drangenommen; DJ+ bekommt immer eine Position zwischen 5 und 2“)
+    // =================================================================================================================
+
+    /** 0 = kein DJ, 1 = DJ, 2 = DJ+ (Admins zählen als DJ+). */
+    public int rank(Player p) {
+        if (p.hasPermission("kuby.admin")) return 2;
+        return djs.getOrDefault(p.getUniqueId(), 0);
+    }
+
+    public long price(int tier) {
+        return tier >= 2 ? plugin.getConfig().getLong("techno.preis-djplus", 950) : plugin.getConfig().getLong("techno.preis-dj", 450);
+    }
+
+    /** Rang kaufen; vom DJ auf DJ+ zahlt man nur die Differenz. null = gekauft, sonst der Grund. */
+    public String buy(Player p, int tier) {
+        int have = djs.getOrDefault(p.getUniqueId(), 0);
+        if (have >= tier) return "Den Rang hast du schon.";
+        long cost = price(tier) - (have >= 1 ? price(1) : 0);
+        if (!plugin.jewels().take(p.getUniqueId(), cost)) return "Dafür fehlen dir Juwelen (" + cost + " nötig).";
+        djs.put(p.getUniqueId(), tier);
+        YamlConfiguration y = new YamlConfiguration();
+        for (var e : djs.entrySet()) y.set(e.getKey().toString(), e.getValue());
+        try {
+            y.save(djFile);
+        } catch (IOException e) {
+            plugin.getLogger().warning("techno-dj.yml: " + e.getMessage());
+        }
+        Msg.send(p, "<#FF2A3C>♫ TECHNOBUNKER</#FF2A3C> <gray>›</gray> <white>Du bist jetzt " + (tier >= 2 ? "DJ+" : "DJ")
+                + "!</white> <gray>Wünsche Songs im Fenster (/techno)." + (tier >= 2 ? " Deine Wünsche landen auf Platz 2 bis 5." : ""));
+        return null;
+    }
+
+    /**
+     * Song wünschen. Nur DJs; jeder hat höchstens einen offenen Wunsch. DJ: ans Ende der Warteliste. DJ+: auf einen
+     * zufälligen Platz zwischen 2 und 5 (bei kürzerer Liste ans Ende). Rückgabe: Platz oder Grund (negativ = Fehler).
+     */
+    public String request(Player p, String songId) {
+        int r = rank(p);
+        if (r == 0) return "Songs wünschen dürfen nur DJs (Rang DJ oder DJ+ im Fenster /techno).";
+        Song s = null;
+        for (Song x : songs) if (x.id().equalsIgnoreCase(songId) || x.name().equalsIgnoreCase(songId)) s = x;
+        if (s == null) return "Diesen Song gibt es nicht.";
+        for (Request q : queue) if (q.player().equals(p.getUniqueId())) return "Du hast schon einen Wunsch in der Warteliste (Platz "
+                + (queue.indexOf(q) + 1) + ").";
+        if (queue.size() >= 20) return "Die Warteliste ist voll (20 Wünsche).";
+        Request req = new Request(p.getUniqueId(), p.getName(), s.id(), r >= 2);
+        int idx = queue.size();
+        if (r >= 2 && queue.size() >= 1) idx = Math.min(queue.size(), 1 + rnd.nextInt(4));   // Platz 2..5
+        queue.add(idx, req);
+        Msg.send(p, "<#FF2A3C>♫ TECHNOBUNKER</#FF2A3C> <gray>›</gray> <white>" + s.name() + "</white> <gray>ist auf Platz</gray> <white>"
+                + (idx + 1) + "</white> <gray>der Warteliste.</gray>");
+        return null;
+    }
+
+    /** Eigenen Wunsch zurückziehen. */
+    public void cancel(Player p) {
+        queue.removeIf(q -> q.player().equals(p.getUniqueId()));
     }
 
     /** Quellen eines Bunkers: Gruppe -> Orte (relativ zur Mitte, zur Bühne gedreht). */
@@ -311,31 +460,49 @@ public final class TechnoBunker {
             return;
         }
         Floor f = nearest(p.getLocation());
-        int cur = parts.isEmpty() ? 0 : Math.floorMod(part - 1, parts.size());
+        int cur = parts.isEmpty() ? 0 : Math.min(part, parts.size() - 1);
         int[] map = new int[parts.size()];
         List<String> secs = sections(map);
         boolean playing = f != null && f.on;
         String name = playing && !parts.isEmpty() ? parts.get(cur).name() : null;
         int active = playing && !parts.isEmpty() ? map[cur] : -1;
         List<de.kuby.kubyplugins.gui.TechnoScreen.Source> src = new ArrayList<>();
-        String[][] groups = {{"mitte", "Mitte", "Kick, Bass"}, {"ecken", "Ecken", "Hats, Claps"}, {"buehne", "Bühne", "Synths"},
-                {"hinten", "Hinten", "Flächen"}};
+        String[][] groups = {{"mitte", "Mitte"}, {"ecken", "Ecken"}, {"buehne", "Bühne"}, {"hinten", "Hinten"}};
         for (String[] g : groups) {
             int best = 4;
             if (f != null && f.center.getWorld() == p.getWorld() && p.getLocation().distance(f.center) < 72) {
                 for (Location s : sources(f, g[0])) best = Math.min(best, level(p.getEyeLocation(), s));
             }
-            src.add(new de.kuby.kubyplugins.gui.TechnoScreen.Source(g[1], g[2], best));
+            src.add(new de.kuby.kubyplugins.gui.TechnoScreen.Source(g[1], best));
         }
         int dist = f == null || f.center.getWorld() != p.getWorld() ? -1 : (int) p.getLocation().distance(f.center);
-        double partSecs = TICKS / 20.0;
-        var view = new de.kuby.kubyplugins.gui.TechnoScreen.View(name, secs, active, cur, parts.size(),
-                (int) (cur * partSecs), (int) (parts.size() * partSecs), dist, src, playing, p.hasPermission("kuby.admin"),
-                f == null ? 4 : f.radius);
+        List<de.kuby.kubyplugins.gui.TechnoScreen.SongRow> rows = new ArrayList<>();
+        for (Song s : songs) rows.add(new de.kuby.kubyplugins.gui.TechnoScreen.SongRow(s.id(), s.name(), s.bpm(), s.seconds(), s == song));
+        List<de.kuby.kubyplugins.gui.TechnoScreen.QueueRow> q = new ArrayList<>();
+        for (int i = 0; i < queue.size() && i < 5; i++) {
+            Request r = queue.get(i);
+            String sn = r.song();
+            for (Song s : songs) if (s.id().equals(r.song())) sn = s.name();
+            q.add(new de.kuby.kubyplugins.gui.TechnoScreen.QueueRow(i + 1, r.name(), sn, r.plus(), r.player().equals(p.getUniqueId())));
+        }
+        // eigener Wunsch hinter Platz 5: als sechste Zeile zeigen
+        for (int i = 5; i < queue.size(); i++) {
+            Request r = queue.get(i);
+            if (!r.player().equals(p.getUniqueId())) continue;
+            String sn = r.song();
+            for (Song s : songs) if (s.id().equals(r.song())) sn = s.name();
+            q.add(new de.kuby.kubyplugins.gui.TechnoScreen.QueueRow(i + 1, r.name(), sn, r.plus(), true));
+        }
+        int sec = (int) ((long) cur * ticksPerPart / 20);
+        var view = new de.kuby.kubyplugins.gui.TechnoScreen.View(song == null ? "—" : song.name(), song == null ? 0 : song.bpm(), name,
+                secs, active, cur, parts.size(), sec, song == null ? 0 : song.seconds(), dist, src, playing, p.hasPermission("kuby.admin"),
+                f == null ? 4 : f.radius, rows, q, queue.size(), rank(p), price(1), price(2), plugin.jewels().balance(p.getUniqueId()));
+        var self = this;
         de.kuby.kubyplugins.ui.UiDialog.show(p, de.kuby.kubyplugins.gui.TechnoScreen.canvas(view, new de.kuby.kubyplugins.gui.TechnoScreen.Actions() {
             public java.util.function.Consumer<Player> toggle() {
                 return pl -> {
-                    command(pl, new String[]{nearest(pl.getLocation()) != null && nearest(pl.getLocation()).on ? "aus" : "an"});
+                    Floor n = nearest(pl.getLocation());
+                    command(pl, new String[]{n != null && n.on ? "aus" : "an"});
                     open(pl);
                 };
             }
@@ -370,13 +537,39 @@ public final class TechnoBunker {
             }
 
             public java.util.function.Consumer<Player> refresh() {
-                return this::open0;
+                return self::open;
             }
 
-            private void open0(Player pl) {
-                open(pl);
+            public java.util.function.Consumer<Player> request(String id) {
+                return pl -> {
+                    String err = self.request(pl, id);
+                    if (err != null) Msg.send(pl, "<red>" + err);
+                    open(pl);
+                };
             }
-        }), de.kuby.kubyplugins.gui.TechnoScreen.HEIGHT);
+
+            public java.util.function.Consumer<Player> cancel() {
+                return pl -> {
+                    self.cancel(pl);
+                    open(pl);
+                };
+            }
+
+            public java.util.function.Consumer<Player> buy(int tier) {
+                return pl -> {
+                    String err = self.buy(pl, tier);
+                    if (err != null) Msg.send(pl, "<red>" + err);
+                    open(pl);
+                };
+            }
+
+            public java.util.function.Consumer<Player> skip() {
+                return pl -> {
+                    if (pl.hasPermission("kuby.admin")) self.skip();
+                    plugin.getServer().getScheduler().runTaskLater(plugin, () -> open(pl), 2L);
+                };
+            }
+        }), de.kuby.kubyplugins.gui.TechnoScreen.height(view));
     }
 
     /** /techno [setzen [radius] | entfernen | an | aus | info] (ohne Zusatz: Fenster) */
@@ -386,6 +579,26 @@ public final class TechnoBunker {
             return;
         }
         String sub = args[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("wunsch") || sub.equals("wünschen") || sub.equals("wuenschen")) {
+            String err = args.length > 1 ? request(p, args[1]) : "Nutzung: /techno wunsch <song> (" + String.join(", ",
+                    songs.stream().map(Song::id).toList()) + ")";
+            if (err != null) Msg.send(p, "<red>" + err);
+            return;
+        }
+        if (sub.equals("dj")) {
+            String err = buy(p, args.length > 1 && args[1].toLowerCase(Locale.ROOT).contains("plus") ? 2 : 1);
+            if (err != null) Msg.send(p, "<red>" + err);
+            return;
+        }
+        if (sub.equals("skip")) {
+            if (!p.hasPermission("kuby.admin")) {
+                Msg.send(p, "<red>Nur Admins.");
+                return;
+            }
+            skip();
+            Msg.send(p, "<green>Nächster Song.");
+            return;
+        }
         if (!sub.equals("info") && !p.hasPermission("kuby.admin")) {
             Msg.send(p, "<red>Nur Admins.");
             return;
@@ -526,9 +739,10 @@ public final class TechnoBunker {
         List<String> err = new ArrayList<>();
         World w0 = plugin.getServer().getWorlds().isEmpty() ? null : plugin.getServer().getWorlds().get(0);
         if (w0 != null) err.addAll(acousticTest(w0));
-        if (parts.size() < 32) err.add("techno.txt: nur " + parts.size() + " Teile");
-        for (Part p : parts) {
-            for (String m : p.mitte()) if (!m.equals("kick") && !m.startsWith("bass")) err.add("unbekanntes Muster in der Mitte: " + m);
+        if (songs.size() < 2) err.add("techno-songs.txt: nur " + songs.size() + " Songs");
+        for (Song sg : songs) if (sg.parts().size() < 32) err.add(sg.id() + ": nur " + sg.parts().size() + " Teile");
+        for (Part p : songs.stream().flatMap(sg -> sg.parts().stream()).toList()) {
+            for (String m : p.mitte()) if (!m.contains("kick") && !m.contains("bass")) err.add("unbekanntes Muster in der Mitte: " + m);
         }
         return err;
     }

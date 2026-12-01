@@ -1,0 +1,65 @@
+# Rotterdam Rave: 150 BPM, Teil = 2 Takte = 64 Ticks; mitte|ecken|buehne|hinten|Abschnitt (aus tools/build_techno_rotterdam.py)
+r_kick_dry|||r_pad|Intro
+r_kick_dry|||r_pad|Intro
+r_kick_dry|||r_pad|Intro
+r_kick_dry|||r_pad|Intro
+r_kick_dry|r_hats||r_pad|Intro
+r_kick_dry|r_hats||r_pad|Intro
+r_kick_dry|r_hats||r_pad|Intro
+r_kick_dry|r_hats||r_pad|Intro
+r_kick_dry|r_hats|r_stab|r_pad|Aufbau
+r_kick_dry|r_hats|r_stab|r_pad|Aufbau
+r_kick_dry|r_hats|r_stab|r_pad|Aufbau
+r_kick_dry|r_hats|r_stab|r_riser|Aufbau
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_perc|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_perc|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_perc|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_hats|r_stab|r_pad|Drop
+r_kick|r_perc|r_stab|r_pad|Drop
+||r_lead|r_pad|Break
+||r_lead|r_pad|Break
+|r_perc|r_lead|r_pad|Break
+|r_perc|r_lead|r_pad|Break
+|r_perc|r_lead|r_pad|Break
+|r_perc|r_lead|r_pad|Break
+|r_perc|r_lead|r_pad|Break
+|r_perc|r_lead|r_pad|Break
+|r_hats|r_lead|r_pad|Aufbau
+|r_hats|r_lead|r_pad|Aufbau
+r_kick_dry|r_hats|r_lead|r_pad|Aufbau
+r_kick_dry|r_hats|r_lead|r_riser|Aufbau
+r_kick|r_hats|r_stab|r_pad|Drop 2
+r_kick|r_hats|r_stab|r_pad|Drop 2
+r_kick|r_hats|r_stab|r_pad|Drop 2
+r_kick|r_perc|r_stab|r_pad|Drop 2
+r_kick+r_bass|r_hats|r_lead|r_pad|Drop 2
+r_kick+r_bass|r_hats|r_lead|r_pad|Drop 2
+r_kick+r_bass|r_hats|r_lead|r_pad|Drop 2
+r_kick+r_bass|r_perc|r_lead|r_pad|Drop 2
+r_kick|r_hats|r_stab|r_pad|Drop 2
+r_kick|r_hats|r_stab|r_pad|Drop 2
+r_kick|r_hats|r_stab|r_pad|Drop 2
+r_kick|r_perc|r_stab|r_pad|Drop 2
+r_kick+r_bass|r_hats|r_lead|r_pad|Drop 2
+r_kick+r_bass|r_hats|r_lead|r_pad|Drop 2
+r_kick+r_bass|r_hats|r_lead|r_pad|Drop 2
+r_kick+r_bass|r_perc|r_lead|r_pad|Drop 2
+r_kick|r_hats||r_pad|Outro
+r_kick|r_hats||r_pad|Outro
+r_kick|r_hats||r_pad|Outro
+r_kick|r_hats||r_pad|Outro
+r_kick|r_hats||r_pad|Outro
+r_kick|r_hats||r_pad|Outro
+|||r_pad|Outro
+|||r_pad|Outro
