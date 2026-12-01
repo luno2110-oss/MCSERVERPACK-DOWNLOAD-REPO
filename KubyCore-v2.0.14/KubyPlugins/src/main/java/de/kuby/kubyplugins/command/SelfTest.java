@@ -203,6 +203,7 @@ final class SelfTest {
             tiles.add(new de.kuby.kubyplugins.staff.StaffScreen.Tile("Verwaltung", org.bukkit.Material.IRON_SWORD, ww, longText, "addon0"));
             de.kuby.kubyplugins.service.CasinoAdmin.samples(canvas);
             de.kuby.kubyplugins.gui.KristalTradeScreen.samples(canvas);
+            de.kuby.kubyplugins.gui.TechnoScreen.samples(canvas);
             de.kuby.kubyplugins.gui.ExtraScreens.metaSamples(canvas);
             de.kuby.kubyplugins.casino.CasinoScreens.musicSamples(canvas);
             canvas.accept("Kadmin", () -> de.kuby.kubyplugins.staff.StaffScreen.kadmin(

@@ -314,10 +314,15 @@ PATTERNS = {
 ARR = []
 
 
+NAMES = iter(["Intro", "Aufbau", "Drop", "Break", "Aufbau", "Acid", "Outro"])
+
+
 def sec(n, kick=None, bass=None, hats=None, lead=None, back=None):
+    name = next(NAMES)
     for i in range(n):
         f = lambda v: v(i) if callable(v) else v  # noqa: E731
-        ARR.append({"mitte": [x for x in (f(kick), f(bass)) if x], "ecken": f(hats), "buehne": f(lead), "hinten": f(back)})
+        ARR.append({"mitte": [x for x in (f(kick), f(bass)) if x], "ecken": f(hats), "buehne": f(lead), "hinten": f(back),
+                    "name": name})
 
 
 sec(8, kick="kick", hats=lambda i: "hat_off" if i >= 4 else None, back="pad_am")
@@ -386,10 +391,10 @@ def main():
     # Ablauf fürs Plugin: Zeile je Teil „mitte|ecken|buehne|hinten“ (mehrere Muster mit +, leer = Stille)
     os.makedirs(os.path.dirname(RES), exist_ok=True)
     with open(RES, "w", encoding="utf-8") as fh:
-        fh.write("# Technobunker: %d BPM, Teil = 2 Takte = 75 Ticks; je Zeile mitte|ecken|buehne|hinten (aus tools/build_techno.py)\n"
+        fh.write("# Technobunker: %d BPM, Teil = 2 Takte = 75 Ticks; je Zeile mitte|ecken|buehne|hinten|Abschnitt (aus tools/build_techno.py)\n"
                  % BPM)
         for a in ARR:
-            fh.write("%s|%s|%s|%s\n" % ("+".join(a["mitte"]), a["ecken"] or "", a["buehne"] or "", a["hinten"] or ""))
+            fh.write("%s|%s|%s|%s|%s\n" % ("+".join(a["mitte"]), a["ecken"] or "", a["buehne"] or "", a["hinten"] or "", a["name"]))
     print("Muster:", len(stems), "Dateien:", len(stems) * len(LEVELS), "Größe: %d KB" % (total // 1024), "Teile:", len(ARR),
           "Länge: %d:%02d" % divmod(int(len(ARR) * CHUNK), 60))
     if "--wav" in args:

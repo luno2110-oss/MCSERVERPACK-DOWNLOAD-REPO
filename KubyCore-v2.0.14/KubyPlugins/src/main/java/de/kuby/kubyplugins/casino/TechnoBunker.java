@@ -63,7 +63,7 @@ public final class TechnoBunker {
     }
 
     /** Ein Teil des Ablaufs: Muster je Quellen-Gruppe. */
-    record Part(List<String> mitte, String ecken, String buehne, String hinten) {}
+    record Part(List<String> mitte, String ecken, String buehne, String hinten, String name) {}
 
     static final int TICKS = 75;                 // 2 Takte bei 128 BPM
     static final double BEAT_TICKS = 75 / 8.0;   // 9,375
@@ -93,7 +93,7 @@ public final class TechnoBunker {
                 if (p.length < 4) continue;
                 List<String> mid = new ArrayList<>();
                 for (String s : p[0].split("\\+")) if (!s.isBlank()) mid.add(s);
-                parts.add(new Part(mid, blank(p[1]), blank(p[2]), blank(p[3])));
+                parts.add(new Part(mid, blank(p[1]), blank(p[2]), blank(p[3]), p.length > 4 ? blank(p[4]) : null));
             }
         } catch (IOException e) {
             plugin.getLogger().warning("casino/techno.txt nicht lesbar: " + e.getMessage());
@@ -285,9 +285,107 @@ public final class TechnoBunker {
     // Befehl
     // =================================================================================================================
 
-    /** /techno setzen [radius] | entfernen | an | aus | info */
+    // =================================================================================================================
+    // Fenster (Hardtech-Look)
+    // =================================================================================================================
+
+    /** Abschnitte in Reihenfolge (Intro, Aufbau, Drop …) und je Teil der Abschnitts-Index. */
+    private List<String> sections(int[] partToSection) {
+        List<String> out = new ArrayList<>();
+        String last = null;
+        for (int i = 0; i < parts.size(); i++) {
+            String n = parts.get(i).name() == null ? "?" : parts.get(i).name();
+            if (!n.equals(last)) {
+                out.add(n);
+                last = n;
+            }
+            if (partToSection != null) partToSection[i] = out.size() - 1;
+        }
+        return out;
+    }
+
+    /** /techno ohne Zusatz: Fenster; ohne Grafik-Pack die Zeile im Chat. */
+    public void open(Player p) {
+        if (plugin.uiPack() == null || !plugin.uiPack().active(p)) {
+            command(p, new String[]{"info"});
+            return;
+        }
+        Floor f = nearest(p.getLocation());
+        int cur = parts.isEmpty() ? 0 : Math.floorMod(part - 1, parts.size());
+        int[] map = new int[parts.size()];
+        List<String> secs = sections(map);
+        boolean playing = f != null && f.on;
+        String name = playing && !parts.isEmpty() ? parts.get(cur).name() : null;
+        int active = playing && !parts.isEmpty() ? map[cur] : -1;
+        List<de.kuby.kubyplugins.gui.TechnoScreen.Source> src = new ArrayList<>();
+        String[][] groups = {{"mitte", "Mitte", "Kick, Bass"}, {"ecken", "Ecken", "Hats, Claps"}, {"buehne", "Bühne", "Synths"},
+                {"hinten", "Hinten", "Flächen"}};
+        for (String[] g : groups) {
+            int best = 4;
+            if (f != null && f.center.getWorld() == p.getWorld() && p.getLocation().distance(f.center) < 72) {
+                for (Location s : sources(f, g[0])) best = Math.min(best, level(p.getEyeLocation(), s));
+            }
+            src.add(new de.kuby.kubyplugins.gui.TechnoScreen.Source(g[1], g[2], best));
+        }
+        int dist = f == null || f.center.getWorld() != p.getWorld() ? -1 : (int) p.getLocation().distance(f.center);
+        double partSecs = TICKS / 20.0;
+        var view = new de.kuby.kubyplugins.gui.TechnoScreen.View(name, secs, active, cur, parts.size(),
+                (int) (cur * partSecs), (int) (parts.size() * partSecs), dist, src, playing, p.hasPermission("kuby.admin"),
+                f == null ? 4 : f.radius);
+        de.kuby.kubyplugins.ui.UiDialog.show(p, de.kuby.kubyplugins.gui.TechnoScreen.canvas(view, new de.kuby.kubyplugins.gui.TechnoScreen.Actions() {
+            public java.util.function.Consumer<Player> toggle() {
+                return pl -> {
+                    command(pl, new String[]{nearest(pl.getLocation()) != null && nearest(pl.getLocation()).on ? "aus" : "an"});
+                    open(pl);
+                };
+            }
+
+            public java.util.function.Consumer<Player> radius(int d) {
+                return pl -> {
+                    Floor n = nearest(pl.getLocation());
+                    if (n != null && pl.hasPermission("kuby.admin")) {
+                        n.radius = Math.max(2, Math.min(12, n.radius + d));
+                        save();
+                    }
+                    open(pl);
+                };
+            }
+
+            public java.util.function.Consumer<Player> here() {
+                return pl -> {
+                    Floor n = nearest(pl.getLocation());
+                    if (n != null && pl.hasPermission("kuby.admin")) {
+                        n.center = pl.getLocation().clone();
+                        n.yaw = pl.getLocation().getYaw();
+                        save();
+                    } else {
+                        command(pl, new String[]{"setzen"});
+                    }
+                    open(pl);
+                };
+            }
+
+            public java.util.function.Consumer<Player> remove() {
+                return pl -> command(pl, new String[]{"entfernen"});
+            }
+
+            public java.util.function.Consumer<Player> refresh() {
+                return this::open0;
+            }
+
+            private void open0(Player pl) {
+                open(pl);
+            }
+        }), de.kuby.kubyplugins.gui.TechnoScreen.HEIGHT);
+    }
+
+    /** /techno [setzen [radius] | entfernen | an | aus | info] (ohne Zusatz: Fenster) */
     public void command(Player p, String[] args) {
-        String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "info";
+        if (args.length == 0) {
+            open(p);
+            return;
+        }
+        String sub = args[0].toLowerCase(Locale.ROOT);
         if (!sub.equals("info") && !p.hasPermission("kuby.admin")) {
             Msg.send(p, "<red>Nur Admins.");
             return;

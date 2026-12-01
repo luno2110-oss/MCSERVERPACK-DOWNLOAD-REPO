@@ -143,6 +143,15 @@ CORNER_FIELD = [            # Farbfelder (Rot, Grün · 0, Schwarz): olivbrauner
     "KLDNNNN",
     "KLDNNNN",
 ]
+CORNER_TECH = [             # Technobunker (Hardtech): harte 45°-Fase wie gekantetes Stahlblech, Neon glüht an der Fase
+    "...KKKK",
+    "..KHHLL",
+    ".KHHDDD",
+    "KHHDNNN",
+    "KHDNNNN",
+    "KLDNNNN",
+    "KLDNNNN",
+]
 CASINO_BOXES = {
     # Kopf: unten (letzte 6 Zeilen) sind hell und dunkel vertauscht, das wirkt wie eine Fase
     "casino": dict(corner=CORNER_CASINO_HEAD, straight=6, edge="KLD",
@@ -183,6 +192,16 @@ CASINO_BOXES = {
                            colors={"L": "6C5A2C", "D": "433813", "N": "4E0F1C"}, first="621624", last="3C0A14"),
     "field_felt_violet": dict(corner=CORNER_FIELD, straight=5, edge="KLD",
                               colors={"L": "6C5A2C", "D": "433813", "N": "30194C"}, first="3F2262", last="231238"),
+    # Technobunker (v2.07, „dunkler Techno-Look, mit Techno meine ich Hardtech“): Schwarz, rotes Neon, glühende Ecken
+    "hx_head": dict(corner=CORNER_TECH, straight=6, edge="KLD",
+                    colors={"L": "FF2A3C", "D": "5C0812", "N": "0A0A0D"},
+                    glow={"tl": "FF8A94", "tr": "FF5A66", "bl": "C81E2C", "br": "8A0E18"}),
+    "hx_card": dict(corner=CORNER_TECH, straight=5, edge="KLD",
+                    colors={"L": "A0141F", "D": "24050A", "N": "111114"},
+                    glow={"tl": "FF4A58", "tr": "D82432", "bl": "9A1420", "br": "6A0A12"}),
+    "hx_tile": dict(corner=CORNER_TECH, straight=5, edge="KLD",
+                    colors={"L": "3A3A44", "D": "1A1A20", "N": "17171C"}, first="1E1E25", last="121216",
+                    glow={"tl": "6A6A78", "tr": "50505C", "bl": "3E3E48", "br": "2C2C34"}),
 }
 # Einstellungen-Menü (Referenzen2): Kästen als 9-Slice aus den Referenzbildern (tools/assets/settings)
 import build_settings  # noqa: E402
@@ -247,6 +266,9 @@ BUTTONS16 = {
     "s_green": dict(L="24AC5F", D="158C46", top2="1A8849", Db="0A5E28", N="19733D", side="177033"),
     # Casino-Admin (v2.07): violetter Knopf (Reiter, Nebenaktionen) zu den goldenen Hauptknöpfen
     "s_violet": dict(L="A57BE0", D="6A44A0", Db="4E3078", N="2A1842"),
+    # Technobunker: rote Neonkante auf Schwarz, „an“ als gefülltes Rot
+    "s_tech": dict(L="FF2A3C", D="5C0812", Db="3A050B", N="0D0D10"),
+    "s_tech_on": dict(L="FF6A74", D="E01828", top2="FF3646", Db="7A0812", N="B8101E", side="C41020"),
 }
 # Mehrfach-Schalter des Einstellungen-Menüs (9-Slice aus den Referenzbildern), Enum-Namen ohne "s_"
 SLICED_SMALL = {"s_" + k: v for k, v in build_settings.smalls().items()}
