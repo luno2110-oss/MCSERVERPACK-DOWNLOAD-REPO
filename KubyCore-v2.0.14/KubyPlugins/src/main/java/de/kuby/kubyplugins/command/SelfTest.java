@@ -321,6 +321,7 @@ final class SelfTest {
         // Leute im Casino (v2.07): Figuren-Liste und Pools je Tätigkeit
         if (plugin.people() != null) for (String t : plugin.people().selfTest()) fails.add("Leute: " + t);
         if (plugin.decor() != null) for (String t : plugin.decor().selfTest()) fails.add("Casino-Möbel: " + t);
+        if (plugin.techno() != null) for (String t : plugin.techno().selfTest()) fails.add("Technobunker: " + t);
         if (I18n.size() < 4000) fails.add("Sprache: nur " + I18n.size() + " englische Vorlagen");
         String[][] probes = {
                 {"<green>Tag 5 abgeholt: <gold>+500$", "<green>Day 5 claimed: <gold>+500$"},

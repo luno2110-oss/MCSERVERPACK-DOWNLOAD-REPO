@@ -132,6 +132,9 @@ commands:
   roulette:
     description: "Roulette-Menü (am Roulette-Tisch)"
     usage: "/roulette"
+  techno:
+    description: "Technobunker: Tanzfläche mit Raumklang (Admins: setzen, entfernen, an, aus)"
+    usage: "/techno [info|setzen [radius]|entfernen|an|aus]"
   cashout:
     description: "Crash: jetzt aussteigen"
     usage: "/cashout"

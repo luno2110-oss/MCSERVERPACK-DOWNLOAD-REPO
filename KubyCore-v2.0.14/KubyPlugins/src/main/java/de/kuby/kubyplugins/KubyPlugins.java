@@ -159,6 +159,7 @@ public final class KubyPlugins extends JavaPlugin {
     private de.kuby.kubyplugins.casino.CasinoNpc casinoNpc;
     private de.kuby.kubyplugins.casino.People people;
     private de.kuby.kubyplugins.casino.CasinoDecor decor;
+    private de.kuby.kubyplugins.casino.TechnoBunker techno;
     private PokerService poker;
     private PokerService pokerHr;
     private PokerService pokerVio;
@@ -243,6 +244,8 @@ public final class KubyPlugins extends JavaPlugin {
         casinoNpc = new de.kuby.kubyplugins.casino.CasinoNpc(this);
         people = new de.kuby.kubyplugins.casino.People(this);
         decor = new de.kuby.kubyplugins.casino.CasinoDecor(this);
+        techno = new de.kuby.kubyplugins.casino.TechnoBunker(this);
+        techno.start();
         poker = new PokerService(this);
         poker.start();
         // weinroter High-Roller-Pokertisch (eigene Blinds, eigene Datei poker-rot.yml)
@@ -506,6 +509,11 @@ public final class KubyPlugins extends JavaPlugin {
             if (sender instanceof org.bukkit.entity.Player p) rouletteNear(p.getLocation()).open(p);
             return true;
         }, "roulette");
+        // Technobunker (v2.07): Tanzfläche mit Raumklang und Wand-Dämpfung
+        setAll((sender, command, label, args) -> {
+            if (sender instanceof org.bukkit.entity.Player p) techno.command(p, args);
+            return true;
+        }, "techno");
         setAll(crash, "cashout");
         setAll(new AdminCommand(this), "kadmin");
         setAll(new HelpCommand(this), "befehle", "menu");
@@ -1146,6 +1154,7 @@ public final class KubyPlugins extends JavaPlugin {
     public de.kuby.kubyplugins.casino.CasinoNpc casinoNpc() { return casinoNpc; }
     public de.kuby.kubyplugins.casino.People people() { return people; }
     public de.kuby.kubyplugins.casino.CasinoDecor decor() { return decor; }
+    public de.kuby.kubyplugins.casino.TechnoBunker techno() { return techno; }
     public PokerService poker() { return poker; }
     public PokerService pokerHr() { return pokerHr; }
     public PokerService pokerVio() { return pokerVio; }

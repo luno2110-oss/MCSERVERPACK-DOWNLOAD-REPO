@@ -735,5 +735,421 @@
     "attenuation_distance": 14
    }
   ]
+ },
+ "techno.kick_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/kick_0",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.kick_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/kick_1",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.kick_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/kick_2",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.kick_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/kick_3",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_a_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_a_0",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_a_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_a_1",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_a_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_a_2",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_a_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_a_3",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_f_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_f_0",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_f_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_f_1",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_f_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_f_2",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_f_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_f_3",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_sub_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_sub_0",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_sub_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_sub_1",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_sub_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_sub_2",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.bass_sub_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/bass_sub_3",
+    "attenuation_distance": 56
+   }
+  ]
+ },
+ "techno.hat_off_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_off_0",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_off_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_off_1",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_off_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_off_2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_off_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_off_3",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_16_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_16_0",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_16_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_16_1",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_16_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_16_2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_16_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_16_3",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_ride_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_ride_0",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_ride_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_ride_1",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_ride_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_ride_2",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.hat_ride_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/hat_ride_3",
+    "attenuation_distance": 28
+   }
+  ]
+ },
+ "techno.stab_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/stab_0",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.stab_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/stab_1",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.stab_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/stab_2",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.stab_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/stab_3",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.acid_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/acid_0",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.acid_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/acid_1",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.acid_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/acid_2",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.acid_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/acid_3",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.arp_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/arp_0",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.arp_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/arp_1",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.arp_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/arp_2",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.arp_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/arp_3",
+    "attenuation_distance": 36
+   }
+  ]
+ },
+ "techno.pad_am_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/pad_am_0",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.pad_am_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/pad_am_1",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.pad_am_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/pad_am_2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.pad_am_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/pad_am_3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.pad_f_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/pad_f_0",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.pad_f_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/pad_f_1",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.pad_f_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/pad_f_2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.pad_f_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/pad_f_3",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.riser_0": {
+  "sounds": [
+   {
+    "name": "kuby:techno/riser_0",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.riser_1": {
+  "sounds": [
+   {
+    "name": "kuby:techno/riser_1",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.riser_2": {
+  "sounds": [
+   {
+    "name": "kuby:techno/riser_2",
+    "attenuation_distance": 40
+   }
+  ]
+ },
+ "techno.riser_3": {
+  "sounds": [
+   {
+    "name": "kuby:techno/riser_3",
+    "attenuation_distance": 40
+   }
+  ]
  }
 }
