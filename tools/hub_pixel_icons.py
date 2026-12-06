@@ -681,14 +681,145 @@ def i_spielzeit():
 
 
 # ---------------------------------------------------------------------------------------------------------- Handel
+def _R(m, k):
+    r = RAMPS[m]
+    return rgb(r[max(0, min(len(r) - 1, k))])
+
+
+def _mix(a, b, f):
+    return tuple(round(a[i] + (b[i] - a[i]) * f) for i in range(3))
+
+
+def _shop_stall():
+    """Marktstand im Generator-Stil (Lieblingsstil des Besitzers): Ebenen von hinten (dunkler Innenraum mit warmem
+    Glühen aus der Mitte) nach vorn (Theke mit Nieten, Vordach), Ware im Licht, Bodenschatten und Funkeln."""
+    W = 32
+    body = {}        # (x,y) -> rgb, opaque Teile (bekommen Kontur)
+    def put(x, y, c):
+        if 0 <= x < W and 0 <= y < W: body[(x, y)] = c
+    # --- Innenraum (hinten, dunkel, nach unten dunkler)
+    for y in range(11, 21):
+        for x in range(6, 26):
+            t = (y - 11) / 9
+            put(x, y, _mix((30, 34, 58), (14, 15, 28), t))
+    # Glühen von innen (warm, aus der Mitte), färbt den Innenraum
+    gx, gy = 16, 17
+    for (x, y), c in list(body.items()):
+        d = math.hypot(x - gx, (y - gy) * 1.3)
+        k = max(0.0, 1 - d / 10.5) ** 1.6 * 0.62
+        body[(x, y)] = _mix(c, (250, 196, 92), k)
+    # Regal hinten mit zwei kleinen Waren (Apfel links, Buch rechts)
+    for x in range(7, 25):
+        put(x, 14, _mix(_R('holz', 3), (250, 196, 92), 0.25 if 10 < x < 22 else 0.05))
+    put(8, 13, _R('rot', 5)); put(9, 13, _R('rot', 4)); put(8, 12, _R('rot', 7)); put(9, 12, _R('rot', 5)); put(9, 11, _R('gras', 5))
+    # --- Pfosten links und rechts (Holz mit Fase: links hell, rechts dunkel)
+    for y in range(9, 28):
+        for x, k in ((3, 6), (4, 5), (5, 3)):
+            put(x, y, _R('holz', k))
+        for x, k in ((26, 5), (27, 4), (28, 2)):
+            put(x, y, _R('holz', k))
+    # --- Theke vorn: Platte oben (hell), Bretter darunter, eine Fuge gebrochen
+    for x in range(3, 29):
+        put(x, 20, _R('planke', 5 if x < 16 else 4))
+        put(x, 21, _R('planke', 2))
+    for y in range(22, 28):
+        for x in range(4, 28):
+            k = 6 if y == 22 else 5 if y < 25 else 4
+            if y == 24 or y == 27: k = 2  # Fugen
+            put(x, y, _R('holz', k))
+    put(17, 24, _R('holz', 5)); put(18, 24, _R('holz', 5))  # Fuge einmal gebrochen (ein Brett durchgehend)
+    # Glühen fällt auch auf die Thekenplatte nahe der Mitte
+    for x in range(8, 25):
+        k = max(0.0, 1 - abs(x - 16) / 9) * 0.35
+        body[(x, 20)] = _mix(body[(x, 20)], (255, 226, 150), k)
+    # Nieten an den Thekenecken (Gold, heller Kern)
+    for (x, y) in ((5, 23), (26, 23), (5, 26), (26, 26)):
+        put(x, y, _R('gold', 7))
+    # --- Ware auf der Theke: Münzstapel links, Smaragd Mitte, Trank rechts
+    # Münzstapel: je Münze Oberseite hell, Rand dunkel (3 Münzen)
+    for top in (18, 16, 14):
+        for x in range(7, 12):
+            put(x, top, _R('gold', 7 if x < 9 else 6 if x < 11 else 5))
+            put(x, top + 1, _R('gold', 4 if x < 10 else 3))
+        put(7, top + 1, _R('gold', 5))
+    put(8, 14, _R('gold', 8))
+    # Smaragd (Raute, Licht oben links)
+    rows = [1, 3, 5, 7, 5, 3, 1]
+    for j, n in enumerate(rows):
+        y = 12 + j
+        for i in range(n):
+            x = 16 - n // 2 + i
+            left = x <= 16 and y <= 15
+            k = 8 if (x, y) in ((15, 13), (16, 12)) else 7 if left else 5 if y <= 15 else 3 if x >= 16 else 4
+            put(x, y, _R('smaragd', k))
+    put(14, 14, _R('smaragd', 9))
+    # Trank rechts (Glas, lila Inhalt, Korken)
+    for y in range(17, 20):
+        for x in range(21, 24):
+            put(x, y, _R('lila', 7 if x == 21 else 5 if x == 22 else 3))
+    put(22, 16, _R('glas', 3)); put(22, 15, _R('holz', 6)); put(21, 17, _R('glas', 5))
+    # --- Vordach: Stoffbahnen rot/creme, jede Bahn links hell, rechts in der Falte dunkel; gewellte Unterkante
+    for y in range(2, 10):
+        x0, x1 = 5 - (y - 2) // 2, 26 + (y - 2) // 2
+        for x in range(x0, x1 + 1):
+            s_ = (x - 1) // 4
+            col = (x - 1) % 4
+            red = s_ % 2 == 0
+            if red:
+                k = (7, 6, 6, 4)[col]
+                m = 'rot'
+            else:
+                k = (9, 8, 8, 6)[col]
+                m = 'papier'
+            if y == 2: k += 1
+            if y >= 8: k -= 1
+            put(x, y, _R(m, k))
+    for s_ in range(0, 8):
+        xs = 1 + s_ * 4
+        red = s_ % 2 == 0
+        m, base = ('rot', 4) if red else ('papier', 6)
+        for x in range(xs, xs + 4):
+            if 1 <= x <= 30: put(x, 10, _R(m, base + (1 if x == xs else 0)))
+        put(xs + 1, 11, _R(m, base - 1)); put(xs + 2, 11, _R(m, base - 2))
+        if s_ == 5:  # ein Bogen hängt etwas tiefer (Muster einmal gebrochen)
+            put(xs + 1, 12, _R(m, base - 2)); put(xs + 2, 12, _R(m, base - 3))
+    # Laterne links unter dem Dach (Lichtquelle, Asymmetrie)
+    put(25, 12, _R('eisen', 3)); put(24, 13, _R('eisen', 2)); put(25, 13, _R('feuer', 9)); put(26, 13, _R('eisen', 2))
+    put(24, 14, _R('eisen', 2)); put(25, 14, _R('feuer', 7)); put(26, 14, _R('eisen', 1)); put(25, 15, _R('eisen', 1))
+    # --- Kontur (1 px, fast schwarz, warm getönt) um alles
+    ink = rgb(OUTLINE)
+    out = {}
+    for (x, y) in body:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            q = (x + dx, y + dy)
+            if q not in body and 0 <= q[0] < W and 0 <= q[1] < W:
+                out[q] = ink
+    img = Image.new('RGBA', (W, W), (0, 0, 0, 0))
+    px = img.load()
+    # Bodenschatten (weich, unter allem)
+    for y in range(26, 32):
+        for x in range(W):
+            d = ((x - 15.5) / 14.5) ** 2 + ((y - 29.5) / 2.4) ** 2
+            if d < 1: px[x, y] = (0, 0, 0, round(80 * (1 - d) ** 0.5))
+    for (x, y), c in out.items(): px[x, y] = c + (255,)
+    for (x, y), c in body.items(): px[x, y] = c + (255,)
+    # Innenkontur zwischen Dach und Innenraum leicht getönt (Kante des Daches)
+    # --- Funkeln darüber (weißer Kern, farbiges Kreuz, Arme halbtransparent)
+    def sparkle(cx, cy, col, big=False):
+        px[cx, cy] = (255, 255, 240, 255)
+        for d in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            px[cx + d[0], cy + d[1]] = col + (230,)
+        if big:
+            for d in ((2, 0), (-2, 0), (0, 2), (0, -2)):
+                px[cx + d[0], cy + d[1]] = col + (170,)
+    sparkle(19, 11, _R('smaragd', 9))
+    sparkle(29, 2, _R('gold', 7), big=False)
+    px[2, 1] = _R('gold', 7) + (200,)
+    return img
+
+
 def i_shop():
-    a = Icon()
-    a.poly([(4, 10), (27, 10), (29, 30), (2, 30)], "feuer", lo=3, hi=-3)
-    a.ellipse(9, 2, 22, 15, "holz", form="round", lo=1, hi=-2)
-    a.cut_ellipse(12, 5, 19, 13)
-    a.poly([(4, 10), (27, 10), (27, 12), (4, 12)], "feuer", lo=6, hi=-1, sep=False)
-    a.poly([(16, 15), (21, 20), (16, 26), (11, 20)], "smaragd", lo=2, hi=-1, gloss=[(14, 19), (15, 18)])
-    return a
+    return Img(_shop_stall())
 
 
 def i_trade():

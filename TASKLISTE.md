@@ -8,6 +8,17 @@ Stand: **v2.07** (ungetestet)
 ## Bis zum Beta-Start am 12.12.2026 (Stand 06.12.)
 Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wichtigkeit.
 
+**Wünsche des Besitzers bis zur Beta (06.12., Reihenfolge wie genannt)**
+- [ ] Crates für alle Spielmodi
+- [~] Shops mit Items füllen (`/shop` Essen und Redstone, Skyblock-Shop: erledigt v2.07; weitere Shops prüfen)
+- [ ] Keine Scroll-Menüs (lieber Seiten); wo Scrollen sein muss, eigene Textur um den Scrollbalken
+- [x] Shop-Icon neu zeichnen (v2.07): Marktstand im Generator-Stil statt flacher Tasche, gestreiftes Vordach (ein Bogen hängt tiefer), dunkler Innenraum mit warmem Glühen aus der Mitte, Smaragd, Münzstapel und Trank auf der Theke, Laterne, goldene Nieten, Bodenschatten, Funkeln (`hub_pixel_icons._shop_stall`)
+- [ ] Sound-Unterschiede je Menü
+- [ ] Einführung bauen
+- [ ] Cosmetics überarbeiten (wartet auf einen Blender-Skill; Modelle mit ChatGPT/Blender)
+- [ ] Animationen, möglichst beim Öffnen eines Menüs (statt einfach da zu sein)
+- [ ] Scrollen: kleine Funken am Schieber wie Reibung, Klang wie hohle Holz-Zahnräder
+
 **A. Muss vor dem Start erledigt sein (Server, macht der Besitzer, ich helfe)**
 - [ ] Neueste KubyPlugins.zip + KubyUI-Pack.zip aufspielen (Pack-Prüfsumme passt automatisch zum Plugin, 9.8)
 - [ ] LuckPerms installieren, Server starten, nach 15 s `/kp luckperms`: alle 15 Gruppen grün? Team eintragen: `/lp user <Name> parent add admin|moderator|supporter`, Tester: `parent add beta`

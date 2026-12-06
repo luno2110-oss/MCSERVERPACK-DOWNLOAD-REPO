@@ -2027,7 +2027,7 @@ public final class KitData {
         HB_S_ENDERCHEST(16, 16, 1, "\uf2cb", "A"),
         HB_S_HOMES(16, 10, 1, "\uf2cc", "A"),
         HB_S_WILDNIS(16, 16, 1, "\uf2cd", "A"),
-        HB_SHOP(30, 31, 1, "\uf2ce", "O"),
+        HB_SHOP(32, 31, 1, "\uf2ce", "Q"),
         HB_SPIELZEIT(24, 32, 1, "\uf2cf", "I"),
         HB_ST_END(29, 32, 1, "\uf2d0", "N"),
         HB_ST_NETHER(26, 32, 1, "\uf2d1", "K"),
