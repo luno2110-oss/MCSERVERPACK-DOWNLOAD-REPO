@@ -38,6 +38,8 @@ public final class CasinoService {
     private String tisch;
     /** Spawnpunkt für /casino (Welt;x;y;z;yaw;pitch), gesetzt mit /casino einrichten. */
     private String spawn;
+    /** Spawnpunkt des Test-Casinos (Beta-Modus), gesetzt mit /casino test spawn. */
+    private String testSpawn;
 
     public CasinoService(KubyPlugins plugin) {
         this.plugin = plugin;
