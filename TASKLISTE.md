@@ -18,6 +18,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [ ] Cosmetics überarbeiten (wartet auf einen Blender-Skill; Modelle mit ChatGPT/Blender)
 - [ ] Animationen, möglichst beim Öffnen eines Menüs (statt einfach da zu sein)
 - [ ] Scrollen: kleine Funken am Schieber wie Reibung, Klang wie hohle Holz-Zahnräder
+- [x] Juwelenshop-Icons Pixel für Pixel analysiert, daraus Workflow und Skill `juwelen-icon` (v2.07): Messwerkzeug `tools/icon_db/analyze_icons.py` (Palette und Rauschen, Materialien und Rampen, selektive Kontur und ihre Tönung, Fase, Innenlinien, Licht, Glanz, Funkeln, Dichte, Einzelpixel-Rollen, Symmetrie), Deutung `tools/icon_db/STIL_JUWELEN.md`, Zeichen-Kit `juwelen_kit.py` (Material und Lichtstufe je Pixel, render setzt Fase, getönte Kontur, Funkeln, Rauschen), Prüfung `icon_check.py` gegen die Spannen der 10 Referenzen; Beweis-Icon Münze mit Saphir: 0 Abweichungen
+- [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
 **A. Muss vor dem Start erledigt sein (Server, macht der Besitzer, ich helfe)**
 - [ ] Neueste KubyPlugins.zip + KubyUI-Pack.zip aufspielen (Pack-Prüfsumme passt automatisch zum Plugin, 9.8)

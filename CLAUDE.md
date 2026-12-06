@@ -11,6 +11,9 @@ Wenn ein eigenes Icon oder eine Grafik gezeichnet werden soll, **immer zuerst di
 - `tools/icon_db/refpal.py`: Rampen und Konturfarben aus den Referenzen holen, z. B. `refpal.ramp("gold", 5)`,
   `refpal.nearest_ramp("#4DA22F")`, `python3 tools/icon_db/refpal.py ramps blau`.
 - Neu bauen nach neuen Referenzen: `python3 tools/icon_db/build_icon_db.py` (Referenz-Sätze in `SETS`).
+- Premium-, Shop- und Rang-Icons: Skill `juwelen-icon` (`.claude/skills/juwelen-icon/SKILL.md`). Grundlage ist die
+  Pixel-Analyse der 10 Juwelenshop-Grafiken (`tools/icon_db/STIL_JUWELEN.md`), gezeichnet wird mit
+  `tools/icon_db/juwelen_kit.py`, geprüft mit `python3 tools/icon_db/icon_check.py neu.png`.
 
 Stil-Regeln (vom Besitzer, dazu die Messwerte in STYLE.md):
 

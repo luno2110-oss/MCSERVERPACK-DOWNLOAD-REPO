@@ -1,0 +1,3505 @@
+[
+ {
+  "name": "rank_vip",
+  "size": [
+   26,
+   32
+  ],
+  "pixel": 534,
+  "farben_exakt": 505,
+  "farben_gemeint": 36,
+  "farben_selten": 15,
+  "rauschen_mittel": 8.0,
+  "rauschen_max": 21.0,
+  "palette": [
+   {
+    "hex": "#070301",
+    "anteil": 0.167,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F9D209",
+    "anteil": 0.097,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F8B203",
+    "anteil": 0.092,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F59003",
+    "anteil": 0.067,
+    "familie": "gold"
+   },
+   {
+    "hex": "#C84701",
+    "anteil": 0.051,
+    "familie": "orange"
+   },
+   {
+    "hex": "#E66301",
+    "anteil": 0.045,
+    "familie": "orange"
+   },
+   {
+    "hex": "#FBFAF7",
+    "anteil": 0.037,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#E77A02",
+    "anteil": 0.037,
+    "familie": "orange"
+   },
+   {
+    "hex": "#B73700",
+    "anteil": 0.037,
+    "familie": "orange"
+   },
+   {
+    "hex": "#FAF7E0",
+    "anteil": 0.026,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#230B01",
+    "anteil": 0.026,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F60702",
+    "anteil": 0.024,
+    "familie": "rot"
+   },
+   {
+    "hex": "#F9DF1E",
+    "anteil": 0.024,
+    "familie": "gold"
+   },
+   {
+    "hex": "#361805",
+    "anteil": 0.022,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#D16201",
+    "anteil": 0.019,
+    "familie": "orange"
+   },
+   {
+    "hex": "#903000",
+    "anteil": 0.017,
+    "familie": "braun"
+   },
+   {
+    "hex": "#DD0301",
+    "anteil": 0.015,
+    "familie": "rot"
+   },
+   {
+    "hex": "#FAF17D",
+    "anteil": 0.013,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F87405",
+    "anteil": 0.013,
+    "familie": "orange"
+   },
+   {
+    "hex": "#810101",
+    "anteil": 0.011,
+    "familie": "dunkelrot"
+   },
+   {
+    "hex": "#F9ED32",
+    "anteil": 0.011,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FBF4AF",
+    "anteil": 0.009,
+    "familie": "creme"
+   },
+   {
+    "hex": "#382F0E",
+    "anteil": 0.009,
+    "familie": "braun"
+   },
+   {
+    "hex": "#491602",
+    "anteil": 0.009,
+    "familie": "braun"
+   },
+   {
+    "hex": "#400300",
+    "anteil": 0.009,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#7B2300",
+    "anteil": 0.007,
+    "familie": "braun"
+   },
+   {
+    "hex": "#F6C670",
+    "anteil": 0.007,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FAEE64",
+    "anteil": 0.007,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F9C31C",
+    "anteil": 0.007,
+    "familie": "gold"
+   },
+   {
+    "hex": "#AD5002",
+    "anteil": 0.006,
+    "familie": "orange"
+   },
+   {
+    "hex": "#915203",
+    "anteil": 0.006,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F52D05",
+    "anteil": 0.006,
+    "familie": "rot"
+   },
+   {
+    "hex": "#C10600",
+    "anteil": 0.006,
+    "familie": "rot"
+   },
+   {
+    "hex": "#582A01",
+    "anteil": 0.006,
+    "familie": "braun"
+   },
+   {
+    "hex": "#FBEE94",
+    "anteil": 0.006,
+    "familie": "creme"
+   },
+   {
+    "hex": "#FBEA4F",
+    "anteil": 0.006,
+    "familie": "gold"
+   }
+  ],
+  "materialien": {
+   "gold": 0.345,
+   "kontur": 0.228,
+   "orange": 0.225,
+   "weiss": 0.06,
+   "rot": 0.058,
+   "braun": 0.052,
+   "creme": 0.019,
+   "dunkelrot": 0.013
+  },
+  "rampen": {
+   "gold": {
+    "stufen": 20,
+    "farben": [
+     "#B73700",
+     "#915203",
+     "#AD5002",
+     "#C84701",
+     "#D16201",
+     "#E66301",
+     "#E77A02",
+     "#F87405",
+     "#F59003",
+     "#F8B203",
+     "#F9C31C",
+     "#F9D209",
+     "#F6C670",
+     "#F9DF1E",
+     "#F9ED32",
+     "#FBEA4F",
+     "#FAEE64",
+     "#FAF17D",
+     "#FBEE94",
+     "#FBF4AF"
+    ],
+    "hell_dunkel": 151.2,
+    "schritt_mittel": 8.0,
+    "farbton_drift": 36.4,
+    "saett_dunkel": 1.0,
+    "saett_hell": 0.3
+   },
+   "grau": {
+    "stufen": 2,
+    "farben": [
+     "#FAF7E0",
+     "#FBFAF7"
+    ],
+    "hell_dunkel": 4.7,
+    "schritt_mittel": 4.7,
+    "farbton_drift": -8.1,
+    "saett_dunkel": 0.1,
+    "saett_hell": 0.02
+   },
+   "rot": {
+    "stufen": 5,
+    "farben": [
+     "#810101",
+     "#C10600",
+     "#DD0301",
+     "#F60702",
+     "#F52D05"
+    ],
+    "hell_dunkel": 61.0,
+    "schritt_mittel": 15.2,
+    "farbton_drift": 10.0,
+    "saett_dunkel": 0.99,
+    "saett_hell": 0.98
+   },
+   "braun": {
+    "stufen": 5,
+    "farben": [
+     "#491602",
+     "#382F0E",
+     "#582A01",
+     "#7B2300",
+     "#903000"
+    ],
+    "hell_dunkel": 36.3,
+    "schritt_mittel": 9.1,
+    "farbton_drift": 3.1,
+    "saett_dunkel": 0.97,
+    "saett_hell": 1.0
+   }
+  },
+  "rand_pixel": 92,
+  "kontur_dunkel": 0.902,
+  "kontur_licht": 0.0,
+  "kontur_offen": 0.098,
+  "lichtkante_seiten": {},
+  "offene_kontur_seiten": {
+   "oben": 0.33,
+   "unten": 0.33,
+   "links": 0.11,
+   "rechts": 0.22
+  },
+  "kontur_dicke": {
+   "1": 0.77,
+   "2": 0.18,
+   "3": 0.02,
+   "4": 0.02
+  },
+  "kontur_farbe": "#0E0702",
+  "kontur_toenung": "warm",
+  "kontur_je_material": {
+   "rot": "#190601",
+   "gold": "#090601",
+   "braun": "#080401",
+   "grau": "#080703"
+  },
+  "fase_helligkeit": {
+   "rechts": 124.6,
+   "oben": 162.2,
+   "links": 148.5,
+   "unten": 84.7
+  },
+  "fase_oben_minus_unten": 77.6,
+  "fase_links_minus_rechts": 23.9,
+  "innenlinien_anteil": 0.105,
+  "innenlinien_hell": 21.0,
+  "licht_versatz": [
+   -0.013,
+   -0.034
+  ],
+  "oben_minus_unten": 37.4,
+  "links_minus_rechts": 18.7,
+  "helligkeit": {
+   "min": 0.0,
+   "max": 252.0,
+   "mittel": 120.7,
+   "std": 80.0
+  },
+  "glanz_pixel": 43,
+  "glanz_anteil": 0.081,
+  "glanz_flecken": 5,
+  "glanz_fleck_groesse": {
+   "1": 2,
+   "6": 3
+  },
+  "glanz_seiten": {
+   "oben": 0.49,
+   "rechts": 0.12,
+   "links": 0.33,
+   "unten": 0.07
+  },
+  "glanz_vor_dunkel_unten_rechts": 0.2,
+  "funkeln": [],
+  "fuellgrad_bbox": 0.642,
+  "detaildichte": 0.589,
+  "flecken": 382,
+  "fleck_mittel": 1.4,
+  "einzelpixel": 315,
+  "einzelpixel_anteil": 0.59,
+  "einzelpixel_rolle": {
+   "uebergang": 107,
+   "akzent_dunkel": 98,
+   "glanz": 94,
+   "kante": 16
+  },
+  "symmetrie_form": 0.99,
+  "symmetrie_farbe": 0.56,
+  "dithering": 0.006,
+  "halbtransparent": 0
+ },
+ {
+  "name": "rank_platin",
+  "size": [
+   31,
+   32
+  ],
+  "pixel": 702,
+  "farben_exakt": 639,
+  "farben_gemeint": 34,
+  "farben_selten": 18,
+  "rauschen_mittel": 8.0,
+  "rauschen_max": 24.9,
+  "palette": [
+   {
+    "hex": "#030405",
+    "anteil": 0.17,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F1F4F6",
+    "anteil": 0.084,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#BFCBDF",
+    "anteil": 0.078,
+    "familie": "grau"
+   },
+   {
+    "hex": "#8EA0BE",
+    "anteil": 0.063,
+    "familie": "blau"
+   },
+   {
+    "hex": "#D6DFEC",
+    "anteil": 0.057,
+    "familie": "grau"
+   },
+   {
+    "hex": "#7C8FAF",
+    "anteil": 0.056,
+    "familie": "blau"
+   },
+   {
+    "hex": "#A6B6CF",
+    "anteil": 0.054,
+    "familie": "blau"
+   },
+   {
+    "hex": "#667A9B",
+    "anteil": 0.047,
+    "familie": "blau"
+   },
+   {
+    "hex": "#566A8B",
+    "anteil": 0.041,
+    "familie": "blau"
+   },
+   {
+    "hex": "#405476",
+    "anteil": 0.033,
+    "familie": "blau"
+   },
+   {
+    "hex": "#14202B",
+    "anteil": 0.031,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#03B0F5",
+    "anteil": 0.031,
+    "familie": "blau"
+   },
+   {
+    "hex": "#0B1017",
+    "anteil": 0.027,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#223238",
+    "anteil": 0.02,
+    "familie": "blau"
+   },
+   {
+    "hex": "#0495F3",
+    "anteil": 0.019,
+    "familie": "blau"
+   },
+   {
+    "hex": "#05CBF7",
+    "anteil": 0.019,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#016BE2",
+    "anteil": 0.016,
+    "familie": "blau"
+   },
+   {
+    "hex": "#283A5A",
+    "anteil": 0.014,
+    "familie": "blau"
+   },
+   {
+    "hex": "#020B29",
+    "anteil": 0.013,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#0A2A65",
+    "anteil": 0.013,
+    "familie": "blau"
+   },
+   {
+    "hex": "#023481",
+    "anteil": 0.009,
+    "familie": "blau"
+   },
+   {
+    "hex": "#33F2FA",
+    "anteil": 0.009,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#021C4B",
+    "anteil": 0.009,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#0BEDF9",
+    "anteil": 0.007,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#034BA8",
+    "anteil": 0.007,
+    "familie": "blau"
+   },
+   {
+    "hex": "#B0F0F8",
+    "anteil": 0.006,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#2C456D",
+    "anteil": 0.006,
+    "familie": "blau"
+   },
+   {
+    "hex": "#102B36",
+    "anteil": 0.006,
+    "familie": "blau"
+   },
+   {
+    "hex": "#5AF5FA",
+    "anteil": 0.004,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#38434A",
+    "anteil": 0.004,
+    "familie": "blau"
+   },
+   {
+    "hex": "#021F7A",
+    "anteil": 0.004,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#74787F",
+    "anteil": 0.004,
+    "familie": "grau"
+   },
+   {
+    "hex": "#586272",
+    "anteil": 0.004,
+    "familie": "blau"
+   },
+   {
+    "hex": "#BCD7E7",
+    "anteil": 0.004,
+    "familie": "blau"
+   }
+  ],
+  "materialien": {
+   "blau": 0.477,
+   "kontur": 0.258,
+   "weiss": 0.1,
+   "grau": 0.097,
+   "cyan": 0.067,
+   "dunkelgrau": 0.001
+  },
+  "rampen": {
+   "grau": {
+    "stufen": 4,
+    "farben": [
+     "#74787F",
+     "#BFCBDF",
+     "#D6DFEC",
+     "#F1F4F6"
+    ],
+    "hell_dunkel": 123.7,
+    "schritt_mittel": 41.2,
+    "farbton_drift": -14.2,
+    "saett_dunkel": 0.09,
+    "saett_hell": 0.02
+   },
+   "blau": {
+    "stufen": 19,
+    "farben": [
+     "#102B36",
+     "#0A2A65",
+     "#023481",
+     "#223238",
+     "#283A5A",
+     "#034BA8",
+     "#38434A",
+     "#2C456D",
+     "#405476",
+     "#016BE2",
+     "#586272",
+     "#566A8B",
+     "#0495F3",
+     "#667A9B",
+     "#03B0F5",
+     "#7C8FAF",
+     "#8EA0BE",
+     "#A6B6CF",
+     "#BCD7E7"
+    ],
+    "hell_dunkel": 172.6,
+    "schritt_mittel": 9.6,
+    "farbton_drift": 5.0,
+    "saett_dunkel": 0.7,
+    "saett_hell": 0.19
+   },
+   "cyan": {
+    "stufen": 5,
+    "farben": [
+     "#05CBF7",
+     "#0BEDF9",
+     "#33F2FA",
+     "#5AF5FA",
+     "#B0F0F8"
+    ],
+    "hell_dunkel": 73.0,
+    "schritt_mittel": 18.2,
+    "farbton_drift": -4.2,
+    "saett_dunkel": 0.98,
+    "saett_hell": 0.29
+   }
+  },
+  "rand_pixel": 118,
+  "kontur_dunkel": 0.958,
+  "kontur_licht": 0.0,
+  "kontur_offen": 0.042,
+  "lichtkante_seiten": {},
+  "offene_kontur_seiten": {
+   "oben": 0.6,
+   "links": 0.4
+  },
+  "kontur_dicke": {
+   "1": 0.73,
+   "2": 0.22,
+   "3": 0.02,
+   "4": 0.04
+  },
+  "kontur_farbe": "#070B0F",
+  "kontur_toenung": "kuehl",
+  "kontur_je_material": {
+   "blau": "#04050A",
+   "grau": "#090C0D"
+  },
+  "fase_helligkeit": {
+   "unten": 134.1,
+   "rechts": 125.2,
+   "links": 154.4,
+   "oben": 144.4
+  },
+  "fase_oben_minus_unten": 10.3,
+  "fase_links_minus_rechts": 29.1,
+  "innenlinien_anteil": 0.148,
+  "innenlinien_hell": 23.0,
+  "licht_versatz": [
+   -0.02,
+   -0.01
+  ],
+  "oben_minus_unten": 3.2,
+  "links_minus_rechts": 31.6,
+  "helligkeit": {
+   "min": 0.0,
+   "max": 252.0,
+   "mittel": 116.9,
+   "std": 81.0
+  },
+  "glanz_pixel": 101,
+  "glanz_anteil": 0.144,
+  "glanz_flecken": 18,
+  "glanz_fleck_groesse": {
+   "1": 10,
+   "2": 1,
+   "4": 2,
+   "5": 1,
+   "6": 4
+  },
+  "glanz_seiten": {
+   "rechts": 0.12,
+   "unten": 0.19,
+   "links": 0.42,
+   "oben": 0.28
+  },
+  "glanz_vor_dunkel_unten_rechts": 0.28,
+  "funkeln": [],
+  "fuellgrad_bbox": 0.708,
+  "detaildichte": 0.494,
+  "flecken": 414,
+  "fleck_mittel": 1.7,
+  "einzelpixel": 309,
+  "einzelpixel_anteil": 0.44,
+  "einzelpixel_rolle": {
+   "glanz": 87,
+   "uebergang": 127,
+   "akzent_dunkel": 84,
+   "kante": 11
+  },
+  "symmetrie_form": 0.99,
+  "symmetrie_farbe": 0.42,
+  "dithering": 0.003,
+  "halbtransparent": 0
+ },
+ {
+  "name": "rank_devil",
+  "size": [
+   23,
+   32
+  ],
+  "pixel": 387,
+  "farben_exakt": 328,
+  "farben_gemeint": 21,
+  "farben_selten": 6,
+  "rauschen_mittel": 7.6,
+  "rauschen_max": 21.1,
+  "palette": [
+   {
+    "hex": "#080000",
+    "anteil": 0.204,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F20703",
+    "anteil": 0.127,
+    "familie": "rot"
+   },
+   {
+    "hex": "#400303",
+    "anteil": 0.109,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#610000",
+    "anteil": 0.096,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#A10101",
+    "anteil": 0.09,
+    "familie": "rot"
+   },
+   {
+    "hex": "#D00102",
+    "anteil": 0.088,
+    "familie": "rot"
+   },
+   {
+    "hex": "#250202",
+    "anteil": 0.07,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#810101",
+    "anteil": 0.059,
+    "familie": "dunkelrot"
+   },
+   {
+    "hex": "#F72209",
+    "anteil": 0.028,
+    "familie": "rot"
+   },
+   {
+    "hex": "#FAE409",
+    "anteil": 0.018,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F95402",
+    "anteil": 0.018,
+    "familie": "orange"
+   },
+   {
+    "hex": "#FBE61B",
+    "anteil": 0.013,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FAC805",
+    "anteil": 0.013,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FB8C00",
+    "anteil": 0.01,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F57301",
+    "anteil": 0.008,
+    "familie": "orange"
+   },
+   {
+    "hex": "#F93E02",
+    "anteil": 0.008,
+    "familie": "orange"
+   },
+   {
+    "hex": "#F63E1E",
+    "anteil": 0.005,
+    "familie": "rot"
+   },
+   {
+    "hex": "#DE3B02",
+    "anteil": 0.005,
+    "familie": "orange"
+   },
+   {
+    "hex": "#791408",
+    "anteil": 0.005,
+    "familie": "dunkelrot"
+   },
+   {
+    "hex": "#E02402",
+    "anteil": 0.005,
+    "familie": "rot"
+   },
+   {
+    "hex": "#BD0603",
+    "anteil": 0.005,
+    "familie": "rot"
+   }
+  ],
+  "materialien": {
+   "kontur": 0.478,
+   "rot": 0.367,
+   "gold": 0.054,
+   "dunkelrot": 0.054,
+   "orange": 0.044,
+   "weiss": 0.003
+  },
+  "rampen": {
+   "rot": {
+    "stufen": 9,
+    "farben": [
+     "#810101",
+     "#791408",
+     "#A10101",
+     "#BD0603",
+     "#D00102",
+     "#F20703",
+     "#E02402",
+     "#F72209",
+     "#F63E1E"
+    ],
+    "hell_dunkel": 74.1,
+    "schritt_mittel": 9.2,
+    "farbton_drift": 8.9,
+    "saett_dunkel": 0.99,
+    "saett_hell": 0.88
+   },
+   "gold": {
+    "stufen": 8,
+    "farben": [
+     "#DE3B02",
+     "#F93E02",
+     "#F95402",
+     "#F57301",
+     "#FB8C00",
+     "#FAC805",
+     "#FAE409",
+     "#FBE61B"
+    ],
+    "hell_dunkel": 111.9,
+    "schritt_mittel": 16.0,
+    "farbton_drift": 38.8,
+    "saett_dunkel": 0.99,
+    "saett_hell": 0.89
+   }
+  },
+  "rand_pixel": 105,
+  "kontur_dunkel": 0.79,
+  "kontur_licht": 0.0,
+  "kontur_offen": 0.21,
+  "lichtkante_seiten": {},
+  "offene_kontur_seiten": {
+   "oben": 0.95,
+   "rechts": 0.05
+  },
+  "kontur_dicke": {
+   "1": 0.31,
+   "2": 0.31,
+   "3": 0.18,
+   "4": 0.19
+  },
+  "kontur_farbe": "#1A0302",
+  "kontur_toenung": "warm",
+  "kontur_je_material": {
+   "rot": "#1F0303"
+  },
+  "fase_helligkeit": {
+   "rechts": 60.5,
+   "oben": 71.0,
+   "links": 64.3,
+   "unten": 49.4
+  },
+  "fase_oben_minus_unten": 21.6,
+  "fase_links_minus_rechts": 3.7,
+  "innenlinien_anteil": 0.434,
+  "innenlinien_hell": 28.6,
+  "licht_versatz": [
+   -0.009,
+   -0.052
+  ],
+  "oben_minus_unten": 8.2,
+  "links_minus_rechts": 9.4,
+  "helligkeit": {
+   "min": 0.0,
+   "max": 249.2,
+   "mittel": 50.6,
+   "std": 50.4
+  },
+  "glanz_pixel": 1,
+  "glanz_anteil": 0.003,
+  "glanz_flecken": 1,
+  "glanz_fleck_groesse": {
+   "1": 1
+  },
+  "glanz_seiten": {
+   "oben": 1.0
+  },
+  "glanz_vor_dunkel_unten_rechts": 1.0,
+  "funkeln": [],
+  "fuellgrad_bbox": 0.526,
+  "detaildichte": 0.42,
+  "flecken": 255,
+  "fleck_mittel": 1.5,
+  "einzelpixel": 193,
+  "einzelpixel_anteil": 0.499,
+  "einzelpixel_rolle": {
+   "glanz": 26,
+   "uebergang": 107,
+   "kante": 46,
+   "akzent_dunkel": 14
+  },
+  "symmetrie_form": 0.97,
+  "symmetrie_farbe": 0.62,
+  "dithering": 0.013,
+  "halbtransparent": 0
+ },
+ {
+  "name": "rank_legend",
+  "size": [
+   31,
+   29
+  ],
+  "pixel": 502,
+  "farben_exakt": 474,
+  "farben_gemeint": 27,
+  "farben_selten": 14,
+  "rauschen_mittel": 8.5,
+  "rauschen_max": 21.1,
+  "palette": [
+   {
+    "hex": "#070300",
+    "anteil": 0.133,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F68402",
+    "anteil": 0.076,
+    "familie": "orange"
+   },
+   {
+    "hex": "#190601",
+    "anteil": 0.066,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F36502",
+    "anteil": 0.064,
+    "familie": "orange"
+   },
+   {
+    "hex": "#F7A303",
+    "anteil": 0.062,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F71401",
+    "anteil": 0.06,
+    "familie": "rot"
+   },
+   {
+    "hex": "#F7C104",
+    "anteil": 0.058,
+    "familie": "gold"
+   },
+   {
+    "hex": "#610301",
+    "anteil": 0.048,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#3A0F01",
+    "anteil": 0.044,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F93E02",
+    "anteil": 0.042,
+    "familie": "orange"
+   },
+   {
+    "hex": "#870400",
+    "anteil": 0.034,
+    "familie": "dunkelrot"
+   },
+   {
+    "hex": "#FBD90A",
+    "anteil": 0.034,
+    "familie": "gold"
+   },
+   {
+    "hex": "#D84C00",
+    "anteil": 0.032,
+    "familie": "orange"
+   },
+   {
+    "hex": "#C70400",
+    "anteil": 0.03,
+    "familie": "rot"
+   },
+   {
+    "hex": "#C01A00",
+    "anteil": 0.022,
+    "familie": "rot"
+   },
+   {
+    "hex": "#E20400",
+    "anteil": 0.022,
+    "familie": "rot"
+   },
+   {
+    "hex": "#FAEA2F",
+    "anteil": 0.018,
+    "familie": "gold"
+   },
+   {
+    "hex": "#780F01",
+    "anteil": 0.018,
+    "familie": "dunkelrot"
+   },
+   {
+    "hex": "#F9F6EE",
+    "anteil": 0.018,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#C23C01",
+    "anteil": 0.016,
+    "familie": "orange"
+   },
+   {
+    "hex": "#A70301",
+    "anteil": 0.016,
+    "familie": "rot"
+   },
+   {
+    "hex": "#E42A02",
+    "anteil": 0.012,
+    "familie": "rot"
+   },
+   {
+    "hex": "#AB2901",
+    "anteil": 0.01,
+    "familie": "orange"
+   },
+   {
+    "hex": "#DC6E00",
+    "anteil": 0.01,
+    "familie": "orange"
+   },
+   {
+    "hex": "#522001",
+    "anteil": 0.008,
+    "familie": "braun"
+   },
+   {
+    "hex": "#FADD20",
+    "anteil": 0.008,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F8EA62",
+    "anteil": 0.006,
+    "familie": "gold"
+   }
+  ],
+  "materialien": {
+   "kontur": 0.279,
+   "orange": 0.219,
+   "gold": 0.217,
+   "rot": 0.187,
+   "dunkelrot": 0.05,
+   "braun": 0.022,
+   "weiss": 0.018,
+   "creme": 0.006,
+   "dunkelgrau": 0.002
+  },
+  "rampen": {
+   "gold": {
+    "stufen": 13,
+    "farben": [
+     "#AB2901",
+     "#C23C01",
+     "#D84C00",
+     "#F93E02",
+     "#DC6E00",
+     "#F36502",
+     "#F68402",
+     "#F7A303",
+     "#F7C104",
+     "#FBD90A",
+     "#FADD20",
+     "#FAEA2F",
+     "#F8EA62"
+    ],
+    "hell_dunkel": 147.4,
+    "schritt_mittel": 12.3,
+    "farbton_drift": 40.3,
+    "saett_dunkel": 0.99,
+    "saett_hell": 0.6
+   },
+   "rot": {
+    "stufen": 8,
+    "farben": [
+     "#870400",
+     "#780F01",
+     "#A70301",
+     "#C70400",
+     "#E20400",
+     "#C01A00",
+     "#F71401",
+     "#E42A02"
+    ],
+    "hell_dunkel": 50.3,
+    "schritt_mittel": 7.2,
+    "farbton_drift": 8.8,
+    "saett_dunkel": 1.0,
+    "saett_hell": 0.99
+   }
+  },
+  "rand_pixel": 120,
+  "kontur_dunkel": 0.592,
+  "kontur_licht": 0.008,
+  "kontur_offen": 0.4,
+  "lichtkante_seiten": {
+   "oben": 1.0
+  },
+  "offene_kontur_seiten": {
+   "oben": 0.42,
+   "links": 0.35,
+   "unten": 0.15,
+   "rechts": 0.08
+  },
+  "kontur_dicke": {
+   "1": 0.72,
+   "2": 0.17,
+   "3": 0.06,
+   "4": 0.06
+  },
+  "kontur_farbe": "#190800",
+  "kontur_toenung": "warm",
+  "kontur_je_material": {
+   "rot": "#1F0800",
+   "gold": "#160800"
+  },
+  "fase_helligkeit": {
+   "unten": 99.6,
+   "links": 153.8,
+   "oben": 130.8,
+   "rechts": 132.1
+  },
+  "fase_oben_minus_unten": 31.2,
+  "fase_links_minus_rechts": 21.7,
+  "innenlinien_anteil": 0.227,
+  "innenlinien_hell": 25.3,
+  "licht_versatz": [
+   -0.042,
+   -0.01
+  ],
+  "oben_minus_unten": 2.2,
+  "links_minus_rechts": 36.7,
+  "helligkeit": {
+   "min": 0.0,
+   "max": 249.5,
+   "mittel": 94.1,
+   "std": 70.1
+  },
+  "glanz_pixel": 13,
+  "glanz_anteil": 0.026,
+  "glanz_flecken": 8,
+  "glanz_fleck_groesse": {
+   "1": 5,
+   "2": 2,
+   "4": 1
+  },
+  "glanz_seiten": {
+   "links": 0.77,
+   "unten": 0.15,
+   "oben": 0.08
+  },
+  "glanz_vor_dunkel_unten_rechts": 0.38,
+  "funkeln": [],
+  "fuellgrad_bbox": 0.558,
+  "detaildichte": 0.575,
+  "flecken": 350,
+  "fleck_mittel": 1.4,
+  "einzelpixel": 262,
+  "einzelpixel_anteil": 0.522,
+  "einzelpixel_rolle": {
+   "uebergang": 98,
+   "glanz": 70,
+   "akzent_dunkel": 68,
+   "kante": 25
+  },
+  "symmetrie_form": 0.79,
+  "symmetrie_farbe": 0.12,
+  "dithering": 0.008,
+  "halbtransparent": 0
+ },
+ {
+  "name": "pack_starter",
+  "size": [
+   35,
+   40
+  ],
+  "pixel": 1123,
+  "farben_exakt": 1007,
+  "farben_gemeint": 28,
+  "farben_selten": 9,
+  "rauschen_mittel": 7.4,
+  "rauschen_max": 22.0,
+  "palette": [
+   {
+    "hex": "#070300",
+    "anteil": 0.139,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#1E0901",
+    "anteil": 0.096,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#481B05",
+    "anteil": 0.068,
+    "familie": "braun"
+   },
+   {
+    "hex": "#331203",
+    "anteil": 0.063,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F9E408",
+    "anteil": 0.059,
+    "familie": "gold"
+   },
+   {
+    "hex": "#823700",
+    "anteil": 0.058,
+    "familie": "braun"
+   },
+   {
+    "hex": "#F59C02",
+    "anteil": 0.05,
+    "familie": "gold"
+   },
+   {
+    "hex": "#76381F",
+    "anteil": 0.049,
+    "familie": "braun"
+   },
+   {
+    "hex": "#F6CD03",
+    "anteil": 0.041,
+    "familie": "gold"
+   },
+   {
+    "hex": "#964500",
+    "anteil": 0.039,
+    "familie": "braun"
+   },
+   {
+    "hex": "#F8B004",
+    "anteil": 0.037,
+    "familie": "gold"
+   },
+   {
+    "hex": "#894426",
+    "anteil": 0.035,
+    "familie": "braun"
+   },
+   {
+    "hex": "#AB5201",
+    "anteil": 0.033,
+    "familie": "orange"
+   },
+   {
+    "hex": "#672A00",
+    "anteil": 0.032,
+    "familie": "braun"
+   },
+   {
+    "hex": "#C96901",
+    "anteil": 0.03,
+    "familie": "orange"
+   },
+   {
+    "hex": "#E07E01",
+    "anteil": 0.027,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FAF025",
+    "anteil": 0.018,
+    "familie": "gold"
+   },
+   {
+    "hex": "#9E502A",
+    "anteil": 0.016,
+    "familie": "orange"
+   },
+   {
+    "hex": "#B56302",
+    "anteil": 0.015,
+    "familie": "orange"
+   },
+   {
+    "hex": "#5C2813",
+    "anteil": 0.013,
+    "familie": "braun"
+   },
+   {
+    "hex": "#B35D31",
+    "anteil": 0.012,
+    "familie": "orange"
+   },
+   {
+    "hex": "#ED8F01",
+    "anteil": 0.012,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FAF456",
+    "anteil": 0.01,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FAF9ED",
+    "anteil": 0.008,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#F9F7CE",
+    "anteil": 0.007,
+    "familie": "creme"
+   },
+   {
+    "hex": "#F9E439",
+    "anteil": 0.007,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F9F6A9",
+    "anteil": 0.005,
+    "familie": "creme"
+   },
+   {
+    "hex": "#E3AC03",
+    "anteil": 0.004,
+    "familie": "gold"
+   }
+  ],
+  "materialien": {
+   "kontur": 0.313,
+   "gold": 0.274,
+   "braun": 0.273,
+   "orange": 0.118,
+   "weiss": 0.011,
+   "creme": 0.011
+  },
+  "rampen": {
+   "braun": {
+    "stufen": 7,
+    "farben": [
+     "#481B05",
+     "#5C2813",
+     "#672A00",
+     "#823700",
+     "#76381F",
+     "#894426",
+     "#964500"
+    ],
+    "hell_dunkel": 47.4,
+    "schritt_mittel": 7.9,
+    "farbton_drift": 7.9,
+    "saett_dunkel": 0.93,
+    "saett_hell": 1.0
+   },
+   "gold": {
+    "stufen": 17,
+    "farben": [
+     "#9E502A",
+     "#AB5201",
+     "#B56302",
+     "#B35D31",
+     "#C96901",
+     "#E07E01",
+     "#ED8F01",
+     "#F59C02",
+     "#E3AC03",
+     "#F8B004",
+     "#F6CD03",
+     "#F9E408",
+     "#F9E439",
+     "#FAF025",
+     "#FAF456",
+     "#F9F6A9",
+     "#F9F7CE"
+    ],
+    "hell_dunkel": 143.9,
+    "schritt_mittel": 9.0,
+    "farbton_drift": 37.6,
+    "saett_dunkel": 0.73,
+    "saett_hell": 0.17
+   }
+  },
+  "rand_pixel": 130,
+  "kontur_dunkel": 0.908,
+  "kontur_licht": 0.008,
+  "kontur_offen": 0.085,
+  "lichtkante_seiten": {
+   "oben": 1.0
+  },
+  "offene_kontur_seiten": {
+   "unten": 0.55,
+   "rechts": 0.18,
+   "links": 0.18,
+   "oben": 0.09
+  },
+  "kontur_dicke": {
+   "1": 0.81,
+   "2": 0.05,
+   "3": 0.01,
+   "4": 0.14
+  },
+  "kontur_farbe": "#0C0601",
+  "kontur_toenung": "warm",
+  "kontur_je_material": {
+   "gold": "#0C0601",
+   "braun": "#0B0501"
+  },
+  "fase_helligkeit": {
+   "oben": 135.5,
+   "unten": 123.5,
+   "rechts": 88.3,
+   "links": 159.2
+  },
+  "fase_oben_minus_unten": 11.9,
+  "fase_links_minus_rechts": 70.9,
+  "innenlinien_anteil": 0.297,
+  "innenlinien_hell": 24.1,
+  "licht_versatz": [
+   -0.031,
+   0.007
+  ],
+  "oben_minus_unten": -7.3,
+  "links_minus_rechts": 17.7,
+  "helligkeit": {
+   "min": 0.0,
+   "max": 250.4,
+   "mittel": 91.0,
+   "std": 73.8
+  },
+  "glanz_pixel": 26,
+  "glanz_anteil": 0.023,
+  "glanz_flecken": 16,
+  "glanz_fleck_groesse": {
+   "1": 10,
+   "2": 2,
+   "3": 4
+  },
+  "glanz_seiten": {
+   "oben": 0.35,
+   "links": 0.35,
+   "unten": 0.27,
+   "rechts": 0.04
+  },
+  "glanz_vor_dunkel_unten_rechts": 0.38,
+  "funkeln": [],
+  "fuellgrad_bbox": 0.802,
+  "detaildichte": 0.43,
+  "flecken": 628,
+  "fleck_mittel": 1.8,
+  "einzelpixel": 450,
+  "einzelpixel_anteil": 0.401,
+  "einzelpixel_rolle": {
+   "glanz": 123,
+   "uebergang": 201,
+   "akzent_dunkel": 112,
+   "kante": 14
+  },
+  "symmetrie_form": 0.86,
+  "symmetrie_farbe": 0.24,
+  "dithering": 0.001,
+  "halbtransparent": 0
+ },
+ {
+  "name": "pack_profi",
+  "size": [
+   35,
+   40
+  ],
+  "pixel": 1128,
+  "farben_exakt": 1036,
+  "farben_gemeint": 48,
+  "farben_selten": 28,
+  "rauschen_mittel": 7.9,
+  "rauschen_max": 23.8,
+  "palette": [
+   {
+    "hex": "#040305",
+    "anteil": 0.129,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#25293E",
+    "anteil": 0.083,
+    "familie": "blau"
+   },
+   {
+    "hex": "#6B6F85",
+    "anteil": 0.065,
+    "familie": "blau"
+   },
+   {
+    "hex": "#270C03",
+    "anteil": 0.059,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#80849B",
+    "anteil": 0.039,
+    "familie": "blau"
+   },
+   {
+    "hex": "#080C1D",
+    "anteil": 0.038,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#373B52",
+    "anteil": 0.038,
+    "familie": "blau"
+   },
+   {
+    "hex": "#371306",
+    "anteil": 0.033,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#191D2D",
+    "anteil": 0.028,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#999EB1",
+    "anteil": 0.023,
+    "familie": "grau"
+   },
+   {
+    "hex": "#585B74",
+    "anteil": 0.02,
+    "familie": "blau"
+   },
+   {
+    "hex": "#7F3C20",
+    "anteil": 0.02,
+    "familie": "braun"
+   },
+   {
+    "hex": "#AEB3C2",
+    "anteil": 0.019,
+    "familie": "grau"
+   },
+   {
+    "hex": "#F5F8F9",
+    "anteil": 0.019,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#6C311B",
+    "anteil": 0.017,
+    "familie": "braun"
+   },
+   {
+    "hex": "#ECEEF2",
+    "anteil": 0.017,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#4E200D",
+    "anteil": 0.017,
+    "familie": "braun"
+   },
+   {
+    "hex": "#0018A4",
+    "anteil": 0.017,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#B35D32",
+    "anteil": 0.016,
+    "familie": "orange"
+   },
+   {
+    "hex": "#011987",
+    "anteil": 0.015,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#0028D9",
+    "anteil": 0.014,
+    "familie": "blau"
+   },
+   {
+    "hex": "#0296B0",
+    "anteil": 0.014,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#021A3C",
+    "anteil": 0.014,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#464B64",
+    "anteil": 0.014,
+    "familie": "blau"
+   },
+   {
+    "hex": "#02C9D8",
+    "anteil": 0.013,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#C2C6D2",
+    "anteil": 0.012,
+    "familie": "grau"
+   },
+   {
+    "hex": "#037AF4",
+    "anteil": 0.012,
+    "familie": "blau"
+   },
+   {
+    "hex": "#000E57",
+    "anteil": 0.012,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#012A59",
+    "anteil": 0.012,
+    "familie": "blau"
+   },
+   {
+    "hex": "#03B0C2",
+    "anteil": 0.011,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#07E4EB",
+    "anteil": 0.011,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#003AEC",
+    "anteil": 0.009,
+    "familie": "blau"
+   },
+   {
+    "hex": "#001EC2",
+    "anteil": 0.009,
+    "familie": "blau"
+   },
+   {
+    "hex": "#0258F7",
+    "anteil": 0.007,
+    "familie": "blau"
+   },
+   {
+    "hex": "#017C9D",
+    "anteil": 0.007,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#04B6F2",
+    "anteil": 0.007,
+    "familie": "blau"
+   },
+   {
+    "hex": "#6AF2F5",
+    "anteil": 0.007,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#001472",
+    "anteil": 0.007,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#0394CE",
+    "anteil": 0.006,
+    "familie": "blau"
+   },
+   {
+    "hex": "#006A87",
+    "anteil": 0.006,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#C0EFF8",
+    "anteil": 0.006,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#48F2F3",
+    "anteil": 0.006,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#23D3F5",
+    "anteil": 0.005,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#954A27",
+    "anteil": 0.005,
+    "familie": "braun"
+   },
+   {
+    "hex": "#DEF7F9",
+    "anteil": 0.004,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#039DF5",
+    "anteil": 0.004,
+    "familie": "blau"
+   },
+   {
+    "hex": "#0049CD",
+    "anteil": 0.004,
+    "familie": "blau"
+   },
+   {
+    "hex": "#D5D9E2",
+    "anteil": 0.004,
+    "familie": "grau"
+   }
+  ],
+  "materialien": {
+   "blau": 0.358,
+   "kontur": 0.341,
+   "cyan": 0.105,
+   "grau": 0.068,
+   "braun": 0.063,
+   "weiss": 0.04,
+   "orange": 0.02,
+   "gold": 0.005
+  },
+  "rampen": {
+   "blau": {
+    "stufen": 16,
+    "farben": [
+     "#012A59",
+     "#001EC2",
+     "#25293E",
+     "#0028D9",
+     "#373B52",
+     "#003AEC",
+     "#0049CD",
+     "#464B64",
+     "#0258F7",
+     "#585B74",
+     "#037AF4",
+     "#0394CE",
+     "#6B6F85",
+     "#039DF5",
+     "#80849B",
+     "#04B6F2"
+    ],
+    "hell_dunkel": 100.5,
+    "schritt_mittel": 6.7,
+    "farbton_drift": -16.9,
+    "saett_dunkel": 0.99,
+    "saett_hell": 0.98
+   },
+   "grau": {
+    "stufen": 7,
+    "farben": [
+     "#999EB1",
+     "#AEB3C2",
+     "#C2C6D2",
+     "#D5D9E2",
+     "#ECEEF2",
+     "#DEF7F9",
+     "#F5F8F9"
+    ],
+    "hell_dunkel": 88.5,
+    "schritt_mittel": 14.8,
+    "farbton_drift": -32.5,
+    "saett_dunkel": 0.14,
+    "saett_hell": 0.02
+   },
+   "braun": {
+    "stufen": 4,
+    "farben": [
+     "#4E200D",
+     "#6C311B",
+     "#7F3C20",
+     "#954A27"
+    ],
+    "hell_dunkel": 48.8,
+    "schritt_mittel": 16.3,
+    "farbton_drift": 1.6,
+    "saett_dunkel": 0.83,
+    "saett_hell": 0.74
+   },
+   "cyan": {
+    "stufen": 10,
+    "farben": [
+     "#006A87",
+     "#017C9D",
+     "#0296B0",
+     "#03B0C2",
+     "#02C9D8",
+     "#23D3F5",
+     "#07E4EB",
+     "#48F2F3",
+     "#6AF2F5",
+     "#C0EFF8"
+    ],
+    "hell_dunkel": 148.4,
+    "schritt_mittel": 16.5,
+    "farbton_drift": -3.2,
+    "saett_dunkel": 1.0,
+    "saett_hell": 0.23
+   }
+  },
+  "rand_pixel": 146,
+  "kontur_dunkel": 0.849,
+  "kontur_licht": 0.007,
+  "kontur_offen": 0.144,
+  "lichtkante_seiten": {
+   "unten": 1.0
+  },
+  "offene_kontur_seiten": {
+   "unten": 0.43,
+   "oben": 0.14,
+   "links": 0.38,
+   "rechts": 0.05
+  },
+  "kontur_dicke": {
+   "1": 0.64,
+   "2": 0.15,
+   "3": 0.09,
+   "4": 0.13
+  },
+  "kontur_farbe": "#070C20",
+  "kontur_toenung": "kuehl",
+  "kontur_je_material": {
+   "blau": "#040A22",
+   "gold": "#06090C",
+   "grau": "#0B1119",
+   "cyan": "#001148"
+  },
+  "fase_helligkeit": {
+   "links": 117.6,
+   "unten": 78.4,
+   "rechts": 77.1,
+   "oben": 132.2
+  },
+  "fase_oben_minus_unten": 53.8,
+  "fase_links_minus_rechts": 40.5,
+  "innenlinien_anteil": 0.406,
+  "innenlinien_hell": 28.3,
+  "licht_versatz": [
+   -0.035,
+   -0.007
+  ],
+  "oben_minus_unten": 2.4,
+  "links_minus_rechts": 12.9,
+  "helligkeit": {
+   "min": 0.0,
+   "max": 251.9,
+   "mittel": 77.2,
+   "std": 66.3
+  },
+  "glanz_pixel": 58,
+  "glanz_anteil": 0.051,
+  "glanz_flecken": 27,
+  "glanz_fleck_groesse": {
+   "1": 14,
+   "2": 6,
+   "3": 2,
+   "4": 2,
+   "5": 2,
+   "6": 1
+  },
+  "glanz_seiten": {
+   "oben": 0.4,
+   "links": 0.26,
+   "rechts": 0.07,
+   "unten": 0.28
+  },
+  "glanz_vor_dunkel_unten_rechts": 0.33,
+  "funkeln": [],
+  "fuellgrad_bbox": 0.806,
+  "detaildichte": 0.503,
+  "flecken": 708,
+  "fleck_mittel": 1.6,
+  "einzelpixel": 535,
+  "einzelpixel_anteil": 0.474,
+  "einzelpixel_rolle": {
+   "uebergang": 227,
+   "glanz": 129,
+   "akzent_dunkel": 148,
+   "kante": 31
+  },
+  "symmetrie_form": 0.84,
+  "symmetrie_farbe": 0.2,
+  "dithering": 0.01,
+  "halbtransparent": 0
+ },
+ {
+  "name": "pack_ultimate",
+  "size": [
+   37,
+   40
+  ],
+  "pixel": 1123,
+  "farben_exakt": 1102,
+  "farben_gemeint": 49,
+  "farben_selten": 63,
+  "rauschen_mittel": 9.2,
+  "rauschen_max": 27.2,
+  "palette": [
+   {
+    "hex": "#F7B603",
+    "anteil": 0.063,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F9DC09",
+    "anteil": 0.061,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F39802",
+    "anteil": 0.056,
+    "familie": "gold"
+   },
+   {
+    "hex": "#140401",
+    "anteil": 0.046,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#944400",
+    "anteil": 0.045,
+    "familie": "braun"
+   },
+   {
+    "hex": "#2F0F02",
+    "anteil": 0.037,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#690206",
+    "anteil": 0.03,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#460402",
+    "anteil": 0.028,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#01760C",
+    "anteil": 0.028,
+    "familie": "gruen"
+   },
+   {
+    "hex": "#E68502",
+    "anteil": 0.028,
+    "familie": "gold"
+   },
+   {
+    "hex": "#AD0211",
+    "anteil": 0.028,
+    "familie": "rot"
+   },
+   {
+    "hex": "#F9EA20",
+    "anteil": 0.026,
+    "familie": "gold"
+   },
+   {
+    "hex": "#632A01",
+    "anteil": 0.026,
+    "familie": "braun"
+   },
+   {
+    "hex": "#4A2100",
+    "anteil": 0.025,
+    "familie": "braun"
+   },
+   {
+    "hex": "#031D02",
+    "anteil": 0.023,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#823701",
+    "anteil": 0.022,
+    "familie": "braun"
+   },
+   {
+    "hex": "#F7F9F2",
+    "anteil": 0.021,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#B35601",
+    "anteil": 0.021,
+    "familie": "orange"
+   },
+   {
+    "hex": "#DB7000",
+    "anteil": 0.019,
+    "familie": "orange"
+   },
+   {
+    "hex": "#C46A01",
+    "anteil": 0.019,
+    "familie": "orange"
+   },
+   {
+    "hex": "#035708",
+    "anteil": 0.017,
+    "familie": "gruen"
+   },
+   {
+    "hex": "#90020C",
+    "anteil": 0.017,
+    "familie": "rot"
+   },
+   {
+    "hex": "#019714",
+    "anteil": 0.016,
+    "familie": "gruen"
+   },
+   {
+    "hex": "#F9F03E",
+    "anteil": 0.014,
+    "familie": "gold"
+   },
+   {
+    "hex": "#9C5800",
+    "anteil": 0.013,
+    "familie": "gold"
+   },
+   {
+    "hex": "#02B81B",
+    "anteil": 0.012,
+    "familie": "gruen"
+   },
+   {
+    "hex": "#028CD3",
+    "anteil": 0.012,
+    "familie": "blau"
+   },
+   {
+    "hex": "#FAF696",
+    "anteil": 0.011,
+    "familie": "creme"
+   },
+   {
+    "hex": "#C50512",
+    "anteil": 0.011,
+    "familie": "rot"
+   },
+   {
+    "hex": "#06DF36",
+    "anteil": 0.011,
+    "familie": "gruen"
+   },
+   {
+    "hex": "#794703",
+    "anteil": 0.011,
+    "familie": "braun"
+   },
+   {
+    "hex": "#FAF379",
+    "anteil": 0.01,
+    "familie": "gold"
+   },
+   {
+    "hex": "#06D0F3",
+    "anteil": 0.009,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#A2F4F9",
+    "anteil": 0.009,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#EC1315",
+    "anteil": 0.008,
+    "familie": "rot"
+   },
+   {
+    "hex": "#053704",
+    "anteil": 0.007,
+    "familie": "gruen"
+   },
+   {
+    "hex": "#01B8EA",
+    "anteil": 0.006,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#E0B107",
+    "anteil": 0.006,
+    "familie": "gold"
+   },
+   {
+    "hex": "#17DFF8",
+    "anteil": 0.006,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#F6F5C3",
+    "anteil": 0.005,
+    "familie": "creme"
+   },
+   {
+    "hex": "#0257A2",
+    "anteil": 0.005,
+    "familie": "blau"
+   },
+   {
+    "hex": "#F9F062",
+    "anteil": 0.005,
+    "familie": "gold"
+   },
+   {
+    "hex": "#C9F8FA",
+    "anteil": 0.004,
+    "familie": "cyan"
+   },
+   {
+    "hex": "#0028CE",
+    "anteil": 0.004,
+    "familie": "blau"
+   },
+   {
+    "hex": "#F5CCC6",
+    "anteil": 0.004,
+    "familie": "rot"
+   },
+   {
+    "hex": "#AF6B02",
+    "anteil": 0.004,
+    "familie": "gold"
+   },
+   {
+    "hex": "#1AF04B",
+    "anteil": 0.004,
+    "familie": "gruen"
+   },
+   {
+    "hex": "#006CBF",
+    "anteil": 0.004,
+    "familie": "blau"
+   },
+   {
+    "hex": "#CA7C02",
+    "anteil": 0.004,
+    "familie": "gold"
+   }
+  ],
+  "materialien": {
+   "gold": 0.307,
+   "kontur": 0.166,
+   "braun": 0.121,
+   "gruen": 0.114,
+   "orange": 0.08,
+   "rot": 0.069,
+   "cyan": 0.041,
+   "blau": 0.039,
+   "weiss": 0.028,
+   "dunkelrot": 0.02,
+   "creme": 0.014
+  },
+  "rampen": {
+   "gold": {
+    "stufen": 17,
+    "farben": [
+     "#9C5800",
+     "#B35601",
+     "#AF6B02",
+     "#C46A01",
+     "#DB7000",
+     "#CA7C02",
+     "#E68502",
+     "#F39802",
+     "#E0B107",
+     "#F7B603",
+     "#F9DC09",
+     "#F9EA20",
+     "#F9F03E",
+     "#F9F062",
+     "#FAF379",
+     "#FAF696",
+     "#F6F5C3"
+    ],
+    "hell_dunkel": 141.3,
+    "schritt_mittel": 8.8,
+    "farbton_drift": 25.0,
+    "saett_dunkel": 1.0,
+    "saett_hell": 0.21
+   },
+   "braun": {
+    "stufen": 5,
+    "farben": [
+     "#4A2100",
+     "#632A01",
+     "#823701",
+     "#794703",
+     "#944400"
+    ],
+    "hell_dunkel": 42.7,
+    "schritt_mittel": 10.7,
+    "farbton_drift": 0.8,
+    "saett_dunkel": 1.0,
+    "saett_hell": 1.0
+   },
+   "gruen": {
+    "stufen": 7,
+    "farben": [
+     "#053704",
+     "#035708",
+     "#01760C",
+     "#019714",
+     "#02B81B",
+     "#06DF36",
+     "#1AF04B"
+    ],
+    "hell_dunkel": 123.0,
+    "schritt_mittel": 20.5,
+    "farbton_drift": 14.9,
+    "saett_dunkel": 0.93,
+    "saett_hell": 0.89
+   },
+   "rot": {
+    "stufen": 5,
+    "farben": [
+     "#90020C",
+     "#AD0211",
+     "#C50512",
+     "#EC1315",
+     "#F5CCC6"
+    ],
+    "hell_dunkel": 170.0,
+    "schritt_mittel": 42.5,
+    "farbton_drift": 11.9,
+    "saett_dunkel": 0.99,
+    "saett_hell": 0.19
+   },
+   "blau": {
+    "stufen": 4,
+    "farben": [
+     "#0028CE",
+     "#0257A2",
+     "#006CBF",
+     "#028CD3"
+    ],
+    "hell_dunkel": 59.9,
+    "schritt_mittel": 20.0,
+    "farbton_drift": -28.0,
+    "saett_dunkel": 1.0,
+    "saett_hell": 0.99
+   },
+   "cyan": {
+    "stufen": 5,
+    "farben": [
+     "#01B8EA",
+     "#06D0F3",
+     "#17DFF8",
+     "#A2F4F9",
+     "#C9F8FA"
+    ],
+    "hell_dunkel": 99.2,
+    "schritt_mittel": 24.8,
+    "farbton_drift": -10.4,
+    "saett_dunkel": 1.0,
+    "saett_hell": 0.2
+   }
+  },
+  "rand_pixel": 144,
+  "kontur_dunkel": 0.389,
+  "kontur_licht": 0.118,
+  "kontur_offen": 0.493,
+  "lichtkante_seiten": {
+   "links": 0.71,
+   "oben": 0.29
+  },
+  "offene_kontur_seiten": {
+   "unten": 0.21,
+   "links": 0.31,
+   "rechts": 0.31,
+   "oben": 0.17
+  },
+  "kontur_dicke": {
+   "1": 0.8,
+   "2": 0.18,
+   "3": 0.02
+  },
+  "kontur_farbe": "#161204",
+  "kontur_toenung": "warm",
+  "kontur_je_material": {
+   "gold": "#1C0C02",
+   "braun": "#120601",
+   "gruen": "#042203"
+  },
+  "fase_helligkeit": {
+   "links": 173.5,
+   "rechts": 115.7,
+   "oben": 131.1,
+   "unten": 146.0
+  },
+  "fase_oben_minus_unten": -14.9,
+  "fase_links_minus_rechts": 57.8,
+  "innenlinien_anteil": 0.243,
+  "innenlinien_hell": 34.8,
+  "licht_versatz": [
+   -0.031,
+   -0.004
+  ],
+  "oben_minus_unten": 6.2,
+  "links_minus_rechts": 22.0,
+  "helligkeit": {
+   "min": 2.1,
+   "max": 251.1,
+   "mittel": 114.5,
+   "std": 71.9
+  },
+  "glanz_pixel": 69,
+  "glanz_anteil": 0.062,
+  "glanz_flecken": 39,
+  "glanz_fleck_groesse": {
+   "1": 29,
+   "2": 5,
+   "3": 1,
+   "4": 1,
+   "6": 3
+  },
+  "glanz_seiten": {
+   "unten": 0.28,
+   "oben": 0.33,
+   "links": 0.2,
+   "rechts": 0.19
+  },
+  "glanz_vor_dunkel_unten_rechts": 0.46,
+  "funkeln": [
+   {
+    "pixel": 1,
+    "breite": 1,
+    "hoehe": 1,
+    "kreuz": 1.0,
+    "kern": "#857047",
+    "kern_mitte": true,
+    "spitzen": "#857047"
+   },
+   {
+    "pixel": 1,
+    "breite": 1,
+    "hoehe": 1,
+    "kreuz": 1.0,
+    "kern": "#6A544E",
+    "kern_mitte": true,
+    "spitzen": "#6A544E"
+   },
+   {
+    "pixel": 1,
+    "breite": 1,
+    "hoehe": 1,
+    "kreuz": 1.0,
+    "kern": "#8A7030",
+    "kern_mitte": true,
+    "spitzen": "#8A7030"
+   },
+   {
+    "pixel": 1,
+    "breite": 1,
+    "hoehe": 1,
+    "kreuz": 1.0,
+    "kern": "#775512",
+    "kern_mitte": true,
+    "spitzen": "#775512"
+   },
+   {
+    "pixel": 1,
+    "breite": 1,
+    "hoehe": 1,
+    "kreuz": 1.0,
+    "kern": "#CCAE28",
+    "kern_mitte": true,
+    "spitzen": "#CCAE28"
+   },
+   {
+    "pixel": 1,
+    "breite": 1,
+    "hoehe": 1,
+    "kreuz": 1.0,
+    "kern": "#FAEC74",
+    "kern_mitte": true,
+    "spitzen": "#FAEC74"
+   }
+  ],
+  "fuellgrad_bbox": 0.774,
+  "detaildichte": 0.657,
+  "flecken": 901,
+  "fleck_mittel": 1.2,
+  "einzelpixel": 767,
+  "einzelpixel_anteil": 0.687,
+  "einzelpixel_rolle": {
+   "uebergang": 223,
+   "glanz": 253,
+   "akzent_dunkel": 265,
+   "kante": 21
+  },
+  "symmetrie_form": 0.9,
+  "symmetrie_farbe": 0.15,
+  "dithering": 0.004,
+  "halbtransparent": 0
+ },
+ {
+  "name": "crown",
+  "size": [
+   43,
+   46
+  ],
+  "pixel": 1341,
+  "farben_exakt": 1169,
+  "farben_gemeint": 41,
+  "farben_selten": 29,
+  "rauschen_mittel": 7.0,
+  "rauschen_max": 24.4,
+  "palette": [
+   {
+    "hex": "#F8AD02",
+    "anteil": 0.107,
+    "familie": "gold"
+   },
+   {
+    "hex": "#696875",
+    "anteil": 0.102,
+    "familie": "grau"
+   },
+   {
+    "hex": "#060401",
+    "anteil": 0.101,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#0C0E1D",
+    "anteil": 0.056,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F8E308",
+    "anteil": 0.047,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F7C604",
+    "anteil": 0.044,
+    "familie": "gold"
+   },
+   {
+    "hex": "#CC6801",
+    "anteil": 0.037,
+    "familie": "orange"
+   },
+   {
+    "hex": "#404255",
+    "anteil": 0.031,
+    "familie": "blau"
+   },
+   {
+    "hex": "#FAF9F4",
+    "anteil": 0.031,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#E07B01",
+    "anteil": 0.029,
+    "familie": "orange"
+   },
+   {
+    "hex": "#780206",
+    "anteil": 0.024,
+    "familie": "dunkelrot"
+   },
+   {
+    "hex": "#3D0501",
+    "anteil": 0.023,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#B25300",
+    "anteil": 0.022,
+    "familie": "orange"
+   },
+   {
+    "hex": "#250A02",
+    "anteil": 0.022,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#EF9702",
+    "anteil": 0.022,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F5140A",
+    "anteil": 0.02,
+    "familie": "rot"
+   },
+   {
+    "hex": "#9C4200",
+    "anteil": 0.019,
+    "familie": "orange"
+   },
+   {
+    "hex": "#5C0102",
+    "anteil": 0.018,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#DA030B",
+    "anteil": 0.016,
+    "familie": "rot"
+   },
+   {
+    "hex": "#A50008",
+    "anteil": 0.016,
+    "familie": "rot"
+   },
+   {
+    "hex": "#D1CBCA",
+    "anteil": 0.012,
+    "familie": "grau"
+   },
+   {
+    "hex": "#FAEF1D",
+    "anteil": 0.011,
+    "familie": "gold"
+   },
+   {
+    "hex": "#C0BBBB",
+    "anteil": 0.01,
+    "familie": "grau"
+   },
+   {
+    "hex": "#7F7D87",
+    "anteil": 0.01,
+    "familie": "grau"
+   },
+   {
+    "hex": "#9B979C",
+    "anteil": 0.01,
+    "familie": "grau"
+   },
+   {
+    "hex": "#535464",
+    "anteil": 0.009,
+    "familie": "blau"
+   },
+   {
+    "hex": "#FBA648",
+    "anteil": 0.009,
+    "familie": "orange"
+   },
+   {
+    "hex": "#823500",
+    "anteil": 0.009,
+    "familie": "braun"
+   },
+   {
+    "hex": "#F9F7D4",
+    "anteil": 0.008,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#3F2E0B",
+    "anteil": 0.008,
+    "familie": "braun"
+   },
+   {
+    "hex": "#36384B",
+    "anteil": 0.008,
+    "familie": "blau"
+   },
+   {
+    "hex": "#F9F43D",
+    "anteil": 0.008,
+    "familie": "gold"
+   },
+   {
+    "hex": "#900207",
+    "anteil": 0.008,
+    "familie": "rot"
+   },
+   {
+    "hex": "#1B2034",
+    "anteil": 0.007,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#692700",
+    "anteil": 0.007,
+    "familie": "braun"
+   },
+   {
+    "hex": "#CE8A03",
+    "anteil": 0.007,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F9F461",
+    "anteil": 0.007,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FAF689",
+    "anteil": 0.006,
+    "familie": "gold"
+   },
+   {
+    "hex": "#014FD3",
+    "anteil": 0.005,
+    "familie": "blau"
+   },
+   {
+    "hex": "#061E5D",
+    "anteil": 0.004,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#AAA6A9",
+    "anteil": 0.004,
+    "familie": "grau"
+   }
+  ],
+  "materialien": {
+   "gold": 0.28,
+   "kontur": 0.233,
+   "grau": 0.119,
+   "orange": 0.093,
+   "blau": 0.063,
+   "rot": 0.063,
+   "braun": 0.041,
+   "weiss": 0.036,
+   "dunkelgrau": 0.034,
+   "dunkelrot": 0.025,
+   "creme": 0.009,
+   "cyan": 0.001,
+   "gruen": 0.001
+  },
+  "rampen": {
+   "gold": {
+    "stufen": 14,
+    "farben": [
+     "#9C4200",
+     "#B25300",
+     "#CC6801",
+     "#E07B01",
+     "#CE8A03",
+     "#EF9702",
+     "#F8AD02",
+     "#FBA648",
+     "#F7C604",
+     "#F8E308",
+     "#FAEF1D",
+     "#F9F43D",
+     "#F9F461",
+     "#FAF689"
+    ],
+    "hell_dunkel": 149.4,
+    "schritt_mittel": 11.5,
+    "farbton_drift": 32.5,
+    "saett_dunkel": 1.0,
+    "saett_hell": 0.45
+   },
+   "grau": {
+    "stufen": 8,
+    "farben": [
+     "#696875",
+     "#7F7D87",
+     "#9B979C",
+     "#AAA6A9",
+     "#C0BBBB",
+     "#D1CBCA",
+     "#F9F7D4",
+     "#FAF9F4"
+    ],
+    "hell_dunkel": 142.9,
+    "schritt_mittel": 20.4,
+    "farbton_drift": 165.4,
+    "saett_dunkel": 0.11,
+    "saett_hell": 0.02
+   },
+   "blau": {
+    "stufen": 4,
+    "farben": [
+     "#36384B",
+     "#404255",
+     "#014FD3",
+     "#535464"
+    ],
+    "hell_dunkel": 28.0,
+    "schritt_mittel": 9.3,
+    "farbton_drift": 2.2,
+    "saett_dunkel": 0.28,
+    "saett_hell": 0.17
+   },
+   "rot": {
+    "stufen": 5,
+    "farben": [
+     "#780206",
+     "#900207",
+     "#A50008",
+     "#DA030B",
+     "#F5140A"
+    ],
+    "hell_dunkel": 48.4,
+    "schritt_mittel": 12.1,
+    "farbton_drift": 4.6,
+    "saett_dunkel": 0.98,
+    "saett_hell": 0.96
+   },
+   "braun": {
+    "stufen": 3,
+    "farben": [
+     "#3F2E0B",
+     "#692700",
+     "#823500"
+    ],
+    "hell_dunkel": 22.9,
+    "schritt_mittel": 11.4,
+    "farbton_drift": -15.9,
+    "saett_dunkel": 0.83,
+    "saett_hell": 1.0
+   }
+  },
+  "rand_pixel": 159,
+  "kontur_dunkel": 0.899,
+  "kontur_licht": 0.0,
+  "kontur_offen": 0.101,
+  "lichtkante_seiten": {},
+  "offene_kontur_seiten": {
+   "oben": 0.38,
+   "rechts": 0.5,
+   "links": 0.12
+  },
+  "kontur_dicke": {
+   "1": 0.76,
+   "2": 0.15,
+   "3": 0.02,
+   "4": 0.07
+  },
+  "kontur_farbe": "#0C0A0D",
+  "kontur_toenung": "neutral",
+  "kontur_je_material": {
+   "blau": "#0C0E1C",
+   "gold": "#0A0601",
+   "grau": "#0C0D19"
+  },
+  "fase_helligkeit": {
+   "oben": 166.9,
+   "rechts": 122.5,
+   "unten": 90.6,
+   "links": 161.5
+  },
+  "fase_oben_minus_unten": 76.3,
+  "fase_links_minus_rechts": 39.1,
+  "innenlinien_anteil": 0.211,
+  "innenlinien_hell": 26.2,
+  "licht_versatz": [
+   -0.01,
+   -0.015
+  ],
+  "oben_minus_unten": 6.4,
+  "links_minus_rechts": 10.8,
+  "helligkeit": {
+   "min": 0.0,
+   "max": 252.0,
+   "mittel": 105.2,
+   "std": 73.6
+  },
+  "glanz_pixel": 52,
+  "glanz_anteil": 0.041,
+  "glanz_flecken": 19,
+  "glanz_fleck_groesse": {
+   "1": 5,
+   "2": 8,
+   "3": 3,
+   "6": 3
+  },
+  "glanz_seiten": {
+   "oben": 0.42,
+   "links": 0.25,
+   "unten": 0.13,
+   "rechts": 0.19
+  },
+  "glanz_vor_dunkel_unten_rechts": 0.32,
+  "funkeln": [
+   {
+    "pixel": 18,
+    "breite": 7,
+    "hoehe": 7,
+    "kreuz": 0.72,
+    "kern": "#FCFCFC",
+    "kern_mitte": true,
+    "spitzen": "#4D4012"
+   },
+   {
+    "pixel": 14,
+    "breite": 6,
+    "hoehe": 6,
+    "kreuz": 1.0,
+    "kern": "#FCFCF8",
+    "kern_mitte": true,
+    "spitzen": "#42330E"
+   },
+   {
+    "pixel": 14,
+    "breite": 5,
+    "hoehe": 6,
+    "kreuz": 0.86,
+    "kern": "#FCFCFC",
+    "kern_mitte": true,
+    "spitzen": "#F9A702"
+   },
+   {
+    "pixel": 12,
+    "breite": 5,
+    "hoehe": 6,
+    "kreuz": 1.0,
+    "kern": "#FBFCFC",
+    "kern_mitte": true,
+    "spitzen": "#58430F"
+   }
+  ],
+  "fuellgrad_bbox": 0.697,
+  "detaildichte": 0.467,
+  "flecken": 629,
+  "fleck_mittel": 2.0,
+  "einzelpixel": 445,
+  "einzelpixel_anteil": 0.347,
+  "einzelpixel_rolle": {
+   "glanz": 153,
+   "uebergang": 166,
+   "akzent_dunkel": 113,
+   "kante": 13
+  },
+  "symmetrie_form": 0.96,
+  "symmetrie_farbe": 0.46,
+  "dithering": 0.003,
+  "halbtransparent": 0
+ },
+ {
+  "name": "ticket",
+  "size": [
+   47,
+   44
+  ],
+  "pixel": 1286,
+  "farben_exakt": 1055,
+  "farben_gemeint": 24,
+  "farben_selten": 27,
+  "rauschen_mittel": 6.8,
+  "rauschen_max": 25.0,
+  "palette": [
+   {
+    "hex": "#FAE002",
+    "anteil": 0.266,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FABE02",
+    "anteil": 0.233,
+    "familie": "gold"
+   },
+   {
+    "hex": "#060301",
+    "anteil": 0.109,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#E98001",
+    "anteil": 0.041,
+    "familie": "orange"
+   },
+   {
+    "hex": "#641F00",
+    "anteil": 0.034,
+    "familie": "braun"
+   },
+   {
+    "hex": "#7A2A00",
+    "anteil": 0.033,
+    "familie": "braun"
+   },
+   {
+    "hex": "#D66A01",
+    "anteil": 0.03,
+    "familie": "orange"
+   },
+   {
+    "hex": "#F7F9F4",
+    "anteil": 0.027,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#F3A501",
+    "anteil": 0.027,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FAF00E",
+    "anteil": 0.02,
+    "familie": "gold"
+   },
+   {
+    "hex": "#AE4600",
+    "anteil": 0.016,
+    "familie": "orange"
+   },
+   {
+    "hex": "#C75D00",
+    "anteil": 0.016,
+    "familie": "orange"
+   },
+   {
+    "hex": "#150D05",
+    "anteil": 0.016,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#04ABE8",
+    "anteil": 0.015,
+    "familie": "blau"
+   },
+   {
+    "hex": "#F9F7CC",
+    "anteil": 0.011,
+    "familie": "creme"
+   },
+   {
+    "hex": "#181F1A",
+    "anteil": 0.011,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F9F32C",
+    "anteil": 0.01,
+    "familie": "gold"
+   },
+   {
+    "hex": "#0295DE",
+    "anteil": 0.009,
+    "familie": "blau"
+   },
+   {
+    "hex": "#A75A02",
+    "anteil": 0.006,
+    "familie": "orange"
+   },
+   {
+    "hex": "#FAF8AA",
+    "anteil": 0.005,
+    "familie": "creme"
+   },
+   {
+    "hex": "#C27B02",
+    "anteil": 0.005,
+    "familie": "gold"
+   },
+   {
+    "hex": "#0F3748",
+    "anteil": 0.005,
+    "familie": "blau"
+   },
+   {
+    "hex": "#D69C02",
+    "anteil": 0.005,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FAF359",
+    "anteil": 0.005,
+    "familie": "gold"
+   }
+  ],
+  "materialien": {
+   "gold": 0.599,
+   "kontur": 0.141,
+   "orange": 0.089,
+   "braun": 0.078,
+   "blau": 0.035,
+   "weiss": 0.03,
+   "cyan": 0.015,
+   "creme": 0.013
+  },
+  "rampen": {
+   "gold": {
+    "stufen": 15,
+    "farben": [
+     "#AE4600",
+     "#A75A02",
+     "#C75D00",
+     "#D66A01",
+     "#C27B02",
+     "#E98001",
+     "#D69C02",
+     "#F3A501",
+     "#FABE02",
+     "#FAE002",
+     "#FAF00E",
+     "#F9F32C",
+     "#FAF359",
+     "#FAF8AA",
+     "#F9F7CC"
+    ],
+    "hell_dunkel": 149.6,
+    "schritt_mittel": 10.7,
+    "farbton_drift": 33.2,
+    "saett_dunkel": 1.0,
+    "saett_hell": 0.18
+   },
+   "braun": {
+    "stufen": 2,
+    "farben": [
+     "#641F00",
+     "#7A2A00"
+    ],
+    "hell_dunkel": 13.0,
+    "schritt_mittel": 13.0,
+    "farbton_drift": 2.1,
+    "saett_dunkel": 1.0,
+    "saett_hell": 1.0
+   },
+   "blau": {
+    "stufen": 3,
+    "farben": [
+     "#0F3748",
+     "#0295DE",
+     "#04ABE8"
+    ],
+    "hell_dunkel": 83.0,
+    "schritt_mittel": 41.6,
+    "farbton_drift": -1.8,
+    "saett_dunkel": 0.79,
+    "saett_hell": 0.98
+   }
+  },
+  "rand_pixel": 134,
+  "kontur_dunkel": 0.993,
+  "kontur_licht": 0.0,
+  "kontur_offen": 0.007,
+  "lichtkante_seiten": {},
+  "offene_kontur_seiten": {
+   "oben": 1.0
+  },
+  "kontur_dicke": {
+   "1": 0.49,
+   "2": 0.28,
+   "3": 0.18,
+   "4": 0.05
+  },
+  "kontur_farbe": "#090806",
+  "kontur_toenung": "warm",
+  "kontur_je_material": {
+   "grau": "#030200",
+   "braun": "#060301",
+   "gold": "#060201"
+  },
+  "fase_helligkeit": {
+   "rechts": 124.8,
+   "unten": 142.0,
+   "oben": 193.3,
+   "links": 179.5
+  },
+  "fase_oben_minus_unten": 51.3,
+  "fase_links_minus_rechts": 54.7,
+  "innenlinien_anteil": 0.098,
+  "innenlinien_hell": 32.9,
+  "licht_versatz": [
+   -0.007,
+   -0.009
+  ],
+  "oben_minus_unten": 11.5,
+  "links_minus_rechts": 4.5,
+  "helligkeit": {
+   "min": 0.0,
+   "max": 249.8,
+   "mittel": 149.9,
+   "std": 75.5
+  },
+  "glanz_pixel": 45,
+  "glanz_anteil": 0.037,
+  "glanz_flecken": 16,
+  "glanz_fleck_groesse": {
+   "1": 10,
+   "2": 2,
+   "5": 1,
+   "6": 3
+  },
+  "glanz_seiten": {
+   "links": 0.44,
+   "oben": 0.51,
+   "rechts": 0.04
+  },
+  "glanz_vor_dunkel_unten_rechts": 0.19,
+  "funkeln": [
+   {
+    "pixel": 26,
+    "breite": 7,
+    "hoehe": 8,
+    "kreuz": 0.77,
+    "kern": "#FCFBFB",
+    "kern_mitte": true,
+    "spitzen": "#086794"
+   },
+   {
+    "pixel": 21,
+    "breite": 7,
+    "hoehe": 8,
+    "kreuz": 0.81,
+    "kern": "#FCFCFC",
+    "kern_mitte": true,
+    "spitzen": "#103543"
+   },
+   {
+    "pixel": 16,
+    "breite": 5,
+    "hoehe": 6,
+    "kreuz": 0.88,
+    "kern": "#F4FAFB",
+    "kern_mitte": true,
+    "spitzen": "#0E2E3D"
+   },
+   {
+    "pixel": 14,
+    "breite": 5,
+    "hoehe": 6,
+    "kreuz": 1.0,
+    "kern": "#EBF7FB",
+    "kern_mitte": true,
+    "spitzen": "#0C394F"
+   }
+  ],
+  "fuellgrad_bbox": 0.585,
+  "detaildichte": 0.389,
+  "flecken": 457,
+  "fleck_mittel": 2.6,
+  "einzelpixel": 327,
+  "einzelpixel_anteil": 0.27,
+  "einzelpixel_rolle": {
+   "akzent_dunkel": 87,
+   "kante": 20,
+   "uebergang": 100,
+   "glanz": 120
+  },
+  "symmetrie_form": 0.75,
+  "symmetrie_farbe": 0.3,
+  "dithering": 0.004,
+  "halbtransparent": 0
+ },
+ {
+  "name": "crate",
+  "size": [
+   48,
+   45
+  ],
+  "pixel": 1413,
+  "farben_exakt": 1204,
+  "farben_gemeint": 28,
+  "farben_selten": 25,
+  "rauschen_mittel": 6.7,
+  "rauschen_max": 29.2,
+  "palette": [
+   {
+    "hex": "#080301",
+    "anteil": 0.149,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#D10B19",
+    "anteil": 0.103,
+    "familie": "rot"
+   },
+   {
+    "hex": "#F8A502",
+    "anteil": 0.073,
+    "familie": "gold"
+   },
+   {
+    "hex": "#FAF9F8",
+    "anteil": 0.063,
+    "familie": "weiss"
+   },
+   {
+    "hex": "#980517",
+    "anteil": 0.049,
+    "familie": "rot"
+   },
+   {
+    "hex": "#943E01",
+    "anteil": 0.048,
+    "familie": "braun"
+   },
+   {
+    "hex": "#830414",
+    "anteil": 0.046,
+    "familie": "dunkelrot"
+   },
+   {
+    "hex": "#E31117",
+    "anteil": 0.043,
+    "familie": "rot"
+   },
+   {
+    "hex": "#680312",
+    "anteil": 0.042,
+    "familie": "dunkelrot"
+   },
+   {
+    "hex": "#4E0411",
+    "anteil": 0.041,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#7E3201",
+    "anteil": 0.031,
+    "familie": "braun"
+   },
+   {
+    "hex": "#F8D905",
+    "anteil": 0.03,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F8BF03",
+    "anteil": 0.028,
+    "familie": "gold"
+   },
+   {
+    "hex": "#220404",
+    "anteil": 0.026,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F62817",
+    "anteil": 0.025,
+    "familie": "rot"
+   },
+   {
+    "hex": "#A84A01",
+    "anteil": 0.025,
+    "familie": "orange"
+   },
+   {
+    "hex": "#B00617",
+    "anteil": 0.024,
+    "familie": "rot"
+   },
+   {
+    "hex": "#390A0B",
+    "anteil": 0.021,
+    "familie": "kontur"
+   },
+   {
+    "hex": "#F18C01",
+    "anteil": 0.016,
+    "familie": "gold"
+   },
+   {
+    "hex": "#F65302",
+    "anteil": 0.015,
+    "familie": "orange"
+   },
+   {
+    "hex": "#F93E1E",
+    "anteil": 0.013,
+    "familie": "rot"
+   },
+   {
+    "hex": "#F7E507",
+    "anteil": 0.011,
+    "familie": "gold"
+   },
+   {
+    "hex": "#652501",
+    "anteil": 0.008,
+    "familie": "braun"
+   },
+   {
+    "hex": "#4D1F09",
+    "anteil": 0.007,
+    "familie": "braun"
+   },
+   {
+    "hex": "#FA5D21",
+    "anteil": 0.006,
+    "familie": "orange"
+   },
+   {
+    "hex": "#F7EE1B",
+    "anteil": 0.005,
+    "familie": "gold"
+   },
+   {
+    "hex": "#B85D03",
+    "anteil": 0.005,
+    "familie": "orange"
+   },
+   {
+    "hex": "#E76C7A",
+    "anteil": 0.004,
+    "familie": "rot"
+   }
+  ],
+  "materialien": {
+   "rot": 0.268,
+   "kontur": 0.249,
+   "gold": 0.18,
+   "braun": 0.084,
+   "dunkelrot": 0.076,
+   "orange": 0.071,
+   "weiss": 0.065,
+   "creme": 0.005,
+   "grau": 0.001
+  },
+  "rampen": {
+   "rot": {
+    "stufen": 9,
+    "farben": [
+     "#680312",
+     "#830414",
+     "#980517",
+     "#B00617",
+     "#D10B19",
+     "#E31117",
+     "#F62817",
+     "#F93E1E",
+     "#E76C7A"
+    ],
+    "hell_dunkel": 111.5,
+    "schritt_mittel": 13.9,
+    "farbton_drift": 2.1,
+    "saett_dunkel": 0.97,
+    "saett_hell": 0.53
+   },
+   "gold": {
+    "stufen": 10,
+    "farben": [
+     "#A84A01",
+     "#B85D03",
+     "#F65302",
+     "#FA5D21",
+     "#F18C01",
+     "#F8A502",
+     "#F8BF03",
+     "#F8D905",
+     "#F7E507",
+     "#F7EE1B"
+    ],
+    "hell_dunkel": 122.9,
+    "schritt_mittel": 13.7,
+    "farbton_drift": 31.3,
+    "saett_dunkel": 0.99,
+    "saett_hell": 0.89
+   },
+   "braun": {
+    "stufen": 4,
+    "farben": [
+     "#4D1F09",
+     "#652501",
+     "#7E3201",
+     "#943E01"
+    ],
+    "hell_dunkel": 38.5,
+    "schritt_mittel": 12.8,
+    "farbton_drift": 5.5,
+    "saett_dunkel": 0.88,
+    "saett_hell": 0.99
+   }
+  },
+  "rand_pixel": 149,
+  "kontur_dunkel": 0.886,
+  "kontur_licht": 0.007,
+  "kontur_offen": 0.107,
+  "lichtkante_seiten": {
+   "unten": 1.0
+  },
+  "offene_kontur_seiten": {
+   "rechts": 0.44,
+   "links": 0.5,
+   "oben": 0.06
+  },
+  "kontur_dicke": {
+   "1": 0.77,
+   "2": 0.07,
+   "3": 0.05,
+   "4": 0.11
+  },
+  "kontur_farbe": "#0D0402",
+  "kontur_toenung": "warm",
+  "kontur_je_material": {
+   "gold": "#0C0501",
+   "braun": "#040200",
+   "grau": "#130605",
+   "rot": "#150103"
+  },
+  "fase_helligkeit": {
+   "oben": 156.8,
+   "unten": 100.1,
+   "rechts": 89.4,
+   "links": 166.4
+  },
+  "fase_oben_minus_unten": 56.6,
+  "fase_links_minus_rechts": 77.0,
+  "innenlinien_anteil": 0.315,
+  "innenlinien_hell": 30.6,
+  "licht_versatz": [
+   -0.035,
+   -0.009
+  ],
+  "oben_minus_unten": 6.1,
+  "links_minus_rechts": 24.5,
+  "helligkeit": {
+   "min": 0.0,
+   "max": 252.0,
+   "mittel": 89.0,
+   "std": 73.5
+  },
+  "glanz_pixel": 100,
+  "glanz_anteil": 0.072,
+  "glanz_flecken": 11,
+  "glanz_fleck_groesse": {
+   "1": 4,
+   "2": 1,
+   "3": 2,
+   "5": 1,
+   "6": 3
+  },
+  "glanz_seiten": {
+   "links": 0.61,
+   "oben": 0.2,
+   "unten": 0.18,
+   "rechts": 0.01
+  },
+  "glanz_vor_dunkel_unten_rechts": 0.55,
+  "funkeln": [
+   {
+    "pixel": 19,
+    "breite": 6,
+    "hoehe": 7,
+    "kreuz": 0.84,
+    "kern": "#FAF718",
+    "kern_mitte": true,
+    "spitzen": "#4A1E0D"
+   },
+   {
+    "pixel": 13,
+    "breite": 5,
+    "hoehe": 5,
+    "kreuz": 0.69,
+    "kern": "#F8F77A",
+    "kern_mitte": true,
+    "spitzen": "#7B2908"
+   }
+  ],
+  "fuellgrad_bbox": 0.719,
+  "detaildichte": 0.381,
+  "flecken": 501,
+  "fleck_mittel": 2.8,
+  "einzelpixel": 329,
+  "einzelpixel_anteil": 0.238,
+  "einzelpixel_rolle": {
+   "uebergang": 149,
+   "akzent_dunkel": 87,
+   "glanz": 76,
+   "kante": 17
+  },
+  "symmetrie_form": 0.92,
+  "symmetrie_farbe": 0.12,
+  "dithering": 0.001,
+  "halbtransparent": 0
+ }
+]
