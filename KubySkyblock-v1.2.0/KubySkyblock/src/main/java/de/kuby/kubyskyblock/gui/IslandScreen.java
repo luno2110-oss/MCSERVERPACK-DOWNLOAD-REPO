@@ -63,7 +63,24 @@ public final class IslandScreen {
                        List<Up> ups, List<Member> members, int limit, Consumer<Player> home, Consumer<Player> setHome,
                        Consumer<Player> toggle, Consumer<Player> top, Consumer<Player> invite, Consumer<Player> leave,
                        Consumer<Player> recalc, Consumer<Player> progress, Consumer<Player> reset, Consumer<Player> abandon,
-                       String resetHint, Consumer<Player> access, Consumer<Player> limits, List<StageRow> stages) {
+                       String resetHint, Consumer<Player> access, Consumer<Player> limits, List<StageRow> stages,
+                       int tab, int page, java.util.function.BiFunction<Integer, Integer, Consumer<Player>> go) {
+        public View(String name, long level, int rank, long points, long nextLevel, boolean open, boolean isOwner, long coins,
+                    List<Up> ups, List<Member> members, int limit, Consumer<Player> home, Consumer<Player> setHome,
+                    Consumer<Player> toggle, Consumer<Player> top, Consumer<Player> invite, Consumer<Player> leave,
+                    Consumer<Player> recalc, Consumer<Player> progress, Consumer<Player> reset, Consumer<Player> abandon, String resetHint,
+                    Consumer<Player> access, Consumer<Player> limits, List<StageRow> stages) {
+            this(name, level, rank, points, nextLevel, open, isOwner, coins, ups, members, limit, home, setHome, toggle, top, invite, leave,
+                    recalc, progress, reset, abandon, resetHint, access, limits, stages, 0, 0, null);
+        }
+
+        /** Dieselbe Ansicht auf Reiter tab, Seite page. */
+        public View at(int tab, int page) {
+            return new View(name, level, rank, points, nextLevel, open, isOwner, coins, ups, members, limit, home, setHome, toggle, top,
+                    invite, leave, recalc, progress, reset, abandon, resetHint, access, limits, stages, tab, page,
+                    go != null ? go : (t, pg) -> pl -> { });
+        }
+
         public View(String name, long level, int rank, long points, long nextLevel, boolean open, boolean isOwner, long coins,
                     List<Up> ups, List<Member> members, int limit, Consumer<Player> home, Consumer<Player> setHome,
                     Consumer<Player> toggle, Consumer<Player> top, Consumer<Player> invite, Consumer<Player> leave,
@@ -117,6 +134,11 @@ public final class IslandScreen {
     // =================================================================================================================
     // Öffnen
     // =================================================================================================================
+
+    /** Gewählter Reiter und Seite je Spieler (Upgrades, Mitglieder, Insel). */
+    private static final java.util.Map<UUID, int[]> TAB = new java.util.concurrent.ConcurrentHashMap<>();
+    static final String[] TABS = {"Upgrades", "Mitglieder", "Insel & Stufen"};
+    static final int MEMBERS_PER = 7;
 
     /** Insel-Menü; ohne Insel die Wahl der Vorlage. */
     public static void open(Player p) {
@@ -210,6 +232,7 @@ public final class IslandScreen {
                     }) : null));
         }
         long left = is.resetCooldownLeft(i);
+        int[] st = TAB.getOrDefault(id, new int[]{0, 0});
         UiDialog.show(p, canvas(new View(i.name, is.levelOf(i), is.rank(i), i.points, (is.levelOf(i) + 1) * is.perLevel(), i.open, owner,
                 coins, ups, ms, is.memberLimit(i) + 1,
                 run(pl -> is.home(pl, i)),
@@ -239,7 +262,10 @@ public final class IslandScreen {
                         : "Die Insel geht an " + IslandService.nameOf(i.members.iterator().next()) + ". Wirklich aufgeben?", "Aufgeben", q ->
                         feedback(q, is.abandon(q)))) : null,
                 owner && left > 0 ? "Neustart in " + de.kuby.kubyplugins.service.KitService.format(left) : null,
-                manage ? run(IslandScreen::access) : null, run(IslandExtraScreen::limits), stageRows(i))), 330);
+                manage ? run(IslandScreen::access) : null, run(IslandExtraScreen::limits), stageRows(i), st[0], st[1], (t, pg) -> pl -> {
+                    TAB.put(pl.getUniqueId(), new int[]{t, pg});
+                    open(pl);
+                })), 330);
     }
 
     /** Nether- und End-Stufe als kleine Karten (Klick öffnet die Stufen, freigeschaltet: Hinreisen). */
@@ -397,10 +423,24 @@ public final class IslandScreen {
 
     /** Rechte-Tabelle: je Recht die Häkchen für Mitglied, Gast, Besucher; Listen Gäste, Besucher auf der Insel, Gesperrte. */
     public record AccessView(String island, List<String> rights, boolean[][] on, Consumer<Player>[][] toggle, List<Person> guests,
-                             List<Person> visitors, List<Person> banned, Consumer<Player> addGuest, Consumer<Player> addBan, Consumer<Player> back) {}
+                             List<Person> visitors, List<Person> banned, Consumer<Player> addGuest, Consumer<Player> addBan, Consumer<Player> back,
+                             int tab, Canvas.Paging paging, java.util.function.IntFunction<Consumer<Player>> tabGo) {
+        public AccessView(String island, List<String> rights, boolean[][] on, Consumer<Player>[][] toggle, List<Person> guests,
+                          List<Person> visitors, List<Person> banned, Consumer<Player> addGuest, Consumer<Player> addBan, Consumer<Player> back) {
+            this(island, rights, on, toggle, guests, visitors, banned, addGuest, addBan, back, 0, Canvas.Paging.FIRST, null);
+        }
+    }
+
+    /** Reiter: Rechte, Gäste, Besucher, Gesperrt. Leute je Seite: acht Zeilen passen ohne Scrollen. */
+    static final String[] ACCESS_TABS = {"Rechte", "Gäste", "Besucher", "Gesperrt"};
+    static final int PEOPLE_PER = 8;
+
+    public static void access(Player p) {
+        access(p, 0, 0);
+    }
 
     @SuppressWarnings("unchecked")
-    public static void access(Player p) {
+    public static void access(Player p, int tab, int page) {
         IslandService is = sb().islands();
         Island i = is.islandOf(p.getUniqueId());
         if (i == null || !is.canManage(i, p.getUniqueId())) {
@@ -421,7 +461,7 @@ public final class IslandScreen {
                 boolean allowed = role == IslandService.Role.MITGLIED || (right != IslandService.Right.EINLADEN && right != IslandService.Right.UPGRADES);
                 tg[r][k] = allowed ? run(pl -> {
                     feedback(pl, is.toggleRight(pl, role, right));
-                    access(pl);
+                    access(pl, tab, page);
                 }) : null;
             }
         }
@@ -429,7 +469,7 @@ public final class IslandScreen {
         for (UUID g : i.trusted) {
             guests.add(new Person(IslandService.nameOf(g), Bukkit.getPlayer(g) != null, "Entfernen", run(pl -> {
                 feedback(pl, is.trust(pl, g, false));
-                access(pl);
+                access(pl, tab, page);
             }), null, null));
         }
         List<Person> visitors = new ArrayList<>();
@@ -438,26 +478,27 @@ public final class IslandScreen {
             boolean guest = i.trusted.contains(vid);
             visitors.add(new Person(v.getName() + (guest ? " (Gast)" : ""), true, "Rauswerfen", run(pl -> {
                 feedback(pl, is.expel(pl, vid));
-                access(pl);
+                access(pl, tab, page);
             }), "Sperren", run(pl -> confirm(pl, "Spieler sperren", v.getName() + " sperren? Er wird sofort von der Insel geworfen und kann nicht mehr hinein.",
                     "Sperren", q -> {
                         feedback(q, is.ban(q, vid, true));
-                        access(q);
+                        access(q, tab, page);
                     }))));
         }
         List<Person> banned = new ArrayList<>();
         for (UUID b : i.banned) {
             banned.add(new Person(IslandService.nameOf(b), Bukkit.getPlayer(b) != null, "Entsperren", run(pl -> {
                 feedback(pl, is.ban(pl, b, false));
-                access(pl);
+                access(pl, tab, page);
             }), null, null));
         }
         UiDialog.show(p, access(new AccessView(i.name, names, on, tg, guests, visitors, banned,
                 run(pl -> askName(pl, "Gast hinzufügen", "Gäste dürfen auch auf geschlossene Inseln und bekommen die Rechte der Spalte Gast.",
-                        "Hinzufügen", (q, id) -> feedback(q, is.trust(q, id, true)))),
+                        "Hinzufügen", (q, id) -> feedback(q, is.trust(q, id, true)), 1)),
                 run(pl -> askName(pl, "Spieler sperren", "Gesperrte kommen nicht mehr auf deine Insel, auch nicht, wenn sie offen ist.",
-                        "Sperren", (q, id) -> feedback(q, is.ban(q, id, true)))),
-                run(IslandScreen::open))), 330);
+                        "Sperren", (q, id) -> feedback(q, is.ban(q, id, true)), 3)),
+                run(IslandScreen::open), tab, new Canvas.Paging(page, pg -> pl -> access(pl, tab, pg)),
+                t -> pl -> access(pl, t, 0))), 330);
     }
 
     public static Canvas access(AccessView v) {
@@ -467,6 +508,31 @@ public final class IslandScreen {
         c.text(50, 9, Canvas.caps("Rechte & Besucher"), SKY, true);
         c.text(50, 22, Canvas.fit(Canvas.lit(v.island()) + " · Besitzer und Co-Besitzer dürfen alles", false, W - 60), MIST, false);
         int y = 46;
+        // Reiter statt einer langen Seite: Rechte-Tabelle und die drei Listen einzeln
+        int tab = v.tabGo() == null ? -1 : v.tab();
+        if (tab >= 0) {
+            int tw = (W - 9) / 4;
+            for (int k = 0; k < 4; k++) {
+                List<Person> l = k == 1 ? v.guests() : k == 2 ? v.visitors() : k == 3 ? v.banned() : null;
+                String label = ACCESS_TABS[k] + (l == null || l.isEmpty() ? "" : " · " + l.size());
+                int tx = k * (tw + 3);
+                c.smallButton(tx, y, tw, k == tab ? KitData.Small.GOLD_ON : KitData.Small.DARK, Canvas.fit(label, true, tw - 12),
+                        k == tab ? DARK : CLOUD, true);
+                if (k != tab) c.action(tx, y, tw, KitData.SMALL_H, v.tabGo().apply(k), ACCESS_TABS[k] + " zeigen");
+            }
+            y += KitData.SMALL_H + 6;
+        }
+        if (tab > 0) {
+            List<Person> l = tab == 1 ? v.guests() : tab == 2 ? v.visitors() : v.banned();
+            List<Person> shown = Canvas.slice(l, v.paging(), PEOPLE_PER);
+            if (tab == 1) y = people(c, y, "Gäste (Vertrauensliste)", shown, "Noch keine Gäste.", v.addGuest(), "Gast hinzufügen");
+            else if (tab == 2) y = people(c, y, "Besucher auf der Insel", shown, "Gerade ist niemand zu Besuch.", null, null);
+            else y = people(c, y, "Gesperrt", shown, "Niemand gesperrt.", v.addBan(), "Spieler sperren");
+            c.smallButton(0, y, 70, KitData.Small.DARK, "« Insel", CLOUD, false);
+            c.action(0, y, 70, KitData.SMALL_H, v.back(), "Zurück zur Insel");
+            c.pager(y, v.paging(), l.size(), PEOPLE_PER, CLOUD, MIST);
+            return c;
+        }
         y = section(c, y, "Rechte", null);
         String[] cols = {"Mitglied", "Gast", "Besucher"};
         int cx0 = 170, cw = (W - cx0) / 3;
@@ -489,9 +555,11 @@ public final class IslandScreen {
             y += 22;
         }
         y += 6;
-        y = people(c, y, "Gäste (Vertrauensliste)", v.guests(), "Noch keine Gäste.", v.addGuest(), "Gast hinzufügen");
-        y = people(c, y, "Besucher auf der Insel", v.visitors(), "Gerade ist niemand zu Besuch.", null, null);
-        y = people(c, y, "Gesperrt", v.banned(), "Niemand gesperrt.", v.addBan(), "Spieler sperren");
+        if (tab < 0) {
+            y = people(c, y, "Gäste (Vertrauensliste)", v.guests(), "Noch keine Gäste.", v.addGuest(), "Gast hinzufügen");
+            y = people(c, y, "Besucher auf der Insel", v.visitors(), "Gerade ist niemand zu Besuch.", null, null);
+            y = people(c, y, "Gesperrt", v.banned(), "Niemand gesperrt.", v.addBan(), "Spieler sperren");
+        }
         c.smallButton(0, y, 120, KitData.Small.DARK, "« Zur Insel", CLOUD, false);
         c.action(0, y, 120, KitData.SMALL_H, v.back(), "Zurück zur Insel");
         return c;
@@ -529,6 +597,11 @@ public final class IslandScreen {
 
     /** Name eingeben (auch für Spieler, die gerade nicht online sind, wenn sie schon einmal da waren). */
     public static void askName(Player p, String title, String hint, String button, java.util.function.BiConsumer<Player, UUID> onName) {
+        askName(p, title, hint, button, onName, 0);
+    }
+
+    /** Wie oben; danach öffnet das Rechte-Fenster auf Reiter tab. */
+    public static void askName(Player p, String title, String hint, String button, java.util.function.BiConsumer<Player, UUID> onName, int tab) {
         DialogBase base = DialogBase.builder(Msg.parse("<#9AD8FF><b>" + Msg.escape(title) + "</b>"))
                 .canCloseWithEscape(true)
                 .afterAction(DialogBase.DialogAfterAction.CLOSE)
@@ -543,10 +616,10 @@ public final class IslandScreen {
             org.bukkit.OfflinePlayer op = online != null ? online : n == null ? null : Bukkit.getOfflinePlayerIfCached(n.trim());
             if (op == null) feedback(pl, "Diesen Spieler kennt der Server nicht.");
             else onName.accept(pl, op.getUniqueId());
-            access(pl);
+            access(pl, tab, 0);
         }, once));
         ActionButton no = ActionButton.create(Msg.parse("<gray>Abbrechen"), null, 100, DialogAction.customClick((response, audience) -> {
-            if (audience instanceof Player pl) access(pl);
+            if (audience instanceof Player pl) access(pl, tab, 0);
         }, once));
         de.kuby.kubyplugins.ui.UiDialog.open(p, Dialog.create(b -> b.empty().base(base).type(DialogType.confirmation(ok, no))));
     }
@@ -594,10 +667,22 @@ public final class IslandScreen {
         quick(c, 2 * (qw + 3), y, qw, v.toggle() == null ? null : v.open() ? KitData.Button.PURPLE : KitData.Button.RED,
                 KitData.Sprite.FR_PEOPLE, v.open() ? "Besuch: an" : "Besuch: aus", v.toggle());
         quick(c, 3 * (qw + 3), y, qw, KitData.Button.GOLD, KitData.Sprite.QU_S_RANK, "Top-Inseln", v.top());
-        y += 22 + 10;
+        y += 22 + 6;
+
+        // Reiter statt einer langen Seite (Upgrades, Mitglieder, Insel): jede Seite passt ohne Scrollen ins Fenster
+        int tab = Math.max(0, Math.min(2, v.tab()));
+        int tw = (W - 6) / 3;
+        for (int k = 0; k < 3; k++) {
+            String label = k == 1 ? TABS[k] + " · " + v.members().size() + "/" + v.limit() : TABS[k];
+            c.smallButton(k * (tw + 3), y, tw, k == tab ? KitData.Small.GOLD_ON : KitData.Small.DARK, Canvas.fit(label, true, tw - 12),
+                    k == tab ? DARK : CLOUD, true);
+            if (k != tab && v.go() != null) c.action(k * (tw + 3), y, tw, KitData.SMALL_H, v.go().apply(k, 0), TABS[k] + " zeigen");
+        }
+        y += KitData.SMALL_H + 6;
+        if (tab == 1) return members(c, y, v);
+        if (tab == 2) return islandTab(c, y, v);
 
         // Upgrades
-        y = section(c, y, "Upgrades", null);
         int cw = (W - 8) / 3, ch = 82;
         for (int k = 0; k < v.ups().size(); k++) {
             Up u = v.ups().get(k);
@@ -626,8 +711,10 @@ public final class IslandScreen {
                 if (u.buy() != null && u.affordable()) c.action(x + cw - 6 - bw, cy + ch - 20, bw, KitData.SMALL_H, u.buy(), u.name() + " verbessern");
             }
         }
-        y += ((v.ups().size() + 2) / 3) * (ch + 4) + 6;
+        return c;
+    }
 
+    private static Canvas islandTab(Canvas c, int y, View v) {
         // Stufen (Nether, End)
         if (v.stages() != null && !v.stages().isEmpty()) {
             long free = v.stages().stream().filter(StageRow::unlocked).count();
@@ -647,14 +734,18 @@ public final class IslandScreen {
             }
             y += ((v.stages().size() + 1) / 2) * (sh + 4) + 6;
         }
+        return islandButtons(c, y, v);
+    }
 
-        // Mitglieder
+    private static Canvas members(Canvas c, int y, View v) {
         y = section(c, y, "Mitglieder", v.members().size() + "/" + v.limit());
-        int rows = v.members().size();
+        int page = Canvas.clampPage(v.page(), v.members().size(), MEMBERS_PER);
+        List<Member> shown = Canvas.slice(v.members(), page, MEMBERS_PER);
+        int rows = Math.max(1, shown.size());
         int mh = 8 + rows * 16 + 26;
         c.box(0, y, W, mh, KitData.Box.CLOUD_CARD);
         int my = y + 8;
-        for (Member m : v.members()) {
+        for (Member m : shown) {
             c.text(10, my + 3, m.online() ? "●" : "○", m.online() ? GREEN : DIM, false);
             int nw = c.text(22, my + 3, Canvas.fit(Canvas.lit(m.name()), true, 180), CLOUD, true);
             c.text(22 + nw + 6, my + 3, m.role(), m.owner() ? GOLD : "Co-Besitzer".equals(m.role()) ? SKY : MIST, false);
@@ -680,8 +771,12 @@ public final class IslandScreen {
             c.smallButton(114, my + 4, 150, KitData.Small.GOLD, "Rechte & Besucher", GOLD, true);
             c.action(114, my + 4, 150, KitData.SMALL_H, v.access(), "Rollen, Rechte, Gäste, Sperrliste");
         }
-        y += mh + 10;
+        if (v.go() != null) c.pagerCompact(W - 8, my + 4, page, Canvas.pages(v.members().size(), MEMBERS_PER),
+                pg -> v.go().apply(1, pg), CLOUD);
+        return c;
+    }
 
+    private static Canvas islandButtons(Canvas c, int y, View v) {
         // Insel
         y = section(c, y, "Insel", v.resetHint());
         int bw = (W - 12) / 5;
@@ -785,7 +880,11 @@ public final class IslandScreen {
                         "Hinreisen", no),
                 new StageRow("End-Stufe", StageScreen.END, KitData.Sprite.HB_ST_END, false, "99/99 Bedingungen", 0.6, "Ansehen", no));
         reg.accept("Insel", () -> canvas(new View(w, 999_999L, 99_999, 999_999_999L, 999_999_999L, true, true, 999_999_999L, ups, ms, 11,
-                no, no, no, no, no, null, no, no, no, no, "Neustart in 23h 59m 59s", no, no, st)));
+                no, no, no, no, no, null, no, no, no, no, "Neustart in 23h 59m 59s", no, no, st).at(0, 0)));
+        reg.accept("Insel Mitglieder", () -> canvas(new View(w, 999_999L, 99_999, 999_999_999L, 999_999_999L, true, true, 999_999_999L, ups, ms, 11,
+                no, no, no, no, no, null, no, no, no, no, "Neustart in 23h 59m 59s", no, no, st).at(1, 1)));
+        reg.accept("Insel Stufen", () -> canvas(new View(w, 999_999L, 99_999, 999_999_999L, 999_999_999L, true, true, 999_999_999L, ups, ms, 11,
+                no, no, no, no, no, null, no, no, no, no, "Neustart in 23h 59m 59s", no, no, st).at(2, 0)));
         reg.accept("Insel Mitglied", () -> canvas(new View("Insel", 0, 0, 0, 100, false, false, 0,
                 List.of(new Up("Größe", KitData.Sprite.HB_GROESSE, 0, 50, "31 x 31", null, 0, false, false, null),
                         new Up("Mitglieder", KitData.Sprite.HB_MITGLIEDER, 0, 50, "2 Plätze", null, 0, false, false, null),
@@ -800,7 +899,7 @@ public final class IslandScreen {
         roles.add(new Member("W".repeat(16), true, true, null, "Besitzer", null, null));
         roles.add(new Member("W".repeat(16), false, true, no, "Co-Besitzer", "Mitglied", no));
         roles.add(new Member("W".repeat(16), false, false, no, "Mitglied", "Co", no));
-        reg.accept("Insel Rollen", () -> canvas(new View(w, 1, 1, 1, 2, true, true, 1, ups, roles, 11, no, no, no, no, no, null, no, no, no, no, null, no)));
+        reg.accept("Insel Rollen", () -> canvas(new View(w, 1, 1, 1, 2, true, true, 1, ups, roles, 11, no, no, no, no, no, null, no, no, no, no, null, no).at(1, 0)));
         IslandService.Right[] rs = IslandService.Right.values();
         boolean[][] on = new boolean[rs.length][3];
         @SuppressWarnings("unchecked")
@@ -814,8 +913,12 @@ public final class IslandScreen {
             }
         }
         List<Person> many = new ArrayList<>();
-        for (int k = 0; k < 6; k++) many.add(new Person("W".repeat(16), k % 2 == 0, "Rauswerfen", no, "Sperren", no));
-        reg.accept("Insel Rechte", () -> access(new AccessView(w, rn, on, tg, many, many, many, no, no, no)));
+        for (int k = 0; k < 20; k++) many.add(new Person("W".repeat(16), k % 2 == 0, "Rauswerfen", no, "Sperren", no));
+        java.util.function.IntFunction<Consumer<Player>> tgo = t -> no;
+        reg.accept("Insel Rechte", () -> access(new AccessView(w, rn, on, tg, many, many, many, no, no, no, 0, Canvas.Paging.sample(0), tgo)));
+        reg.accept("Insel Gäste", () -> access(new AccessView(w, rn, on, tg, many, many, many, no, no, no, 1, Canvas.Paging.sample(1), tgo)));
+        reg.accept("Insel Besucher", () -> access(new AccessView(w, rn, on, tg, many, many, many, no, no, no, 2, Canvas.Paging.sample(0), tgo)));
+        reg.accept("Insel Gesperrt", () -> access(new AccessView(w, rn, on, tg, many, many, many, no, no, no, 3, Canvas.Paging.sample(2), tgo)));
         reg.accept("Insel Rechte leer", () -> access(new AccessView("Insel", rn, on, tg, List.of(), List.of(), List.of(), no, no, no)));
         List<Choice> cs = new ArrayList<>();
         for (int k = 0; k < 7; k++) cs.add(new Choice(w, "W".repeat(120), KitData.Icon.GRASS_BLOCK, no));

@@ -742,7 +742,7 @@ final class SelfTest {
                         i == 1, NO, NO));
             }
             canvas.accept("Homes voll", () -> de.kuby.kubyplugins.gui.HomesScreen.canvas(new de.kuby.kubyplugins.gui.HomesScreen.View(
-                    hs, 30, NO, "Platz kaufen · 999.999.999 XP", NO, List.of("W".repeat(100), "W".repeat(100)))));
+                    hs, 30, NO, "Platz kaufen · 999.999.999 XP", NO, List.of("W".repeat(100), "W".repeat(100)), de.kuby.kubyplugins.ui.Canvas.Paging.sample(1))));
             canvas.accept("Homes leer", () -> de.kuby.kubyplugins.gui.HomesScreen.canvas(new de.kuby.kubyplugins.gui.HomesScreen.View(
                     List.of(), 0, NO, null, null, List.of())));
         }
@@ -846,7 +846,8 @@ final class SelfTest {
             for (int i = 0; i < 20; i++) st.add(new de.kuby.kubyplugins.gui.ExtraScreens.Stock(org.bukkit.Material.DIAMOND,
                     "W".repeat(30), i % 3 != 0, 999_999_999L, 9999.99, 99999.99, 999_999_999L, i % 2 == 0 ? 999_999_999L : -999_999_999L, NO, NO, NO));
             canvas.accept("Investments", () -> de.kuby.kubyplugins.gui.ExtraScreens.investments(
-                    new de.kuby.kubyplugins.gui.ExtraScreens.Portfolio(999_999_999_999L, 1, 1_000_000, st)));
+                    new de.kuby.kubyplugins.gui.ExtraScreens.Portfolio(999_999_999_999L, 1, 1_000_000, st,
+                            de.kuby.kubyplugins.ui.Canvas.Paging.sample(1))));
             canvas.accept("Investments leer", () -> de.kuby.kubyplugins.gui.ExtraScreens.investments(
                     new de.kuby.kubyplugins.gui.ExtraScreens.Portfolio(0, 0, 1000, List.of())));
             canvas.accept("Duo-RTP", () -> de.kuby.kubyplugins.gui.ExtraScreens.rtp(false, NO, NO));

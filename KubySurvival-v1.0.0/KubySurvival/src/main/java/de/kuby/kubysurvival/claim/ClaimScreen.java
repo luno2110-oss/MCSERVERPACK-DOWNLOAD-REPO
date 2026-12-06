@@ -39,7 +39,17 @@ public final class ClaimScreen {
     public record Friend(String name, Consumer<Player> remove) {}
 
     public record View(long free, long perHour, int max, List<Plot> plots, List<Friend> trusted, List<Flag> flags,
-                       Consumer<Player> axe, Consumer<Player> help) {}
+                       Consumer<Player> axe, Consumer<Player> help, int tab, Canvas.Paging paging,
+                       java.util.function.IntFunction<Consumer<Player>> tabGo) {
+        public View(long free, long perHour, int max, List<Plot> plots, List<Friend> trusted, List<Flag> flags,
+                    Consumer<Player> axe, Consumer<Player> help) {
+            this(free, perHour, max, plots, trusted, flags, axe, help, 0, Canvas.Paging.FIRST, null);
+        }
+    }
+
+    /** Reiter: eigene Grundstücke (seitenweise) oder Vertraute und Rechte für Fremde. */
+    static final String[] TABS = {"Deine Grundstücke", "Vertraute & Rechte"};
+    static final int PLOTS_PER = 5;
 
     private static final String[][] FLAG_INFO = {
             {"tueren", "Türen und Tore"}, {"knoepfe", "Knöpfe und Hebel"}, {"kisten", "Kisten und Öfen"}, {"tiere", "Tiere"}};
@@ -53,14 +63,18 @@ public final class ClaimScreen {
     }
 
     public void open(Player p) {
+        open(p, 0, 0);
+    }
+
+    public void open(Player p, int tab, int page) {
         if (!addon.core().uiPack().active(p)) {
             new ClaimMenu(addon).open(p);
             return;
         }
-        UiDialog.show(p, canvas(view(p)), 330);
+        UiDialog.show(p, canvas(view(p, tab, page)), 330);
     }
 
-    private View view(Player p) {
+    private View view(Player p, int tab, int page) {
         ClaimService claims = addon.claims();
         UUID id = p.getUniqueId();
         List<Plot> plots = new ArrayList<>();
@@ -80,7 +94,7 @@ public final class ClaimScreen {
             friends.add(new Friend(name, pl -> {
                 claims.untrust(pl.getUniqueId(), t);
                 Msg.send(pl, "<green>" + name + " darf auf deinen Grundstücken nicht mehr bauen.");
-                open(pl);
+                open(pl, tab, page);
             }));
         }
         List<Flag> flags = new ArrayList<>();
@@ -89,7 +103,7 @@ public final class ClaimScreen {
             flags.add(new Flag(FLAG_ICONS[i], FLAG_INFO[i][1], claims.allows(id, flag), pl -> {
                 boolean now = claims.toggle(pl.getUniqueId(), flag);
                 pl.playSound(pl.getLocation(), Sound.UI_BUTTON_CLICK, 0.6f, now ? 1.4f : 0.9f);
-                open(pl);
+                open(pl, tab, page);
             }));
         }
         var cfg = addon.core().getConfig();
@@ -100,7 +114,7 @@ public final class ClaimScreen {
         }, pl -> {
             de.kuby.kubyplugins.ui.UiDialog.close(pl);
             pl.performCommand("hilfe grundstuecke");
-        });
+        }, tab, new Canvas.Paging(page, pg -> pl -> open(pl, tab, pg)), t -> pl -> open(pl, t, 0));
     }
 
     private static String worldName(String world) {
@@ -139,15 +153,24 @@ public final class ClaimScreen {
         c.action(bw + 3, y, bw, 22, v.help(), "Hilfe zu Grundstücken");
         y += 22 + 8;
 
-        // eigene Grundstücke
-        y = section(c, y, "Deine Grundstücke");
+        // Reiter statt einer langen Seite; die Blätter-Knöpfe sitzen rechts in derselben Zeile
+        int tab = Math.max(0, Math.min(1, v.tab()));
+        int tw = 140;
+        for (int k = 0; k < 2; k++) {
+            c.smallButton(k * (tw + 3), y, tw, k == tab ? KitData.Small.GOLD_ON : KitData.Small.DARK, TABS[k], k == tab ? DARK : CREAM, true);
+            if (k != tab && v.tabGo() != null) c.action(k * (tw + 3), y, tw, KitData.SMALL_H, v.tabGo().apply(k), TABS[k] + " zeigen");
+        }
+        if (tab == 0 && v.paging() != null)
+            c.pagerCompact(W, y, v.paging().page(v.plots().size(), PLOTS_PER), Canvas.pages(v.plots().size(), PLOTS_PER), v.paging().goTo(), CREAM);
+        y += KitData.SMALL_H + 6;
+        if (tab == 1) return trustTab(c, y, v);
         if (v.plots().isEmpty()) {
             c.box(0, y, W, 34, KitData.Box.MOSS);
             c.text(10, y + 8, "Noch kein Grundstück.", CREAM, true);
             c.text(10, y + 20, "Hol dir die Claim-Axt und stecke dein Land ab: 10×10 = 100 Blöcke.", SAGE, false);
             y += 34 + 6;
         }
-        for (Plot pl : v.plots()) {
+        for (Plot pl : Canvas.slice(v.plots(), v.paging(), PLOTS_PER)) {
             c.box(0, y, W, 30, KitData.Box.MOSS);
             sketch(c, 8, y + 5, pl.width(), pl.length());
             c.text(36, y + 6, "Grundstück " + pl.number(), CREAM, true);
@@ -158,8 +181,10 @@ public final class ClaimScreen {
             c.action(0, y, W, 30, pl.show(), "Rand 10 Sekunden anzeigen");
             y += 30 + 3;
         }
-        y += 3;
+        return c;
+    }
 
+    private static Canvas trustTab(Canvas c, int y, View v) {
         // vertraute Spieler
         y = section(c, y, "Vertraute Spieler");
         if (v.trusted().isEmpty()) {
@@ -209,7 +234,8 @@ public final class ClaimScreen {
         for (int i = 0; i < 12; i++) fr.add(new Friend("_WWWWWWWWWWWWWWW", no));
         List<Flag> fl = new ArrayList<>();
         for (int i = 0; i < 4; i++) fl.add(new Flag(FLAG_ICONS[i], "W".repeat(30), i % 2 == 0, no));
-        reg.accept("Grundstücke voll", () -> canvas(new View(999_999_999L, 99_999, 10, plots, fr, fl, no, no)));
+        reg.accept("Grundstücke voll", () -> canvas(new View(999_999_999L, 99_999, 10, plots, fr, fl, no, no, 0, Canvas.Paging.sample(1), t -> no)));
+        reg.accept("Grundstücke Rechte", () -> canvas(new View(999_999_999L, 99_999, 10, plots, fr, fl, no, no, 1, Canvas.Paging.sample(0), t -> no)));
         reg.accept("Grundstücke leer", () -> canvas(new View(0, 0, 0, List.of(), List.of(), List.of(), no, no)));
     }
 

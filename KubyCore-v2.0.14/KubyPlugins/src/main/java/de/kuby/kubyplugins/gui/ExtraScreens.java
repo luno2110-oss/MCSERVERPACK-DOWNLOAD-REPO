@@ -43,7 +43,14 @@ public final class ExtraScreens {
     public record Stock(org.bukkit.Material icon, String name, boolean active, long price, double share, double mine, long value,
                         long gain, Consumer<Player> small, Consumer<Player> big, Consumer<Player> sell) {}
 
-    public record Portfolio(long value, long invested, long step, List<Stock> stocks) {}
+    public record Portfolio(long value, long invested, long step, List<Stock> stocks, Canvas.Paging paging) {
+        public Portfolio(long value, long invested, long step, List<Stock> stocks) {
+            this(value, invested, step, stocks, Canvas.Paging.FIRST);
+        }
+    }
+
+    /** Waren je Börsen-Seite (sechs Zeilen passen ohne Scrollen). */
+    static final int STOCKS_PER_PAGE = 6;
 
     /** Quiz-Kategorie: Name, Icon, Stimmen, eigene Stimme, Klick. */
     public record Category(String name, KitData.Icon icon, int votes, boolean mine, Consumer<Player> vote) {}
@@ -75,6 +82,10 @@ public final class ExtraScreens {
     // =================================================================================================================
 
     public void investments(Player p) {
+        investments(p, 0);
+    }
+
+    public void investments(Player p, int page) {
         if (!plugin.uiPack().active(p)) {
             new InvestmentsMenu(plugin).open(p);
             return;
@@ -98,22 +109,23 @@ public final class ExtraScreens {
                 String name = it.name() != null ? Canvas.clean(it.name()) : nice(it.material());
                 list.add(new Stock(it.material(), name, inv.isActive(it.id()), inv.priceOf(it),
                         inv.sharePrice(it.id()), inv.sharesOf(id, it.id()), Math.round(v), Math.round(v - cost),
-                        pl -> invest(pl, it, step), pl -> invest(pl, it, step * 10), pl -> {
+                        pl -> invest(pl, it, step, page), pl -> invest(pl, it, step * 10, page), pl -> {
                     String err = plugin.investments().sellShares(pl.getUniqueId(), it.id());
                     Msg.send(pl, err == null ? "<green>Anteile verkauft." : "<red>" + err);
                     Sfx.play(plugin, pl, err == null ? Sfx.Kind.SUCCESS : Sfx.Kind.ERROR);
-                    investments(pl);
+                    investments(pl, page);
                 }));
             }
         }
-        UiDialog.show(p, investments(new Portfolio(Math.round(value), invested, step, list)), 330);
+        UiDialog.show(p, investments(new Portfolio(Math.round(value), invested, step, list,
+                new Canvas.Paging(page, pg -> pl -> investments(pl, pg)))), 330);
     }
 
-    private void invest(Player p, ShopService.Item it, long amount) {
+    private void invest(Player p, ShopService.Item it, long amount, int page) {
         String err = plugin.investments().invest(p.getUniqueId(), it.id(), amount);
         Msg.send(p, err == null ? "<green>" + Msg.coins(amount) + "$ investiert." : "<red>" + err);
         Sfx.play(plugin, p, err == null ? Sfx.Kind.SUCCESS : Sfx.Kind.ERROR);
-        investments(p);
+        investments(p, page);
     }
 
     static String nice(Material m) {
@@ -142,7 +154,7 @@ public final class ExtraScreens {
         c.textRight(244, y, Canvas.caps("Wert"), TEALDIM, false);
         c.text(252, y, Canvas.caps("Kaufen · Verkaufen"), TEALDIM, false);
         y += 11;
-        for (Stock s : v.stocks()) {
+        for (Stock s : Canvas.slice(v.stocks(), v.paging(), STOCKS_PER_PAGE)) {
             c.box(0, y, W, 30, s.active() ? KitData.Box.TERMINAL_ROW : KitData.Box.GRAY);
             c.item(7, y + 7, s.icon(), false, KitData.Icon.RAW_GOLD);
             int pw = c.textRight(176, y + 6, Canvas.num(s.price()) + "$", CREAM, false);
@@ -170,6 +182,7 @@ public final class ExtraScreens {
             y += 30 + 2;
         }
         if (v.stocks().isEmpty()) c.text(4, y, "Gerade gibt es keine Waren mit Anteilen.", TEALDIM, false);
+        else c.pager(y + 2, v.paging(), v.stocks().size(), STOCKS_PER_PAGE, CREAM, TEALDIM);
         return c;
     }
 

@@ -230,9 +230,19 @@ public final class GeneratorScreen {
 
     public record IslandView(List<Row> rows, List<Area> areas, int slots, String boost, Consumer<Player> buySlot,
                              Consumer<Player> collectAll, Consumer<Player> sellAll, Consumer<Player> shop, Consumer<Player> premium,
-                             Consumer<Player> back) {}
+                             Consumer<Player> back, Canvas.Paging paging) {
+        public IslandView(List<Row> rows, List<Area> areas, int slots, String boost, Consumer<Player> buySlot,
+                          Consumer<Player> collectAll, Consumer<Player> sellAll, Consumer<Player> shop, Consumer<Player> premium,
+                          Consumer<Player> back) {
+            this(rows, areas, slots, boost, buySlot, collectAll, sellAll, shop, premium, back, Canvas.Paging.FIRST);
+        }
+    }
 
     private static final java.util.Map<java.util.UUID, String> AREA = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Seite der Generator-Übersicht je Spieler (zurück auf 0 beim Bereichswechsel). */
+    private static final java.util.Map<java.util.UUID, Integer> GEN_PAGE = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Karten je Seite: drei Reihen zu zwei passen mit den Knöpfen ohne Scrollen ins Fenster. */
+    static final int GEN_PER = 6;
 
     public static void island(Player p) {
         island(p, AREA.getOrDefault(p.getUniqueId(), ""));
@@ -248,7 +258,8 @@ public final class GeneratorScreen {
         GeneratorService s = gs();
         de.kuby.kubyskyblock.service.StageService.Stage st = de.kuby.kubyskyblock.service.StageService.Stage.of(area);
         if (st != null && (sb().stages() == null || !sb().stages().unlocked(i, st))) area = "";
-        AREA.put(p.getUniqueId(), area);
+        if (!area.equals(AREA.put(p.getUniqueId(), area))) GEN_PAGE.remove(p.getUniqueId());
+        int page = GEN_PAGE.getOrDefault(p.getUniqueId(), 0);
         long now = System.currentTimeMillis();
         List<Row> rows = new ArrayList<>();
         List<Gen> here = new ArrayList<>();
@@ -305,7 +316,10 @@ public final class GeneratorScreen {
         UiDialog.show(p, island(new IslandView(rows, areas, s.slots(i), b == null ? null : "⚡ x" + GeneratorService.fmt(b[0]) + " · "
                 + de.kuby.kubyplugins.service.KitService.format((long) b[1] - now), run(pl -> shop(pl, tab == 0 && s.types().stream()
                 .noneMatch(t -> tabOf(t) == 0) ? 1 : tab)), collectAll, sellAll, run(GeneratorScreen::shop), run(GeneratorScreen::jewels),
-                run(IslandScreen::open))), 330);
+                run(IslandScreen::open), new Canvas.Paging(page, pg -> pl -> {
+                    GEN_PAGE.put(pl.getUniqueId(), pg);
+                    island(pl, a);
+                }))), 330);
     }
 
     public static Canvas island(IslandView v) {
@@ -332,8 +346,11 @@ public final class GeneratorScreen {
         }
         int cw = (W - 4) / 2, ch = 40;
         int cells = Math.max(v.rows().size(), v.slots());
-        for (int k = 0; k < cells; k++) {
-            int x = (k % 2) * (cw + 4), cy = y + (k / 2) * (ch + 4);
+        int page = v.paging() == null ? 0 : v.paging().page(cells, GEN_PER), first = page * GEN_PER;
+        int onPage = Math.max(0, Math.min(GEN_PER, cells - first));
+        for (int j = 0; j < onPage; j++) {
+            int k = first + j;
+            int x = (j % 2) * (cw + 4), cy = y + (j / 2) * (ch + 4);
             if (k < v.rows().size()) {
                 Row r = v.rows().get(k);
                 c.box(x, cy, cw, ch, KitData.Box.STEEL_CARD);
@@ -350,7 +367,8 @@ public final class GeneratorScreen {
                 c.action(x, cy, cw, ch, v.buySlot(), "Generator-Shop öffnen");
             }
         }
-        y += ((cells + 1) / 2) * (ch + 4);
+        y += ((onPage + 1) / 2) * (ch + 4);
+        y += c.pager(y, v.paging(), cells, GEN_PER, STEEL, DIM);
         if (cells == 0) {
             c.box(0, y, W, 30, KitData.Box.STEEL_CARD);
             c.text(10, y + 11, "Noch keine Plätze. Mehr gibt es mit dem Größen-Upgrade der Insel.", DIM, false);
@@ -666,7 +684,7 @@ public final class GeneratorScreen {
         List<Row> rows = new ArrayList<>();
         for (int i = 0; i < 22; i++) rows.add(new Row(art("xp", Quality.values()[i % 4]), w, CYAN, 10, "999.999.999 XP", 0.5, no));
         List<Area> areas = List.of(new Area("Insel", 22, 22, true, no), new Area("Nether", 99, 99, false, no), new Area("End", 99, 99, false, no));
-        reg.accept("Generatoren", () -> island(new IslandView(rows, areas, 22, w, no, no, no, no, no, no)));
+        reg.accept("Generatoren", () -> island(new IslandView(rows, areas, 22, w, no, no, no, no, no, no, Canvas.Paging.sample(1))));
         reg.accept("Generatoren frei", () -> island(new IslandView(rows.subList(0, 3), List.of(), 8, null, no, no, no, no, no, no)));
         reg.accept("Generatoren leer", () -> island(new IslandView(List.of(), List.of(), 0, null, no, no, no, no, no, no)));
         List<Offer> offers = new ArrayList<>();

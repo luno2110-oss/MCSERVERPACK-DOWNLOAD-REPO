@@ -39,7 +39,14 @@ public final class HomesScreen {
 
     /** buy: Text auf dem Kauf-Knopf (null = keiner). info: Zeilen „so bekommst du mehr“. */
     public record View(List<Home> homes, int limit, Consumer<Player> add, String buy, Consumer<Player> buyClick,
-                       List<String> info) {}
+                       List<String> info, Canvas.Paging paging) {
+        public View(List<Home> homes, int limit, Consumer<Player> add, String buy, Consumer<Player> buyClick, List<String> info) {
+            this(homes, limit, add, buy, buyClick, info, Canvas.Paging.FIRST);
+        }
+    }
+
+    /** Karten je Seite: drei Reihen zu zwei passen mit Knöpfen und Hinweis-Kasten ohne Scrollen ins Fenster. */
+    static final int PER_PAGE = 6;
 
     private final KubyPlugins plugin;
     /** Home, dessen Löschen gerade nachgefragt wird. */
@@ -50,14 +57,18 @@ public final class HomesScreen {
     }
 
     public void open(Player p) {
+        open(p, 0);
+    }
+
+    public void open(Player p, int page) {
         if (!plugin.uiPack().active(p)) {
             new HomesMenu(plugin).open(p);
             return;
         }
-        UiDialog.show(p, canvas(view(p)), 330);
+        UiDialog.show(p, canvas(view(p, page)), 330);
     }
 
-    private View view(Player p) {
+    private View view(Player p, int page) {
         UUID id = p.getUniqueId();
         HomeService hs = plugin.homes();
         String armed = ARMED.get(id);
@@ -80,7 +91,7 @@ public final class HomesScreen {
                     Sfx.play(plugin, pl, Sfx.Kind.FAIL);
                     Msg.send(pl, "<gray>Home <white>" + Msg.escape(name) + " <gray>gelöscht.");
                 }
-                open(pl);
+                open(pl, page);
             }));
         }
         boolean survival = ModeService.SURVIVAL.equals(plugin.modes().modeOf(id));
@@ -104,8 +115,8 @@ public final class HomesScreen {
             String err = hs.buyExtra(pl);
             Sfx.play(plugin, pl, err == null ? Sfx.Kind.SUCCESS : Sfx.Kind.ERROR);
             Msg.send(pl, err == null ? "<green>Ein Homeplatz mehr!" : "<red>" + err);
-            open(pl);
-        }, info);
+            open(pl, page);
+        }, info, new Canvas.Paging(page, pg -> pl -> open(pl, pg)));
     }
 
     private static String world(String w) {
@@ -180,8 +191,11 @@ public final class HomesScreen {
         int free = Math.max(0, v.limit() - hs.size());
         int shownFree = Math.min(free, hs.size() % 2 == 1 ? 3 : 2);
         int cells = hs.size() + shownFree;
-        for (int i = 0; i < cells; i++) {
-            int x = (i % 2) * (cw + 4), hy = y + (i / 2) * (ch + 4);
+        int page = v.paging() == null ? 0 : v.paging().page(cells, PER_PAGE), first = page * PER_PAGE;
+        int onPage = Math.max(0, Math.min(PER_PAGE, cells - first));
+        for (int k = 0; k < onPage; k++) {
+            int i = first + k;
+            int x = (k % 2) * (cw + 4), hy = y + (k / 2) * (ch + 4);
             if (i >= hs.size()) {
                 c.box(x, hy, cw, ch, KitData.Box.GRAY);
                 c.text(x + 10, hy + 9, "Freier Platz", DIM, true);
@@ -199,11 +213,8 @@ public final class HomesScreen {
                     h.armed() ? DARK : RED, true);
             c.action(x + cw - 22, hy + 4, 16, KitData.SMALL_H, h.delete(), h.armed() ? "Nochmal klicken: wirklich löschen" : "Löschen");
         }
-        y += ((cells + 1) / 2) * (ch + 4);
-        if (free > shownFree) {
-            c.text(4, y, "+" + (free - shownFree) + " weitere freie Plätze", DIM, false);
-            y += 12;
-        }
+        y += ((onPage + 1) / 2) * (ch + 4);
+        y += c.pager(y, v.paging(), cells, PER_PAGE, CREAM, ROSE);
         if (hs.isEmpty() && free == 0) {
             c.text(4, y, "Du hast gerade keinen Platz für ein Home.", RED, false);
             y += 12;
@@ -213,6 +224,8 @@ public final class HomesScreen {
         int ih = 24 + 10 * v.info().size();
         c.box(0, y, W, ih, KitData.Box.BRICK_CARD);
         c.text(9, y + 7, Canvas.caps("Mehr Homes"), BRICK, true);
+        // freie Plätze stehen im Kasten statt in einer eigenen Zeile (spart Höhe)
+        if (free > shownFree) c.textRight(W - 9, y + 7, "+" + (free - shownFree) + " weitere freie Plätze", DIM, false);
         int ty = y + 19;
         for (String line : v.info()) {
             c.text(9, ty, Canvas.fit(line, false, W - 18), ROSE, false);

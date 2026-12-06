@@ -454,6 +454,85 @@ public final class Canvas {
         return this;
     }
 
+    // Blättern statt Scrollen ------------------------------------------------------------------------------------------
+
+    /** Gewünschte Seite und wie man eine andere Seite öffnet (goTo null = nur eine Seite, kein Blättern). */
+    public record Paging(int page, java.util.function.IntFunction<Consumer<Player>> goTo) {
+        public static final Paging FIRST = new Paging(0, null);
+
+        /** Für Selbsttests: Seite page mit Knöpfen, die nichts tun. */
+        public static Paging sample(int page) {
+            return new Paging(page, pg -> pl -> { });
+        }
+
+        /** Eingegrenzte Seite für n Einträge. */
+        public int page(int n, int per) {
+            return clampPage(page, n, per);
+        }
+    }
+
+    /** Ausschnitt der Liste für pg. */
+    public static <T> List<T> slice(List<T> all, Paging pg, int per) {
+        return slice(all, pg == null ? 0 : pg.page(), per);
+    }
+
+    /** Blätter-Leiste unten für n Einträge zu per je Seite; gibt die belegte Höhe zurück (0 bei einer Seite). */
+    public int pager(int y, Paging pg, int n, int per, TextColor text, TextColor label) {
+        if (pg == null) return 0;
+        return pager(y, pg.page(n, per), pages(n, per), pg.goTo(), text, label);
+    }
+
+    /** Anzahl Seiten für n Einträge mit per Einträgen je Seite (mindestens 1). */
+    public static int pages(int n, int per) {
+        return Math.max(1, (n + per - 1) / Math.max(1, per));
+    }
+
+    /** Seite (0-basiert, wird eingegrenzt) als Ausschnitt der Liste. */
+    public static <T> List<T> slice(List<T> all, int page, int per) {
+        int pg = Math.max(0, Math.min(page, pages(all.size(), per) - 1));
+        int from = Math.min(all.size(), pg * per);
+        return all.subList(from, Math.min(all.size(), from + per));
+    }
+
+    /** Grenzt eine Seitenzahl auf 0 .. pages-1 ein. */
+    public static int clampPage(int page, int n, int per) {
+        return Math.max(0, Math.min(page, pages(n, per) - 1));
+    }
+
+    /**
+     * Blätter-Leiste mittig: „‹  Seite 2 / 5  ›“. Nur bei mehr als einer Seite; gibt die belegte Höhe zurück (sonst 0).
+     * goTo liefert für eine Seitenzahl die Klick-Aktion, die das Fenster auf dieser Seite neu öffnet.
+     */
+    public int pager(int y, int page, int pages, java.util.function.IntFunction<Consumer<Player>> goTo, TextColor text, TextColor label) {
+        if (pages <= 1 || goTo == null) return 0;
+        int cx = width / 2;
+        textCenter(cx, y + 4, "Seite " + (page + 1) + " / " + pages, label, false);
+        pagerButtons(cx - 90, cx + 50, y, 40, page, pages, goTo, text);
+        return KitData.SMALL_H + 4;
+    }
+
+    /** Kleine Blätter-Leiste „‹ 2/5 ›“, die rechts bei right endet (für Kopfzeilen; 84 px breit, 16 px hoch). */
+    public Canvas pagerCompact(int right, int y, int page, int pages, java.util.function.IntFunction<Consumer<Player>> goTo,
+                               TextColor text) {
+        if (pages <= 1 || goTo == null) return this;
+        int x = right - 84;
+        textCenter(x + 42, y + 4, (page + 1) + "/" + pages, text, false);
+        return pagerButtons(x, right - 24, y, 24, page, pages, goTo, text);
+    }
+
+    private Canvas pagerButtons(int lx, int rx, int y, int w, int page, int pages,
+                                java.util.function.IntFunction<Consumer<Player>> goTo, TextColor text) {
+        if (page > 0) {
+            smallButton(lx, y, w, KitData.Small.DARK, "‹", text, true);
+            action(lx, y, w, KitData.SMALL_H, goTo.apply(page - 1), "Vorige Seite");
+        }
+        if (page + 1 < pages) {
+            smallButton(rx, y, w, KitData.Small.DARK, "›", text, true);
+            action(rx, y, w, KitData.SMALL_H, goTo.apply(page + 1), "Nächste Seite");
+        }
+        return this;
+    }
+
     /** Zurück-Knopf 20 x 20 mit Pfeil. */
     public Canvas back(int x, int y) {
         piece(x, y, KitData.BACK, Z_BUTTON);

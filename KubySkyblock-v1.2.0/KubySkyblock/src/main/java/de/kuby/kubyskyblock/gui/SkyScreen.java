@@ -28,7 +28,15 @@ public final class SkyScreen {
 
     public record Ach(String name, String desc, long have, long target, boolean done, long money, long xp, long jewels) {}
 
-    public record View(int percent, int collected, int items, List<Ach> achievements, Consumer<Player> checklist) {}
+    public record View(int percent, int collected, int items, List<Ach> achievements, Consumer<Player> checklist, int page,
+                       java.util.function.IntFunction<Consumer<Player>> goTo) {
+        public View(int percent, int collected, int items, List<Ach> achievements, Consumer<Player> checklist) {
+            this(percent, collected, items, achievements, checklist, 0, null);
+        }
+    }
+
+    /** Erfolge je Seite: drei Reihen mit zwei Karten passen ohne Scrollen ins Fenster. */
+    static final int PER_PAGE = 6;
 
     private final KubyPlugins core;
 
@@ -37,6 +45,10 @@ public final class SkyScreen {
     }
 
     public void open(Player p) {
+        open(p, 0);
+    }
+
+    public void open(Player p, int page) {
         if (!core.uiPack().active(p)) {
             new SkyblockMenu(core).open(p);
             return;
@@ -56,7 +68,7 @@ public final class SkyScreen {
         }
         UiDialog.show(p, canvas(new View(prog.percent(id), prog.collected(id).size(), prog.allItems().size(), list, pl -> {
             new ItemListScreen(core).open(pl);
-        })), 330);
+        }, page, pg -> pl -> open(pl, pg))), 330);
     }
 
     public static Canvas canvas(View v) {
@@ -79,8 +91,11 @@ public final class SkyScreen {
         c.action(W - 86, y + 12, 78, KitData.SMALL_H, v.checklist(), "Itemliste: alle Items mit Bild, Kategorien und Filter");
         y += 40 + 8;
         int cw = (W - 4) / 2, ch = 54;
-        for (int i = 0; i < v.achievements().size(); i++) {
-            Ach a = v.achievements().get(i);
+        int pages = Canvas.pages(v.achievements().size(), PER_PAGE), page = Canvas.clampPage(v.page(), v.achievements().size(), PER_PAGE);
+        c.pagerCompact(W - 8, 36, page, pages, v.goTo(), CLOUD);
+        List<Ach> shown = Canvas.slice(v.achievements(), page, PER_PAGE);
+        for (int i = 0; i < shown.size(); i++) {
+            Ach a = shown.get(i);
             int x = (i % 2) * (cw + 4), ay = y + (i / 2) * (ch + 4);
             c.box(x, ay, cw, ch, a.done() ? KitData.Box.GOLD : KitData.Box.CLOUD_CARD);
             c.icon(x + 7, ay + 7, a.done() ? KitData.Icon.STAR : KitData.Icon.FEATHER, false,
@@ -108,7 +123,7 @@ public final class SkyScreen {
         List<Ach> list = new ArrayList<>();
         for (int i = 0; i < 30; i++) list.add(new Ach("W".repeat(30), "W".repeat(60), 999_999_999L, 999_999_999L, i % 2 == 0,
                 999_999_999L, 999_999_999L, 99_999));
-        reg.accept("Skyblock", () -> canvas(new View(100, 9999, 9999, list, no)));
+        reg.accept("Skyblock", () -> canvas(new View(100, 9999, 9999, list, no, 1, pg -> no)));
         reg.accept("Skyblock leer", () -> canvas(new View(0, 0, 0, List.of(), no)));
     }
 }

@@ -151,9 +151,16 @@ public final class SmpScreens {
 
     public record Fighter(String name, boolean busy, Consumer<Player> challenge) {}
 
-    public record Duels(String challenger, Consumer<Player> accept, List<Fighter> players) {}
+    public record Duels(String challenger, Consumer<Player> accept, List<Fighter> players, Canvas.Paging paging) {}
+
+    /** Spieler je Seite (fünf Reihen zu drei Karten passen ohne Scrollen). */
+    static final int DUEL_PER = 15, CUP_PER = 12, POLICY_PER = 4, WANTED_PER = 6;
 
     public void duels(Player p) {
+        duels(p, 0);
+    }
+
+    public void duels(Player p, int page) {
         if (!plugin.uiPack().active(p)) {
             new DuelMenu(plugin).open(p);
             return;
@@ -167,14 +174,14 @@ public final class SmpScreens {
             list.add(new Fighter(other.getName(), busy, busy ? null : pl -> {
                 String err = KubySMP.get().duels().challenge(pl, other, 0);
                 Msg.send(pl, err == null ? "<green>Herausforderung an <white>" + other.getName() + " <green>gesendet." : "<red>" + err);
-                duels(pl);
+                duels(pl, page);
             }));
         }
         UiDialog.show(p, duels(new Duels(from == null ? null : name(from), from == null ? null : pl -> {
             String err = KubySMP.get().duels().accept(pl);
             if (err != null) Msg.send(pl, "<red>" + err);
             de.kuby.kubyplugins.ui.UiDialog.close(pl);
-        }, list)), 300);
+        }, list, new Canvas.Paging(page, pg -> pl -> duels(pl, pg)))), 300);
     }
 
     public static Canvas duels(Duels v) {
@@ -198,8 +205,9 @@ public final class SmpScreens {
         c.line(Canvas.width(t, true) + 8, y + 3, W - Canvas.width(t, true) - 10, DIM);
         y += 12;
         int cols = 3, cw = (W - 6) / cols, ch = 28;
-        for (int i = 0; i < v.players().size(); i++) {
-            Fighter f = v.players().get(i);
+        List<Fighter> shown = Canvas.slice(v.players(), v.paging(), DUEL_PER);
+        for (int i = 0; i < shown.size(); i++) {
+            Fighter f = shown.get(i);
             int x = (i % cols) * (cw + 3), fy = y + (i / cols) * (ch + 3);
             c.box(x, fy, cw, ch, f.busy() ? KitData.Box.GRAY : KitData.Box.STEEL_CARD);
             c.text(x + 8, fy + 6, Canvas.fit(Canvas.lit(f.name()), true, cw - 16), f.busy() ? DIM : WHITE, true);
@@ -207,6 +215,7 @@ public final class SmpScreens {
             if (f.challenge() != null) c.action(x, fy, cw, ch, f.challenge(), "Ohne Einsatz herausfordern");
         }
         if (v.players().isEmpty()) c.text(4, y, "Gerade ist niemand sonst online.", SLATE, false);
+        else c.pager(y + ((shown.size() + cols - 1) / cols) * (ch + 3) + 4, v.paging(), v.players().size(), DUEL_PER, WHITE, SLATE);
         return c;
     }
 
@@ -215,9 +224,14 @@ public final class SmpScreens {
     // =================================================================================================================
 
     public record Tournament(String state, TextColor stateColor, long reward, int trophiesPerWin, List<String> entrants,
-                             boolean registration, boolean joined, Consumer<Player> toggle, Consumer<Player> admin) {}
+                             boolean registration, boolean joined, Consumer<Player> toggle, Consumer<Player> admin,
+                             Canvas.Paging paging) {}
 
     public void tournament(Player p) {
+        tournament(p, 0);
+    }
+
+    public void tournament(Player p, int page) {
         if (!plugin.uiPack().active(p)) {
             new TournamentMenu(plugin).open(p);
             return;
@@ -241,11 +255,11 @@ public final class SmpScreens {
                     String err = tt.entrants().contains(pl.getUniqueId()) ? tt.leave(pl.getUniqueId()) : tt.join(pl);
                     Sfx.play(plugin, pl, err == null ? Sfx.Kind.SUCCESS : Sfx.Kind.ERROR);
                     if (err != null) Msg.send(pl, "<red>" + err);
-                    tournament(pl);
+                    tournament(pl, page);
                 }, p.hasPermission("kuby.admin") ? pl -> {
                     de.kuby.kubyplugins.ui.UiDialog.close(pl);
                     new SmpAdminScreens(plugin).tournament(pl);
-                } : null)), 300);
+                } : null, new Canvas.Paging(page, pg -> pl -> tournament(pl, pg)))), 300);
     }
 
     public static Canvas tournament(Tournament v) {
@@ -275,23 +289,21 @@ public final class SmpScreens {
         c.text(2, y, t, ROYAL, true);
         c.line(Canvas.width(t, true) + 8, y + 3, W - Canvas.width(t, true) - 10, MAUVE);
         y += 12;
-        int x = 0;
-        for (String n : v.entrants()) {
-            String label = Canvas.fit(Canvas.lit(n), false, 100);
-            int w = Canvas.width(label, false) + 14;
-            if (x + w > W) {
-                x = 0;
-                y += KitData.SMALL_H + 3;
-            }
-            c.smallButton(x, y, w, KitData.Small.DARK, label, CREAM, false);
-            x += w + 3;
+        // feste Raster-Seiten statt fließender Namen: 64 Teilnehmer liefen sonst weit aus dem Fenster
+        int cw = (W - 6) / 3;
+        List<String> shown = Canvas.slice(v.entrants(), v.paging(), CUP_PER);
+        for (int i = 0; i < shown.size(); i++) {
+            int x = (i % 3) * (cw + 3), ey = y + (i / 3) * (KitData.SMALL_H + 3);
+            c.smallButton(x, ey, cw, KitData.Small.DARK, Canvas.fit(Canvas.lit(shown.get(i)), false, cw - 14), CREAM, false);
         }
         if (v.entrants().isEmpty()) c.text(2, y, "Noch niemand angemeldet.", MAUVE, false);
-        y += KitData.SMALL_H + 8;
+        y += Math.max(1, (shown.size() + 2) / 3) * (KitData.SMALL_H + 3) + 5;
         if (v.admin() != null) {
             c.smallButton(0, y, 110, KitData.Small.DARK, "Verwaltung (Admin)", RED, false);
             c.action(0, y, 110, KitData.SMALL_H, v.admin(), "Turnier verwalten");
+            y += KitData.SMALL_H + 4;
         }
+        c.pager(y, v.paging(), v.entrants().size(), CUP_PER, CREAM, MAUVE);
         return c;
     }
 
@@ -301,9 +313,13 @@ public final class SmpScreens {
 
     public record Policy(String where, String world, long value, long payout, long hours, boolean armed, Consumer<Player> cancel) {}
 
-    public record Insurance(int payoutPercent, int premiumPercent, int days, List<Policy> policies) {}
+    public record Insurance(int payoutPercent, int premiumPercent, int days, List<Policy> policies, Canvas.Paging paging) {}
 
     public void insurance(Player p) {
+        insurance(p, 0);
+    }
+
+    public void insurance(Player p, int page) {
         if (!plugin.uiPack().active(p)) {
             new InsuranceMenu(plugin).open(p);
             return;
@@ -324,10 +340,11 @@ public final class SmpScreens {
                     Sfx.play(plugin, pl, err == null ? Sfx.Kind.CLICK : Sfx.Kind.ERROR);
                     Msg.send(pl, err == null ? "<gray>Versicherung gekündigt." : "<red>" + err);
                 }
-                insurance(pl);
+                insurance(pl, page);
             }));
         }
-        UiDialog.show(p, insurance(new Insurance(ins.payoutPercent(), ins.premiumPercent(), ins.days(), list)), 300);
+        UiDialog.show(p, insurance(new Insurance(ins.payoutPercent(), ins.premiumPercent(), ins.days(), list,
+                new Canvas.Paging(page, pg -> pl -> insurance(pl, pg)))), 300);
     }
 
     public static Canvas insurance(Insurance v) {
@@ -345,7 +362,7 @@ public final class SmpScreens {
         c.text(2, y, t, TEAL, true);
         c.line(Canvas.width(t, true) + 8, y + 3, W - Canvas.width(t, true) - 10, TEALDIM);
         y += 12;
-        for (Policy pol : v.policies()) {
+        for (Policy pol : Canvas.slice(v.policies(), v.paging(), POLICY_PER)) {
             c.box(0, y, W, 32, pol.armed() ? KitData.Box.RED : KitData.Box.TERMINAL_ROW);
             c.icon(8, y + 8, KitData.Icon.CHEST_BLOCK, false);
             // rechts zuerst, links auf den Rest gekürzt (lange Koordinaten und Weltnamen liefen in die Werte)
@@ -360,6 +377,7 @@ public final class SmpScreens {
             y += 32 + 3;
         }
         if (v.policies().isEmpty()) c.text(4, y, "Keine versicherten Kisten.", TEALDIM, false);
+        else c.pager(y + 1, v.paging(), v.policies().size(), POLICY_PER, CREAM, TEALDIM);
         return c;
     }
 
@@ -377,6 +395,10 @@ public final class SmpScreens {
     public record Wanted(String name, long bounty, String where) {}
 
     public void bounties(Player p) {
+        bounties(p, 0);
+    }
+
+    public void bounties(Player p, int page) {
         if (!plugin.uiPack().active(p)) {
             new BountiesMenu(plugin).open(p);
             return;
@@ -390,7 +412,7 @@ public final class SmpScreens {
                     + on.getLocation().getBlockZ();
             list.add(new Wanted(op.getName() == null ? "Unbekannt" : op.getName(), e.getValue(), where));
         });
-        UiDialog.show(p, bounties(list), 300);
+        UiDialog.show(p, bounties(list, new Canvas.Paging(page, pg -> pl -> bounties(pl, pg))), 300);
     }
 
     /** Selbsttest: alle SMP-Seiten mit Grenzwerten und leer. */
@@ -402,23 +424,28 @@ public final class SmpScreens {
         reg.accept("SMP Trophäen max", () -> trophies(new Trophies(5000, "Champion", GOLD, null, 0, 1, 0, 0, rungs)));
         List<Fighter> fs = new ArrayList<>();
         for (int i = 0; i < 60; i++) fs.add(new Fighter("_WWWWWWWWWWWWWWW", i % 2 == 0, i % 2 == 0 ? null : no));
-        reg.accept("SMP Duelle", () -> duels(new Duels("_WWWWWWWWWWWWWWW", no, fs)));
-        reg.accept("SMP Duelle leer", () -> duels(new Duels(null, null, List.of())));
+        reg.accept("SMP Duelle", () -> duels(new Duels("_WWWWWWWWWWWWWWW", no, fs, Canvas.Paging.sample(1))));
+        reg.accept("SMP Duelle leer", () -> duels(new Duels(null, null, List.of(), Canvas.Paging.FIRST)));
         List<String> names = new ArrayList<>();
         for (int i = 0; i < 64; i++) names.add("_WWWWWWWWWWWWWWW");
-        reg.accept("SMP Turnier", () -> tournament(new Tournament("W".repeat(30), GOLD, 999_999_999_999L, 99_999, names, true, true, no, no)));
-        reg.accept("SMP Turnier leer", () -> tournament(new Tournament("Kein Turnier", DIM, 0, 0, List.of(), false, false, no, null)));
+        reg.accept("SMP Turnier", () -> tournament(new Tournament("W".repeat(30), GOLD, 999_999_999_999L, 99_999, names, true, true, no, no, Canvas.Paging.sample(1))));
+        reg.accept("SMP Turnier leer", () -> tournament(new Tournament("Kein Turnier", DIM, 0, 0, List.of(), false, false, no, null, Canvas.Paging.FIRST)));
         List<Policy> pol = new ArrayList<>();
         for (int i = 0; i < 20; i++) pol.add(new Policy("-29999999 / 320 / 29999999", "W".repeat(20), 999_999_999L, 999_999_999L, 99_999, i == 0, no));
-        reg.accept("SMP Versicherung", () -> insurance(new Insurance(100, 100, 999, pol)));
-        reg.accept("SMP Versicherung leer", () -> insurance(new Insurance(50, 10, 1, List.of())));
+        reg.accept("SMP Versicherung", () -> insurance(new Insurance(100, 100, 999, pol, Canvas.Paging.sample(1))));
+        reg.accept("SMP Versicherung leer", () -> insurance(new Insurance(50, 10, 1, List.of(), Canvas.Paging.FIRST)));
         List<Wanted> wl = new ArrayList<>();
         for (int i = 0; i < 24; i++) wl.add(new Wanted("_WWWWWWWWWWWWWWW", 999_999_999_999L, "W".repeat(40)));
-        reg.accept("SMP Steckbriefe", () -> bounties(wl));
+        reg.accept("SMP Steckbriefe", () -> bounties(wl, Canvas.Paging.sample(1)));
         reg.accept("SMP Steckbriefe leer", () -> bounties(List.of()));
     }
 
     public static Canvas bounties(List<Wanted> list) {
+        return bounties(list, Canvas.Paging.FIRST);
+    }
+
+    public static Canvas bounties(List<Wanted> all, Canvas.Paging paging) {
+        List<Wanted> list = Canvas.slice(all, paging, WANTED_PER);
         Canvas c = new Canvas(W).heading("Steckbriefe", RED);
         c.box(0, 0, W, 54, KitData.Box.RED);
         c.icon(10, 11, KitData.Icon.SKULL_BANNER_PATTERN, true);
@@ -439,6 +466,7 @@ public final class SmpScreens {
             c.textFlat(x + (cw - Canvas.width(wh, false)) / 2, wy + 52, wh, INK_LIGHT, false);
         }
         if (list.isEmpty()) c.text(4, y, "Keine Steckbriefe. Gerade wird niemand gesucht.", TextColor.color(0xC08080), false);
+        else c.pager(y + ((list.size() + cols - 1) / cols) * (ch + 4), paging, all.size(), WANTED_PER, CREAM, TextColor.color(0xC08080));
         return c;
     }
 }
