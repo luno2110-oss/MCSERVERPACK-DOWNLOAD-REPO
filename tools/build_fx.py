@@ -245,8 +245,9 @@ def build(out):
 
 
 def overlay_entry():
-    """Eintrag für pack.mcmeta (alte und neue Schreibweise)."""
-    return {"directory": OVERLAY, "formats": [75, 75], "min_format": 75, "max_format": 75}
+    """Eintrag für pack.mcmeta. Nur die neue Schreibweise: 1.21.11 verwirft Overlays mit "formats" ganz
+    ("deprecated starting from pack format 65"), ältere Clients übergehen den Eintrag (kein Shader, Pack lädt)."""
+    return {"directory": OVERLAY, "min_format": 75, "max_format": 75}
 
 
 if __name__ == "__main__":

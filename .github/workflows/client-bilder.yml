@@ -405,7 +405,7 @@ jobs:
           print("- Vom Client verworfene Modelle: " + (", ".join(bake) if bake else "keine"))
           if bake: probs.append("Client verwirft Modelle: " + ", ".join(bake[:8]))
           # eigener Text-Shader (Overlay fx_1_21_11): Fehler beim Übersetzen würden das ganze Pack abwerfen
-          shd = [l.strip() for l in clog.splitlines() if re.search(r"rendertype_text|[Ss]hader.*(error|fail|compile)|Couldn't compile|Failed to (load|reload) resource", l)]
+          shd = [l.strip() for l in clog.splitlines() if re.search(r"rendertype_text|[Ss]hader.*(error|fail|compile)|Couldn't compile|Failed to (load|reload) resource|overlays metadata|pack\.mcmeta", l)]
           print("- Text-Shader (Neon in Fenstern): " + ("; ".join(shd[:4]) if shd else "ohne Fehler geladen"))
           if shd: probs.append("Text-Shader: " + "; ".join(shd[:4]))
           open("problems.txt", "w").write("\n".join(probs) if probs else "keine Probleme")

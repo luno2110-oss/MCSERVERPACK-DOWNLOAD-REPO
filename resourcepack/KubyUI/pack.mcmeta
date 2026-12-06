@@ -13,10 +13,6 @@
     "entries": [
       {
         "directory": "fx_1_21_11",
-        "formats": [
-          75,
-          75
-        ],
         "min_format": 75,
         "max_format": 75
       }
