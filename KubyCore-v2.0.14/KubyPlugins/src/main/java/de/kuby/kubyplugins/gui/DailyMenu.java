@@ -45,7 +45,8 @@ public final class DailyMenu extends GuiMenu {
             }
 
             set(slot, Items.make(mat, color + SmallCaps.of("Tag") + " " + day, List.of(
-                    "<gray>Belohnung: <gold>" + Msg.coins(daily.rewardFor(day)) + "$")), null);
+                    "<gray>Belohnung: <gold>" + Msg.coins(daily.rewardFor(day)) + "$",
+                    daily.keysFor(day) != null ? "<gray>+ <yellow>" + daily.keysFor(day).replace("key:", "").replace(",", ", ") : "")), null);
         }
 
         set(PROGRESS_SLOT, Items.make(Material.BOOK, "<aqua>" + SmallCaps.of("Dein Fortschritt"), List.of(
@@ -83,6 +84,20 @@ public final class DailyMenu extends GuiMenu {
                 // XP gibt es nur in SMP und Skyblock (v2.05)
                 plugin.stats().get(p.getUniqueId()).xp += 50;
                 Msg.send(p, "<green>Glücksbonus: +50 XP!");
+            }
+            String keys = plugin.daily().keysFor(day);
+            if (keys != null) {
+                String mode = plugin.modes().modeOf(p.getUniqueId());
+                if (de.kuby.kubyplugins.service.ModeService.HUB.equals(mode)) mode = de.kuby.kubyplugins.service.ModeService.SURVIVAL;
+                for (String part : keys.split(",")) {
+                    String[] kv = part.trim().replaceFirst("^key:", "").split(":");
+                    int n = kv.length > 1 ? Integer.parseInt(kv[1].trim()) : 1;
+                    if (plugin.keys().give(p.getUniqueId(), mode, kv[0].trim(), n)) {
+                        var t = plugin.keys().type(kv[0].trim());
+                        Msg.send(p, "<gold>Serien-Bonus: +" + n + " " + (t != null ? t.colored() : kv[0]) + " <gray>("
+                                + de.kuby.kubyplugins.service.ModeService.label(mode) + ", /crate)");
+                    }
+                }
             }
             Msg.send(p, "<green>Tag " + day + " abgeholt: <gold>+" + Msg.coins(reward) + "$"); Sfx.play(plugin, p, Sfx.Kind.COIN); plugin.battlepass().progress(p.getUniqueId(), "daily", 1);
         }

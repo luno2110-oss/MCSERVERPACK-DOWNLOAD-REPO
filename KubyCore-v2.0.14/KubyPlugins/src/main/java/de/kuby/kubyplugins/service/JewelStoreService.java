@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Juwelenshop pro Modus (Survival und SMP). Kategorien und Artikel stehen in der config.yml unter jewelshop.
+ * Juwelenshop pro Modus (Survival, SMP und Skyblock). Kategorien und Artikel stehen in der config.yml unter jewelshop.
  * Kategorietypen: ITEMS (Artikel kaufen mit Juwelen), PACKAGES (Juwelen-Pakete), PLACEHOLDER (Barriere).
  * Nur Ränge, Keys und Juwelen haben Inhalt. Alles andere ist vorbereitet und wird im Editor aktiviert.
  */
@@ -35,6 +35,8 @@ public final class JewelStoreService {
     }
 
     public static String normalize(String mode) {
+        // v2.07: Skyblock hat einen eigenen Shop (jewelshop.skyblock), vorher lief es auf den Survival-Shop
+        if (ModeService.SKYBLOCK.equals(mode)) return ModeService.SKYBLOCK;
         return ModeService.SMP.equals(mode) ? ModeService.SMP : ModeService.SURVIVAL;
     }
 
@@ -85,9 +87,13 @@ public final class JewelStoreService {
         if (!plugin.jewels().take(payer.getUniqueId(), it.price())) {
             return "Dir fehlen " + (it.price() - plugin.jewels().balance(payer.getUniqueId())) + " Juwelen.";
         }
-        String cmd = it.command().replace("%player%", target.getName());
-        Bukkit.getScheduler().runTask(plugin, () ->
-                plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), cmd));
+        // mehrere Befehle mit | getrennt (Pakete, v2.07)
+        for (String part : it.command().split("\\|")) {
+            String cmd = part.trim().replace("%player%", target.getName());
+            if (cmd.isEmpty()) continue;
+            Bukkit.getScheduler().runTask(plugin, () ->
+                    plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), cmd));
+        }
         return null;
     }
 

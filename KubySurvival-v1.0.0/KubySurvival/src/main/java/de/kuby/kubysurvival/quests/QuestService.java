@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -141,6 +142,12 @@ public final class QuestService {
     private int weeklyCount = 3;
     private long streakBonus = 25;
     private long[] dailyBonus, weeklyBonus;
+    /** Keys als Belohnung (v2.07): "key:art:N", mehrere mit Komma. Quests (9. Feld), Meilensteine (7. Feld),
+     *  Set-Bonus (3. Feld) und Serie (3. Feld). */
+    private final Map<Def, String> questKeys = new IdentityHashMap<>();
+    private final Map<String, String> mileKeys = new HashMap<>();
+    private final Map<Integer, String> streakKeys = new HashMap<>();
+    private String dailyBonusKey, weeklyBonusKey;
     private final Map<UUID, Data> players = new HashMap<>();
     private final Map<String, TeamQuest> teams = new HashMap<>();
 
@@ -156,8 +163,59 @@ public final class QuestService {
         this.defFile = new File(addon.getDataFolder(), "quests" + suffix + ".yml");
         this.dataFile = new File(addon.getDataFolder(), "questdata" + suffix + ".yml");
         if (!defFile.exists()) addon.saveResource(defFile.getName(), false);
+        upgradeKeys();
         loadDefs();
         loadData();
+    }
+
+    /** Ältere quests*.yml auf dem Server: Key-Felder aus der Plugin-Datei an gleiche IDs anhängen (keys-version). */
+    private void upgradeKeys() {
+        java.io.InputStream in = addon.getResource(defFile.getName());
+        if (in == null) return;
+        YamlConfiguration res = YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+        YamlConfiguration yml = YamlConfiguration.loadConfiguration(defFile);
+        int want = res.getInt("keys-version", 0);
+        if (yml.getInt("keys-version", 0) >= want) return;
+        int added = 0;
+        for (String path : List.of("daily", "weekly", "story", "team", "secret", "milestones", "streak.rewards")) {
+            Map<String, String> byId = new HashMap<>();
+            for (String line : res.getStringList(path)) byId.put(line.split(";")[0].trim(), line);
+            List<String> out = new ArrayList<>();
+            for (String line : yml.getStringList(path)) {
+                String r = byId.get(line.split(";")[0].trim());
+                String add = r == null ? null : extraKey(line, r);
+                if (add != null) added++;
+                out.add(add == null ? line : line + ";" + add);
+            }
+            if (yml.isList(path)) yml.set(path, out);
+        }
+        for (String path : List.of("set-bonus.daily", "set-bonus.weekly")) {
+            String line = yml.getString(path), r = res.getString(path);
+            String add = line == null || r == null ? null : extraKey(line, r);
+            if (add != null) {
+                yml.set(path, line + ";" + add);
+                added++;
+            }
+        }
+        yml.set("keys-version", want);
+        try {
+            yml.save(defFile);
+            if (added > 0) addon.getLogger().info(defFile.getName() + ": " + added + " Key-Belohnungen ergänzt.");
+        } catch (IOException e) {
+            addon.getLogger().warning(defFile.getName() + ": konnte Keys nicht ergänzen: " + e.getMessage());
+        }
+    }
+
+    /** Hat die Plugin-Zeile genau ein Feld mehr und ist das ein Key-Feld, wird es zurückgegeben. */
+    private static String extraKey(String line, String res) {
+        String[] a = line.split(";", -1), b = res.split(";", -1);
+        if (b.length != a.length + 1) return null;
+        String last = b[b.length - 1].trim();
+        return last.startsWith("key:") ? last : null;
+    }
+
+    public KubyPlugins core() {
+        return core;
     }
 
     public String mode() {
@@ -179,6 +237,9 @@ public final class QuestService {
         team.clear();
         milestones.clear();
         streakRewards.clear();
+        questKeys.clear();
+        mileKeys.clear();
+        streakKeys.clear();
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(defFile);
         dailyCount = Math.max(1, yml.getInt("daily-count", 3));
         farmpassDaily = Math.max(0, Math.min(4, yml.getInt("farmpass-extra-daily", 1)));
@@ -186,10 +247,14 @@ public final class QuestService {
         streakBonus = yml.getLong("streak.bonus-coins-per-day", 25);
         dailyBonus = bonus(yml.getString("set-bonus.daily", "300;2"));
         weeklyBonus = bonus(yml.getString("set-bonus.weekly", "1000;5"));
+        dailyBonusKey = field(yml.getString("set-bonus.daily", ""), 2);
+        weeklyBonusKey = field(yml.getString("set-bonus.weekly", ""), 2);
         for (String raw : yml.getStringList("streak.rewards")) {
             String[] p = raw.split(";");
             try {
-                streakRewards.put(Integer.parseInt(p[0].trim()), Long.parseLong(p[1].trim()));
+                int day = Integer.parseInt(p[0].trim());
+                streakRewards.put(day, p.length > 1 && !p[1].isBlank() ? Long.parseLong(p[1].trim()) : 0L);
+                if (p.length > 2 && !p[2].isBlank()) streakKeys.put(day, p[2].trim());
             } catch (RuntimeException e) {
                 addon.getLogger().warning(defFile.getName() + ": Serie ungültig: " + raw);
             }
@@ -207,6 +272,7 @@ public final class QuestService {
                 for (int i = 0; i < t.length; i++) tiers[i] = Long.parseLong(t[i].trim());
                 milestones.add(new Mile(p[0].trim(), p[1].trim(), p[2].trim(), tiers, Long.parseLong(p[4].trim()),
                         Long.parseLong(p[5].trim())));
+                if (p.length > 6 && !p[6].isBlank()) mileKeys.put(p[0].trim(), p[6].trim());
             } catch (RuntimeException e) {
                 addon.getLogger().warning(defFile.getName() + ": Meilenstein ungültig: " + raw);
             }
@@ -223,14 +289,96 @@ public final class QuestService {
         }
     }
 
+    /** Feld Nummer i (0-basiert) einer "a;b;c"-Zeile, null wenn leer oder nicht da. */
+    private static String field(String raw, int i) {
+        if (raw == null) return null;
+        String[] p = raw.split(";");
+        return p.length > i && !p[i].isBlank() ? p[i].trim() : null;
+    }
+
+    /** Key-Belohnung zerlegen: "key:art:N" oder "art:N", mehrere mit Komma. Ungültiges wird übersprungen. */
+    public static List<Map.Entry<String, Integer>> parseKeys(String spec) {
+        List<Map.Entry<String, Integer>> out = new ArrayList<>();
+        if (spec == null || spec.isBlank()) return out;
+        for (String part : spec.split(",")) {
+            String t = part.trim();
+            if (t.startsWith("key:")) t = t.substring(4);
+            String[] kv = t.split(":");
+            if (kv[0].isBlank()) continue;
+            int n = 1;
+            try {
+                if (kv.length > 1) n = Integer.parseInt(kv[1].trim());
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if (n > 0) out.add(Map.entry(kv[0].trim().toLowerCase(), n));
+        }
+        return out;
+    }
+
+    /** Text für Menüs: "+1 Selten-Key, +1 Episch-Key" (farbig). */
+    public String keysText(String spec) {
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Integer> e : parseKeys(spec)) {
+            de.kuby.kubyplugins.service.KeyService.KeyType t = core.keys().type(e.getKey());
+            if (sb.length() > 0) sb.append(" ");
+            sb.append(t != null ? t.colored() : "<yellow>" + e.getKey()).append(" <white>x").append(e.getValue());
+        }
+        return sb.toString();
+    }
+
+    /** Gibt die Keys (virtuell, im Modus dieser Quests) und sagt es dem Spieler. */
+    private void giveKeys(Player p, String spec) {
+        if (spec == null) return;
+        for (Map.Entry<String, Integer> e : parseKeys(spec)) {
+            if (core.keys().give(p.getUniqueId(), mode, e.getKey(), e.getValue())) {
+                de.kuby.kubyplugins.service.KeyService.KeyType t = core.keys().type(e.getKey());
+                Msg.send(p, "<gold>+" + e.getValue() + " " + (t != null ? t.colored() : e.getKey()) + " <gray>(/crate)");
+            }
+        }
+    }
+
+    /** Key-Belohnung einer Quest (9. Feld), null = keine. */
+    public String questKey(Def d) {
+        return d == null ? null : questKeys.get(d);
+    }
+
+    /** Key-Belohnung je Meilenstein-Stufe (7. Feld), null = keine. */
+    public String mileKey(String id) {
+        return mileKeys.get(id);
+    }
+
+    /** Key-Belohnungen der Serie (Tag -> Keys). */
+    Map<Integer, String> streakKeys() {
+        return streakKeys;
+    }
+
+    /** Key beim Set-Bonus (3. Feld von set-bonus.daily/.weekly), null = keiner. */
+    String setBonusKey(boolean daily) {
+        return daily ? dailyBonusKey : weeklyBonusKey;
+    }
+
+    /** Alle Key-Belohnungen dieser Quests (für den Selbsttest): Quelle -> "key:art:N". */
+    public Map<String, String> allKeyRewards() {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<Def, String> e : questKeys.entrySet()) out.put("quest " + e.getKey().id(), e.getValue());
+        for (Map.Entry<String, String> e : mileKeys.entrySet()) out.put("meilenstein " + e.getKey(), e.getValue());
+        for (Map.Entry<Integer, String> e : streakKeys.entrySet()) out.put("serie " + e.getKey(), e.getValue());
+        if (dailyBonusKey != null) out.put("set-bonus daily", dailyBonusKey);
+        if (weeklyBonusKey != null) out.put("set-bonus weekly", weeklyBonusKey);
+        return out;
+    }
+
     private List<Def> defs(YamlConfiguration yml, String path) {
         List<Def> out = new ArrayList<>();
         for (String raw : yml.getStringList(path)) {
             String[] p = raw.split(";");
             try {
                 String[] type = p[3].trim().split(":", 2);
-                out.add(new Def(p[0].trim(), p[1].trim(), p[2].trim(), type[0].toLowerCase(), type.length > 1 ? type[1].trim() : null,
-                        Long.parseLong(p[4].trim()), Long.parseLong(p[5].trim()), Long.parseLong(p[6].trim()), Long.parseLong(p[7].trim())));
+                Def d = new Def(p[0].trim(), p[1].trim(), p[2].trim(), type[0].toLowerCase(), type.length > 1 ? type[1].trim() : null,
+                        Long.parseLong(p[4].trim()), Long.parseLong(p[5].trim()), Long.parseLong(p[6].trim()), Long.parseLong(p[7].trim()));
+                out.add(d);
+                if (p.length > 8 && !p[8].isBlank()) questKeys.put(d, p[8].trim());
             } catch (RuntimeException e) {
                 addon.getLogger().warning(defFile.getName() + ": Quest ungültig (" + path + "): " + raw);
             }
@@ -623,6 +771,7 @@ public final class QuestService {
         if (key.startsWith("d:")) coins += streakStep(p, d);
         pay(id, coins, def.tokens(), def.xp());
         Msg.send(p, "<green>Belohnung für <white>" + Msg.escape(def.name()) + "<green>: " + rewardText(coins, def.tokens(), def.xp()));
+        giveKeys(p, questKey(def));
         if (key.startsWith("d:")) checkSetBonus(p, d, true);
         if (key.startsWith("w:")) checkSetBonus(p, d, false);
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.4f);
@@ -658,6 +807,11 @@ public final class QuestService {
             else pay(p.getUniqueId(), 0, tokens, 0);
             Msg.send(p, "<light_purple><b>" + d.streak + " Tage am Stück!</b> +" + tokens + " Tokens");
         }
+        String sk = streakKeys.get(d.streak);
+        if (sk != null) {
+            Msg.send(p, "<light_purple><b>" + d.streak + " Tage am Stück!</b>");
+            giveKeys(p, sk);
+        }
         return bonus;
     }
 
@@ -683,6 +837,7 @@ public final class QuestService {
         long tokens = m.tokens() * tier;
         pay(id, coins, tokens, 0);
         Msg.send(p, "<green>Meilenstein <white>" + Msg.escape(m.name()) + " " + roman(tier) + "<green>: " + rewardText(coins, tokens, 0));
+        giveKeys(p, mileKeys.get(m.id()));
         p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.4f);
         return null;
     }
@@ -861,6 +1016,7 @@ public final class QuestService {
         pay(p.getUniqueId(), b[0], b[1], 0);
         Msg.send(p, "<gold><b>Set-Bonus!</b> <gray>Alle " + (daily ? "Tagesaufträge" : "Wochenaufträge") + " geschafft: "
                 + rewardText(b[0], b[1], 0));
+        giveKeys(p, setBonusKey(daily));
     }
 
     public synchronized List<Map.Entry<UUID, Long>> top(int n) {

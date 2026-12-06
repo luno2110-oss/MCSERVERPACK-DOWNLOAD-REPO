@@ -488,6 +488,77 @@ final class SelfTest {
             else fails.add("Kisten " + mode + ": " + bad);
         }
 
+        // Key-Quellen (v2.07): jede Key-Art einer Kiste lässt sich kostenlos erspielen und (außer Vote) mit Juwelen kaufen
+        try {
+            org.bukkit.configuration.file.FileConfiguration kc = plugin.getConfig();
+            java.util.regex.Pattern keyPat = java.util.regex.Pattern.compile("key:([a-z_]+)");
+            java.util.regex.Pattern givePat = java.util.regex.Pattern.compile("keys give %player% ([a-z_]+)(?: \\d+)?(?: ([a-z]+))?");
+            List<String> kbad = new ArrayList<>();
+            StringBuilder kinfo = new StringBuilder();
+            for (String mode : List.of(de.kuby.kubyplugins.service.ModeService.SURVIVAL, de.kuby.kubyplugins.service.ModeService.SMP, de.kuby.kubyplugins.service.ModeService.SKYBLOCK)) {
+                java.util.Map<String, java.util.Set<String>> free = new java.util.TreeMap<>(), paid = new java.util.TreeMap<>();
+                java.util.function.BiConsumer<String, String> scan = (src, text) -> {
+                    java.util.regex.Matcher m = keyPat.matcher(text);
+                    while (m.find()) free.computeIfAbsent(m.group(1), k -> new java.util.TreeSet<>()).add(src);
+                };
+                org.bukkit.configuration.ConfigurationSection cs = kc.getConfigurationSection("crates." + mode);
+                if (cs != null) for (String id : cs.getKeys(false)) for (String r : cs.getStringList(id + ".rewards")) scan.accept("Kiste", r);
+                for (String r : kc.getStringList("playtime.stages." + mode)) scan.accept("Spielzeit", r);
+                String wheel = de.kuby.kubyplugins.service.ModeService.SURVIVAL.equals(mode) ? de.kuby.kubyplugins.casino.Wheel.CASINO : mode;
+                for (String r : kc.getStringList("gluecksrad." + wheel + ".felder")) scan.accept("Glücksrad", r);
+                for (String r : kc.getStringList("daily.keys")) scan.accept("Tagesbelohnung", r);
+                if (de.kuby.kubyplugins.service.ModeService.SURVIVAL.equals(mode)) scan.accept("Farmpass", kc.getString("farmpass.weekly-chest.keys", ""));
+                if (de.kuby.kubyplugins.service.BattlepassService.enabled(mode)) {
+                    for (var r : plugin.battlepass().rewards(de.kuby.kubyplugins.service.BattlepassService.passOf(mode))) {
+                        if ("KEY".equals(r.type())) scan.accept("Pass", "key:" + r.value());
+                        else if ("COMMAND".equals(r.type())) {
+                            java.util.regex.Matcher m = givePat.matcher(r.value());
+                            if (m.find()) scan.accept("Pass", "key:" + m.group(1));
+                        }
+                    }
+                }
+                for (String r : kc.getStringList("xp-shop.angebote." + mode + ".keys")) {
+                    String[] p = r.split(";");
+                    if (p.length > 3 && "KEY".equals(p[2].trim())) scan.accept("XP-Shop", "key:" + p[3].trim());
+                }
+                if (kc.getInt("vote.keys", 0) > 0) scan.accept("Vote", "key:vote");
+                java.util.regex.Matcher km = givePat.matcher(kc.getString("keyall.command", ""));
+                if (km.find()) scan.accept("Keyall", "key:" + km.group(1));
+                // Juwelen
+                java.util.function.BiConsumer<String, String> buy = (art, src) -> paid.computeIfAbsent(art, k -> new java.util.TreeSet<>()).add(src);
+                for (String r : kc.getStringList("jewelshop." + de.kuby.kubyplugins.service.JewelStoreService.normalize(mode) + ".items.keys")) {
+                    for (String part : r.split("\\|")) {
+                        java.util.regex.Matcher m = givePat.matcher(part);
+                        if (m.find() && (m.group(2) == null || m.group(2).equals(mode))) buy.accept(m.group(1), "Juwelenshop");
+                    }
+                }
+                String dlg = de.kuby.kubyplugins.service.ModeService.SMP.equals(mode) ? "jewelshop-smp" : de.kuby.kubyplugins.service.ModeService.SURVIVAL.equals(mode) ? "jewelshop-survival" : null;
+                if (dlg != null) {
+                    org.bukkit.configuration.ConfigurationSection js = kc.getConfigurationSection(dlg + ".crates");
+                    if (js != null) for (String id : js.getKeys(false)) buy.accept(js.getString(id + ".key", ""), "Juwelen-Dialog");
+                    org.bukkit.configuration.ConfigurationSection jp = kc.getConfigurationSection(dlg + ".packages");
+                    if (jp != null) for (String id : jp.getKeys(false))
+                        for (String ct : jp.getStringList(id + ".contents")) buy.accept(ct.split(";")[0].trim(), "Paket");
+                }
+                kinfo.append(de.kuby.kubyplugins.service.ModeService.label(mode)).append(":");
+                java.util.Set<String> seen = new java.util.TreeSet<>();
+                for (var c : plugin.crates().crates(mode)) {
+                    if (!seen.add(c.key())) continue;
+                    var f = free.getOrDefault(c.key(), java.util.Set.of());
+                    var pd = paid.getOrDefault(c.key(), java.util.Set.of());
+                    if (f.isEmpty()) kbad.add(mode + "/" + c.key() + " nicht kostenlos zu bekommen");
+                    if (pd.isEmpty() && !"vote".equals(c.key())) kbad.add(mode + "/" + c.key() + " nicht für Juwelen zu kaufen");
+                    kinfo.append(' ').append(c.key()).append(' ').append(f.size()).append('/').append(pd.size());
+                }
+                kinfo.append("; ");
+            }
+            plugin.getLogger().info("[Key-Quellen] kostenlos/Juwelen je Art: " + kinfo + " (dazu Quests aus KubySurvival)");
+            if (kbad.isEmpty()) ok[0]++;
+            else fails.add("Key-Quellen: " + kbad);
+        } catch (Throwable t) {
+            fails.add("Key-Quellen: " + t);
+        }
+
         // Regeln: Übersicht und alle Paragraphen aus regeln.yml
         de.kuby.kubyplugins.service.RulesBook.Book book = plugin.rules().book();
         de.kuby.kubyplugins.gui.RulesScreen.Actions ra = new de.kuby.kubyplugins.gui.RulesScreen.Actions() {
@@ -618,7 +689,9 @@ final class SelfTest {
             long[] rw = new long[30];
             java.util.Arrays.fill(rw, 999_999_999L);
             canvas.accept("Tageskalender", () -> de.kuby.kubyplugins.gui.DailyScreens.calendar(
-                    new de.kuby.kubyplugins.gui.DailyScreens.Calendar(29, true, rw, NO)));
+                    new de.kuby.kubyplugins.gui.DailyScreens.Calendar(29, true, rw, NO, new boolean[]{false, false, true, false, false, false, true,
+                            false, false, true, false, false, false, true, false, false, false, false, false, true, true, false, false,
+                            false, false, false, false, false, false, true})));
             canvas.accept("Tageskalender fertig", () -> de.kuby.kubyplugins.gui.DailyScreens.calendar(
                     new de.kuby.kubyplugins.gui.DailyScreens.Calendar(30, false, rw, NO)));
             canvas.accept("Tagespot", () -> de.kuby.kubyplugins.gui.DailyScreens.pot(new de.kuby.kubyplugins.gui.DailyScreens.Pot(
@@ -1024,7 +1097,7 @@ final class SelfTest {
         try {
             List<String> we = new ArrayList<>(de.kuby.kubyplugins.casino.WheelService.checkFields(plugin));
             StringBuilder info = new StringBuilder();
-            for (String wheel : new String[]{de.kuby.kubyplugins.casino.Wheel.CASINO, de.kuby.kubyplugins.casino.Wheel.SMP}) {
+            for (String wheel : de.kuby.kubyplugins.casino.Wheel.ALL) {
                 var wf = de.kuby.kubyplugins.casino.Wheel.fields(plugin.getConfig(), wheel);
                 for (String e : de.kuby.kubyplugins.casino.Wheel.selfCheck(wf)) we.add(wheel + ": " + e);
                 info.append(wheel).append(" im Schnitt ").append(Math.round(de.kuby.kubyplugins.casino.Wheel.expectedChips(wf)))

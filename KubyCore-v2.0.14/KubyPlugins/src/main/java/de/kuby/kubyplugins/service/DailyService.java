@@ -56,6 +56,15 @@ public final class DailyService implements ModeData {
         return reward;
     }
 
+    /** Keys an diesem Tag der Serie (daily.keys "Tag;key:art:N"), null = keine. */
+    public String keysFor(int day) {
+        for (String raw : plugin.getConfig().getStringList("daily.keys")) {
+            String[] p = raw.split(";", 2);
+            if (p.length == 2 && p[0].trim().equals(String.valueOf(day))) return p[1].trim();
+        }
+        return null;
+    }
+
     /** Liefert den abgeholten Tag oder 0, wenn heute schon abgeholt wurde. */
     public int claim(UUID id) {
         if (!canClaim(id)) return 0;

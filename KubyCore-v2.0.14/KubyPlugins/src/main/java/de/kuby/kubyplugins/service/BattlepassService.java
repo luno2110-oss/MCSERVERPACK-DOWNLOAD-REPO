@@ -540,8 +540,11 @@ public final class BattlepassService implements ModeData {
     private List<Reward> defaults(String pass) {
         boolean sky = SKYPASS.equals(pass);
         String[] specials = sky ? SKY_SPECIALS : SPECIALS;
-        String keyCmd = cfg().getString(key(pass, "key-command"), "keys give %player% keyall 1");
-        String keyName = cfg().getString(key(pass, "key-name"), "Keyall-Schlüssel");
+        // v2.07: Keys direkt (Art KEY, im Modus des Passes), abwechselnd statt immer Keyall
+        String theme = sky ? "insel" : "kampf";
+        String[] freeKeys = {"vote", "selten", theme, "keyall"};
+        String[] premKeys = {"selten", theme, "episch", "kosmetik"};
+        int prem = 0;
         List<Reward> list = new ArrayList<>();
         for (int lvl = 1; lvl <= MAX_LEVEL; lvl++) {
             if (lvl % 20 == 0) {
@@ -549,22 +552,41 @@ public final class BattlepassService implements ModeData {
             } else if (lvl % 4 == 2) {
                 list.add(new Reward(lvl, FREE, "XP", String.valueOf(lvl * 20L)));
             } else if (lvl % 4 == 0) {
-                list.add(new Reward(lvl, FREE, "COMMAND", keyCmd, "bp_key", keyName));
+                list.add(keyReward(lvl, FREE, freeKeys[(lvl / 4 - 1) % 4] + ":1"));
             }
+            if (lvl == 50) list.add(keyReward(lvl, PREMIUM, "legendaer:1"));
             if (lvl == MAX_LEVEL) {
                 list.add(new Reward(lvl, PREMIUM, "ITEM", "NETHERITE_INGOT:5"));
                 list.add(new Reward(lvl, PREMIUM, "JEWELS", "100"));
+                list.add(keyReward(lvl, PREMIUM, "legendaer:2"));
             } else if (lvl % 10 == 0) {
                 list.add(new Reward(lvl, PREMIUM, "JEWELS", "25"));
             } else {
                 switch ((lvl - 1) % 7) {
                     case 0, 2, 6 -> list.add(new Reward(lvl, PREMIUM, "XP", String.valueOf(lvl * 30L)));
                     case 5 -> list.add(new Reward(lvl, PREMIUM, "ITEM", specials[((lvl - 1) / 7) % specials.length]));
-                    default -> list.add(new Reward(lvl, PREMIUM, "COMMAND", keyCmd, "bp_key", keyName));
+                    default -> list.add(keyReward(lvl, PREMIUM, premKeys[prem++ % premKeys.length] + ":1"));
                 }
             }
         }
         return list;
+    }
+
+    private Reward keyReward(int lvl, String track, String value) {
+        return new Reward(lvl, track, "KEY", value, "bp_key", keyName(value));
+    }
+
+    /** "selten:2" -> "2x Selten-Key" (Kurzname aus keys.types). */
+    private String keyName(String value) {
+        String[] kv = value.split(":");
+        KeyService.KeyType t = plugin.keys().type(kv[0].trim());
+        int n = kv.length > 1 ? (int) parse(kv[1]) : 1;
+        return (n > 1 ? n + "x " : "") + (t != null ? t.label() : kv[0] + "-Key");
+    }
+
+    /** Modus, in dem die Keys eines Passes landen: Skypass → Skyblock, Battlepass → SMP. */
+    public static String keyMode(String pass) {
+        return SKYPASS.equals(pass) ? ModeService.SKYBLOCK : ModeService.SMP;
     }
 
     private void grant(Player p, Reward r) {
@@ -574,6 +596,13 @@ public final class BattlepassService implements ModeData {
                 case "COINS" -> plugin.economy().deposit(id, Long.parseLong(r.value()));
                 case "JEWELS" -> plugin.jewels().add(id, Long.parseLong(r.value()));
                 case "XP" -> plugin.stats().get(id).xp += Long.parseLong(r.value());
+                case "KEY" -> {
+                    String[] kv = r.value().split(":");
+                    int n = kv.length > 1 ? Integer.parseInt(kv[1].trim()) : 1;
+                    if (!plugin.keys().give(id, keyMode(passOf(id)), kv[0].trim().toLowerCase(Locale.ROOT), n)) {
+                        plugin.getLogger().warning("Pass-Belohnung: unbekannte Key-Art " + r.value());
+                    }
+                }
                 case "COMMAND" -> plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(),
                         r.value().replace("%player%", p.getName()));
                 case "ITEM" -> {
@@ -604,6 +633,7 @@ public final class BattlepassService implements ModeData {
             case "XP" -> "<green>" + Msg.coins(parse(r.value())) + " XP";
             case "JEWELS" -> "<aqua>" + Msg.coins(parse(r.value())) + (en ? " jewels" : " Juwelen");
             case "COMMAND" -> en ? "<light_purple>Special reward" : "<light_purple>Spezial-Belohnung";
+            case "KEY" -> "<gold>" + r.value().replace(":", " x");
             case "ITEM" -> {
                 String[] parts = r.value().split(":");
                 String n = parts[0].toLowerCase(Locale.ROOT).replace('_', ' ');
@@ -626,7 +656,7 @@ public final class BattlepassService implements ModeData {
             case "COINS" -> Material.GOLD_NUGGET;
             case "XP" -> Material.EXPERIENCE_BOTTLE;
             case "JEWELS" -> Material.EMERALD;
-            case "COMMAND" -> Material.TRIPWIRE_HOOK;
+            case "COMMAND", "KEY" -> Material.TRIPWIRE_HOOK;
             case "ITEM" -> {
                 Material m = Material.matchMaterial(r.value().split(":")[0].toUpperCase(Locale.ROOT));
                 yield m == null ? Material.CHEST : m;

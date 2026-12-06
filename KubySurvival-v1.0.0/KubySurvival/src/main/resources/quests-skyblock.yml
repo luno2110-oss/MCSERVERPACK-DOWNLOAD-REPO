@@ -1,5 +1,7 @@
 # Skyblock-Quests (eigene Aufgaben, eigener Fortschritt, nur in Skyblock). Format wie quests.yml:
 #   "id;Name;Aufgabe;Typ;Menge;Coins;Tokens;XP"
+#   Optional ein 9. Feld mit Keys (v2.07): "key:selten:1", mehrere mit Komma. Die Keys sind virtuell
+#   und gelten im Modus dieser Quests (/crate). Auch beim Set-Bonus, der Serie und den Meilensteinen (je Stufe).
 # Typen (zusätzlich zu kill, craft, smelt, eat, fish, playtime, stat):
 #   abbau:<MATERIAL|ores|ores_<erz>|logs|crops|stones|*>   Blöcke auf der Insel abbauen (auch aus dem Bruchstein-
 #                                                           Generator; selbst gesetzte zählen nicht, Pflanzen nur reif)
@@ -14,22 +16,24 @@
 #                           playtime, quests_done, ...
 # Coins gehen aufs Skyblock-Konto, XP sind Skyblock-XP, Tokens zählen für den Quest-Rang.
 
+# Inhalts-Stand: ist er auf dem Server kleiner, ergänzt das Plugin neue Felder (Keys) in vorhandenen Zeilen.
+keys-version: 1
 daily-count: 4
 weekly-count: 3
 
 set-bonus:
-  daily: "400;2"
-  weekly: "1500;5"
+  daily: "400;2;key:vote:1"
+  weekly: "1500;5;key:insel:1"
 
 streak:
   bonus-coins-per-day: 25
   rewards:
-    - "3;1"
-    - "7;3"
-    - "14;5"
-    - "30;10"
-    - "60;15"
-    - "100;25"
+    - "3;1;key:vote:1"
+    - "7;3;key:selten:1"
+    - "14;5;key:insel:1"
+    - "30;10;key:episch:1"
+    - "60;15;key:kosmetik:1"
+    - "100;25;key:legendaer:1"
 
 daily:
   - "abbau;Steinbruch;Baue 300 Blöcke auf deiner Insel ab;abbau;300;400;0;40"
@@ -47,30 +51,30 @@ daily:
   - "online;Inselzeit;Spiele 45 Minuten in Skyblock;playtime;45;300;0;40"
 
 weekly:
-  - "w_abbau;Großbaustelle;Baue 5.000 Blöcke auf deiner Insel ab;abbau;5000;4000;3;400"
-  - "w_erz;Erzader;Baue 500 Erze ab;abbau:ores;500;4500;3;450"
-  - "w_diamant;Diamantfieber;Baue 25 Diamanterze ab;abbau:ores_diamond;25;5000;3;500"
-  - "w_gen;Fließband;Sammle 10.000 Items aus Generatoren;gen_collect;10000;4500;3;450"
-  - "w_geld;Geldmaschine;Verdiene 30.000 $ mit Generatoren;gen_geld;30000;5000;3;500"
-  - "w_upgrade;Technik-Woche;Kaufe 5 Generator-Stufen;gen_upgrade;5;4000;3;400"
-  - "w_oneblock;Endlos-Block;Baue den One-Block 500-mal ab;oneblock;500;4000;2;400"
-  - "w_besuch;Reiselustig;Besuche 10 fremde Inseln;insel_besuch;10;3000;2;300"
-  - "w_online;Inselbewohner;Spiele 6 Stunden in Skyblock;playtime;360;3500;3;400"
+  - "w_abbau;Großbaustelle;Baue 5.000 Blöcke auf deiner Insel ab;abbau;5000;4000;3;400;key:selten:1"
+  - "w_erz;Erzader;Baue 500 Erze ab;abbau:ores;500;4500;3;450;key:selten:1"
+  - "w_diamant;Diamantfieber;Baue 25 Diamanterze ab;abbau:ores_diamond;25;5000;3;500;key:selten:1"
+  - "w_gen;Fließband;Sammle 10.000 Items aus Generatoren;gen_collect;10000;4500;3;450;key:selten:1"
+  - "w_geld;Geldmaschine;Verdiene 30.000 $ mit Generatoren;gen_geld;30000;5000;3;500;key:selten:1"
+  - "w_upgrade;Technik-Woche;Kaufe 5 Generator-Stufen;gen_upgrade;5;4000;3;400;key:selten:1"
+  - "w_oneblock;Endlos-Block;Baue den One-Block 500-mal ab;oneblock;500;4000;2;400;key:selten:1"
+  - "w_besuch;Reiselustig;Besuche 10 fremde Inseln;insel_besuch;10;3000;2;300;key:selten:1"
+  - "w_online;Inselbewohner;Spiele 6 Stunden in Skyblock;playtime;360;3500;3;400;key:selten:1"
 
 # Die Skyblock-Geschichte: von der kleinen Insel zum Insel-Imperium.
 story:
   - "s1;Erste Schritte;Baue 64 Blöcke auf deiner Insel ab;abbau;64;300;0;30"
   - "s2;Der Generator;Baue 128 Bruchstein ab;abbau:COBBLESTONE;128;400;0;40"
-  - "s3;Maschinenzeit;Setze einen Generator ein (/insel → Generatoren → Shop);gen_place;1;600;1;60"
+  - "s3;Maschinenzeit;Setze einen Generator ein (/insel → Generatoren → Shop);gen_place;1;600;1;60;key:selten:1"
   - "s4;Erster Ertrag;Sammle 200 Items aus Generatoren;gen_collect;200;600;1;60"
   - "s5;Wachstum;Bringe deine Insel auf Level 2;stat:island_level;2;800;1;80"
-  - "s6;Ein Block;Baue den One-Block 100-mal ab;oneblock;100;800;1;80"
+  - "s6;Ein Block;Baue den One-Block 100-mal ab;oneblock;100;800;1;80;key:insel:1"
   - "s7;Aufgerüstet;Kaufe eine Generator-Stufe;gen_upgrade;1;1000;1;100"
   - "s8;Inselfarm;Ernte 200 reife Pflanzen;abbau:crops;200;1000;1;100"
-  - "s9;Geldmaschine;Verdiene 10.000 $ mit Generatoren;gen_geld;10000;1500;2;150"
+  - "s9;Geldmaschine;Verdiene 10.000 $ mit Generatoren;gen_geld;10000;1500;2;150;key:episch:1"
   - "s10;Mehr Platz;Kaufe ein Insel-Upgrade (/insel → Upgrades);insel_upgrade;1;2000;2;200"
   - "s11;Gemeinschaft;Habe 2 Leute auf deiner Insel (/insel einladen);stat:island_members;2;2000;2;200"
-  - "s12;Erzbaron;Baue 500 Erze ab;abbau:ores;500;3000;3;300"
+  - "s12;Erzbaron;Baue 500 Erze ab;abbau:ores;500;3000;3;300;key:kosmetik:1"
   - "s13;Veredelt;Veredle einen Generator (Silber, Gold, Diamant);gen_veredeln;1;3000;3;300"
   - "s14;Insel-Baron;Bringe deine Insel auf Level 10;stat:island_level;10;5000;4;500"
   - "s15;Skyblock-Legende;Bringe deine Insel auf Level 25;stat:island_level;25;10000;5;1000"
@@ -78,29 +82,29 @@ story:
   - "s17;Lohenfeuer;Setze einen Lohen-Generator im Nether-Bereich ein;gen_place:lohe;1;8000;4;800"
   - "s18;Uralter Schatz;Setze einen Netherit-Generator im Nether-Bereich ein;gen_place:netherit;1;10000;5;1000"
   - "s19;Das Ende;Schalte die End-Stufe frei (/insel stufen);stat:island_stage;2;25000;8;2500"
-  - "s20;Schalensammler;Setze einen Shulker-Generator im End-Bereich ein;gen_place:shulker;1;20000;8;2000"
+  - "s20;Schalensammler;Setze einen Shulker-Generator im End-Bereich ein;gen_place:shulker;1;20000;8;2000;key:legendaer:1"
 
 milestones:
   - "m_level;Inselbauer;island_level;2,5,10,25,50;500;2"
   - "m_gen;Fabrikant;generators;1,3,5,10;400;2"
   - "m_punkte;Inselwert;island_points;1000,10000,50000,250000;400;2"
-  - "m_zeit;Stammgast;playtime;600,3000,12000,30000;400;2"
-  - "m_quests;Questmeister;quests_done;10,50,200,500,1000;400;2"
-  - "m_serie;Treue;quest_streak_best;7,30,100;600;3"
+  - "m_zeit;Stammgast;playtime;600,3000,12000,30000;400;2;key:vote:1"
+  - "m_quests;Questmeister;quests_done;10,50,200,500,1000;400;2;key:selten:1"
+  - "m_serie;Treue;quest_streak_best;7,30,100;600;3;key:episch:1"
   - "m_stufe;Weltenwanderer;island_stage;1,2;1500;5"
 
 # Team-Quests für Skyblock-Teams (/team): eine pro Woche.
 team:
-  - "t_abbau;Bautrupp;Baut zusammen 20.000 Blöcke ab;abbau;20000;3000;3;300"
-  - "t_gen;Fabrik;Sammelt zusammen 40.000 Items aus Generatoren;gen_collect;40000;3000;3;300"
-  - "t_geld;Konzern;Verdient zusammen 100.000 $ mit Generatoren;gen_geld;100000;3500;3;350"
-  - "t_oneblock;Block-Brigade;Baut den One-Block zusammen 2.000-mal ab;oneblock;2000;2500;2;250"
+  - "t_abbau;Bautrupp;Baut zusammen 20.000 Blöcke ab;abbau;20000;3000;3;300;key:episch:1"
+  - "t_gen;Fabrik;Sammelt zusammen 40.000 Items aus Generatoren;gen_collect;40000;3000;3;300;key:episch:1"
+  - "t_geld;Konzern;Verdient zusammen 100.000 $ mit Generatoren;gen_geld;100000;3500;3;350;key:episch:1"
+  - "t_oneblock;Block-Brigade;Baut den One-Block zusammen 2.000-mal ab;oneblock;2000;2500;2;250;key:episch:1"
 
 secret:
-  - "x_diamant;Glückstreffer;Baue ein Diamanterz aus dem Generator ab;abbau:ores_diamond;1;1500;2;150"
-  - "x_netherit;Tiefenfund;Baue antike Trümmer ab;abbau:ANCIENT_DEBRIS;1;3000;3;300"
-  - "x_edel;Edelmann;Veredle 3 Generatoren;gen_veredeln;3;6000;5;600"
-  - "x_reisend;Weltenbummler;Besuche 50 fremde Inseln;insel_besuch;50;5000;4;500"
-  - "x_endlos;Unendlich;Baue den One-Block 5.000-mal ab;oneblock;5000;8000;6;800"
-  - "x_imperium;Insel-Imperium;Bringe deine Insel auf Level 50;stat:island_level;50;15000;10;1500"
-  - "x_leere;Leere Weiten;Baue 1.000 Endstein auf deiner End-Insel ab;abbau:END_STONE;1000;8000;6;800"
+  - "x_diamant;Glückstreffer;Baue ein Diamanterz aus dem Generator ab;abbau:ores_diamond;1;1500;2;150;key:selten:1"
+  - "x_netherit;Tiefenfund;Baue antike Trümmer ab;abbau:ANCIENT_DEBRIS;1;3000;3;300;key:selten:1"
+  - "x_edel;Edelmann;Veredle 3 Generatoren;gen_veredeln;3;6000;5;600;key:episch:1"
+  - "x_reisend;Weltenbummler;Besuche 50 fremde Inseln;insel_besuch;50;5000;4;500;key:episch:1"
+  - "x_endlos;Unendlich;Baue den One-Block 5.000-mal ab;oneblock;5000;8000;6;800;key:episch:1"
+  - "x_imperium;Insel-Imperium;Bringe deine Insel auf Level 50;stat:island_level;50;15000;10;1500;key:episch:1"
+  - "x_leere;Leere Weiten;Baue 1.000 Endstein auf deiner End-Insel ab;abbau:END_STONE;1000;8000;6;800;key:episch:1"

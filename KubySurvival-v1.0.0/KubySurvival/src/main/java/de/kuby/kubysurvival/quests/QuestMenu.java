@@ -120,6 +120,8 @@ public final class QuestMenu extends GuiMenu {
         lore.add(bar(q.progressOf(id, key), def.amount()));
         lore.add("");
         lore.add("<gray>Belohnung: " + QuestService.rewardText(def.coins(), def.tokens(), def.xp()));
+        String keys = q.questKey(def);
+        if (keys != null) lore.add("<gray>+ " + q.keysText(keys));
         lore.add("");
         if (claimed) {
             lore.add("<green>✔ Abgeholt");

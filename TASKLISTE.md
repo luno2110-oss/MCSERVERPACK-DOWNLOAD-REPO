@@ -9,6 +9,27 @@ Stand: **v2.07** (ungetestet)
 Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wichtigkeit.
 
 **Wünsche des Besitzers bis zur Beta (06.12., Reihenfolge wie genannt)**
+- [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
+  gegen Juwelen“). Alle Keys sind virtuell und gelten im Modus (`/keys`, `/crate`). Quellen je Modus:
+  - Quests (Survival, SMP, Skyblock): optionales 9. Feld `key:art:N` (mehrere mit Komma). Alle Wochenaufträge geben einen
+    Selten-Key, Team-Quests Episch, geheime Quests Selten/Episch, jede 3. Hauptquest einen Key (Selten → Modus-Key →
+    Episch → Kosmetik, letzte Hauptquest Legendär). Set-Bonus: alle Tagesaufträge = Vote-Key, alle Wochenaufträge = Farm-/
+    Kampf-/Insel-Key. Quest-Serie: 3 Tage Vote, 7 Selten, 14 Modus-Key, 30 Episch, 60 Kosmetik, 100 Legendär. Meilensteine
+    (je Stufe): Stammgast Vote, Questmeister Selten, Treue Episch. Ältere quests*.yml auf dem Server bekommen die Key-Felder
+    beim Start automatisch ergänzt (`keys-version`)
+  - Tagesbelohnung (`daily.keys`): Tag 3 Vote, 7 Selten, 14 Selten + Vote, 21 Episch, 30 Legendär; im Kalender mit Key-Bild
+  - Battlepass (SMP) und Skypass (Skyblock): neue Belohnungsart `KEY`; Standard-Stufen geben abwechselnd Vote, Selten,
+    Kampf/Insel und Keyall (Free), Premium Selten, Kampf/Insel, Episch, Kosmetik, Stufe 50 Legendär, Stufe 100 2x Legendär
+  - Farmpass-Wochenkiste: Farm- und Selten-Key (`farmpass.weekly-chest.keys`)
+  - Spielzeit: neue Stufen für Skyblock (Vote, Insel, Selten, Keyall, Episch, Kosmetik, Legendär bei 120 h)
+  - Glücksrad: neues Rad für Skyblock (/gluecksrad, Insel-, Kosmetik-, Selten-, Episch-Keys); Casino-Rad mit Farm-Keys,
+    SMP-Rad mit Kampf-Key (auf bestehenden Servern bleiben die eingetragenen Felder, bis man sie ändert)
+  - XP-Shop: Skyblock jetzt auch mit Keyall-Key
+  - Juwelenshop: SMP-Dialog mit Kampf- und Kosmetik-Key (5 Kisten-Zeilen), Survival-Dialog mit Legendär- und Kosmetik-Key,
+    Truhen-Shop mit allen Keys je Modus. Skyblock hat einen eigenen Juwelenshop (`jewelshop.skyblock`, vorher lief Skyblock
+    über den Survival-Shop) mit allen Insel-Keys und einem Insel-Paket; Artikel können mehrere Befehle mit `|` haben
+  - SELFTEST prüft je Modus: jede Key-Art einer Kiste ist kostenlos zu bekommen und (außer Vote) für Juwelen zu kaufen
+  - offen: Survival hat keinen XP-Shop (dort gibt es Tokens); Keys im Token-Shop wären möglich, wenn gewünscht
 - [x] Beta-Modus mit Test-Casino (v2.07, Wunsch des Besitzers: das Casino-Gebäude ist zur Beta nicht fertig):
   `/kp beta modus an|aus` (config `beta.modus`). An: das Gebäude (Region `casino`) ist zu (Laufen und Teleportieren
   hinein werden abgebrochen, wer drin steht, landet im Test-Casino; das Team mit `kuby.admin` oder `kuby.casino.bau`,

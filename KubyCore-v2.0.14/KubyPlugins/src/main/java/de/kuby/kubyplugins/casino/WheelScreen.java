@@ -89,7 +89,7 @@ public final class WheelScreen {
     public static Component frame(String wheel, double a, double deg, boolean gold) {
         int i = Math.floorMod((int) Math.round(a / 10.0), FRAMES);
         int k = Math.max(0, Math.min(NEEDLES - 1, (int) Math.round((deg + 10) / 5.0)));
-        char base = Wheel.SMP.equals(wheel) ? (gold ? SMP_GOLD_BASE : SMP_BASE) : (gold ? CASINO_GOLD_BASE : CASINO_BASE);
+        char base = !Wheel.CASINO.equals(wheel) ? (gold ? SMP_GOLD_BASE : SMP_BASE) : (gold ? CASINO_GOLD_BASE : CASINO_BASE);
         String s = String.valueOf((char) (base + i)) + BACK + (char) (NEEDLE_BASE + k) + FWD;
         return Component.text(s).font(FONT).color(NamedTextColor.WHITE).shadowColor(ShadowColor.none());
     }
@@ -99,11 +99,11 @@ public final class WheelScreen {
     // =================================================================================================================
 
     static String currency(String wheel) {
-        return Wheel.SMP.equals(wheel) ? "$" : "Chips";
+        return !Wheel.CASINO.equals(wheel) ? "$" : "Chips";
     }
 
     public static Canvas canvas(View v, Actions a) {
-        boolean casino = !Wheel.SMP.equals(v.wheel());
+        boolean casino = Wheel.CASINO.equals(v.wheel());
         TextColor accent = casino ? GOLD : TEAL;
         Canvas c = new Canvas(W).heading(casino ? "Glücksrad · Casino" : "Glücksrad · SMP", accent);
         // Kopf: Schriftzug, Untertitel, Serie
@@ -259,7 +259,7 @@ public final class WheelScreen {
             c.textCenter(x + w / 2, by + 5, "Zum großen Rad im Casino ›", LIGHT, true);
             if (a != null) c.action(x, by, w, 18, a.casino(), tip("Großes Rad", "Im Casino steht das Rad auf der Bühne: Rechtsklick aufs Rad, alle sehen deinen Gewinn. Gleiche Wartezeit wie hier.", "Klick: zum Casino"));
         } else {
-            c.textCenter(x + w / 2, by + 4, Wheel.SMP.equals(v.wheel()) ? "Gewinne gelten in SMP" : "Gewinne gelten in Survival", SUB, false);
+            c.textCenter(x + w / 2, by + 4, Wheel.SKYBLOCK.equals(v.wheel()) ? "Gewinne gelten in Skyblock" : Wheel.SMP.equals(v.wheel()) ? "Gewinne gelten in SMP" : "Gewinne gelten in Survival", SUB, false);
         }
     }
 
@@ -280,7 +280,7 @@ public final class WheelScreen {
         boolean gold = "gold".equals(state);
         boolean wait = "wait".equals(state) || "win".equals(state) || "bought".equals(state);
         return new View(wheel, fs, Wheel.jackpot(fs), wait ? 23 * 3_600_000L + 41 * 60_000L : 0,
-                gold ? 6 : 3, 7, gold, 40 * 3_600_000L, 24, false, win, wl, !Wheel.SMP.equals(wheel), wait ? 0 : "vip".equals(state) ? 2 : 1,
+                gold ? 6 : 3, 7, gold, 40 * 3_600_000L, 24, false, win, wl, Wheel.CASINO.equals(wheel), wait ? 0 : "vip".equals(state) ? 2 : 1,
                 "vip".equals(state) ? 3 : 1, "bought".equals(state) ? 2 : 0, "bought".equals(state) ? 1 : 0, 85, 200, 12_345);
     }
 }

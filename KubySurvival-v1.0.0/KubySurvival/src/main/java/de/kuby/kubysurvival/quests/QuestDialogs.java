@@ -823,10 +823,23 @@ public final class QuestDialogs {
         sb.append('.');
         String main = q(p.getUniqueId()).storySize() + " Hauptquests, der Reihe nach. Die nächste kommt, wenn du die letzte abgeholt hast.";
         long[] db = q(p.getUniqueId()).setBonus(true), wb = q(p.getUniqueId()).setBonus(false);
-        String bonus = (db == null ? "Tagesaufträge: kein Bonus" : "Alle Tagesaufträge: " + Msg.coins(db[0]) + " Coins und " + db[1] + " Tokens")
-                + "\n" + (wb == null ? "Wochenaufträge: kein Bonus" : "Alle Wochenaufträge: " + Msg.coins(wb[0]) + " Coins und " + wb[1] + " Tokens");
+        QuestService qs = q(p.getUniqueId());
+        String dk = keyWords(qs, qs.setBonusKey(true)), wk = keyWords(qs, qs.setBonusKey(false));
+        String bonus = (db == null ? "Tagesaufträge: kein Bonus" : "Alle Tagesaufträge: " + Msg.coins(db[0]) + " Coins und " + db[1] + " Tokens" + dk)
+                + "\n" + (wb == null ? "Wochenaufträge: kein Bonus" : "Alle Wochenaufträge: " + Msg.coins(wb[0]) + " Coins und " + wb[1] + " Tokens" + wk);
         UiDialog.show(p, QuestScreen.help(page, QuestScreen.helpPage(page, sb.toString(), stages(p.getUniqueId()), main, bonus),
                 this::overview, i -> pl -> help(pl, i)), QuestScreen.HEIGHT);
+    }
+
+    /** ", dazu 1x Selten-Key" (ohne Farben) oder "". */
+    private static String keyWords(QuestService q, String spec) {
+        if (spec == null) return "";
+        StringBuilder sb = new StringBuilder();
+        for (Map.Entry<String, Integer> e : QuestService.parseKeys(spec)) {
+            var t = q.core().keys().type(e.getKey());
+            sb.append(sb.length() == 0 ? ", dazu " : " und ").append(e.getValue()).append("x ").append(t != null ? t.label() : e.getKey());
+        }
+        return sb.toString();
     }
 
     public void ranking(Player p, boolean month) {

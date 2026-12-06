@@ -1,4 +1,6 @@
 # Survival-Quests. Format jeder Zeile: "id;Name;Aufgabe;Typ;Menge;Coins;Tokens;XP"
+# Optional ein 9. Feld mit Keys (v2.07): "key:selten:1", mehrere mit Komma. Die Keys sind virtuell
+# und gelten im Modus dieser Quests (/crate). Auch beim Set-Bonus, der Serie und den Meilensteinen (je Stufe).
 # Typen:
 #   break:<MATERIAL|logs|ores|stones|crops|dig>   natürliche Blöcke abbauen (selbst gesetzte zählen nicht)
 #   kill:<MOB|monster|animal>                     Mobs besiegen (nicht aus Spawnern)
@@ -9,25 +11,27 @@
 #   stat:<Schlüssel>                               Wert erreichen (claims, player_level, job_level, fish_caught, playtime, ...)
 # XP sind Spieler-XP (Level).
 
+# Inhalts-Stand: ist er auf dem Server kleiner, ergänzt das Plugin neue Felder (Keys) in vorhandenen Zeilen.
+keys-version: 1
 daily-count: 4
 farmpass-extra-daily: 1         # mit Farmpass so viele Tages-Quests mehr
 weekly-count: 3
 
 # Set-Bonus: wer alle Tages- bzw. Wochenaufträge abholt, bekommt einmal extra "Coins;Tokens" (leer = kein Bonus).
 set-bonus:
-  daily: "300;2"
-  weekly: "1000;5"
+  daily: "300;2;key:vote:1"
+  weekly: "1000;5;key:farm:1"
 
 # Serie: wer an aufeinanderfolgenden Tagen mindestens eine Tages-Quest abholt, baut eine Serie auf.
 streak:
   bonus-coins-per-day: 25        # Extra-Coins bei der ersten Tages-Quest des Tages: Serie x Wert (höchstens 30 Tage)
-  rewards:                        # Serie;Tokens
-    - "3;1"
-    - "7;3"
-    - "14;5"
-    - "30;10"
-    - "60;15"
-    - "100;25"
+  rewards:                        # Serie;Tokens[;Keys]
+    - "3;1;key:vote:1"
+    - "7;3;key:selten:1"
+    - "14;5;key:farm:1"
+    - "30;10;key:episch:1"
+    - "60;15;key:kosmetik:1"
+    - "100;25;key:legendaer:1"
 
 daily:
   - "holz;Holz für den Tag;Fälle 48 Baumstämme;break:logs;48;300;0;120"
@@ -49,59 +53,59 @@ daily:
   - "online;Dabei sein;Spiele 45 Minuten in Survival;playtime;45;300;0;150"
 
 weekly:
-  - "w_holz;Sägewerk;Fälle 600 Baumstämme;break:logs;600;3000;2;1200"
-  - "w_erz;Bergwerk;Baue 200 Erze ab;break:ores;200;4000;2;1500"
-  - "w_diamant;Diamantfieber;Baue 20 Diamanterze ab;break:ores_diamond;20;5000;3;2000"
-  - "w_monster;Monsterjäger;Besiege 250 Monster;kill:monster;250;4000;2;1500"
-  - "w_fisch;Hochsee;Fange 150 Fische;fish;150;3500;2;1400"
-  - "w_ernte;Großbauer;Ernte 800 reife Pflanzen;break:crops;800;3000;2;1200"
-  - "w_zauber;Zaubermeister;Verzaubere 15 Gegenstände;enchant;15;3500;2;1400"
-  - "w_jobxp;Arbeitswoche;Sammle 8.000 Job-XP;jobxp;8000;4500;3;1800"
-  - "w_online;Stammspieler;Spiele 6 Stunden in Survival;playtime;360;3500;3;2000"
-  - "w_handel;Marktwoche;Handle 40-mal mit Dorfbewohnern;trade;40;3500;2;1400"
+  - "w_holz;Sägewerk;Fälle 600 Baumstämme;break:logs;600;3000;2;1200;key:selten:1"
+  - "w_erz;Bergwerk;Baue 200 Erze ab;break:ores;200;4000;2;1500;key:selten:1"
+  - "w_diamant;Diamantfieber;Baue 20 Diamanterze ab;break:ores_diamond;20;5000;3;2000;key:selten:1"
+  - "w_monster;Monsterjäger;Besiege 250 Monster;kill:monster;250;4000;2;1500;key:selten:1"
+  - "w_fisch;Hochsee;Fange 150 Fische;fish;150;3500;2;1400;key:selten:1"
+  - "w_ernte;Großbauer;Ernte 800 reife Pflanzen;break:crops;800;3000;2;1200;key:selten:1"
+  - "w_zauber;Zaubermeister;Verzaubere 15 Gegenstände;enchant;15;3500;2;1400;key:selten:1"
+  - "w_jobxp;Arbeitswoche;Sammle 8.000 Job-XP;jobxp;8000;4500;3;1800;key:selten:1"
+  - "w_online;Stammspieler;Spiele 6 Stunden in Survival;playtime;360;3500;3;2000;key:selten:1"
+  - "w_handel;Marktwoche;Handle 40-mal mit Dorfbewohnern;trade;40;3500;2;1400;key:selten:1"
 
 # Die lange Geschichte: Kapitel nacheinander. Das nächste kommt, wenn du das vorige abgeholt hast.
 story:
   - "s1;Ein Stück Land;Sichere dein erstes Grundstück (/claim axt);stat:claims;1;500;1;200"
   - "s2;Ein ehrlicher Beruf;Wähle einen Job (/job);stat:job_level;1;300;0;150"
-  - "s3;Holz fürs Haus;Fälle 64 Baumstämme;break:logs;64;500;0;250"
+  - "s3;Holz fürs Haus;Fälle 64 Baumstämme;break:logs;64;500;0;250;key:selten:1"
   - "s4;Erste Mahlzeit;Iss 10 Mahlzeiten;eat:*;10;300;0;150"
   - "s5;In die Tiefe;Baue 40 Erze ab;break:ores;40;800;1;400"
-  - "s6;Am See;Fange 15 Fische;fish;15;600;0;300"
+  - "s6;Am See;Fange 15 Fische;fish;15;600;0;300;key:farm:1"
   - "s7;Die erste Nacht;Besiege 30 Monster;kill:monster;30;800;1;400"
   - "s8;Eigene Farm;Ernte 150 reife Pflanzen;break:crops;150;800;1;400"
-  - "s9;Handwerk;Schmelze 64 Gegenstände;smelt:*;64;700;0;350"
+  - "s9;Handwerk;Schmelze 64 Gegenstände;smelt:*;64;700;0;350;key:episch:1"
   - "s10;Feierabend;Sammle 3.000 Job-XP;jobxp;3000;1200;2;600"
   - "s11;Handel und Wandel;Handle 15-mal mit Dorfbewohnern;trade;15;1000;1;500"
-  - "s12;Magie;Verzaubere 5 Gegenstände;enchant;5;1200;2;600"
+  - "s12;Magie;Verzaubere 5 Gegenstände;enchant;5;1200;2;600;key:kosmetik:1"
   - "s13;Diamanten;Baue 10 Diamanterze ab;break:ores_diamond;10;2000;2;800"
   - "s14;Aufstieg;Erreiche Level 10;stat:player_level;10;2500;3;0"
-  - "s15;Ein echter Kuby;Spiele 20 Stunden auf Kuby;stat:playtime;1200;5000;5;0"
+  - "s15;Ein echter Kuby;Spiele 20 Stunden auf Kuby;stat:playtime;1200;5000;5;0;key:legendaer:1"
 
-# Meilensteine: "id;Name;Stat;Stufen;Coins je Stufe;Tokens je Stufe" (Belohnung x Nummer der Stufe)
+# Meilensteine: "id;Name;Stat;Stufen;Coins je Stufe;Tokens je Stufe[;Keys je Stufe]" (Belohnung x Nummer der Stufe)
 milestones:
   - "m_level;Aufsteiger;player_level;5,10,25,50,75,100;400;2"
   - "m_job;Profi;job_level;10,25,50,75,100;400;2"
   - "m_fisch;Fischer;fish_caught;25,100,500,2000;300;1"
-  - "m_zeit;Stammgast;playtime;600,3000,12000,30000;400;2"
-  - "m_quests;Questmeister;quests_done;10,50,200,500,1000;400;2"
-  - "m_serie;Treue;quest_streak_best;7,30,100;600;3"
+  - "m_zeit;Stammgast;playtime;600,3000,12000,30000;400;2;key:vote:1"
+  - "m_quests;Questmeister;quests_done;10,50,200,500,1000;400;2;key:selten:1"
+  - "m_serie;Treue;quest_streak_best;7,30,100;600;3;key:episch:1"
   - "m_land;Grundbesitzer;claims;1,3,5;300;1"
 
 # Team-Quests: eine pro Woche und Team. Alle im Team helfen mit, jeder holt die Belohnung einmal ab.
 team:
-  - "t_monster;Gemeinsam stark;Besiegt zusammen 500 Monster;kill:monster;500;2500;2;1000"
-  - "t_erz;Tiefbau;Baut zusammen 400 Erze ab;break:ores;400;2500;2;1000"
-  - "t_holz;Holzfällertrupp;Fällt zusammen 1.500 Baumstämme;break:logs;1500;2500;2;1000"
-  - "t_fisch;Fischkutter;Fangt zusammen 300 Fische;fish;300;2500;2;1000"
-  - "t_jobxp;Firma;Sammelt zusammen 25.000 Job-XP;jobxp;25000;3000;3;1200"
+  - "t_monster;Gemeinsam stark;Besiegt zusammen 500 Monster;kill:monster;500;2500;2;1000;key:episch:1"
+  - "t_erz;Tiefbau;Baut zusammen 400 Erze ab;break:ores;400;2500;2;1000;key:episch:1"
+  - "t_holz;Holzfällertrupp;Fällt zusammen 1.500 Baumstämme;break:logs;1500;2500;2;1000;key:episch:1"
+  - "t_fisch;Fischkutter;Fangt zusammen 300 Fische;fish;300;2500;2;1000;key:episch:1"
+  - "t_jobxp;Firma;Sammelt zusammen 25.000 Job-XP;jobxp;25000;3000;3;1200;key:episch:1"
 
 # Geheime Quests: werden erst angezeigt, wenn du sie geschafft hast.
 secret:
-  - "x_drache;Drachentöter;Besiege den Enderdrachen;kill:ENDER_DRAGON;1;10000;10;3000"
-  - "x_wither;Schattenbezwinger;Besiege den Wither;kill:WITHER;1;8000;8;2500"
-  - "x_warden;Leise Sohlen;Besiege einen Warden;kill:WARDEN;1;8000;8;2500"
-  - "x_kugelfisch;Mutprobe;Iss einen Kugelfisch;eat:PUFFERFISH;1;500;1;200"
-  - "x_leuchtfeuer;Leuchtturm;Baue ein Leuchtfeuer;craft:BEACON;1;3000;3;1000"
-  - "x_goldapfel;Feinschmecker;Iss einen verzauberten Goldapfel;eat:ENCHANTED_GOLDEN_APPLE;1;2000;2;800"
-  - "x_seebaer;Seebär;Fange 1.000 Fische;stat:fish_caught;1000;5000;5;2000"
+  - "x_drache;Drachentöter;Besiege den Enderdrachen;kill:ENDER_DRAGON;1;10000;10;3000;key:episch:1"
+  - "x_wither;Schattenbezwinger;Besiege den Wither;kill:WITHER;1;8000;8;2500;key:episch:1"
+  - "x_warden;Leise Sohlen;Besiege einen Warden;kill:WARDEN;1;8000;8;2500;key:episch:1"
+  - "x_kugelfisch;Mutprobe;Iss einen Kugelfisch;eat:PUFFERFISH;1;500;1;200;key:selten:1"
+  - "x_leuchtfeuer;Leuchtturm;Baue ein Leuchtfeuer;craft:BEACON;1;3000;3;1000;key:selten:1"
+  - "x_goldapfel;Feinschmecker;Iss einen verzauberten Goldapfel;eat:ENCHANTED_GOLDEN_APPLE;1;2000;2;800;key:selten:1"
+  - "x_seebaer;Seebär;Fange 1.000 Fische;stat:fish_caught;1000;5000;5;2000;key:episch:1"

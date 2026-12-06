@@ -30,7 +30,12 @@ public final class DailyScreens {
             COINS = TextColor.color(0xF8D35A);
 
     /** Kalender: abgeholte Tage, heute abholbar, Belohnung je Tag (Index 0 = Tag 1), Klick. */
-    public record Calendar(int done, boolean canClaim, long[] rewards, Consumer<Player> claim) {}
+    /** keys: an diesem Tag gibt es Keys dazu (daily.keys, v2.07). */
+    public record Calendar(int done, boolean canClaim, long[] rewards, Consumer<Player> claim, boolean[] keys) {
+        public Calendar(int done, boolean canClaim, long[] rewards, Consumer<Player> claim) {
+            this(done, canClaim, rewards, claim, new boolean[rewards.length]);
+        }
+    }
 
     /** Tagespot: Topf, eigene Lose, alle Lose, Preis je Los, höchstens je Tag, Stunde der Ziehung, Minuten bis dahin, Kauf. */
     public record Pot(long pot, int mine, long all, long price, int max, int hour, long minutes,
@@ -53,11 +58,15 @@ public final class DailyScreens {
         }
         DailyService d = plugin.daily();
         long[] rewards = new long[DailyService.CYCLE];
-        for (int i = 0; i < rewards.length; i++) rewards[i] = d.rewardFor(i + 1);
+        boolean[] keys = new boolean[DailyService.CYCLE];
+        for (int i = 0; i < rewards.length; i++) {
+            rewards[i] = d.rewardFor(i + 1);
+            keys[i] = d.keysFor(i + 1) != null;
+        }
         UiDialog.show(p, calendar(new Calendar(d.claimedDays(p.getUniqueId()), d.canClaim(p.getUniqueId()), rewards, pl -> {
             DailyMenu.doClaim(plugin, pl);
             calendar(pl);
-        })), 330);
+        }, keys)), 330);
     }
 
     public void pot(Player p) {
@@ -121,6 +130,7 @@ public final class DailyScreens {
                 c.textFlat(x + 7, dy + 20, Canvas.fit(reward, true, cw - 14), INK, true);
             }
             if (bonus) c.icon(x + cw - 20, dy + 20, KitData.Icon.EMERALD, false);
+            if (i < v.keys().length && v.keys()[i]) c.icon(x + cw - (bonus ? 36 : 20), dy + 20, KitData.Icon.BP_KEY, false);
         }
         y += ((n + cols - 1) / cols) * (ch + 3) + 5;
         if (v.canClaim()) {

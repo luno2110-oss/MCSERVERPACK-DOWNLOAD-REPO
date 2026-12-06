@@ -39,7 +39,8 @@ public final class MilestoneMenu extends GuiMenu {
             for (int t = 1; t <= m.tiers().length; t++) {
                 String mark = t < next ? "<green>✔" : (value >= m.tiers()[t - 1] ? "<gold>!" : "<dark_gray>○");
                 lore.add(mark + " <gray>Stufe " + QuestService.roman(t) + ": <white>" + Msg.coins(m.tiers()[t - 1])
-                        + " <dark_gray>(" + QuestService.rewardText(m.coins() * t, m.tokens() * t, 0) + "<dark_gray>)");
+                        + " <dark_gray>(" + QuestService.rewardText(m.coins() * t, m.tokens() * t, 0)
+                        + (q.mileKey(m.id()) != null ? " " + q.keysText(q.mileKey(m.id())) : "") + "<dark_gray>)");
             }
             lore.add("");
             lore.add("<gray>Dein Wert: <white>" + Msg.coins(value));

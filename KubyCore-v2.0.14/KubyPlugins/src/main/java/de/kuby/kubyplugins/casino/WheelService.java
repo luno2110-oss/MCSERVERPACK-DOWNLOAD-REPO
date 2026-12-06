@@ -291,10 +291,12 @@ public final class WheelService implements Placeable, Listener {
         String mode = plugin.modes().modeOf(p.getUniqueId());
         if (ModeService.SURVIVAL.equals(mode)) return Wheel.CASINO;
         if (ModeService.SMP.equals(mode)) return Wheel.SMP;
+        if (ModeService.SKYBLOCK.equals(mode)) return Wheel.SKYBLOCK;
         return null;
     }
 
     static String modeOf(String wheel) {
+        if (Wheel.SKYBLOCK.equals(wheel)) return ModeService.SKYBLOCK;
         return Wheel.SMP.equals(wheel) ? ModeService.SMP : ModeService.SURVIVAL;
     }
 
@@ -542,7 +544,7 @@ public final class WheelService implements Placeable, Listener {
     public void open(Player p) {
         String wheel = wheelFor(p);
         if (wheel == null) {
-            CasinoText.send(p, "<gray>Glücksräder gibt es in <white>Survival</white> (im Casino und mit /gluecksrad) und in <white>SMP</white>.");
+            CasinoText.send(p, "<gray>Glücksräder gibt es in <white>Survival</white> (im Casino und mit /gluecksrad) und in <white>SMP</white> und <white>Skyblock</white>.");
             return;
         }
         UiDialog.show(p, WheelScreen.canvas(view(p, wheel), actions(wheel)), WheelScreen.HEIGHT);
@@ -619,7 +621,7 @@ public final class WheelService implements Placeable, Listener {
             String blocked = test ? null : plugin.casino().checkMode(p);
             if (blocked != null) return blocked;
         } else if (!wheel.equals(wheelFor(p))) {
-            return "Dieses Glücksrad gibt es nur in SMP.";
+            return "Dieses Glücksrad gibt es nur in " + ModeService.label(modeOf(wheel)) + ".";
         }
         if (uiSpins.containsKey(id)) return "Dein Rad dreht schon.";
         for (Stage b : stages.values()) if (b.spin != null && b.spin.player.equals(id)) return "Dein Rad dreht schon.";
@@ -1103,7 +1105,7 @@ public final class WheelService implements Placeable, Listener {
             b.bigWin = big;
         }
         if (big) {
-            Bukkit.broadcast(Msg.parse("<#F2C94C>✦ Glücksrad" + (Wheel.SMP.equals(s.wheel) ? " (SMP)" : "") + ": <white>" + s.name
+            Bukkit.broadcast(Msg.parse("<#F2C94C>✦ Glücksrad" + (Wheel.CASINO.equals(s.wheel) ? "" : " (" + ModeService.label(modeOf(s.wheel)) + ")") + ": <white>" + s.name
                     + "</white> gewinnt <#FFE870><b>" + Msg.escape(shown) + "</b></#FFE870>!"));
         }
         if (!effects) return;
@@ -1206,8 +1208,8 @@ public final class WheelService implements Placeable, Listener {
     }
 
     private String refund(UUID id, String wheel, long amount) {
-        if (Wheel.SMP.equals(wheel)) {
-            plugin.modes().depositIn(id, ModeService.SMP, amount);
+        if (!Wheel.CASINO.equals(wheel)) {
+            plugin.modes().depositIn(id, modeOf(wheel), amount);
             return Msg.coins(amount) + " $ (hattest du schon)";
         }
         plugin.casino().giveChips(id, amount);
@@ -1224,7 +1226,7 @@ public final class WheelService implements Placeable, Listener {
     /** Prüft die Felder beider Räder (SELFTEST): Fehler oder leere Liste. */
     public static List<String> checkFields(KubyPlugins plugin) {
         List<String> err = new ArrayList<>();
-        for (String wheel : new String[]{Wheel.CASINO, Wheel.SMP}) {
+        for (String wheel : Wheel.ALL) {
             List<Wheel.Field> fs = Wheel.fields(plugin.getConfig(), wheel);
             for (int i = 0; i < fs.size(); i++) {
                 String kind = "";
@@ -1248,7 +1250,8 @@ public final class WheelService implements Placeable, Listener {
                     };
                     if (bad == null && Wheel.CASINO.equals(wheel) && (p[0].equals("coins") || p[0].equals("xp")))
                         bad = "im Casino-Rad gibt es keine " + p[0] + " (Survival)";
-                    if (bad == null && Wheel.SMP.equals(wheel) && p[0].equals("chips")) bad = "Chips gibt es nur im Casino-Rad";
+                    if (bad == null && !Wheel.CASINO.equals(wheel) && p[0].equals("chips")) bad = "Chips gibt es nur im Casino-Rad";
+                    if (bad == null && !Wheel.CASINO.equals(wheel) && p[0].equals("cosmetic")) bad = "Kosmetik nur im Casino-Rad";
                     if (bad != null) err.add(wheel + " Feld " + i + " (" + fs.get(i).prize() + "): " + bad);
                 }
             }

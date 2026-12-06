@@ -25,6 +25,14 @@ daily:
   base-reward: 500
   reward-per-day: 50
   cycle-bonus: 5000
+  # Keys an bestimmten Tagen der Serie (v2.07): "Tag;key:art:N" (mehrere mit Komma). Sie landen im Modus, in dem man
+  # abholt (in der Lobby in Survival).
+  keys:
+    - "3;key:vote:1"
+    - "7;key:selten:1"
+    - "14;key:selten:1,key:vote:1"
+    - "21;key:episch:1"
+    - "30;key:legendaer:1"
 
 shop:
   items:
@@ -198,6 +206,7 @@ xp-shop:
         - "juwelen_150;150 Juwelen|150 jewels;JEWELS;150;4000;EMERALD_BLOCK;12 % mehr als einzeln|12 % more than single"
       keys:
         - "key_vote;Vote-Key;KEY;vote;300;TRIPWIRE_HOOK;Insel-Vote-Kiste: Setzlinge, Knochenmehl|Island vote crate: saplings, bone meal"
+        - "key_keyall;Keyall-Key;KEY;keyall;800;TRIPWIRE_HOOK;Keyall-Kiste: Goldäpfel, Totem|Keyall crate: golden apples, totem"
         - "key_selten;Selten-Key|Rare key;KEY;selten;1500;TRIPWIRE_HOOK;Seltene Insel-Kiste: Lava, Eisen|Rare island crate: lava, iron"
         - "key_episch;Episch-Key|Epic key;KEY;episch;4500;TRIPWIRE_HOOK;Epische Insel-Kiste: Diamanten, Spawn-Eier|Epic island crate: diamonds, spawn eggs"
         - "key_legendaer;Legendär-Key|Legendary key;KEY;legendaer;12000;TRIPWIRE_HOOK;Legendäre Insel-Kiste: Elytra, Netherit|Legendary island crate: elytra, netherite"
@@ -536,7 +545,7 @@ gluecksrad:
       - "10;key:selten:3;3 Selten-Keys"
       - "9;chips:50000;50.000 Chips"
       - "8;booster:cashback:3:60;Cashback-Booster x3 (1 h)"
-      - "18;chips:10000;10.000 Chips"
+      - "18;key:farm:2;2 Farm-Keys"
       - "6;key:episch:2;2 Episch-Keys"
       - "5;chips:100000;100.000 Chips"
       - "2;cosmetic:c_goldzylinder:150000;Goldener Zylinder"
@@ -558,10 +567,33 @@ gluecksrad:
       - "10;key:vote:3;3 Vote-Keys"
       - "10;jewels:25;25 Juwelen"
       - "8;booster:xp:2:60;XP-Booster x2 (1 h)"
-      - "18;coins:5000;5.000 $"
+      - "18;key:kampf:1;Kampf-Key"
       - "6;key:selten:2;2 Selten-Keys"
       - "5;coins:50000;50.000 $"
       - "5;booster:sell:2:120;Verkaufs-Booster x2 (2 h)"
+      - "3;key:episch:2;2 Episch-Keys"
+      - "1;coins:500000;HAUPTGEWINN 500.000 $"
+  # Skyblock (v2.07): nur als Fenster (/gluecksrad in Skyblock), Gewinne gelten in Skyblock
+  skyblock:
+    stunden: 24
+    serie-stunden: 48
+    gold-dreh: 7
+    vip-drehs: 3
+    preis-dreh: 85
+    preis-gold: 200
+    erinnerung: true
+    ansage-ab: 100000
+    felder:
+      - "18;coins:5000;5.000 $"
+      - "12;xp:1000;1.000 XP"
+      - "10;key:vote:3;3 Vote-Keys"
+      - "14;coins:15000;15.000 $"
+      - "10;jewels:25;25 Juwelen"
+      - "8;booster:sell:2:60;Verkaufs-Booster x2 (1 h)"
+      - "18;key:insel:1;Insel-Key"
+      - "6;key:selten:2;2 Selten-Keys"
+      - "5;coins:50000;50.000 $"
+      - "5;key:kosmetik:1;Kosmetik-Key"
       - "3;key:episch:2;2 Episch-Keys"
       - "1;coins:500000;HAUPTGEWINN 500.000 $"
 
@@ -602,7 +634,9 @@ meta:
 # Battle-Pass (/battlepass, Dialog mit Grafik-Pack, sonst Truhen-Menü). 100 Stufen, Punkte aus Aufgaben.
 # Season: first-season beginnt am season-start und dauert season-days Tage, danach automatisch die nächste
 # (alle starten wieder bei Stufe 0 ohne Premium). Premium und Stufen kosten Juwelen.
-# rewards (leer = Standard): STUFE;FREE|PREMIUM;COINS|XP|JEWELS|COMMAND|ITEM;WERT[;ICON[;NAME]]
+# rewards (leer = Standard): STUFE;FREE|PREMIUM;COINS|XP|JEWELS|COMMAND|ITEM|KEY;WERT[;ICON[;NAME]]
+#   KEY (v2.07): Wert "art:anzahl", z. B. "8;FREE;KEY;selten:1;bp_key;Selten-Key" (Battlepass → SMP, Skypass → Skyblock).
+#   Der Standard gibt abwechselnd Vote-, Selten-, Kampf/Insel- und Keyall-Keys (Free), Premium dazu Episch, Kosmetik, Legendär.
 #   z. B. "6;PREMIUM;ITEM;DIAMOND_PICKAXE" oder "4;FREE;COMMAND;keys give %player% episch 1;bp_key;Episch-Schlüssel"
 # Aufgaben: ID;Name|English;ICON;TYP[:ZIEL];ANZAHL;PUNKTE[;modi]. Jeden Tag daily-count aus quests-daily, jede Woche
 #   (Montag) weekly-count aus quests-weekly, für alle Spieler gleich. Typen: KILL (Ziel: Mob, MONSTER, ANIMAL, BOSS),
@@ -939,6 +973,7 @@ farmpass:
       - "GOLDEN_CARROT;32"
       - "EXPERIENCE_BOTTLE;16"
       - "DIAMOND;3"
+    keys: "key:farm:1,key:selten:1"   # v2.07: Keys in Survival (leer = keine)
   pets: [fuchs, axolotl, panda, papagei]              # 4 Haustiere nur für den Pass
   monthly-pets: [katze, hund, hase, schildkroete, biene, frosch, ziege, guerteltier]   # pro bezahltem Monat eins zum Behalten
 
@@ -1473,6 +1508,19 @@ playtime:
       - "60;key:kampf:1"
       - "80;key:kosmetik:1"
       - "120;key:episch:1"
+    # Skyblock (v2.07): Keys für Insel-Kisten
+    skyblock:
+      - "1;xp:500,key:vote:1"
+      - "2;coins:3000"
+      - "3;key:insel:1"
+      - "5;jewels:5,key:vote:2"
+      - "10;key:selten:1"
+      - "15;key:keyall:1"
+      - "25;key:insel:2"
+      - "40;key:episch:1"
+      - "60;key:kosmetik:1"
+      - "80;key:insel:2,key:selten:2"
+      - "120;key:legendaer:1"
 
 # Kisten am Spawn (/keys, Aufstellen: /keys kiste set <id> [modus] mit Blick auf einen Block).
 # Je Modus und Kiste: name, key (Schlüsselart aus keys.types), rewards "Gewicht;Belohnung;Anzeige (optional)".
@@ -2037,6 +2085,8 @@ jewelshop:
         - "episch;Episch-Schlüssel;TRIPWIRE_HOOK;90;keys give %player% episch 1;Öffnet die Epische Kiste am Spawn"
         - "legendaer;Legendär-Schlüssel;TRIPWIRE_HOOK;200;keys give %player% legendaer 1;Öffnet die Legendäre Kiste am Spawn"
         - "keyall;Keyall-Schlüssel;TRIPWIRE_HOOK;50;keys give %player% keyall 1;Öffnet die Keyall-Kiste am Spawn"
+        - "farm;Farm-Schlüssel;TRIPWIRE_HOOK;60;keys give %player% farm 1;Öffnet die Farm-Kiste am Spawn"
+        - "kosmetik;Kosmetik-Schlüssel;TRIPWIRE_HOOK;120;keys give %player% kosmetik 1;Öffnet die Kosmetik-Kiste am Spawn"
   smp:
     categories:
       - "ranks;Ränge;NAME_TAG;ITEMS;true"
@@ -2052,6 +2102,31 @@ jewelshop:
         - "legend;Legend;NAME_TAG;3000;lp user %player% parent add legend;Die höchste Stufe"
       keys:
         - "keyall;Keyall-Schlüssel;TRIPWIRE_HOOK;50;keys give %player% keyall 1;Öffnet die Keyall-Kiste am Spawn"
+        - "selten;Selten-Schlüssel;TRIPWIRE_HOOK;40;keys give %player% selten 1 smp;Öffnet die Seltene Kiste am Spawn"
+        - "episch;Episch-Schlüssel;TRIPWIRE_HOOK;90;keys give %player% episch 1 smp;Öffnet die Epische Kiste am Spawn"
+        - "legendaer;Legendär-Schlüssel;TRIPWIRE_HOOK;200;keys give %player% legendaer 1 smp;Öffnet die Legendäre Kiste am Spawn"
+        - "kampf;Kampf-Schlüssel;TRIPWIRE_HOOK;70;keys give %player% kampf 1 smp;Öffnet die Kampf-Kiste am Spawn"
+        - "kosmetik;Kosmetik-Schlüssel;TRIPWIRE_HOOK;120;keys give %player% kosmetik 1 smp;Öffnet die Kosmetik-Kiste am Spawn"
+  # Skyblock (v2.07): eigener Shop statt dem aus Survival; Keys landen in Skyblock
+  skyblock:
+    categories:
+      - "ranks;Ränge;NAME_TAG;ITEMS;true"
+      - "keys;Keys;TRIPWIRE_HOOK;ITEMS;true"
+      - "jewels;Juwelen;EMERALD;PACKAGES;true"
+    items:
+      ranks:
+        - "vip;VIP;NAME_TAG;300;lp user %player% parent add vip;Mehr Homes und Vorteile"
+        - "ultimate;Ultimate;NAME_TAG;800;lp user %player% parent add ultimate;Mehr Homes und Vorteile"
+        - "warrior;Warrior;NAME_TAG;1500;lp user %player% parent add warrior;Mehr Homes und Vorteile"
+        - "legend;Legend;NAME_TAG;3000;lp user %player% parent add legend;Die höchste Stufe"
+      keys:
+        - "selten;Selten-Schlüssel;TRIPWIRE_HOOK;40;keys give %player% selten 1 skyblock;Öffnet die Seltene Kiste am Spawn"
+        - "episch;Episch-Schlüssel;TRIPWIRE_HOOK;90;keys give %player% episch 1 skyblock;Öffnet die Epische Kiste am Spawn"
+        - "legendaer;Legendär-Schlüssel;TRIPWIRE_HOOK;200;keys give %player% legendaer 1 skyblock;Öffnet die Legendäre Kiste am Spawn"
+        - "insel;Insel-Schlüssel;TRIPWIRE_HOOK;70;keys give %player% insel 1 skyblock;Öffnet die Insel-Kiste am Spawn"
+        - "kosmetik;Kosmetik-Schlüssel;TRIPWIRE_HOOK;120;keys give %player% kosmetik 1 skyblock;Öffnet die Kosmetik-Kiste am Spawn"
+        - "keyall;Keyall-Schlüssel;TRIPWIRE_HOOK;50;keys give %player% keyall 1 skyblock;Öffnet die Keyall-Kiste am Spawn"
+        - "paket;Insel-Paket (5 Insel + 2 Episch);CHEST;450;keys give %player% insel 5 skyblock|keys give %player% episch 2 skyblock;Spart 10 %"
 
 # Juwelenshop im SMP (/juwelenshop, Dialog wie in der Referenz). Survival und Skyblock nutzen weiter jewelshop oben.
 # style: Kasten-Farbe (gold, blue, red, violet, green, store, vip, platin, devil, legend, pass, legendary, cyborg)
@@ -2130,6 +2205,22 @@ jewelshop-smp:
       line: "Seltene Items, Juwelen und Kosmetik"
       price: 300
       key: episch
+    kampf:
+      name: "Kampf Crate Schlüssel"
+      style: red
+      icon: crate
+      color: "#FF5A4A"
+      line: "Rüstung, Tränke und Kampf-Titel"
+      price: 200
+      key: kampf
+    kosmetik:
+      name: "Kosmetik Crate Schlüssel"
+      style: violet
+      icon: chest
+      color: "#D08CFF"
+      line: "Hüte, Partikel und Kill-Effekte"
+      price: 180
+      key: kosmetik
     selten:
       name: "Selten Crate Schlüssel"
       style: cyborg
@@ -2249,6 +2340,26 @@ jewelshop-survival:
       key: farm
       count: 5
       amounts: [1, 5, 10]
+    legendaer1:
+      name: "Legendär Crate-Key"
+      style: js_red
+      icon: js_key_legendary
+      color: "#FCA800"
+      line: "Die besten Items, Juwelen und Titel"
+      price: 900
+      key: legendaer
+      count: 1
+      amounts: [1, 3, 5]
+    kosmetik1:
+      name: "Kosmetik Crate-Key"
+      style: js_violet
+      icon: js_chest
+      color: "#D08CFF"
+      line: "Hüte, Partikel und Spuren"
+      price: 300
+      key: kosmetik
+      count: 1
+      amounts: [1, 3, 5]
   packages:
     starter:
       name: "Starter"

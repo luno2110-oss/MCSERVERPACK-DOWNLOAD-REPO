@@ -26,8 +26,10 @@ public final class Wheel {
     private Wheel() {
     }
 
-    /** Räder: casino (Bühne im Casino und Fenster in Survival), smp (nur Fenster). */
-    public static final String CASINO = "casino", SMP = "smp";
+    /** Räder: casino (Bühne im Casino und Fenster in Survival), smp und skyblock (v2.07, nur Fenster). */
+    public static final String CASINO = "casino", SMP = "smp", SKYBLOCK = "skyblock";
+    /** Alle Räder. */
+    public static final String[] ALL = {CASINO, SMP, SKYBLOCK};
 
     public static List<Field> fields(FileConfiguration cfg) {
         return fields(cfg, CASINO);

@@ -253,6 +253,13 @@ public final class FarmpassService implements Listener {
                 p.getInventory().addItem(it).values().forEach(rest -> core.abholbox().add(id, rest));
             }
         }
+        // v2.07: Keys in Survival ("key:farm:1,key:selten:1")
+        for (var e : de.kuby.kubysurvival.quests.QuestService.parseKeys(core.getConfig().getString("farmpass.weekly-chest.keys", ""))) {
+            if (core.keys().give(id, ModeService.SURVIVAL, e.getKey(), e.getValue())) {
+                var t = core.keys().type(e.getKey());
+                Msg.send(p, "<gold>+" + e.getValue() + " " + (t != null ? t.colored() : e.getKey()) + " <gray>(/crate)");
+            }
+        }
         save();
         Msg.send(p, "<green><b>Wochenkiste!</b> <gold>+" + Msg.coins(coins) + " Coins <light_purple>+" + tokens
                 + " Tokens <gray>und Items (was nicht passt, liegt in der /abholbox).");

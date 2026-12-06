@@ -386,7 +386,7 @@ public final class BattlepassScreen {
             case "COINS" -> KitData.Icon.GOLD_NUGGET;
             case "XP" -> KitData.Icon.EXPERIENCE;
             case "JEWELS" -> KitData.Icon.EMERALD;
-            case "COMMAND" -> KitData.Icon.BP_KEY;
+            case "COMMAND", "KEY" -> KitData.Icon.BP_KEY;
             case "ITEM" -> icon(r.value().split(":")[0], KitData.Icon.BUNDLE);
             default -> KitData.Icon.PAPER;
         };

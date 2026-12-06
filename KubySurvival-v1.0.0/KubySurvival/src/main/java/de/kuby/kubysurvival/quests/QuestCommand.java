@@ -118,6 +118,12 @@ public final class QuestCommand implements CommandExecutor, TabCompleter {
                     sb.append(e.getKey() <= s ? "<green>" : "<white>").append(e.getKey()).append(" Tage <light_purple>+").append(e.getValue());
                 });
                 if (sb.length() > 0) Msg.send(p, "<gray>Tokens bei: " + sb);
+                StringBuilder kb = new StringBuilder();
+                q.streakKeys().entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e -> {
+                    if (kb.length() > 0) kb.append("<dark_gray>, ");
+                    kb.append(e.getKey() <= s ? "<green>" : "<white>").append(e.getKey()).append(" Tage ").append(q.keysText(e.getValue()));
+                });
+                if (kb.length() > 0) Msg.send(p, "<gray>Keys bei: " + kb);
             }
             case "top", "rangliste" -> {
                 if (ui) {
