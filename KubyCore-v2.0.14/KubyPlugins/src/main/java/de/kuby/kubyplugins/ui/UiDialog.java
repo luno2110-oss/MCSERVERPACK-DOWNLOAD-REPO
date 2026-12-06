@@ -94,8 +94,21 @@ public final class UiDialog {
         boolean fresh = src != null && menuSound(p, src);
         if (inClick(p)) shown = true;
         bump(p);
+        Double still = STILL.remove(p.getUniqueId());
+        if (still != null && src != null) {
+            Integer lines = LINES.get(dialog);
+            p.showDialog(frame(src, still, lines == null ? 0 : lines));
+            return;
+        }
         if (fresh && animate(p, src, dialog)) return;
         p.showDialog(dialog);
+    }
+
+    /** Nur für Bilder im Test-Client (/kubytest menu <Spieler> <t>): nächstes Menü als stehendes Zwischenbild t zeigen. */
+    private static final java.util.Map<java.util.UUID, Double> STILL = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void showStillFrame(Player p, double t) {
+        STILL.put(p.getUniqueId(), t);
     }
 
     // ---------- Öffnen-Animation ----------
@@ -105,7 +118,7 @@ public final class UiDialog {
     // mit Eingabefeldern bleiben ohne. Aus: config ui.open-animation, Einstellung „Menü-Animation“.
 
     /** Fortschritt der Zwischenbilder. */
-    private static final double[] REVEAL = {0.0, 0.38, 0.7, 1.0};
+    private static final double[] REVEAL = {0.0, 0.3, 0.55, 0.8};
     /** Zeilen des fertigen Körpers je Dialog: die Zwischenbilder bekommen dieselbe Höhe (sonst springt das Fenster). */
     private static final java.util.Map<Dialog, Integer> LINES = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
 

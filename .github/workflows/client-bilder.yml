@@ -238,6 +238,10 @@ jobs:
           sleep 2.5
           xdotool key Escape 2>/dev/null || true
           sleep 1
+          # die Zwischenbilder einzeln und stehend (der Software-Client ist zu langsam, um 50-ms-Bilder im Video zu zeigen)
+          for t in 0.0 0.3 0.55 0.8; do echo "kubytest menu Kamera $t" >&3; sleep 2.5; shot "41_menue_bild_$t"; done
+          xdotool key Escape 2>/dev/null || true
+          sleep 1
           # Casino einrichten (Bereich, Spawnpunkt) wie mit den Werkzeugen, dann /casino: Scoreboard und Musik im Casino
           echo "kubytest einrichten Kamera" >&3
           sleep 12
