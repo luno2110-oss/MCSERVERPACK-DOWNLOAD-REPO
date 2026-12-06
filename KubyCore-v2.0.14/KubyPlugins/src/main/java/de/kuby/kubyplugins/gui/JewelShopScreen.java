@@ -616,10 +616,19 @@ public final class JewelShopScreen {
             }
         }
         int y = 49;
+        // Spitzen-Angebot der Seite (teuerstes, noch nicht im Besitz): höchster Rang mit goldenem Leuchten und Glanz,
+        // teuerster Schlüssel nur mit Glanz; der Battlepass bleibt ruhig
+        Row top = null;
+        for (Row r : v.rows()) {
+            if (r.state() == State.OWNED || r.state() == State.INCLUDED) continue;
+            if (top == null || r.offer().price() > top.offer().price()) top = r;
+        }
         for (Row r : v.rows()) {
             Offer o = r.offer();
             KitData.Box b = box(o.style());
             c.box(0, y, W, 50, b);
+            if (r == top && v.page() == Page.RANKS) c.highlight(0, y, W, 50, Canvas.Highlight.FEATURED_GOLD);
+            if (r == top && v.page() == Page.CRATES) c.highlight(0, y, W, 50, Canvas.Highlight.GLINT_GOLD);
             KitData.Sprite icon = sprite(o.icon());
             // Icon mittig im Feld links (wie in der Referenz: Mitte bei x 24, y 25)
             c.sprite(24 - (icon.width + 1) / 2, y + 25 - (icon.height + 1) / 2, icon);
@@ -731,10 +740,17 @@ public final class JewelShopScreen {
         subHead(c, v, en ? "Bundles" : "Vorteilspakete", VIOLET, en ? "The best deals & exclusive bundles"
                 : "Die besten Deals & exklusive Pakete", a);
         int x = 0;
+        // bestes Paket (das teuerste, noch nicht gekauft): violettes Leuchten mit Funke und Glanz
+        PackRow best = null;
+        for (PackRow pr : v.packs()) {
+            if (pr.state() == State.OWNED || pr.state() == State.INCLUDED) continue;
+            if (best == null || pr.pack().price() > best.pack().price()) best = pr;
+        }
         for (PackRow pr : v.packs()) {
             Pack k = pr.pack();
             KitData.Box b = box(k.style());
             c.box(x, 53, 126, 157, b);
+            if (pr == best) c.highlight(x, 53, 126, 157, Canvas.Highlight.FEATURED_VIOLET);
             KitData.Sprite icon = sprite(k.icon());
             c.sprite(x + 63 - (icon.width + 1) / 2, 60, icon);
             center(c, x + 63, 104, k.name().toUpperCase(Locale.GERMAN), k.color(), true);

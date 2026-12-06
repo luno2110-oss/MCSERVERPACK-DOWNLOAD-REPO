@@ -147,6 +147,7 @@ def fx_draw(img, fx, x0, y0, w, h, t=0.18):
     """Bild des Effekts zur Zeit t (0..1 im Takt), wie rendertype_text.fsh (Pixel für Pixel)."""
     import math
     m, col, typ = fx["margin"], fx["color"], fx["type"]
+    t = (t - (x0 / 1100 + y0 / 1700)) % 1.0  # versetzt nach Lage wie im Shader
     pulse = 0.5 + 0.5 * math.sin(t * 2 * math.pi)
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     lp = layer.load()
@@ -189,7 +190,7 @@ def fx_draw(img, fx, x0, y0, w, h, t=0.18):
             elif typ == 1:
                 if qx < 2 or qy < 2 or qx > w - 2 or qy > h - 2:
                     continue
-                run = t / 0.4
+                run = t / 0.5
                 if run > 1:
                     continue
                 center = run * (w + h * 0.7 + 40) - 20

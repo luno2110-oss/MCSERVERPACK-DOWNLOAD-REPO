@@ -36,7 +36,13 @@ EFFECTS = {
     "ring_cyan": (0, 6, 0, "3FC8FF", 60),
     "ring_violet": (0, 6, 1, "C070FF", 80),
     "ring_gold": (0, 6, 1, "FFC84A", 80),
-    "band": (1, 0, 0, "FFF4DC", 120),
+    "band": (1, 0, 0, "FFF4DC", 160),
+    # Hervorhebungen für besondere Cosmetics und Shop-Angebote (Canvas.highlight): Glanz in Gold oder Violett,
+    # schmales Leuchten (3 px, passt zwischen Kacheln) mit Funke
+    "band_gold": (1, 0, 0, "FFE3A0", 160),
+    "band_violet": (1, 0, 0, "E8C8FF", 160),
+    "ring_gold_soft": (0, 3, 1, "FFC84A", 100),
+    "ring_violet_soft": (0, 3, 1, "C070FF", 100),
     "dot_amber": (2, 3, 0, "FFC23A", 30),
     "dot_green": (2, 3, 0, "6CE86E", 40),
 }

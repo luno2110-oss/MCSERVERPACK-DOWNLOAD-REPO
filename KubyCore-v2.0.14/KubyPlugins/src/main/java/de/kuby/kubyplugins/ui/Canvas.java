@@ -564,7 +564,8 @@ public final class Canvas {
     /** Effekt-Sprites unter kuby:block/fx/ (tools/build_fx.py). */
     public enum Fx {
         RING_CYAN("ring_cyan"), RING_VIOLET("ring_violet"), RING_GOLD("ring_gold"), BAND("band"), DOT_AMBER("dot_amber"),
-        DOT_GREEN("dot_green"), ICON_BUG("icon_bug");
+        DOT_GREEN("dot_green"), ICON_BUG("icon_bug"), BAND_GOLD("band_gold"), BAND_VIOLET("band_violet"),
+        RING_GOLD_SOFT("ring_gold_soft"), RING_VIOLET_SOFT("ring_violet_soft");
 
         public final String sprite;
 
@@ -591,6 +592,40 @@ public final class Canvas {
     /** Neon-Leuchten um einen Kasten (nur außen, pulsierend). */
     public Canvas glow(int x, int y, int w, int h, Fx ring) {
         return fx(x, y, w, h, ring);
+    }
+
+    /**
+     * Hervorhebung besonderer Dinge (Cosmetics, Shop-Angebote). Bewusst sparsam: nur was wirklich besonders ist, und
+     * höchstens {@link #HIGHLIGHTS} je Fenster (danach passiert nichts, die Kachel sieht normal aus).
+     * <ul>
+     *   <li>GLINT_GOLD: Legendäres bekommt einen goldenen Glanz, der alle 8 s über die Kachel zieht (nebeneinander
+     *   liegende Kacheln nacheinander, wie eine Welle)</li>
+     *   <li>FEATURED_GOLD / FEATURED_VIOLET: das eine Spitzen-Angebot einer Seite (höchster Rang, bestes Paket,
+     *   exklusiv), dazu ein schmales Leuchten mit Funke rundum</li>
+     * </ul>
+     */
+    public enum Highlight { GLINT_GOLD, FEATURED_GOLD, FEATURED_VIOLET }
+
+    /** Höchstens so viele Hervorhebungen je Fenster. */
+    public static final int HIGHLIGHTS = 3;
+    private int highlights;
+
+    /** Hebt den Kasten hervor, solange das Fenster noch Platz hat; true, wenn es geklappt hat. */
+    public boolean highlight(int x, int y, int w, int h, Highlight kind) {
+        if (highlights >= HIGHLIGHTS) return false;
+        highlights++;
+        switch (kind) {
+            case GLINT_GOLD -> fx(x, y, w, h, Fx.BAND_GOLD);
+            case FEATURED_GOLD -> {
+                fx(x, y, w, h, Fx.RING_GOLD_SOFT);
+                fx(x, y, w, h, Fx.BAND_GOLD);
+            }
+            case FEATURED_VIOLET -> {
+                fx(x, y, w, h, Fx.RING_VIOLET_SOFT);
+                fx(x, y, w, h, Fx.BAND_VIOLET);
+            }
+        }
+        return true;
     }
 
     // =================================================================================================================

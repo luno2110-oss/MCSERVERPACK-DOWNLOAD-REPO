@@ -256,6 +256,8 @@ public final class CosmeticsScreen {
             int k = i - pg * per;
             int tx = (k % 3) * (TW + GAP), ty = y + (k / 3) * (TH + 3);
             c.box(tx, ty, TW, TH, boxOf(t.rarity()));
+            // nur Legendäres glänzt (goldener Glanz, Kachel für Kachel versetzt), höchstens 3 je Seite
+            if (t.rarity() == CosmeticService.Rarity.LEGENDARY) c.highlight(tx, ty, TW, TH, Canvas.Highlight.GLINT_GOLD);
             if (t.bigIcon()) c.icon(tx + 5, ty + 6, t.icon(), true);
             else c.icon(tx + 13, ty + 14, t.icon(), false);
             int tx2 = tx + 42, room = TW - 42 - 6;

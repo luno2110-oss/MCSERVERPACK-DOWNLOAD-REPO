@@ -67,7 +67,7 @@ vec4 fx() {
     }
     if (fxType == 1) {
         if (q.x < 2.0 || q.y < 2.0 || q.x > size.x - 2.0 || q.y > size.y - 2.0) return vec4(0.0);
-        float run = t / 0.4;
+        float run = t / 0.5;
         if (run > 1.0) return vec4(0.0);
         float slope = 0.7;
         float span = size.x + size.y * slope + 40.0;

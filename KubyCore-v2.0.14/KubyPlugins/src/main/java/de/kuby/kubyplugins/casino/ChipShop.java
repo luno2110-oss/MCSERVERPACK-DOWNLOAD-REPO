@@ -44,6 +44,9 @@ public final class ChipShop {
 
     public enum State { MISSING, BUY, ARMED, OWNED, INCLUDED }
 
+    /** Ab diesem Preis (Chips) glänzt ein Angebot im Shop (wie casino.chip-shop.ansage-ab). */
+    static final long SPECIAL = 500_000;
+
     static final int W = 390, HEIGHT = 280, PER_PAGE = 4;
     private static final long ARM_MS = 8000;
 
@@ -582,10 +585,19 @@ public final class ChipShop {
         c.text(42, 26, Canvas.fit(cat.line(), false, 240), SUB, false);
         balance(c, v.chips());
         int y = 49;
+        // Nur das Spitzenstück der Seite glänzt: das teuerste noch offene Angebot ab 500.000 Chips
+        Row top = null;
+        for (Row r : v.rows()) {
+            if (r.state() == State.OWNED || r.state() == State.INCLUDED || r.offer().price() < SPECIAL) continue;
+            if (top == null || r.offer().price() > top.offer().price()) top = r;
+        }
         for (Row r : v.rows()) {
             Offer o = r.offer();
             KitData.Box b = JewelShopScreen.box(cat.style());
             c.box(0, y, W, 50, b);
+            if (r == top) {
+                c.highlight(0, y, W, 50, Canvas.Highlight.GLINT_GOLD);
+            }
             icon(c, 8, y + 9, o.icon());
             c.text(48, y + 9, Canvas.fit(o.name().toUpperCase(Locale.GERMAN), true, 216), cat.color(), true);
             c.text(48, y + 21, Canvas.fit(o.line(), false, 216), DESC, false);

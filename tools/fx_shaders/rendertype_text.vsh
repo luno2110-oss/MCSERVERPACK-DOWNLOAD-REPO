@@ -72,7 +72,9 @@ void main() {
             pos.xy = boxTopLeft + local;
             float phase = atan(clock.r * 2.0 - 1.0, clock.g * 2.0 - 1.0) / 6.2831853;
             fxType = kind.r;
-            fxParam = vec4(size, fract(phase + 1.0), margin);
+            // versetzt nach Lage: mehrere Kacheln glänzen nacheinander wie eine Welle, nicht alle gleichzeitig
+            float stagger = fract(boxTopLeft.x / 1100.0 + boxTopLeft.y / 1700.0);
+            fxParam = vec4(size, fract(phase - stagger + 2.0), margin);
             fxColor = vec4(tint.rgb, float(kind.b));
             fxUv = vec4(vec2(p0) / vec2(ts), sp);
             fxLocal = local;
