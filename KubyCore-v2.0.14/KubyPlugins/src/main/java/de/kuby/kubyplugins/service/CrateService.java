@@ -80,12 +80,74 @@ public final class CrateService implements Listener {
     public CrateService(KubyPlugins plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "crates.yml");
+        upgradeContent();
         YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
         for (String line : y.getStringList("orte")) {
             int cut = line.lastIndexOf(';');
             if (cut > 0) places.put(line.substring(0, cut), line.substring(cut + 1));
         }
         Bukkit.getScheduler().runTaskLater(plugin, this::spawnLabels, 40L);
+    }
+
+    /**
+     * Neue Kisten-Inhalte des Plugins (crates.inhalt-version) in eine ältere config.yml übernehmen: die Kisten des
+     * Plugins werden ersetzt bzw. ergänzt, eigene zusätzliche Kisten bleiben. Dazu fehlende Einträge (nach ID) in den
+     * Listen, auf die die Kisten zeigen: Schlüsselarten, Titel, Kosmetik, XP-Shop-Schlüssel, SMP-Spielzeit.
+     */
+    private void upgradeContent() {
+        org.bukkit.configuration.file.FileConfiguration cfg = plugin.getConfig();
+        java.io.InputStream in = plugin.getResource("config.yml");
+        if (in == null) return;
+        YamlConfiguration def = YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8));
+        int want = def.getInt("crates.inhalt-version", 0);
+        int have = cfg.isSet("crates.inhalt-version") ? cfg.getInt("crates.inhalt-version") : 0;
+        if (have >= want) return;
+        int crates = 0;
+        for (String mode : List.of(ModeService.SURVIVAL, ModeService.SMP, ModeService.SKYBLOCK)) {
+            ConfigurationSection src = def.getConfigurationSection("crates." + mode);
+            if (src == null) continue;
+            for (String id : src.getKeys(false)) {
+                ConfigurationSection c = src.getConfigurationSection(id);
+                if (c == null) continue;
+                String path = "crates." + mode + "." + id;
+                String block = cfg.getString(path + ".block");            // eigener Block bleibt
+                cfg.set(path, null);
+                for (String key : c.getKeys(true)) if (!c.isConfigurationSection(key)) cfg.set(path + "." + key, c.get(key));
+                if (block != null) cfg.set(path + ".block", block);
+                crates++;
+            }
+        }
+        cfg.set("crates.inhalt-version", want);
+        int added = 0;
+        for (String list : List.of("keys.types", "tags", "cosmetics", "cosmetics-modes.survival", "xp-shop.angebote.smp.keys",
+                "xp-shop.angebote.skyblock.keys", "playtime.stages.smp")) {
+            added += mergeById(cfg, def, list);
+        }
+        plugin.saveConfig();
+        plugin.getLogger().info("Kisten: neuer Inhalt (Stand " + want + ") übernommen, " + crates + " Kisten, " + added
+                + " neue Einträge in Schlüsseln, Titeln, Kosmetik, XP-Shop und Spielzeit.");
+    }
+
+    /** Einträge der Plugin-Liste ergänzen, deren ID (Text vor dem ersten ;) in der eigenen Liste fehlt. */
+    private static int mergeById(org.bukkit.configuration.file.FileConfiguration cfg, YamlConfiguration def, String path) {
+        if (!cfg.isSet(path) || !def.isList(path)) return 0;      // ohne eigene Liste gilt ohnehin die des Plugins
+        List<String> mine = new ArrayList<>(cfg.getStringList(path));
+        Set<String> ids = new HashSet<>();
+        for (String e : mine) ids.add(idOf(e));
+        int n = 0;
+        for (String e : def.getStringList(path)) {
+            if (ids.add(idOf(e))) {
+                mine.add(e);
+                n++;
+            }
+        }
+        if (n > 0) cfg.set(path, mine);
+        return n;
+    }
+
+    private static String idOf(String entry) {
+        int i = entry.indexOf(';');
+        return (i < 0 ? entry : entry.substring(0, i)).trim().toLowerCase(Locale.ROOT);
     }
 
     // =================================================================================================================
@@ -127,9 +189,19 @@ public final class CrateService implements Listener {
         long amount = 1;
         try {
             switch (kind) {
-                case "coins", "tokens", "jewels" -> {
+                case "coins", "tokens", "jewels", "xp" -> {
                     amount = Long.parseLong(value);
                     value = "";
+                }
+                case "booster" -> {
+                    // booster:xp|sell|cashback:Faktor:Minuten
+                    if (p.length != 4 || !List.of("xp", "sell", "cashback").contains(value)) return null;
+                    Double.parseDouble(p[2]);
+                    amount = Long.parseLong(p[3]);
+                    value = value + ":" + p[2];
+                }
+                case "tag" -> {
+                    if (value.isEmpty()) return null;
                 }
                 case "key" -> amount = p.length > 2 ? Long.parseLong(p[2]) : 1;
                 case "item" -> {
@@ -164,6 +236,18 @@ public final class CrateService implements Listener {
         for (String part : r.value().substring(i + 1).split(",")) {
             String[] kv = part.split("=");
             if (kv.length != 2) continue;
+            if (kv[0].trim().equalsIgnoreCase("area")) {
+                // Flächen-Werkzeug wie im XP-Shop: baut 3 × 3 bzw. 5 × 5 Blöcke ab (Schutz gilt je Block)
+                int area = "5".equals(kv[1].trim()) ? 5 : 3;
+                ItemMeta meta = it.getItemMeta();
+                meta.getPersistentDataContainer().set(de.kuby.kubyplugins.listener.AreaToolListener.KEY,
+                        org.bukkit.persistence.PersistentDataType.INTEGER, area);
+                if (r.name() != null) meta.displayName(Msg.parse("<!italic><gold>" + Msg.escape(r.name())));
+                meta.lore(List.of(Msg.parse("<!italic><gray>Baut <white>" + area + " × " + area + "</white> Blöcke auf einmal ab"),
+                        Msg.parse("<!italic><dark_gray>Schleichen: nur ein Block")));
+                it.setItemMeta(meta);
+                continue;
+            }
             org.bukkit.enchantments.Enchantment e = io.papermc.paper.registry.RegistryAccess.registryAccess()
                     .getRegistry(io.papermc.paper.registry.RegistryKey.ENCHANTMENT)
                     .get(NamespacedKey.minecraft(kv[0].trim().toLowerCase(Locale.ROOT)));
@@ -188,8 +272,27 @@ public final class CrateService implements Listener {
                 yield it == null ? r.value() : it.label();
             }
             case "item" -> r.amount() + "× " + material(r).toLowerCase(Locale.ROOT).replace('_', ' ');
+            case "xp" -> Msg.coins(r.amount()) + " XP";
+            case "booster" -> boosterName(r);
+            case "tag" -> {
+                String d = plugin.tags().displayOf(r.value());
+                yield "Titel „" + (d == null ? r.value() : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+                        .plainText().serialize(Msg.parse(d))) + "“";
+            }
             default -> r.value();
         };
+    }
+
+    /** „Verkaufs-Booster ×2 (30 Min.)“ aus booster:sell:2:30. */
+    static String boosterName(Reward r) {
+        String[] b = r.value().split(":");
+        String what = switch (b[0]) {
+            case "xp" -> "XP-Booster";
+            case "cashback" -> "Cashback-Booster";
+            default -> "Verkaufs-Booster";
+        };
+        String f = b.length > 1 ? b[1].replace('.', ',').replaceAll(",0$", "") : "2";
+        return what + " ×" + f + " (" + r.amount() + " Min.)";
     }
 
     /** Farbe nach Chance: häufig grau, selten blau, episch lila, sehr selten gold. */
@@ -434,6 +537,7 @@ public final class CrateService implements Listener {
         int total = 0;
         for (Reward w : c.rewards()) {
             if (("tokens".equals(w.kind()) || "xp".equals(w.kind())) && !ModeService.hasCurrency(c.mode(), w.kind())) continue;
+            if ("booster".equals(w.kind()) && w.value().startsWith("xp:") && !ModeService.hasCurrency(c.mode(), "xp")) continue;
             pool.add(w);
             total += w.weight();
         }
@@ -452,6 +556,21 @@ public final class CrateService implements Listener {
             case "coins" -> plugin.modes().depositIn(id, c.mode(), r.amount());
             case "jewels" -> plugin.jewels().add(id, r.amount());
             case "tokens" -> plugin.give("tokens", id, r.amount());
+            case "xp" -> plugin.modes().xpIn(id, c.mode(), r.amount());
+            case "booster" -> {
+                String[] b = r.value().split(":");
+                plugin.booster().grant(id, b[0], Double.parseDouble(b[1]), (int) r.amount());
+            }
+            case "tag" -> {
+                if (plugin.tags().has(id, r.value())) {
+                    // Titel schon da: Ersatz in Juwelen wie bei doppelter Kosmetik
+                    long back = plugin.getConfig().getLong("crates.duplicate-jewels", 10);
+                    plugin.jewels().add(id, back);
+                    Msg.send(p, "<gray>Diesen Titel hast du schon, dafür gibt es <#5FE3A0>" + back + " Juwelen</#5FE3A0>.");
+                } else {
+                    plugin.tags().grant(id, r.value());
+                }
+            }
             case "key" -> plugin.keys().give(id, c.mode(), r.value(), (int) r.amount());
             case "cosmetic" -> {
                 CosmeticService.Item it = plugin.cosmetics().find(r.value());
@@ -508,6 +627,9 @@ public final class CrateService implements Listener {
                 yield x == null || !x.isItem() ? Material.CHEST : x;
             }
             case "cosmetic" -> Material.PAPER;
+            case "xp" -> Material.EXPERIENCE_BOTTLE;
+            case "booster" -> r.value().startsWith("xp:") ? Material.EXPERIENCE_BOTTLE : Material.GOLD_INGOT;
+            case "tag" -> Material.NAME_TAG;
             default -> Material.CHEST;
         };
         ItemStack it = new ItemStack(m);

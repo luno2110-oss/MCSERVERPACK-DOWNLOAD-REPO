@@ -53,7 +53,7 @@ public final class CrateScreens {
         return t == null ? TextColor.color(0xF8D35A) : t;
     }
 
-    private KitData.Icon iconOf(Reward r) {
+    public KitData.Icon iconOf(Reward r) {
         return switch (r.kind()) {
             case "coins" -> KitData.Icon.GOLD_NUGGET;
             case "tokens" -> KitData.Icon.AMETHYST;
@@ -65,15 +65,45 @@ public final class CrateScreens {
                 CosmeticService.Item it = plugin.cosmetics().find(r.value());
                 yield it == null ? KitData.Icon.STAR : CosmeticsScreen.iconOf(it);
             }
-            case "item" -> {
-                try {
-                    yield KitData.Icon.valueOf(CrateService.material(r).toUpperCase(Locale.ROOT));
-                } catch (IllegalArgumentException e) {
-                    yield KitData.Icon.BUNDLE;
-                }
-            }
+            case "item" -> itemIcon(CrateService.material(r));
+            case "xp" -> KitData.Icon.EXPERIENCE;
+            case "booster" -> r.value().startsWith("xp:") ? KitData.Icon.EXPERIENCE
+                    : r.value().startsWith("cashback:") ? KitData.Icon.CHIP_GOLD : KitData.Icon.COIN_STACK;
+            case "tag" -> KitData.Icon.NAME_TAG;
             default -> KitData.Icon.BUNDLE;
         };
+    }
+
+    /** Icon eines Items: gleicher Name im Kit, sonst ein ähnliches (Totem, Spawn-Eier, Eimer ...), sonst ein Beutel. */
+    public static KitData.Icon itemIcon(String material) {
+        String m = material.toUpperCase(Locale.ROOT);
+        String alias = switch (m) {
+            case "TOTEM_OF_UNDYING" -> "TOTEM";
+            case "EXPERIENCE_BOTTLE" -> "EXPERIENCE";
+            case "ENCHANTED_GOLDEN_APPLE" -> "GOLDEN_APPLE";
+            case "LAVA_BUCKET", "WATER_BUCKET" -> "BUCKET";
+            case "NETHERITE_SCRAP" -> "NETHERITE_INGOT";
+            case "SNIFFER_EGG" -> "EGG_SNIFFER";
+            case "DIAMOND_LEGGINGS", "DIAMOND_BOOTS" -> "DIAMOND_CHESTPLATE";
+            case "NETHERITE_HELMET", "NETHERITE_LEGGINGS", "NETHERITE_BOOTS" -> "NETHERITE_CHESTPLATE";
+            case "DIAMOND_SHOVEL" -> "IRON_SHOVEL";
+            case "DIAMOND_HOE", "NETHERITE_HOE" -> "GOLDEN_HOE";
+            case "NETHERITE_AXE" -> "DIAMOND_AXE";
+            case "BEACON", "NETHER_STAR" -> "END_CRYSTAL";
+            case "BEETROOT_SEEDS", "PUMPKIN_SEEDS", "MELON_SEEDS" -> "WHEAT_SEEDS";
+            case "SPRUCE_LOG", "BIRCH_LOG", "JUNGLE_LOG" -> "OAK_LOG";
+            case "SPRUCE_SAPLING", "BIRCH_SAPLING", "JUNGLE_SAPLING", "CHERRY_SAPLING" -> "OAK_SAPLING";
+            case "STONE" -> "COBBLESTONE";
+            case "DIRT", "MYCELIUM" -> "GRASS_BLOCK";
+            case "POTATO" -> "CARROT";
+            case "NETHER_WART", "SUGAR_CANE", "CACTUS" -> "WHEAT";
+            default -> m.endsWith("_SPAWN_EGG") ? "EGG_" + m.substring(0, m.length() - "_SPAWN_EGG".length()) : m;
+        };
+        try {
+            return KitData.Icon.valueOf(alias);
+        } catch (IllegalArgumentException e) {
+            return KitData.Icon.BUNDLE;
+        }
     }
 
     // =================================================================================================================

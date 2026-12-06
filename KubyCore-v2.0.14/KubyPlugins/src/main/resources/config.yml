@@ -134,6 +134,8 @@ xp-shop:
         - "key_selten;Selten-Key|Rare key;KEY;selten;1500;TRIPWIRE_HOOK;Seltene Kiste: Diamanten, Totem|Rare crate: diamonds, totem"
         - "key_episch;Episch-Key|Epic key;KEY;episch;4500;TRIPWIRE_HOOK;Epische Kiste: Netherit, Hüte|Epic crate: netherite, hats"
         - "key_legendaer;Legendär-Key|Legendary key;KEY;legendaer;12000;TRIPWIRE_HOOK;Legendäre Kiste: Elytra, Leuchtfeuer|Legendary crate: elytra, beacon"
+        - "key_kampf;Kampf-Key|Combat key;KEY;kampf;3000;TRIPWIRE_HOOK;Kampf-Kiste: Waffen, Rüstung, Totems|Combat crate: weapons, armor, totems"
+        - "key_kosmetik;Kosmetik-Key|Cosmetic key;KEY;kosmetik;2500;TRIPWIRE_HOOK;Hüte, Spuren und Effekte|Hats, trails and effects"
       booster:
         - "xp2_30;XP-Booster x2;BOOSTER;xp:2:30;1500;EXPERIENCE_BOTTLE;30 Minuten doppelte XP|30 minutes double XP"
         - "xp2_60;XP-Booster x2 (1 h);BOOSTER;xp:2:60;2800;EXPERIENCE_BOTTLE;60 Minuten doppelte XP|60 minutes double XP"
@@ -199,6 +201,8 @@ xp-shop:
         - "key_selten;Selten-Key|Rare key;KEY;selten;1500;TRIPWIRE_HOOK;Seltene Insel-Kiste: Lava, Eisen|Rare island crate: lava, iron"
         - "key_episch;Episch-Key|Epic key;KEY;episch;4500;TRIPWIRE_HOOK;Epische Insel-Kiste: Diamanten, Spawn-Eier|Epic island crate: diamonds, spawn eggs"
         - "key_legendaer;Legendär-Key|Legendary key;KEY;legendaer;12000;TRIPWIRE_HOOK;Legendäre Insel-Kiste: Elytra, Netherit|Legendary island crate: elytra, netherite"
+        - "key_insel;Insel-Key|Island key;KEY;insel;2500;TRIPWIRE_HOOK;Insel-Kiste: Lava, Wasser, Farmen, Tiere|Island crate: lava, water, farms, animals"
+        - "key_kosmetik;Kosmetik-Key|Cosmetic key;KEY;kosmetik;2500;TRIPWIRE_HOOK;Hüte, Spuren und Effekte|Hats, trails and effects"
       booster:
         - "xp2_30;XP-Booster x2;BOOSTER;xp:2:30;1500;EXPERIENCE_BOTTLE;30 Minuten doppelte XP|30 minutes double XP"
         - "xp2_60;XP-Booster x2 (1 h);BOOSTER;xp:2:60;2800;EXPERIENCE_BOTTLE;60 Minuten doppelte XP|60 minutes double XP"
@@ -499,6 +503,10 @@ tags:
   - "booster;<#FF6BD6><b>ʙᴏᴏꜱᴛᴇʀ</b>"   # automatisch für Discord-Server-Booster (DiscordSRV, nach /verify und beim Einloggen)
   - "kuerbiskoenig;<#FF8A1E>Kürbiskönig"   # Halloween-Event (Candy-Shop)
   - "geisterjaeger;<#B080FF>Geisterjäger"  # Halloween-Event (Candy-Shop)
+  - "glueckspilz;<#7CF27C>Glückspilz"       # Kisten (Seltene Kiste)
+  - "kistenkoenig;<#FFC94A><b>Kistenkönig</b>"  # Kisten (Legendäre Kiste)
+  - "gladiator;<#FF5A4A>Gladiator"          # Kisten (SMP, Kampf-Kiste)
+  - "inselfuerst;<#4FD6C8>Inselfürst"       # Kisten (Skyblock, Insel-Kiste)
 
 # Glücksräder (v2.07): jeder Spieler darf alle N Stunden einmal gratis drehen.
 #   casino: großes Rad auf der Bühne im Casino (/casino gluecksrad aufstellen) und als Fenster (/gluecksrad in Survival)
@@ -767,6 +775,12 @@ cosmetics:
   - "tp_portal;TELEPORT;PORTAL;Portal;RARE;XP;4000;0"
   - "tp_dragon;TELEPORT;DRAGON_BREATH;Drachenatem;EPIC;JEWELS;30;0"
   - "tp_soul;TELEPORT;SOUL;Seelen-Wirbel;LEGENDARY;NONE;0;30"
+  - "k_kirsch;TRAIL;CHERRY_LEAVES;Kirschblüten;RARE;CRATE;0;0"
+  - "k_glanz;TRAIL;GLOW;Leuchtstaub;RARE;CRATE;0;0"
+  - "k_hexe;TRAIL;WITCH;Hexenstaub;EPIC;CRATE;0;0"
+  - "k_totem;TRAIL;TOTEM_OF_UNDYING;Totem-Glanz;LEGENDARY;CRATE;0;0"
+  - "k_kill_seele;KILL;SOUL;Seelenraub;EPIC;CRATE;0;0"
+  - "k_kill_blitz;KILL;ELECTRIC_SPARK;Blitzschlag;LEGENDARY;CRATE;0;0"
 
 # Casino-Kosmetik (v2.07): nur aus dem Chip-Shop im Casino (Währung CASINO), in jedem Modus sichtbar und gültig
 cosmetics-casino:
@@ -816,9 +830,12 @@ cosmetics-modes:
     - "s_zauber;TRAIL;ENCHANT;Zauberschrift;EPIC;JEWELS;70;0"
     - "s_seele;TRAIL;SOUL_FIRE_FLAME;Seelenfeuer;EPIC;CRATE;0;0"
     - "s_totem;TRAIL;TOTEM_OF_UNDYING;Totem-Glanz;LEGENDARY;CRATE;0;0"
+    - "s_glanz;TRAIL;GLOW;Leuchtstaub;RARE;CRATE;0;0"
+    - "s_hexe;TRAIL;WITCH;Hexenstaub;EPIC;CRATE;0;0"
     - "s_tp_portal;TELEPORT;PORTAL;Portal;RARE;JEWELS;40;0"
     - "s_tp_drache;TELEPORT;DRAGON_BREATH;Drachenatem;EPIC;JEWELS;70;0"
     - "s_tp_seele;TELEPORT;SOUL;Seelen-Wirbel;LEGENDARY;CRATE;0;0"
+    - "s_tp_funken;TELEPORT;ELECTRIC_SPARK;Funkensprung;EPIC;CRATE;0;0"
 
 tournament:
   max-players: 16
@@ -1449,47 +1466,79 @@ playtime:
       - "15;key:keyall:1"
       - "20;tag:hobbylos"
       - "40;tag:sweater"
+      - "60;key:kampf:1"
+      - "80;key:kosmetik:1"
+      - "120;key:episch:1"
 
 # Kisten am Spawn (/keys, Aufstellen: /keys kiste set <id> [modus] mit Blick auf einen Block).
 # Je Modus und Kiste: name, key (Schlüsselart aus keys.types), rewards "Gewicht;Belohnung;Anzeige (optional)".
-# Belohnungen: coins:N, tokens:N (Survival), jewels:N, key:<Art>:N, cosmetic:<ID>, pet:<ID> (/pet give),
-# furniture:<ID> (/moebel give), item:MATERIAL:N[:verzauberung=stufe,...], cmd:<Befehl mit %player%>.
+# Belohnungen: coins:N, tokens:N (Survival), xp:N (SMP, Skyblock), jewels:N, key:<Art>:N, cosmetic:<ID> (aus der
+# Kosmetik-Liste des Modus), pet:<ID> (/pet give, Survival), furniture:<ID> (/moebel give, Survival),
+# item:MATERIAL:N[:verzauberung=stufe,...] (area=3 oder area=5 macht ein Flächen-Werkzeug wie im XP-Shop),
+# booster:xp|sell|cashback:Faktor:Minuten, tag:<Titel-ID> (doppelt = duplicate-jewels Juwelen), cmd:<Befehl mit %player%>.
 # Chance = Gewicht / Summe der Gewichte.
 # Doppelte Kosmetik wird durch duplicate-jewels Juwelen ersetzt.
 crates:
+  # Inhalt-Stand: steigt, wenn das Plugin neue Kisten-Inhalte mitbringt. Ältere config.yml mit kleinerer Zahl bekommen
+  # beim Start die Kisten des Plugins (eigene, zusätzliche Kisten bleiben). Wer die Gewinne selbst ändert, lässt die
+  # Zahl stehen.
+  inhalt-version: 2
   duplicate-jewels: 10
   # Kino-Szene beim Öffnen (mit Grafik-Pack, mit Schleichen überspringbar) für diese Schlüssel (Juwelen-Kisten)
   cutscene:
     aktiv: true
     schluessel: [episch, legendaer, kosmetik]
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # SURVIVAL: Coins, Tokens, Juwelen, Möbel, Haustiere. Schlüssel: Vote, Keyall-Timer, Spielzeit, Juwelenshop.
+  # ---------------------------------------------------------------------------------------------------------------
   survival:
     vote:
       name: "Vote-Kiste"
       key: vote
       rewards:
-        - "30;coins:750"
-        - "20;coins:1500"
-        - "18;tokens:1"
-        - "10;tokens:2"
+        - "28;coins:750"
+        - "18;coins:1500"
+        - "14;tokens:1"
+        - "9;tokens:2"
         - "8;item:EXPERIENCE_BOTTLE:16;16 Erfahrungsfläschchen"
-        - "6;item:GOLDEN_CARROT:32;32 Goldene Karotten"
-        - "4;jewels:3"
-        - "3;key:selten:1"
+        - "7;item:GOLDEN_CARROT:32;32 Goldene Karotten"
+        - "5;item:IRON_INGOT:16;16 Eisenbarren"
+        - "4;booster:sell:1.5:15"
+        - "3;jewels:3"
+        - "2;key:selten:1"
+        - "1;key:kosmetik:1"
         - "1;cosmetic:s_herz"
+    keyall:
+      name: "Keyall-Kiste"
+      key: keyall
+      rewards:
+        - "30;coins:500"
+        - "20;tokens:1"
+        - "14;item:IRON_INGOT:16;16 Eisenbarren"
+        - "10;item:GOLDEN_CARROT:16;16 Goldene Karotten"
+        - "8;jewels:1"
+        - "6;booster:sell:1.5:10"
+        - "6;key:vote:1"
+        - "4;key:farm:1"
+        - "2;key:selten:1"
     selten:
       name: "Seltene Kiste"
       key: selten
       rewards:
-        - "26;coins:3000"
-        - "18;tokens:3"
-        - "12;item:DIAMOND:4;4 Diamanten"
-        - "10;jewels:5"
+        - "22;coins:3000"
+        - "14;tokens:3"
+        - "11;item:DIAMOND:4;4 Diamanten"
+        - "9;jewels:5"
         - "8;item:GOLDEN_APPLE:4;4 Goldene Äpfel"
-        - "8;cosmetic:s_noten"
-        - "6;cosmetic:hut_bommelmuetze"
+        - "7;booster:sell:2:30"
+        - "6;cosmetic:s_noten"
+        - "5;cosmetic:hut_bommelmuetze"
         - "5;furniture:sessel;Möbel: Sessel"
+        - "4;item:NAME_TAG:2;2 Namensschilder"
         - "4;key:episch:1"
         - "3;cosmetic:s_kirsch"
+        - "2;tag:glueckspilz"
     # Epic-Keys aus dem Juwelenshop: verzauberte Diamant-Rüstung und Waffen
     episch:
       name: "Epische Kiste"
@@ -1498,16 +1547,36 @@ crates:
         - "12;item:DIAMOND_HELMET:1:protection=3,unbreaking=3;Diamanthelm (Schutz III, Haltbarkeit III)"
         - "10;item:DIAMOND_CHESTPLATE:1:protection=3,unbreaking=3;Diamantharnisch (Schutz III, Haltbarkeit III)"
         - "10;item:DIAMOND_LEGGINGS:1:protection=3,unbreaking=3;Diamanthose (Schutz III, Haltbarkeit III)"
-        - "12;item:DIAMOND_BOOTS:1:protection=3,feather_falling=3;Diamantstiefel (Schutz III, Federfall III)"
-        - "12;item:DIAMOND_SWORD:1:sharpness=4,unbreaking=3;Diamantschwert (Schärfe IV, Haltbarkeit III)"
-        - "9;item:DIAMOND_AXE:1:sharpness=3,efficiency=4;Diamantaxt (Schärfe III, Effizienz IV)"
-        - "9;item:DIAMOND_PICKAXE:1:efficiency=4,unbreaking=3,fortune=2;Diamantspitzhacke (Effizienz IV, Haltbarkeit III, Glück II)"
+        - "11;item:DIAMOND_BOOTS:1:protection=3,feather_falling=3;Diamantstiefel (Schutz III, Federfall III)"
+        - "11;item:DIAMOND_SWORD:1:sharpness=4,unbreaking=3;Diamantschwert (Schärfe IV, Haltbarkeit III)"
+        - "8;item:DIAMOND_AXE:1:sharpness=3,efficiency=4;Diamantaxt (Schärfe III, Effizienz IV)"
+        - "8;item:DIAMOND_PICKAXE:1:efficiency=4,unbreaking=3,fortune=2;Diamantspitzhacke (Effizienz IV, Haltbarkeit III, Glück II)"
         - "6;item:DIAMOND_SHOVEL:1:efficiency=4,unbreaking=3;Diamantschaufel (Effizienz IV, Haltbarkeit III)"
+        - "6;tokens:8"
+        - "4;cosmetic:s_glanz"
         - "3;item:DIAMOND_SWORD:1:sharpness=5,unbreaking=3,looting=3,mending=1;Diamantschwert (Schärfe V, Plünderung III, Reparatur)"
         - "3;item:DIAMOND_CHESTPLATE:1:protection=4,unbreaking=3,mending=1;Diamantharnisch (Schutz IV, Reparatur)"
         - "3;cosmetic:hut_zylinder"
         - "2;furniture:sofa;Möbel: Sofa"
+        - "2;item:DIAMOND_PICKAXE:1:efficiency=5,unbreaking=3,area=3;3×3-Diamanthacke (Effizienz V)"
         - "1;key:legendaer:1"
+    legendaer:
+      name: "Legendäre Kiste"
+      key: legendaer
+      rewards:
+        - "20;coins:25000"
+        - "14;jewels:30"
+        - "12;tokens:15"
+        - "10;item:NETHERITE_INGOT:1;1 Netheritbarren"
+        - "8;cosmetic:s_totem"
+        - "7;cosmetic:hut_krone"
+        - "7;cosmetic:hut_heiligenschein"
+        - "6;cosmetic:s_tp_seele"
+        - "5;item:ENCHANTED_GOLDEN_APPLE:2;2 Verzauberte Goldäpfel"
+        - "4;pet:skelettpferd;Haustier: Skelettpferd"
+        - "3;item:ELYTRA:1;Elytren"
+        - "2;tag:kistenkoenig"
+        - "2;key:legendaer:2"
     # Farm-Keys aus dem Juwelenshop: Saatgut, Holz, Stein und Werkzeug
     farm:
       name: "Farm-Kiste"
@@ -1535,168 +1604,279 @@ crates:
       name: "Kosmetik-Kiste"
       key: kosmetik
       rewards:
-        - "10;cosmetic:hut_bommelmuetze"
-        - "10;cosmetic:hut_strohhut"
-        - "10;cosmetic:hut_kochmuetze"
+        - "9;cosmetic:hut_bommelmuetze"
+        - "9;cosmetic:hut_strohhut"
+        - "8;cosmetic:hut_kochmuetze"
         - "8;cosmetic:hut_partyhut"
         - "8;cosmetic:s_herz"
         - "8;cosmetic:s_funken"
         - "6;cosmetic:hut_cowboyhut"
         - "6;cosmetic:hut_katzenohren"
         - "6;cosmetic:s_schnee"
-        - "6;cosmetic:s_flamme"
+        - "5;cosmetic:s_flamme"
         - "5;cosmetic:s_tp_portal"
         - "4;cosmetic:hut_piratenhut"
         - "4;cosmetic:hut_wikinger"
-        - "4;cosmetic:s_sterne"
-        - "3;cosmetic:hut_teufelshoerner"
-        - "2;cosmetic:s_seele"
+        - "3;cosmetic:s_glanz"
+        - "3;cosmetic:s_sterne"
+        - "2;cosmetic:s_hexe"
+        - "2;cosmetic:s_tp_funken"
+        - "2;cosmetic:hut_teufelshoerner"
+        - "1;cosmetic:s_seele"
         - "1;cosmetic:hut_krone"
-    legendaer:
-      name: "Legendäre Kiste"
-      key: legendaer
-      rewards:
-        - "22;coins:25000"
-        - "16;jewels:30"
-        - "14;tokens:15"
-        - "10;item:NETHERITE_INGOT:1;1 Netheritbarren"
-        - "9;cosmetic:s_totem"
-        - "8;cosmetic:hut_krone"
-        - "8;cosmetic:hut_heiligenschein"
-        - "6;cosmetic:s_tp_seele"
-        - "4;pet:skelettpferd;Haustier: Skelettpferd"
-        - "3;item:ELYTRA:1;Elytren"
-    keyall:
-      name: "Keyall-Kiste"
-      key: keyall
-      rewards:
-        - "40;coins:500"
-        - "25;tokens:1"
-        - "15;item:IRON_INGOT:16;16 Eisenbarren"
-        - "10;jewels:1"
-        - "6;key:vote:1"
-        - "4;key:selten:1"
+
+  # ---------------------------------------------------------------------------------------------------------------
+  # SMP: Coins, XP, Juwelen, PvP-Ausrüstung. Schlüssel: Vote, Keyall-Timer, Spielzeit, XP-Shop, Juwelenshop.
+  # ---------------------------------------------------------------------------------------------------------------
   smp:
-    selten:
-      name: "Seltene Kiste"
-      key: selten
-      rewards:
-        - "26;coins:5000"
-        - "16;item:GOLDEN_APPLE:6;6 Goldene Äpfel"
-        - "14;item:DIAMOND:6;6 Diamanten"
-        - "12;item:EXPERIENCE_BOTTLE:48;48 Erfahrungsfläschchen"
-        - "10;jewels:5"
-        - "8;item:ENDER_PEARL:16;16 Enderperlen"
-        - "8;key:keyall:1"
-        - "6;item:TOTEM_OF_UNDYING:1;Totem der Unsterblichkeit"
-    episch:
-      name: "Epische Kiste"
-      key: episch
-      rewards:
-        - "24;coins:12000"
-        - "16;jewels:15"
-        - "14;item:DIAMOND_BLOCK:2;2 Diamantblöcke"
-        - "12;item:TOTEM_OF_UNDYING:2;2 Totems der Unsterblichkeit"
-        - "10;item:ENCHANTED_GOLDEN_APPLE:1;Verzauberter Goldapfel"
-        - "9;cosmetic:hut_zylinder"
-        - "8;item:NETHERITE_SCRAP:2;2 Netheritplatten"
-        - "7;key:legendaer:1"
-    legendaer:
-      name: "Legendäre Kiste"
-      key: legendaer
-      rewards:
-        - "22;coins:30000"
-        - "16;jewels:30"
-        - "14;item:NETHERITE_INGOT:1;1 Netheritbarren"
-        - "12;item:ENCHANTED_GOLDEN_APPLE:3;3 Verzauberte Goldäpfel"
-        - "10;item:TOTEM_OF_UNDYING:4;4 Totems der Unsterblichkeit"
-        - "9;cosmetic:hut_krone"
-        - "8;item:ELYTRA:1;Elytren"
-        - "6;item:BEACON:1;Leuchtfeuer"
-        - "3;cosmetic:hut_heiligenschein"
-    keyall:
-      name: "Keyall-Kiste"
-      key: keyall
-      rewards:
-        - "30;coins:1500"
-        - "20;item:GOLDEN_APPLE:4;4 Goldene Äpfel"
-        - "15;item:ENDER_PEARL:8;8 Enderperlen"
-        - "12;item:EXPERIENCE_BOTTLE:32;32 Erfahrungsfläschchen"
-        - "10;jewels:2"
-        - "8;item:DIAMOND:3;3 Diamanten"
-        - "4;item:TOTEM_OF_UNDYING:1;Totem der Unsterblichkeit"
-        - "1;item:ENCHANTED_GOLDEN_APPLE:1;Verzauberter Goldapfel"
     vote:
       name: "Vote-Kiste"
       key: vote
       rewards:
-        - "35;coins:1000"
-        - "20;item:GOLDEN_CARROT:32;32 Goldene Karotten"
-        - "15;item:ENDER_PEARL:4;4 Enderperlen"
-        - "15;jewels:2"
-        - "10;item:DIAMOND:2;2 Diamanten"
-        - "5;key:keyall:1"
+        - "30;coins:600"
+        - "18;xp:150"
+        - "14;item:GOLDEN_CARROT:32;32 Goldene Karotten"
+        - "10;item:ENDER_PEARL:4;4 Enderperlen"
+        - "8;item:EXPERIENCE_BOTTLE:16;16 Erfahrungsfläschchen"
+        - "7;jewels:2"
+        - "6;item:DIAMOND:2;2 Diamanten"
+        - "4;booster:xp:1.5:15"
+        - "2;key:keyall:1"
+        - "1;key:kampf:1"
+    keyall:
+      name: "Keyall-Kiste"
+      key: keyall
+      rewards:
+        - "26;coins:1500"
+        - "16;xp:400"
+        - "14;item:GOLDEN_APPLE:4;4 Goldene Äpfel"
+        - "12;item:ENDER_PEARL:8;8 Enderperlen"
+        - "10;item:EXPERIENCE_BOTTLE:32;32 Erfahrungsfläschchen"
+        - "8;jewels:2"
+        - "6;item:DIAMOND:3;3 Diamanten"
+        - "4;item:TOTEM_OF_UNDYING:1;Totem der Unsterblichkeit"
+        - "2;key:selten:1"
+        - "1;key:kampf:1"
+        - "1;item:ENCHANTED_GOLDEN_APPLE:1;Verzauberter Goldapfel"
+    selten:
+      name: "Seltene Kiste"
+      key: selten
+      rewards:
+        - "20;coins:4000"
+        - "14;xp:1000"
+        - "12;item:GOLDEN_APPLE:6;6 Goldene Äpfel"
+        - "11;item:DIAMOND:6;6 Diamanten"
+        - "9;item:ENDER_PEARL:16;16 Enderperlen"
+        - "8;jewels:5"
+        - "7;item:TOTEM_OF_UNDYING:1;Totem der Unsterblichkeit"
+        - "6;booster:xp:2:30"
+        - "5;cosmetic:hut_bommelmuetze"
+        - "4;cosmetic:k_kirsch"
+        - "2;key:episch:1"
+        - "2;tag:glueckspilz"
+    episch:
+      name: "Epische Kiste"
+      key: episch
+      rewards:
+        - "18;coins:10000"
+        - "12;xp:3000"
+        - "12;jewels:15"
+        - "10;item:DIAMOND_BLOCK:2;2 Diamantblöcke"
+        - "10;item:TOTEM_OF_UNDYING:2;2 Totems der Unsterblichkeit"
+        - "8;item:ENCHANTED_GOLDEN_APPLE:1;Verzauberter Goldapfel"
+        - "7;item:NETHERITE_SCRAP:2;2 Netheritplatten"
+        - "6;cosmetic:hut_zylinder"
+        - "5;cosmetic:k_hexe"
+        - "4;cosmetic:k_kill_seele"
+        - "4;booster:xp:2:60"
+        - "3;key:legendaer:1"
+        - "1;cosmetic:hut_teufelshoerner"
+    legendaer:
+      name: "Legendäre Kiste"
+      key: legendaer
+      rewards:
+        - "18;coins:30000"
+        - "14;jewels:30"
+        - "12;item:NETHERITE_INGOT:2;2 Netheritbarren"
+        - "10;item:ENCHANTED_GOLDEN_APPLE:3;3 Verzauberte Goldäpfel"
+        - "9;item:TOTEM_OF_UNDYING:4;4 Totems der Unsterblichkeit"
+        - "8;cosmetic:hut_krone"
+        - "7;cosmetic:k_totem"
+        - "6;item:ELYTRA:1;Elytren"
+        - "5;cosmetic:k_kill_blitz"
+        - "4;item:BEACON:1;Leuchtfeuer"
+        - "3;cosmetic:hut_heiligenschein"
+        - "2;item:MACE:1:density=5,wind_burst=1,unbreaking=3;Streitkolben (Dichte V, Windstoß I)"
+        - "2;tag:kistenkoenig"
+    # Kampf-Keys (XP-Shop, Vote- und Keyall-Kiste, Spielzeit): verzauberte Waffen, Rüstung, Totems und Perlen
+    kampf:
+      name: "Kampf-Kiste"
+      key: kampf
+      rewards:
+        - "14;item:GOLDEN_APPLE:8;8 Goldene Äpfel"
+        - "12;item:ENDER_PEARL:16;16 Enderperlen"
+        - "10;item:DIAMOND_SWORD:1:sharpness=4,unbreaking=3;Diamantschwert (Schärfe IV, Haltbarkeit III)"
+        - "10;item:DIAMOND_CHESTPLATE:1:protection=3,unbreaking=3;Diamantharnisch (Schutz III, Haltbarkeit III)"
+        - "8;item:DIAMOND_HELMET:1:protection=3,unbreaking=3;Diamanthelm (Schutz III, Haltbarkeit III)"
+        - "8;item:BOW:1:power=4,flame=1,unbreaking=3;Bogen (Stärke IV, Flamme)"
+        - "7;item:TOTEM_OF_UNDYING:1;Totem der Unsterblichkeit"
+        - "6;item:WIND_CHARGE:16;16 Windkugeln"
+        - "6;item:CROSSBOW:1:quick_charge=3,multishot=1;Armbrust (Schnellladen III, Mehrfachschuss)"
+        - "5;item:ARROW:64;64 Pfeile"
+        - "4;item:NETHERITE_SWORD:1:sharpness=5,unbreaking=3,fire_aspect=2;Netheritschwert (Schärfe V, Verbrennung II)"
+        - "3;item:ENCHANTED_GOLDEN_APPLE:1;Verzauberter Goldapfel"
+        - "3;cosmetic:k_kill_seele"
+        - "2;item:NETHERITE_CHESTPLATE:1:protection=4,unbreaking=3,mending=1;Netheritharnisch (Schutz IV, Reparatur)"
+        - "2;tag:gladiator"
+    kosmetik:
+      name: "Kosmetik-Kiste"
+      key: kosmetik
+      rewards:
+        - "10;cosmetic:hut_bommelmuetze"
+        - "10;cosmetic:hut_strohhut"
+        - "10;cosmetic:hut_kochmuetze"
+        - "8;cosmetic:hut_partyhut"
+        - "8;cosmetic:flame"
+        - "8;cosmetic:happy"
+        - "6;cosmetic:hut_cowboyhut"
+        - "6;cosmetic:hut_katzenohren"
+        - "6;cosmetic:snow"
+        - "5;cosmetic:tp_portal"
+        - "5;cosmetic:explode"
+        - "4;cosmetic:hut_piratenhut"
+        - "4;cosmetic:hut_wikinger"
+        - "3;cosmetic:k_kirsch"
+        - "3;cosmetic:k_glanz"
+        - "2;cosmetic:k_hexe"
+        - "1;cosmetic:hut_teufelshoerner"
+        - "1;cosmetic:hut_krone"
 
-  # Skyblock (v2.05): Insel-Kisten, Schlüssel z. B. aus dem XP-Shop. Aufstellen mit /crate set (im Skyblock-Modus).
+  # ---------------------------------------------------------------------------------------------------------------
+  # SKYBLOCK: Coins, XP, Juwelen, alles für die Insel. Schlüssel: Vote, Keyall-Timer, XP-Shop.
+  # ---------------------------------------------------------------------------------------------------------------
   skyblock:
     vote:
       name: "Insel-Vote-Kiste"
       key: vote
       rewards:
-        - "30;coins:800"
-        - "18;item:OAK_SAPLING:4;4 Eichensetzlinge"
-        - "16;item:BONE_MEAL:32;32 Knochenmehl"
-        - "12;item:SUGAR_CANE:4;4 Zuckerrohr"
-        - "10;xp:150"
-        - "8;jewels:2"
-        - "6;key:selten:1"
-    selten:
-      name: "Seltene Insel-Kiste"
-      key: selten
-      rewards:
-        - "24;coins:3000"
-        - "16;item:LAVA_BUCKET:1;Lavaeimer"
-        - "14;item:IRON_INGOT:16;16 Eisenbarren"
-        - "12;item:CACTUS:8;8 Kakteen"
-        - "10;item:NETHER_WART:8;8 Netherwarzen"
-        - "10;jewels:5"
-        - "8;xp:500"
-        - "6;key:episch:1"
-    episch:
-      name: "Epische Insel-Kiste"
-      key: episch
-      rewards:
-        - "22;coins:10000"
-        - "16;jewels:15"
-        - "14;item:DIAMOND:8;8 Diamanten"
-        - "12;item:COW_SPAWN_EGG:2;2 Kuh-Spawn-Eier"
-        - "10;item:SHEEP_SPAWN_EGG:2;2 Schaf-Spawn-Eier"
-        - "10;item:DIAMOND_BLOCK:1;Diamantblock"
-        - "8;cosmetic:hut_zylinder"
-        - "8;key:legendaer:1"
-    legendaer:
-      name: "Legendäre Insel-Kiste"
-      key: legendaer
-      rewards:
-        - "22;coins:30000"
-        - "16;jewels:30"
-        - "14;item:NETHERITE_INGOT:1;1 Netheritbarren"
-        - "12;item:ELYTRA:1;Elytren"
-        - "12;item:VILLAGER_SPAWN_EGG:1;Dorfbewohner-Spawn-Ei"
-        - "10;item:BEACON:1;Leuchtfeuer"
-        - "8;cosmetic:hut_krone"
-        - "6;item:ENCHANTED_GOLDEN_APPLE:2;2 Verzauberte Goldäpfel"
+        - "24;coins:600"
+        - "14;item:OAK_SAPLING:4;4 Eichensetzlinge"
+        - "14;item:BONE_MEAL:32;32 Knochenmehl"
+        - "12;xp:150"
+        - "10;item:SUGAR_CANE:4;4 Zuckerrohr"
+        - "8;item:IRON_INGOT:8;8 Eisenbarren"
+        - "7;jewels:2"
+        - "5;item:COBBLESTONE:64;64 Bruchstein"
+        - "3;booster:sell:1.5:15"
+        - "2;key:keyall:1"
+        - "1;key:insel:1"
     keyall:
       name: "Keyall-Inselkiste"
       key: keyall
       rewards:
-        - "30;coins:1500"
-        - "20;item:BONE_MEAL:64;64 Knochenmehl"
-        - "15;item:IRON_INGOT:8;8 Eisenbarren"
-        - "12;xp:300"
-        - "10;jewels:2"
-        - "8;item:DIAMOND:3;3 Diamanten"
-        - "5;key:selten:1"
+        - "24;coins:1500"
+        - "16;item:BONE_MEAL:64;64 Knochenmehl"
+        - "14;xp:300"
+        - "12;item:IRON_INGOT:8;8 Eisenbarren"
+        - "10;item:LAVA_BUCKET:1;Lavaeimer"
+        - "8;jewels:2"
+        - "6;item:DIAMOND:3;3 Diamanten"
+        - "4;booster:sell:1.5:20"
+        - "3;key:selten:1"
+        - "2;key:insel:1"
+        - "1;item:COW_SPAWN_EGG:1;Kuh-Spawn-Ei"
+    selten:
+      name: "Seltene Insel-Kiste"
+      key: selten
+      rewards:
+        - "20;coins:3000"
+        - "12;item:LAVA_BUCKET:1;Lavaeimer"
+        - "12;item:IRON_INGOT:16;16 Eisenbarren"
+        - "10;xp:500"
+        - "9;item:CACTUS:8;8 Kakteen"
+        - "8;item:NETHER_WART:8;8 Netherwarzen"
+        - "8;jewels:5"
+        - "6;item:CHICKEN_SPAWN_EGG:2;2 Huhn-Spawn-Eier"
+        - "5;booster:sell:2:30"
+        - "4;cosmetic:k_kirsch"
+        - "3;key:episch:1"
+        - "3;tag:glueckspilz"
+    episch:
+      name: "Epische Insel-Kiste"
+      key: episch
+      rewards:
+        - "18;coins:10000"
+        - "14;jewels:15"
+        - "12;item:DIAMOND:8;8 Diamanten"
+        - "10;item:COW_SPAWN_EGG:2;2 Kuh-Spawn-Eier"
+        - "10;item:SHEEP_SPAWN_EGG:2;2 Schaf-Spawn-Eier"
+        - "8;item:DIAMOND_BLOCK:1;Diamantblock"
+        - "7;xp:2000"
+        - "6;cosmetic:hut_zylinder"
+        - "5;item:DIAMOND_PICKAXE:1:efficiency=5,unbreaking=3,area=3;3×3-Diamanthacke (Effizienz V)"
+        - "4;cosmetic:k_hexe"
+        - "4;booster:sell:2:60"
+        - "2;key:legendaer:1"
+    legendaer:
+      name: "Legendäre Insel-Kiste"
+      key: legendaer
+      rewards:
+        - "18;coins:30000"
+        - "14;jewels:30"
+        - "12;item:NETHERITE_INGOT:1;1 Netheritbarren"
+        - "10;item:ELYTRA:1;Elytren"
+        - "10;item:VILLAGER_SPAWN_EGG:1;Dorfbewohner-Spawn-Ei"
+        - "8;item:BEACON:1;Leuchtfeuer"
+        - "7;cosmetic:hut_krone"
+        - "6;cosmetic:k_totem"
+        - "5;item:ENCHANTED_GOLDEN_APPLE:2;2 Verzauberte Goldäpfel"
+        - "4;item:NETHERITE_PICKAXE:1:efficiency=5,unbreaking=3,fortune=3,area=3;3×3-Netherithacke (Effizienz V, Glück III)"
+        - "3;item:SNIFFER_EGG:1;Schnüffler-Ei"
+        - "2;item:NETHERITE_PICKAXE:1:efficiency=5,unbreaking=3,mending=1,area=5;5×5-Netherithacke (Effizienz V, Reparatur)"
+        - "1;tag:kistenkoenig"
+    # Insel-Keys (XP-Shop, Vote- und Keyall-Kiste): Startmaterial, Farmen und Tiere für die Insel
+    insel:
+      name: "Insel-Kiste"
+      key: insel
+      rewards:
+        - "12;item:BONE_MEAL:64;64 Knochenmehl"
+        - "10;item:LAVA_BUCKET:1;Lavaeimer"
+        - "10;item:WATER_BUCKET:1;Wassereimer"
+        - "9;item:DIRT:32;32 Erde"
+        - "8;item:SUGAR_CANE:8;8 Zuckerrohr"
+        - "8;item:CACTUS:4;4 Kakteen"
+        - "7;item:MELON_SEEDS:4;4 Melonenkerne"
+        - "7;item:PUMPKIN_SEEDS:4;4 Kürbiskerne"
+        - "6;item:NETHER_WART:8;8 Netherwarzen"
+        - "6;item:CHERRY_SAPLING:2;2 Kirschsetzlinge"
+        - "5;item:CHICKEN_SPAWN_EGG:2;2 Huhn-Spawn-Eier"
+        - "4;item:SAND:32;32 Sand"
+        - "3;item:IRON_PICKAXE:1:efficiency=3,unbreaking=3,area=3;3×3-Eisenhacke (Effizienz III)"
+        - "2;item:MYCELIUM:8;8 Myzel"
+        - "2;tag:inselfuerst"
+        - "1;item:VILLAGER_SPAWN_EGG:1;Dorfbewohner-Spawn-Ei"
+    kosmetik:
+      name: "Kosmetik-Kiste"
+      key: kosmetik
+      rewards:
+        - "10;cosmetic:hut_bommelmuetze"
+        - "10;cosmetic:hut_strohhut"
+        - "10;cosmetic:hut_kochmuetze"
+        - "8;cosmetic:hut_partyhut"
+        - "8;cosmetic:happy"
+        - "8;cosmetic:flame"
+        - "6;cosmetic:hut_cowboyhut"
+        - "6;cosmetic:hut_katzenohren"
+        - "6;cosmetic:snow"
+        - "5;cosmetic:tp_flash"
+        - "5;cosmetic:tp_portal"
+        - "4;cosmetic:hut_piratenhut"
+        - "4;cosmetic:hut_wikinger"
+        - "3;cosmetic:k_kirsch"
+        - "3;cosmetic:k_glanz"
+        - "2;cosmetic:k_hexe"
+        - "1;cosmetic:hut_teufelshoerner"
+        - "1;cosmetic:hut_krone"
 
 # Kisten-Schlüssel (virtuell, /keys): "id;Name;#Farbe". Der Name ist der der Kiste, angezeigt als "<Name>-Schlüssel".
 # Vergabe: /keys give <Spieler> <id> [Anzahl] (Konsole/Admins, z. B. aus dem Juwelenshop oder von Votes).
@@ -1709,6 +1889,8 @@ keys:
     - "legendaer;Legendär;#FFB02E"
     - "farm;Farm;#54FC54"
     - "kosmetik;Kosmetik;#FC99DA"
+    - "kampf;Kampf;#FF5A4A;Kampf-Key"
+    - "insel;Insel;#4FD6C8;Insel-Key"
 
 xp-sources:
   # Keine XP für selbst gesetzte Erze (auch nach Neustart und Kolben) und für Mobs aus Spawnern/Spawn-Eiern.

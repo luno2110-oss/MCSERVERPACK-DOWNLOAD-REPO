@@ -9,7 +9,20 @@ Stand: **v2.07** (ungetestet)
 Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wichtigkeit.
 
 **Wünsche des Besitzers bis zur Beta (06.12., Reihenfolge wie genannt)**
-- [ ] Crates für alle Spielmodi
+- [~] Crates für alle Spielmodi (v2.07, Inhalt fertig, Modelle bringt der Besitzer): je Modus 7 Kisten mit Stufen
+  (häufig ab 15 %, selten 5 bis 15 %, episch 1,5 bis 5 %, unter 1,5 % wird allen angesagt). Survival: Vote, Keyall,
+  Selten, Episch, Legendär, Farm, Kosmetik. SMP: Vote, Keyall, Selten, Episch, Legendär, neu Kampf-Kiste (verzauberte
+  Waffen und Rüstung, Totems, Windkugeln, Netherit-Jackpot, Titel „Gladiator“) und Kosmetik-Kiste. Skyblock: Vote,
+  Keyall, Selten, Episch, Legendär, neu Insel-Kiste (Lava, Wasser, Erde, Farmen, Tiere, 3×3-Hacke, Titel „Inselfürst“)
+  und Kosmetik-Kiste. Neue Gewinnarten: `xp:N` (vorher fielen die XP-Gewinne der Skyblock-Kisten still weg),
+  `booster:xp|sell|cashback:Faktor:Minuten`, `tag:<Titel>` (doppelt = 10 Juwelen), Flächen-Werkzeuge mit `area=3|5`.
+  Neue Titel Glückspilz, Kistenkönig, Gladiator, Inselfürst; neue Kisten-Kosmetik (SMP/Skyblock: Kirschblüten,
+  Leuchtstaub, Hexenstaub, Totem-Glanz, Kill-Effekte Seelenraub und Blitzschlag; Survival: Leuchtstaub, Hexenstaub,
+  Funkensprung). Schlüssel: Kampf- und Insel-Key neu (XP-Shop 3.000 bzw. 2.500 XP, aus Vote- und Keyall-Kisten),
+  Kosmetik-Key im XP-Shop, SMP-Spielzeit 60 h Kampf-Key, 80 h Kosmetik-Key, 120 h Episch-Key. Ältere config.yml
+  bekommen den neuen Inhalt beim Start (`crates.inhalt-version: 2`, eigene Kisten und eigener Block bleiben, fehlende
+  Schlüssel, Titel, Kosmetik und XP-Shop-Einträge werden ergänzt). SELFTEST prüft jeden Gewinn jeder Kiste und baut
+  die Vorschau aller 21 Kisten. Offen: Modelle des Besitzers einbauen
 - [~] Shops mit Items füllen (`/shop` Essen und Redstone, Skyblock-Shop: erledigt v2.07; weitere Shops prüfen)
 - [ ] Keine Scroll-Menüs (lieber Seiten); wo Scrollen sein muss, eigene Textur um den Scrollbalken
 - [x] Shop-Icon neu zeichnen (v2.07): Marktstand im Generator-Stil statt flacher Tasche, gestreiftes Vordach (ein Bogen hängt tiefer), dunkler Innenraum mit warmem Glühen aus der Mitte, Smaragd, Münzstapel und Trank auf der Theke, Laterne, goldene Nieten, Bodenschatten, Funkeln (`hub_pixel_icons._shop_stall`)

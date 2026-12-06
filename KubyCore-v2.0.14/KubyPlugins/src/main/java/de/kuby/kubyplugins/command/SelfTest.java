@@ -452,6 +452,42 @@ final class SelfTest {
             else fails.add("Spielzeit " + mode + ": Schlüssel ohne Art oder Kiste " + bad);
         }
 
+        // Kisten (v2.07): jeder Gewinn jeder Kiste lesbar und im Modus gültig, Vorschau aller Kisten mit dem echten Inhalt
+        for (String mode : List.of("survival", "smp", "skyblock")) {
+            List<String> bad = new ArrayList<>();
+            java.util.Set<String> cosm = new java.util.HashSet<>();
+            for (var it : plugin.cosmetics().catalogue(mode)) cosm.add(it.id());
+            for (var it : plugin.cosmetics().casino()) cosm.add(it.id());
+            List<de.kuby.kubyplugins.service.CrateService.Crate> cs = plugin.crates().crates(mode);
+            if (cs.isEmpty()) bad.add("keine Kisten");
+            for (de.kuby.kubyplugins.service.CrateService.Crate c : cs) {
+                int raw = plugin.getConfig().getStringList("crates." + mode + "." + c.id() + ".rewards").size();
+                if (raw != c.rewards().size()) bad.add(c.id() + ": " + (raw - c.rewards().size()) + " Zeilen unlesbar");
+                if (plugin.keys().type(c.key()) == null) bad.add(c.id() + ": Schlüsselart " + c.key() + " fehlt");
+                for (de.kuby.kubyplugins.service.CrateService.Reward r : c.rewards()) {
+                    String why = switch (r.kind()) {
+                        case "cosmetic" -> cosm.contains(r.value()) ? null : "Kosmetik nicht im Katalog des Modus";
+                        case "tag" -> plugin.tags().displayOf(r.value()) != null ? null : "Titel fehlt in tags";
+                        case "key" -> plugin.keys().type(r.value()) != null && cs.stream().anyMatch(x -> x.key().equals(r.value()))
+                                ? null : "Schlüssel ohne Art oder Kiste im Modus";
+                        case "item" -> org.bukkit.Material.matchMaterial(de.kuby.kubyplugins.service.CrateService.material(r)) != null
+                                ? null : "unbekanntes Item";
+                        case "tokens", "pet", "furniture" -> mode.equals("survival") ? null : "gibt es nur in Survival";
+                        case "xp" -> mode.equals("survival") ? "XP gibt es nicht in Survival" : null;
+                        default -> null;
+                    };
+                    if (why != null) bad.add(c.id() + "/" + r.kind() + ":" + r.value() + " (" + why + ")");
+                }
+                List<CrateScreens.Line> lines = new ArrayList<>();
+                for (de.kuby.kubyplugins.service.CrateService.Reward r : c.rewards())
+                    lines.add(new CrateScreens.Line(plugin.crateScreens().iconOf(r), r.name(), c.chance(r)));
+                canvas.accept("Kiste " + mode + "/" + c.id(), () -> CrateScreens.preview(new CrateScreens.PreviewView(c.name(),
+                        TextColor.color(0xF8D35A), lines, 3, true), NO, NO));
+            }
+            if (bad.isEmpty()) ok[0]++;
+            else fails.add("Kisten " + mode + ": " + bad);
+        }
+
         // Regeln: Übersicht und alle Paragraphen aus regeln.yml
         de.kuby.kubyplugins.service.RulesBook.Book book = plugin.rules().book();
         de.kuby.kubyplugins.gui.RulesScreen.Actions ra = new de.kuby.kubyplugins.gui.RulesScreen.Actions() {
