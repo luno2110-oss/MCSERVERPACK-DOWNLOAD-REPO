@@ -60,6 +60,8 @@ jobs:
       - name: Log prüfen
         working-directory: server
         run: |
+          # Selbsttest und zu hohe Menüs ([Scrollen]) auch im Job-Log, damit man sie ohne Artefakt lesen kann
+          grep -E "SELFTEST|\[Scrollen\]" server.log | sed 's/^/LOG /' || true
           {
             echo "## Server-Test"
             grep -m1 "This server is running" server.log || true

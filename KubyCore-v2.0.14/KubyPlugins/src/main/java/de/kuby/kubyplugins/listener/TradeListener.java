@@ -42,15 +42,18 @@ public final class TradeListener implements Listener {
         }
 
         int slot = e.getRawSlot();
-        boolean ownOffer = slot / 9 < 5 && slot % 9 < 4;
-        if (ownOffer) {
+        if (TradeService.ownOffer(slot)) {
             plugin.getServer().getScheduler().runTask(plugin, () -> plugin.trades().changed(h.session));
             return;
         }
 
         e.setCancelled(true);
-        if (slot == TradeService.CONFIRM_SLOT) plugin.trades().confirm(p);
-        else if (slot == TradeService.CANCEL_SLOT) plugin.trades().cancel(p);
+        // Knöpfe des Handelstischs (v2.07): Annehmen und Abbrechen je drei Felder breit, Geld in Reihe 4
+        if (TradeService.confirmSlot(slot)) plugin.trades().confirm(p);
+        else if (TradeService.cancelSlot(slot)) plugin.trades().cancel(p);
+        else if (TradeService.moneyStep(slot) > 0 || slot == TradeService.MONEY_SELF) {
+            plugin.trades().money(p, slot, e.isRightClick(), e.isShiftClick());
+        }
     }
 
     @EventHandler
@@ -59,8 +62,7 @@ public final class TradeListener implements Listener {
         if (!(top.getHolder() instanceof TradeService.TradeHolder h)) return;
         for (int raw : e.getRawSlots()) {
             if (raw < top.getSize()) {
-                boolean ownOffer = raw / 9 < 5 && raw % 9 < 4;
-                if (!ownOffer) {
+                if (!TradeService.ownOffer(raw)) {
                     e.setCancelled(true);
                     return;
                 }

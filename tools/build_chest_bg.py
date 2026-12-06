@@ -124,7 +124,8 @@ def draw_trade(colors):
 
 def draw(colors, rows, name=None):
     if name == "trade" and rows == 6:
-        return draw_trade(colors)
+        import build_trade_ui           # Handelstisch (v2.07): eigener Hintergrund statt Raster
+        return build_trade_ui.draw()
     light, face, shadow, inner, dark, accent = (rgb(c) for c in colors)
     h = 114 + 18 * rows
     img = Image.new("RGBA", (W, h), (0, 0, 0, 0))

@@ -19,16 +19,47 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Handel von Hand zu Hand im 6-Reihen-GUI.
- * Links (Spalten 0-3) legt jeder sein Angebot, rechts (Spalten 5-8) sieht man das Angebot des Partners.
- * Die mittlere Spalte ist der Timer: Haben beide angenommen, füllt sich die Spalte in 5 Sekunden mit grünem Glas.
- * Jede Änderung am Angebot oder ein Abbruch stoppt den Timer.
+ * Handel von Hand zu Hand als Handelstisch (v2.07, 6-Reihen-GUI mit eigenem Hintergrund, tools/build_trade_ui.py):
+ * <pre>
+ *   Reihe 0   Kopf · Schild → · Lampe (du) · Waage · Lampe (Partner) · ← Schild · Kopf
+ *   Reihe 1-3 dein Tablett (Spalten 0-3, 12 Felder) · Countdown-Säule · Tablett des Partners (Spalten 5-8)
+ *   Reihe 4   Geldschale · +100 · +1.000 · +10.000 · Säule · Geld des Partners (Schild, Schale)
+ *   Reihe 5   Annehmen (3 Felder) · Status (3 Felder) · Abbrechen (3 Felder)
+ * </pre>
+ * Haben beide angenommen, leuchten die vier Lampen der Säule nacheinander auf, nach 5 Sekunden wird getauscht. Jede
+ * Änderung (Items oder Geld) setzt die Annahmen zurück. Geld wird erst beim Abschluss abgebucht und vorher geprüft.
  */
 public final class TradeService {
 
     public static final int CONFIRM_SLOT = 45;
     public static final int STATUS_SLOT = 49;
     public static final int CANCEL_SLOT = 53;
+    static final int HEAD_SELF = 0, HEAD_OTHER = 8, LAMP_SELF = 3, LAMP_OTHER = 5, SCALE = 4;
+    public static final int MONEY_SELF = 36, MONEY_OTHER = 44;
+    static final int[] TIMER = {13, 22, 31, 40};
+    /** Geld-Knöpfe (Reihe 4, Spalten 1-3) und ihr Schritt; Shift-Klick x10, Rechtsklick nimmt weg. */
+    static final int[] MONEY_BTN = {37, 38, 39};
+    static final long[] MONEY_STEP = {100, 1_000, 10_000};
+
+    /** Dein Angebotsfeld (Reihen 1-3, Spalten 0-3)? */
+    public static boolean ownOffer(int raw) {
+        int row = raw / 9, col = raw % 9;
+        return raw >= 0 && row >= 1 && row <= 3 && col <= 3;
+    }
+
+    public static boolean confirmSlot(int raw) {
+        return raw >= 45 && raw <= 47;
+    }
+
+    public static boolean cancelSlot(int raw) {
+        return raw >= 51 && raw <= 53;
+    }
+
+    /** Schritt des Geld-Knopfs in diesem Feld oder 0. */
+    public static long moneyStep(int raw) {
+        for (int i = 0; i < MONEY_BTN.length; i++) if (MONEY_BTN[i] == raw) return MONEY_STEP[i];
+        return 0;
+    }
     private static final int TIMER_SECONDS = 5;
     private static final long REQUEST_TIMEOUT_MS = 60_000L;
 
@@ -56,6 +87,7 @@ public final class TradeService {
         public boolean confirmA;
         public boolean confirmB;
         public boolean closing;
+        long moneyA, moneyB;
         int countdown = -1;
         BukkitTask timer;
 
@@ -71,6 +103,11 @@ public final class TradeService {
         UUID other(UUID id) { return id.equals(a) ? b : a; }
         boolean confirmed(UUID id) { return id.equals(a) ? confirmA : confirmB; }
         boolean bothConfirmed() { return confirmA && confirmB; }
+        long money(UUID id) { return id.equals(a) ? moneyA : moneyB; }
+        void money(UUID id, long v) {
+            if (id.equals(a)) moneyA = v;
+            else moneyB = v;
+        }
     }
 
     private record Request(UUID from, long at) {}
@@ -135,58 +172,145 @@ public final class TradeService {
     }
 
     /**
-     * Fenstertitel; mit Grafik-Pack eigener Hintergrund (v2.07, „Custom-UI fürs Traden“): links dein Angebot (grün),
-     * rechts das des Partners (blau), Rille für den Countdown, unten Annehmen, Status, Abbrechen.
+     * Fenstertitel. Mit Grafik-Pack der Handelstisch (ChestBg „trade“) und darüber „Dein Angebot“ links, der Name des
+     * Partners über seinem Tablett (ab x = 98, Spalte 5). Abstand aus Ui.width.
      */
     private net.kyori.adventure.text.Component title(TradeHolder h, Player self, Player partner) {
-        net.kyori.adventure.text.Component t = Msg.parse("<dark_gray>Du  ⇄  " + partner.getName());
         if (!plugin.uiPack().active(self)) return Msg.parse("<dark_gray>Tausch mit " + partner.getName());
         h.themed = true;
+        net.kyori.adventure.text.Component t = net.kyori.adventure.text.Component.text()
+                .append(net.kyori.adventure.text.Component.text("Dein Angebot", net.kyori.adventure.text.format.TextColor.color(0xCFF2C8)))
+                .append(de.kuby.kubyplugins.ui.Ui.space(Math.max(4, 98 - 8 - de.kuby.kubyplugins.ui.Ui.width("Dein Angebot", false))))
+                .append(net.kyori.adventure.text.Component.text(partner.getName(), net.kyori.adventure.text.format.TextColor.color(0xC8DCF4)))
+                .build();
         return de.kuby.kubyplugins.ui.ChestBg.title("trade", 6, t);
     }
 
-    /** Spiegelt das Partner-Angebot, den Timer, Bestätigungen und die Buttons. */
+    /** Spiegelt das Partner-Angebot, Geld, Lampen, Countdown und die Knöpfe. */
     private void refresh(TradeSession s) {
         for (UUID id : List.of(s.a, s.b)) {
             UUID other = s.other(id);
             Inventory mine = s.inv(id);
             Inventory theirs = s.inv(other);
-
             boolean themed = s.holder(id).themed;
-            for (int row = 0; row < 5; row++) {
-                ItemStack pane = timerPane(s, row);
-                mine.setItem(row * 9 + 4, themed && pane.getType() != Material.LIME_STAINED_GLASS_PANE ? null : pane);
+            Player me = Bukkit.getPlayer(id), them = Bukkit.getPlayer(other);
+            String themName = them == null ? "Partner" : them.getName();
+
+            // alles außer dem eigenen Tablett neu setzen (ohne Pack: Glas als Rahmen)
+            for (int slot = 0; slot < 54; slot++) {
+                if (!ownOffer(slot)) mine.setItem(slot, themed ? null : Items.filler());
+            }
+            // Tablett des Partners spiegeln
+            for (int row = 1; row <= 3; row++) {
                 for (int c = 0; c < 4; c++) {
                     ItemStack it = theirs.getItem(row * 9 + c);
                     mine.setItem(row * 9 + 5 + c, it == null ? null : it.clone());
                 }
             }
-            for (int slot = 45; slot < 54; slot++) mine.setItem(slot, themed ? null : Items.filler());
 
-            boolean mineOk = s.confirmed(id);
-            boolean theirOk = s.confirmed(other);
+            boolean mineOk = s.confirmed(id), theirOk = s.confirmed(other);
+            if (me != null) mine.setItem(HEAD_SELF, Items.head(me, "<#CFF2C8>Du", List.of("<gray>Links liegt dein Angebot")));
+            if (them != null) mine.setItem(HEAD_OTHER, Items.head(them, "<#C8DCF4>" + themName, List.of("<gray>Rechts liegt sein Angebot")));
+            mine.setItem(LAMP_SELF, ui(themed, mineOk ? "lamp_green" : "lamp_red", mineOk ? Material.LIME_DYE : Material.RED_DYE,
+                    mineOk ? "<green>Du hast angenommen" : "<red>Du hast noch nicht angenommen", List.of()));
+            mine.setItem(LAMP_OTHER, ui(themed, theirOk ? "lamp_green" : "lamp_red", theirOk ? Material.LIME_DYE : Material.RED_DYE,
+                    theirOk ? "<green>" + themName + " hat angenommen" : "<red>" + themName + " hat noch nicht angenommen", List.of()));
+            mine.setItem(SCALE, ui(themed, "scale", Material.GOLD_INGOT, "<gold>Handelstisch",
+                    List.of("<gray>Leg deine Items auf das grüne Tablett", "<gray>und Geld mit den Münz-Knöpfen.",
+                            "<gray>Beide nehmen an, dann 5 Sekunden", "<dark_gray>Jede Änderung setzt die Annahmen zurück")));
 
-            mine.setItem(CONFIRM_SLOT, mineOk
-                    ? Items.make(Material.LIME_CONCRETE, "<green>✔ Angenommen", List.of("<gray>Warte auf den Timer oder Abbruch"))
-                    : Items.make(Material.LIME_CONCRETE, "<green>✔ Annehmen", List.of("<gray>Klick: Handel annehmen")));
+            // Countdown: vier Lampen in der Säule
+            int lit = s.countdown < 0 ? 0 : Math.min(TIMER.length, TIMER_SECONDS - s.countdown);
+            for (int i = 0; i < TIMER.length; i++) {
+                boolean on = i < lit;
+                if (themed || on) {
+                    mine.setItem(TIMER[i], ui(themed, on ? "lamp_gold" : "lamp_off", on ? Material.LIME_STAINED_GLASS_PANE : Material.GRAY_STAINED_GLASS_PANE,
+                            s.countdown >= 0 ? "<yellow>Abschluss in " + s.countdown + " s" : "<gray>Wartet auf beide", List.of()));
+                }
+            }
 
+            // Geld
+            long myMoney = s.money(id), theirMoney = s.money(other);
+            mine.setItem(MONEY_SELF, ui(themed, "coins_full", Material.GOLD_INGOT, "<gold>Dein Geld: <white>" + Msg.coins(myMoney) + " $",
+                    List.of("<gray>Kontostand: <white>" + Msg.coins(plugin.economy().balance(id)) + " $",
+                            "<gray>Knöpfe rechts: hinzufügen", "<gray>Rechtsklick nimmt weg, Shift x10",
+                            "<gray>Klick hier: Geld zurücknehmen")));
+            for (int i = 0; i < MONEY_BTN.length; i++) {
+                String step = Msg.coins(MONEY_STEP[i]);
+                mine.setItem(MONEY_BTN[i], ui(themed, "coins_" + (i + 1), Material.GOLD_NUGGET, "<gold>+" + step + " $",
+                        List.of("<gray>Linksklick: +" + step + " $", "<gray>Rechtsklick: -" + step + " $",
+                                "<gray>Shift: zehnfach", "<dark_gray>Im Angebot: " + Msg.coins(myMoney) + " $")));
+            }
+            ItemStack otherMoney = ui(themed, theirMoney > 0 ? "coins_full" : "blank", Material.GOLD_INGOT,
+                    "<gold>Geld von " + themName + ": <white>" + Msg.coins(theirMoney) + " $", List.of());
+            mine.setItem(MONEY_OTHER, otherMoney);
+            for (int slot = 41; slot <= 43; slot++) mine.setItem(slot, ui(themed, "blank", Material.GOLD_NUGGET,
+                    "<gold>Geld von " + themName + ": <white>" + Msg.coins(theirMoney) + " $", List.of()));
+
+            // Knopfreihe: je drei Felder, das mittlere zeigt das Bild
             List<String> status = new ArrayList<>();
             status.add("<gray>Du: " + (mineOk ? "<green>angenommen" : "<red>offen"));
-            status.add("<gray>Partner: " + (theirOk ? "<green>angenommen" : "<red>offen"));
+            status.add("<gray>" + themName + ": " + (theirOk ? "<green>angenommen" : "<red>offen"));
             if (s.countdown >= 0) status.add("<yellow>Abschluss in " + s.countdown + " s");
             status.add("<dark_gray>Änderungen setzen Annahmen zurück");
-            mine.setItem(STATUS_SLOT, Items.make(Material.PAPER, "<white>Status", status));
-
-            mine.setItem(CANCEL_SLOT, Items.make(Material.RED_CONCRETE, "<red>✘ Abbrechen", List.of("<gray>Jederzeit möglich")));
+            for (int slot = 45; slot <= 47; slot++) {
+                mine.setItem(slot, ui(themed, slot == 46 ? (mineOk ? "ok_on" : "ok") : "blank", Material.LIME_CONCRETE,
+                        mineOk ? "<green>✔ Angenommen" : "<green>✔ Annehmen",
+                        List.of(mineOk ? "<gray>Warte auf " + themName : "<gray>Klick: Handel annehmen")));
+            }
+            for (int slot = 48; slot <= 50; slot++) {
+                mine.setItem(slot, ui(themed, slot == 49 ? (s.countdown >= 0 ? "run" : "wait") : "blank", Material.CLOCK,
+                        "<white>Status", status));
+            }
+            for (int slot = 51; slot <= 53; slot++) {
+                mine.setItem(slot, ui(themed, slot == 52 ? "cancel" : "blank", Material.RED_CONCRETE, "<red>✘ Abbrechen",
+                        List.of("<gray>Jederzeit möglich, alles geht zurück")));
+            }
+            if (!themed) {
+                // ohne Pack: nur die mittleren Knöpfe als Block, Rest Glas
+                for (int slot : new int[]{45, 47, 48, 50, 51, 53, 41, 42, 43}) mine.setItem(slot, Items.filler());
+                if (theirMoney <= 0) mine.setItem(MONEY_OTHER, Items.filler());
+            }
         }
     }
 
-    private static ItemStack timerPane(TradeSession s, int row) {
-        if (s.countdown < 0) return Items.filler();
-        int filled = TIMER_SECONDS - s.countdown;
-        return row < filled
-                ? Items.make(Material.LIME_STAINED_GLASS_PANE, " ", List.of())
-                : Items.make(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
+    /** Knopf oder Anzeige: mit Pack eigenes Bild kuby:trade/<model>, ohne Pack das Vanilla-Item. */
+    private static ItemStack ui(boolean themed, String model, Material fallback, String name, List<String> lore) {
+        ItemStack it = Items.make(themed ? Material.PAPER : fallback, name, lore);
+        if (themed) {
+            var meta = it.getItemMeta();
+            meta.setItemModel(new org.bukkit.NamespacedKey("kuby", "trade/" + model));
+            it.setItemMeta(meta);
+        }
+        return it;
+    }
+
+    /** Geld-Knopf: +/- Schritt (Shift x10), höchstens der Kontostand. Klick auf die Schale nimmt alles zurück. */
+    public synchronized void money(Player p, int raw, boolean right, boolean shift) {
+        TradeSession s = sessions.get(p.getUniqueId());
+        if (s == null || s.closing) return;
+        long cur = s.money(p.getUniqueId());
+        long next;
+        if (raw == MONEY_SELF) {
+            next = 0;
+        } else {
+            long step = moneyStep(raw) * (shift ? 10 : 1);
+            if (step <= 0) return;
+            next = right ? Math.max(0, cur - step) : cur + step;
+            long bal = plugin.economy().balance(p.getUniqueId());
+            if (next > bal) {
+                next = bal;
+                if (cur >= bal) {
+                    Msg.send(p, "<red>So viel Geld hast du nicht. <gray>(Kontostand " + Msg.coins(bal) + " $)");
+                    Sfx.play(plugin, p, Sfx.Kind.ERROR);
+                    return;
+                }
+            }
+        }
+        if (next == cur) return;
+        s.money(p.getUniqueId(), next);
+        Sfx.play(plugin, p, Sfx.Kind.CLICK);
+        changed(s);
     }
 
     /** Wird nach jeder Änderung am Angebot aufgerufen. Stoppt einen laufenden Timer. */
@@ -271,6 +395,24 @@ public final class TradeService {
     }
 
     private void complete(TradeSession s) {
+        // Geld zuerst: reicht es bei einem nicht mehr, wird nichts getauscht
+        if (s.moneyA > 0 || s.moneyB > 0) {
+            if (plugin.economy().balance(s.a) < s.moneyA || plugin.economy().balance(s.b) < s.moneyB) {
+                abort(s, "<red>Handel abgebrochen: <gray>nicht mehr genug Geld für das Angebot.");
+                return;
+            }
+            if (s.moneyA > 0 && !plugin.economy().withdraw(s.a, s.moneyA)) {
+                abort(s, "<red>Handel abgebrochen: <gray>Geld konnte nicht abgebucht werden.");
+                return;
+            }
+            if (s.moneyB > 0 && !plugin.economy().withdraw(s.b, s.moneyB)) {
+                plugin.economy().deposit(s.a, s.moneyA);
+                abort(s, "<red>Handel abgebrochen: <gray>Geld konnte nicht abgebucht werden.");
+                return;
+            }
+            plugin.economy().deposit(s.b, s.moneyA);
+            plugin.economy().deposit(s.a, s.moneyB);
+        }
         stopTimer(s);
         s.closing = true;
         sessions.remove(s.a);
@@ -293,7 +435,7 @@ public final class TradeService {
 
     private static List<ItemStack> takeOffer(Inventory inv) {
         List<ItemStack> items = new ArrayList<>();
-        for (int row = 0; row < 5; row++) {
+        for (int row = 1; row <= 3; row++) {
             for (int c = 0; c < 4; c++) {
                 int slot = row * 9 + c;
                 ItemStack it = inv.getItem(slot);

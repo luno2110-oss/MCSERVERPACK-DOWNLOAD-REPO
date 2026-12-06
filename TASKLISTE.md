@@ -37,7 +37,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [x] Scrollbalken mit eigener Textur (Goldgriff mit Kerben, dunkle Schiene, `tools/build_scroller.py`)
   - [~] Unnötiges Scrollen: Angeln „Rute & Upgrades“ als Kartenraster in zwei Spalten (vorher lange Liste); der
     Server-Test listet alle Menüs über 290 px (`[Scrollen]`), die übrigen folgen
-  - [ ] Trade-Menü als eigene UI (Handelstisch statt Liste)
+  - [x] **Trade-Menü als Handelstisch** statt Raster (`tools/build_trade_ui.py`, `service/TradeService`): Nussholz mit
+    Messing, oben die Köpfe beider Spieler mit Pfeil-Schildern und je einer Lampe (rot = offen, grün = angenommen), in der
+    Mitte eine Waage, deren vier Lampen beim 5-Sekunden-Countdown nacheinander aufleuchten. Links dein grünes
+    Filz-Tablett (12 Felder), rechts das blaue des Partners. **Neu: Geld mit anbieten** über drei Münz-Knöpfe (+100,
+    +1.000, +10.000; Rechtsklick nimmt weg, Shift x10, Klick auf die Schale nimmt alles zurück), abgebucht erst beim
+    Abschluss und vorher geprüft. Unten breite Knöpfe Annehmen, Status, Abbrechen. Ohne Pack wie bisher mit Glas
   - [ ] Öffnen-Animation flüssiger
 - [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
   gegen Juwelen“). Alle Keys sind virtuell und gelten im Modus (`/keys`, `/crate`). Quellen je Modus:

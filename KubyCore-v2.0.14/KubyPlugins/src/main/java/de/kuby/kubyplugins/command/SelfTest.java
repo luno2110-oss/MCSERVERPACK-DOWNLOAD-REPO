@@ -500,6 +500,25 @@ final class SelfTest {
             fails.add("Beta-Sperren: " + t);
         }
 
+        // Handelstisch (v2.07): 12 Felder je Seite, keine Überschneidung mit Knöpfen, Geld oder Countdown
+        try {
+            int own = 0;
+            String err = null;
+            for (int slot = 0; slot < 54; slot++) {
+                boolean o = de.kuby.kubyplugins.service.TradeService.ownOffer(slot);
+                if (o) own++;
+                boolean btn = de.kuby.kubyplugins.service.TradeService.confirmSlot(slot) || de.kuby.kubyplugins.service.TradeService.cancelSlot(slot)
+                        || de.kuby.kubyplugins.service.TradeService.moneyStep(slot) > 0 || slot == de.kuby.kubyplugins.service.TradeService.MONEY_SELF;
+                if (o && btn) err = "Feld " + slot + " ist Angebot und Knopf";
+                if (o && slot % 9 >= 4) err = "Feld " + slot + " liegt nicht auf deinem Tablett";
+            }
+            if (own != 12) err = own + " statt 12 Angebotsfelder";
+            if (err == null) ok[0]++;
+            else fails.add("Handelstisch: " + err);
+        } catch (Throwable t) {
+            fails.add("Handelstisch: " + t);
+        }
+
         // Shop-Angebote (v2.07): Regeln lesbar, Feiertage, Q4, Ostern, Black Friday und Spielerzahl richtig erkannt
         try {
             String err = plugin.shopOffers().check();

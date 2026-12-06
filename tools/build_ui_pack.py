@@ -80,6 +80,8 @@ build_fishgame.build(OUT)
 build_generator_art.write_models(OUT)
 # Cookie Clicker: großer Keks, Glückskeks und Kekse aus dem Keksregen
 build_cookie_art.write_models(OUT)
+import build_trade_ui  # noqa: E402
+build_trade_ui.write_models(OUT)
 # Kino-Engine und Heiliges Schwert: Schwert, Stein, Effekte, Kino-Schrift (Sounds: tools/build_cine_sounds.py, braucht ffmpeg)
 import build_cinema  # noqa: E402
 build_cinema.OUT = OUT
