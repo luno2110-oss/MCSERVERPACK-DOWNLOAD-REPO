@@ -64,7 +64,8 @@ class Prim:
     def __init__(self, fn, mat, at, rot, part, lines, shade, sub=False):
         self.fn, self.mat, self.part, self.lines, self.shade, self.sub = fn, mat, part, lines, shade, sub
         self.t = np.asarray(at, dtype=float)
-        self.R = rot_matrix(*rot)
+        r = np.asarray(rot, dtype=float)
+        self.R = r if r.shape == (3, 3) else rot_matrix(*rot)     # Winkel (Grad) oder fertige 3x3-Matrix
 
     def local(self, p):
         return (p - self.t) @ self.R          # = R^T (p - t) für Zeilenvektoren
@@ -129,26 +130,62 @@ class Scene:
             return sd_poly(np.hypot(q[..., 0], q[..., 2]), q[..., 1], profile) - r
         return self._add(fn, mat, at, rot, part, lines, shade)
 
-    def cut(self, other_fn_scene_prim_index=-1):
-        """Den zuletzt hinzugefügten Körper als Aussparung verwenden (Schlüsselloch, Fensterhöhle)."""
-        self.prims[other_fn_scene_prim_index].sub = True
+    def poly3d(self, mat, normals, dists, at=(0, 0, 0), rot=(0, 0, 0), part=None, lines=None, shade=0.0, scale=1.0):
+        """Konvexer Körper aus Ebenen (Normale n, Abstand d): Edelsteine mit scharfen Facetten."""
+        N = np.asarray(normals, dtype=float)
+        N = N / np.linalg.norm(N, axis=1, keepdims=True)
+        D = np.asarray(dists, dtype=float) * scale
+
+        def fn(q):
+            return (q @ N.T - D).max(axis=-1)
+        return self._add(fn, mat, at, rot, part, lines, shade)
+
+    def bitmap(self, mat, rows, at=(0, 0, 0), rot=(0, 0, 0), cell=1.0, depth=1.0, part=None, shade=0.0, r=0.15):
+        """Pixel-Schrift/Zeichen als kleine Quader ('#' = Block), Mitte bei at, Zeilen von oben nach unten."""
+        h, w = len(rows), max(len(r_) for r_ in rows)
+        pts = [(x, y) for y, row in enumerate(rows) for x, ch in enumerate(row) if ch == "#"]
+        P = np.array([((x - (w - 1) / 2) * cell, ((h - 1) / 2 - y) * cell) for x, y in pts], dtype=float)
+        half = np.array([cell / 2 - r, cell / 2 - r, depth / 2 - r])
+
+        def fn(q):
+            best = None
+            for px_, py_ in P:
+                d = np.abs(q - np.array([px_, py_, 0.0])) - half
+                v = np.linalg.norm(np.maximum(d, 0), axis=-1) + np.minimum(d.max(axis=-1), 0) - r
+                best = v if best is None else np.minimum(best, v)
+            return best
+        return self._add(fn, mat, at, rot, part or "zeichen%d" % (self._n + 1), None, shade)
+
+    def cut(self, other_fn_scene_prim_index=-1, parts=None):
+        """Den zuletzt hinzugefügten Körper als Aussparung verwenden (Schlüsselloch, Fensterhöhle).
+        parts = Namen der Teile, aus denen ausgeschnitten wird (sonst aus allen)."""
+        pr = self.prims[other_fn_scene_prim_index]
+        pr.sub = True
+        pr.only = set(parts) if parts else None
         return self
 
     # ---------------------------------------------------------------- Abstandsfeld
     def field(self, p):
         best = np.full(p.shape[:-1], 1e9)
         idx = np.full(p.shape[:-1], -1)
-        subs = []
+        subs = [pr for pr in self.prims if pr.sub]
+        local = [pr for pr in subs if getattr(pr, "only", None)]
+        cache = {}
         for i, pr in enumerate(self.prims):
             if pr.sub:
-                subs.append(pr)
                 continue
             d = pr.dist(p)
+            for k, sp in enumerate(local):
+                if pr.part in sp.only:
+                    if k not in cache:
+                        cache[k] = -sp.dist(p)
+                    d = np.maximum(d, cache[k])
             m = d < best
             best = np.where(m, d, best)
             idx = np.where(m, i, idx)
         for pr in subs:
-            best = np.maximum(best, -pr.dist(p))
+            if not getattr(pr, "only", None):
+                best = np.maximum(best, -pr.dist(p))
         return best, idx
 
     # ---------------------------------------------------------------- Rendern
@@ -233,6 +270,28 @@ class Scene:
                     if convex and float(nv @ L) < float(nq @ L):
                         sp.m[(x, y)][1] += rim
         return sp
+
+
+# ------------------------------------------------------------------------------------------------ Einpassen
+def fit(sc, W, H, yaw=30.0, pitch=24.0, box=None, pad=1, **kw):
+    """Szene so groß wie möglich in die Kachel W x H (bzw. box = (x0, y0, x1, y1), Ränder inklusive) setzen.
+    Erst grob abtasten (Maßstab 1, ohne Unterabtastung), dann Maßstab und Mitte so wählen, dass die Form die Box füllt."""
+    G = 160
+    sp0 = sc.render(G, G, yaw=yaw, pitch=pitch, scale=1.0, center=(0, 0), ss=1)
+    xs = [p[0] for p in sp0.m]
+    ys = [p[1] for p in sp0.m]
+    if not xs:
+        return sc.render(W, H, yaw=yaw, pitch=pitch, **kw)
+    ox0, ox1, oy0, oy1 = min(xs), max(xs) + 1, min(ys), max(ys) + 1
+    uc = (ox0 + ox1) / 2 - G / 2
+    vc = -((oy0 + oy1) / 2 - G / 2)
+    if box is None:
+        box = (0, 0, W, H)
+    bx0, by0, bx1, by1 = box[0] + pad, box[1] + pad, box[2] - pad, box[3] - pad
+    s = min((bx1 - bx0) / (ox1 - ox0), (by1 - by0) / (oy1 - oy0))
+    tx, ty = (bx0 + bx1) / 2, (by0 + by1) / 2
+    center = (uc - (tx - W / 2) / s, vc + (ty - H / 2) / s)
+    return sc.render(W, H, yaw=yaw, pitch=pitch, scale=s, center=center, **kw)
 
 
 # ------------------------------------------------------------------------------------------------ Muster

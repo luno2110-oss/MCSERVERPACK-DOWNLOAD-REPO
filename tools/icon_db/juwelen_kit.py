@@ -53,12 +53,24 @@ RAMPS = {
     "eisen": ["#272B3D", "#404559", "#5F6477", "#898C9A", "#AAACB8", "#C8C9CE", "#F0F0F0"],
     # Dachziegel / Leder (Rucksack, Zelt-Dach): rotbraun, matt
     "leder": ["#4A1A08", "#6E2A0C", "#923C12", "#B5541C", "#CF7432", "#E39A58", "#F2C08A"],
+    # für die Server-Icons in 3D (server3d.py): Rosa, Türkis, Weiß/Schnee, Netherit, Blattgrün, Orange, Keks, Schoko
+    "rosa": ["#5E0638", "#8E0E58", "#C21C7C", "#E83C9E", "#F56EBE", "#FAA6D8", "#FCE0F0"],
+    "tuerkis": ["#04383C", "#075A5C", "#0B8580", "#12AEA3", "#2AD3C2", "#7CEEDF", "#CFFBF4"],
+    "weiss": ["#5A6478", "#7C879C", "#A3ADC0", "#C7CFDC", "#E2E8F0", "#F2F6FA", "#FCFDFE"],
+    "netherit": ["#1A1418", "#2A2228", "#3B3139", "#4E434C", "#665A63", "#857984", "#ABA0A9"],
+    "blatt": ["#0E3A08", "#18580C", "#237A12", "#33A01A", "#4FC226", "#86E04A", "#C6F58C"],
+    "orange": ["#6A1E02", "#9A3404", "#CC5206", "#EE720C", "#F8962A", "#FBBE62", "#FDE2A8"],
+    "keks": ["#5A2A0C", "#7E4214", "#A35E1E", "#C47E32", "#DCA050", "#EEC27C", "#F8E0AE"],
+    "schoko": ["#1E0C06", "#2E140A", "#45200F", "#5E2E16", "#7A4020", "#9A5A34", "#BC7E54"],
+    "haut": ["#6A3A22", "#94563A", "#BE7A56", "#DA9C74", "#EEBC94", "#F8D6B4", "#FCEBD6"],
 }
 # Konturfarbe je Material (gemessen am Rand neben dem Material)
 INK = {"gold": "#0A0601", "rot": "#1F0303", "saphir": "#0C0E1C", "eis": "#001148", "smaragd": "#042203",
        "stahl": "#0C0E1C", "stein": "#0C0D19", "holz": "#0B0501", "feuer": None, "amethyst": "#12041F",
        "pergament": "#140B03", "glas": "#06141A",
-       "holz_hell": "#150B05", "eisen": "#111217", "leder": "#170903"}
+       "holz_hell": "#150B05", "eisen": "#111217", "leder": "#170903", "rosa": "#1E0414", "tuerkis": "#021616",
+       "weiss": "#10131C", "netherit": "#0A080A", "blatt": "#041402", "orange": "#1C0802", "keks": "#170903",
+       "schoko": "#0A0402", "haut": "#1A0C06"}
 EMISSIVE = {"feuer"}
 LIGHT = (-0.6, -0.8)  # Licht von oben links (Bildschirm: y nach unten)
 
