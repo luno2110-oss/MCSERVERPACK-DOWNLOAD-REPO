@@ -166,7 +166,26 @@ def fx_draw(img, fx, x0, y0, w, h, t=0.18):
                     continue
                 k = 1 - (d - 0.5) / m
                 a = k * k * (0.22 + 0.16 * pulse) + (0.10 + 0.10 * pulse if d < 1.5 else 0)
-                put(gx, gy, col, min(a, 0.85))
+                c = col
+                if fx["flags"] & 1:
+                    # Funke rundum wie im Shader (around(): im Uhrzeigersinn ab oben links)
+                    cx, cy = min(max(qx, 0), w), min(max(qy, 0), h)
+                    ddx, ddy = abs(qx - cx), abs(qy - cy)
+                    if cy <= 0 or (qy < 0 and ddy >= ddx):
+                        pos = cx
+                    elif cx >= w:
+                        pos = w + cy
+                    elif cy >= h:
+                        pos = w + h + (w - cx)
+                    else:
+                        pos = 2 * w + h + (h - cy)
+                    sv = (pos / (2 * (w + h)) - t) % 1.0
+                    sp = (sv - 0.985) / 0.015 if sv > 0.985 else 0.0
+                    tail = (sv - 0.9) / 0.1 if sv > 0.9 else 0.0
+                    sp = max(sp, tail * 0.45) * min(max(1 - (d - 0.5) / 3, 0), 1)
+                    a += sp * 0.7
+                    c = tuple(col[i] + ((255, 247, 230)[i] - col[i]) * sp * 0.6 for i in range(3))
+                put(gx, gy, c, min(a, 0.85))
             elif typ == 1:
                 if qx < 2 or qy < 2 or qx > w - 2 or qy > h - 2:
                     continue
