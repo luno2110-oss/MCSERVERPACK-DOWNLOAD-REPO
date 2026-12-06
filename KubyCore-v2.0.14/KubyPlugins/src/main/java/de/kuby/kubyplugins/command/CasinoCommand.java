@@ -101,7 +101,12 @@ public final class CasinoCommand implements CommandExecutor, org.bukkit.command.
             case "jackpot" -> jackpot(p, args);
             case "kasse" -> kasse(p);
             case "shop", "chipshop", "chip-shop" -> plugin.chipShop().open(p);
+            case "test", "testcasino" -> testCasino(p, args);
             case "rundgang", "tour" -> {
+                if (plugin.casino().betaMode()) {
+                    Msg.send(p, "<gray>Den Rundgang gibt es, sobald das Casino-Gebäude fertig ist. Jetzt: <white>/casino</white> ins Test-Casino.");
+                    return true;
+                }
                 if (!plugin.casinoTour().play(p)) Msg.send(p, "<red>Hier gibt es nichts zu zeigen – stell dich ins Casino (im Umkreis von 90 Blöcken).");
             }
             case "npc" -> plugin.casinoNpc().command(p, args);
@@ -194,6 +199,46 @@ public final class CasinoCommand implements CommandExecutor, org.bukkit.command.
         }
         plugin.casino().addJackpot(amount - plugin.casino().jackpot());
         Msg.send(p, "<green>Jackpot gesetzt auf " + Msg.coins(amount) + "$.");
+    }
+
+    /** /casino test [spawn|region]: Test-Casino für die Beta einrichten und Stand zeigen (Admins). */
+    private void testCasino(Player p, String[] args) {
+        if (!p.hasPermission("kuby.admin")) {
+            Msg.send(p, "<red>Nur für Admins.");
+            return;
+        }
+        de.kuby.kubyplugins.service.CasinoService cs = plugin.casino();
+        String test = de.kuby.kubyplugins.service.CasinoService.TEST_REGION;
+        String op = args.length > 1 ? args[1].toLowerCase(java.util.Locale.ROOT) : "";
+        switch (op) {
+            case "spawn", "spawnpunkt" -> {
+                cs.setTestSpawn(p.getLocation());
+                Msg.send(p, "<green>Spawnpunkt des Test-Casinos gesetzt (mit Blickrichtung). <gray>/casino führt im Beta-Modus hierher.");
+            }
+            case "region", "bereich" -> {
+                var c = plugin.edit().corners(p.getUniqueId());
+                if (c == null) {
+                    Msg.send(p, "<red>Setze erst beide Ecken mit der Blaze Rod im Bearbeitungsmodus (/kp edit), dann nochmal /casino test region.");
+                    return;
+                }
+                plugin.regions().delete(test);
+                String err = plugin.regions().create(test, c[0], c[1], "-");
+                Msg.send(p, err == null ? "<green>Region <white>" + test + "</white> angelegt (geschützt, Musik und Casino-Scoreboard im Beta-Modus)."
+                        : "<red>" + err);
+            }
+            default -> {
+                boolean on = cs.betaMode();
+                boolean region = plugin.regions().find(test) != null;
+                boolean spawn = cs.testSpawn() != null;
+                Msg.send(p, "<#F0A050><b>TEST-CASINO</b> <dark_gray>▶ <gray>Beta-Modus: " + (on ? "<green>an" : "<yellow>aus")
+                        + " <dark_gray>(<white>/kp beta modus an|aus</white>)");
+                Msg.send(p, (region ? "<green>✔" : "<red>✘") + " <gray>Region <white>" + test + "</white>"
+                        + (region ? "" : " <dark_gray>· Ecken mit der Blaze Rod setzen, dann <white>/casino test region"));
+                Msg.send(p, (spawn ? "<green>✔" : "<red>✘") + " <gray>Spawnpunkt" + (spawn ? "" : " <dark_gray>· hinstellen und <white>/casino test spawn"));
+                Msg.send(p, "<gray>Dann im Bereich wie gewohnt aufstellen: Kassen-Figur (<white>/casino npc</white>), Tische und Automaten"
+                        + " (<white>/casino admin</white>). Im Beta-Modus ist das Gebäude (Region casino) zu, nur das Team kommt hinein.");
+            }
+        }
     }
 
     private void kasse(Player p) {
@@ -305,7 +350,7 @@ public final class CasinoCommand implements CommandExecutor, org.bukkit.command.
         boolean admin = sender.hasPermission("kuby.admin");
         java.util.List<String> opts = new java.util.ArrayList<>();
         if (args.length == 1) {
-            opts.addAll(java.util.List.of("status", "kaufen", "verkaufen", "waehrung", "serie", "jackpot", "regeln", "stats", "rundgang",
+            opts.addAll(java.util.List.of("status", "kaufen", "verkaufen", "waehrung", "serie", "jackpot", "regeln", "stats", "rundgang", "test",
                     "cashout", "hilfe", "plinko", "rennen", "gluecksrad", "shop"));
             if (admin) opts.addAll(java.util.List.of("blackjack", "poker-tisch", "roulette-tisch", "automat", "slots", "crash", "npc",
                     "leute", "moebel", "holo", "kasse", "barkeeper", "admin", "einrichten"));

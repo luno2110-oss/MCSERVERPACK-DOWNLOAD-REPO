@@ -15,7 +15,7 @@ homes:
     discord-bonus: 1
     ranks: [platin, diamant, smaragd, netherit]   # Reihenfolge der Ränge ab Platin (Permission kuby.rank.<name>)
     spawn-radius: 80            # kein Home so nah am Survival-Spawn
-    blocked-regions: [casino]   # Regionen ohne Homes (/kp region)
+    blocked-regions: [casino, casino-test]   # Regionen ohne Homes (/kp region)
 
 rtp:
   world: world
@@ -694,6 +694,10 @@ skypass:
 # Sterne 1 bis 6 und Textfragen), Bug-Meldungen (/bug), Auswertung im Kadmin (Sicherheit > Beta-Feedback), CSV-Export
 # (/kp beta export). Für das erste abgeschickte Formular gibt es belohnung-juwelen.
 beta:
+  # Beta-Modus (v2.07, /kp beta modus an|aus): das Casino-Gebäude (Region casino) ist zu, nur das Team (kuby.admin,
+  # kuby.casino.bau = Gruppe builder) kommt hinein. Gespielt wird im Test-Casino mit echten Chips (Region casino-test,
+  # Einrichten: /casino test). /casino führt dorthin, Musik und Casino-Scoreboard laufen dort. Aus = echtes Casino.
+  modus: false
   alle-tester: false
   belohnung-juwelen: 50         # erstes Feedback-Formular (v2.07: wie die Bug-Belohnung erst zum offiziellen Start)
   # Bug-Belohnungen (v2.07): das Team bewertet jede Meldung (/kadmin bugs), die Juwelen werden gutgeschrieben und zum
@@ -927,7 +931,7 @@ farmpass:
   extra-homes: 2
   market-listings: 15             # Plätze im Markt mit Pass
   claim-blocks-per-month: 250     # bleiben für immer
-  fly-regions: [casino]           # Regionen (/kp region), in denen Pass-Spieler fliegen dürfen, dazu Spawn und Grundstücke
+  fly-regions: [casino, casino-test]           # Regionen (/kp region), in denen Pass-Spieler fliegen dürfen, dazu Spawn und Grundstücke
   weekly-chest:                   # Wochenkiste: Coins, Tokens und Items (MATERIAL;Anzahl)
     coins: 2500
     tokens: 3
@@ -1189,7 +1193,7 @@ luckperms:
     - "smaragd;31;diamant;Smaragd;&a&lSMARAGD &r;kuby.rank.smaragd"
     - "netherit;41;smaragd;Netherit;&5&lNETHERIT &r;kuby.rank.netherit"
     - "media;50;;Media;&d&lMEDIA &r;kuby.media"
-    - "builder;60;;Builder;&2&lBUILDER &r;kuby.hub.edit,worldedit.*"
+    - "builder;60;;Builder;&2&lBUILDER &r;kuby.hub.edit,worldedit.*,kuby.casino.bau"
     - "supporter;70;;Supporter;&9&lSUPPORT &r;kuby.staff,kuby.report.see"
     - "moderator;80;supporter;Moderator;&a&lMOD &r;kuby.support.team,kuby.alerts.see,kuby.alts.see"
     - "admin;90;moderator;Admin;&c&lADMIN &r;kuby.admin,kuby.hub.edit"

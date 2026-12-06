@@ -178,8 +178,8 @@ public final class CasinoMusic {
     }
 
     public boolean inCasino(Location l) {
-        RegionService.Region r = plugin.regions().find(CasinoService.REGION);
-        return r != null && r.contains(l);
+        // im Beta-Modus spielt die Musik im Test-Casino
+        return plugin.casino() != null && plugin.casino().inActiveCasino(l);
     }
 
     public synchronized String choiceOf(UUID id) {

@@ -293,8 +293,7 @@ public final class CasinoPlay {
         goldenBar.setTitle("§6§l✦ GOLDENE ZEIT ✦ §r§eGewinne x" + fmt(goldenFactor()) + " §7· noch §f" + goldenMinutes() / 60 + ":"
                 + String.format(Locale.ROOT, "%02d", goldenMinutes() % 60) + " h");
         for (Player p : Bukkit.getOnlinePlayers()) {
-            boolean in = plugin.casino() != null && plugin.regions().find(CasinoService.REGION) != null
-                    && plugin.regions().find(CasinoService.REGION).contains(p.getLocation());
+            boolean in = plugin.casino() != null && plugin.casino().inActiveCasino(p.getLocation());
             if (in && !goldenBar.getPlayers().contains(p)) goldenBar.addPlayer(p);
             else if (!in && goldenBar.getPlayers().contains(p)) goldenBar.removePlayer(p);
         }

@@ -219,7 +219,7 @@ public final class SlotsService implements Placeable, Listener {
             CasinoText.error(p, "An diesem Automaten sitzt schon jemand.");
             return;
         }
-        String closed = plugin.casino().closedMessage();
+        String closed = plugin.casino().closedMessage(p.getLocation());
         if (closed != null) {
             CasinoText.error(p, closed);
             return;

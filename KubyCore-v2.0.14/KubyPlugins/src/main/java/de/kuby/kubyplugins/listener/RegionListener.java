@@ -47,7 +47,8 @@ public final class RegionListener implements Listener {
             e.setCancelled(true);
             // Im Casino sind Kasse, Roulette-Tisch und Crash-Schilder Blöcke zum Anklicken: dort keine Schutz-Meldung
             var r = plugin.regions().at(e.getClickedBlock().getLocation());
-            if (r == null || !de.kuby.kubyplugins.service.CasinoService.REGION.equals(r.id())) deny(e.getPlayer());
+            if (r == null || !(de.kuby.kubyplugins.service.CasinoService.REGION.equals(r.id())
+                    || de.kuby.kubyplugins.service.CasinoService.TEST_REGION.equals(r.id()))) deny(e.getPlayer());
         }
     }
 

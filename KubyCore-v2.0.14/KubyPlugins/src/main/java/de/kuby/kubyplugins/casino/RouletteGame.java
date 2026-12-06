@@ -424,7 +424,7 @@ public final class RouletteGame implements Placeable, org.bukkit.event.Listener 
     }
 
     private String place(Player p, Kind kind, int param, long amount) {
-        String closed = plugin.casino().closedMessage();
+        String closed = plugin.casino().closedMessage(p.getLocation());
         if (closed != null) return closed;
         if (!near(p.getLocation())) return "Geh näher an den Roulette-Tisch.";
         if (phase == Phase.SPINNING || phase == Phase.RESULT) return "Die Kugel rollt – gleich geht's weiter.";

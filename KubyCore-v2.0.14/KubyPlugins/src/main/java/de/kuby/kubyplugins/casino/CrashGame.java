@@ -304,7 +304,7 @@ public final class CrashGame implements Placeable, Listener, CommandExecutor {
     public String bet(Player p, long amount) {
         String blocked = plugin.casino().checkMode(p);
         if (blocked != null) return blocked;
-        String closed = plugin.casino().closedMessage();
+        String closed = plugin.casino().closedMessage(p.getLocation());
         if (closed != null) return closed;
         if (screen() == null) return "Hier steht noch kein Crash-Bildschirm.";
         if (phase == Phase.RUNNING) return "Die Runde läuft schon. Setz für die nächste, sobald BEREIT steht.";

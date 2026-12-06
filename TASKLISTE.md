@@ -9,6 +9,14 @@ Stand: **v2.07** (ungetestet)
 Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wichtigkeit.
 
 **Wünsche des Besitzers bis zur Beta (06.12., Reihenfolge wie genannt)**
+- [x] Beta-Modus mit Test-Casino (v2.07, Wunsch des Besitzers: das Casino-Gebäude ist zur Beta nicht fertig):
+  `/kp beta modus an|aus` (config `beta.modus`). An: das Gebäude (Region `casino`) ist zu (Laufen und Teleportieren
+  hinein werden abgebrochen, wer drin steht, landet im Test-Casino; das Team mit `kuby.admin` oder `kuby.casino.bau`,
+  neu in der LuckPerms-Gruppe builder, kommt hinein), Spiele und Kasse dort sagen „wird noch gebaut“. Gespielt wird
+  im Test-Casino mit echten Chips und allen Spielen (Region `casino-test`, eigener Spawnpunkt): `/casino` führt
+  dorthin, Musik, Casino-Scoreboard und Goldene Zeit laufen dort, Homes gesperrt, Pass-Fliegen erlaubt; Rundgang erst
+  mit dem fertigen Gebäude. Aus: umgekehrt (Test-Casino zu). Einrichten mit `/casino test` (Stand), `/casino test
+  region`, `/casino test spawn`, Anleitung in BETA.md
 - [~] Crates für alle Spielmodi (v2.07, Inhalt fertig, Modelle bringt der Besitzer): je Modus 7 Kisten mit Stufen
   (häufig ab 15 %, selten 5 bis 15 %, episch 1,5 bis 5 %, unter 1,5 % wird allen angesagt). Survival: Vote, Keyall,
   Selten, Episch, Legendär, Farm, Kosmetik. SMP: Vote, Keyall, Selten, Episch, Legendär, neu Kampf-Kiste (verzauberte

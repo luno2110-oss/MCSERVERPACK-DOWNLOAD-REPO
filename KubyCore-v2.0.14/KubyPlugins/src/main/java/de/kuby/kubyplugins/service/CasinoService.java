@@ -25,6 +25,8 @@ import java.util.UUID;
 public final class CasinoService {
 
     public static final String REGION = "casino";
+    /** Test-Casino für die Beta (v2.07): Ersatzort mit denselben Spielen und echten Chips, solange das Gebäude fehlt. */
+    public static final String TEST_REGION = "casino-test";
     private static final String SURVIVAL = "survival";
 
     private final KubyPlugins plugin;
@@ -55,6 +57,7 @@ public final class CasinoService {
         kasse = yml.getString("kasse");
         tisch = yml.getString("tisch");
         spawn = yml.getString("spawn");
+        testSpawn = yml.getString("test-spawn");
         migrateChipUnit(yml);
     }
 
@@ -140,13 +143,56 @@ public final class CasinoService {
         return plugin.getConfig().getBoolean("casino.open", true) ? null : "Das Casino ist gerade geschlossen.";
     }
 
+    // ---------- Beta-Modus (v2.07) ----------
+    // beta.modus an: das Casino-Gebäude (Region casino) ist zu, gespielt wird im Test-Casino (Region casino-test) mit
+    // echten Chips; /casino führt dorthin. Aus: umgekehrt. Tische, Automaten und Kassen-Figuren stellt man im Test-Casino
+    // wie gewohnt auf; was in keiner der beiden Regionen steht, geht immer.
+
+    public boolean betaMode() {
+        return plugin.getConfig().getBoolean("beta.modus", false);
+    }
+
+    /** Region, in der gerade gespielt wird: casino-test im Beta-Modus, sonst casino. */
+    public String activeRegion() {
+        return betaMode() ? TEST_REGION : REGION;
+    }
+
+    public boolean inRegion(String id, Location l) {
+        if (l == null) return false;
+        de.kuby.kubyplugins.service.RegionService.Region r = plugin.regions().find(id);
+        return r != null && r.contains(l);
+    }
+
+    /** Im Casino, das gerade offen ist (für Musik, Scoreboard, Goldene Zeit). */
+    public boolean inActiveCasino(Location l) {
+        return inRegion(activeRegion(), l);
+    }
+
+    /** Wie closedMessage(), dazu der Ort: im Beta-Modus ist das Gebäude zu, sonst das Test-Casino. */
+    public String closedMessage(Location at) {
+        String c = closedMessage();
+        if (c != null) return c;
+        if (betaMode() && inRegion(REGION, at)) return "Das Casino wird noch gebaut. In der Beta spielst du im Test-Casino: /casino";
+        if (!betaMode() && inRegion(TEST_REGION, at)) return "Das Test-Casino ist zu, das echte Casino ist offen: /casino";
+        return null;
+    }
+
+    public synchronized void setTestSpawn(Location l) {
+        testSpawn = l.getWorld().getName() + ";" + l.getX() + ";" + l.getY() + ";" + l.getZ() + ";" + l.getYaw() + ";" + l.getPitch();
+        save();
+    }
+
+    public Location testSpawn() {
+        return parseSpawn(testSpawn);
+    }
+
     public boolean hasKasse() {
         return kasseLocation() != null;
     }
 
     /** Kauft Chips (1 Chip = 1 Coin). Gibt null bei Erfolg zurück, sonst eine Meldung. */
     public synchronized String buy(Player p, long count) {
-        String closed = closedMessage();
+        String closed = closedMessage(p.getLocation());
         if (closed != null) return closed;
         // Chips sind Survival-Geld: Tausch nur in Survival (sonst Coins zwischen den Modi verschieben)
         String mode = checkMode(p);
@@ -294,6 +340,16 @@ public final class CasinoService {
             bedrockNotice(p);
             return;
         }
+        if (betaMode()) {
+            Location t = testSpawn();
+            if (t == null) {
+                Msg.send(p, "<red>Das Casino wird noch gebaut, das Test-Casino ist noch nicht eingerichtet."
+                        + (p.hasPermission("kuby.admin") ? " <gray>Admins: <white>/casino test</white>" : ""));
+                return;
+            }
+            de.kuby.kubyplugins.util.Teleports.delayed(plugin, p, t, "Test-Casino");
+            return;
+        }
         Location target = spawn();
         if (target == null) {
             Location k = kasseLocation();
@@ -315,8 +371,12 @@ public final class CasinoService {
 
     /** Spawnpunkt für /casino, null wenn nicht gesetzt oder die Welt fehlt. */
     public Location spawn() {
-        if (spawn == null) return null;
-        String[] p = spawn.split(";");
+        return parseSpawn(spawn);
+    }
+
+    private static Location parseSpawn(String raw) {
+        if (raw == null) return null;
+        String[] p = raw.split(";");
         if (p.length < 6) return null;
         World w = Bukkit.getWorld(p[0]);
         if (w == null) return null;
@@ -396,6 +456,7 @@ public final class CasinoService {
         if (kasse != null) out.set("kasse", kasse);
         if (tisch != null) out.set("tisch", tisch);
         if (spawn != null) out.set("spawn", spawn);
+        if (testSpawn != null) out.set("test-spawn", testSpawn);
         try {
             plugin.getDataFolder().mkdirs();
             out.save(file);

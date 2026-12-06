@@ -203,6 +203,22 @@ public final class BetaCommand implements CommandExecutor {
                             + e.getValue()[1] + " ausgezahlt · " + e.getValue()[2] + " Bugs bestätigt");
                 }
             }
+            case "modus", "mode" -> {
+                // Beta-Modus: Casino-Gebäude zu, Test-Casino offen (siehe CasinoService)
+                String v = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
+                if (v.equals("an") || v.equals("on") || v.equals("aus") || v.equals("off")) {
+                    boolean on = v.equals("an") || v.equals("on");
+                    plugin.getConfig().set("beta.modus", on);
+                    plugin.saveConfig();
+                    Msg.send(p, on ? "<green>Beta-Modus an: <gray>Casino-Gebäude zu, gespielt wird im Test-Casino (<white>/casino test</white>)."
+                            : "<green>Beta-Modus aus: <gray>das echte Casino ist offen, das Test-Casino zu.");
+                } else {
+                    boolean on = plugin.getConfig().getBoolean("beta.modus", false);
+                    Msg.send(p, "<#7CF5FF><b>Beta-Modus</b> <gray>ist " + (on ? "<green>an" : "<yellow>aus") + "<gray>. "
+                            + "<click:run_command:'/kp beta modus " + (on ? "aus" : "an") + "'><white><u>" + (on ? "Ausschalten" : "Einschalten")
+                            + "</u></white></click> <dark_gray>· Test-Casino: <white>/casino test");
+                }
+            }
             case "start" -> {
                 BugBounty bb = plugin.bugBounty();
                 if (bb.live()) {

@@ -288,7 +288,7 @@ public final class PlinkoService implements Placeable, Listener {
 
     /** Kugel abwerfen. Rückgabe: Fehlermeldung oder null. */
     public String drop(Player p, Board b) {
-        String closed = plugin.casino().closedMessage();
+        String closed = plugin.casino().closedMessage(p.getLocation());
         if (closed != null) return closed;
         if (!b.board.ready()) return "Das Brett wird gerade aufgebaut.";
         if (!claim(p, b)) return "";

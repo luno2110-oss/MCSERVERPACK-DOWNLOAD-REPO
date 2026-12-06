@@ -276,7 +276,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         UUID id = p.getUniqueId();
         Location t = table();
         if (t == null) return "Der Poker-Tisch ist noch nicht eingerichtet.";
-        String closed = plugin.casino().closedMessage();
+        String closed = plugin.casino().closedMessage(p.getLocation());
         if (closed != null) return closed;
         if (!SURVIVAL.equals(plugin.modes().modeOf(id))) return "Poker gibt es nur in Survival.";
         if (!plugin.casinoVip().allowed(p)) return plugin.casinoVip().denyMessage();

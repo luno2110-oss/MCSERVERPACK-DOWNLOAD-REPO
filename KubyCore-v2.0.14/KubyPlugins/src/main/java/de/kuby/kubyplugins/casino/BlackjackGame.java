@@ -220,7 +220,7 @@ public final class BlackjackGame {
             CasinoText.error(p, "Die Runde läuft schon.");
             return;
         }
-        String closed = plugin.casino().closedMessage();
+        String closed = plugin.casino().closedMessage(p.getLocation());
         if (closed != null) {
             CasinoText.error(p, closed);
             return;

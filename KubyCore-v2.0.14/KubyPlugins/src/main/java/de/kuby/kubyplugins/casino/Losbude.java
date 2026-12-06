@@ -124,7 +124,7 @@ public final class Losbude {
     }
 
     static void buy(KubyPlugins plugin, Player p, Kind k) {
-        String closed = plugin.casino().closedMessage();
+        String closed = plugin.casino().closedMessage(p.getLocation());
         if (closed != null) {
             CasinoText.error(p, closed);
             return;

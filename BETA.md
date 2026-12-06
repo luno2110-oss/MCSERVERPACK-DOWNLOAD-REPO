@@ -19,6 +19,12 @@ Belastungstest in der CI (Release „load-test“) spielt genau das mit 10 Bots 
    Skyblock mit `/kp skyblock`). Test: `/modus survival`, `/modus skyblock`, `/modus smp`, `/hub`.
 6. **Backups**: laufen stündlich von selbst (`/kp backup liste`). Vor dem Start einmal `/kp backup jetzt beta-start`.
 7. **Selbsttest**: `/kp selftest` muss „SELFTEST OK“ und „LAYOUT 0 Auffälligkeiten“ melden.
+8. **Test-Casino** (das Casino-Gebäude ist zur Beta noch nicht fertig): `/kp beta modus an`. Dann einen Platz in
+   Survival suchen, mit der Blaze Rod (`/kp edit`) zwei Ecken setzen, `/casino test region`, an den Eingang stellen,
+   `/casino test spawn`. Im Bereich wie gewohnt eine Kassen-Figur (`/casino npc kasse`), Tische und Automaten
+   aufstellen (`/casino admin`). `/casino test` zeigt, was noch fehlt. Gespielt wird mit echten Chips; das Gebäude
+   (Region `casino`) ist im Beta-Modus für Spieler gesperrt, das Team (`kuby.admin`, Gruppe `builder` mit
+   `kuby.casino.bau`) kommt hinein. Ist das Gebäude fertig: `/kp beta modus aus`.
 
 ## Tester
 

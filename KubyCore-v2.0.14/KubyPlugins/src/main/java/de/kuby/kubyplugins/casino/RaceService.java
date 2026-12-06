@@ -239,7 +239,7 @@ public final class RaceService implements Placeable, Listener {
 
     private String bet(Player p, int lane, boolean place, long amount, boolean anywhere) {
         if (board == null) return "Hier gibt es noch keine Rennbahn.";
-        String closed = plugin.casino().closedMessage();
+        String closed = anywhere ? plugin.casino().closedMessage() : plugin.casino().closedMessage(p.getLocation());
         if (closed != null) return closed;
         if (!anywhere && !near(p.getLocation())) return "Geh näher an den Rennbildschirm.";
         if (phase == Phase.RUNNING || phase == Phase.RESULT) return "Das Rennen läuft – gleich gibt es neue Quoten.";
