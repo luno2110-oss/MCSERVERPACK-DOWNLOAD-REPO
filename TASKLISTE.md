@@ -5,6 +5,35 @@ Stand: **v2.07** (ungetestet)
 
 ---
 
+## Bis zum Beta-Start am 12.12.2026 (Stand 06.12.)
+Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wichtigkeit.
+
+**A. Muss vor dem Start erledigt sein (Server, macht der Besitzer, ich helfe)**
+- [ ] Neueste KubyPlugins.zip + KubyUI-Pack.zip aufspielen (Pack-Prüfsumme passt automatisch zum Plugin, 9.8)
+- [ ] LuckPerms installieren, Server starten, nach 15 s `/kp luckperms`: alle 15 Gruppen grün? Team eintragen: `/lp user <Name> parent add admin|moderator|supporter`, Tester: `parent add beta`
+- [ ] Bug-Belohnungen: `/kp beta status` zeigt die Datenbank (SQLite erwartet; „Datei“ heißt: Treiber fehlt, geht aber auch). In der config `beta.offizieller-start` setzen (Datum des offiziellen Starts, dann zahlt der Server automatisch aus), optional `beta.discord-webhook`
+- [ ] Kits im Spiel ansehen (`/kits`, ändern mit `/kits bearbeiten`); Beträge der Bug-Belohnung (25/75/200/500, höchstens 5.000 je Spieler) bestätigen oder ändern
+- [ ] Skyblock-Welt einrichten (`/kp skyblock einrichten`) und einmal Insel anlegen
+- [ ] Sicherung: Ordner `plugins/KubyPlugins` (Juwelen, Bug-Datenbank, Kits) vor dem Start und danach täglich sichern
+- [ ] Ein Probeabend mit 3–5 echten Spielern (Join, Modus wechseln, `/bug` melden, Team bewertet unter `/kadmin feedback` → Bugs, `/kp beta belohnungen`)
+
+**B. Sollte vor dem Start im Spiel getestet werden (Code fertig, nur nie mit echten Spielern)**
+- [ ] SMP: Kampf, Duell, Turnier, Kopfgeld, Versicherung, Trophäen, Handel, Duo-RTP
+- [ ] Survival: Claims, Jobs/Level, Angeln (Zonen, Fischbuch, Händler, Shop), Erfolge, Votes, Hilfe `/hilfe`, Regeln/Report
+- [ ] Skyblock: Insel, Mitglieder, Upgrades, Generatoren, Level, Neustart, Schutz
+- [ ] Menüs bei GUI-Größe 2, 3 und 4 (Rahmen sitzt?), Event-Sammeln (falls zur Beta das Weihnachts-Event laufen soll)
+- [ ] Bedrock auf einem echten Gerät (GeyserDisplayEntity + Pack, `/kp bedrock`)
+
+**C. Kann nach dem Start kommen**
+- Casino (alle Spiele „Test im Spiel offen“; bleibt für Bedrock gesperrt), Vincents Sprachaufnahmen
+- Gnadentag fürs Event, Vault-Brücke, Store-Index-Link, Ordner-Umbenennung `KubyPlugins` → `KubyCore`
+- Eigene Item-Modelle für OP-Werkzeuge, animierte Kisten (wartet auf Modelle), Hover/Animationen (Client-Mod), Fußball-Modus
+- Farmpass und Survival 3b/3c (warten auf den SMP-Test)
+
+**Technisch geprüft (CI, automatisch bei jedem Push)**: Build, Server-Start mit Selbsttest (0 Fehler), Belastungstest mit 10 Bots (4 Min., Befehle, Menüs, Angeln, `/bug`), Bedrock-Verbindung, Client-Bilder, Shader
+
+---
+
 
 ## Ordnergruppe 1 – Casino (Refs: CASINO REF) – nur Survival
 Prinzip: Keine GUI. Spiel läuft über physische Dinge am Tisch (Karten, Chips, Rad, Dealer).
@@ -429,7 +458,7 @@ Entscheidungen: Einstellungen in allen Modi (für Survival angepasst), Juwelensh
 
 ## Ordnergruppe 10 – Entscheidungen (offen)
 - [x] Rang-Berechtigungen: beides geht (LuckPerms group.<rang> oder kuby.rank.<rang>)
-- [~] Kit-Namen 2 bis 5: VIP, Ultimate, Warrior, Legend. Inhalte der Kits 2 bis 5 noch offen (Admin-Panel → Kits)
+- [x] Kit-Namen 2 bis 5: VIP, Ultimate, Warrior, Legend. Inhalte gefüllt in v2.07 (Vorschlag, im Spiel mit `/kits bearbeiten` oder Admin-Panel → Kits änderbar)
 - [x] Totenkiste Stufe 3: nur der Besitzer darf öffnen (bestätigt, so umgesetzt; `totenkiste.owner-access-level3`)
 - [ ] Store-Index-Link für Module
 - ~~Hub-Scoreboard: Layout bestätigen~~ (verworfen)
