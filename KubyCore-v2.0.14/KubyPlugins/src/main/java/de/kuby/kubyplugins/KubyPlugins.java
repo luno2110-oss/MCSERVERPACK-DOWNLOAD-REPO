@@ -688,6 +688,8 @@ public final class KubyPlugins extends JavaPlugin {
         if (crates != null) crates.removeLabels();
         saveData();
         if (economyLog != null) economyLog.shutdown();
+        // zuletzt: alle Juwelen-Änderungen (auch Rückzahlungen beim Abschalten der Tische) auf die Platte
+        if (jewels != null) jewels.shutdown();
     }
 
     /** Alles speichern (Admin-Knopf „Speichern“). */

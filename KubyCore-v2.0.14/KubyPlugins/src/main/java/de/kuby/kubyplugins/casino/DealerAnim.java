@@ -314,7 +314,9 @@ public final class DealerAnim {
         // wer Spieler am Tisch hat, entfernt sich nicht weit; weg vom Platz: meist zurückgehen
         if (away() && rnd.nextInt(3) > 0) pool = new ArrayList<>(List.of("walk"));
         if (stance == Stance.LEAN && away()) pool.remove("lean");
-        pool.remove(lastIdle);
+        // nicht zweimal dasselbe, aber nie leer (weg vom Platz bleibt nur „walk“ übrig)
+        if (pool.size() > 1) pool.remove(lastIdle);
+        if (pool.isEmpty()) return;
         String pick = pool.get(rnd.nextInt(pool.size()));
         lastIdle = pick;
         switch (pick) {
