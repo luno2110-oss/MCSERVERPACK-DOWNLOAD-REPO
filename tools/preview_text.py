@@ -140,7 +140,7 @@ def fx_header(root, sprite):
     if px[0, 0] != (255, 0, 254, 1):
         return None
     k = px[2, 0]
-    return {"type": k[0], "margin": k[1], "flags": k[2], "color": px[3, 0][:3], "img": im.crop((0, 0, 32, 32))}
+    return {"type": k[0], "margin": k[1], "flags": k[2], "color": px[3, 0][:3], "color2": px[4, 0][:3], "img": im.crop((0, 0, 32, 32))}
 
 
 def fx_draw(img, fx, x0, y0, w, h, t=0.18):
@@ -215,6 +215,45 @@ def fx_draw(img, fx, x0, y0, w, h, t=0.18):
                     c = fx["img"].getpixel((int(qx / w * 32), int(qy / h * 32)))
                     if c[3] >= 26:
                         lp[gx, gy] = c
+            elif typ == 4:
+                hum = 0.9 + 0.1 * math.sin(t * 2 * math.pi * 3)
+                if fx["flags"] & 1 and (0.70 < t < 0.715 or 0.735 < t < 0.745):
+                    hum *= 0.35
+                c = col
+                if fx["flags"] & 2:
+                    cx, cy = min(max(qx, 0), w), min(max(qy, 0), h)
+                    ddx, ddy = abs(qx - cx), abs(qy - cy)
+                    if cy <= 0 or (qy < 0 and ddy >= ddx):
+                        pos = cx
+                    elif cx >= w:
+                        pos = w + cy
+                    elif cy >= h:
+                        pos = w + h + (w - cx)
+                    else:
+                        pos = 2 * w + h + (h - cy)
+                    g = 0.5 + 0.5 * math.sin((pos / (2 * (w + h)) - t) * 2 * math.pi * 2)
+                    c = tuple(col[i] + (fx["color2"][i] - col[i]) * g for i in range(3))
+                rr = min(9.0, min(w, h) / 2)
+                ex, ey = abs(qx - w / 2) - (w / 2 - rr), abs(qy - h / 2) - (h / 2 - rr)
+                sd = math.hypot(max(ex, 0), max(ey, 0)) + min(max(ex, ey), 0) - rr
+                dout = sd
+                if dout <= 0:
+                    din = -sd
+                    if din < 1:
+                        put(gx, gy, c, 0.8 * hum)
+                    elif din < 2:
+                        put(gx, gy, tuple(v + (255 - v) * 0.6 for v in c), 0.95 * hum)
+                    elif din < 3:
+                        put(gx, gy, tuple(min(255, v * 1.15 + 13) for v in c), 0.9 * hum)
+                    elif din < 6:
+                        k = 1 - (din - 3) / 3
+                        put(gx, gy, c, k * k * 0.22 * hum)
+                elif dout <= m:
+                    k = 1 - (dout - 0.5) / m
+                    if 0 <= qx <= w and 0 <= qy <= h:
+                        put(gx, gy, tuple(v * 0.55 for v in c), max(k * k * 0.6 * hum, 0.85))
+                    else:
+                        put(gx, gy, c, k * k * 0.6 * hum)
     img.alpha_composite(layer)
 
 

@@ -587,6 +587,8 @@ public final class ChipShop {
         int y = 49;
         // Nur das Spitzenstück der Seite glänzt: das teuerste noch offene Angebot ab 500.000 Chips
         Row top = null;
+        long maxRow = 0;
+        for (Row r : v.rows()) maxRow = Math.max(maxRow, r.offer().price());
         for (Row r : v.rows()) {
             if (r.state() == State.OWNED || r.state() == State.INCLUDED || r.offer().price() < SPECIAL) continue;
             if (top == null || r.offer().price() > top.offer().price()) top = r;
@@ -596,7 +598,8 @@ public final class ChipShop {
             KitData.Box b = JewelShopScreen.box(cat.style());
             c.box(0, y, W, 50, b);
             if (r == top) {
-                c.highlight(0, y, W, 50, Canvas.Highlight.GLINT_GOLD);
+                // das teuerste Stück der ganzen Kategorie (z. B. Netherit-Rang) bekommt die Neon-Röhre
+                c.highlight(0, y, W, 50, o.price() == maxRow ? Canvas.Highlight.NEON_PINK : Canvas.Highlight.GLINT_GOLD);
             }
             icon(c, 8, y + 9, o.icon());
             c.text(48, y + 9, Canvas.fit(o.name().toUpperCase(Locale.GERMAN), true, 216), cat.color(), true);

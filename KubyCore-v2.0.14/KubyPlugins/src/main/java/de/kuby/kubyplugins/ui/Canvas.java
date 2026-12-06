@@ -565,7 +565,8 @@ public final class Canvas {
     public enum Fx {
         RING_CYAN("ring_cyan"), RING_VIOLET("ring_violet"), RING_GOLD("ring_gold"), BAND("band"), DOT_AMBER("dot_amber"),
         DOT_GREEN("dot_green"), ICON_BUG("icon_bug"), BAND_GOLD("band_gold"), BAND_VIOLET("band_violet"),
-        RING_GOLD_SOFT("ring_gold_soft"), RING_VIOLET_SOFT("ring_violet_soft");
+        RING_GOLD_SOFT("ring_gold_soft"), RING_VIOLET_SOFT("ring_violet_soft"), NEON_LEGEND("neon_legend"),
+        NEON_VIOLET("neon_violet"), NEON_PINK("neon_pink");
 
         public final String sprite;
 
@@ -602,9 +603,11 @@ public final class Canvas {
      *   liegende Kacheln nacheinander, wie eine Welle)</li>
      *   <li>FEATURED_GOLD / FEATURED_VIOLET: das eine Spitzen-Angebot einer Seite (höchster Rang, bestes Paket,
      *   exklusiv), dazu ein schmales Leuchten mit Funke rundum</li>
+     *   <li>NEON_*: nur das Kronjuwel eines Shops (der teuerste Rang überhaupt, das größte Paket): der Rand wird
+     *   eine leuchtende Neon-Röhre mit Farbverlauf, die summt und ab und zu kurz flackert</li>
      * </ul>
      */
-    public enum Highlight { GLINT_GOLD, FEATURED_GOLD, FEATURED_VIOLET }
+    public enum Highlight { GLINT_GOLD, FEATURED_GOLD, FEATURED_VIOLET, NEON_LEGEND, NEON_VIOLET, NEON_PINK }
 
     /** Höchstens so viele Hervorhebungen je Fenster. */
     public static final int HIGHLIGHTS = 3;
@@ -624,6 +627,9 @@ public final class Canvas {
                 fx(x, y, w, h, Fx.RING_VIOLET_SOFT);
                 fx(x, y, w, h, Fx.BAND_VIOLET);
             }
+            case NEON_LEGEND -> fx(x, y, w, h, Fx.NEON_LEGEND);
+            case NEON_VIOLET -> fx(x, y, w, h, Fx.NEON_VIOLET);
+            case NEON_PINK -> fx(x, y, w, h, Fx.NEON_PINK);
         }
         return true;
     }

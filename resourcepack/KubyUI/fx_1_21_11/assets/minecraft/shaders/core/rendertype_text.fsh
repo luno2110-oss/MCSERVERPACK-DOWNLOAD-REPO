@@ -2,7 +2,8 @@
 
 // KubyUI: Text-Shader von 1.21.11 mit Effekt-Glyphen (siehe rendertype_text.vsh). Normale Zeichen wie Vanilla.
 // Arten: 0 Neon-Rahmen (Leuchten aussen, pulsierend, Schalter 1: Funke laeuft rundum), 1 Glanz-Streifen,
-// 2 pulsierender Punkt, 3 Icon (Sprite in voller Groesse, Animation ueber .mcmeta).
+// 2 pulsierender Punkt, 3 Icon (Sprite in voller Groesse, Animation ueber .mcmeta),
+// 4 Neon-Roehre (der Rand selbst leuchtet, Schalter 1: Flackern, Schalter 2: Farbverlauf laeuft rundum).
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -17,6 +18,7 @@ in vec2 texCoord0;
 flat in int fxType;
 flat in vec4 fxParam;
 flat in vec4 fxColor;
+flat in vec4 fxColor2;
 flat in vec4 fxUv;
 in vec2 fxLocal;
 
@@ -99,6 +101,39 @@ vec4 fx() {
         vec4 c = textureLod(Sampler0, uv, 0.0);
         if (c.a < 0.1) return vec4(0.0);
         return c;
+    }
+    if (fxType == 4) {
+        int flags = int(fxColor.a + 0.5);
+        // Summen der Roehre, dazu zweimal kurz Flackern je Takt
+        float hum = 0.9 + 0.1 * sin(t * 6.2831853 * 3.0);
+        if ((flags & 1) != 0 && ((t > 0.70 && t < 0.715) || (t > 0.735 && t < 0.745))) hum *= 0.35;
+        vec3 col = fxColor.rgb;
+        if ((flags & 2) != 0) {
+            float g = 0.5 + 0.5 * sin((around(q, size) - t) * 6.2831853 * 2.0);
+            col = mix(fxColor.rgb, fxColor2.rgb, g);
+        }
+        // abgerundetes Rechteck (Radius 9 px): Abstand > 0 aussen, < 0 innen
+        float r = min(9.0, min(size.x, size.y) * 0.5);
+        vec2 e = abs(q - size * 0.5) - (size * 0.5 - r);
+        float sd = length(max(e, vec2(0.0))) + min(max(e.x, e.y), 0.0) - r;
+        float dout = sd;
+        if (dout <= 0.0) {
+            float din = -sd;
+            // Pixel 0 dunkle Kontur, 1 helle Rahmenlinie, 2 Schattenlinie der Kaesten: die Roehre liegt genau darauf
+            if (din < 1.0) return vec4(col, 0.8 * hum);
+            if (din < 2.0) return vec4(mix(col, vec3(1.0), 0.6), 0.95 * hum);
+            if (din < 3.0) return vec4(min(col * 1.15 + 0.05, vec3(1.0)), 0.9 * hum);
+            if (din < 6.0) {
+                float k = 1.0 - (din - 3.0) / 3.0;
+                return vec4(col, k * k * 0.22 * hum);
+            }
+            return vec4(0.0);
+        }
+        if (dout > margin) return vec4(0.0);
+        float k = 1.0 - (dout - 0.5) / margin;
+        // die eckigen Pixel des Kastens ausserhalb der Rundung deckt der Schein fast ganz zu
+        float cover = outside(q, size) <= 0.0 ? 0.85 : 0.0;
+        return vec4(col * (cover > 0.0 ? 0.55 : 1.0), max(k * k * 0.6 * hum, cover));
     }
     return vec4(0.0);
 }

@@ -31,7 +31,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OVERLAY = "fx_1_21_11"
 SIZE = 32
 
-# Name -> (Art, Leuchtrand, Schalter, Farbe, Takt in Ticks)
+# Name -> (Art, Leuchtrand, Schalter, Farbe oder (Farbe, zweite Farbe), Takt in Ticks)
 EFFECTS = {
     "ring_cyan": (0, 6, 0, "3FC8FF", 60),
     "ring_violet": (0, 6, 1, "C070FF", 80),
@@ -43,6 +43,10 @@ EFFECTS = {
     "band_violet": (1, 0, 0, "E8C8FF", 160),
     "ring_gold_soft": (0, 3, 1, "FFC84A", 100),
     "ring_violet_soft": (0, 3, 1, "C070FF", 100),
+    # Neon-Röhre (Art 4) nur für ganz Besonderes: Rand leuchtet, flackert kurz (1), Farbverlauf rundum (2)
+    "neon_legend": (4, 6, 3, ("FF7A1F", "FFD84A"), 120),
+    "neon_violet": (4, 6, 3, ("B54CFF", "FF5CD0"), 120),
+    "neon_pink": (4, 6, 3, ("FF3F9A", "FFB13F"), 120),
     "dot_amber": (2, 3, 0, "FFC23A", 30),
     "dot_green": (2, 3, 0, "6CE86E", 40),
 }
@@ -54,7 +58,9 @@ def header(px, kind, margin, flags, color, phase):
     px[0, 0] = SIGNATURE
     px[1, 0] = (round(127.5 + 127.5 * math.sin(phase)), round(127.5 + 127.5 * math.cos(phase)), 0, 1)
     px[2, 0] = (kind, margin, flags, 1)
-    px[3, 0] = rgb(color) + (1,)
+    c1, c2 = (color, color) if isinstance(color, str) else color
+    px[3, 0] = rgb(c1) + (1,)
+    px[4, 0] = rgb(c2) + (1,)
 
 
 def effect_strip(kind, margin, flags, color, ticks):

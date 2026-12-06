@@ -3,7 +3,7 @@
 // KubyUI: Text-Shader von 1.21.11 mit Effekt-Glyphen fuer die Fenster (Neon-Rahmen, Glanz, Punkte, Icons).
 // Normale Zeichen bleiben genau wie in Vanilla. Ein Effekt ist ein Sprite-Objekt (kuby:block/fx/...) im Text,
 // erkannt an der Kennung im Sprite-Pixel (0,0). Die Vertex-Farbe traegt die Lage: R = dy + 128, G = Breite / 2,
-// B = Hoehe / 2. Pixel (1,0) ist die Uhr (sin, cos), (2,0) Art, Rand, Schalter, (3,0) die Farbe.
+// B = Hoehe / 2. Pixel (1,0) ist die Uhr (sin, cos), (2,0) Art, Rand, Schalter, (3,0) die Farbe, (4,0) die zweite Farbe (Neon-Verlauf).
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -25,13 +25,14 @@ out vec2 texCoord0;
 flat out int fxType;
 flat out vec4 fxParam;
 flat out vec4 fxColor;
+flat out vec4 fxColor2;
 flat out vec4 fxUv;
 out vec2 fxLocal;
 
 const float FX_SIZE = 32.0;
 
 bool fxSignature(ivec2 p, ivec2 ts) {
-    if (p.x < 0 || p.y < 0 || p.x + 4 > ts.x || p.y >= ts.y) return false;
+    if (p.x < 0 || p.y < 0 || p.x + 5 > ts.x || p.y >= ts.y) return false;
     ivec4 s = ivec4(round(texelFetch(Sampler0, p, 0) * 255.0));
     return s == ivec4(255, 0, 254, 1);
 }
@@ -41,6 +42,7 @@ void main() {
     fxType = -1;
     fxParam = vec4(0.0);
     fxColor = vec4(0.0);
+    fxColor2 = vec4(0.0);
     fxUv = vec4(0.0);
     fxLocal = vec2(0.0);
 
@@ -76,6 +78,7 @@ void main() {
             float stagger = fract(boxTopLeft.x / 1100.0 + boxTopLeft.y / 1700.0);
             fxParam = vec4(size, fract(phase - stagger + 2.0), margin);
             fxColor = vec4(tint.rgb, float(kind.b));
+            fxColor2 = texelFetch(Sampler0, p0 + ivec2(4, 0), 0);
             fxUv = vec4(vec2(p0) / vec2(ts), sp);
             fxLocal = local;
         }

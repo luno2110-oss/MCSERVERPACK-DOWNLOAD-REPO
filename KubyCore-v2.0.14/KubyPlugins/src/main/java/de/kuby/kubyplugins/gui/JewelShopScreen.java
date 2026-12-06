@@ -619,15 +619,20 @@ public final class JewelShopScreen {
         // Spitzen-Angebot der Seite (teuerstes, noch nicht im Besitz): höchster Rang mit goldenem Leuchten und Glanz,
         // teuerster Schlüssel nur mit Glanz; der Battlepass bleibt ruhig
         Row top = null;
+        long maxRow = 0;
         for (Row r : v.rows()) {
+            maxRow = Math.max(maxRow, r.offer().price());
             if (r.state() == State.OWNED || r.state() == State.INCLUDED) continue;
             if (top == null || r.offer().price() > top.offer().price()) top = r;
         }
+        // Kronjuwel: ist das Spitzen-Angebot zugleich der teuerste Rang überhaupt, wird sein Rand eine Neon-Röhre
+        boolean crown = top != null && top.offer().price() == maxRow;
         for (Row r : v.rows()) {
             Offer o = r.offer();
             KitData.Box b = box(o.style());
             c.box(0, y, W, 50, b);
-            if (r == top && v.page() == Page.RANKS) c.highlight(0, y, W, 50, Canvas.Highlight.FEATURED_GOLD);
+            if (r == top && v.page() == Page.RANKS)
+                c.highlight(0, y, W, 50, crown ? Canvas.Highlight.NEON_LEGEND : Canvas.Highlight.FEATURED_GOLD);
             if (r == top && v.page() == Page.CRATES) c.highlight(0, y, W, 50, Canvas.Highlight.GLINT_GOLD);
             KitData.Sprite icon = sprite(o.icon());
             // Icon mittig im Feld links (wie in der Referenz: Mitte bei x 24, y 25)
@@ -742,6 +747,8 @@ public final class JewelShopScreen {
         int x = 0;
         // bestes Paket (das teuerste, noch nicht gekauft): violettes Leuchten mit Funke und Glanz
         PackRow best = null;
+        long maxPack = 0;
+        for (PackRow pr : v.packs()) maxPack = Math.max(maxPack, pr.pack().price());
         for (PackRow pr : v.packs()) {
             if (pr.state() == State.OWNED || pr.state() == State.INCLUDED) continue;
             if (best == null || pr.pack().price() > best.pack().price()) best = pr;
@@ -750,7 +757,8 @@ public final class JewelShopScreen {
             Pack k = pr.pack();
             KitData.Box b = box(k.style());
             c.box(x, 53, 126, 157, b);
-            if (pr == best) c.highlight(x, 53, 126, 157, Canvas.Highlight.FEATURED_VIOLET);
+            if (pr == best) c.highlight(x, 53, 126, 157,
+                pr.pack().price() == maxPack ? Canvas.Highlight.NEON_VIOLET : Canvas.Highlight.FEATURED_VIOLET);
             KitData.Sprite icon = sprite(k.icon());
             c.sprite(x + 63 - (icon.width + 1) / 2, 60, icon);
             center(c, x + 63, 104, k.name().toUpperCase(Locale.GERMAN), k.color(), true);
