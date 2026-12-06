@@ -285,23 +285,16 @@ def stopwatch(sc, at=(0, 0, 0), rot=(0, 0, 0), s=1.0, case="stahl", face="pergam
 
 # ================================================================================================= Hub-Motive
 def m_angeln():
+    # vom Besitzer gewählt: die erste Fassung (lange Rute, Fisch am Haken)
     sc = Scene()
-    sc.cyl("holz", 0.9, 24, at=(-5, 3, 0), rot=(0, 0, -42), part="rute", lines=planks(1, 5.0, 0.6))
-    sc.torus("stahl", 1.6, 0.6, at=(-11.5, -3.5, 1.2), rot=(90, 0, 0), part="rolle")
-    sc.cyl("weiss", 0.25, 9, at=(3.0, 8.0, 0), part="schnur", shade=0.2)
-    # Fisch am Haken, groß
-    k = 1.55
-    body = [(-6 * k, 0), (-3 * k, 3.0 * k), (2 * k, 3.4 * k), (6 * k, 1.2 * k), (6 * k, -1.2 * k), (2 * k, -3.4 * k),
-            (-3 * k, -3.0 * k)]
-    fr, fa = (0, 25, 80), (4.0, -6.0, 0)
-    sc.extrude("saphir", body, 4.2 * k, at=fa, rot=fr, r=1.8 * k, part="fisch",
-               lines=lambda q: (np.abs(q[:, 0] + 2.2 * k) < 0.45) & (np.abs(q[:, 1]) < 2.4 * k))
-    sc.extrude("saphir", [(0, 0), (4 * k, 3.4 * k), (4 * k, -3.4 * k)], 1.4 * k, at=on(fr, (5.6 * k, 0, 0), fa),
-               rot=fr, r=0.4 * k, part="flosse", shade=-0.12)
-    sc.extrude("saphir", [(-1.5 * k, 0), (1.5 * k, 0), (0, 2.6 * k)], 1.0 * k, at=on(fr, (1.0 * k, 3.0 * k, 0), fa),
-               rot=fr, r=0.3 * k, part="rueckenflosse", shade=-0.12)
-    sc.sphere("weiss", 1.1 * k, at=on(fr, (-3.4 * k, 0.8 * k, 1.9 * k), fa), part="auge")
-    sc.sphere("netherit", 0.55 * k, at=on(fr, (-3.6 * k, 0.8 * k, 2.6 * k), fa), part="pupille")
+    sc.cyl("holz", 0.9, 30, at=(-2, 1, 0), rot=(0, 0, -42), part="rute", lines=planks(1, 5.0, 0.6))
+    sc.torus("stahl", 1.6, 0.6, at=(-10.5, -7.5, 1.2), rot=(90, 0, 0), part="rolle")
+    sc.cyl("weiss", 0.25, 13, at=(9.7, 4.5, 0), part="schnur", shade=0.2)
+    body = [(-6, 0), (-3, 3.0), (2, 3.4), (6, 1.2), (6, -1.2), (2, -3.4), (-3, -3.0)]
+    sc.extrude("saphir", body, 4.2, at=(9.5, -5.5, 0), rot=(0, 25, 75), r=1.8, part="fisch")
+    sc.extrude("saphir", [(0, 0), (4, 3.4), (4, -3.4)], 1.4, at=on((0, 25, 75), (5.6, 0, 0), (9.5, -5.5, 0)),
+               rot=(0, 25, 75), r=0.4, part="flosse", shade=-0.08)
+    sc.sphere("weiss", 0.9, at=on((0, 25, 75), (-3.2, 1.0, 2.0), (9.5, -5.5, 0)), part="auge")
     return sc, dict(yaw=10, pitch=8)
 
 
@@ -1220,6 +1213,33 @@ def main(names=None):
             if prefix == "hb" and name in px.UPGRADE_ICONS:
                 for t, im in tiers(new).items():
                     im.save(os.path.join(out, "art_%s_t%d.png" % (name, t)))
+    return done
+
+
+# Bewertung des Besitzers (06.12.2026): diese neuen Icons ersetzen die alten im Pack, alle übrigen bleiben alt.
+FREIGABE = {
+    "hb": ["angeln", "bank", "boerse", "c_bloecke", "c_deko", "c_redstone", "duo_rtp", "groesse", "grundstuecke",
+           "is_besuch", "is_biom", "is_limits", "is_pokal", "kosmetik", "markt", "mitglieder", "ob_beute",
+           "ob_cooldown", "ob_glueck", "shop", "spielzeit", "titel", "turnier", "versicherung"],
+    "ck": ["cookie", "gold", "b_bank", "b_blech", "b_fabrik", "b_muehle", "b_ofen", "b_schoko", "b_schuessel",
+           "b_sterne", "b_zauber", "b_zeitofen", "b_zeppelin", "b_zucker", "m_aufstieg", "m_erfolge", "m_gebaeude",
+           "m_hilfe", "m_klick", "m_laden", "m_regen"],
+    "ev": ["ostern_head", "silvester_head", "sommer_head", "valentinstag_head", "weihnachten_head"],
+}
+
+
+def apply(prefix, outdir):
+    """Freigegebene Icons (fertig gerendert in server_neu) über die alten Zeichnungen legen, Hub samt Stufen _t2.._t4.
+    Wird am Ende von build_hub_icons.build, build_cookie_art.build und build_event_art.build aufgerufen."""
+    import shutil
+    src = os.path.join(OUT, SETS[prefix])
+    done = []
+    for name in FREIGABE[prefix]:
+        for f in ["art_%s.png" % name] + ["art_%s_t%d.png" % (name, t) for t in (2, 3, 4)]:
+            if os.path.exists(os.path.join(src, f)) and (f.startswith("art_%s." % name) or
+                                                          os.path.exists(os.path.join(outdir, f))):
+                shutil.copyfile(os.path.join(src, f), os.path.join(outdir, f))
+        done.append(name)
     return done
 
 

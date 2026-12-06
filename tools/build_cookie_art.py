@@ -388,6 +388,11 @@ def build():
     for name, fn in cp.ICONS.items():
         trim(fn().render()).save(os.path.join(OUT, "art_%s.png" % name))
         names.append(name)
+    # vom Besitzer freigegebene 3D-Icons (tools/icon_db/server3d.py) ersetzen die Zeichnungen
+    import sys
+    sys.path.insert(0, os.path.join(HERE, "icon_db"))
+    import server3d
+    server3d.apply("ck", OUT)
     return names
 
 

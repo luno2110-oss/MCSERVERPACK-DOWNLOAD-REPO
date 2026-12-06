@@ -473,7 +473,15 @@ def build():
         p = Image.open(src).convert("RGBA")
         p.crop((0, 2, p.width, p.height - 2)).save(os.path.join(OUT, "art_portal.png"))
         names.append("portal")
+    _server3d().apply("hb", OUT)          # vom Besitzer freigegebene 3D-Icons (tools/icon_db/server3d.py)
     return names
+
+
+def _server3d():
+    import sys
+    sys.path.insert(0, os.path.join(HERE, "icon_db"))
+    import server3d
+    return server3d
 
 
 if __name__ == "__main__":

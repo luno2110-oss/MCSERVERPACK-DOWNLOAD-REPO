@@ -280,6 +280,11 @@ def build():
         trim(coin(12).render()).save(os.path.join(OUT, "art_%s_coin.png" % name))
     for name, fn in ITEMS.items():
         fn().render().save(os.path.join(OUT, "item_%s.png" % name))
+    # vom Besitzer freigegebene 3D-Kopfbilder (tools/icon_db/server3d.py)
+    import sys
+    sys.path.insert(0, os.path.join(HERE, "icon_db"))
+    import server3d
+    server3d.apply("ev", OUT)
     return list(PRESETS) + list(ITEMS)
 
 

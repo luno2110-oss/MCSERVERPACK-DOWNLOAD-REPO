@@ -31,7 +31,7 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     - 15 Farbvarianten: Kistenschlüssel Saphir, Smaragd, Amethyst; Tränke Gold, Eis, Rosa; Geschenke Blau, Violett,
       Grün; Banner Blau, Grün; Edelsteine Gelb, Violett; Eisenschloss; Kupferbarren;
   - **noch nicht im Pack**, der Besitzer schaut sie sich erst an
-- [~] Alle selbst gezeichneten Server-Icons im 3D-Bogen-Stil neu (Wunsch des Besitzers nach den 3D-Motiven: „mit dem
+- [x] Alle selbst gezeichneten Server-Icons im 3D-Bogen-Stil neu (Wunsch des Besitzers nach den 3D-Motiven: „mit dem
   Wissen alle Icons nochmal neu, ich bewerte und gebe frei“, „alle außer die von den damaligen Referenzen“; v2.07):
   - `tools/icon_db/server3d.py`: 45 Hub-Icons (`hb_`, Menü, Insel, OneBlock, Kategorien, Shop, Markt …), 26 Cookie-
     Clicker-Icons (`ck_`), 5 Event-Köpfe (`ev_`); jedes genau so groß wie das alte, Hub-Stufen `_t2` bis `_t4` mit
@@ -40,8 +40,13 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - `kit3d.py` erweitert: Aussparung nur aus bestimmten Teilen (`cut(parts=…)`), Drehung als fertige Matrix;
   - nicht neu gezeichnet: Icons aus den Referenz-Sätzen (Juwelenshop, Bogen, Portal), Generator-Bilder, Gesichter,
     Titel, Knöpfe und kleine Symbole unter 20 px;
-  - Ausgabe nur in `tools/icon_db/server_neu/` mit Alt/Neu-Bögen, **noch nicht im Pack**, wartet auf Bewertung und
-    Freigabe des Besitzers
+  - Alt/Neu-Bögen in `tools/icon_db/server_neu/`;
+  - [x] **Bewertung des Besitzers umgesetzt:** 24 Hub-Icons neu im Pack (Angel in der ersten 3D-Fassung), 21 alt
+    behalten (Kalender, Apfel, Lupe, Schwerter, Generator, Pfote, Ringe, Insel, Zombie, Wachstum, Werkzeuge, Kompass,
+    Münze+, Spitzhacke, XP, OneBlock, End- und Netherportal, Topf, Handel, Münzstapel); Cookie: 21 neu, 5 alt
+    (Lehrling, Löffel, Rangliste, Statistik, Upgrades); Event-Köpfe alle 5 neu. Liste `server3d.FREIGABE`, eingebaut
+    am Ende von `build_hub_icons`, `build_cookie_art` und `build_event_art` (`server3d.apply`), Übersicht
+    `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
 **A. Muss vor dem Start erledigt sein (Server, macht der Besitzer, ich helfe)**
