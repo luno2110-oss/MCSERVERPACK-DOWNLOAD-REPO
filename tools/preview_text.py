@@ -250,10 +250,12 @@ def fx_draw(img, fx, x0, y0, w, h, t=0.18):
                         put(gx, gy, c, k * k * 0.22 * hum)
                 elif dout <= m:
                     k = 1 - (dout - 0.5) / m
+                    a = k * k * 0.6 * hum
                     if 0 <= qx <= w and 0 <= qy <= h:
-                        put(gx, gy, tuple(v * 0.55 for v in c), max(k * k * 0.6 * hum, 0.85))
+                        bgc = (18, 15, 26)
+                        put(gx, gy, tuple(bgc[i] + (c[i] - bgc[i]) * a for i in range(3)), 1.0)
                     else:
-                        put(gx, gy, c, k * k * 0.6 * hum)
+                        put(gx, gy, c, a)
     img.alpha_composite(layer)
 
 

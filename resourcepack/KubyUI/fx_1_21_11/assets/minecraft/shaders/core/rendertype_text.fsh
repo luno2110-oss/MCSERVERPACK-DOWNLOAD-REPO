@@ -131,9 +131,11 @@ vec4 fx() {
         }
         if (dout > margin) return vec4(0.0);
         float k = 1.0 - (dout - 0.5) / margin;
-        // die eckigen Pixel des Kastens ausserhalb der Rundung deckt der Schein fast ganz zu
-        float cover = outside(q, size) <= 0.0 ? 0.85 : 0.0;
-        return vec4(col * (cover > 0.0 ? 0.55 : 1.0), max(k * k * 0.6 * hum, cover));
+        float a = k * k * 0.6 * hum;
+        // Die eckigen Pixel des Kastens ausserhalb der Rundung: deckend uebermalt mit genau dem Schein, den dort der
+        // dunkle Menue-Hintergrund haette. So laeuft der Verlauf ohne Kante weiter und keine Ecke schaut heraus.
+        if (outside(q, size) <= 0.0) return vec4(mix(vec3(0.07, 0.06, 0.10), col, a), 1.0);
+        return vec4(col, a);
     }
     return vec4(0.0);
 }

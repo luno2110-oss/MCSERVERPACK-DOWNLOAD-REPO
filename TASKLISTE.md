@@ -634,6 +634,7 @@ Entscheidungen: Einstellungen in allen Modi (für Survival angepasst), Juwelensh
   - Neue Effektart 4 im Text-Shader: der Kastenrand wird eine Neon-Röhre (heller Kern auf der Rahmenlinie, Schein außen, schwacher Saum innen), runde Ecken (9 px), summt leicht, flackert alle 6 s zweimal kurz, Farbverlauf aus zwei Tönen läuft rundum.
   - Nur das teuerste Stück eines Shops, solange es noch nicht gekauft ist: Legend-Rang (Orange/Gold), Ultimate-Paket (Violett/Pink), teuerstes Stück einer Chip-Shop-Kategorie, z. B. Netherit-Rang (Pink/Orange). Sonst bleibt der Glanz.
   - Sprites `neon_legend`, `neon_violet`, `neon_pink`; Effekt-Kopfzeile hat jetzt eine zweite Farbe (Pixel 4,0).
+  - Ecken nachgebessert (Bild vom Besitzer: „An den Kanten sind noch so spitze Ecken“): die eckigen Kastenpixel außerhalb der Rundung waren nur zu 85 % und dunkler abgedeckt, die Ecke schaute als Quadrat durch den Schein. Jetzt deckend mit genau dem Schein-Verlauf über dem dunklen Menü-Hintergrund, die Rundung läuft ohne Kante weiter.
 - [x] **v2.07 Glanz nur auf besonderen Shop-Stücken** („So eine Animation auf besondere Cosmetics, Shopitems etc. setzen? Aber nicht einfach auf alles draufklatschen“; ungetestet im Spiel)
   - Regel: höchstens 3 Glanz-Effekte pro Fenster (`Canvas.highlight`, Budget `HIGHLIGHTS`), Arten `GLINT_GOLD`, `FEATURED_GOLD` (Ring + Glanz), `FEATURED_VIOLET`.
   - Kosmetik: nur legendäre Kacheln bekommen einen goldenen Glanzstreifen.
