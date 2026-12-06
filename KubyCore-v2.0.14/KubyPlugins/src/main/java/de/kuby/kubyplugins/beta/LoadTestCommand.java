@@ -88,6 +88,11 @@ public final class LoadTestCommand implements CommandExecutor {
             }
             case "casino" -> casino(args.length > 1 ? Integer.parseInt(args[1]) : 100);
             case "regeln" -> rules();
+            case "menu" -> {
+                // /kubytest menu <Spieler>: Hauptmenü öffnen (Video der Öffnen-Animation im echten Client)
+                Player mp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;
+                if (mp != null) new de.kuby.kubyplugins.gui.MainScreen(plugin).open(mp);
+            }
             case "dreh" -> {
                 // /kubytest dreh <Spieler>: Hebel am Gold-Automaten ziehen (für das Slot-Video im echten Client)
                 Player dp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;

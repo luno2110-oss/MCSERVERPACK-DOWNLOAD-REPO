@@ -224,6 +224,20 @@ jobs:
           sleep 4
           xdotool key Escape 2>/dev/null || true
           sleep 2
+          # Öffnen-Animation (v2.07): Hauptmenü baut sich auf (Kästen, dann Welle über Icons und Text), Video mit 30 fps;
+          # zweimal, mit Pause dazwischen (wer dasselbe Menü sofort wieder öffnet, bekommt keine Animation)
+          ffmpeg -loglevel error -y -f x11grab -framerate 30 -video_size 1600x900 -i :99 -t 12 -c:v libx264 -preset ultrafast \
+            -crf 26 -pix_fmt yuv420p -vf scale=1280:720 "shots/video_menue_oeffnen.mp4" > /dev/null 2>&1 &
+          sleep 1.5
+          echo "kubytest menu Kamera" >&3
+          sleep 3
+          shot "40_menue_offen"
+          xdotool key Escape 2>/dev/null || true
+          sleep 5
+          echo "kubytest menu Kamera" >&3
+          sleep 2.5
+          xdotool key Escape 2>/dev/null || true
+          sleep 1
           # Casino einrichten (Bereich, Spawnpunkt) wie mit den Werkzeugen, dann /casino: Scoreboard und Musik im Casino
           echo "kubytest einrichten Kamera" >&3
           sleep 12
