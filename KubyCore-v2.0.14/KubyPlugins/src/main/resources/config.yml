@@ -2156,6 +2156,8 @@ bedrock:
   scoreboard: true
 
 ui:
+  # Menüs bauen sich beim Öffnen kurz auf (4 Ticks; Spieler können es in /settings „Menü-Animation“ abschalten)
+  open-animation: true
   pack-url: "auto"
   pack-prompt: "Grafiken für Menüs und Casino"
   pack-force: false

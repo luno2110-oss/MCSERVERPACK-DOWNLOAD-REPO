@@ -73,6 +73,8 @@ final class SelfTest {
                 }
                 Dialog d = UiDialog.dialog(null, cv, 330);
                 if (d == null) throw new IllegalStateException("kein Dialog");
+                String anim = UiDialog.checkAnimation(cv, 330);
+                if (anim != null) fails.add(name + ": Öffnen-Animation: " + anim);
                 ok[0]++;
             } catch (Throwable t) {
                 fails.add(name + ": " + t);

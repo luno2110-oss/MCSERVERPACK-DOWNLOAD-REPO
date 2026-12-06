@@ -91,10 +91,81 @@ public final class UiDialog {
     public static void open(Player p, Dialog dialog) {
         Canvas src = CANVAS.get(dialog);
         if (src != null && bedrockShow(p, src, null)) return;
-        if (src != null) menuSound(p, src);
+        boolean fresh = src != null && menuSound(p, src);
         if (inClick(p)) shown = true;
         bump(p);
+        if (fresh && animate(p, src, dialog)) return;
         p.showDialog(dialog);
+    }
+
+    // ---------- Öffnen-Animation ----------
+    // Geht ein anderes Menü auf (wie beim Klang: anderer Titel oder nach einer Pause neu geöffnet), baut es sich kurz
+    // auf: erst die Kästen, dann eine Welle über Knöpfe, Icons und Text (Canvas#revealFrame), je Bild ein Tick, nach
+    // 4 Ticks steht das fertige Menü (mit den gültigen Klicks). Blättern, Live-Aktualisierungen, Bedrock und Fenster
+    // mit Eingabefeldern bleiben ohne. Aus: config ui.open-animation, Einstellung „Menü-Animation“.
+
+    /** Fortschritt der Zwischenbilder. */
+    private static final double[] REVEAL = {0.0, 0.38, 0.7, 1.0};
+    /** Zeilen des fertigen Körpers je Dialog: die Zwischenbilder bekommen dieselbe Höhe (sonst springt das Fenster). */
+    private static final java.util.Map<Dialog, Integer> LINES = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    private static boolean animate(Player p, Canvas src, Dialog fin) {
+        de.kuby.kubyplugins.KubyPlugins plugin = de.kuby.kubyplugins.KubyPlugins.get();
+        Integer lines = LINES.get(fin);
+        if (plugin == null || lines == null || !plugin.getConfig().getBoolean("ui.open-animation", true)) return false;
+        if (plugin.playerSettings() != null && !plugin.playerSettings().get(p.getUniqueId(), "menu.anim")) return false;
+        List<Dialog> frames = new java.util.ArrayList<>();
+        try {
+            for (double t : REVEAL) frames.add(frame(src, t, lines));
+        } catch (RuntimeException e) {
+            return false;                     // im Zweifel ohne Animation
+        }
+        long gen = generation(p);
+        p.showDialog(frames.get(0));
+        for (int i = 1; i <= frames.size(); i++) {
+            Dialog d = i < frames.size() ? frames.get(i) : fin;
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                // inzwischen ein anderes Menü oder geschlossen: nichts mehr zeigen
+                if (p.isOnline() && generation(p) == gen) p.showDialog(d);
+            }, i);
+        }
+        return true;
+    }
+
+    /** Ein Zwischenbild als Dialog (ohne Klicks), so hoch wie das fertige Menü. */
+    private static Dialog frame(Canvas src, double t, int lines) {
+        Canvas c = src.revealFrame(t);
+        Component body = pad(c.build(null), lines, c.width());
+        return Dialog.create(b -> b.empty().base(base(c, body)).type(DialogType.serverLinks(null, 1, 100)));
+    }
+
+    private static Component pad(Component body, int want, int width) {
+        int lines = countLines(body);
+        if (lines >= want) return body;
+        TextComponent.Builder b = Component.text().append(body);
+        for (int i = lines; i < want; i++) b.append(Component.newline()).append(Ui.space(width));
+        return b.build();
+    }
+
+    private static DialogBase base(Canvas canvas, Component body) {
+        return DialogBase.builder(canvas.heading())
+                .canCloseWithEscape(true)
+                // Paper verlangt: ein Dialog, der nach Klicks offen bleibt (NONE), darf das Spiel nicht pausieren
+                .pause(false)
+                .afterAction(DialogBase.DialogAfterAction.NONE)
+                .body(List.of(DialogBody.plainMessage(body, Math.min(1024, canvas.width() + 64))))
+                .build();
+    }
+
+    /** Selbsttest: Zwischenbilder bauen; Fehlerbeschreibung oder null. Sie müssen genau so hoch sein wie das Menü. */
+    public static String checkAnimation(Canvas canvas, int minHeight) {
+        int want = Math.max(countLines(canvas.build(null)), (minHeight + 8) / 9);
+        for (double t : REVEAL) {
+            Component body = pad(canvas.revealFrame(t).build(null), want, canvas.width());
+            int n = countLines(body);
+            if (n != want) return "Zwischenbild " + t + " hat " + n + " statt " + want + " Zeilen";
+        }
+        return null;
     }
 
     // ---------- Bedrock: Canvas-Menüs als native Formulare (de.kuby.kubyplugins.bedrock) ----------
@@ -196,16 +267,17 @@ public final class UiDialog {
      * Klang seiner Familie, wenn ein anderes Menü aufgeht (anderer Titel) oder dasselbe nach einer Pause neu geöffnet
      * wird (Befehl, Menü-Item). Blättern im selben Menü und schnelle Animationen (Roulette, Rennen) bleiben still.
      */
-    private static void menuSound(Player p, Canvas canvas) {
-        if (p == null) return;
+    private static boolean menuSound(Player p, Canvas canvas) {
+        if (p == null) return false;
         String title = canvas.heading() == null ? "" : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
                 .plainText().serialize(canvas.heading());
         long now = System.currentTimeMillis();
         Shown last = LAST.put(p.getUniqueId(), new Shown(title, now));
-        if (silent) return;
+        if (silent) return false;
         boolean other = last == null || !last.title().equals(title);
         boolean again = !inClick(p) && (last == null || now - last.at() > 4000);
         if (other || again) de.kuby.kubyplugins.util.MenuSounds.open(p, title);
+        return other || again;
     }
 
     /** Von Sfx: in dieser Menü-Aktion lief schon ein Ton. */
@@ -224,23 +296,11 @@ public final class UiDialog {
 
     /** Baut den Dialog (ohne ihn zu zeigen); viewer null = ohne Klicks (Selbsttest). */
     public static Dialog dialog(Player player, Canvas canvas, int minHeight) {
-        Component body = canvas.build(player);
-        int lines = countLines(body);
-        int want = (minHeight + 8) / 9;
-        if (lines < want) {
-            TextComponent.Builder b = Component.text().append(body);
-            for (int i = lines; i < want; i++) b.append(Component.newline()).append(Ui.space(canvas.width()));
-            body = b.build();
-        }
-        DialogBase base = DialogBase.builder(canvas.heading())
-                .canCloseWithEscape(true)
-                // Paper verlangt: ein Dialog, der nach Klicks offen bleibt (NONE), darf das Spiel nicht pausieren
-                .pause(false)
-                .afterAction(DialogBase.DialogAfterAction.NONE)
-                .body(List.of(DialogBody.plainMessage(body, Math.min(1024, canvas.width() + 64))))
-                .build();
+        Component body = pad(canvas.build(player), (minHeight + 8) / 9, canvas.width());
+        DialogBase base = base(canvas, body);
         Dialog d = Dialog.create(b -> b.empty().base(base).type(DialogType.serverLinks(null, 1, 100)));
         CANVAS.put(d, canvas);
+        LINES.put(d, countLines(body));
         return d;
     }
 

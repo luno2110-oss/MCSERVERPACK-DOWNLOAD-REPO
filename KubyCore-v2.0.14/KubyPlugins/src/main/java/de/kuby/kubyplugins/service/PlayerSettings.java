@@ -158,6 +158,8 @@ public final class PlayerSettings {
                 "Permanent display in the action bar. Important messages always get through.", ACTIONBAR, ALL);
         add("sounds", Tab.DISPLAY, "Sounds", "Sounds",
                 "Klick-, Erfolgs- und Hinweis-Sounds.", "Click, success and notice sounds.", true);
+        add("menu.anim", Tab.DISPLAY, "Menü-Animation", "Menu animation",
+                "Fenster bauen sich beim Öffnen kurz auf.", "Windows build up briefly when they open.", true);
         add("particles", Tab.DISPLAY, "Partikel & Effekte", "Particles & effects",
                 "Partikel von Hüten, Teleports, Casino und Kisten.", "Particles from hats, teleports, casino and crates.", true);
         add("nightvision", Tab.DISPLAY, "Nachtsicht", "Night vision",

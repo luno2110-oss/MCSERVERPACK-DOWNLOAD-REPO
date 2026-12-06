@@ -16,7 +16,15 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [x] Sound-Unterschiede je Menü (v2.07, `MenuSounds`): beim Öffnen klingt jede Menüfamilie anders, erkannt am Fenstertitel. Läden Ladenglocke (zwei Töne), Casino Glockenspiel mit Amethyst, Bank/Börse Tresor-Riegel, Fortschritt (Pässe, Quests, Erfolge, Ränge) Zaubertisch, Kampf (Duell, Turnier, Kopfgeld) Netherit-Rüstung, Skyblock luftiger Allay, Jobs/Verzauberungen Schmiedetisch, Angeln Platschen, Haustiere Allay, Kosmetik/Profil Amethyst, Freunde/Team/Homes Flöte, Kisten/Schlüssel Truhe, Admin Eisenfalltür, Hilfe/Guide/Regeln/Einstellungen Buchseite, Hauptmenü Elytra-Rauschen. Blättern im selben Menü bleibt beim leisen Klick, schnelle Animationen (Roulette, Rennen) und die 10-s-Aktualisierung der Börse bleiben still; abschaltbar wie alle Töne
 - [ ] Einführung bauen
 - [ ] Cosmetics überarbeiten (wartet auf einen Blender-Skill; Modelle mit ChatGPT/Blender)
-- [ ] Animationen, möglichst beim Öffnen eines Menüs (statt einfach da zu sein)
+- [x] Animationen beim Öffnen eines Menüs (statt einfach da zu sein; v2.07, ungetestet im Spiel): geht ein anderes Menü auf
+  (gleiche Regel wie beim Öffnen-Klang: anderer Titel oder nach einer Pause neu geöffnet), baut es sich in 4 Ticks auf.
+  Zuerst stehen Kästen und Rahmen, dann läuft eine Welle von oben links nach unten rechts über Knöpfe, Balken, Icons,
+  Text und Leuchten; Icons an der Wellenkante liegen 2 px höher und fallen im nächsten Bild an ihren Platz. Danach
+  kommt das fertige Menü mit den gültigen Klicks (die Zwischenbilder haben keine Klicks und genau die Höhe des
+  Menüs, damit nichts springt). Ohne Animation: Blättern im selben Menü, Live-Aktualisierungen (Börse), schnelle
+  Spiel-Animationen, Fenster mit Eingabefeldern, Bedrock. Abschaltbar: config `ui.open-animation`, Einstellung
+  „Menü-Animation“ (Anzeige). Code: `Canvas#revealFrame`, `UiDialog#animate`; SELFTEST baut die Zwischenbilder
+  aller Menüs mit und prüft die Höhe
 - [ ] Scrollen: kleine Funken am Schieber wie Reibung, Klang wie hohle Holz-Zahnräder
 - [x] Juwelenshop-Icons Pixel für Pixel analysiert, daraus Workflow und Skill `juwelen-icon` (v2.07): Messwerkzeug `tools/icon_db/analyze_icons.py` (Palette und Rauschen, Materialien und Rampen, selektive Kontur und ihre Tönung, Fase, Innenlinien, Licht, Glanz, Funkeln, Dichte, Einzelpixel-Rollen, Symmetrie), Deutung `tools/icon_db/STIL_JUWELEN.md`, Zeichen-Kit `juwelen_kit.py` (Material und Lichtstufe je Pixel, render setzt Fase, getönte Kontur, Funkeln, Rauschen), Prüfung `icon_check.py` gegen die Spannen der 10 Referenzen; Beweis-Icon Münze mit Saphir: 0 Abweichungen
 - [~] 5 Test-Icons mit dem Skill `juwelen-icon` (v2.07, `tools/icon_db/juwelen_test5.py`, Bilder in `tools/icon_db/juwelen/test5`): Kaiser-Rang (Amethyst-Schild), Quests-Menü (Schriftrolle), Einstellungen-UI (Zahnrad 18 px), XP-Booster (Trank im Glas), Bug-Jäger-Pokal; je 0 Fehler, 0 bis 2 begründete Abweichungen. Kit erweitert: `fill` für beliebige Formen (Fase nicht doppelt), Materialien Amethyst, Pergament, Glas. Noch nicht im Pack, wartet auf Urteil des Besitzers

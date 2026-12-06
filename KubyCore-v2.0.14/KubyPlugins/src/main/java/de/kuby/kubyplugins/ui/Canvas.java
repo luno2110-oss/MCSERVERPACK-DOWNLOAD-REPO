@@ -74,6 +74,13 @@ public final class Canvas {
         boolean overlaps(Glyph o) {
             return x < o.x + o.w && o.x < x + w && top < o.bottom && o.top < bottom;
         }
+
+        /** Dasselbe Zeichen um dy verschoben (Öffnen-Animation). */
+        Glyph moved(int dy) {
+            Glyph g = new Glyph(kind, x, y + dy, w, h, advance, z, chars, color, bold, minShift, maxShift, top + dy, bottom + dy);
+            g.plain = plain;
+            return g;
+        }
     }
 
     private record Region(int x, int y, int w, int h, Consumer<Player> onClick, Component hover, String url) {
@@ -997,6 +1004,44 @@ public final class Canvas {
 
     public int topMargin() {
         return topMargin;
+    }
+
+    // =================================================================================================================
+    // Öffnen-Animation (UiDialog spielt die Bilder beim ersten Öffnen eines Menüs ab)
+    // =================================================================================================================
+
+    /** Breite der Welle (Anteil), in der Icons gerade „landen“. */
+    private static final double REVEAL_EDGE = 0.2;
+
+    /**
+     * Ein Bild der Öffnen-Animation, t von 0 bis 1: Kästen und Rahmen stehen sofort, alles darüber (Knöpfe, Balken,
+     * Icons, Text, Leuchten) erscheint als Welle von oben links nach unten rechts. Icons an der Wellenkante liegen
+     * noch 2 px höher und fallen im nächsten Bild an ihren Platz. Ohne Klicks (nur zum Anschauen).
+     */
+    public Canvas revealFrame(double t) {
+        Canvas c = new Canvas(width);
+        c.heading = heading;
+        c.regions.addAll(regions);
+        c.frames.addAll(frames);
+        int maxY = 1, maxX = 1;
+        for (Glyph g : glyphs) {
+            maxY = Math.max(maxY, g.bottom);
+            maxX = Math.max(maxX, g.x + g.w);
+        }
+        double span = maxY + 0.35 * maxX;
+        for (Glyph g : glyphs) {
+            if (g.kind == Kind.BG && g.z <= Z_BOX) {
+                c.glyphs.add(g);
+                continue;
+            }
+            double k = (Math.max(0, g.top) + 0.35 * Math.max(0, g.x)) / span;
+            if (k > t) continue;
+            boolean edge = k > t - REVEAL_EDGE && (g.kind == Kind.ICON || g.kind == Kind.ITEM || g.kind == Kind.HEAD);
+            Glyph out = edge ? g.moved(-2) : g;
+            c.glyphs.add(out);
+            if (flat.contains(g)) c.flat.add(out);
+        }
+        return c;
     }
 
     /** Ordnet die Zeichen den Zeilen zu und baut den Text. Klicks gelten für diesen Spieler bis zum nächsten Menü. */
