@@ -79,6 +79,7 @@ public final class Canvas {
         Glyph moved(int dy) {
             Glyph g = new Glyph(kind, x, y + dy, w, h, advance, z, chars, color, bold, minShift, maxShift, top + dy, bottom + dy);
             g.plain = plain;
+            g.line = line;
             return g;
         }
     }
@@ -1019,7 +1020,9 @@ public final class Canvas {
      * noch 2 px höher und fallen im nächsten Bild an ihren Platz. Ohne Klicks (nur zum Anschauen).
      */
     public Canvas revealFrame(double t) {
+        layout();                                // Zeilen wie im fertigen Menü (sonst rutscht ein Kasten ohne Text darüber tiefer)
         Canvas c = new Canvas(width);
+        c.fixedLines = true;
         c.heading = heading;
         c.regions.addAll(regions);
         c.frames.addAll(frames);
@@ -1036,12 +1039,30 @@ public final class Canvas {
             }
             double k = (Math.max(0, g.top) + 0.35 * Math.max(0, g.x)) / span;
             if (k > t) continue;
-            boolean edge = k > t - REVEAL_EDGE && (g.kind == Kind.ICON || g.kind == Kind.ITEM || g.kind == Kind.HEAD);
+            int shift = g.y - g.line * LINE;
+            boolean edge = k > t - REVEAL_EDGE && (g.kind == Kind.ICON || g.kind == Kind.ITEM || g.kind == Kind.HEAD)
+                    && g.line >= 0 && shift - 2 >= g.minShift;
             Glyph out = edge ? g.moved(-2) : g;
             c.glyphs.add(out);
             if (flat.contains(g)) c.flat.add(out);
         }
         return c;
+    }
+
+    /** Zwischenbild der Öffnen-Animation: Zeilen kommen vom fertigen Menü, nicht neu verteilen. */
+    private boolean fixedLines;
+
+    /** Zeilen aller Zeichen festlegen (Ebenen und Effekte). */
+    private void layout() {
+        assignLines();
+        int maxLine = 0;
+        for (Glyph g : glyphs) if (g.kind != Kind.FX) maxLine = Math.max(maxLine, g.line);
+        // Effekte zuletzt: in die späteste Zeile, aus der sie ihren Kasten noch erreichen (liegen so über allem)
+        for (Glyph g : glyphs) {
+            if (g.kind != Kind.FX) continue;
+            int line = Math.min(maxLine, Math.floorDiv(g.y - FX_DY_MIN, LINE));
+            g.line = g.y - line * LINE <= FX_DY_MAX && line >= 0 ? line : -1;
+        }
     }
 
     /** Ordnet die Zeichen den Zeilen zu und baut den Text. Klicks gelten für diesen Spieler bis zum nächsten Menü. */
@@ -1058,15 +1079,9 @@ public final class Canvas {
                 }
             }
         }
-        assignLines();
+        if (!fixedLines) layout();
         int maxLine = 0;
-        for (Glyph g : glyphs) if (g.kind != Kind.FX) maxLine = Math.max(maxLine, g.line);
-        // Effekte zuletzt: in die späteste Zeile, aus der sie ihren Kasten noch erreichen (liegen so über allem)
-        for (Glyph g : glyphs) {
-            if (g.kind != Kind.FX) continue;
-            int line = Math.min(maxLine, Math.floorDiv(g.y - FX_DY_MIN, LINE));
-            g.line = g.y - line * LINE <= FX_DY_MAX && line >= 0 ? line : -1;
-        }
+        for (Glyph g : glyphs) maxLine = Math.max(maxLine, g.line);
         List<List<Glyph>> lines = new ArrayList<>();
         for (int i = 0; i <= maxLine; i++) lines.add(new ArrayList<>());
         for (Glyph g : glyphs) if (g.line >= 0) lines.get(g.line).add(g);
