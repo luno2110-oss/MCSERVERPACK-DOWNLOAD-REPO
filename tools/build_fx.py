@@ -43,10 +43,11 @@ EFFECTS = {
     "band_violet": (1, 0, 0, "E8C8FF", 160),
     "ring_gold_soft": (0, 3, 1, "FFC84A", 100),
     "ring_violet_soft": (0, 3, 1, "C070FF", 100),
-    # Neon-Röhre (Art 4) nur für ganz Besonderes: Rand leuchtet, flackert kurz (1), Farbverlauf rundum (2)
-    "neon_legend": (4, 6, 3, ("FF7A1F", "FFD84A"), 120),
-    "neon_violet": (4, 6, 3, ("B54CFF", "FF5CD0"), 120),
-    "neon_pink": (4, 6, 3, ("FF3F9A", "FFB13F"), 120),
+    # Neon-Röhre (Art 4) für das beste Preis-Leistungs-Angebot: Rand leuchtet ruhig mit Farbverlauf rundum (2);
+    # Schalter 1 (kurzes Flackern) ist aus: im Spiel sah die Röhre dann wie halb kaputt aus
+    "neon_legend": (4, 6, 2, ("FF7A1F", "FFD84A"), 120),
+    "neon_violet": (4, 6, 2, ("B54CFF", "FF5CD0"), 120),
+    "neon_pink": (4, 6, 2, ("FF3F9A", "FFB13F"), 120),
     "dot_amber": (2, 3, 0, "FFC23A", 30),
     "dot_green": (2, 3, 0, "6CE86E", 40),
 }

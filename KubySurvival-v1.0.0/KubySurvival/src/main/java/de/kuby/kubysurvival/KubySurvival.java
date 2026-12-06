@@ -370,6 +370,8 @@ public final class KubySurvival extends JavaPlugin {
         claims = new ClaimService(this, core);
         claimTool = new ClaimTool(this);
         jobs = new JobService(this, core);
+        // Angebote in den Shops von KubyCore können Tokens schenken (config angebote, extra;tokens:N)
+        de.kuby.kubyplugins.service.ShopOffers.tokenSink = (id, n) -> jobs.addTokens(id, n);
         quests = new QuestService(this, core);
         questsSmp = new QuestService(this, core, de.kuby.kubyplugins.service.ModeService.SMP);
         questsSkyblock = new QuestService(this, core, de.kuby.kubyplugins.service.ModeService.SKYBLOCK);

@@ -25,6 +25,8 @@ public final class ChestBg {
         int t = THEMES.indexOf(theme);
         if (t < 0 || rows < 1 || rows > 6) return title;
         String bg = "" + (char) (0xE000 + 8 * t + rows) + "";
-        return Component.text(bg).font(FONT).append(title);
+        // Hintergrund und Titel nebeneinander: hängt der Titel am Hintergrund-Zeichen, erbt er dessen Schrift (nur
+        // Hintergrund-Bilder, keine Buchstaben) und zeigt Rechtecke (v2.07, Abholboxen)
+        return Component.text().append(Component.text(bg).font(FONT)).append(title).build();
     }
 }

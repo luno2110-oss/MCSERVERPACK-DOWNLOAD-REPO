@@ -9,6 +9,32 @@ Stand: **v2.07** (ungetestet)
 Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wichtigkeit.
 
 **Wünsche des Besitzers bis zur Beta (06.12., Reihenfolge wie genannt)**
+- [~] **Runde 06.12. abends** (Screenshots des Besitzers)
+  - [x] Abholbox und alle Truhen-Menüs: Titel zeigte Rechtecke (erbte die Hintergrund-Schrift `kuby:chest`), jetzt eigene Schrift
+  - [x] Angeln „Rute & Upgrades“: Schatzsinn-Zeile verrutscht. Ursache: das Pack zeigte Vanilla-Icons direkt aus der
+    Vanilla-Textur (`minecraft:item/heart_of_the_sea`); ist sie im Client anders (andere Version, anderes Pack), wird das
+    Icon zur Linie und alles dahinter in der Zeile verschiebt sich. Jetzt bringt das Pack alle 165 Vanilla-Icons als eigene
+    Kopie mit (`kuby:k/v/…`), das passiert in keinem Menü mehr
+  - [x] Neon-Rahmen: ruhig statt flackernd (das Flackern sah wie kaputt aus) und mit neuer Bedeutung: **bestes
+    Preis-Leistungs-Verhältnis** der Seite (`ShopArt.bestValue`, mindestens 1 % vor dem Zweitbesten) mit Schild
+    „★ Bester Wert“. XP-Shop: Geld, Juwelen, Booster; Juwelenshop-Pakete: Inhalt einzeln gerechnet (Schild „Bester Wert
+    · -x %“); Chip-Shop: Booster. Ränge haben kein Neon mehr. Paketpreise SMP angepasst, damit jedes Paket billiger ist
+    als sein Inhalt einzeln (Profi 2.750 → 1.400, Ultimate 5.000 → 2.900; vorher war Profi teurer als die Keys einzeln)
+  - [x] Shop-Bilder aus dem GPT-Icon-Bogen (Satz `gi_`, 56 Bilder im Pack): Geld Münzen → Barren → Goldsack → Goldlore,
+    Juwelen Juwel → Edelsteine → Juwelenbeutel → **Juwelenlore (neu, aus der Diamantlore umgefärbt,
+    `tools/icon_db/make_jewel_cart.py`)**, Booster als Tränke (XP grün, XP x3 violett, Verkauf blau, Verkauf x2 rot).
+    XP-Shop und Chip-Shop automatisch, im Juwelenshop per `icon: gi_<name>`
+  - [x] **Angebote** im Juwelen-, XP- und Token-Shop (`angebote.liste`, `service/ShopOffers`): Bedingungen Datum (auch
+    über Neujahr), Monat, Quartal, Wochentag, Spielerzahl online, Ostern, Black Friday; Arten „mehr“ (mehr Geld/Juwelen/
+    Keys zum selben Preis), „rabatt“ und „extra“ (XP, Cash oder Tokens dazu). Ware mit Angebot: Neon-Rahmen und Schild
+    („★ -20 %“). Voreingestellt: Weihnachten +30 %, Silvester -20 %, Black Friday -30 %, Ostern +500 XP, Halloween +20 %,
+    Valentin +5.000 $, 3. Oktober -15 %, ab 25 Spielern +250 XP, Sommer +5 Tokens, Q4 Juwelenshop +10 %, Wochenende mit
+    10+ Spielern XP-Shop +15 %. SELFTEST prüft die Regeln und die Feiertags-Erkennung
+  - [ ] Beta: Cosmetics, Möbel und Pets sperren
+  - [ ] Zurück-Knopf in jedem Menü
+  - [ ] Scrollbalken eigene Textur, kein unnötiges Scrollen
+  - [ ] Trade-Menü als eigene UI (Handelstisch statt Liste)
+  - [ ] Öffnen-Animation flüssiger
 - [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
   gegen Juwelen“). Alle Keys sind virtuell und gelten im Modus (`/keys`, `/crate`). Quellen je Modus:
   - Quests (Survival, SMP, Skyblock): optionales 9. Feld `key:art:N` (mehrere mit Komma). Alle Wochenaufträge geben einen

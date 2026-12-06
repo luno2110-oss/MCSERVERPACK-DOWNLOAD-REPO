@@ -488,6 +488,25 @@ final class SelfTest {
             else fails.add("Kisten " + mode + ": " + bad);
         }
 
+        // Shop-Angebote (v2.07): Regeln lesbar, Feiertage, Q4, Ostern, Black Friday und Spielerzahl richtig erkannt
+        try {
+            String err = plugin.shopOffers().check();
+            if (err == null) {
+                ok[0]++;
+                plugin.getLogger().info("[Angebote] " + plugin.getConfig().getStringList("angebote.liste").size()
+                        + " Regeln ok, heute aktiv: juwelen " + plugin.shopOffers().running("juwelen").size() + ", xp "
+                        + plugin.shopOffers().running("xp").size() + ", token " + plugin.shopOffers().running("token").size());
+            } else {
+                fails.add("Angebote: " + err);
+            }
+            if (de.kuby.kubyplugins.ui.ShopArt.bestValue(java.util.List.of(new long[]{1000, 500}, new long[]{5000, 2300},
+                    new long[]{100000, 40000})) != 2) fails.add("Angebote: bestes Preis-Leistungs-Verhältnis falsch");
+            if (de.kuby.kubyplugins.ui.ShopArt.money(3) == null || de.kuby.kubyplugins.ui.ShopArt.jewels(3) == null
+                    || de.kuby.kubyplugins.ui.ShopArt.booster("xp:2:30") == null) fails.add("Shop-Bilder (GI_*) fehlen im Pack");
+        } catch (Throwable t) {
+            fails.add("Angebote: " + t);
+        }
+
         // Key-Quellen (v2.07): jede Key-Art einer Kiste lässt sich kostenlos erspielen und (außer Vote) mit Juwelen kaufen
         try {
             org.bukkit.configuration.file.FileConfiguration kc = plugin.getConfig();

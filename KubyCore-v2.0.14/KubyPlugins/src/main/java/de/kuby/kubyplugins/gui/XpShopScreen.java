@@ -80,7 +80,12 @@ public final class XpShopScreen {
     }
 
     /** Zeile: price = Preis mal Menge, info = zweite Zeile (Bestand, Restzeit …). */
-    public record Row(Offer offer, long price, State state, int amount, String info) {}
+    public record Row(Offer offer, long price, State state, int amount, String info,
+                      de.kuby.kubyplugins.service.ShopOffers.Deal deal) {
+        public Row(Offer offer, long price, State state, int amount, String info) {
+            this(offer, price, state, amount, info, null);
+        }
+    }
 
     /** category null = Übersicht. boosters: laufende persönliche Booster (oder leer). */
     public record View(String mode, boolean english, long xp, Category category, List<Category> categories,
@@ -329,12 +334,40 @@ public final class XpShopScreen {
             for (int i = page * PER_PAGE; i < Math.min(all.size(), (page + 1) * PER_PAGE); i++) {
                 Offer o = all.get(i);
                 int n = "KEY".equals(o.kind()) ? amounts.getOrDefault(id, Map.of()).getOrDefault(o.id(), 1) : 1;
-                long price = o.price() * n;
+                de.kuby.kubyplugins.service.ShopOffers.Deal deal = deal(cat.id(), o);
+                long price = deal == null ? o.price() * n : deal.price(o.price() * n);
                 State st = xp < price ? State.MISSING : o.id().equals(armed.get(id)) ? State.ARMED : State.BUY;
-                rows.add(new Row(o, price, st, n, info(p, mode, o, en)));
+                String info = info(p, mode, o, en);
+                if (deal != null && deal.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE) info = moreInfo(o, n, deal, en, info);
+                rows.add(new Row(o, price, st, n, info, deal));
             }
         }
         return new View(mode, en, xp, cat, cats, rows, page, pageCount, boosters(id, en));
+    }
+
+    /** Laufendes Angebot für eine Ware (Kategorie, Art oder ID passt). */
+    private de.kuby.kubyplugins.service.ShopOffers.Deal deal(String category, Offer o) {
+        de.kuby.kubyplugins.service.ShopOffers so = plugin.shopOffers();
+        de.kuby.kubyplugins.service.ShopOffers.Deal d = so == null ? null : so.deal("xp", category, o.kind(), o.id());
+        // „mehr“ geht nur bei Mengen (Geld, Juwelen, Keys)
+        if (d != null && d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE
+                && !List.of("COINS", "JEWELS", "KEY", "TEAMBANK").contains(o.kind())) return null;
+        return d;
+    }
+
+    /** Zeile für „mehr zum selben Preis“: was man jetzt bekommt. */
+    private static String moreInfo(Offer o, int n, de.kuby.kubyplugins.service.ShopOffers.Deal d, boolean en, String fallback) {
+        try {
+            if ("KEY".equals(o.kind())) {
+                long more = d.amount(n) - n;
+                return more > 0 ? (en ? "Deal: " : "Angebot: ") + "+" + more + (en ? " free key" : " Key gratis") + (more > 1 && en ? "s" : "")
+                        : (en ? "Deal from 2 keys: more keys" : "Angebot ab 2 Keys: mehr Keys");
+            }
+            long v = Long.parseLong(o.value().replace(".", "").trim());
+            return (en ? "Deal: " : "Angebot: ") + Msg.coins(d.amount(v)) + (en ? " instead of " : " statt ") + Msg.coins(v);
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     private String boosters(UUID id, boolean en) {
@@ -443,7 +476,8 @@ public final class XpShopScreen {
             return false;
         }
         int n = "KEY".equals(o.kind()) ? amounts.getOrDefault(id, Map.of()).getOrDefault(o.id(), 1) : 1;
-        long price = o.price() * n;
+        de.kuby.kubyplugins.service.ShopOffers.Deal deal = deal(o.category(), o);
+        long price = deal == null ? o.price() * n : deal.price(o.price() * n);
         StatsService.Stats s = plugin.stats().get(id);
         if (s.xp < price) {
             Sfx.play(plugin, p, Sfx.Kind.ERROR);
@@ -463,7 +497,7 @@ public final class XpShopScreen {
         }
         armed.remove(id);
         armedAt.remove(id);
-        String err = give(p, mode, o, n);
+        String err = give(p, mode, o, n, deal);
         if (err != null) {
             Sfx.play(plugin, p, Sfx.Kind.ERROR);
             Msg.send(p, "<red>" + err);
@@ -471,6 +505,7 @@ public final class XpShopScreen {
         }
         s.xp -= price;
         plugin.stats().save();
+        if (deal != null && plugin.shopOffers() != null) plugin.shopOffers().giveExtra(p, deal);
         Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
         Msg.send(p, (en ? "<green>Bought: <white>" : "<green>Gekauft: <white>") + (n > 1 ? n + "x " : "") + o.name(en)
                 + " <gray>(-" + Msg.coins(price) + " XP)");
@@ -478,21 +513,30 @@ public final class XpShopScreen {
     }
 
     /** Liefert ein Angebot. Fehlermeldung oder null. */
-    private String give(Player p, String mode, Offer o, int n) {
+    private String give(Player p, String mode, Offer o, int n, de.kuby.kubyplugins.service.ShopOffers.Deal deal) {
         UUID id = p.getUniqueId();
+        boolean more = deal != null && deal.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE;
         try {
             switch (o.kind()) {
-                case "COINS" -> plugin.economy().deposit(id, Long.parseLong(o.value().replace(".", "")));
-                case "JEWELS" -> plugin.jewels().add(id, Long.parseLong(o.value().replace(".", "")));
+                case "COINS" -> {
+                    long v = Long.parseLong(o.value().replace(".", ""));
+                    plugin.economy().deposit(id, more ? deal.amount(v) : v);
+                }
+                case "JEWELS" -> {
+                    long v = Long.parseLong(o.value().replace(".", ""));
+                    plugin.jewels().add(id, more ? deal.amount(v) : v);
+                }
                 case "KEY" -> {
-                    if (!plugin.keys().give(id, mode, o.value(), n)) return "Diesen Schlüssel gibt es nicht (keys.types).";
+                    int keys = more ? (int) deal.amount(n) : n;
+                    if (!plugin.keys().give(id, mode, o.value(), keys)) return "Diesen Schlüssel gibt es nicht (keys.types).";
                 }
                 case "BOOSTER" -> {
                     String[] b = o.value().split(":");
                     plugin.booster().grant(id, b[0], Double.parseDouble(b[1]), Integer.parseInt(b[2]));
                 }
                 case "TEAMBANK" -> {
-                    String err = plugin.teams().addToBank(id, Long.parseLong(o.value().replace(".", "")));
+                    long v = Long.parseLong(o.value().replace(".", ""));
+                    String err = plugin.teams().addToBank(id, more ? deal.amount(v) : v);
                     if (err != null) return err;
                 }
                 case "ITEM" -> {
@@ -613,12 +657,28 @@ public final class XpShopScreen {
         c.text(42, 26, Canvas.fit(cat.line(en), false, 240), SUB, false);
         balance(c, v.xp(), en);
         int y = 49;
+        // Neon nur für das beste Preis-Leistungs-Verhältnis der Seite (Geld, Juwelen, Booster)
+        List<long[]> vp = new ArrayList<>();
+        for (Row r : v.rows()) vp.add(valueOf(r));
+        int best = de.kuby.kubyplugins.ui.ShopArt.bestValue(vp);
+        int i0 = 0;
         for (Row r : v.rows()) {
             Offer o = r.offer();
             KitData.Box b = JewelShopScreen.box(cat.style());
             c.box(0, y, W, 50, b);
-            c.item(8, y + 9, material(o.icon(), Material.CHEST), true, KitData.Icon.CHEST);
-            c.text(48, y + 9, Canvas.fit(o.name(en).toUpperCase(Locale.GERMAN), true, 216), cat.color(), true);
+            boolean isBest = i0++ == best;
+            // laufendes Angebot (Feiertag, Q4 …) oder bestes Preis-Leistungs-Verhältnis: Neon-Rahmen
+            if (r.deal() != null || isBest) c.highlight(0, y, W, 50, neonFor(cat.style()));
+            KitData.Sprite art = art(o, v.rows());
+            if (art != null) c.sprite(24 - (art.width + 1) / 2, y + 25 - (art.height + 1) / 2, art);
+            else c.item(8, y + 9, material(o.icon(), Material.CHEST), true, KitData.Icon.CHEST);
+            String nm = Canvas.fit(o.name(en).toUpperCase(Locale.GERMAN), true, 216);
+            c.text(48, y + 9, nm, cat.color(), true);
+            if (r.deal() != null || isBest) {
+                String tag = r.deal() != null ? "★ " + r.deal().badge(en) : en ? "★ BEST VALUE" : "★ BESTER WERT";
+                int tx = 48 + Canvas.width(nm, true) + 6;
+                if (tx + Canvas.width(tag, false) < 262) c.text(tx, y + 9, tag, TextColor.color(0xFFE27A), false);
+            }
             c.text(48, y + 21, Canvas.fit(o.line(en), false, 216), DESC, false);
             if ("KEY".equals(o.kind())) {
                 c.text(48, y + 34, en ? "Amount" : "Menge", SUB, false);
@@ -653,6 +713,62 @@ public final class XpShopScreen {
             }
         }
         return c;
+    }
+
+    /** Wert und Preis für den Preis-Leistungs-Vergleich; null = nicht vergleichbar. */
+    private static long[] valueOf(Row r) {
+        Offer o = r.offer();
+        try {
+            return switch (o.kind()) {
+                case "COINS", "JEWELS", "TEAMBANK" -> new long[]{Long.parseLong(o.value().trim()), r.price()};
+                case "BOOSTER" -> {
+                    // Zusatz-Minuten: (Faktor - 1) x Minuten, bei mehreren die Summe
+                    double sum = 0;
+                    for (String part : o.value().split("\\+")) {
+                        String[] p = part.split(":");
+                        if (p.length >= 3) sum += (Double.parseDouble(p[1]) - 1) * Double.parseDouble(p[2]);
+                    }
+                    yield new long[]{Math.round(sum * 100), r.price()};
+                }
+                default -> null;
+            };
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** Bild aus dem Icon-Bogen: Geld und Juwelen in Stufen, Booster als Trank; "gi:<name>" im Icon-Feld erzwingt eines. */
+    static KitData.Sprite art(Offer o, List<Row> rows) {
+        String icon = o.icon() == null ? "" : o.icon();
+        if (icon.toLowerCase(Locale.ROOT).startsWith("gi:")) return de.kuby.kubyplugins.ui.ShopArt.sprite("GI_" + icon.substring(3));
+        switch (o.kind()) {
+            case "COINS", "JEWELS", "TEAMBANK" -> {
+                List<Long> all = new ArrayList<>();
+                long me;
+                try {
+                    me = Long.parseLong(o.value().trim());
+                    for (Row r : rows) if (r.offer().kind().equals(o.kind())) all.add(Long.parseLong(r.offer().value().trim()));
+                } catch (NumberFormatException e) {
+                    return null;
+                }
+                int t = de.kuby.kubyplugins.ui.ShopArt.tier(me, all);
+                return "JEWELS".equals(o.kind()) ? de.kuby.kubyplugins.ui.ShopArt.jewels(t) : de.kuby.kubyplugins.ui.ShopArt.money(t);
+            }
+            case "BOOSTER" -> {
+                return de.kuby.kubyplugins.ui.ShopArt.booster(o.value());
+            }
+            default -> {
+                return null;
+            }
+        }
+    }
+
+    static Canvas.Highlight neonFor(String style) {
+        return switch (style) {
+            case "violet", "devil" -> Canvas.Highlight.NEON_VIOLET;
+            case "red", "legend" -> Canvas.Highlight.NEON_PINK;
+            default -> Canvas.Highlight.NEON_LEGEND;
+        };
     }
 
     /** XP-Symbol und Preis, zusammen mittig um cx. */

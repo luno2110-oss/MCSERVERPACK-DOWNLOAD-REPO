@@ -611,8 +611,8 @@ public final class Canvas {
      *   liegende Kacheln nacheinander, wie eine Welle)</li>
      *   <li>FEATURED_GOLD / FEATURED_VIOLET: das eine Spitzen-Angebot einer Seite (höchster Rang, bestes Paket,
      *   exklusiv), dazu ein schmales Leuchten mit Funke rundum</li>
-     *   <li>NEON_*: nur das Kronjuwel eines Shops (der teuerste Rang überhaupt, das größte Paket): der Rand wird
-     *   eine leuchtende Neon-Röhre mit Farbverlauf, die summt und ab und zu kurz flackert</li>
+     *   <li>NEON_*: das beste Preis-Leistungs-Verhältnis einer Seite (ShopArt#bestValue) oder ein laufendes Angebot
+     *   (ShopOffers): der Rand wird eine ruhig leuchtende Neon-Röhre mit Farbverlauf</li>
      * </ul>
      */
     public enum Highlight { GLINT_GOLD, FEATURED_GOLD, FEATURED_VIOLET, NEON_LEGEND, NEON_VIOLET, NEON_PINK }

@@ -95,6 +95,33 @@ trophies:
 xp:
   per-kill: 20
 
+# Angebote im Juwelen-, XP- und Token-Shop (service/ShopOffers): an Feiertagen, in Q4, an Weihnachten, im Sommer, bei
+# vielen Spielern online usw. Waren mit Angebot bekommen im Shop ein Schild (z. B. „-20 %“) und den Neon-Rahmen.
+# Regel: "id;Name|Name EN;Bedingung;Shops;Art;Wert;Ziel"
+#   Bedingung (mehrere mit &): immer, datum:MM-TT..MM-TT (auch über Neujahr), monat:6,7,8, quartal:4, wochentag:SA,SO,
+#     spieler:20 (ab so vielen online), ostern:-2..1 (Tage um Ostersonntag), blackfriday (Fr bis Mo nach Thanksgiving)
+#   Shops: juwelen, xp, token (mit Komma) oder *
+#   Art;Wert: mehr;25 (25 % mehr Geld/Juwelen/Keys zum selben Preis), rabatt;20 (20 % billiger),
+#     extra;xp:500 | extra;cash:5000 | extra;tokens:20 (beim Kauf geschenkt)
+#   Ziel: * oder Kategorien, Arten, IDs mit Komma: XP-Shop geld, juwelen, keys, booster … bzw. COINS, JEWELS, KEY, BOOSTER;
+#     Juwelenshop ranks, crates, packs, pass; Token-Shop die Bereiche (Claim-Blöcke, Booster, Rucksack …)
+# Gelten mehrere Regeln für dieselbe Ware, zählt die erste (spezielle Feiertage also vor die allgemeinen stellen).
+angebote:
+  aktiv: true
+  zeitzone: "Europe/Berlin"
+  liste:
+    - "weihnachten;Weihnachts-Angebot|Christmas deal;datum:12-20..12-26;*;mehr;30;geld,juwelen,crates,packs,COINS,JEWELS,KEY"
+    - "silvester;Silvester-Rabatt|New Year sale;datum:12-27..01-03;*;rabatt;20;*"
+    - "blackfriday;Black Friday;blackfriday;*;rabatt;30;*"
+    - "ostern;Oster-Angebot|Easter deal;ostern:-2..1;*;extra;xp:500;*"
+    - "halloween;Halloween-Angebot|Halloween deal;datum:10-28..11-01;*;mehr;20;*"
+    - "valentin;Valentins-Angebot|Valentine deal;datum:02-13..02-15;*;extra;cash:5000;*"
+    - "einheit;Feiertags-Rabatt|Holiday sale;datum:10-03;*;rabatt;15;*"
+    - "ansturm;Ansturm-Bonus|Rush bonus;spieler:25;*;extra;xp:250;*"
+    - "sommer;Sommer-Angebot|Summer deal;monat:7,8;xp,token;extra;tokens:5;*"
+    - "q4;Q4-Angebot|Q4 deal;quartal:4;juwelen;mehr;10;crates,packs"
+    - "wochenende;Wochenend-Bonus|Weekend bonus;wochentag:SA,SO & spieler:10;xp;mehr;15;geld,juwelen"
+
 # XP-Shop (/xpshop, v2.05): nur in SMP und Skyblock (dort gibt es XP). Kategorien wie im Juwelenshop, je Modus eigene.
 # kategorien.<modus>: "id;Name|Name englisch;Icon (Item);Stil;#Farbe;Zeile|Zeile englisch"
 #   Stil: Kasten des Juwelenshops (gold, blue, red, violet, green, platin, cyborg, legend ...)
@@ -2135,7 +2162,8 @@ jewelshop:
 # Ränge: Reihenfolge von niedrig nach hoch; erkannt über LuckPerms group.<id> oder kuby.rank.<id>. Wer schon einen
 # Rang hat, zahlt beim Aufstieg nur den Unterschied. %player% = Käufer bzw. Beschenkter.
 # Kisten: Preis je Schlüssel, key = Schlüssel-Art aus keys.types (landet im SMP-Schlüsselkonto, /keys).
-# Pakete: contents "Schlüssel-Art;Anzahl" (Name und Farbe aus keys.types).
+# Pakete: contents "Schlüssel-Art;Anzahl" (Name und Farbe aus keys.types). Ein Paket sollte billiger sein als sein Inhalt
+# einzeln (Kisten-Preise oben): das mit dem größten Rabatt bekommt im Shop den Neon-Rahmen („Bester Wert“).
 jewelshop-smp:
   store-text: ""                # Text unter "Zum Store"; leer = jewels.store-url ohne https://
   ranks:
@@ -2242,14 +2270,14 @@ jewelshop-smp:
       style: blue
       icon: pack_profi
       color: "#62CAFC"
-      price: 2750
+      price: 1400
       contents: ["episch;3", "legendaer;1", "selten;2"]
     ultimate:
       name: "Ultimate"
       style: red
       icon: pack_ultimate
       color: "#FC7986"
-      price: 5000
+      price: 2900
       contents: ["legendaer;5", "episch;3", "selten;2", "keyall;2"]
 
 # Juwelenshop in Survival (/juwelenshop mit dem Pack KubyUI, Dialog wie in der Referenz; ohne Pack jewelshop.survival).

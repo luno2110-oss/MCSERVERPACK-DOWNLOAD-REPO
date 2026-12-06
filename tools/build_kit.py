@@ -1023,6 +1023,21 @@ def build(out, spaces, vroot, own_icons=(), small_icons=(), big_icons=(), sprite
     # ---- Icons ----
     # Vanilla-Texturen einzeln referenziert, eigene Icons in einem Bogen (ein Provider je Schrift und Größe)
     icons = build_icons(vroot)
+    # Vanilla-Bilder als eigene Kopie (erstes Bild, quadratisch) ins Pack: ändert eine neuere Client-Version oder ein
+    # anderes Pack die Vanilla-Textur (z. B. animiert, andere Größe), verrutschen sonst die Zeilen im Menü
+    if vroot:
+        os.makedirs(os.path.join(tex, "v"), exist_ok=True)
+        copied = []
+        for name, file in icons:
+            ns, p = file.split(":", 1)
+            img = Image.open(os.path.join(vroot, "assets", ns, "textures", p)).convert("RGBA")
+            img = img.crop((0, 0, img.width, img.width))
+            img.save(os.path.join(tex, "v", name + ".png"))
+            copied.append((name, "kuby:k/v/" + name + ".png"))
+        orig = dict(icons)
+        icons = copied
+    else:
+        orig = dict(icons)
     icon_chars = {}
     icon_adv = {}
     icon8 = {}
@@ -1030,8 +1045,8 @@ def build(out, spaces, vroot, own_icons=(), small_icons=(), big_icons=(), sprite
         assert i < 256, "zu viele Vanilla-Icons"
         base = VANILLA_BLOCKS[i // 128] + 2 * (i % 128)
         icon_chars[name] = (chr(base), chr(base + 1))    # 16 px, 32 px
-        icon_adv[name] = icon_advances(vroot, file)
-        icon8[name] = (chr(ICON8_FIRST + i), icon_advance8(vroot, file))     # 8 px
+        icon_adv[name] = icon_advances(vroot, orig[name])
+        icon8[name] = (chr(ICON8_FIRST + i), icon_advance8(vroot, orig[name]))     # 8 px
     cols = 16
     rows = max(1, (len(own_icons) + cols - 1) // cols)
     own_sheet = Image.new("RGBA", (16 * cols, 16 * rows), T)

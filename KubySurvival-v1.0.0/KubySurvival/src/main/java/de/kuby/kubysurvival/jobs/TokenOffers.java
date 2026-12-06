@@ -132,6 +132,45 @@ public final class TokenOffers {
         // Bauhelfer und Sonstiges (Config: MATERIAL;Anzahl;Preis)
         items(addon, out, "Bauhelfer", "tokens.build-helpers", List.of("LIGHT;16;3", "SCAFFOLDING;64;1", "SEA_LANTERN;16;2", "GLASS;64;1"));
         items(addon, out, "Sonstiges", "jobs.token-shop", List.of());
+        return withDeals(addon, out);
+    }
+
+    /**
+     * Angebote aus KubyCore (config angebote, Shop „token“, Ziel = Bereich oder Name): Rabatt senkt den Preis, Extra
+     * schenkt XP, Cash oder Tokens dazu. Beim Rabatt bekommt der Spieler den Unterschied kurz vor dem Kauf gutgeschrieben
+     * (die Kauf-Aktionen ziehen den vollen Preis ab); scheitert der Kauf, geht er wieder weg.
+     */
+    private static List<Offer> withDeals(KubySurvival addon, List<Offer> in) {
+        de.kuby.kubyplugins.service.ShopOffers so = addon.core().shopOffers();
+        if (so == null) return in;
+        List<Offer> out = new ArrayList<>();
+        for (Offer o : in) {
+            de.kuby.kubyplugins.service.ShopOffers.Deal d = o.price() > 0 && o.note() == null && o.enabled()
+                    ? so.deal("token", o.section(), o.name()) : null;
+            if (d == null || d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE) {
+                out.add(o);
+                continue;
+            }
+            long price = d.price(o.price());
+            long diff = o.price() - price;
+            Function<Player, String> buy = p -> {
+                UUID pid = p.getUniqueId();
+                if (diff > 0) addon.jobs().addTokens(pid, diff);
+                String err;
+                try {
+                    err = o.buy().apply(p);
+                } catch (RuntimeException e) {
+                    err = "Kauf fehlgeschlagen.";
+                }
+                if (err != null) {
+                    if (diff > 0) addon.jobs().takeTokens(pid, diff);
+                } else {
+                    so.giveExtra(p, d);
+                }
+                return err;
+            };
+            out.add(new Offer(o.section(), o.icon(), o.name(), "★ " + d.badge(false) + " · " + o.desc(), price, null, true, buy));
+        }
         return out;
     }
 

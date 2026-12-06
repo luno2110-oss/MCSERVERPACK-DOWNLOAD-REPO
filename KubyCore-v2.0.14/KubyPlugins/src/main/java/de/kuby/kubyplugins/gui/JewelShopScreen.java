@@ -65,12 +65,31 @@ public final class JewelShopScreen {
     /** Inhalt eines Pakets: Schlüssel-Art, Anzahl, Anzeige. */
     public record PackItem(String key, int amount, String label, TextColor color) {}
 
-    public record Pack(String id, String name, String style, String icon, TextColor color, long price, List<PackItem> items) {}
+    /** worth: was der Inhalt einzeln kosten würde (für das beste Preis-Leistungs-Verhältnis), 0 = unbekannt. */
+    public record Pack(String id, String name, String style, String icon, TextColor color, long price, List<PackItem> items,
+                       long worth) {
+        public Pack(String id, String name, String style, String icon, TextColor color, long price, List<PackItem> items) {
+            this(id, name, style, icon, color, price, items, 0);
+        }
+    }
 
     /** Eine Zeile: price = was jetzt zu zahlen ist (Ränge: nur der Unterschied; Kisten: mal Menge). */
-    public record Row(Offer offer, long price, State state, int amount) {}
+    public record Row(Offer offer, long price, State state, int amount, de.kuby.kubyplugins.service.ShopOffers.Deal deal) {
+        public Row(Offer offer, long price, State state, int amount) {
+            this(offer, price, state, amount, null);
+        }
+    }
 
-    public record PackRow(Pack pack, State state) {}
+    /** deal: laufendes Angebot (Feiertag, Q4 …) oder null; price(): Preis mit Rabatt. */
+    public record PackRow(Pack pack, State state, de.kuby.kubyplugins.service.ShopOffers.Deal deal) {
+        public PackRow(Pack pack, State state) {
+            this(pack, state, null);
+        }
+
+        public long price() {
+            return deal == null ? pack.price() : deal.price(pack.price());
+        }
+    }
 
     /** giftTo: Name des Beschenkten oder null. */
     public record View(Page page, long jewels, String giftTo, boolean english, String storeText, List<Row> rows,
@@ -152,6 +171,8 @@ public final class JewelShopScreen {
         List<Pack> out = new ArrayList<>();
         ConfigurationSection s = cfg("packages");
         if (s == null) return out;
+        Map<String, Long> keyPrices = new HashMap<>();
+        for (Offer o : crates()) if (!o.key().isBlank()) keyPrices.put(o.key().toLowerCase(Locale.ROOT), o.price());
         for (String id : s.getKeys(false)) {
             ConfigurationSection r = s.getConfigurationSection(id);
             if (r == null) continue;
@@ -168,8 +189,13 @@ public final class JewelShopScreen {
                 } catch (NumberFormatException ignored) {
                 }
             }
+            long worth = 0;
+            for (PackItem it : items) {
+                Long each = keyPrices.get(it.key());
+                if (each != null) worth += each * it.amount();      // ohne Einzelpreis (Keyall): zählt nicht mit
+            }
             out.add(new Pack(id, r.getString("name", id), r.getString("style", "gold"), r.getString("icon", "pack_starter"),
-                    color(r.getString("color"), GOLD), Math.max(0, r.getLong("price")), items));
+                    color(r.getString("color"), GOLD), Math.max(0, r.getLong("price")), items, worth));
         }
         return out;
     }
@@ -244,26 +270,35 @@ public final class JewelShopScreen {
                         rows.add(new Row(o, o.price(), i == owned ? State.OWNED : State.INCLUDED, 1));
                         continue;
                     }
+                    de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.RANKS, o.id(), "");
                     long price = Math.max(0, o.price() - paid);
-                    rows.add(new Row(o, price, state(jewels, price, armedId, o.id()), 1));
+                    if (d != null) price = d.price(price);
+                    rows.add(new Row(o, price, state(jewels, price, armedId, o.id()), 1, d));
                 }
             }
             case PASS -> {
                 Offer o = pass();
                 if (o != null) {
                     boolean has = plugin.battlepass().hasPremium(to.getUniqueId());
-                    rows.add(new Row(o, o.price(), has ? State.OWNED : state(jewels, o.price(), armedId, o.id()), 1));
+                    de.kuby.kubyplugins.service.ShopOffers.Deal d = has ? null : deal(Page.PASS, o.id(), "");
+                    long price = d == null ? o.price() : d.price(o.price());
+                    rows.add(new Row(o, price, has ? State.OWNED : state(jewels, price, armedId, o.id()), 1, d));
                 }
             }
             case CRATES -> {
                 for (Offer o : crates()) {
                     int n = amountOf(id, o.id());
-                    long price = o.price() * n;
-                    rows.add(new Row(o, price, state(jewels, price, armedId, o.id()), n));
+                    de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.CRATES, o.id(), o.key());
+                    long price = d == null ? o.price() * n : d.price(o.price() * n);
+                    rows.add(new Row(o, price, state(jewels, price, armedId, o.id()), n, d));
                 }
             }
             case PACKS -> {
-                for (Pack k : packs()) packRows.add(new PackRow(k, state(jewels, k.price(), armedId, "pack:" + k.id())));
+                for (Pack k : packs()) {
+                    de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.PACKS, k.id(), "");
+                    long price = d == null ? k.price() : d.price(k.price());
+                    packRows.add(new PackRow(k, state(jewels, price, armedId, "pack:" + k.id()), d));
+                }
             }
             default -> {
             }
@@ -287,6 +322,17 @@ public final class JewelShopScreen {
             }
         }
         return new View(page, 0, null, false, storeText(), rows, packRows);
+    }
+
+    /** Laufendes Angebot (service/ShopOffers, Shop „juwelen“): Ziel Seite (ranks, pass, crates, packs), ID oder Schlüssel. */
+    private de.kuby.kubyplugins.service.ShopOffers.Deal deal(Page page, String id, String key) {
+        de.kuby.kubyplugins.service.ShopOffers so = plugin.shopOffers();
+        if (so == null) return null;
+        de.kuby.kubyplugins.service.ShopOffers.Deal d = so.deal("juwelen", page.name().toLowerCase(Locale.ROOT), id, key);
+        // „mehr“ geht nur, wo es eine Menge gibt (Schlüssel und Pakete)
+        if (d != null && d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE && page != Page.CRATES && page != Page.PACKS)
+            return null;
+        return d;
     }
 
     private static State state(long jewels, long price, String armedId, String id) {
@@ -360,7 +406,7 @@ public final class JewelShopScreen {
         }
         for (PackRow r : v.packs()) {
             if (("pack:" + r.pack().id()).equals(id)) {
-                price = r.pack().price();
+                price = r.price();
                 st = r.state();
             }
         }
@@ -409,16 +455,21 @@ public final class JewelShopScreen {
             case CRATES -> {
                 Offer o = crates().stream().filter(r -> r.id().equals(id)).findFirst().orElse(null);
                 if (o == null || plugin.keys().type(o.key()) == null) return "Diesen Schlüssel gibt es nicht.";
+                de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.CRATES, o.id(), o.key());
                 int n = amountOf(payer.getUniqueId(), id);
-                what = n + "x " + o.name();
-                give = () -> plugin.keys().give(to.getUniqueId(), ModeService.SMP, o.key(), n);
+                int keys = d != null && d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE ? (int) d.amount(n) : n;
+                what = keys + "x " + o.name();
+                give = () -> plugin.keys().give(to.getUniqueId(), ModeService.SMP, o.key(), keys);
             }
             case PACKS -> {
                 Pack k = packs().stream().filter(r -> ("pack:" + r.id()).equals(id)).findFirst().orElse(null);
                 if (k == null) return "Dieses Paket gibt es nicht.";
                 what = k.name() + "-Paket";
+                de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.PACKS, k.id(), "");
+                boolean more = d != null && d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE;
                 give = () -> {
-                    for (PackItem it : k.items()) plugin.keys().give(to.getUniqueId(), ModeService.SMP, it.key(), it.amount());
+                    for (PackItem it : k.items())
+                        plugin.keys().give(to.getUniqueId(), ModeService.SMP, it.key(), more ? (int) d.amount(it.amount()) : it.amount());
                 };
             }
             default -> {
@@ -427,6 +478,16 @@ public final class JewelShopScreen {
         }
         if (!plugin.jewels().take(payer.getUniqueId(), price)) return "Dir fehlen Juwelen.";
         give.run();
+        // Extra eines Angebots (XP, Cash, Tokens) bekommt der Käufer
+        if (plugin.shopOffers() != null) {
+            String off = page == Page.PACKS ? id.substring(5) : id;
+            de.kuby.kubyplugins.service.ShopOffers.Deal extra = deal(page, off, "");
+            if (page == Page.CRATES) {
+                Offer co = crates().stream().filter(r -> r.id().equals(id)).findFirst().orElse(null);
+                if (co != null) extra = deal(page, co.id(), co.key());
+            }
+            if (extra != null && extra.type() == de.kuby.kubyplugins.service.ShopOffers.Type.EXTRA) plugin.shopOffers().giveExtra(payer, extra);
+        }
         Sfx.play(plugin, payer, Sfx.Kind.SUCCESS_BIG);
         if (to.equals(payer)) {
             Msg.send(payer, "<green>Gekauft: <white>" + Msg.escape(what) + " <gray>(" + Msg.coins(price) + " Juwelen)");
@@ -490,6 +551,11 @@ public final class JewelShopScreen {
     }
 
     static KitData.Sprite sprite(String name) {
+        // Bilder aus dem GPT-Icon-Bogen: "gi_<name>" (z. B. gi_lore_gold, gi_trank_rot)
+        if (name.toLowerCase(Locale.ROOT).startsWith("gi_")) {
+            KitData.Sprite g = de.kuby.kubyplugins.ui.ShopArt.sprite(name);
+            if (g != null) return g;
+        }
         try {
             return KitData.Sprite.valueOf("JS_" + name.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException e) {
@@ -619,25 +685,26 @@ public final class JewelShopScreen {
         // Spitzen-Angebot der Seite (teuerstes, noch nicht im Besitz): höchster Rang mit goldenem Leuchten und Glanz,
         // teuerster Schlüssel nur mit Glanz; der Battlepass bleibt ruhig
         Row top = null;
-        long maxRow = 0;
         for (Row r : v.rows()) {
-            maxRow = Math.max(maxRow, r.offer().price());
             if (r.state() == State.OWNED || r.state() == State.INCLUDED) continue;
             if (top == null || r.offer().price() > top.offer().price()) top = r;
         }
-        // Kronjuwel: ist das Spitzen-Angebot zugleich der teuerste Rang überhaupt, wird sein Rand eine Neon-Röhre
-        boolean crown = top != null && top.offer().price() == maxRow;
         for (Row r : v.rows()) {
             Offer o = r.offer();
             KitData.Box b = box(o.style());
             c.box(0, y, W, 50, b);
-            if (r == top && v.page() == Page.RANKS)
-                c.highlight(0, y, W, 50, crown ? Canvas.Highlight.NEON_LEGEND : Canvas.Highlight.FEATURED_GOLD);
+            if (r.deal() != null) c.highlight(0, y, W, 50, Canvas.Highlight.NEON_LEGEND);
+            else if (r == top && v.page() == Page.RANKS) c.highlight(0, y, W, 50, Canvas.Highlight.FEATURED_GOLD);
             if (r == top && v.page() == Page.CRATES) c.highlight(0, y, W, 50, Canvas.Highlight.GLINT_GOLD);
             KitData.Sprite icon = sprite(o.icon());
             // Icon mittig im Feld links (wie in der Referenz: Mitte bei x 24, y 25)
             c.sprite(24 - (icon.width + 1) / 2, y + 25 - (icon.height + 1) / 2, icon);
             c.text(48, y + 9, o.name().toUpperCase(Locale.GERMAN), o.color(), true);
+            if (r.deal() != null) {
+                String tag = "★ " + r.deal().badge(en);
+                int tx = 48 + Canvas.width(o.name().toUpperCase(Locale.GERMAN), true) + 6;
+                if (tx + Canvas.width(tag, false) < 262) c.text(tx, y + 9, tag, TextColor.color(0xFFE27A), false);
+            }
             if (v.page() == Page.CRATES) {
                 if (!o.lines().isEmpty()) c.text(48, y + 21, Canvas.fit(o.lines().get(0), false, 216), DESC, false);
                 c.text(48, y + 34, en ? "Amount" : "Menge", SUB, false);
@@ -745,24 +812,39 @@ public final class JewelShopScreen {
         subHead(c, v, en ? "Bundles" : "Vorteilspakete", VIOLET, en ? "The best deals & exclusive bundles"
                 : "Die besten Deals & exklusive Pakete", a);
         int x = 0;
-        // bestes Paket (das teuerste, noch nicht gekauft): violettes Leuchten mit Funke und Glanz
-        PackRow best = null;
-        long maxPack = 0;
-        for (PackRow pr : v.packs()) maxPack = Math.max(maxPack, pr.pack().price());
-        for (PackRow pr : v.packs()) {
-            if (pr.state() == State.OWNED || pr.state() == State.INCLUDED) continue;
-            if (best == null || pr.pack().price() > best.pack().price()) best = pr;
+        // Neon: bestes Preis-Leistungs-Verhältnis (Inhalt einzeln gerechnet je Juwel); ohne Vergleich das teuerste Paket
+        // nur mit violettem Leuchten
+        List<long[]> vp = new ArrayList<>();
+        for (PackRow pr : v.packs()) vp.add(pr.state() == State.OWNED || pr.state() == State.INCLUDED ? null
+                : new long[]{pr.pack().worth(), pr.pack().price()});
+        int bestIdx = de.kuby.kubyplugins.ui.ShopArt.bestValue(vp);
+        PackRow best = bestIdx >= 0 ? v.packs().get(bestIdx) : null;
+        PackRow featured = null;
+        if (best == null) {
+            for (PackRow pr : v.packs()) {
+                if (pr.state() == State.OWNED || pr.state() == State.INCLUDED) continue;
+                if (featured == null || pr.pack().price() > featured.pack().price()) featured = pr;
+            }
         }
         for (PackRow pr : v.packs()) {
             Pack k = pr.pack();
             KitData.Box b = box(k.style());
             c.box(x, 53, 126, 157, b);
-            if (pr == best) c.highlight(x, 53, 126, 157,
-                pr.pack().price() == maxPack ? Canvas.Highlight.NEON_VIOLET : Canvas.Highlight.FEATURED_VIOLET);
+            if (pr == best || pr.deal() != null) c.highlight(x, 53, 126, 157, Canvas.Highlight.NEON_VIOLET);
+            else if (pr == featured) c.highlight(x, 53, 126, 157, Canvas.Highlight.FEATURED_VIOLET);
+
             KitData.Sprite icon = sprite(k.icon());
             c.sprite(x + 63 - (icon.width + 1) / 2, 60, icon);
             center(c, x + 63, 104, k.name().toUpperCase(Locale.GERMAN), k.color(), true);
-            center(c, x + 63, 114, en ? "Bundle" : "Vorteils-Paket", SUB, false);
+            if (pr.deal() != null) {
+                center(c, x + 63, 114, (en ? "Deal: " : "Angebot: ") + pr.deal().badge(en), TextColor.color(0xFFE27A), false);
+            } else if (pr == best && k.worth() > k.price()) {
+                // statt „Vorteils-Paket“: was man gegenüber dem Einzelkauf spart
+                long save = Math.round(100.0 * (k.worth() - k.price()) / k.worth());
+                center(c, x + 63, 114, (en ? "Best value · -" : "Bester Wert · -") + save + " %", TextColor.color(0xFFE27A), false);
+            } else {
+                center(c, x + 63, 114, en ? "Bundle" : "Vorteils-Paket", SUB, false);
+            }
             int ly = 126;
             for (PackItem it : k.items()) {
                 if (ly > 153) break;
@@ -770,15 +852,15 @@ public final class JewelShopScreen {
                 ly += 9;
             }
             // Preis: Smaragd, Zahl fett, "Juwelen", zusammen mittig
-            String n = Msg.coins(k.price()) + " ";
+            String n = Msg.coins(pr.price()) + " ";
             String unit = en ? "jewels" : "Juwelen";
             int w = 18 + Canvas.width(n, true) + Canvas.width(unit, false);
             int px = x + 63 - (w + 1) / 2;
             c.sprite(px, 165, KitData.Sprite.JS_EMERALD_PRICE);
             c.text(px + 18, 169, List.of(Span.bold(n, GREEN), Span.of(unit, SUB)));
             Row asRow = new Row(new Offer("pack:" + k.id(), k.name(), k.style(), k.icon(), k.color(), packLines(k), k.price(), "", ""),
-                    k.price(), pr.state(), 1);
-            button(c, a, x + 6, 189, 114, pr.state(), k.price(), v.jewels(), en, "pack:" + k.id(), tipFor(v, asRow, en));
+                    pr.price(), pr.state(), 1, pr.deal());
+            button(c, a, x + 6, 189, 114, pr.state(), pr.price(), v.jewels(), en, "pack:" + k.id(), tipFor(v, asRow, en));
             x += 132;
         }
         center(c, W / 2, 217, en ? "The keys arrive at once." : "Die Schlüssel landen sofort bei dir.", SUB, false);

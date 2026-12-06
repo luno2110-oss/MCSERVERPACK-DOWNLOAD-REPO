@@ -575,6 +575,22 @@ public final class ChipShop {
         if (a != null) c.action(x, y, w, h, a.category(cat.id()), tip(cat.name(), cat.line() + " · " + cat.count() + " Angebote", "Klick: öffnen"));
     }
 
+    /** Booster: Zusatz-Minuten ((Faktor - 1) x Minuten, Summe bei mehreren) und Preis; sonst null. */
+    private static long[] boosterValue(Row r) {
+        Offer o = r.offer();
+        if (!"BOOSTER".equals(o.kind()) || r.state() == State.OWNED) return null;
+        try {
+            double sum = 0;
+            for (String part : o.value().split("\\+")) {
+                String[] p = part.split(":");
+                if (p.length >= 3) sum += (Double.parseDouble(p[1]) - 1) * Double.parseDouble(p[2]);
+            }
+            return new long[]{Math.round(sum * 100), r.price()};
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     private static Canvas rows(View v, Actions a) {
         Category cat = v.category();
         Canvas c = new Canvas(W).heading("Chip-Shop", CHIP);
@@ -585,10 +601,12 @@ public final class ChipShop {
         c.text(42, 26, Canvas.fit(cat.line(), false, 240), SUB, false);
         balance(c, v.chips());
         int y = 49;
-        // Nur das Spitzenstück der Seite glänzt: das teuerste noch offene Angebot ab 500.000 Chips
+        // Nur das Spitzenstück der Seite glänzt: das teuerste noch offene Angebot ab 500.000 Chips. Neon bekommt nur das
+        // beste Preis-Leistungs-Verhältnis (Booster: Zusatz-Minuten je Chip)
         Row top = null;
-        long maxRow = 0;
-        for (Row r : v.rows()) maxRow = Math.max(maxRow, r.offer().price());
+        List<long[]> vp = new ArrayList<>();
+        for (Row r : v.rows()) vp.add(boosterValue(r));
+        int best = de.kuby.kubyplugins.ui.ShopArt.bestValue(vp);
         for (Row r : v.rows()) {
             if (r.state() == State.OWNED || r.state() == State.INCLUDED || r.offer().price() < SPECIAL) continue;
             if (top == null || r.offer().price() > top.offer().price()) top = r;
@@ -597,11 +615,12 @@ public final class ChipShop {
             Offer o = r.offer();
             KitData.Box b = JewelShopScreen.box(cat.style());
             c.box(0, y, W, 50, b);
-            if (r == top) {
-                // das teuerste Stück der ganzen Kategorie (z. B. Netherit-Rang) bekommt die Neon-Röhre
-                c.highlight(0, y, W, 50, o.price() == maxRow ? Canvas.Highlight.NEON_PINK : Canvas.Highlight.GLINT_GOLD);
-            }
-            icon(c, 8, y + 9, o.icon());
+            int idx = v.rows().indexOf(r);
+            if (idx == best) c.highlight(0, y, W, 50, Canvas.Highlight.NEON_PINK);
+            else if (r == top) c.highlight(0, y, W, 50, Canvas.Highlight.GLINT_GOLD);
+            KitData.Sprite potion = "BOOSTER".equals(o.kind()) ? de.kuby.kubyplugins.ui.ShopArt.booster(o.value()) : null;
+            if (potion != null) c.sprite(24 - (potion.width + 1) / 2, y + 25 - (potion.height + 1) / 2, potion);
+            else icon(c, 8, y + 9, o.icon());
             c.text(48, y + 9, Canvas.fit(o.name().toUpperCase(Locale.GERMAN), true, 216), cat.color(), true);
             c.text(48, y + 21, Canvas.fit(o.line(), false, 216), DESC, false);
             if (!r.info().isEmpty()) c.text(48, y + 33, Canvas.fit(r.info(), false, 216), SUB, false);

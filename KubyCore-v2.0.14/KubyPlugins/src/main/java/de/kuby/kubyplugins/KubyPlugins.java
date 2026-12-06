@@ -117,6 +117,7 @@ public final class KubyPlugins extends JavaPlugin {
     private EnderChestService enderchests;
     private HotbarDisplay hotbar;
     private EconomyMarketService investments;
+    private de.kuby.kubyplugins.service.ShopOffers shopOffers;
     private de.kuby.kubyplugins.service.TradingService trading;
     private de.kuby.kubyplugins.cookie.CookieService cookies;
     private de.kuby.kubyplugins.cookie.CookieStation cookieStation;
@@ -219,6 +220,7 @@ public final class KubyPlugins extends JavaPlugin {
         enderchests = new EnderChestService(this);
         hotbar = new HotbarDisplay(this);
         investments = new EconomyMarketService(this);
+        shopOffers = new de.kuby.kubyplugins.service.ShopOffers(this);
         trading = new de.kuby.kubyplugins.service.TradingService(this);
         itemValues = new ItemValueService(this);
         totenkisten = new TotenkisteService(this);
@@ -857,6 +859,8 @@ public final class KubyPlugins extends JavaPlugin {
     public ShopStorageService shopStorage() { return shopStorage; }
     public EnderChestService enderchests() { return enderchests; }
     public EconomyMarketService investments() { return investments; }
+    /** Zeitlich begrenzte Shop-Angebote (Feiertage, Q4, viele Spieler …), config angebote. */
+    public de.kuby.kubyplugins.service.ShopOffers shopOffers() { return shopOffers; }
     public de.kuby.kubyplugins.service.TradingService trading() { return trading; }
     public ItemValueService itemValues() { return itemValues; }
     public TotenkisteService totenkisten() { return totenkisten; }

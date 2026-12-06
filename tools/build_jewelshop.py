@@ -40,10 +40,13 @@ ASSETS_GENERATORS = os.path.join(HERE, "assets", "generators")
 ASSETS_COOKIE = os.path.join(HERE, "assets", "cookie")
 # Insel-Leiste in Skyblock (build_infobar_sky.py): Präfix ibs_; die Leisten-Teile nutzt auch build_sb_pack.py
 ASSETS_INFOBAR_SKY = os.path.join(HERE, "assets", "infobar_sky")
+# GPT-Icon-Bogen (extract_gpt_icons.py, Stil laut Besitzer 06.12.2026): Präfix gi_ (Tränke, Münzen, Barren, Beutel, Loren …)
+ASSETS_GPT = os.path.join(HERE, "assets", "gpt_icons")
 SETS = ((ASSETS, "js_"), (ASSETS_SURVIVAL, "jss_"), (ASSETS_PLAYTIME, "pt_"), (ASSETS_RULES, "rg_"),
         (ASSETS_FRIENDS, "fr_"), (ASSETS_SUPPORT, "su_"), (ASSETS_INFOBAR, "ib_"), (ASSETS_PROFILE, "pf_"),
         (ASSETS_PWARPS, "pw_"), (ASSETS_QUESTS, "qu_"), (ASSETS_HUB, "hb_"),
-        (ASSETS_EVENTS, "ev_"), (ASSETS_GENERATORS, "gn_"), (ASSETS_COOKIE, "ck_"), (ASSETS_INFOBAR_SKY, "ibs_"))
+        (ASSETS_EVENTS, "ev_"), (ASSETS_GENERATORS, "gn_"), (ASSETS_COOKIE, "ck_"), (ASSETS_INFOBAR_SKY, "ibs_"),
+        (ASSETS_GPT, "gi_"))
 
 
 def available():
