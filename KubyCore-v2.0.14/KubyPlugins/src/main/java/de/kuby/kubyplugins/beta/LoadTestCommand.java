@@ -91,7 +91,10 @@ public final class LoadTestCommand implements CommandExecutor {
             case "menu" -> {
                 // /kubytest menu <Spieler>: Hauptmenü öffnen (Video der Öffnen-Animation im echten Client)
                 Player mp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;
-                if (mp != null && args.length > 2) de.kuby.kubyplugins.ui.UiDialog.showStillFrame(mp, Double.parseDouble(args[2]));
+                // dritter Wert: Zahl = stehendes Zwischenbild t, x<Ticks> = Animation in Zeitlupe (z. B. x8)
+                if (mp != null && args.length > 2 && args[2].startsWith("x"))
+                    de.kuby.kubyplugins.ui.UiDialog.slowNextAnimation(mp, Integer.parseInt(args[2].substring(1)));
+                else if (mp != null && args.length > 2) de.kuby.kubyplugins.ui.UiDialog.showStillFrame(mp, Double.parseDouble(args[2]));
                 if (mp != null) new de.kuby.kubyplugins.gui.MainScreen(plugin).open(mp);
             }
             case "dreh" -> {

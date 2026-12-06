@@ -113,9 +113,9 @@ public final class UiDialog {
 
     // ---------- Öffnen-Animation ----------
     // Geht ein anderes Menü auf (wie beim Klang: anderer Titel oder nach einer Pause neu geöffnet), baut es sich kurz
-    // auf: erst die Kästen, dann eine Welle über Knöpfe, Icons und Text (Canvas#revealFrame), je Bild ein Tick, nach
-    // 4 Ticks steht das fertige Menü (mit den gültigen Klicks). Blättern, Live-Aktualisierungen, Bedrock und Fenster
-    // mit Eingabefeldern bleiben ohne. Aus: config ui.open-animation, Einstellung „Menü-Animation“.
+    // auf: erst die Kästen, dann eine Welle über Knöpfe, Icons und Text (Canvas#revealFrame). Nach 4 Bildern (je Bild
+    // ui.open-animation-ticks, Standard 2) steht das fertige Menü mit den gültigen Klicks. Blättern, Live-Aktualisierungen,
+    // Bedrock und Fenster mit Eingabefeldern bleiben ohne. Aus: config ui.open-animation, Einstellung „Menü-Animation“.
 
     /** Fortschritt der Zwischenbilder. */
     private static final double[] REVEAL = {0.0, 0.3, 0.55, 0.8};
@@ -133,6 +133,10 @@ public final class UiDialog {
         } catch (RuntimeException e) {
             return false;                     // im Zweifel ohne Animation
         }
+        // Ticks je Bild: 1 Tick (50 ms) ist im Spiel kaum zu sehen, der Client baut ein so großes Fenster nicht in jedem
+        // Bild neu auf und überspringt dann Zwischenbilder. Standard 2 (das Menü steht nach 0,4 s).
+        Integer slow = SLOW.remove(p.getUniqueId());
+        int step = Math.max(1, Math.min(10, slow != null ? slow : plugin.getConfig().getInt("ui.open-animation-ticks", 2)));
         long gen = generation(p);
         p.showDialog(frames.get(0));
         for (int i = 1; i <= frames.size(); i++) {
@@ -140,9 +144,16 @@ public final class UiDialog {
             plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
                 // inzwischen ein anderes Menü oder geschlossen: nichts mehr zeigen
                 if (p.isOnline() && generation(p) == gen) p.showDialog(d);
-            }, i);
+            }, (long) i * step);
         }
         return true;
+    }
+
+    /** Nur für Videos im Test-Client (/kubytest menu <Spieler> x<Ticks>): nächste Animation in Zeitlupe. */
+    private static final java.util.Map<java.util.UUID, Integer> SLOW = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void slowNextAnimation(Player p, int ticks) {
+        SLOW.put(p.getUniqueId(), ticks);
     }
 
     /** Ein Zwischenbild als Dialog (ohne Klicks), so hoch wie das fertige Menü. */

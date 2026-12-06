@@ -17,14 +17,15 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [ ] Einführung bauen
 - [ ] Cosmetics überarbeiten (wartet auf einen Blender-Skill; Modelle mit ChatGPT/Blender)
 - [x] Animationen beim Öffnen eines Menüs (statt einfach da zu sein; v2.07, ungetestet im Spiel): geht ein anderes Menü auf
-  (gleiche Regel wie beim Öffnen-Klang: anderer Titel oder nach einer Pause neu geöffnet), baut es sich in 4 Ticks auf.
+  (gleiche Regel wie beim Öffnen-Klang: anderer Titel oder nach einer Pause neu geöffnet), baut es sich in 4 Bildern auf (je Bild 2 Ticks, config `ui.open-animation-ticks`;
+  mit 1 Tick war es zu kurz, der Client übersprang die Zwischenbilder und der Besitzer sah keine Animation).
   Zuerst stehen Kästen und Rahmen (mit Kopfzeile), dann läuft eine Welle von oben links nach unten rechts über die
   Kacheln, jede Kachel kommt als Ganzes mit Icon und Text (Ecke der kleinsten Kachel zählt); Icons an der Wellenkante liegen 2 px höher und fallen im nächsten Bild an ihren Platz. Danach
   kommt das fertige Menü mit den gültigen Klicks (die Zwischenbilder haben keine Klicks und genau die Höhe des
   Menüs, damit nichts springt). Ohne Animation: Blättern im selben Menü, Live-Aktualisierungen (Börse), schnelle
   Spiel-Animationen, Fenster mit Eingabefeldern, Bedrock. Abschaltbar: config `ui.open-animation`, Einstellung
   „Menü-Animation“ (Anzeige). Code: `Canvas#revealFrame`, `UiDialog#animate`; SELFTEST baut die Zwischenbilder
-  aller Menüs mit und prüft die Höhe; Video aus dem echten Client: CI „Client-Bilder“ `video_menue_oeffnen` (Hauptmenü zweimal geöffnet, 30 fps, `/kubytest menu <Spieler>`)
+  aller Menüs mit und prüft die Höhe; Video aus dem echten Client: CI „Client-Bilder“ `video_menue_oeffnen` (Hauptmenü zweimal geöffnet, dann einmal in Zeitlupe mit `/kubytest menu <Spieler> x10`, 30 fps)
 - [ ] Scrollen: kleine Funken am Schieber wie Reibung, Klang wie hohle Holz-Zahnräder
 - [x] Juwelenshop-Icons Pixel für Pixel analysiert, daraus Workflow und Skill `juwelen-icon` (v2.07): Messwerkzeug `tools/icon_db/analyze_icons.py` (Palette und Rauschen, Materialien und Rampen, selektive Kontur und ihre Tönung, Fase, Innenlinien, Licht, Glanz, Funkeln, Dichte, Einzelpixel-Rollen, Symmetrie), Deutung `tools/icon_db/STIL_JUWELEN.md`, Zeichen-Kit `juwelen_kit.py` (Material und Lichtstufe je Pixel, render setzt Fase, getönte Kontur, Funkeln, Rauschen), Prüfung `icon_check.py` gegen die Spannen der 10 Referenzen; Beweis-Icon Münze mit Saphir: 0 Abweichungen
 - [~] 5 Test-Icons mit dem Skill `juwelen-icon` (v2.07, `tools/icon_db/juwelen_test5.py`, Bilder in `tools/icon_db/juwelen/test5`): Kaiser-Rang (Amethyst-Schild), Quests-Menü (Schriftrolle), Einstellungen-UI (Zahnrad 18 px), XP-Booster (Trank im Glas), Bug-Jäger-Pokal; je 0 Fehler, 0 bis 2 begründete Abweichungen. Kit erweitert: `fill` für beliebige Formen (Fase nicht doppelt), Materialien Amethyst, Pergament, Glas. Noch nicht im Pack, wartet auf Urteil des Besitzers
