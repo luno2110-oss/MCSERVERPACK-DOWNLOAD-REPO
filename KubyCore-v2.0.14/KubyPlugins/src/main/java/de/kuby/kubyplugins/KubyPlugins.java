@@ -561,6 +561,8 @@ public final class KubyPlugins extends JavaPlugin {
             }
         }
         getServer().getPluginManager().registerEvents(new TradeListener(this), this);
+        // Beta: Cosmetics, Möbel und Pets gesperrt (beta.gesperrt), Befehle und Fenster
+        getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.beta.BetaLocks(this), this);
         getServer().getPluginManager().registerEvents(new QuizListener(this), this);
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.TeamStorageListener(this), this);
         new KeyAllTimer(this).start();

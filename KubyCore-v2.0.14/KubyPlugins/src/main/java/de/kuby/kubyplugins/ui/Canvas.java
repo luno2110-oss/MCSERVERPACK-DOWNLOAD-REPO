@@ -947,6 +947,31 @@ public final class Canvas {
     }
 
     /** Macht ein Rechteck zu einem Link (Minecraft fragt vor dem Öffnen im Browser nach). */
+    /** Ausdrücklich: dieses Fenster hat einen eigenen Zurück-Knopf (UiDialog setzt dann keinen darunter). */
+    private boolean backMarked;
+
+    public Canvas markBack() {
+        backMarked = true;
+        return this;
+    }
+
+    /**
+     * Hat das Fenster einen Zurück-Knopf? Ausdrücklich (markBack) oder eine Klick-Fläche, deren Hover mit „Zurück“,
+     * „Back“, „‹“, „Zum Menü“ oder „Hauptmenü“ beginnt. Sonst bekommt es von UiDialog einen Zurück-Knopf unten.
+     */
+    public boolean hasBack() {
+        if (backMarked) return true;
+        for (Region r : regions) {
+            if (r.onClick() == null || r.hover() == null) continue;
+            String t = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(r.hover())
+                    .trim().toLowerCase(java.util.Locale.ROOT);
+            if (t.startsWith("zurück") || t.startsWith("back") || t.startsWith("‹") || t.startsWith("zum menü")
+                    || t.startsWith("hauptmenü") || t.startsWith("zur übersicht") || t.startsWith("to the menu")
+                    || t.startsWith("main menu") || t.startsWith("einen schritt zurück")) return true;
+        }
+        return false;
+    }
+
     public Canvas actionUrl(int x, int y, int w, int h, String url, Component hover) {
         regions.add(new Region(x, y, w, h, null, I18n.ctx(hover), url));
         return this;

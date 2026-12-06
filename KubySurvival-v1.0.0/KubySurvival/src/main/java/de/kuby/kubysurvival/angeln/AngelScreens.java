@@ -419,77 +419,83 @@ public final class AngelScreens {
     }
 
     public static Canvas rod(RodView v, Nav nav) {
+        // Karten in zwei Spalten (v2.07): vorher eine lange Liste, die scrollen musste
         Canvas c = new Canvas(W).heading("Angeln", net.kyori.adventure.text.format.TextColor.color(0x55FCFC));
-        head(c, Theme.NAVY, nav.main(), KitData.Icon.ROD, "Rute & Upgrades", "Upgrades gelten für jede Angel", null);
-        c.box(0, 54, W, 61, KitData.Box.NAVY);
-        c.text(10, 64, "Deine Angel", CYAN, true);
-        c.text(12, 78, List.of(Span.of("Glück ", GRAY), Span.bold("+" + AngelText.dec(Math.round(v.luck)) + " %", WHITE)));
-        c.text(152, 78, List.of(Span.of("Wartezeit ", GRAY), Span.bold("-" + AngelText.dec(Math.round(v.faster)) + " %", WHITE)));
-        c.textRight(380, 78, List.of(Span.of("Schatz ", GRAY), Span.bold(AngelText.dec(v.treasure) + " %", WHITE)));
-        c.text(12, 89, "In der Angel-Zone zusätzlich +10 % Glück und -10 % Wartezeit", LIGHT, false);
+        // Kopf: Werte der Angel statt eigenem Kasten (spart Höhe)
+        head(c, Theme.NAVY, nav.main(), KitData.Icon.ROD, "Rute & Upgrades", null, null);
+        int tx = nav.main() != null ? 78 : 48;
+        c.text(tx, 25, List.of(Span.of("Glück ", GRAY), Span.bold("+" + AngelText.dec(Math.round(v.luck)) + " %", WHITE),
+                Span.of("  Wartezeit ", GRAY), Span.bold("-" + AngelText.dec(Math.round(v.faster)) + " %", WHITE),
+                Span.of("  Schatz ", GRAY), Span.bold(AngelText.dec(v.treasure) + " %", WHITE)));
+        c.text(tx, 37, Canvas.fit("Angel-Zone: +10 % Glück, -10 % Wartezeit · gilt für jede Angel", false, W - tx - 12), LIGHT, false);
 
-        int y = 126;
+        int i = 0;
         for (Upgrade u : Upgrade.values()) {
             int lv = v.levels[u.ordinal()];
-            c.box(0, y, W, 52, KitData.Box.NAVY);
-            c.icon(12, y + 18, u.icon, false);
-            int tw = c.text(34, y + 8, u.label, CYAN, true);
-            c.text(34 + tw + 4, y + 8, "Stufe " + lv + "/" + u.max, GRAY, false);
-            c.text(34, y + 19, List.of(Span.of("Jetzt: ", GRAY), Span.of(u.effect(lv), GREEN)));
+            int x = (i % 2) * 198, y = 56 + (i / 2) * 56;
+            i++;
+            card(c, x, y, u.icon, u.label, CYAN, lv + "/" + u.max, "Jetzt: " + u.effect(lv));
             if (lv < u.max) {
-                c.text(34, y + 30, List.of(Span.of("Nächste Stufe: ", GRAY), Span.of(u.effect(lv + 1), GREEN)));
                 boolean armed = ("up:" + u.name()).equals(v.armed);
-                String label = armed ? "Nochmal klicken!" : "Kaufen · " + AngelText.money(cost(u.price(lv), v.half));
-                textButtonRight(c, 380, y + 15, KitData.Button.GREEN, label, ON_GREEN, true, nav.buyUpgrade(u),
-                        "Zweimal klicken zum Kaufen");
+                String label = armed ? "Nochmal!" : "Kaufen · " + AngelText.money(cost(u.price(lv), v.half));
+                int bw = textButtonRight(c, x + 186, y + 27, KitData.Button.GREEN, label, ON_GREEN, true, nav.buyUpgrade(u),
+                        "Nächste Stufe: " + u.effect(lv + 1) + " · Zweimal klicken zum Kaufen");
+                c.text(x + 8, y + 34, Canvas.fit("→ " + u.effect(lv + 1), false, 192 - 8 - bw - 14), GREEN, false);
             } else {
-                c.text(34, y + 30, "Höchste Stufe erreicht", GOLD_T, false);
+                c.text(x + 8, y + 34, "Höchste Stufe erreicht", GOLD_T, false);
             }
-            y += 63;
         }
         // Auto-Verkauf
-        c.box(0, y, W, 52, KitData.Box.NAVY);
-        c.icon(12, y + 18, KitData.Icon.HOPPER, false);
-        c.text(34, y + 8, "Auto-Verkauf", CYAN, true);
-        c.text(34, y + 19, "Fische bis Ungewöhnlich gehen sofort", LIGHT, false);
-        c.text(34, y + 30, "an den Händler", LIGHT, false);
+        int x = (i % 2) * 198, y = 56 + (i / 2) * 56;
+        i++;
+        card(c, x, y, KitData.Icon.HOPPER, "Auto-Verkauf", CYAN, null, "Fische bis Ungewöhnlich sofort verkauft");
         if (v.autoSell) {
-            c.textRight(380, y + 19, "Aktiv ✓", GREEN, true);
+            c.textRight(x + 184, y + 34, "Aktiv ✓", GREEN, true);
         } else {
             boolean armed = "autosell".equals(v.armed);
-            textButtonRight(c, 380, y + 15, KitData.Button.PURPLE, armed ? "Nochmal klicken!" : "Kaufen · " + cost(v.autoSellTokens, v.half) + " Tokens",
+            textButtonRight(c, x + 186, y + 27, KitData.Button.PURPLE, armed ? "Nochmal!" : "Kaufen · " + cost(v.autoSellTokens, v.half) + " Tokens",
                     ON_PURPLE, true, nav.buyAutoSell(), "Zweimal klicken zum Kaufen · Du hast " + v.tokens + " Tokens");
         }
-        y += 63;
         // Auto-Verkauf Plus (Juwelen): alle Fische
-        c.box(0, y, W, 52, KitData.Box.NAVY);
-        c.icon(12, y + 18, KitData.Icon.HOPPER, false);
-        c.text(34, y + 8, "Auto-Verkauf Plus", TextColor.color(0x5FE3A0), true);
-        c.text(34, y + 19, "Verkauft alle Fische sofort", LIGHT, false);
-        c.text(34, y + 30, "außer Silber, Gold, Diamant", LIGHT, false);
+        x = (i % 2) * 198;
+        y = 56 + (i / 2) * 56;
+        i++;
+        card(c, x, y, KitData.Icon.HOPPER, "Auto-Verkauf Plus", TextColor.color(0x5FE3A0), null, "Alle Fische außer Silber, Gold, Diamant");
         if (v.autoSellAll) {
-            textButtonRight(c, 380, y + 15, v.autoSellAllOn ? KitData.Button.GREEN : KitData.Button.PURPLE,
+            textButtonRight(c, x + 186, y + 27, v.autoSellAllOn ? KitData.Button.GREEN : KitData.Button.PURPLE,
                     v.autoSellAllOn ? "An ✓" : "Aus", v.autoSellAllOn ? ON_GREEN : ON_PURPLE, true, nav.toggleAutoSellAll(),
                     "Klick: an- oder ausschalten");
         } else {
             boolean armed = "autosellall".equals(v.armed);
-            textButtonRight(c, 380, y + 15, KitData.Button.PURPLE, armed ? "Nochmal klicken!" : "Kaufen · " + v.autoSellAllJewels + " Juwelen",
+            textButtonRight(c, x + 186, y + 27, KitData.Button.PURPLE, armed ? "Nochmal!" : "Kaufen · " + v.autoSellAllJewels + " Juwelen",
                     ON_PURPLE, true, nav.buyAutoSellAll(), "Zweimal klicken zum Kaufen · Du hast " + AngelText.num(v.jewels) + " Juwelen");
         }
-        y += 63;
         // Angelboost (Tokens): +400 % Glück
-        c.box(0, y, W, 52, KitData.Box.NAVY);
-        c.icon(12, y + 18, KitData.Icon.EXPERIENCE, false);
-        c.text(34, y + 8, "Angelboost", GOLD_T, true);
-        c.text(34, y + 19, "+400 % Glück für " + v.boostMinutes + " Minuten", LIGHT, false);
-        c.text(34, y + 30, v.boostLeft > 0 ? "Aktiv: noch " + AngelText.duration(v.boostLeft) : "Nochmal kaufen verlängert", v.boostLeft > 0 ? GREEN : LIGHT, false);
+        x = (i % 2) * 198;
+        y = 56 + (i / 2) * 56;
+        i++;
+        card(c, x, y, KitData.Icon.EXPERIENCE, "Angelboost", GOLD_T, null,
+                v.boostLeft > 0 ? "Aktiv: noch " + AngelText.duration(v.boostLeft) : "+400 % Glück für " + v.boostMinutes + " Minuten");
         boolean armedB = "boost".equals(v.armed);
-        textButtonRight(c, 380, y + 15, KitData.Button.PURPLE, armedB ? "Nochmal klicken!" : "Kaufen · " + cost(v.boostTokens, v.half) + " Tokens",
-                ON_PURPLE, true, nav.buyBoost(), "Zweimal klicken zum Kaufen · Du hast " + v.tokens + " Tokens");
-        y += 60;
-        textButtonRight(c, W, y, KitData.Button.PURPLE_LINE, "Doppelfang im Token-Shop", TextColor.color(0xD6A4FF), false,
-                nav.tokenShop(), "Chance auf zwei Fische auf einmal");
+        textButtonRight(c, x + 186, y + 27, KitData.Button.PURPLE, armedB ? "Nochmal!" : "Kaufen · " + cost(v.boostTokens, v.half) + " Tokens",
+                ON_PURPLE, true, nav.buyBoost(), "+400 % Glück für " + v.boostMinutes + " Minuten, nochmal kaufen verlängert · Zweimal klicken"
+                        + " · Du hast " + v.tokens + " Tokens");
+        // letzte Zelle: Doppelfang im Token-Shop
+        x = (i % 2) * 198;
+        y = 56 + (i / 2) * 56;
+        card(c, x, y, KitData.Icon.COD, "Doppelfang", TextColor.color(0xD6A4FF), null, "Chance auf zwei Fische auf einmal");
+        textButtonRight(c, x + 186, y + 27, KitData.Button.PURPLE_LINE, "Im Token-Shop ›", TextColor.color(0xD6A4FF), false,
+                nav.tokenShop(), "Doppelfang gibt es im Token-Shop");
         return c;
+    }
+
+    /** Karte 192 x 52 für Rute & Upgrades: Icon, Titel, rechts oben die Stufe, darunter eine Zeile. */
+    private static void card(Canvas c, int x, int y, KitData.Icon icon, String title, TextColor color, String level, String line) {
+        c.box(x, y, 192, 52, KitData.Box.NAVY);
+        c.icon(x + 8, y + 5, icon, false);
+        c.text(x + 28, y + 6, Canvas.fit(title, true, level == null ? 156 : 126), color, true);
+        if (level != null) c.textRight(x + 184, y + 6, level, GRAY, false);
+        c.text(x + 28, y + 17, Canvas.fit(line, false, 156), LIGHT, false);
     }
 
     // =================================================================================================================

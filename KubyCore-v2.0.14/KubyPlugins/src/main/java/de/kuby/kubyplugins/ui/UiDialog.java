@@ -42,6 +42,7 @@ public final class UiDialog {
     }
 
     public static void forget(java.util.UUID id) {
+        HISTORY.remove(id);
         GENERATION.remove(id);
         LAST.remove(id);
     }
@@ -97,7 +98,7 @@ public final class UiDialog {
         Double still = STILL.remove(p.getUniqueId());
         if (still != null && src != null) {
             Integer lines = LINES.get(dialog);
-            p.showDialog(frame(src, still, lines == null ? 0 : lines));
+            p.showDialog(frame(src, still, lines == null ? 0 : lines, BACK.get(dialog)));
             return;
         }
         if (fresh && animate(p, src, dialog)) return;
@@ -128,8 +129,9 @@ public final class UiDialog {
         if (plugin == null || lines == null || !plugin.getConfig().getBoolean("ui.open-animation", true)) return false;
         if (plugin.playerSettings() != null && !plugin.playerSettings().get(p.getUniqueId(), "menu.anim")) return false;
         List<Dialog> frames = new java.util.ArrayList<>();
+        ActionButton back = BACK.get(fin);
         try {
-            for (double t : REVEAL) frames.add(frame(src, t, lines));
+            for (double t : REVEAL) frames.add(frame(src, t, lines, back));
         } catch (RuntimeException e) {
             return false;                     // im Zweifel ohne Animation
         }
@@ -157,10 +159,10 @@ public final class UiDialog {
     }
 
     /** Ein Zwischenbild als Dialog (ohne Klicks), so hoch wie das fertige Menü. */
-    private static Dialog frame(Canvas src, double t, int lines) {
+    private static Dialog frame(Canvas src, double t, int lines, ActionButton back) {
         Canvas c = src.revealFrame(t);
         Component body = pad(c.build(null), lines, c.width());
-        return Dialog.create(b -> b.empty().base(base(c, body)).type(DialogType.serverLinks(null, 1, 100)));
+        return Dialog.create(b -> b.empty().base(base(c, body)).type(DialogType.serverLinks(back, 1, 100)));
     }
 
     private static Component pad(Component body, int want, int width) {
@@ -322,10 +324,82 @@ public final class UiDialog {
     public static Dialog dialog(Player player, Canvas canvas, int minHeight) {
         Component body = pad(canvas.build(player), (minHeight + 8) / 9, canvas.width());
         DialogBase base = base(canvas, body);
-        Dialog d = Dialog.create(b -> b.empty().base(base).type(DialogType.serverLinks(null, 1, 100)));
+        ActionButton back = player == null ? null : backButton(player, canvas, minHeight);
+        Dialog d = Dialog.create(b -> b.empty().base(base).type(DialogType.serverLinks(back, 1, 100)));
         CANVAS.put(d, canvas);
         LINES.put(d, countLines(body));
+        if (back != null) BACK.put(d, back);
         return d;
+    }
+
+    // ---------- Zurück-Knopf (v2.07: „Jedes Menü benötigt einen Zurück-Knopf“) ----------
+    // Fenster ohne eigenen Zurück-Knopf (Canvas#hasBack) bekommen unten einen: er führt zum vorherigen Menü (Verlauf je
+    // Spieler, Blättern im selben Menü zählt nicht als neuer Schritt), ohne Verlauf ins Hauptmenü, im Hauptmenü schließt er.
+
+    private record Hist(String title, Canvas canvas, int minHeight) {}
+
+    private static final java.util.Map<java.util.UUID, java.util.Deque<Hist>> HISTORY = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.Map<Dialog, ActionButton> BACK = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+    private static final String MAIN_TITLE = "Hauptmenü";
+
+    private static String title(Canvas c) {
+        return c.heading() == null ? "" : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                .serialize(c.heading());
+    }
+
+    /** Merkt sich das Menü im Verlauf (gleicher Titel ersetzt den letzten Eintrag) und baut den Knopf, falls nötig. */
+    private static ActionButton backButton(Player p, Canvas canvas, int minHeight) {
+        String title = title(canvas);
+        java.util.Deque<Hist> d = HISTORY.computeIfAbsent(p.getUniqueId(), k -> new java.util.ArrayDeque<>());
+        synchronized (d) {
+            Hist top = d.peekFirst();
+            if (top != null && top.title().equals(title)) d.pollFirst();
+            // war das Menü schon weiter unten im Verlauf (zurück über eigene Knöpfe), dort abschneiden: kein Kreis
+            java.util.Iterator<Hist> it = d.iterator();
+            int depth = 0, cut = -1;
+            while (it.hasNext()) {
+                if (it.next().title().equals(title)) cut = depth;
+                depth++;
+            }
+            for (int i = 0; cut >= 0 && i <= cut; i++) d.pollFirst();
+            d.addFirst(new Hist(title, canvas, minHeight));
+            while (d.size() > 10) d.pollLast();
+        }
+        if (canvas.hasBack()) return null;
+        boolean en = de.kuby.kubyplugins.KubyPlugins.get() != null && de.kuby.kubyplugins.KubyPlugins.get().playerSettings() != null
+                && de.kuby.kubyplugins.KubyPlugins.get().playerSettings().english(p.getUniqueId());
+        boolean main = MAIN_TITLE.equals(title);
+        Hist prev;
+        synchronized (d) {
+            prev = d.size() > 1 ? new java.util.ArrayList<>(d).get(1) : null;
+        }
+        String label = main ? (en ? "Close" : "Schließen") : prev != null ? "‹ " + (en ? "Back" : "Zurück") : "‹ " + (en ? "Main menu" : "Hauptmenü");
+        net.kyori.adventure.text.event.ClickCallback.Options opts = net.kyori.adventure.text.event.ClickCallback.Options.builder()
+                .uses(1).lifetime(java.time.Duration.ofMinutes(30)).build();
+        return ActionButton.create(Component.text(label, net.kyori.adventure.text.format.TextColor.color(0xE8E0C8)), null, 100,
+                io.papermc.paper.registry.data.dialog.action.DialogAction.customClick((response, audience) -> {
+                    if (!(audience instanceof Player pl)) return;
+                    goBack(pl, title);
+                }, opts));
+    }
+
+    /** Ein Menü zurück (vom Menü mit diesem Titel aus). */
+    public static void goBack(Player p, String fromTitle) {
+        de.kuby.kubyplugins.util.Sfx.play(de.kuby.kubyplugins.KubyPlugins.get(), p, de.kuby.kubyplugins.util.Sfx.Kind.CLICK);
+        if (MAIN_TITLE.equals(fromTitle)) {
+            close(p);
+            return;
+        }
+        java.util.Deque<Hist> d = HISTORY.get(p.getUniqueId());
+        Hist prev = null;
+        if (d != null) {
+            synchronized (d) {
+                if (!d.isEmpty() && d.peekFirst().title().equals(fromTitle)) d.pollFirst();
+                prev = d.peekFirst();
+            }
+        }
+        if (prev != null) show(p, prev.canvas(), prev.minHeight());
+        else p.performCommand("menu");
     }
 
     public static void show(Player player, Canvas canvas) {
@@ -414,6 +488,11 @@ public final class UiDialog {
         return Component.text(String.valueOf(c))
                 .font(net.kyori.adventure.key.Key.key("kuby", "k/i" + -Math.max(0, (height - 7) / 2)))
                 .shadowColor(net.kyori.adventure.text.format.ShadowColor.none());
+    }
+
+    /** Höhe des Körpers in Pixeln (9 je Zeile), ohne Auffüllen. */
+    public static int bodyHeight(Canvas canvas) {
+        return countLines(canvas.build(null)) * 9;
     }
 
     private static int countLines(Component c) {

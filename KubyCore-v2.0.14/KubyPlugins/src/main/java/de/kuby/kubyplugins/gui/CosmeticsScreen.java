@@ -71,6 +71,7 @@ public final class CosmeticsScreen {
     }
 
     public void open(Player p) {
+        if (de.kuby.kubyplugins.beta.BetaLocks.blocked(p, de.kuby.kubyplugins.beta.BetaLocks.COSMETICS)) return;
         if (plugin.uiPack().active(p)) show(p, null, 0);
         else new CosmeticsMenu(plugin).open(p);
     }

@@ -181,6 +181,9 @@ for name, state in (("warning_button", "normal"), ("warning_button_disabled", "d
 import build_buttons  # noqa: E402
 
 build_buttons.write(OUT)
+import build_scroller  # noqa: E402
+
+build_scroller.write(OUT)
 
 # PBR-Karten für Shader (LabPBR): Casino-Gold glänzt als Metall, eingeschaltete Lämpchen und Neon leuchten selbst
 import build_pbr  # noqa: E402

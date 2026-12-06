@@ -224,6 +224,11 @@ public final class SurvivalShop implements Listener {
     }
 
     public void open(Player p, Page page) {
+        // Beta: Möbel und Pets gesperrt (beta.gesperrt), dann die Übersicht
+        if ((page == Page.FURNITURE && de.kuby.kubyplugins.beta.BetaLocks.blocked(p, de.kuby.kubyplugins.beta.BetaLocks.FURNITURE))
+                || (page == Page.PETS && de.kuby.kubyplugins.beta.BetaLocks.blocked(p, de.kuby.kubyplugins.beta.BetaLocks.PETS))) {
+            page = Page.HOME;
+        }
         UUID id = p.getUniqueId();
         Long at = armedAt.get(id);
         if (at != null && System.currentTimeMillis() - at > ARM_MS) {

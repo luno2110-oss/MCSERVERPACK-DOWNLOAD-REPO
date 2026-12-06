@@ -759,6 +759,9 @@ beta:
   # kuby.casino.bau = Gruppe builder) kommt hinein. Gespielt wird im Test-Casino mit echten Chips (Region casino-test,
   # Einrichten: /casino test). /casino führt dorthin, Musik und Casino-Scoreboard laufen dort. Aus = echtes Casino.
   modus: false
+  # In der Beta gesperrt (v2.07): Befehle und Fenster dieser Bereiche sagen „kommen nach der Beta“; das Team (kuby.admin)
+  # kommt trotzdem hinein. Bereiche: cosmetics, moebel, pets
+  gesperrt: [cosmetics, moebel, pets]
   alle-tester: false
   belohnung-juwelen: 50         # erstes Feedback-Formular (v2.07: wie die Bug-Belohnung erst zum offiziellen Start)
   # Bug-Belohnungen (v2.07): das Team bewertet jede Meldung (/kadmin bugs), die Juwelen werden gutgeschrieben und zum

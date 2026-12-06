@@ -70,6 +70,7 @@ public final class PetScreen {
     }
 
     public void open(Player p, int page) {
+        if (de.kuby.kubyplugins.beta.BetaLocks.blocked(p, de.kuby.kubyplugins.beta.BetaLocks.PETS)) return;
         if (!addon.core().uiPack().active(p)) {
             new PetMenu(addon, page).open(p);
             return;

@@ -75,6 +75,9 @@ final class SelfTest {
                 if (d == null) throw new IllegalStateException("kein Dialog");
                 String anim = UiDialog.checkAnimation(cv, 330);
                 if (anim != null) fails.add(name + ": Öffnen-Animation: " + anim);
+                // Fenster, die bei GUI-Größe 3 auf 1080p scrollen müssen (Körper über 290 px): zum Kürzen
+                int bh = UiDialog.bodyHeight(cv);
+                if (bh > 290) plugin.getLogger().info("[Scrollen] " + name + ": " + bh + " px");
                 ok[0]++;
             } catch (Throwable t) {
                 fails.add(name + ": " + t);
@@ -486,6 +489,15 @@ final class SelfTest {
             }
             if (bad.isEmpty()) ok[0]++;
             else fails.add("Kisten " + mode + ": " + bad);
+        }
+
+        // Beta-Sperren (v2.07): Cosmetics, Möbel und Pets in der Beta zu, sonst offen
+        try {
+            String err = new de.kuby.kubyplugins.beta.BetaLocks(plugin).check();
+            if (err == null) ok[0]++;
+            else fails.add("Beta-Sperren: " + err);
+        } catch (Throwable t) {
+            fails.add("Beta-Sperren: " + t);
         }
 
         // Shop-Angebote (v2.07): Regeln lesbar, Feiertage, Q4, Ostern, Black Friday und Spielerzahl richtig erkannt

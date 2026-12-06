@@ -30,9 +30,13 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     („★ -20 %“). Voreingestellt: Weihnachten +30 %, Silvester -20 %, Black Friday -30 %, Ostern +500 XP, Halloween +20 %,
     Valentin +5.000 $, 3. Oktober -15 %, ab 25 Spielern +250 XP, Sommer +5 Tokens, Q4 Juwelenshop +10 %, Wochenende mit
     10+ Spielern XP-Shop +15 %. SELFTEST prüft die Regeln und die Feiertags-Erkennung
-  - [ ] Beta: Cosmetics, Möbel und Pets sperren
-  - [ ] Zurück-Knopf in jedem Menü
-  - [ ] Scrollbalken eigene Textur, kein unnötiges Scrollen
+  - [x] Beta: Cosmetics, Möbel und Pets gesperrt (`beta.gesperrt`, `beta/BetaLocks`): Befehle (/cosmetics, /pet, /moebel
+    und Aliase), die Fenster selbst und die Möbel-/Pet-Seiten im Survival-Shop. Das Team (kuby.admin) kommt hinein
+  - [x] Zurück-Knopf in jedem Menü: Fenster ohne eigenen Zurück-Knopf bekommen unten „‹ Zurück“ (Verlauf je Spieler,
+    Blättern zählt nicht als Schritt), ohne Verlauf „‹ Hauptmenü“, im Hauptmenü „Schließen“
+  - [x] Scrollbalken mit eigener Textur (Goldgriff mit Kerben, dunkle Schiene, `tools/build_scroller.py`)
+  - [~] Unnötiges Scrollen: Angeln „Rute & Upgrades“ als Kartenraster in zwei Spalten (vorher lange Liste); der
+    Server-Test listet alle Menüs über 290 px (`[Scrollen]`), die übrigen folgen
   - [ ] Trade-Menü als eigene UI (Handelstisch statt Liste)
   - [ ] Öffnen-Animation flüssiger
 - [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
