@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Prüft ein neues Icon gegen die gemessenen Werte der 10 Juwelenshop-Referenzen (tools/icon_db/juwelen/analyse.json).
+"""Prüft ein neues Icon gegen die gemessenen Werte eines Referenz-Satzes (tools/icon_db/<satz>/analyse.json):
+Standard ist der Icon-Bogen des Besitzers („gpt“, 55 Icons), mit --satz juwelen die 10 Juwelenshop-Grafiken.
 
-Aufruf: python3 tools/icon_db/icon_check.py bild.png [bild2.png ...]
+Aufruf: python3 tools/icon_db/icon_check.py [--satz juwelen] bild.png [bild2.png ...]
 Je Messwert: Bereich der Referenzen (min bis max, etwas Spielraum) und ob das Icon darin liegt. Dazu harte Fehler, die
 in keiner Referenz vorkommen (halbtransparente Kantenpixel an der Form, Dithering, reines #000000/#FFFFFF in Flächen).
 Rückgabe 1, wenn ein harter Fehler gefunden wurde.
@@ -32,8 +33,11 @@ CHECKS = [
 ]
 
 
+SATZ = "gpt"  # Standard-Referenz: der Icon-Bogen des Besitzers; --satz juwelen für die Juwelenshop-Grafiken
+
+
 def ranges():
-    res = json.load(open(os.path.join(HERE, "juwelen", "analyse.json"), encoding="utf-8"))
+    res = json.load(open(os.path.join(HERE, SATZ, "analyse.json"), encoding="utf-8"))
     out = {}
     for k, _, pad in CHECKS:
         v = [r[k] for r in res if isinstance(r.get(k), (int, float))]
@@ -72,5 +76,9 @@ def check(path):
 
 
 if __name__ == "__main__":
-    bad = sum(check(p) for p in sys.argv[1:])
+    args = sys.argv[1:]
+    if args[:1] == ["--satz"]:
+        SATZ = args[1]
+        args = args[2:]
+    bad = sum(check(p) for p in args)
     sys.exit(1 if bad else 0)

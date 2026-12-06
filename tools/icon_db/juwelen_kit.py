@@ -47,11 +47,18 @@ RAMPS = {
     "glas": ["#0B2430", "#123A48", "#1D5566", "#2F7A8A", "#5FAFBF", "#A9E3EC", "#E6FBFD"],
     # Feuer (Legend, Teufel): eigenleuchtend, Rot -> Orange -> Gelb, keine Kontur
     "feuer": ["#AB2901", "#D84C00", "#DC6E00", "#F68402", "#F7C104", "#FADD20", "#F8EA62"],
+    # aus dem Icon-Bogen des Besitzers (tools/icon_db/gpt): helles Kistenholz, fast Gold, Fugen dunkelbraun
+    "holz_hell": ["#5B2104", "#803705", "#AA5405", "#C76D06", "#E7890B", "#F7AF0F", "#F9D77A"],
+    # Eisen der Eisenkiste und Laterne: Blaugrau, Licht fast weiß
+    "eisen": ["#272B3D", "#404559", "#5F6477", "#898C9A", "#AAACB8", "#C8C9CE", "#F0F0F0"],
+    # Dachziegel / Leder (Rucksack, Zelt-Dach): rotbraun, matt
+    "leder": ["#4A1A08", "#6E2A0C", "#923C12", "#B5541C", "#CF7432", "#E39A58", "#F2C08A"],
 }
 # Konturfarbe je Material (gemessen am Rand neben dem Material)
 INK = {"gold": "#0A0601", "rot": "#1F0303", "saphir": "#0C0E1C", "eis": "#001148", "smaragd": "#042203",
        "stahl": "#0C0E1C", "stein": "#0C0D19", "holz": "#0B0501", "feuer": None, "amethyst": "#12041F",
-       "pergament": "#140B03", "glas": "#06141A"}
+       "pergament": "#140B03", "glas": "#06141A",
+       "holz_hell": "#150B05", "eisen": "#111217", "leder": "#170903"}
 EMISSIVE = {"feuer"}
 LIGHT = (-0.6, -0.8)  # Licht von oben links (Bildschirm: y nach unten)
 
@@ -186,7 +193,9 @@ class Sprite:
         self.sparkles.append((x, y, size, mat))
 
     # ---------- Rendern ----------
-    def render(self, noise=11.0, seed=1):
+    def render(self, noise=11.0, seed=1, fase=(0.22, -0.12)):
+        """fase = (Aufhellung oben/links, Abdunklung unten/rechts) der Randreihe innen. Juwelenshop: kräftig
+        (0.22, -0.12); Icon-Bogen des Besitzers (gpt): weicher (0.10, -0.06)."""
         rnd = random.Random(seed)
         img = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
         px = img.load()
@@ -205,9 +214,9 @@ class Sprite:
             open_right = (x + 1, y) not in body
             if mat not in EMISSIVE:
                 if open_up or open_left:
-                    s += 0.22
+                    s += fase[0]
                 if open_down or open_right:
-                    s -= 0.12
+                    s += fase[1]
             if (x, y) in self.lines:
                 c = color(mat, 0.0)
                 c = tuple(int(v * 0.6) for v in c)

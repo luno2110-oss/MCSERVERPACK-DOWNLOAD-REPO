@@ -17,7 +17,8 @@ Misst je Icon:
   Dithering    Schachbrett-Anteil
 
 Aufruf:
-  python3 tools/icon_db/analyze_icons.py                 # die 10 Juwelenshop-Icons, schreibt Bericht + Bilder
+  python3 tools/icon_db/analyze_icons.py                 # alle Referenz-Sätze (juwelen, gpt), Bericht + Bilder
+  python3 tools/icon_db/analyze_icons.py --satz gpt      # nur einen Satz
   python3 tools/icon_db/analyze_icons.py bild.png ...     # beliebige Icons, gibt die Messwerte aus
 Ausgabe: tools/icon_db/juwelen/analyse.json, ANALYSE.md, maps_<name>.png, uebersicht.png
 """
@@ -520,35 +521,56 @@ def report(results):
     return "\n".join(lines) + "\n"
 
 
+# Referenz-Sätze: Name -> (Bild-Ordner, Ausgabe-Ordner, Icon-Namen oder None für alle art_*.png)
+SAETZE = {
+    "juwelen": (REF, OUT, NAMES),
+    # Bogen des Besitzers („So sollen unsere Icons aussehen“), mit tools/extract_gpt_icons.py ausgeschnitten
+    "gpt": (os.path.join(TOOLS, "assets", "gpt_icons"), os.path.join(HERE, "gpt"), None),
+}
+
+
+def build(satz):
+    ref, out, names = SAETZE[satz]
+    if names is None:
+        names = sorted(f[4:-4] for f in os.listdir(ref) if f.startswith("art_") and f.endswith(".png"))
+    os.makedirs(out, exist_ok=True)
+    results = []
+    sheet = []
+    for n in names:
+        img = Image.open(os.path.join(ref, "art_%s.png" % n)).convert("RGBA")
+        r, aux = analyze(img, n)
+        results.append(r)
+        m = maps(img, r, aux)
+        if satz == "juwelen":
+            m.save(os.path.join(out, "maps_%s.png" % n))
+        sheet.append(m)
+    with open(os.path.join(out, "analyse.json"), "w", encoding="utf-8") as f:
+        json.dump(results, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(out, "ANALYSE.md"), "w", encoding="utf-8") as f:
+        f.write(report(results))
+    if satz == "juwelen":
+        W = max(m.width for m in sheet)
+        H = sum(m.height for m in sheet)
+        ov = Image.new("RGBA", (W, H), (34, 30, 40, 255))
+        y = 0
+        for m in sheet:
+            ov.alpha_composite(m, (0, y))
+            y += m.height
+        ov.save(os.path.join(out, "uebersicht.png"))
+    print("analysiert:", len(results), "->", out)
+
+
 def main(argv):
+    if argv and argv[0] == "--satz":
+        build(argv[1])
+        return
     if argv:
         for f in argv:
             r, _ = analyze(Image.open(f), os.path.basename(f))
             print(json.dumps(r, ensure_ascii=False, indent=1))
         return
-    os.makedirs(OUT, exist_ok=True)
-    results = []
-    sheet = []
-    for n in NAMES:
-        img = Image.open(os.path.join(REF, "art_%s.png" % n)).convert("RGBA")
-        r, aux = analyze(img, n)
-        results.append(r)
-        m = maps(img, r, aux)
-        m.save(os.path.join(OUT, "maps_%s.png" % n))
-        sheet.append(m)
-    with open(os.path.join(OUT, "analyse.json"), "w", encoding="utf-8") as f:
-        json.dump(results, f, ensure_ascii=False, indent=1)
-    with open(os.path.join(OUT, "ANALYSE.md"), "w", encoding="utf-8") as f:
-        f.write(report(results))
-    W = max(m.width for m in sheet)
-    H = sum(m.height for m in sheet)
-    ov = Image.new("RGBA", (W, H), (34, 30, 40, 255))
-    y = 0
-    for m in sheet:
-        ov.alpha_composite(m, (0, y))
-        y += m.height
-    ov.save(os.path.join(OUT, "uebersicht.png"))
-    print("analysiert:", len(results), "->", OUT)
+    for satz in SAETZE:
+        build(satz)
 
 
 if __name__ == "__main__":
