@@ -14,7 +14,7 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [ ] Bug-Belohnungen: `/kp beta status` zeigt die Datenbank (SQLite erwartet; „Datei“ heißt: Treiber fehlt, geht aber auch). In der config `beta.offizieller-start` setzen (Datum des offiziellen Starts, dann zahlt der Server automatisch aus), optional `beta.discord-webhook`
 - [ ] Kits im Spiel ansehen (`/kits`, ändern mit `/kits bearbeiten`); Beträge der Bug-Belohnung (25/75/200/500, höchstens 5.000 je Spieler) bestätigen oder ändern
 - [ ] Skyblock-Welt einrichten (`/kp skyblock einrichten`) und einmal Insel anlegen
-- [ ] Sicherung: Ordner `plugins/KubyPlugins` (Juwelen, Bug-Datenbank, Kits) vor dem Start und danach täglich sichern
+- [x] Sicherung läuft schon automatisch (BackupService: stündlich ein ZIP aller Kuby-Daten in `plugins/KubyPlugins/backups`, 48 Stück + eines je Tag für 14 Tage; `/kp backup`). Die Welten sichert der Hoster
 - [ ] Ein Probeabend mit 3–5 echten Spielern (Join, Modus wechseln, `/bug` melden, Team bewertet unter `/kadmin feedback` → Bugs, `/kp beta belohnungen`)
 
 **B. Sollte vor dem Start im Spiel getestet werden (Code fertig, nur nie mit echten Spielern)**
