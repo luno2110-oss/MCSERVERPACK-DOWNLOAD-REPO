@@ -687,7 +687,31 @@ skypass:
 # (/kp beta export). Für das erste abgeschickte Formular gibt es belohnung-juwelen.
 beta:
   alle-tester: false
-  belohnung-juwelen: 50
+  belohnung-juwelen: 50         # erstes Feedback-Formular (v2.07: wie die Bug-Belohnung erst zum offiziellen Start)
+  # Bug-Belohnungen (v2.07): das Team bewertet jede Meldung (/kadmin bugs), die Juwelen werden gutgeschrieben und zum
+  # offiziellen Start ausgezahlt (beim nächsten Einloggen). Start per /kp beta start oder automatisch zum Zeitpunkt unten.
+  belohnung:
+    klein: 25                   # Tippfehler, Anzeige, Grafik
+    mittel: 75                  # Funktion falsch, es gibt einen Umweg
+    schwer: 200                 # Feature kaputt, Fortschritt oder Items weg
+    kritisch: 500               # Absturz, Duplizieren, Geld-Exploit
+    doppelt: 10                 # schon gemeldet (kleiner Dank)
+    abgelehnt: 0                # kein Bug
+    max-pro-spieler: 5000       # Deckel für alle Gutschriften eines Spielers
+  offizieller-start: ""         # z. B. "2027-01-10 18:00": ab dann wird automatisch ausgezahlt (leer = nur /kp beta start)
+  bugs-pro-tag: 15
+  bug-wartezeit-sekunden: 30
+  bug-min-zeichen: 10
+  discord-webhook: ""           # optional: neue Bugs und Bewertungen in einen Discord-Kanal (Webhook-URL)
+  # Datenbank: sqlite (Datei plugins/KubyCore/beta-belohnungen.db, Standard), mysql (Beta- und Start-Server teilen sich
+  # die Daten) oder datei (YAML). Die Daten liegen außerhalb der Welten, ein Welt-Reset löscht sie nicht.
+  datenbank:
+    typ: sqlite
+    host: localhost
+    port: 3306
+    name: kuby
+    benutzer: kuby
+    passwort: ""
 
 # Kosmetik (/cosmetics): ID;HAT|TRAIL|KILL|TELEPORT;Partikel oder Hut-Modell;Anzeige;Seltenheit;Währung;Preis;BP-Stufe
 # Währung: MONEY, XP, JEWELS, NONE (gratis bzw. Battlepass-Stufe), CRATE (nur aus Kisten: /cosmetics give <Spieler> <ID>),

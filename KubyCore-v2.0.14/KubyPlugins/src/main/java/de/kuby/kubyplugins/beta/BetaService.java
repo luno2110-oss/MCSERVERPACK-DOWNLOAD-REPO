@@ -47,7 +47,7 @@ public final class BetaService implements Listener {
         public String name = "?";
     }
 
-    /** Bug-Meldung: wer, wann, wo, Text. */
+    /** Bug-Meldung aus v1.56 (nur noch zum Übernehmen in die Bug-Datenbank, siehe {@link BugBounty}). */
     public record Bug(int id, UUID player, String name, long time, String mode, String where, String text) {}
 
     private final KubyPlugins plugin;
@@ -264,11 +264,7 @@ public final class BetaService implements Listener {
                 w.println(row);
             }
             w.println();
-            w.println("Bug;Spieler;Zeit;Modus;Ort;Text");
-            for (Bug b : bugs) {
-                w.println(b.id() + ";" + csv(b.name()) + ";" + df.format(new Date(b.time())) + ";" + csv(b.mode()) + ";"
-                        + csv(b.where()) + ";" + csv(b.text()));
-            }
+            if (plugin.bugBounty() != null) plugin.bugBounty().exportCsv(w, df);
         }
         return f;
     }

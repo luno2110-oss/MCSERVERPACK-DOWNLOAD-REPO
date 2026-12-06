@@ -535,6 +535,11 @@ public final class KubyPlugins extends JavaPlugin {
         beta = new de.kuby.kubyplugins.beta.BetaService(this);
         feedbackDialog = new de.kuby.kubyplugins.beta.FeedbackDialog(this, beta);
         getServer().getPluginManager().registerEvents(beta, this);
+        // Bug-Belohnungen (v2.07): Datenbank, Bewertung, Auszahlung zum offiziellen Start
+        bugBounty = new de.kuby.kubyplugins.beta.BugBounty(this);
+        bugBounty.importOld(beta.bugs());
+        bugScreen = new de.kuby.kubyplugins.beta.BugScreen(this, bugBounty);
+        getServer().getPluginManager().registerEvents(bugBounty, this);
         var betaCmd = new de.kuby.kubyplugins.beta.BetaCommand(this);
         setAll(betaCmd, "feedback", "bug");
         registerKpSub("beta", betaCmd::admin);
@@ -651,6 +656,7 @@ public final class KubyPlugins extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (bugBounty != null) bugBounty.shutdown();
         if (modeNpcs != null) modeNpcs.shutdown();
         if (cinema != null) cinema.shutdown();
         if (displaySettings != null) displaySettings.shutdown();
@@ -753,6 +759,13 @@ public final class KubyPlugins extends JavaPlugin {
     private de.kuby.kubyplugins.beta.FeedbackDialog feedbackDialog;
 
     public de.kuby.kubyplugins.beta.BetaService beta() { return beta; }
+
+    private de.kuby.kubyplugins.beta.BugBounty bugBounty;
+    private de.kuby.kubyplugins.beta.BugScreen bugScreen;
+
+    public de.kuby.kubyplugins.beta.BugBounty bugBounty() { return bugBounty; }
+
+    public de.kuby.kubyplugins.beta.BugScreen bugScreen() { return bugScreen; }
 
     public de.kuby.kubyplugins.beta.FeedbackDialog feedbackDialog() { return feedbackDialog; }
     public de.kuby.kubyplugins.service.BackupService backups() { return backups; }

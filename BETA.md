@@ -25,7 +25,44 @@ Belastungstest in der CI (Release „load-test“) spielt genau das mit 10 Bots 
 - Rolle vergeben: `/kp beta add <Spieler>` (oder alle: `/kp beta alle`), Liste: `/kp beta liste`
 - Tester sehen beim Join den Hinweis auf `/feedback` (Formular, 7 Seiten, 42 Sterne-Fragen 1 bis 6 und 9 Textfragen)
   und `/bug <Text>` (Bug sofort melden, Ort und Modus werden mitgespeichert).
-- Für das erste abgeschickte Formular gibt es 50 Juwelen (`beta.belohnung-juwelen`).
+- Für das erste abgeschickte Formular gibt es 50 Juwelen (`beta.belohnung-juwelen`), gutgeschrieben zum Start.
+
+## Bug-Belohnungen (Juwelen zum offiziellen Start)
+
+Tester bekommen für jeden bestätigten Bug Juwelen. Die Juwelen werden in einer eigenen Datenbank gesammelt und erst
+zum offiziellen Start ausgezahlt, automatisch beim nächsten Einloggen.
+
+1. **Melden**: `/bug` öffnet ein Fenster (Art des Bugs, Beschreibung, eigene Meldungen mit Status und die bisher
+   gesammelten Juwelen). `/bug <Text>` geht auch direkt. Automatisch angehängt: Ort, Modus, TPS und MSPT, Ping,
+   Java oder Bedrock, Spielerzahl, Gegenstand in der Hand und die letzten 5 Befehle (bei `/msg` ohne Inhalt).
+   Ähnliche Meldungen werden erkannt („ähnlich wie #12“). Grenzen: 15 Meldungen am Tag, 30 s Abstand, mindestens 10
+   Zeichen.
+2. **Bewerten** (Team): Kadmin → Beta-Feedback → **Bugs** (`/kadmin bugs`), Filter Offen / Bewertet / Alle.
+   „Bewerten“ zeigt Text und Diagnose, die Stufe ist nach der Art schon vorgeschlagen:
+
+   | Stufe | Juwelen | Beispiel |
+   |---|---|---|
+   | Klein | 25 | Tippfehler, Anzeige, Grafik |
+   | Mittel | 75 | Funktion falsch, es gibt einen Umweg |
+   | Schwer | 200 | Feature kaputt, Items oder Fortschritt weg |
+   | Kritisch | 500 | Absturz, Duplizieren, Geld-Exploit |
+   | Doppelt | 10 | schon gemeldet (Nummer des ersten Funds eintragen) |
+   | Kein Bug | 0 | |
+
+   Höchstens 5.000 Juwelen je Spieler. Neu bewerten ändert die Gutschrift. „Behoben ✔“ markiert erledigte Bugs. Der
+   Melder bekommt sofort Bescheid (offline beim nächsten Einloggen). Per Befehl: `/kp beta bewerten <Nr> <Stufe>
+   [Nr des ersten Funds] [Notiz]`, `/kp beta behoben <Nr>`, `/kp beta gutschrift <Spieler> <Juwelen> [Grund]`
+   (z. B. für gute Vorschläge), `/kp beta belohnungen` (Summen je Tester).
+3. **Offizieller Start**: Kadmin → Bugs → Belohnungen → „Offizieller Start“ oder `/kp beta start`, oder automatisch
+   zum Zeitpunkt `beta.offizieller-start: "2027-01-10 18:00"`. Ab dann bekommt jeder seine Juwelen beim nächsten
+   Einloggen (Titel, Sound, Chat); jede Gutschrift wird genau einmal ausgezahlt. **Reihenfolge**: zuerst Wirtschaft
+   und Welten zurücksetzen (falls geplant), dann starten.
+
+**Datenbank**: Standard ist SQLite (`plugins/KubyCore/beta-belohnungen.db`). Die Datei liegt außerhalb der Welten,
+ein Welt-Reset löscht sie nicht. Beim Umzug auf einen neuen Server die Datei mitkopieren. Mit eigener MySQL- oder
+MariaDB-Datenbank (`beta.datenbank.typ: mysql`, Host, Name, Benutzer, Passwort) teilen sich Beta- und Start-Server
+die Daten direkt. Ohne Treiber fällt das Plugin auf `beta-belohnungen.yml` zurück (Meldung im Log und bei
+`/kp beta belohnungen`). Optional `beta.discord-webhook`: neue Bugs und Bewertungen landen in einem Discord-Kanal.
 
 ## Während des Tests
 
@@ -40,5 +77,6 @@ Belastungstest in der CI (Release „load-test“) spielt genau das mit 10 Bots 
 
 ## Danach
 
-- `/kp beta export` schreibt alles als `plugins/KubyCore/beta-export.csv` (Excel: Semikolon, UTF-8).
+- `/kp beta export` schreibt alles als `plugins/KubyCore/beta-export.csv` (Excel: Semikolon, UTF-8): Formulare, Bugs
+  mit Stufe, Juwelen und Diagnose, Summen je Tester.
 - Backup ziehen, dann Wirtschaft zurücksetzen oder übernehmen (Entscheidung des Besitzers).

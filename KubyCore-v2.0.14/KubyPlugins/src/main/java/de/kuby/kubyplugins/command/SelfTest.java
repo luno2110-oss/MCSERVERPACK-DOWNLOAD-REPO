@@ -228,6 +228,7 @@ final class SelfTest {
             de.kuby.kubyplugins.service.CasinoAdmin.samples(canvas);
             de.kuby.kubyplugins.gui.KristalTradeScreen.samples(canvas);
             de.kuby.kubyplugins.gui.TechnoScreen.samples(canvas);
+            de.kuby.kubyplugins.beta.BugScreen.samples(canvas);
             de.kuby.kubyplugins.gui.ExtraScreens.metaSamples(canvas);
             de.kuby.kubyplugins.casino.CasinoScreens.musicSamples(canvas);
             canvas.accept("Kadmin", () -> de.kuby.kubyplugins.staff.StaffScreen.kadmin(
@@ -347,6 +348,12 @@ final class SelfTest {
         if (plugin.people() != null) for (String t : plugin.people().selfTest()) fails.add("Leute: " + t);
         if (plugin.decor() != null) for (String t : plugin.decor().selfTest()) fails.add("Casino-Möbel: " + t);
         if (plugin.techno() != null) for (String t : plugin.techno().selfTest()) fails.add("Technobunker: " + t);
+        {
+            // Bug-Belohnungen (v2.07): Datenbank-Runde (melden, bewerten, ändern, einmal auszahlen) mit eigener Testdatei
+            List<String> bt = de.kuby.kubyplugins.beta.BugBounty.selfTest(plugin.getDataFolder());
+            plugin.getLogger().info("SELFTEST Bug-Datenbank: " + bt.get(0) + ", im Betrieb: " + plugin.bugBounty().storeKind());
+            for (String t : bt.subList(1, bt.size())) fails.add("Bug-Datenbank: " + t);
+        }
         if (I18n.size() < 4000) fails.add("Sprache: nur " + I18n.size() + " englische Vorlagen");
         String[][] probes = {
                 {"<green>Tag 5 abgeholt: <gold>+500$", "<green>Day 5 claimed: <gold>+500$"},

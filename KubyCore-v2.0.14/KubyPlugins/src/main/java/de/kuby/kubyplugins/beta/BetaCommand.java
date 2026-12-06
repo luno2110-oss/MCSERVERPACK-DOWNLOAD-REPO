@@ -41,19 +41,33 @@ public final class BetaCommand implements CommandExecutor {
             return true;
         }
         if (args.length == 0) {
-            Msg.send(p, "<#7CF5FF><b>BETA</b> <dark_gray>▶ <gray>Nutzung: <yellow>/bug <Was ist passiert?> <gray>(Ort und Modus werden mitgespeichert)");
+            plugin.bugScreen().open(p);
             return true;
         }
-        BetaService.Bug b = beta.reportBug(p, String.join(" ", args));
-        Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
-        Msg.send(p, "<#7CF5FF><b>BETA</b> <dark_gray>▶ <green>Bug #" + b.id() + " gespeichert. Danke!");
-        for (Player o : Bukkit.getOnlinePlayers()) {
-            if (o.hasPermission("kuby.admin") && !o.equals(p)) {
-                Msg.send(o, "<#7CF5FF><b>BUG #" + b.id() + "</b> <dark_gray>▶ <white>" + p.getName() + " <gray>(" + b.mode() + "): <white>"
-                        + Msg.escape(b.text()) + " <click:run_command:'/kadmin bugs'><yellow>[Liste]</click>");
+        String text = String.join(" ", args);
+        String err = plugin.bugBounty().report(p, BugBounty.Category.SONSTIGES, text, saved -> {
+            if (!p.isOnline()) return;
+            if (saved == null) {
+                Msg.send(p, BugBounty.PREFIX + "<red>Speichern ging gerade nicht. Bitte gleich nochmal versuchen.");
+                return;
             }
+            Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
+            Msg.send(p, BugBounty.PREFIX + "<green>Bug #" + saved.id + " gespeichert. Danke! <gray>Übersicht und Belohnung: "
+                    + "<click:run_command:'/bug'><yellow>[/bug]</click>");
+        });
+        if (err != null) {
+            Sfx.play(plugin, p, Sfx.Kind.ERROR);
+            Msg.send(p, BugBounty.PREFIX + "<red>" + Msg.escape(err));
         }
         return true;
+    }
+
+    private static int parse(String s) {
+        try {
+            return Integer.parseInt(s.replace("#", "").trim());
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     /** /kp beta … */
@@ -101,13 +115,84 @@ public final class BetaCommand implements CommandExecutor {
                 try {
                     File f = beta.export();
                     Msg.send(p, "<green>Exportiert: <white>" + f.getPath() + " <gray>(" + beta.submittedCount() + " Formulare, "
-                            + beta.bugs().size() + " Bugs)");
+                            + plugin.bugBounty().bugs("alle").size() + " Bugs)");
                 } catch (IOException e) {
                     Msg.send(p, "<red>Export fehlgeschlagen: " + Msg.escape(e.getMessage()));
                 }
             }
+            case "bewerten", "rate" -> {
+                // /kp beta bewerten <id> <stufe> [doppelt-zu] [Notiz…]
+                if (args.length < 4) {
+                    Msg.send(p, "<red>/kp beta bewerten <Nr> <klein|mittel|schwer|kritisch|doppelt|abgelehnt> [Nr des ersten Funds] [Notiz]");
+                    return;
+                }
+                BugBounty.Severity s = BugBounty.Severity.of(args[3]);
+                int id = parse(args[2]);
+                if (s == null || id <= 0) {
+                    Msg.send(p, "<red>Unbekannte Stufe oder Nummer.");
+                    return;
+                }
+                int from = 4, dup = 0;
+                if (args.length > 4 && parse(args[4]) > 0) {
+                    dup = parse(args[4]);
+                    from = 5;
+                }
+                String note = args.length > from ? String.join(" ", java.util.Arrays.copyOfRange(args, from, args.length)) : "";
+                String e = plugin.bugBounty().rate(id, s, dup, note, p.getName());
+                Msg.send(p, e != null ? "<red>" + e : "<green>Bug #" + id + ": " + s.label + " · " + plugin.bugBounty().bug(id).reward + " Juwelen");
+            }
+            case "behoben", "fixed" -> {
+                String e = args.length < 3 ? "Nutzung: /kp beta behoben <Nr>" : plugin.bugBounty().fixed(parse(args[2]), p.getName());
+                Msg.send(p, e != null ? "<red>" + e : "<green>Bug #" + args[2] + " ist behoben.");
+            }
+            case "gutschrift" -> {
+                if (args.length < 4) {
+                    Msg.send(p, "<red>/kp beta gutschrift <Spieler> <Juwelen> [Grund]");
+                    return;
+                }
+                OfflinePlayer t = Bukkit.getOfflinePlayerIfCached(args[2]);
+                int n = parse(args[3]);
+                if (t == null || n <= 0) {
+                    Msg.send(p, "<red>Spieler unbekannt oder Betrag ungültig.");
+                    return;
+                }
+                plugin.bugBounty().credit(t.getUniqueId(), t.getName(), n,
+                        args.length > 4 ? String.join(" ", java.util.Arrays.copyOfRange(args, 4, args.length)) : "Gutschrift vom Team");
+                Msg.send(p, "<green>" + t.getName() + " +" + n + " Juwelen " + (plugin.bugBounty().live() ? "(sofort)" : "(zum offiziellen Start)"));
+            }
+            case "belohnungen", "status" -> {
+                BugBounty bb = plugin.bugBounty();
+                java.time.LocalDateTime at = bb.scheduled();
+                Msg.send(p, "<#7CF5FF><b>Beta-Belohnungen</b> <gray>Datenbank: <white>" + bb.storeKind() + (bb.error() == null ? "" : " <red>(" + Msg.escape(bb.error()) + ")")
+                        + " <gray>· " + (bb.live() ? "<green>Start erfolgt" : at == null ? "<yellow>Auszahlung zum Start (/kp beta start)"
+                        : "<yellow>Start automatisch am " + at.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")))
+                        + " <gray>· offene Bugs: <white>" + bb.openCount());
+                int i = 0;
+                for (java.util.Map.Entry<UUID, long[]> e : bb.totals()) {
+                    if (i++ >= 15) break;
+                    Msg.send(p, "<white>" + bb.nameOf(e.getKey()) + " <dark_gray>· <gold>" + e.getValue()[0] + " offen <dark_gray>· <gray>"
+                            + e.getValue()[1] + " ausgezahlt · " + e.getValue()[2] + " Bugs bestätigt");
+                }
+            }
+            case "start" -> {
+                BugBounty bb = plugin.bugBounty();
+                if (bb.live()) {
+                    Msg.send(p, "<gray>Der offizielle Start ist schon erfolgt.");
+                } else if (args.length < 3 || !args[2].equalsIgnoreCase("bestaetigen")) {
+                    Msg.send(p, "<yellow>Offizieller Start: ab dann bekommen alle Tester ihre Gutschriften beim Einloggen. Wirtschaft vorher zurücksetzen,"
+                            + " falls geplant. <click:run_command:'/kp beta start bestaetigen'><red><b>[Jetzt starten]</b></click>");
+                } else {
+                    bb.start(p.getName());
+                    Msg.send(p, "<green>Offizieller Start: Gutschriften werden jetzt ausgezahlt.");
+                }
+            }
+            case "zurueck" -> {
+                plugin.bugBounty().stop();
+                Msg.send(p, "<gray>Wieder in der Beta (nur zum Testen; schon Ausgezahltes bleibt ausgezahlt).");
+            }
             default -> Msg.send(p, "<gold>/kp beta add|remove <Spieler> <gray>· <gold>liste <gray>· <gold>alle <gray>(alle Spieler als Tester an/aus) "
-                    + "<gray>· <gold>export <gray>(CSV) · Auswertung: <yellow>/kadmin feedback");
+                    + "<gray>· <gold>export <gray>(CSV) · <gold>bewerten <Nr> <Stufe> <gray>· <gold>behoben <Nr> <gray>· <gold>gutschrift <Spieler> <Juwelen> "
+                    + "<gray>· <gold>belohnungen <gray>· <gold>start <gray>· Auswertung: <yellow>/kadmin feedback");
         }
     }
 }

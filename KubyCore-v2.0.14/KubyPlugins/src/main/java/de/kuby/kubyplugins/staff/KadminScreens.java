@@ -186,7 +186,7 @@ public final class KadminScreens {
             }
         }
         List<Btn> top = new ArrayList<>();
-        top.add(new Btn("Bugs (" + b.bugs().size() + ")", true, pl -> bugs(pl, 0), "Bug-Meldungen der Tester"));
+        top.add(new Btn("Bugs (" + plugin.bugBounty().openCount() + " offen)", true, pl -> bugs(pl, "offen", 0), "Bug-Meldungen der Tester bewerten"));
         top.add(new Btn("Export", false, pl -> {
             try {
                 java.io.File f = b.export();
@@ -227,33 +227,172 @@ public final class KadminScreens {
                 pl -> feedback(pl, backPage), "Noch keine Antworten."));
     }
 
-    /** Bug-Meldungen (/bug): neueste zuerst, hinreisen, erledigt. */
+    /** Bug-Meldungen (/bug): Filter offen/bewertet/alle, neueste zuerst, hinreisen, bewerten (v2.07: Juwelen je Stufe). */
     public void bugs(Player p, int page) {
-        de.kuby.kubyplugins.beta.BetaService b = plugin.beta();
-        List<de.kuby.kubyplugins.beta.BetaService.Bug> all = b.bugs();
-        int per = 10;
+        bugs(p, "offen", page);
+    }
+
+    public void bugs(Player p, String filter, int page) {
+        de.kuby.kubyplugins.beta.BugBounty bb = plugin.bugBounty();
+        List<de.kuby.kubyplugins.beta.BountyStore.Bug> all = bb.bugs(filter);
+        int per = 8;
         int pages = Math.max(1, (all.size() + per - 1) / per);
         int pg = Math.max(0, Math.min(pages - 1, page));
         List<Row> rows = new ArrayList<>();
-        for (de.kuby.kubyplugins.beta.BetaService.Bug bug : all.subList(pg * per, Math.min(all.size(), (pg + 1) * per))) {
-            rows.add(new Row(Material.SPIDER_EYE, "#" + bug.id() + " " + bug.name() + " · " + bug.mode(), GOLD_SOFT, bug.text(), ago(bug.time()), GRAY,
-                    List.of(new Btn("Hin", false, pl -> {
-                        String[] w = bug.where().split(" ");
-                        org.bukkit.World world = Bukkit.getWorld(w[0]);
-                        if (world == null || w.length < 4) {
-                            err(pl, "Welt nicht gefunden.");
-                            return;
-                        }
-                        pl.teleport(new org.bukkit.Location(world, Integer.parseInt(w[1]) + 0.5, Integer.parseInt(w[2]), Integer.parseInt(w[3]) + 0.5));
-                    }, bug.where()), new Btn("Erledigt", true, pl -> {
-                        b.removeBug(bug.id());
-                        ok(pl, "Bug #" + bug.id() + " erledigt.");
-                        bugs(pl, pg);
-                    }, "Aus der Liste nehmen")), null, bug.text()));
+        for (de.kuby.kubyplugins.beta.BountyStore.Bug bug : all.subList(pg * per, Math.min(all.size(), (pg + 1) * per))) {
+            de.kuby.kubyplugins.beta.BugBounty.Category cat = de.kuby.kubyplugins.beta.BugBounty.Category.of(bug.category);
+            de.kuby.kubyplugins.beta.BugBounty.Severity sev = de.kuby.kubyplugins.beta.BugBounty.Severity.of(bug.severity);
+            String value = bug.status.equals("offen") ? "offen" : bug.status.equals("behoben") ? "behoben" : sev == null ? bug.status : sev.label;
+            TextColor vc = bug.status.equals("offen") ? GOLD_SOFT : bug.status.equals("behoben") ? GREEN : sev == null ? GRAY : TextColor.fromHexString(sev.color);
+            Material icon = switch (cat) {
+                case ABSTURZ -> Material.TNT;
+                case EXPLOIT -> Material.DIAMOND;
+                case ANZEIGE -> Material.PAINTING;
+                case LAG -> Material.CLOCK;
+                case SPIEL -> Material.REDSTONE;
+                default -> Material.SPIDER_EYE;
+            };
+            List<Btn> btns = new ArrayList<>();
+            btns.add(new Btn("Hin", false, pl -> {
+                String[] w = bug.where.split(" ");
+                org.bukkit.World world = w.length < 4 ? null : Bukkit.getWorld(w[0]);
+                if (world == null) {
+                    err(pl, "Welt nicht gefunden.");
+                    return;
+                }
+                pl.teleport(new org.bukkit.Location(world, Integer.parseInt(w[1]) + 0.5, Integer.parseInt(w[2]), Integer.parseInt(w[3]) + 0.5));
+            }, bug.where));
+            btns.add(new Btn(bug.status.equals("offen") ? "Bewerten" : "Ändern", bug.status.equals("offen"), pl -> rateBug(pl, bug.id, filter, pg),
+                    "Stufe wählen: Juwelen für " + bug.name));
+            rows.add(new Row(icon, "#" + bug.id + " " + bug.name + " · " + cat.label + " · " + bug.mode, GOLD_SOFT, bug.text,
+                    value + (bug.reward > 0 ? " +" + bug.reward : ""), vc, btns, pl -> rateBug(pl, bug.id, filter, pg),
+                    bug.text + "\n" + bug.diag + (bug.note.isEmpty() ? "" : "\nNotiz: " + bug.note)));
         }
-        show(p, new Page(KitData.Icon.BOOK, "Bugs", all.size() + " offene Meldungen von Beta-Testern (/bug)", List.of(), rows, pg, pages,
-                pg > 0 ? pl -> bugs(pl, pg - 1) : null, pg + 1 < pages ? pl -> bugs(pl, pg + 1) : null, pl -> feedback(pl, 0),
-                "Keine offenen Bugs."));
+        List<Btn> top = new ArrayList<>();
+        top.add(new Btn("Offen (" + bb.openCount() + ")", false, pl -> bugs(pl, "offen", 0), "Noch nicht bewertet", filter.equals("offen")));
+        top.add(new Btn("Bewertet", false, pl -> bugs(pl, "bewertet", 0), "Schon bewertet", filter.equals("bewertet")));
+        top.add(new Btn("Alle", false, pl -> bugs(pl, "alle", 0), "Alle Meldungen", filter.equals("alle")));
+        top.add(new Btn("Belohnungen", true, pl -> rewards(pl, 0), "Juwelen je Tester und offizieller Start"));
+        show(p, new Page(KitData.Icon.SPIDER_EYE, "Bugs", all.size() + " Meldungen · Datenbank: " + bb.storeKind()
+                + (bb.live() ? " · Start erfolgt" : " · Auszahlung zum Start"), top, rows, pg, pages,
+                pg > 0 ? pl -> bugs(pl, filter, pg - 1) : null, pg + 1 < pages ? pl -> bugs(pl, filter, pg + 1) : null, pl -> feedback(pl, 0),
+                filter.equals("offen") ? "Keine offenen Bugs." : "Keine Meldungen."));
+    }
+
+    /** Bewerten: Stufe (mit Juwelen), bei Doppelt die Nummer des ersten Funds, Notiz für den Melder. */
+    public void rateBug(Player p, int id, String filter, int page) {
+        de.kuby.kubyplugins.beta.BugBounty bb = plugin.bugBounty();
+        de.kuby.kubyplugins.beta.BountyStore.Bug bug = bb.bug(id);
+        if (bug == null) {
+            err(p, "Bug #" + id + " gibt es nicht mehr.");
+            return;
+        }
+        de.kuby.kubyplugins.beta.BugBounty.Category cat = de.kuby.kubyplugins.beta.BugBounty.Category.of(bug.category);
+        String preset = bug.severity.isEmpty() ? cat.suggest : bug.severity;
+        Canvas head = new Canvas(W).heading("Kadmin", TextColor.color(0xF2B829));
+        List<String> lines = Canvas.wrap(bug.text, W - 24);
+        List<String> diag = Canvas.wrap(bug.diag, W - 24);
+        int h = 44 + 10 * Math.min(8, lines.size()) + 9 * Math.min(4, diag.size());
+        head.box(0, 0, W, h, KitData.Box.CASINO);
+        head.icon(10, 4, KitData.Icon.SPIDER_EYE, true);
+        head.text(47, 9, Canvas.fit("Bug #" + bug.id + " von " + bug.name, true, W - 57), GOLD, true);
+        head.text(47, 22, Canvas.fit(cat.label + " · " + bug.mode + " · " + ago(bug.created) + " · Vorschlag: " + cat.suggest, false, W - 57), GRAY, false);
+        int y = 38;
+        for (int i = 0; i < Math.min(8, lines.size()); i++, y += 10) head.text(12, y, lines.get(i), LIGHT, false);
+        y += 2;
+        for (int i = 0; i < Math.min(4, diag.size()); i++, y += 9) head.text(12, y, diag.get(i), DIM, false);
+        List<io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput.OptionEntry> opts = new ArrayList<>();
+        for (de.kuby.kubyplugins.beta.BugBounty.Severity s : de.kuby.kubyplugins.beta.BugBounty.Severity.values()) {
+            opts.add(io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput.OptionEntry.create(s.key,
+                    Msg.parse("<" + s.color + ">" + s.label + " <gray>· " + bb.reward(s) + " Juwelen"), s.key.equals(preset)));
+        }
+        List<DialogInput> inputs = List.of(
+                DialogInput.singleOption("stufe", Msg.parse("<#F4D46A>Stufe"), opts).width(360).build(),
+                DialogInput.text("doppelt", Msg.parse("<#ACA48E>Bei Doppelt: Nummer des ersten Funds")).width(360).maxLength(8)
+                        .initial(bug.dupOf > 0 ? String.valueOf(bug.dupOf) : bug.diag.contains("ähnlich wie #") ? bug.diag.replaceAll(".*ähnlich wie #(\\d+).*", "$1") : "").build(),
+                DialogInput.text("notiz", Msg.parse("<#ACA48E>Notiz für den Melder (freiwillig)")).width(360).maxLength(300).initial(bug.note).build());
+        DialogAction save = DialogAction.customClick((response, audience) -> {
+            if (!(audience instanceof Player pl)) return;
+            de.kuby.kubyplugins.beta.BugBounty.Severity s = de.kuby.kubyplugins.beta.BugBounty.Severity.of(response.getText("stufe"));
+            if (s == null) {
+                err(pl, "Bitte eine Stufe wählen.");
+                rateBug(pl, id, filter, page);
+                return;
+            }
+            String e = bb.rate(id, s, (int) num(response.getText("doppelt"), 0), response.getText("notiz"), pl.getName());
+            if (e != null) err(pl, e);
+            else ok(pl, "Bug #" + id + ": " + s.label + " (" + bb.bug(id).reward + " Juwelen)");
+            bugs(pl, filter, page);
+        }, ONCE);
+        DialogAction fixed = DialogAction.customClick((response, audience) -> {
+            if (!(audience instanceof Player pl)) return;
+            String e = bb.fixed(id, pl.getName());
+            if (e != null) err(pl, e);
+            else ok(pl, "Bug #" + id + " ist behoben.");
+            bugs(pl, filter, page);
+        }, ONCE);
+        DialogAction back = DialogAction.customClick((response, audience) -> {
+            if (audience instanceof Player pl) bugs(pl, filter, page);
+        }, ONCE);
+        List<ActionButton> buttons = new ArrayList<>();
+        buttons.add(ActionButton.create(Msg.parse("<#F4D46A><b>Speichern</b>"), Msg.parse("<gray>Bewertung speichern, Melder bekommt Bescheid"), 110, save));
+        if (!bug.status.equals("offen")) buttons.add(ActionButton.create(Msg.parse("<#6BF07A>Behoben ✔"), Msg.parse("<gray>Als behoben markieren"), 110, fixed));
+        buttons.add(ActionButton.create(Msg.parse("<#ACA48E>‹ Zurück"), null, 110, back));
+        UiDialog.open(p, UiDialog.dialog(p, head, inputs, buttons, buttons.size()));
+    }
+
+    /** Beta-Belohnungen: Summen je Tester, offizieller Start, Gutschrift von Hand. */
+    public void rewards(Player p, int page) {
+        de.kuby.kubyplugins.beta.BugBounty bb = plugin.bugBounty();
+        List<Map.Entry<UUID, long[]>> all = bb.totals();
+        int pages = pages(all.size());
+        int pg = Math.max(0, Math.min(pages - 1, page));
+        long open = 0, paid = 0;
+        for (Map.Entry<UUID, long[]> e : all) {
+            open += e.getValue()[0];
+            paid += e.getValue()[1];
+        }
+        List<Row> rows = new ArrayList<>();
+        for (Map.Entry<UUID, long[]> e : slice(all, pg)) {
+            long[] t = e.getValue();
+            rows.add(new Row(Material.AMETHYST_SHARD, bb.nameOf(e.getKey()), GOLD_SOFT, t[2] + " bestätigte Bugs · " + fmt(t[1]) + " ausgezahlt",
+                    fmt(t[0]) + " offen", t[0] > 0 ? GOLD : GRAY, List.of(), null, null));
+        }
+        List<Btn> top = new ArrayList<>();
+        top.add(new Btn("‹ Bugs", false, pl -> bugs(pl, "offen", 0), "Zurück zu den Bugs"));
+        top.add(new Btn("Gutschrift +", false, pl -> ask(pl, "Gutschrift von Hand", "Spieler, Juwelen, Grund (z. B. Steve 100 guter Vorschlag)", "", 100,
+                (pl2, text) -> {
+                    String[] a = text == null ? new String[0] : text.trim().split(" ", 3);
+                    OfflinePlayer t = a.length < 2 ? null : Bukkit.getOfflinePlayerIfCached(a[0]);
+                    long n = a.length < 2 ? 0 : num(a[1], 0);
+                    if (t == null || n <= 0) {
+                        err(pl2, "Form: Spieler Juwelen Grund (der Spieler muss schon einmal online gewesen sein).");
+                    } else {
+                        bb.credit(t.getUniqueId(), t.getName(), n, a.length > 2 ? a[2] : "Gutschrift vom Team");
+                        ok(pl2, t.getName() + " +" + n + " Juwelen " + (bb.live() ? "(sofort)" : "(zum Start)"));
+                    }
+                    rewards(pl2, pg);
+                }, pl2 -> rewards(pl2, pg)), "Juwelen für einen Tester vormerken"));
+        if (bb.live()) {
+            top.add(new Btn("Start erfolgt ✓", false, null, "Gutschriften werden beim Einloggen ausgezahlt", true));
+        } else {
+            java.time.LocalDateTime at = bb.scheduled();
+            top.add(new Btn("Offizieller Start", true, pl -> confirm(pl, "Offizieller Start",
+                    "Ab jetzt bekommen alle Tester ihre Juwelen (" + fmt(bb.totals().stream().mapToLong(e -> e.getValue()[0]).sum())
+                            + ") beim Einloggen. Vorher Wirtschaft zurücksetzen, falls geplant!", "Jetzt starten", pl2 -> {
+                        bb.start(pl2.getName());
+                        ok(pl2, "Offizieller Start: Gutschriften werden ausgezahlt.");
+                        rewards(pl2, 0);
+                    }, pl2 -> rewards(pl2, pg)), at == null ? "Auszahlung freigeben (oder beta.offizieller-start in der Config)"
+                    : "Automatisch am " + at.format(java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm"))));
+        }
+        show(p, new Page(KitData.Icon.SPIDER_EYE, "Beta-Belohnungen", all.size() + " Tester · " + fmt(open) + " Juwelen offen · " + fmt(paid) + " ausgezahlt",
+                top, rows, pg, pages, pg > 0 ? pl -> rewards(pl, pg - 1) : null, pg + 1 < pages ? pl -> rewards(pl, pg + 1) : null,
+                pl -> bugs(pl, "offen", 0), "Noch keine Gutschriften."));
+    }
+
+    private static String fmt(long n) {
+        return String.format(Locale.GERMANY, "%,d", n);
     }
 
     public static void samples(BiConsumer<String, java.util.function.Supplier<Canvas>> reg) {

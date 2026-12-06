@@ -173,8 +173,10 @@ public final class FeedbackDialog {
                 Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2200), Duration.ofMillis(400))));
         long reward = plugin.getConfig().getLong("beta.belohnung-juwelen", 50);
         if (first && reward > 0) {
-            plugin.jewels().add(p.getUniqueId(), reward);
-            Msg.send(p, "<#7CF5FF><b>BETA</b> <dark_gray>▶ <green>Danke fürs Feedback! <light_purple>+" + reward + " Juwelen");
+            // v2.07: wie die Bug-Belohnungen erst zum offiziellen Start (nach dem Start sofort)
+            plugin.bugBounty().credit(p.getUniqueId(), p.getName(), reward, "Feedback-Formular");
+            Msg.send(p, "<#7CF5FF><b>BETA</b> <dark_gray>▶ <green>Danke fürs Feedback! <light_purple>+" + reward + " Juwelen"
+                    + (plugin.bugBounty().live() ? "" : " <gray>zum offiziellen Start"));
         } else {
             Msg.send(p, "<#7CF5FF><b>BETA</b> <dark_gray>▶ <green>Dein Feedback wurde aktualisiert. Danke!");
         }
