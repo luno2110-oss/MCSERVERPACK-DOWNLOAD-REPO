@@ -66,7 +66,17 @@ public final class JobScreen {
 
     public interface Actions {
         Consumer<Player> tab(Tab t);
+
+        /** Reiter t auf Seite page. */
+        default Consumer<Player> page(Tab t, int page) {
+            return tab(t);
+        }
     }
+
+    /** Gewählte Seite je Spieler: {Reiter, Seite}. Klicks im Reiter öffnen dieselbe Seite wieder. */
+    private static final java.util.Map<java.util.UUID, int[]> PAGE = new java.util.concurrent.ConcurrentHashMap<>();
+    /** Berufe je Seite: zwei Reihen zu zwei passen unter den drei Feldern ohne Scrollen. */
+    static final int JOBS_PER = 4;
 
     private final KubySurvival addon;
 
@@ -91,11 +101,27 @@ public final class JobScreen {
             }
             return;
         }
-        Actions a = t -> pl -> open(pl, t);
+        int[] st = PAGE.get(p.getUniqueId());
+        int page = st != null && st[0] == tab.ordinal() ? st[1] : 0;
+        Actions a = new Actions() {
+            public Consumer<Player> tab(Tab t) {
+                return pl -> {
+                    PAGE.remove(pl.getUniqueId());
+                    open(pl, t);
+                };
+            }
+
+            public Consumer<Player> page(Tab t, int n) {
+                return pl -> {
+                    PAGE.put(pl.getUniqueId(), new int[]{t.ordinal(), n});
+                    open(pl, t);
+                };
+            }
+        };
         Head head = head(p);
         Canvas c = switch (tab) {
-            case JOBS -> jobs(head, info(p), cards(p), a);
-            case SHOP -> shop(head, offers(p), a);
+            case JOBS -> jobs(head, info(p), cards(p), a, page);
+            case SHOP -> shop(head, offers(p), a, page);
             case ENCHANT -> enchant(head, hand(p), enchants(p), a);
         };
         UiDialog.show(p, c, 330);
@@ -254,14 +280,14 @@ public final class JobScreen {
                     main, side, "W".repeat(40), GOLD, main ? null : no, main ? null : no));
         }
         reg.accept("Jobs Berufe", () -> jobs(h, new Info(999_999_999L, 999_999_999L, 59, "999.999.999 / 999.999.999 XP", 1,
-                "999.999 Coins + 999 Tokens", false, 999), cards, a));
+                "999.999 Coins + 999 Tokens", false, 999), cards, a, 1));
         reg.accept("Jobs Berufe leer", () -> jobs(new Head(1, 0, 0, null), new Info(0, 0, 0, null, 0, null, true, 0), List.of(), a));
         List<Offer> offers = new ArrayList<>();
         for (int i = 0; i < 15; i++) {
             offers.add(new Offer("WWWWWWWWWWWWWWWW" + (i / 4), Material.GRASS_BLOCK, "W".repeat(30), "W".repeat(40),
                     "999.999 Tokens", i % 3 != 0, i % 3 != 0 ? no : null));
         }
-        reg.accept("Jobs Token-Shop", () -> shop(h, offers, a));
+        reg.accept("Jobs Token-Shop", () -> shop(h, offers, a, 1));
         reg.accept("Jobs Token-Shop leer", () -> shop(h, List.of(), a));
         List<Ench> en = new ArrayList<>();
         for (int i = 0; i < 9; i++) en.add(new Ench("W".repeat(20), KitData.Icon.BOOK, 999_999, "W".repeat(30), GOLD, i == 0, i == 0 ? no : null));
@@ -295,8 +321,15 @@ public final class JobScreen {
     }
 
     public static Canvas jobs(Head h, Info info, List<JobCard> cards, Actions a) {
+        return jobs(h, info, cards, a, 0);
+    }
+
+    public static Canvas jobs(Head h, Info info, List<JobCard> all, Actions a, int page) {
         Canvas c = new Canvas(W).heading("Jobs", AMBER);
         int y = frame(c, h, Tab.JOBS, a);
+        int pg = Canvas.clampPage(page, all.size(), JOBS_PER);
+        c.pagerCompact(W, 58, pg, Canvas.pages(all.size(), JOBS_PER), n -> a.page(Tab.JOBS, n), CREAM);
+        List<JobCard> cards = Canvas.slice(all, pg, JOBS_PER);
         // drei Felder
         int fw = (W - 6) / 3;
         field(c, 0, y, fw, KitData.Icon.CLOCK, "Stundenlimit", Msg.coins(info.earned()) + " / " + Msg.coins(info.cap()),
@@ -349,11 +382,49 @@ public final class JobScreen {
         if (sub != null) c.text(x + 7, y + (progress >= 0 ? 42 : 34), Canvas.fit(sub, false, w - 14), TAN, false);
     }
 
+    static final int OFFER_H = 34;
+
+    /** Token-Shop nach Höhe auf Seiten verteilen (Abschnitts-Überschriften zählen mit). Startindex je Seite. */
+    static List<Integer> shopPages(List<Offer> offers, int top) {
+        int room = de.kuby.kubyplugins.ui.UiDialog.room(true);
+        List<Integer> starts = new ArrayList<>();
+        starts.add(0);
+        for (int k = 1; k < offers.size(); k++) {
+            int from = starts.get(starts.size() - 1);
+            if (shopBottom(offers.subList(from, k + 1), top) > room) starts.add(k);
+        }
+        return starts;
+    }
+
+    /** Unterkante der Angebote wie in {@link #shop}: Überschrift 12, Reihen zu zwei mit 4 Abstand. */
+    static int shopBottom(List<Offer> offers, int y) {
+        String section = null;
+        int i = 0;
+        for (Offer o : offers) {
+            if (!o.section().equals(section)) {
+                if (section != null) y += ((i + 1) / 2) * (OFFER_H + 4);
+                section = o.section();
+                i = 0;
+                y += 12;
+            }
+            i++;
+        }
+        return y + ((i + 1) / 2) * (OFFER_H + 4) - 4;
+    }
+
     public static Canvas shop(Head h, List<Offer> offers, Actions a) {
+        return shop(h, offers, a, 0);
+    }
+
+    public static Canvas shop(Head h, List<Offer> all, Actions a, int page) {
         Canvas c = new Canvas(W).heading("Token-Shop", TOKENS);
         int y = frame(c, h, Tab.SHOP, a);
+        List<Integer> starts = shopPages(all, y);
+        int pg = Math.max(0, Math.min(page, starts.size() - 1));
+        c.pagerCompact(W, 58, pg, starts.size(), n -> a.page(Tab.SHOP, n), CREAM);
+        List<Offer> offers = all.subList(starts.get(pg), pg + 1 < starts.size() ? starts.get(pg + 1) : all.size());
         String section = null;
-        int i = 0, cw = (W - 4) / 2, ch = 34;
+        int i = 0, cw = (W - 4) / 2, ch = OFFER_H;
         for (Offer o : offers) {
             if (!o.section().equals(section)) {
                 if (section != null) y += ((i + 1) / 2) * (ch + 4);

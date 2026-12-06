@@ -52,7 +52,14 @@ public final class ProgressScreens {
     /** Titel: Text ohne Formatierung, Farbe, freigeschaltet, aktiv, Klick. */
     public record Tag(String text, TextColor color, boolean owned, boolean active, Consumer<Player> click) {}
 
-    public record Tags(String current, List<Tag> tags, Consumer<Player> none) {}
+    public record Tags(String current, List<Tag> tags, Consumer<Player> none, Canvas.Paging paging) {
+        public Tags(String current, List<Tag> tags, Consumer<Player> none) {
+            this(current, tags, none, Canvas.Paging.FIRST);
+        }
+    }
+
+    /** Je Seite: Erfolge drei Reihen zu zwei, Titel vier Reihen zu drei, Kits vier Zeilen (alles ohne Scrollen). */
+    public static final int ACH_PER = 6, TAGS_PER = 12, KITS_PER = 4;
 
     // =================================================================================================================
     // Kits
@@ -79,7 +86,7 @@ public final class ProgressScreens {
         svc.check(p);
         UUID id = p.getUniqueId();
         List<AchievementService.Achievement> all = svc.all();
-        int per = 10, pages = Math.max(1, (all.size() + per - 1) / per);
+        int per = ACH_PER, pages = Math.max(1, (all.size() + per - 1) / per);
         int pg = Math.max(0, Math.min(page, pages - 1));
         List<Ach> list = new ArrayList<>();
         for (int i = pg * per; i < Math.min(all.size(), pg * per + per); i++) {
@@ -109,6 +116,10 @@ public final class ProgressScreens {
     }
 
     public void tags(Player p) {
+        tags(p, 0);
+    }
+
+    public void tags(Player p, int page) {
         if (!plugin.uiPack().active(p)) {
             new TagsMenu(plugin).open(p);
             return;
@@ -123,18 +134,22 @@ public final class ProgressScreens {
                 String err = ts.setActive(pl.getUniqueId(), t.id());
                 Sfx.play(plugin, pl, err == null ? Sfx.Kind.PING : Sfx.Kind.ERROR);
                 Msg.send(pl, err == null ? "<green>Titel aktiviert." : "<red>" + err);
-                tags(pl);
+                tags(pl, page);
             }));
         }
         String cur = current == null ? null : PlainTextComponentSerializer.plainText().serialize(Msg.parse(ts.displayOf(current))).trim();
         UiDialog.show(p, tags(new Tags(cur, list, pl -> {
             ts.setActive(pl.getUniqueId(), null);
             Msg.send(pl, "<gray>Titel abgelegt.");
-            tags(pl);
-        })), 300);
+            tags(pl, page);
+        }, new Canvas.Paging(page, pg -> pl -> tags(pl, pg)))), 300);
     }
 
     public void kits(Player p) {
+        kits(p, 0);
+    }
+
+    public void kits(Player p, int page) {
         if (!plugin.uiPack().active(p)) {
             new KitMenu(plugin).open(p);
             return;
@@ -153,7 +168,7 @@ public final class ProgressScreens {
                 String err = ks.claim(pl, kit);
                 Sfx.play(plugin, pl, err == null ? Sfx.Kind.SUCCESS : Sfx.Kind.ERROR);
                 Msg.send(pl, err == null ? "<green>" + kit.name() + " abgeholt!" : "<red>" + err);
-                kits(pl);
+                kits(pl, page);
             }, pl -> {
                 de.kuby.kubyplugins.ui.UiDialog.close(pl);
                 new KitPreviewMenu(plugin, kit.id()).open(pl);
@@ -163,7 +178,7 @@ public final class ProgressScreens {
             de.kuby.kubyplugins.ui.UiDialog.close(pl);
             new KitAdminMenu(plugin).open(pl);
         } : null;
-        UiDialog.show(p, kits(rows, edit), 300);
+        UiDialog.show(p, kits(rows, edit, new Canvas.Paging(page, pg -> pl -> kits(pl, pg))), 300);
     }
 
     // ---- Darstellung ----
@@ -195,18 +210,7 @@ public final class ProgressScreens {
             if (a.jewels() > 0) c.text(x + 8, ay + 42, "+" + a.jewels() + " Juwelen", a.done() ? DIM : JEWEL, false);
         }
         y += ((v.page().size() + 1) / 2) * (ch + 4);
-        if (v.pages() > 1) {
-            String label = "Seite " + (v.pageNo() + 1) + " / " + v.pages();
-            c.textCenter(W / 2, y + 4, label, TAN, false);
-            if (v.pageNo() > 0) {
-                c.smallButton(W / 2 - 90, y, 40, KitData.Small.DARK, "‹", CREAM, true);
-                c.action(W / 2 - 90, y, 40, KitData.SMALL_H, v.goTo().apply(v.pageNo() - 1), "Vorige Seite");
-            }
-            if (v.pageNo() + 1 < v.pages()) {
-                c.smallButton(W / 2 + 50, y, 40, KitData.Small.DARK, "›", CREAM, true);
-                c.action(W / 2 + 50, y, 40, KitData.SMALL_H, v.goTo().apply(v.pageNo() + 1), "Nächste Seite");
-            }
-        }
+        c.pager(y, v.pageNo(), v.pages(), v.goTo(), CREAM, TAN);
         return c;
     }
 
@@ -225,8 +229,9 @@ public final class ProgressScreens {
         }
         y += 30 + 8;
         int cols = 3, cw = (W - 6) / cols, ch = 34;
-        for (int i = 0; i < v.tags().size(); i++) {
-            Tag t = v.tags().get(i);
+        List<Tag> shown = Canvas.slice(v.tags(), v.paging(), TAGS_PER);
+        for (int i = 0; i < shown.size(); i++) {
+            Tag t = shown.get(i);
             int x = (i % cols) * (cw + 3), ty = y + (i / cols) * (ch + 3);
             c.box(x, ty, cw, ch, t.active() ? KitData.Box.GOLD : t.owned() ? KitData.Box.PLUM_CARD : KitData.Box.GRAY);
             c.icon(x + 6, ty + 9, t.owned() ? KitData.Icon.NAME_TAG : KitData.Icon.BARRIER, false,
@@ -236,6 +241,7 @@ public final class ProgressScreens {
             if (t.click() != null && !t.active()) c.action(x, ty, cw, ch, t.click(), "Titel tragen");
         }
         if (v.tags().isEmpty()) c.text(4, y, "Noch keine Titel. Titel gibt es für Ligen, Erfolge und Events.", ROSE, false);
+        else c.pager(y + ((shown.size() + cols - 1) / cols) * (ch + 3) + 2, v.paging(), v.tags().size(), TAGS_PER, CREAM, ROSE);
         return c;
     }
 
@@ -245,6 +251,11 @@ public final class ProgressScreens {
 
     /** Kits; edit (nur Admins, sonst null): Knopf „Bearbeiten“ oben rechts öffnet den Kit-Editor. */
     public static Canvas kits(List<KitRow> rows, Consumer<Player> edit) {
+        return kits(rows, edit, Canvas.Paging.FIRST);
+    }
+
+    public static Canvas kits(List<KitRow> all, Consumer<Player> edit, Canvas.Paging paging) {
+        List<KitRow> rows = Canvas.slice(all, paging, KITS_PER);
         Canvas c = new Canvas(W).heading("Kits", STEEL);
         head(c, KitData.Box.STEEL, KitData.Icon.IRON_CHESTPLATE, "Kits", STEEL,
                 edit == null ? "Ausrüstung abholen · Vorschau zeigt den Inhalt" : "Abholen · Vorschau zeigt den Inhalt", SLATE);
@@ -269,6 +280,7 @@ public final class ProgressScreens {
             y += 46 + 4;
         }
         if (rows.isEmpty()) c.text(4, y, "Gerade gibt es keine Kits.", SLATE, false);
+        else c.pager(y, paging, all.size(), KITS_PER, WHITE, SLATE);
         return c;
     }
 }

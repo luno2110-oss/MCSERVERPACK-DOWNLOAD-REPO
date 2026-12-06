@@ -30,7 +30,11 @@ public final class FarmpassScreen {
             WHITE = TextColor.color(0xF4F4F4), DIM = TextColor.color(0x707A58), DARK = TextColor.color(0x141C06),
             LEAF = TextColor.color(0x5DA642);
 
-    public enum Tab { PERKS, PETS }
+    /** Reiter: Vorteile, Pass-Haustiere, Monats-Haustiere (früher beide Haustier-Listen auf einer Seite: zu hoch). */
+    public enum Tab { PERKS, PETS, MONTHLY }
+
+    /** Vorteile je Seite (vier Reihen zu zwei) und Monats-Haustiere je Seite (drei Reihen zu fünf): kein Scrollen. */
+    static final int PERKS_PER = 8, MONTHLY_PER = 15;
 
     public record Perk(KitData.Icon icon, String name, String line1, String line2) {}
 
@@ -39,7 +43,14 @@ public final class FarmpassScreen {
 
     public record View(boolean active, String until, int months, String price, String storeUrl, Tab tab, List<Perk> perks,
                        boolean fly, boolean weekly, Consumer<Player> toggleFly, Consumer<Player> claimWeekly,
-                       Consumer<Player> workbench, List<PassPet> pets, int picks, java.util.function.Function<Tab, Consumer<Player>> tabs) {}
+                       Consumer<Player> workbench, List<PassPet> pets, int picks, java.util.function.Function<Tab, Consumer<Player>> tabs,
+                       int page, java.util.function.IntFunction<Consumer<Player>> pageGo) {
+        public View(boolean active, String until, int months, String price, String storeUrl, Tab tab, List<Perk> perks,
+                    boolean fly, boolean weekly, Consumer<Player> toggleFly, Consumer<Player> claimWeekly,
+                    Consumer<Player> workbench, List<PassPet> pets, int picks, java.util.function.Function<Tab, Consumer<Player>> tabs) {
+            this(active, until, months, price, storeUrl, tab, perks, fly, weekly, toggleFly, claimWeekly, workbench, pets, picks, tabs, 0, null);
+        }
+    }
 
     private final KubySurvival addon;
 
@@ -52,8 +63,12 @@ public final class FarmpassScreen {
     }
 
     public void open(Player p, Tab tab) {
+        open(p, tab, 0);
+    }
+
+    public void open(Player p, Tab tab, int page) {
         if (!addon.core().uiPack().active(p)) {
-            if (tab == Tab.PETS) new FarmpassPetMenu(addon).open(p);
+            if (tab != Tab.PERKS) new FarmpassPetMenu(addon).open(p);
             else new FarmpassMenu(addon).open(p);
             return;
         }
@@ -91,7 +106,7 @@ public final class FarmpassScreen {
             pets.add(new PassPet(nice(pet), petIcon(pet), false, have, have || picks <= 0 ? null : pl -> {
                 String err = fp.choosePet(pl.getUniqueId(), pet);
                 Msg.send(pl, err == null ? "<green>" + nice(pet) + " gehört jetzt dir!" : "<red>" + err);
-                open(pl, Tab.PETS);
+                open(pl, Tab.MONTHLY, page);
             }));
         }
         View v = new View(active, until, fp.months(id), cfg.getString("farmpass.price-text", ""), cfg.getString("farmpass.store-url", ""),
@@ -105,7 +120,7 @@ public final class FarmpassScreen {
         }, pl -> {
             de.kuby.kubyplugins.ui.UiDialog.close(pl);
             pl.openWorkbench(null, true);
-        }, pets, picks, t -> pl -> open(pl, t));
+        }, pets, picks, t -> pl -> open(pl, t), page, pg -> pl -> open(pl, tab, pg));
         UiDialog.show(p, canvas(v), 330);
     }
 
@@ -147,7 +162,7 @@ public final class FarmpassScreen {
         // Reiter
         int x = 0;
         for (Tab t : Tab.values()) {
-            String label = t == Tab.PERKS ? "Vorteile" : "Haustiere" + (v.picks() > 0 ? " (" + v.picks() + " frei)" : "");
+            String label = t == Tab.PERKS ? "Vorteile" : t == Tab.PETS ? "Pass-Tiere" : "Monats-Tiere" + (v.picks() > 0 ? " · " + v.picks() + " frei" : "");
             boolean on = t == v.tab();
             int w = Canvas.width(label, true) + 16;
             c.smallButton(x, 58, w, on ? KitData.Small.GREEN : KitData.Small.DARK, label, on ? WHITE : CREAM, true);
@@ -167,8 +182,11 @@ public final class FarmpassScreen {
                 y += 22 + 8;
             }
             int cw = (W - 4) / 2, ch = 40;
-            for (int i = 0; i < v.perks().size(); i++) {
-                Perk pk = v.perks().get(i);
+            int page = Canvas.clampPage(v.page(), v.perks().size(), PERKS_PER);
+            c.pagerCompact(W, 58, page, Canvas.pages(v.perks().size(), PERKS_PER), v.pageGo(), CREAM);
+            List<Perk> shown = Canvas.slice(v.perks(), page, PERKS_PER);
+            for (int i = 0; i < shown.size(); i++) {
+                Perk pk = shown.get(i);
                 int px = (i % 2) * (cw + 4), py = y + (i / 2) * (ch + 3);
                 c.box(px, py, cw, ch, v.active() ? KitData.Box.LIME_CARD : KitData.Box.GRAY);
                 c.icon(px + 7, py + 12, pk.icon(), false, pk.icon() == KitData.Icon.LILY ? LEAF
@@ -179,28 +197,30 @@ public final class FarmpassScreen {
             }
             return c;
         }
-        // Haustiere
-        String sec = Canvas.caps("Nur mit Pass");
-        c.text(2, y, sec, LIME, true);
-        y += 12;
-        int cols = 4, cw = (W - 9) / cols, ch = 52;
+        int cols = 5, cw = (W - 12) / cols, ch = 52;
         int i = 0;
-        for (PassPet pt : v.pets()) {
-            if (!pt.pass()) continue;
-            petTile(c, (i % cols) * (cw + 3), y + (i / cols) * (ch + 3), cw, ch, pt, pt.have() ? "freigeschaltet" : "Pass nötig",
-                    pt.have() ? GREEN : DIM);
-            i++;
-        }
-        y += ((i + cols - 1) / cols) * (ch + 3) + 6;
-        c.text(2, y, Canvas.caps("Monats-Haustiere · bleiben für immer"), LIME, true);
-        c.textRight(W - 2, y, v.picks() > 0 ? v.picks() + " Auswahl offen" : "keine Auswahl offen", v.picks() > 0 ? GOLD : DIM, false);
-        y += 12;
-        i = 0;
-        for (PassPet pt : v.pets()) {
-            if (pt.pass()) continue;
-            String st = pt.have() ? "✔ gehört dir" : pt.choose() != null ? "Klick: wählen" : "–";
-            petTile(c, (i % cols) * (cw + 3), y + (i / cols) * (ch + 3), cw, ch, pt, st, pt.have() ? GREEN : pt.choose() != null ? GOLD : DIM);
-            i++;
+        if (v.tab() == Tab.PETS) {
+            c.text(2, y, Canvas.caps("Nur mit Pass"), LIME, true);
+            y += 12;
+            for (PassPet pt : v.pets()) {
+                if (!pt.pass()) continue;
+                petTile(c, (i % cols) * (cw + 3), y + (i / cols) * (ch + 3), cw, ch, pt, pt.have() ? "freigeschaltet" : "Pass nötig",
+                        pt.have() ? GREEN : DIM);
+                i++;
+            }
+        } else {
+            c.text(2, y, Canvas.caps("Monats-Haustiere · bleiben für immer"), LIME, true);
+            c.textRight(W - 2, y, v.picks() > 0 ? v.picks() + " Auswahl offen" : "keine Auswahl offen", v.picks() > 0 ? GOLD : DIM, false);
+            y += 12;
+            List<PassPet> monthly = new ArrayList<>();
+            for (PassPet pt : v.pets()) if (!pt.pass()) monthly.add(pt);
+            int page = Canvas.clampPage(v.page(), monthly.size(), MONTHLY_PER);
+            c.pagerCompact(W, 58, page, Canvas.pages(monthly.size(), MONTHLY_PER), v.pageGo(), CREAM);
+            for (PassPet pt : Canvas.slice(monthly, page, MONTHLY_PER)) {
+                String st = pt.have() ? "✔ gehört dir" : pt.choose() != null ? "Klick: wählen" : "–";
+                petTile(c, (i % cols) * (cw + 3), y + (i / cols) * (ch + 3), cw, ch, pt, st, pt.have() ? GREEN : pt.choose() != null ? GOLD : DIM);
+                i++;
+            }
         }
         c.text(2, y + ((i + cols - 1) / cols) * (ch + 3) + 4, "Rufen und reiten im Haustier-Menü: /pet", OLIVE, false);
         return c;
@@ -214,9 +234,11 @@ public final class FarmpassScreen {
         List<PassPet> pets = new ArrayList<>();
         for (int i = 0; i < 20; i++) pets.add(new PassPet("W".repeat(20), KitData.Icon.EGG_WOLF, i < 6, i % 2 == 0, i % 3 == 0 ? no : null));
         reg.accept("Farmpass Vorteile", () -> canvas(new View(true, "31.12.2099 23:59", 999, "W".repeat(30), "https://x", Tab.PERKS, perks,
-                true, true, no, no, no, pets, 99, t -> no)));
+                true, true, no, no, no, pets, 99, t -> no, 1, pg -> no)));
         reg.accept("Farmpass Haustiere", () -> canvas(new View(true, "31.12.2099 23:59", 999, "", "", Tab.PETS, perks, false, false,
                 no, no, no, pets, 99, t -> no)));
+        reg.accept("Farmpass Monats-Haustiere", () -> canvas(new View(true, "31.12.2099 23:59", 999, "", "", Tab.MONTHLY, perks, false, false,
+                no, no, no, pets, 99, t -> no, 0, pg -> no)));
         reg.accept("Farmpass ohne Pass", () -> canvas(new View(false, null, 0, "W".repeat(30), "https://x", Tab.PERKS, perks, false,
                 false, no, no, no, List.of(), 0, t -> no)));
     }
