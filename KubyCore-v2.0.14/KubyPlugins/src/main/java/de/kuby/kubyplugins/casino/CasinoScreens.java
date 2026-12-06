@@ -897,25 +897,32 @@ public final class CasinoScreens {
         int hw = Canvas.width("Hinreisen", true) + 14;
         c.smallButton(378 - hw, 9, hw, KitData.Small.GOLD, "Hinreisen", GOLD_SOFT, true);
         c.action(378 - hw, 9, hw, 16, a.travel(), "Zum Casino teleportieren (nur in Survival)");
-        // Reiter über die ganze Breite: der Rest wird gleichmäßig als Innenabstand verteilt
+        // Reiter über die ganze Breite: der Rest wird gleichmäßig als Innenabstand verteilt. Passen sie nicht in eine
+        // Reihe (auch nicht ohne Fettschrift), kommen sie in zwei Reihen.
         int n = v.tabs().size(), gap = 2, ty = 55;
-        boolean bold = true;
-        int text = 0;
-        for (String t : v.tabs()) text += Canvas.width(t, true);
-        if (text + 6 * n + gap * (n - 1) > W) {
-            bold = false;
-            text = 0;
-            for (String t : v.tabs()) text += Canvas.width(t, false);
+        List<int[]> rowsOfTabs = new java.util.ArrayList<>();
+        if (tabsWidth(v.tabs(), 0, n, false) + 6 * n + gap * (n - 1) <= W) {
+            rowsOfTabs.add(new int[]{0, n});
+        } else {
+            int half = (n + 1) / 2;
+            rowsOfTabs.add(new int[]{0, half});
+            rowsOfTabs.add(new int[]{half, n});
         }
-        int spare = W - gap * (n - 1) - text, x = 0;
-        for (int i = 0; i < n; i++) {
-            String label = v.tabs().get(i);
-            int w = Canvas.width(label, bold) + spare / n + (i < spare % n ? 1 : 0);
-            boolean on = i == v.active();
-            c.smallButton(x, ty, w, on ? KitData.Small.GREEN : KitData.Small.DARK, label, on ? ON_GREEN : LIGHT, bold);
-            if (!on) c.action(x, ty, w, 16, a.tab(i), "Seite " + label);
-            x += w + gap;
+        for (int r = 0; r < rowsOfTabs.size(); r++) {
+            int from = rowsOfTabs.get(r)[0], to = rowsOfTabs.get(r)[1], m = to - from, ry = ty + 19 * r;
+            boolean bold = tabsWidth(v.tabs(), from, to, true) + 6 * m + gap * (m - 1) <= W;
+            int spare = W - gap * (m - 1) - tabsWidth(v.tabs(), from, to, bold), x = 0;
+            for (int i = from; i < to; i++) {
+                String label = v.tabs().get(i);
+                int k = i - from;
+                int w = Canvas.width(label, bold) + spare / m + (k < spare % m ? 1 : 0);
+                boolean on = i == v.active();
+                c.smallButton(x, ry, w, on ? KitData.Small.GREEN : KitData.Small.DARK, label, on ? ON_GREEN : LIGHT, bold);
+                if (!on) c.action(x, ry, w, 16, a.tab(i), "Seite " + label);
+                x += w + gap;
+            }
         }
+        ty += 19 * (rowsOfTabs.size() - 1);
         int y = ty + 21;
         if (!v.rows().isEmpty() || v.own() != null) {
             int h = 26 + 11 * Math.max(1, v.rows().size()) + (v.own() == null ? 0 : 14);
@@ -964,5 +971,11 @@ public final class CasinoScreens {
             }
         }
         return c;
+    }
+
+    private static int tabsWidth(List<String> tabs, int from, int to, boolean bold) {
+        int w = 0;
+        for (int i = from; i < to; i++) w += Canvas.width(tabs.get(i), bold);
+        return w;
     }
 }

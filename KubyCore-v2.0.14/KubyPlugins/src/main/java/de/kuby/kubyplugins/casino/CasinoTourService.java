@@ -324,6 +324,17 @@ public final class CasinoTourService {
                     "Und hier: unser Pferderennen. Sechs Pferde – und in jedem Rennen neue Quoten.",
                     "Setzen Sie auf Sieg oder Platz … und feuern Sie Ihren Favoriten an!"));
         }
+        // Glücksrad (v2.07): Totale auf die Bühne, Kamera vor dem Rad auf Höhe der Nabe
+        Placeable.Piece wp = nearest(plugin.wheel().pieces(), Placeable.Piece::at, me);
+        if (wp != null && near(wp.at(), me)) {
+            V3 f = V3.dir(wp.yaw(), 0);
+            Location c = wp.at();
+            double k = wp.size();
+            V3 hub = v(c).up(WheelStage.HC * k);
+            out.add(station(p, "gluecksrad", c, f, 4.0, hub.add(f.mul(Math.max(5.0, 6.4 * k))).add(f.right().mul(1.2)).up(-0.3), hub.up(-0.2),
+                    "Das große Glücksrad: Einmal am Tag drehen Sie hier gratis.",
+                    "Chips, Juwelen, Schlüssel … oder der Hauptgewinn. Und wer jeden Tag kommt, dreht irgendwann golden."));
+        }
         // Jukebox
         Entity juke = nearest(plugin.casinoNpc().find(CasinoNpc.Role.MUSIK, me, RANGE), Entity::getLocation, me);
         if (juke != null) {

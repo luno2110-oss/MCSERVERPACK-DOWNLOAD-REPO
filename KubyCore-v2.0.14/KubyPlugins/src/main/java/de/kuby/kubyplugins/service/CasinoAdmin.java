@@ -372,8 +372,8 @@ public final class CasinoAdmin {
             // Figuren (v2.07): Variante wechseln (Haut, Haare, Kleidung)
             card(c, y, 42, "Variante");
             int bx = 10;
-            bx += button(c, bx, y + 20, 24, "‹", KitData.Small.VIOLET, LIGHT, nav.go("var:-"), "Vorige Variante") + 4;
-            bx += button(c, bx, y + 20, 24, "›", KitData.Small.GOLD, GOLD_SOFT, nav.go("var:+"), "Nächste Variante") + 8;
+            bx += button(c, bx, y + 20, 0, "‹ Vorige", KitData.Small.VIOLET, LIGHT, nav.go("var:-"), "Vorige Variante") + 4;
+            bx += button(c, bx, y + 20, 0, "Nächste ›", KitData.Small.GOLD, GOLD_SOFT, nav.go("var:+"), "Nächste Variante") + 8;
             c.text(bx, y + 24, Canvas.fit(v.variant(), true, W - bx - 10), LIGHT, true);
             y += 45;
         }

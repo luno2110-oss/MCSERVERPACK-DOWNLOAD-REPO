@@ -93,6 +93,30 @@ final class SelfTest {
             canvas.accept("Casino-Gewinntabelle " + th.key + " 5000", () -> CasinoScreens.slotsPaytable(th, 2500000, 5000));
         }
         canvas.accept("Roulette-Verlauf", () -> CasinoScreens.rouletteHistory(List.of(0, 17, 32), NO));
+        // Casino-Hilfe mit allen Reitern (v2.07: zwölf Seiten, Reiter in zwei Reihen)
+        CasinoScreens.HelpActions hla = new CasinoScreens.HelpActions() {
+            @Override
+            public java.util.function.Consumer<org.bukkit.entity.Player> tab(int index) {
+                return pl -> {};
+            }
+
+            @Override
+            public java.util.function.Consumer<org.bukkit.entity.Player> travel() {
+                return pl -> {};
+            }
+        };
+        List<String> helpTabs = List.of("Casino", "Blackjack", "Roulette", "Slots", "Crash", "Plinko", "Rennen", "Losbude", "Poker", "Glücksrad",
+                "Chip-Shop", "Rangliste");
+        canvas.accept("Casino-Hilfe Poker", () -> CasinoScreens.help(new CasinoScreens.HelpView("POKER", "Texas Hold'em in der VIP-Lounge, bis 6 Spieler",
+                de.kuby.kubyplugins.ui.KitData.Icon.CHIP_GREEN,
+                List.of("Rechtsklick auf einen freien Stuhl oder /poker sitzen <Chips>: du kaufst dich mit Chips ein (ohne Angabe 100 Big Blinds).",
+                        "Jeder bekommt zwei Karten, dazu kommen fünf offene in der Mitte. Die beste Hand aus fünf Karten gewinnt den Pot.",
+                        "Bist du dran, klickst du die Knöpfe vor deinem Platz: Fold, Check, Call, Raise oder All-in.",
+                        "Blinds je Tisch: Grün 5/10 (Buy-in bis 100.000), Rot 5.000/10.000 (Buy-in bis 500.000), Violett 25.000/50.000 (Buy-in bis 1.000.000).",
+                        "Pause behält deinen Platz, Nachkaufen geht zwischen den Händen. Beim Aufstehen nimmst du deinen Stack mit."),
+                List.of(new String[]{"/poker sitzen <Chips>", "Am nächsten Tisch hinsetzen"}, new String[]{"/poker raise <Betrag>", "Erhöhen (oder fold, check, call, allin)"},
+                        new String[]{"/poker aufstehen", "Aufstehen, Stack mitnehmen"}),
+                List.of(), null, helpTabs, 8), hla));
         CasinoScreens.PlinkoActions pla = new CasinoScreens.PlinkoActions() {
             public Consumer<Player> risk(int i) { return NO; }
             public Consumer<Player> level(int i) { return NO; }

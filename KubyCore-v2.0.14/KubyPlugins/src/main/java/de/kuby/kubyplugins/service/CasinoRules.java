@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  */
 public final class CasinoRules {
 
-    public static final List<String> GAMES = List.of("blackjack", "roulette", "slots", "crash", "plinko", "rennen", "losbude");
+    public static final List<String> GAMES = List.of("blackjack", "roulette", "slots", "crash", "plinko", "rennen", "losbude", "poker", "gluecksrad", "chipshop");
 
     private static final int WIDTH = 320;
     /** Platzhalter für Icons im Text. Ohne Grafik-Pack werden daraus normale Zeichen. */
@@ -43,7 +43,7 @@ public final class CasinoRules {
     }
 
     /** Reihenfolge der Seiten zum Blättern (wie in der Hilfe-Referenz: "< vorherige | Hinreisen | nächste >"). */
-    private static final List<String> ORDER = List.of("casino", "blackjack", "roulette", "slots", "crash", "plinko", "rennen", "losbude", "rangliste");
+    private static final List<String> ORDER = List.of("casino", "blackjack", "roulette", "slots", "crash", "plinko", "rennen", "losbude", "poker", "gluecksrad", "chipshop", "rangliste");
 
     private CasinoRules() {
     }
@@ -210,6 +210,50 @@ public final class CasinoRules {
                         "Kirsche 1-fach, Zitrone 2-fach, Glocke 5-fach, Stern 10-fach, Sieben 50-fach des Lospreises."
                                 + " Etwa jedes dritte Los gewinnt.");
             }
+            case "poker" -> {
+                subtitle = "Texas Hold'em in der VIP-Lounge, bis 6 Spieler";
+                icon = de.kuby.kubyplugins.ui.KitData.Icon.CHIP_GREEN;
+                StringBuilder blinds = new StringBuilder();
+                for (de.kuby.kubyplugins.casino.TableTier t : de.kuby.kubyplugins.casino.TableTier.values()) {
+                    long bb = t.minBet(plugin);
+                    if (blinds.length() > 0) blinds.append(", ");
+                    blinds.append(title(t.key)).append(" ").append(de.kuby.kubyplugins.casino.CasinoText.num(Math.max(1, bb / 2))).append("/")
+                            .append(de.kuby.kubyplugins.casino.CasinoText.num(bb)).append(" (Buy-in bis ")
+                            .append(de.kuby.kubyplugins.casino.CasinoText.num(t.maxBet(plugin))).append(")");
+                }
+                how = List.of(
+                        "Rechtsklick auf einen freien Stuhl oder /poker sitzen <Chips>: du kaufst dich mit Chips ein (ohne Angabe 100 Big Blinds).",
+                        "Jeder bekommt zwei Karten, dazu kommen fünf offene in der Mitte. Die beste Hand aus fünf Karten gewinnt den Pot.",
+                        "Bist du dran, klickst du die Knöpfe vor deinem Platz: Fold, Check, Call, Raise oder All-in.",
+                        "Blinds je Tisch: " + blinds + ".",
+                        "Pause behält deinen Platz, Nachkaufen geht zwischen den Händen. Beim Aufstehen nimmst du deinen Stack mit.");
+                commands.add(new String[]{"/poker sitzen <Chips>", "Am nächsten Tisch hinsetzen"});
+                commands.add(new String[]{"/poker raise <Betrag>", "Erhöhen (oder fold, check, call, allin)"});
+                commands.add(new String[]{"/poker aufstehen", "Aufstehen, Stack mitnehmen"});
+            }
+            case "gluecksrad" -> {
+                subtitle = "Das große Rad auf der Bühne";
+                icon = de.kuby.kubyplugins.ui.KitData.Icon.CHIP_GOLD;
+                how = List.of(
+                        "Alle " + c.getLong("gluecksrad.casino.stunden", 24) + " Stunden drehst du einmal gratis, mit dem Legend-Rang "
+                                + c.getInt("gluecksrad.casino.vip-drehs", 3) + "-mal. Rechtsklick auf das Rad oder /gluecksrad.",
+                        "Zu gewinnen: Chips, Juwelen, Kisten-Schlüssel, Booster, ein Casino-Hut oder der Hauptgewinn.",
+                        "Serie: drehst du innerhalb von " + c.getLong("gluecksrad.casino.serie-stunden", 48) + " Stunden wieder, wächst sie. Jeder "
+                                + c.getInt("gluecksrad.casino.gold-dreh", 7) + ". Dreh in Folge ist ein Gold-Dreh, jeder Gewinn zählt doppelt.",
+                        "Keine Lust zu warten? Extra-Dreh für " + c.getLong("gluecksrad.casino.preis-dreh", 85) + " Juwelen, goldener Dreh (doppelt) für "
+                                + c.getLong("gluecksrad.casino.preis-gold", 200) + " Juwelen.");
+                commands.add(new String[]{"/gluecksrad", "Rad öffnen: Gewinne, Serie, drehen"});
+            }
+            case "chipshop" -> {
+                subtitle = "Casino-Hüte, Effekte, Booster und Ränge für Chips";
+                icon = de.kuby.kubyplugins.ui.KitData.Icon.CHIP_BLUE;
+                how = List.of(
+                        "Den Chip-Shop öffnest du mit Rechtsklick auf die Chip-Shop-Figur neben der Kasse oder mit /casino shop.",
+                        "Es gibt Casino-Hüte, Effekte, Booster, Ränge, Titel und Musik, von 30.000 bis über 1,5 Mio. Chips.",
+                        "Hüte und Titel aus dem Chip-Shop gelten in allen Modi, nicht nur im Casino.",
+                        "Bezahlt wird mit Chips, nicht mit Coins. Chips kaufst du vorher an der Kasse.");
+                commands.add(new String[]{"/casino shop", "Chip-Shop öffnen"});
+            }
             default -> {
                 subtitle = "Rechtzeitig aussteigen";
                 icon = de.kuby.kubyplugins.ui.KitData.Icon.CHIP_PURPLE;
@@ -345,6 +389,12 @@ public final class CasinoRules {
             case "losbude" -> "Losbude";
             case "plinko" -> "Plinko";
             case "rennen" -> "Rennen";
+            case "poker" -> "Poker";
+            case "gluecksrad" -> "Glücksrad";
+            case "chipshop" -> "Chip-Shop";
+            case "gruen" -> "Grün";
+            case "rot" -> "Rot";
+            case "violett" -> "Violett";
             default -> "Crash";
         };
     }
