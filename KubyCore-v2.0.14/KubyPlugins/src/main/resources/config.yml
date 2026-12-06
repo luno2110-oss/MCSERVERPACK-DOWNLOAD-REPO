@@ -1144,11 +1144,38 @@ modus-befehle:
 ranks:
   order: [vip, ultimate, warrior, legend]
 
+# LuckPerms (v2.07): Kuby legt diese Gruppen in LuckPerms an (/kp luckperms einrichten; automatisch: fehlende beim Start).
+# Zeile: name;gewicht;eltern;anzeige;präfix;recht,recht,…  Präfix mit &-Farbcodes, Eltern leer = keine.
+# Ränge: SMP vip → legend, Survival platin → netherit (jeweils erbt der höhere vom niedrigeren). Team: supporter → owner.
+# Rang vergeben: /lp user <Name> parent add <gruppe> (der Juwelenshop macht das beim Kauf selbst).
+luckperms:
+  automatisch: true
+  gruppen:
+    - "beta;5;;Beta-Tester;&b&lBETA &r;kuby.beta"
+    - "vip;10;;VIP;&e&lVIP &r;kuby.rank.vip"
+    - "ultimate;20;vip;Ultimate;&b&lULTIMATE &r;kuby.rank.ultimate"
+    - "warrior;30;ultimate;Warrior;&c&lWARRIOR &r;kuby.rank.warrior"
+    - "legend;40;warrior;Legend;&6&lLEGEND &r;kuby.rank.legend,kuby.gluecksrad.vip"
+    - "platin;11;;Platin;&7&lPLATIN &r;kuby.rank.platin"
+    - "diamant;21;platin;Diamant;&b&lDIAMANT &r;kuby.rank.diamant"
+    - "smaragd;31;diamant;Smaragd;&a&lSMARAGD &r;kuby.rank.smaragd"
+    - "netherit;41;smaragd;Netherit;&5&lNETHERIT &r;kuby.rank.netherit"
+    - "media;50;;Media;&d&lMEDIA &r;kuby.media"
+    - "builder;60;;Builder;&2&lBUILDER &r;kuby.hub.edit,worldedit.*"
+    - "supporter;70;;Supporter;&9&lSUPPORT &r;kuby.staff,kuby.report.see"
+    - "moderator;80;supporter;Moderator;&a&lMOD &r;kuby.support.team,kuby.alerts.see,kuby.alts.see"
+    - "admin;90;moderator;Admin;&c&lADMIN &r;kuby.admin,kuby.hub.edit"
+    - "owner;100;admin;Owner;&4&lOWNER &r;*"
+
 # rank: ab welchem Rang ein Kit erlaubt ist (leer = alle). Höhere Ränge dürfen auch niedrigere Kits.
+# modus: in welchen Modi das Kit zu sehen ist (leer = alle). Im Spiel bearbeiten: /kits bearbeiten.
+# v2.07: VIP bis Legend gefüllt, Starter-Kits für Survival und Skyblock, Rang-Kits für Platin bis Netherit (Survival).
+# Bestehende Server: leere Kits werden einmal aus dieser Liste gefüllt, fehlende ergänzt, bearbeitete bleiben.
 kits:
   "1":
     name: "Mitglied"
     icon: IRON_CHESTPLATE
+    modus: smp
     cooldown-minutes: 30
     items:
       - "IRON_HELMET:1:PROTECTION=2"
@@ -1157,30 +1184,166 @@ kits:
       - "IRON_BOOTS:1:PROTECTION=2"
       - "IRON_SWORD:1:SHARPNESS=2"
       - "IRON_PICKAXE:1:EFFICIENCY=2"
+      - "BREAD:16"
   "2":
     rank: vip
     name: "VIP"
     icon: LEATHER_CHESTPLATE
+    modus: smp
     cooldown-minutes: 60
-    items: []
+    items:
+      - "IRON_HELMET:1:PROTECTION=3,UNBREAKING=2"
+      - "IRON_CHESTPLATE:1:PROTECTION=3,UNBREAKING=2"
+      - "IRON_LEGGINGS:1:PROTECTION=3,UNBREAKING=2"
+      - "IRON_BOOTS:1:PROTECTION=3,UNBREAKING=2"
+      - "IRON_SWORD:1:SHARPNESS=3,UNBREAKING=2"
+      - "IRON_PICKAXE:1:EFFICIENCY=3,UNBREAKING=2"
+      - "IRON_AXE:1:EFFICIENCY=3"
+      - "GOLDEN_APPLE:2"
+      - "COOKED_BEEF:32"
   "3":
     rank: ultimate
     name: "Ultimate"
     icon: DIAMOND_CHESTPLATE
+    modus: smp
     cooldown-minutes: 120
-    items: []
+    items:
+      - "DIAMOND_HELMET:1:PROTECTION=2,UNBREAKING=2"
+      - "IRON_CHESTPLATE:1:PROTECTION=4,UNBREAKING=3"
+      - "IRON_LEGGINGS:1:PROTECTION=4,UNBREAKING=3"
+      - "DIAMOND_BOOTS:1:PROTECTION=2,FEATHER_FALLING=2"
+      - "DIAMOND_SWORD:1:SHARPNESS=2,UNBREAKING=2"
+      - "DIAMOND_PICKAXE:1:EFFICIENCY=2,UNBREAKING=2"
+      - "BOW:1:POWER=2"
+      - "ARROW:32"
+      - "GOLDEN_APPLE:4"
+      - "COOKED_BEEF:32"
+      - "EXPERIENCE_BOTTLE:16"
   "4":
     rank: warrior
     name: "Warrior"
     icon: NETHERITE_CHESTPLATE
+    modus: smp
     cooldown-minutes: 180
-    items: []
+    items:
+      - "DIAMOND_HELMET:1:PROTECTION=3,UNBREAKING=3"
+      - "DIAMOND_CHESTPLATE:1:PROTECTION=3,UNBREAKING=3"
+      - "DIAMOND_LEGGINGS:1:PROTECTION=3,UNBREAKING=3"
+      - "DIAMOND_BOOTS:1:PROTECTION=3,UNBREAKING=3,FEATHER_FALLING=3"
+      - "DIAMOND_SWORD:1:SHARPNESS=3,UNBREAKING=3"
+      - "DIAMOND_PICKAXE:1:EFFICIENCY=3,UNBREAKING=3"
+      - "DIAMOND_AXE:1:EFFICIENCY=3,UNBREAKING=2"
+      - "BOW:1:POWER=3,UNBREAKING=2"
+      - "ARROW:64"
+      - "GOLDEN_APPLE:6"
+      - "ENDER_PEARL:4"
+      - "COOKED_BEEF:64"
+      - "EXPERIENCE_BOTTLE:24"
   "5":
     rank: legend
     name: "Legend"
     icon: GOLDEN_CHESTPLATE
+    modus: smp
     cooldown-minutes: 240
-    items: []
+    items:
+      - "DIAMOND_HELMET:1:PROTECTION=4,UNBREAKING=3"
+      - "DIAMOND_CHESTPLATE:1:PROTECTION=4,UNBREAKING=3"
+      - "DIAMOND_LEGGINGS:1:PROTECTION=4,UNBREAKING=3"
+      - "DIAMOND_BOOTS:1:PROTECTION=4,UNBREAKING=3,FEATHER_FALLING=4"
+      - "DIAMOND_SWORD:1:SHARPNESS=5,UNBREAKING=3,LOOTING=2"
+      - "DIAMOND_PICKAXE:1:EFFICIENCY=5,UNBREAKING=3,FORTUNE=2"
+      - "DIAMOND_AXE:1:EFFICIENCY=4,UNBREAKING=3"
+      - "BOW:1:POWER=4,UNBREAKING=3,INFINITY=1"
+      - "ARROW:1"
+      - "ENCHANTED_GOLDEN_APPLE:1"
+      - "GOLDEN_APPLE:8"
+      - "ENDER_PEARL:8"
+      - "TOTEM_OF_UNDYING:1"
+      - "COOKED_BEEF:64"
+      - "EXPERIENCE_BOTTLE:32"
+  "6":
+    name: "Starter"
+    icon: STONE_PICKAXE
+    modus: survival
+    cooldown-minutes: 1440
+    items:
+      - "STONE_SWORD:1"
+      - "STONE_PICKAXE:1"
+      - "STONE_AXE:1"
+      - "STONE_SHOVEL:1"
+      - "BREAD:16"
+      - "TORCH:32"
+      - "OAK_LOG:16"
+  "7":
+    rank: platin
+    name: "Platin"
+    icon: IRON_INGOT
+    modus: survival
+    cooldown-minutes: 1440
+    items:
+      - "IRON_SWORD:1:SHARPNESS=1"
+      - "IRON_PICKAXE:1:EFFICIENCY=2"
+      - "IRON_AXE:1"
+      - "IRON_SHOVEL:1"
+      - "COOKED_BEEF:32"
+      - "TORCH:64"
+  "8":
+    rank: diamant
+    name: "Diamant"
+    icon: DIAMOND
+    modus: survival
+    cooldown-minutes: 1440
+    items:
+      - "IRON_HELMET:1:PROTECTION=2"
+      - "IRON_CHESTPLATE:1:PROTECTION=2"
+      - "IRON_LEGGINGS:1:PROTECTION=2"
+      - "IRON_BOOTS:1:PROTECTION=2"
+      - "DIAMOND_PICKAXE:1:EFFICIENCY=2"
+      - "COOKED_BEEF:32"
+      - "GOLDEN_APPLE:1"
+  "9":
+    rank: smaragd
+    name: "Smaragd"
+    icon: EMERALD
+    modus: survival
+    cooldown-minutes: 1440
+    items:
+      - "IRON_HELMET:1:PROTECTION=3,UNBREAKING=2"
+      - "IRON_CHESTPLATE:1:PROTECTION=3,UNBREAKING=2"
+      - "IRON_LEGGINGS:1:PROTECTION=3,UNBREAKING=2"
+      - "IRON_BOOTS:1:PROTECTION=3,UNBREAKING=2"
+      - "DIAMOND_SWORD:1:SHARPNESS=2"
+      - "DIAMOND_PICKAXE:1:EFFICIENCY=3,UNBREAKING=2"
+      - "COOKED_BEEF:48"
+      - "GOLDEN_APPLE:2"
+      - "EXPERIENCE_BOTTLE:8"
+  "10":
+    rank: netherit
+    name: "Netherit"
+    icon: NETHERITE_INGOT
+    modus: survival
+    cooldown-minutes: 1440
+    items:
+      - "DIAMOND_HELMET:1:PROTECTION=2,UNBREAKING=2"
+      - "DIAMOND_CHESTPLATE:1:PROTECTION=2,UNBREAKING=2"
+      - "DIAMOND_LEGGINGS:1:PROTECTION=2,UNBREAKING=2"
+      - "DIAMOND_BOOTS:1:PROTECTION=2,UNBREAKING=2"
+      - "DIAMOND_SWORD:1:SHARPNESS=3,UNBREAKING=2"
+      - "DIAMOND_PICKAXE:1:EFFICIENCY=4,UNBREAKING=3"
+      - "COOKED_BEEF:64"
+      - "GOLDEN_APPLE:4"
+      - "EXPERIENCE_BOTTLE:16"
+  "11":
+    name: "Inselstart"
+    icon: OAK_SAPLING
+    modus: skyblock
+    cooldown-minutes: 1440
+    items:
+      - "BREAD:16"
+      - "BONE_MEAL:16"
+      - "TORCH:16"
+      - "OAK_SAPLING:2"
+      - "WHEAT_SEEDS:8"
 
 # Testbefehle (/kubytest): planieren ein Testgelände am Survival-Spawn und geben Chips aus – nur für Testserver.
 kubytest:

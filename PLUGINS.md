@@ -12,7 +12,18 @@ Server: **Paper 1.21.11**. Die Kuby-Jars: `KubyCore.jar` (Pflicht) und die Addon
 
 | Plugin | Wofür | Ohne das Plugin |
 |---|---|---|
-| **LuckPerms** | Ränge und Rechte. Kuby erkennt Ränge über `group.<rang>` (LuckPerms) oder `kuby.rank.<rang>`. Der Juwelenshop vergibt Ränge mit `lp user %player% parent add <rang>`. | Ränge nur über `kuby.rank.<rang>` mit einem anderen Rechte-Plugin; die Rang-Käufe im Juwelenshop brauchen dann einen anderen Befehl (Abschnitt `jewelshop` in der config.yml). |
+| **LuckPerms** | Ränge und Rechte. Kuby legt beim ersten Start alle passenden Gruppen selbst an (Spieler-Ränge VIP bis Legend und Platin bis Netherit mit Vererbung, Beta-Tester, Media, Builder, Team Supporter bis Owner, je mit Gewicht, Präfix und Rechten; Liste in `luckperms.gruppen` der config.yml). Prüfen mit `/kp luckperms`, alles neu setzen mit `/kp luckperms einrichten`. Rang geben: `/lp user <Name> parent add <gruppe>`; der Juwelenshop macht das beim Kauf selbst. Kuby erkennt Ränge über `group.<rang>` oder `kuby.rank.<rang>`. | Ränge nur über `kuby.rank.<rang>` mit einem anderen Rechte-Plugin; die Rang-Käufe im Juwelenshop brauchen dann einen anderen Befehl (Abschnitt `jewelshop` in der config.yml). |
+
+### Team-Rollen in LuckPerms
+
+| Gruppe | Rechte | Was sie darf |
+|---|---|---|
+| supporter | `kuby.staff`, `kuby.report.see` | Team-Menü, Meldungen sehen |
+| moderator | erbt supporter + `kuby.support.team`, `kuby.alerts.see`, `kuby.alts.see` | Tickets, Warnungen, Zweitkonten |
+| admin | erbt moderator + `kuby.admin` | alle Kuby-Admin-Befehle, Kadmin, Bug-Bewertung |
+| owner | `*` | alles |
+| builder | `kuby.hub.edit`, `worldedit.*` | Hub bearbeiten, WorldEdit |
+| beta | `kuby.beta` | `/feedback`, `/bug` |
 
 ## Optional
 

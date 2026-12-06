@@ -109,22 +109,67 @@ public final class KitService implements ModeData {
             // erster Start: Kits aus der config.yml übernehmen
             ConfigurationSection root = plugin.getConfig().getConfigurationSection("kits");
             if (root != null) {
-                Map<String, Kit> sorted = new TreeMap<>();
+                Map<String, Kit> sorted = new TreeMap<>(java.util.Comparator.comparingInt(KitService::order).thenComparing(x -> x));
                 for (String id : root.getKeys(false)) {
                     Kit k = read(id, root.getConfigurationSection(id));
                     if (k != null) sorted.put(id, k);
                 }
                 defs.putAll(sorted);
             }
+            kitsV207 = true;
             saveDefs();
             return;
         }
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(defFile);
         ConfigurationSection root = yml.getConfigurationSection("kits");
-        if (root == null) return;
-        for (String id : root.getKeys(false)) {
-            Kit k = read(id, root.getConfigurationSection(id));
-            if (k != null) defs.put(id, k);
+        if (root != null) {
+            for (String id : root.getKeys(false)) {
+                Kit k = read(id, root.getConfigurationSection(id));
+                if (k != null) defs.put(id, k);
+            }
+        }
+        kitsV207 = yml.getBoolean("kits-v207", false);
+        if (!kitsV207) fillFromConfig();
+    }
+
+    /**
+     * Einmal (v2.07): leere Kits aus der config.yml füllen und neue Kits ergänzen; im Spiel bearbeitete Kits mit
+     * Items bleiben unverändert. Danach steht kits-v207 in kits-config.yml.
+     */
+    private void fillFromConfig() {
+        ConfigurationSection cfg = plugin.getConfig().getConfigurationSection("kits");
+        int filled = 0, added = 0;
+        if (cfg != null) {
+            Map<String, Kit> sorted = new TreeMap<>(java.util.Comparator.comparingInt(KitService::order).thenComparing(x -> x));
+            sorted.putAll(defs);
+            for (String id : cfg.getKeys(false)) {
+                Kit c = read(id, cfg.getConfigurationSection(id));
+                if (c == null || c.items().isEmpty()) continue;
+                Kit old = defs.get(id);
+                if (old == null) {
+                    sorted.put(id, c);
+                    added++;
+                } else if (old.items().isEmpty()) {
+                    sorted.put(id, new Kit(id, old.name(), old.icon(), old.cooldownMinutes(), c.items(), old.rank(),
+                            old.modes().isEmpty() ? c.modes() : old.modes()));
+                    filled++;
+                }
+            }
+            defs.clear();
+            defs.putAll(sorted);
+        }
+        if (filled + added > 0) plugin.getLogger().info("Kits: " + filled + " leere Kits gefüllt, " + added + " neue ergänzt (v2.07)");
+        kitsV207 = true;
+        saveDefs();
+    }
+
+    private boolean kitsV207;
+
+    private static int order(String id) {
+        try {
+            return Integer.parseInt(id);
+        } catch (NumberFormatException e) {
+            return 10_000;
         }
     }
 
@@ -149,6 +194,7 @@ public final class KitService implements ModeData {
                 "Namen und eigenen Modellen); von Hand gehen auch Zeilen wie \"IRON_SWORD:1:SHARPNESS=2\".",
                 "rank: ab welchem Rang (leer = alle; vip, ultimate, warrior, legend oder platin, diamant, smaragd, netherit)",
                 "modus: in welchen Modi das Kit zu sehen ist (leer = alle; survival, smp, skyblock, mit Komma getrennt)"));
+        if (kitsV207) out.set("kits-v207", true);
         for (Kit k : defs.values()) {
             String b = "kits." + k.id() + ".";
             out.set(b + "name", k.name());
@@ -205,6 +251,27 @@ public final class KitService implements ModeData {
             }
         }
         return it;
+    }
+
+    /** Selbsttest: jede Kit-Zeile der config.yml ergibt ein Item mit allen Verzauberungen, Ränge sind bekannt. */
+    public List<String> selfTest() {
+        List<String> err = new ArrayList<>();
+        ConfigurationSection cfg = plugin.getConfig().getConfigurationSection("kits");
+        if (cfg == null) return List.of("kits fehlt in der config.yml");
+        for (String id : cfg.getKeys(false)) {
+            ConfigurationSection s = cfg.getConfigurationSection(id);
+            if (s == null) continue;
+            String rank = s.getString("rank", "");
+            if (!rank.isEmpty() && !allRanks().contains(rank)) err.add("Kit " + id + ": unbekannter Rang " + rank);
+            for (String raw : s.getStringList("items")) {
+                ItemStack it = parse(raw);
+                String[] p = raw.split(":", 3);
+                int want = p.length > 2 ? p[2].split(",").length : 0;
+                if (it == null) err.add("Kit " + id + ": unbekanntes Item " + raw);
+                else if (it.getEnchantments().size() != want) err.add("Kit " + id + ": Verzauberung unbekannt in " + raw);
+            }
+        }
+        return err;
     }
 
     /** Rang-Reihenfolge, niedrigster zuerst (ranks.order in der config.yml). */

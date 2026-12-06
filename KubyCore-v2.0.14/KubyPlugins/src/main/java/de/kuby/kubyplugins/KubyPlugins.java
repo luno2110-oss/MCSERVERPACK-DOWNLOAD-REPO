@@ -543,6 +543,10 @@ public final class KubyPlugins extends JavaPlugin {
         var betaCmd = new de.kuby.kubyplugins.beta.BetaCommand(this);
         setAll(betaCmd, "feedback", "bug");
         registerKpSub("beta", betaCmd::admin);
+        // LuckPerms (v2.07): Kuby-Gruppen anlegen und prüfen
+        luckPerms = new de.kuby.kubyplugins.service.LuckPermsSetup(this);
+        registerKpSub("luckperms", luckPerms::admin);
+        registerKpSub("lp", luckPerms::admin);
         registerSaver(beta::save);
         {
             var msc = new de.kuby.kubyplugins.command.ModeSwitchCommand(this);
@@ -764,6 +768,10 @@ public final class KubyPlugins extends JavaPlugin {
     private de.kuby.kubyplugins.beta.BugScreen bugScreen;
 
     public de.kuby.kubyplugins.beta.BugBounty bugBounty() { return bugBounty; }
+
+    private de.kuby.kubyplugins.service.LuckPermsSetup luckPerms;
+
+    public de.kuby.kubyplugins.service.LuckPermsSetup luckPerms() { return luckPerms; }
 
     public de.kuby.kubyplugins.beta.BugScreen bugScreen() { return bugScreen; }
 
