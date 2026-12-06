@@ -18,8 +18,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [ ] Cosmetics überarbeiten (wartet auf einen Blender-Skill; Modelle mit ChatGPT/Blender)
 - [x] Animationen beim Öffnen eines Menüs (statt einfach da zu sein; v2.07, ungetestet im Spiel): geht ein anderes Menü auf
   (gleiche Regel wie beim Öffnen-Klang: anderer Titel oder nach einer Pause neu geöffnet), baut es sich in 4 Ticks auf.
-  Zuerst stehen Kästen und Rahmen, dann läuft eine Welle von oben links nach unten rechts über Knöpfe, Balken, Icons,
-  Text und Leuchten; Icons an der Wellenkante liegen 2 px höher und fallen im nächsten Bild an ihren Platz. Danach
+  Zuerst stehen Kästen und Rahmen (mit Kopfzeile), dann läuft eine Welle von oben links nach unten rechts über die
+  Kacheln, jede Kachel kommt als Ganzes mit Icon und Text (Ecke der kleinsten Kachel zählt); Icons an der Wellenkante liegen 2 px höher und fallen im nächsten Bild an ihren Platz. Danach
   kommt das fertige Menü mit den gültigen Klicks (die Zwischenbilder haben keine Klicks und genau die Höhe des
   Menüs, damit nichts springt). Ohne Animation: Blättern im selben Menü, Live-Aktualisierungen (Börse), schnelle
   Spiel-Animationen, Fenster mit Eingabefeldern, Bedrock. Abschaltbar: config `ui.open-animation`, Einstellung
