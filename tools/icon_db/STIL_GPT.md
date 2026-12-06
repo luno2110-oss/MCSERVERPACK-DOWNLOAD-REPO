@@ -12,6 +12,7 @@ unsere Icons aussehen.** Dieser Bogen ist ab jetzt die Hauptreferenz für neue I
 | 55 Icons, pixelgenau | `tools/assets/gpt_icons/art_<name>.png`, ausgeschnitten mit `tools/extract_gpt_icons.py` |
 | Messwerte | `tools/icon_db/gpt/analyse.json`, `ANALYSE.md` (`python3 tools/icon_db/analyze_icons.py --satz gpt`) |
 | Neue Icons im Stil | `tools/icon_db/gpt_neu.py` -> `tools/icon_db/gpt/neu/`, Kontaktbogen `tools/icon_db/gpt/uebersicht.png` |
+| 3D-Kit für neue Motive | `tools/icon_db/kit3d.py` (Grundkörper, 3/4-Ansicht, Fugen, Lichtkanten), Motive `gpt_motive3d.py` |
 | Prüfung | `python3 tools/icon_db/icon_check.py neu.png` (Standard-Referenz ist jetzt dieser Bogen) |
 
 Der Ordner `tools/assets/gpt_icons` steht **nicht** in `build_jewelshop.SETS`. Ins Pack kommt erst etwas, wenn der Besitzer
@@ -64,11 +65,22 @@ Ein Original-Pixel ist 3,22 Bildpunkte groß (FFT der Helligkeitskanten, x und y
    eine andere Rampe gelegt. Kontur, Fase, Glanz und Rauschen bleiben original. Das ist der beste Weg, wenn das Motiv
    schon existiert, etwa Kistenschlüssel je Seltenheit, Tränke, Geschenke oder Banner. Die sehr dunkle Stufe einer Rampe
    weglassen (`amethyst_hell`), sonst kippt der Stein in Linien.
-2. **Neues Motiv** mit `juwelen_kit`:
-   - Rampen `holz_hell`, `eisen` und `leder` kommen aus dem Bogen;
-   - `fill` mit `amp` 0,25 bis 0,35 (weiche Wölbung);
-   - `render(noise=10, fase=FASE)`;
-   - große glatte Flächen (Herz, Stern, Ticket) mit `noise=8`, sonst erkennt die Prüfung Dithering.
+2. **Neues Motiv als 3D-Körper** mit `kit3d.py`, die Motive stehen in `gpt_motive3d.py`. Der Besitzer hat die
+   erste, flach gezeichnete Fassung abgelehnt: „Form und Perspektive am Ziel vorbei“. Die Regeln dafür:
+   - Ansicht wie im Bogen:
+     - Kästen mit `yaw` 30 und `pitch` 24: Deckel hell, Front mittel, Seite dunkel;
+     - runde Dinge leicht von oben (`pitch` 14 bis 18), damit Öffnung und Dicke sichtbar sind (Krone, Pokal);
+     - flache Dinge (Herz, Stern, Ticket) mit `rot` gedreht und gekippt.
+   - Körper prall bauen: Kantenradius `r`, Herz und Stern ausgezogen mit großem `r`.
+   - `part` trennt Teile. Zwischen Teilen setzt das Kit automatisch eine dunkle Fuge, an außen liegenden Knicken eine
+     Lichtkante.
+   - Muster (Bretter, Ziegel, Rillen) über `lines`, zum Beispiel `planks(...)`, mit `skip` einmal brechen.
+   - Größe über `scale`, bis das Motiv 34 bis 42 px füllt wie der Bogen.
+   - Danach Funkeln setzen und `render(noise=8..10, fase=(0.05, -0.03))`. Die Fase im Bild ist nur noch ein Hauch,
+     die Form kommt aus dem Licht.
+   - Perforation und feine Muster nicht im Takt von 2 px, sonst meldet die Prüfung Dithering.
 
-Stand der neuen Icons: 15 Varianten mit 0 Abweichungen, 8 neue Motive ohne Fehler. Die kleinen Abweichungen betreffen
-meist die Kontur, die etwas vollständiger ist als im Bogen.
+Die erste 2D-Fassung ist zum Vergleich in `tools/icon_db/gpt/vorher_nachher.png` festgehalten.
+
+Stand der neuen Icons: 15 Varianten mit 0 Abweichungen, 8 neue Motive (3D) ohne Fehler. Die kleinen Abweichungen
+betreffen die Kontur (etwas vollständiger als im Bogen) und das Rauschen (etwas ruhiger).

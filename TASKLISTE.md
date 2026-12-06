@@ -24,7 +24,10 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - alle 55 Icons pixelgenau ausgeschnitten (`tools/extract_gpt_icons.py`, Raster 3,22 px, Kontur bleibt erhalten);
   - vermessen (`analyze_icons.py --satz gpt`, `icon_check.py` prüft jetzt dagegen), Stil in `tools/icon_db/STIL_GPT.md`;
   - 23 neue Icons im selben Stil (`tools/icon_db/gpt_neu.py`, Kontaktbogen `tools/icon_db/gpt/uebersicht.png`):
-    - 8 neu gezeichnet: Truhe, Krone, Pokal, Zahnrad, Herz, Stern, Haus, Ticket;
+    - 8 neu gezeichnet: Truhe, Krone, Pokal, Zahnrad, Herz, Stern, Haus, Ticket. Nach der Rückmeldung des Besitzers
+      („Form und Perspektive am Ziel vorbei“) als 3D-Körper neu gebaut (`tools/icon_db/kit3d.py`,
+      `gpt_motive3d.py`): 3/4-Ansicht wie Kiste, Geschenk und Münzen im Bogen, pralle Formen, Fugen und Lichtkanten;
+      Vorher/Nachher in `tools/icon_db/gpt/vorher_nachher.png`;
     - 15 Farbvarianten: Kistenschlüssel Saphir, Smaragd, Amethyst; Tränke Gold, Eis, Rosa; Geschenke Blau, Violett,
       Grün; Banner Blau, Grün; Edelsteine Gelb, Violett; Eisenschloss; Kupferbarren;
   - **noch nicht im Pack**, der Besitzer schaut sie sich erst an

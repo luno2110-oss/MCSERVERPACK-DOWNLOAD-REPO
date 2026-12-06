@@ -8,8 +8,10 @@ description: Zeichnet Pixel-Icons im Stil der Juwelenshop-Grafiken (Ränge, Pake
 **Hauptreferenz seit 06.12.2026:** der Icon-Bogen des Besitzers („So sollen unsere Icons aussehen“, 55 Icons):
 `tools/icon_db/STIL_GPT.md`, Icons in `tools/assets/gpt_icons/`, Messwerte in `tools/icon_db/gpt/`.
 - `icon_check.py` prüft standardmäßig gegen diesen Satz (`--satz juwelen` für die alten Werte).
-- Neue Icons im Bogen-Stil: `tools/icon_db/gpt_neu.py`, Farbvarianten mit `recolor`, neue Motive mit dem Kit,
-  `render(fase=(0.10, -0.06))`.
+- Neue Icons im Bogen-Stil: `tools/icon_db/gpt_neu.py`, Farbvarianten mit `recolor`.
+- Neue Motive **als 3D-Körper** mit `tools/icon_db/kit3d.py` (Beispiele in `gpt_motive3d.py`): Kästen in 3/4-Ansicht
+  (`yaw` 30, `pitch` 24), pralle Formen, Fugen über `part`. Flach in 2D gezeichnete Motive hat der Besitzer abgelehnt:
+  „Form und Perspektive am Ziel vorbei“.
 - Ist das Motiv schon im Bogen, eine Farbvariante bauen statt neu zu zeichnen.
 
 Zusätzliche Stilgrundlage sind 10 Grafiken des Juwelenshops, Pixel für Pixel vermessen:

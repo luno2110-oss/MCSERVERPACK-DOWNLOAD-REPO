@@ -12,7 +12,8 @@ Wenn ein eigenes Icon oder eine Grafik gezeichnet werden soll, **immer zuerst di
   `refpal.nearest_ramp("#4DA22F")`, `python3 tools/icon_db/refpal.py ramps blau`.
 - Neu bauen nach neuen Referenzen: `python3 tools/icon_db/build_icon_db.py` (Referenz-Sätze in `SETS`).
 - **So sollen unsere Icons aussehen (Besitzer, 06.12.2026):** der Icon-Bogen in `tools/assets/gpt_icons/` (55 Icons,
-  Deutung `tools/icon_db/STIL_GPT.md`, neue Icons im selben Stil mit `tools/icon_db/gpt_neu.py`). Neues erst nach
+  Deutung `tools/icon_db/STIL_GPT.md`, neue Icons im selben Stil mit `tools/icon_db/gpt_neu.py`). Neue Motive als
+  3D-Körper in 3/4-Ansicht bauen (`tools/icon_db/kit3d.py`), nicht flach zeichnen. Neues erst nach
   Freigabe durch den Besitzer ins Pack.
 - Premium-, Shop- und Rang-Icons: Skill `juwelen-icon` (`.claude/skills/juwelen-icon/SKILL.md`). Grundlage ist die
   Pixel-Analyse der 10 Juwelenshop-Grafiken (`tools/icon_db/STIL_JUWELEN.md`), gezeichnet wird mit
