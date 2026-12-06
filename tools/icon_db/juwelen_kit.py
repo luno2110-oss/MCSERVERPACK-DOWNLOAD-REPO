@@ -39,12 +39,19 @@ RAMPS = {
     "stein": ["#3A3946", "#55545F", "#696875", "#7F7D87", "#9B979C", "#C0BBBB", "#E8E3D8"],
     # Holz (Truhe): warmes Braun, wenig Spanne; Maserung = Innenlinien in Stufe 0
     "holz": ["#3A1404", "#481B05", "#5C2813", "#672A00", "#823700", "#964500", "#B05A1A"],
+    # Amethyst (neu nach den Stein-Regeln: harter Sprung nach Hell, Licht blasser und leicht Richtung Rosa)
+    "amethyst": ["#2A0654", "#45087E", "#6312A8", "#8423CF", "#A443EE", "#C77BFA", "#F0D2FD"],
+    # Pergament (neu nach den Stoff-Regeln: kurze, matte Rampe, warm, Licht creme)
+    "pergament": ["#6B4A22", "#8C6630", "#B08A48", "#CDA865", "#E3C687", "#F2DFAE", "#FAF0D2"],
+    # Glas (neu): innen dunkles Petrol (man sieht durch), Kanten und Glanz hell und kühl
+    "glas": ["#0B2430", "#123A48", "#1D5566", "#2F7A8A", "#5FAFBF", "#A9E3EC", "#E6FBFD"],
     # Feuer (Legend, Teufel): eigenleuchtend, Rot -> Orange -> Gelb, keine Kontur
     "feuer": ["#AB2901", "#D84C00", "#DC6E00", "#F68402", "#F7C104", "#FADD20", "#F8EA62"],
 }
 # Konturfarbe je Material (gemessen am Rand neben dem Material)
 INK = {"gold": "#0A0601", "rot": "#1F0303", "saphir": "#0C0E1C", "eis": "#001148", "smaragd": "#042203",
-       "stahl": "#0C0E1C", "stein": "#0C0D19", "holz": "#0B0501", "feuer": None}
+       "stahl": "#0C0E1C", "stein": "#0C0D19", "holz": "#0B0501", "feuer": None, "amethyst": "#12041F",
+       "pergament": "#140B03", "glas": "#06141A"}
 EMISSIVE = {"feuer"}
 LIGHT = (-0.6, -0.8)  # Licht von oben links (Bildschirm: y nach unten)
 
@@ -89,6 +96,41 @@ class Sprite:
                     nz = math.sqrt(1 - d)
                     s = base + spread * ((dx * LIGHT[0] + dy * LIGHT[1]) * 0.7 + (nz - 0.5) * 0.6)
                     self.put(x, y, mat, s)
+
+    def fill(self, pts, mat, base=0.5, amp=0.4, depth=4, grad=0.12):
+        """Beliebige Form (Menge von Punkten), Licht nach der Form: jeder Pixel bekommt eine Normale aus dem Abstand
+        zum Rand (Kissen-Form). Kanten zum Licht hin (oben links) heller, abgewandte dunkler; die Mitte flacher.
+        depth = wie viele Pixel vom Rand die Wölbung reicht, grad = zusätzlicher Verlauf oben hell -> unten dunkel."""
+        pts = set(pts)
+        dist = {}
+        frontier = [p for p in pts if any((p[0] + dx, p[1] + dy) not in pts for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        for p in frontier:
+            dist[p] = 1
+        k = 1
+        while frontier:
+            nxt = []
+            for (x, y) in frontier:
+                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    q = (x + dx, y + dy)
+                    if q in pts and q not in dist:
+                        dist[q] = k + 1
+                        nxt.append(q)
+            frontier = nxt
+            k += 1
+        ys = [p[1] for p in pts]
+        y0, y1 = min(ys), max(ys)
+        for (x, y) in pts:
+            d = dist[(x, y)]
+            gx = dist.get((x + 1, y), 0) - dist.get((x - 1, y), 0)
+            gy = dist.get((x, y + 1), 0) - dist.get((x, y - 1), 0)
+            n = math.hypot(gx, gy) or 1.0
+            nx, ny = -gx / n, -gy / n                      # Normale nach außen
+            lit = nx * LIGHT[0] + ny * LIGHT[1]
+            # die äußerste Reihe hellt render() schon als Fase auf: hier erst ab der zweiten Reihe voll wölben,
+            # sonst addiert sich beides und die Kante springt zu hart (gemessen: Fase über +80)
+            fall = max(0.0, 1.0 - (d - 1) / depth) * (0.45 if d == 1 else 1.0)
+            t = (y - y0) / max(1, y1 - y0)
+            self.put(x, y, mat, base + amp * lit * fall + grad * (0.5 - t))
 
     def ring(self, cx, cy, r0, r1, mat, base=0.6):
         """Ring (Münzrand, Reif): Innen- und Außenkante gegenläufig beleuchtet wie ein Wulst."""

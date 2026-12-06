@@ -16,8 +16,9 @@ Stilgrundlage sind 10 Grafiken des Juwelenshops, Pixel für Pixel vermessen:
 
 | Datei | Zweck |
 |---|---|
-| `tools/icon_db/juwelen_kit.py` | Zeichnen mit Material und Lichtstufe statt Farbe. `Sprite(w, h)`: `rect`, `disc`, `ring`, `gem`, `line` (Innenlinie), `gloss`, `sparkle`. Rampen `RAMPS`, Konturfarben `INK`. `render()` setzt Fase, getönte Kontur, Funkeln und Rauschen. Beispiel: `demo()` |
+| `tools/icon_db/juwelen_kit.py` | Zeichnen mit Material und Lichtstufe statt Farbe. `Sprite(w, h)`: `rect`, `disc`, `ring`, `gem`, `fill` (beliebige Form als Punktmenge, Licht nach der Form), `line` (Innenlinie), `gloss`, `sparkle`. Materialien: Gold, Rot, Saphir, Eis, Smaragd, Stahl, Stein, Holz, Feuer und neu Amethyst, Pergament, Glas. Rampen `RAMPS`, Konturfarben `INK`. `render()` setzt Fase, getönte Kontur, Funkeln und Rauschen. Beispiel: `demo()` |
 | `tools/icon_db/analyze_icons.py` | misst ein Icon (`python3 tools/icon_db/analyze_icons.py bild.png`). Ohne Argument baut es die Referenz-Analyse neu |
+| `tools/icon_db/juwelen_test5.py` | 5 Beispiele nach diesem Workflow (Rang, Menü, UI 18 px, Trank mit Glas, Pokal): Formen mit `poly`/`erode`/`ring_of`, Glas vor Flüssigkeit, Schatten unter Rollen, gebrochene Muster |
 | `tools/icon_db/icon_check.py` | prüft ein Icon gegen die Spannen der Referenzen. `!!` = Abweichung, `FEHLER` = kommt in keiner Referenz vor |
 
 ## Workflow
