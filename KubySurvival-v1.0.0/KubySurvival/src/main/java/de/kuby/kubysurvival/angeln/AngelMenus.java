@@ -162,8 +162,12 @@ public final class AngelMenus implements AngelScreens.Nav {
         show(p, AngelScreens.top(new AngelScreens.TopView(tab, list, 0, null), this));
     }
 
+    /** Seite im Angel-Shop je Spieler (Kauf und Holen öffnen den Shop auf derselben Seite wieder). */
+    private final java.util.Map<UUID, Integer> shopPage = new java.util.concurrent.ConcurrentHashMap<>();
+
     public void openShop(Player p, int tab) {
         if (!survival(p)) return;
+        int page = shopPage.getOrDefault(p.getUniqueId(), 0);
         UUID id = p.getUniqueId();
         AngelProfile a = service.profile(id);
         int n = Rod.values().length;
@@ -174,7 +178,7 @@ public final class AngelMenus implements AngelScreens.Nav {
             if (r != null) carried[r.ordinal()] = true;
         }
         show(p, AngelScreens.shop(new AngelScreens.ShopView(tab, owned, carried, AngelService.rodOf(p), core.economy().balance(id),
-                core.jewels().balance(id), armedFor(p), service.passOwner(id)), this));
+                core.jewels().balance(id), armedFor(p), service.passOwner(id), page), this));
     }
 
     public void openHelp(Player p) {
@@ -239,6 +243,10 @@ public final class AngelMenus implements AngelScreens.Nav {
 
     /** Angelwelt: alle Gewässer mit Boni und Voraussetzungen (✓/✗ für diesen Spieler). */
     public void openWorld(Player p) {
+        openWorld(p, 0);
+    }
+
+    public void openWorld(Player p, int page) {
         AngelWorld w = service.world();
         AngelProfile a = service.profile(p.getUniqueId());
         List<AngelScreens.SpotCard> cards = new ArrayList<>();
@@ -254,12 +262,17 @@ public final class AngelMenus implements AngelScreens.Nav {
                         s.bonus(), reqs, w.open(p, s), s == here));
             }
         }
-        show(p, AngelScreens.world(new AngelScreens.WorldView(cards, a.level(), w != null && w.world() != null), this));
+        show(p, AngelScreens.world(new AngelScreens.WorldView(cards, a.level(), w != null && w.world() != null, page), this));
     }
 
     @Override
     public Consumer<Player> world() {
         return nav(this::openWorld);
+    }
+
+    @Override
+    public Consumer<Player> world(int page) {
+        return nav(p -> openWorld(p, page));
     }
 
     @Override
@@ -595,7 +608,18 @@ public final class AngelMenus implements AngelScreens.Nav {
 
     @Override
     public Consumer<Player> shop(int tab) {
-        return nav(p -> openShop(p, tab));
+        return nav(p -> {
+            shopPage.remove(p.getUniqueId());
+            openShop(p, tab);
+        });
+    }
+
+    @Override
+    public Consumer<Player> shop(int tab, int page) {
+        return nav(p -> {
+            shopPage.put(p.getUniqueId(), page);
+            openShop(p, tab);
+        });
     }
 
     @Override

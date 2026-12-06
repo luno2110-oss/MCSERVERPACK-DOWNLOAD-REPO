@@ -671,12 +671,12 @@ public final class IslandScreen {
 
         // Reiter statt einer langen Seite (Upgrades, Mitglieder, Insel): jede Seite passt ohne Scrollen ins Fenster
         int tab = Math.max(0, Math.min(2, v.tab()));
-        int tw = (W - 6) / 3;
+        int tabW = (W - 6) / 3;
         for (int k = 0; k < 3; k++) {
             String label = k == 1 ? TABS[k] + " · " + v.members().size() + "/" + v.limit() : TABS[k];
-            c.smallButton(k * (tw + 3), y, tw, k == tab ? KitData.Small.GOLD_ON : KitData.Small.DARK, Canvas.fit(label, true, tw - 12),
+            c.smallButton(k * (tabW + 3), y, tabW, k == tab ? KitData.Small.GOLD_ON : KitData.Small.DARK, Canvas.fit(label, true, tabW - 12),
                     k == tab ? DARK : CLOUD, true);
-            if (k != tab && v.go() != null) c.action(k * (tw + 3), y, tw, KitData.SMALL_H, v.go().apply(k, 0), TABS[k] + " zeigen");
+            if (k != tab && v.go() != null) c.action(k * (tabW + 3), y, tabW, KitData.SMALL_H, v.go().apply(k, 0), TABS[k] + " zeigen");
         }
         y += KitData.SMALL_H + 6;
         if (tab == 1) return members(c, y, v);

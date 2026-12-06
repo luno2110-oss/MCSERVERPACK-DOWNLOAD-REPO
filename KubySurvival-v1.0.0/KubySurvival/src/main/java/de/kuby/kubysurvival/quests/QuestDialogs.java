@@ -332,7 +332,7 @@ public final class QuestDialogs {
         String infoLabel = null, info = null;
         QuestScreen.Bonus bonus = null;
         QuestScreen.Shop shop = null;
-        int perPage = 3;
+        int perPage = 3, focus = -1;
         switch (a) {
             case DAILY, WEEKLY -> {
                 boolean daily = a == Area.DAILY;
@@ -377,7 +377,7 @@ public final class QuestDialogs {
                 }
                 count = si + "/" + size;
                 subtitle = si < size ? "Quest " + (si + 1) + " · " + si + "/" + size + " Quests" : "Alle Hauptquests geschafft";
-                if (page < 0) page = Math.min(si, Math.max(0, size - 1)) / 3;
+                if (page < 0) focus = Math.min(si, Math.max(0, size - 1));
             }
             case MILE -> {
                 for (Mile m : q.milestones()) all.add(mileCard(p, m));
@@ -413,15 +413,17 @@ public final class QuestDialogs {
                     title = e.name();
                     subtitle = done + " von " + e.chapters().size() + " Kapiteln · " + ev(id).endText(e);
                     shop = new QuestScreen.Shop(e.currency(), ev(id).candy(id), this::shop, th, e.shopName());
-                    if (page < 0) page = Math.max(0, ev(id).current(id)) / 3;
+                    if (page < 0) focus = Math.max(0, ev(id).current(id));
                 }
             }
         }
-        int pages = Math.max(1, (all.size() + perPage - 1) / perPage);
-        if (page < 0) page = 0;
+        // Seiten nach Höhe packen: lange Texte bekommen weniger Karten je Seite, damit nichts scrollt
+        List<Integer> starts = QuestScreen.pack(all, QuestScreen.listFixed(info != null, bonus != null, shop != null), perPage);
+        int pages = starts.size();
+        if (page < 0) page = focus >= 0 ? QuestScreen.pageOf(starts, focus) : 0;
         page = Math.min(page, pages - 1);
         pages_put(id, page);
-        List<Card> cards = all.subList(page * perPage, Math.min(all.size(), (page + 1) * perPage));
+        List<Card> cards = QuestScreen.pageCards(all, starts, page);
         UiDialog.show(p, QuestScreen.list(new QuestScreen.ListView(a, title, subtitle, count, tabs(id), new ArrayList<>(cards),
                 infoLabel, info, page, pages, bonus, shop), actions), QuestScreen.HEIGHT);
     }

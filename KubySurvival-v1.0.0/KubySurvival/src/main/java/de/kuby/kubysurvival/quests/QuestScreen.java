@@ -387,6 +387,46 @@ public final class QuestScreen {
         }
     }
 
+    /** Feste Höhen der Liste: Kopf mit Reitern, Hinweis-Karte, Set-Bonus, Shop-Leiste und Blätter-Zeile. */
+    public static int listFixed(boolean info, boolean bonus, boolean shop) {
+        return 81 + (info ? 54 : 0) + (bonus ? 63 : 0) + (shop ? 33 : 0) + 27;
+    }
+
+    /**
+     * Karten auf Seiten verteilen: höchstens max je Seite und nie höher als das Fenster (die Liste hat einen eigenen
+     * Zurück-Pfeil, also Platz ohne Fuß-Knopf). Gibt den Startindex jeder Seite zurück; mindestens eine Karte je Seite.
+     */
+    public static List<Integer> pack(List<Card> all, int fixed, int max) {
+        int budget = de.kuby.kubyplugins.ui.UiDialog.room(false) - fixed;
+        List<Integer> starts = new java.util.ArrayList<>();
+        starts.add(0);
+        int used = 0, n = 0;
+        for (int i = 0; i < all.size(); i++) {
+            int h = card(new Canvas(W), 0, all.get(i)) + 12;
+            if (n > 0 && (n >= max || used + h > budget)) {
+                starts.add(i);
+                used = 0;
+                n = 0;
+            }
+            used += h;
+            n++;
+        }
+        return starts;
+    }
+
+    /** Seite, auf der die Karte mit diesem Index liegt. */
+    public static int pageOf(List<Integer> starts, int index) {
+        int pg = 0;
+        for (int k = 0; k < starts.size(); k++) if (starts.get(k) <= index) pg = k;
+        return pg;
+    }
+
+    /** Karten einer Seite. */
+    public static List<Card> pageCards(List<Card> all, List<Integer> starts, int page) {
+        int from = starts.get(page), to = page + 1 < starts.size() ? starts.get(page + 1) : all.size();
+        return new java.util.ArrayList<>(all.subList(Math.min(from, all.size()), Math.min(to, all.size())));
+    }
+
     public static Canvas list(ListView v, Actions a) {
         Canvas c = new Canvas(W).heading("Quests", GOLD);
         // Kopf

@@ -50,6 +50,7 @@ final class SelfTest {
         List<String> bedrock = new ArrayList<>();
         StringBuilder forms = new StringBuilder();
         int[] ok = {0};
+        int[] scroll = {0, 0};
         int[] bf = {0, 0, 0};   // Formulare, Knöpfe, Knöpfe mit Bild
         java.util.function.BiConsumer<String, Supplier<Canvas>> canvas = (name, c) -> {
             try {
@@ -79,9 +80,14 @@ final class SelfTest {
                 if (bh0 != bhc) fails.add(name + ": Vorhang ändert die Höhe (" + bh0 + " -> " + bhc + " px)");
                 // Fenster, die bei GUI-Größe 3 auf 1080p (360 px hoch) scrollen müssen: Kopf 33 px, Fuß 33 px mit dem
                 // Zurück-Knopf unten, 5 px ohne ihn (Fenster mit eigenem Zurück-Pfeil), dazu ~4 px Rand
-                int bh = UiDialog.bodyHeight(cv);
-                int room = cv.hasBack() ? 318 : 290;
-                if (bh > room) plugin.getLogger().info("[Scrollen] " + name + ": " + bh + " px (Platz " + room + ")");
+                // Messung mit Mindesthöhe 330 wie die meisten Familien: die Auffüllung darf nie selbst zum Scrollen führen
+                int bh = UiDialog.bodyHeight(cv, 330);
+                int room = UiDialog.room(!cv.hasBack());
+                scroll[1]++;
+                if (bh > room) {
+                    scroll[0]++;
+                    plugin.getLogger().info("[Scrollen] " + name + ": " + bh + " px (Platz " + room + ")");
+                }
                 ok[0]++;
             } catch (Throwable t) {
                 fails.add(name + ": " + t);
@@ -1270,6 +1276,7 @@ final class SelfTest {
 
         // Layout: Text außerhalb des Fensters, über einem Kastenrand oder über anderem Text
         java.util.LinkedHashSet<String> uniq = new java.util.LinkedHashSet<>(layout);
+        plugin.getLogger().info("[Scrollen] gesamt: " + scroll[0] + " von " + scroll[1] + " Menüs");
         out.sendMessage("SELFTEST LAYOUT " + uniq.size() + " Auffälligkeiten");
         int shown = 0;
         for (String l : uniq) {

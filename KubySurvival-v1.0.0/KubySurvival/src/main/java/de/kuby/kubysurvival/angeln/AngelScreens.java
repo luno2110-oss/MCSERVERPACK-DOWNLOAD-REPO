@@ -88,11 +88,21 @@ public final class AngelScreens {
         /** Angel-Shop: Reiter 0 Coins, 1 Juwelen. */
         Consumer<Player> shop(int tab);
 
+        /** Angel-Shop auf Reiter tab, Seite page. */
+        default Consumer<Player> shop(int tab, int page) {
+            return shop(tab);
+        }
+
         /** Angel kaufen ("buy") oder wieder holen ("take"). */
         Consumer<Player> rodAction(Rod r, String action);
 
         /** Angelwelt: Übersicht der Gewässer. */
         Consumer<Player> world();
+
+        /** Angelwelt auf Seite page (vier Gewässer je Seite). */
+        default Consumer<Player> world(int page) {
+            return world();
+        }
 
         /** In die Angelwelt reisen: an ein Gewässer (id) oder zum Spawn (null). */
         Consumer<Player> travel(String spot);
@@ -283,7 +293,14 @@ public final class AngelScreens {
     public record SpotCard(String id, String name, int color, String water, FishSpecies icon, String bonus,
                            List<SpotReq> reqs, boolean open, boolean here) {}
 
-    public record WorldView(List<SpotCard> cards, int level, boolean ready) {}
+    public record WorldView(List<SpotCard> cards, int level, boolean ready, int page) {
+        public WorldView(List<SpotCard> cards, int level, boolean ready) {
+            this(cards, level, ready, 0);
+        }
+    }
+
+    /** Gewässer je Seite: zwei Reihen zu zwei Karten, darunter Blättern und Knöpfe, ohne Scrollen. */
+    static final int SPOTS_PER = 4;
 
     public static Canvas world(WorldView v, Nav nav) {
         Canvas c = new Canvas(W).heading("Angeln", net.kyori.adventure.text.format.TextColor.color(0x55FCFC));
@@ -291,8 +308,10 @@ public final class AngelScreens {
         head(c, Theme.TEAL, nav.main(), KitData.Icon.FILLED_MAP, "ANGELWELT",
                 v.ready ? open + "/" + v.cards.size() + " Gewässer offen · jedes anders gut" : "Noch nicht eingerichtet",
                 List.of(Span.of("Level ", GRAY), Span.bold(String.valueOf(v.level), AQUA)));
-        for (int i = 0; i < v.cards.size(); i++) {
-            SpotCard s = v.cards.get(i);
+        int page = Canvas.clampPage(v.page, v.cards.size(), SPOTS_PER);
+        List<SpotCard> shown = Canvas.slice(v.cards, page, SPOTS_PER);
+        for (int i = 0; i < shown.size(); i++) {
+            SpotCard s = shown.get(i);
             int x = (i % 2) * 198, y = 58 + (i / 2) * 94;
             c.box(x, y, 192, 90, s.open ? (s.here ? KitData.Box.GOLD : Theme.TEAL.box) : KitData.Box.NAVY);
             if (s.icon != null) c.icon(x + 8, y + 8, fishIcon(s.icon, true), false);
@@ -312,11 +331,13 @@ public final class AngelScreens {
                 c.textRight(x + 184, y + 69, v.ready ? "Gesperrt" : "Bald", GRAY, false);
             }
         }
+        int by = 58 + ((shown.size() + 1) / 2) * 94;
+        by += c.pager(by, page, Canvas.pages(v.cards.size(), SPOTS_PER), nav::world, LIGHT, GRAY);
         if (v.ready) {
-            textButton(c, 0, 436, KitData.Button.DARK, "Zum Spawn der Angelwelt", TAB, false, nav.travel(null),
+            textButton(c, 0, by, KitData.Button.DARK, "Zum Spawn der Angelwelt", TAB, false, nav.travel(null),
                     "Spawn-Insel mit Stegen zu allen Gewässern");
         }
-        textButtonRight(c, W, 436, KitData.Button.DARK, "Zurück", TAB, false, nav.main(), "Zum Angel-Menü");
+        textButtonRight(c, W, by, KitData.Button.DARK, "Zurück", TAB, false, nav.main(), "Zum Angel-Menü");
         return c;
     }
 
@@ -507,11 +528,19 @@ public final class AngelScreens {
      * @param carried im Inventar (je Rod.ordinal)
      * @param inHand  Shop-Angel in der Hand oder null
      */
-    public record ShopView(int tab, boolean[] owned, boolean[] carried, Rod inHand, long coins, long jewels, String armed, boolean half) {
+    public record ShopView(int tab, boolean[] owned, boolean[] carried, Rod inHand, long coins, long jewels, String armed, boolean half,
+                           int page) {
+        public ShopView(int tab, boolean[] owned, boolean[] carried, Rod inHand, long coins, long jewels, String armed, boolean half) {
+            this(tab, owned, carried, inHand, coins, jewels, armed, half, 0);
+        }
+
         public ShopView(int tab, boolean[] owned, boolean[] carried, Rod inHand, long coins, long jewels, String armed) {
-            this(tab, owned, carried, inHand, coins, jewels, armed, false);
+            this(tab, owned, carried, inHand, coins, jewels, armed, false, 0);
         }
     }
+
+    /** Ruten je Shop-Seite: Coins-Reiter drei Reihen zu zwei, Juwelen-Reiter zwei große Karten (kein Scrollen). */
+    static final int RODS_PER = 6, PREMIUM_PER = 2;
 
     public static Canvas shop(ShopView v, Nav nav) {
         Canvas c = new Canvas(W).heading("Angeln", net.kyori.adventure.text.format.TextColor.color(0x55FCFC));
@@ -521,21 +550,27 @@ public final class AngelScreens {
                 jew ? List.of(Span.of("Juwelen ", GRAY), Span.bold(AngelText.num(v.jewels), TextColor.color(0x5FE3A0)))
                         : List.of(Span.of("Coins ", GRAY), Span.bold(AngelText.money(v.coins), GOLD_T)));
         int y = tabs(c, 56, List.of("Angeln für Coins", "Juwelen-Angeln"), v.tab, List.of(nav.shop(0), nav.shop(1))) + 6;
+        List<Rod> list = new ArrayList<>();
+        for (Rod r : Rod.values()) if (r.jewels == jew && !r.pass()) list.add(r);
+        int per = jew ? PREMIUM_PER : RODS_PER;
+        int page = Canvas.clampPage(v.page, list.size(), per), pages = Canvas.pages(list.size(), per);
+        List<Rod> shown = Canvas.slice(list, page, per);
+        java.util.function.IntFunction<Consumer<Player>> go = pg -> nav.shop(v.tab, pg);
+        // Blätter-Knöpfe rechts neben den Reitern: kostet keine eigene Zeile
+        c.pagerCompact(W, 59, page, pages, go, LIGHT);
         if (!jew) {
             int i = 0;
-            for (Rod r : Rod.values()) {
-                if (r.jewels || r.pass()) continue;
+            for (Rod r : shown) {
                 int x = (i % 2) * 198, cy = y + (i / 2) * 52;
                 rodCard(c, x, cy, r, v, nav);
                 i++;
             }
-            int by = y + 6 * 52 + 2;
+            int by = y + ((shown.size() + 1) / 2) * 52 + 2;
             c.text(4, by, v.inHand == null ? "Nimm eine Shop-Angel in die Hand, dann gelten ihre Vorteile."
                     : "In der Hand: " + v.inHand.label + " · " + v.inHand.stats(), v.inHand == null ? GRAY : LCYAN, false);
         } else {
             int cy = y;
-            for (Rod r : Rod.values()) {
-                if (!r.jewels || r.pass()) continue;
+            for (Rod r : shown) {
                 premiumCard(c, cy, r, v, nav);
                 cy += 110;
             }

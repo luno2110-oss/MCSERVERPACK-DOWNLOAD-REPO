@@ -70,8 +70,11 @@ public final class QuestSamples {
                 card(Style.GRAY, Btn.LOCKED, null, null));
         for (Area a : Area.values()) {
             if (a == Area.SIDE) continue;
+            boolean b = a == Area.DAILY || a == Area.WEEKLY;
+            // wie im Spiel: erste Seite nach Höhe gepackt
+            List<Card> first = QuestScreen.pageCards(mixed, QuestScreen.pack(mixed, QuestScreen.listFixed(false, b, false), 3), 0);
             reg.accept("Quests " + a.label, () -> QuestScreen.list(new ListView(a, W16, "99 von 99 Kapiteln · endet 31.12. um 23:59 Uhr",
-                    "999/999", tabs(), mixed, null, null, 98, 99, a == Area.DAILY || a == Area.WEEKLY ? bonus : null), ACTIONS));
+                    "999/999", tabs(), first, null, null, 98, 99, b ? bonus : null), ACTIONS));
         }
         reg.accept("Quests Team ohne Team", () -> QuestScreen.list(new ListView(Area.TEAM, "Team", "Neue Aufträge in 23h", "0 %",
                 tabs(), List.of(), "Kein Team", "W".repeat(120), 0, 1, null), ACTIONS));
@@ -90,8 +93,9 @@ public final class QuestSamples {
                         "Annehmen", Canvas.caps("Kapitel") + " 99", null, NO),
                 new Card(Style.GRAY, null, null, null, Icon.LOCK, W16 + W16, "Gesperrt.", er, null, false, null, Btn.LOCKED, null, null,
                         "Ab Do. 29.10.", null));
+        List<Card> chFirst = QuestScreen.pageCards(chapters, QuestScreen.pack(chapters, QuestScreen.listFixed(false, false, true), 3), 0);
         reg.accept("Quests Event Kapitel", () -> QuestScreen.list(new ListView(Area.EVENT, W16, "99 von 99 Kapiteln · endet 31.12. um 23:59 Uhr",
-                "99/99", tabs(), chapters, null, null, 98, 99, null, new QuestScreen.Shop(W16 + W16, BIG, NO)), ACTIONS));
+                "99/99", tabs(), chFirst, null, null, 98, 99, null, new QuestScreen.Shop(W16 + W16, BIG, NO)), ACTIONS));
         List<QuestScreen.ShopOffer> offers = new ArrayList<>();
         for (int i = 0; i < 12; i++) {
             offers.add(new QuestScreen.ShopOffer(KitData.Icon.JACK_O_LANTERN, W16 + W16, BIG, i % 3 == 0, i % 2 == 0, NO));

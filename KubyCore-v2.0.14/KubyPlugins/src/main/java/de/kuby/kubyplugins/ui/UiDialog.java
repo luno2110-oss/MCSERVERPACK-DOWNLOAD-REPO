@@ -205,7 +205,7 @@ public final class UiDialog {
 
     /** Selbsttest: Zwischenbilder bauen; Fehlerbeschreibung oder null. Sie müssen genau so hoch sein wie das Menü. */
     public static String checkAnimation(Canvas canvas, int minHeight) {
-        int want = Math.max(countLines(canvas.build(null)), (minHeight + 8) / 9);
+        int want = Math.max(countLines(canvas.build(null)), padLines(minHeight, !canvas.hasBack()));
         for (double t : REVEAL) {
             Component body = pad(canvas.revealFrame(t).build(null), want, canvas.width());
             int n = countLines(body);
@@ -269,7 +269,7 @@ public final class UiDialog {
         menuSound(player, canvas);
         Component body = canvas.build(player);
         int lines = countLines(body);
-        int want = (minHeight + 8) / 9;
+        int want = padLines(minHeight, true);
         if (lines < want) {
             TextComponent.Builder b = Component.text().append(body);
             for (int i = lines; i < want; i++) b.append(Component.newline()).append(Ui.space(canvas.width()));
@@ -342,9 +342,9 @@ public final class UiDialog {
 
     /** Baut den Dialog (ohne ihn zu zeigen); viewer null = ohne Klicks (Selbsttest). */
     public static Dialog dialog(Player player, Canvas canvas, int minHeight) {
-        Component body = pad(canvas.build(player), (minHeight + 8) / 9, canvas.width());
-        DialogBase base = base(canvas, body);
         ActionButton back = player == null ? null : backButton(player, canvas, minHeight);
+        Component body = pad(canvas.build(player), padLines(minHeight, back != null || player == null && !canvas.hasBack()), canvas.width());
+        DialogBase base = base(canvas, body);
         Dialog d = Dialog.create(b -> b.empty().base(base).type(DialogType.serverLinks(back, 1, 100)));
         CANVAS.put(d, canvas);
         LINES.put(d, countLines(body));
@@ -511,6 +511,27 @@ public final class UiDialog {
     }
 
     /** Höhe des Körpers in Pixeln (9 je Zeile), ohne Auffüllen. */
+    /**
+     * Sichtbare Höhe des Körpers in Pixeln (1080p, GUI-Größe 3: 360 px Bildschirm). Kopf mit Titel 33 px, Fuß 5 px ohne
+     * Knopf, 33 px mit Zurück- oder Schließen-Knopf.
+     */
+    public static int room(boolean footer) {
+        return footer ? 290 : 318;
+    }
+
+    /**
+     * Zeilen, auf die der Körper aufgefüllt wird: minHeight, aber nie mehr, als ins Fenster passt. Vorher füllten
+     * Familien mit 330 oder 357 px den Körper über den Rand, dann scrollte jedes dieser Menüs, auch wenn der Inhalt passte.
+     */
+    static int padLines(int minHeight, boolean footer) {
+        return Math.min((minHeight + 8) / 9, room(footer) / 9);
+    }
+
+    /** Wie hoch wird der Körper mit dieser Mindesthöhe (Selbsttest)? */
+    public static int bodyHeight(Canvas canvas, int minHeight) {
+        return Math.max(countLines(canvas.build(null)), padLines(minHeight, !canvas.hasBack())) * 9;
+    }
+
     public static int bodyHeight(Canvas canvas) {
         return countLines(canvas.build(null)) * 9;
     }

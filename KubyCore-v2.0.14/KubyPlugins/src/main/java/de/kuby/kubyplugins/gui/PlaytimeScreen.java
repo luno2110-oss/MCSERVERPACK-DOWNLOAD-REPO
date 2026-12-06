@@ -23,13 +23,13 @@ import java.util.function.Consumer;
 
 /**
  * /playtime nach der Referenz „Neue-referenzen“: Kopf mit Geschenk, abgeholten Stufen und aktiver Spielzeit; darunter
- * „Alle abholen“ und die Seiten (4 Stufen je Seite, die letzte Seite zeigt die letzten 4). Jede Stufe ist ein Kasten in
+ * „Alle abholen“ und die Seiten (3 Stufen je Seite, damit nichts scrollt; die letzte Seite zeigt die letzten 3). Jede Stufe ist ein Kasten in
  * der Farbe ihrer Gruppe (bereit: grün) mit Name, Belohnungen und Balken; der Tooltip zeigt alles noch einmal. Ohne
  * Discord-Verlinkung führt der linke Knopf zu /verify. Ohne Pack gibt es die Truhe (PlaytimeMenu).
  */
 public final class PlaytimeScreen {
 
-    private static final int W = 390, HEIGHT = 357, PER_PAGE = 4, ROW_Y = 81, ROW_H = 60, ROW_DY = 72;
+    private static final int W = 390, HEIGHT = 285, PER_PAGE = 3, ROW_Y = 81, ROW_H = 60, ROW_DY = 72;
     private static final int BAR_X = 30, BAR_W = 200;
     private static final TextColor GRAY = TextColor.color(0x9FA1A7), LIGHT = TextColor.color(0xC0C4CB),
             GOLD = TextColor.color(0xFCD45D), VIOLET = TextColor.color(0xB7A6FC), TEAL = TextColor.color(0x7AE5D7),
