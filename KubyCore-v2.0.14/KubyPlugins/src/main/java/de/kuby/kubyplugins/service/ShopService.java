@@ -33,7 +33,7 @@ public final class ShopService {
     }
 
     /** Stand der eingebauten Angebote: höher als in shop.yml = fehlende Standard-Items werden nachgetragen. */
-    private static final int DEFAULTS_VERSION = 2;
+    private static final int DEFAULTS_VERSION = 3;
 
     public static final String WEEKEND = "weekend";
     public static final String DAILY = "daily";
@@ -143,6 +143,38 @@ public final class ShopService {
             "HEAVY_CORE:1:25000", "CREAKING_HEART:1:3000", "VAULT:1:20000"
     };
 
+    /** Essen und Farmen (Anzahl:Preis), Preis je Stück wie Brot und Steak: einfaches billig, Gutes teurer. */
+    private static final String[] FOOD = {
+            // Fleisch und Fisch (gebraten)
+            "COOKED_PORKCHOP:16:480", "COOKED_CHICKEN:16:360", "COOKED_MUTTON:16:400", "COOKED_RABBIT:16:400",
+            "COOKED_COD:16:280", "COOKED_SALMON:16:360",
+            // Obst und Gemüse
+            "BAKED_POTATO:16:240", "CARROT:16:160", "POTATO:16:160", "BEETROOT:16:120", "MELON_SLICE:32:160",
+            "DRIED_KELP:32:160", "CHORUS_FRUIT:8:400",
+            // Gebackenes, Suppen, Süßes
+            "COOKIE:32:320", "PUMPKIN_PIE:8:320", "CAKE:1:250", "MUSHROOM_STEW:4:160", "BEETROOT_SOUP:4:160",
+            "RABBIT_STEW:2:200", "HONEY_BOTTLE:4:240", "MILK_BUCKET:1:120",
+            // Besonderes
+            "GOLDEN_APPLE:1:1500", "GLISTERING_MELON_SLICE:4:400",
+            // Farmen: Saatgut und Zutaten
+            "WHEAT_SEEDS:32:120", "BEETROOT_SEEDS:16:120", "PUMPKIN_SEEDS:8:160", "MELON_SEEDS:8:160", "COCOA_BEANS:16:240",
+            "TORCHFLOWER_SEEDS:4:200", "PITCHER_POD:4:240", "WHEAT:32:200", "SUGAR:32:200", "EGG:16:120", "PUMPKIN:8:240",
+            "MELON:4:240"
+    };
+
+    /** Redstone und Bahn (Anzahl:Preis): Bauteile für Farmen und Schaltungen. */
+    private static final String[] REDSTONE = {
+            // Bauteile
+            "REDSTONE_TORCH:16:160", "REDSTONE_BLOCK:4:500", "COMPARATOR:4:320", "STICKY_PISTON:4:400", "DISPENSER:2:240",
+            "DROPPER:4:240", "LEVER:16:160", "STONE_BUTTON:16:120", "OAK_BUTTON:16:120", "STONE_PRESSURE_PLATE:8:160",
+            "OAK_PRESSURE_PLATE:8:160", "LIGHT_WEIGHTED_PRESSURE_PLATE:4:400", "HEAVY_WEIGHTED_PRESSURE_PLATE:4:300",
+            "TRIPWIRE_HOOK:8:240", "STRING:32:200", "DAYLIGHT_DETECTOR:2:400", "TARGET:4:320", "TRAPPED_CHEST:4:240",
+            "SLIME_BLOCK:4:800", "HONEY_BLOCK:4:800", "SCULK_SENSOR:1:800", "CALIBRATED_SCULK_SENSOR:1:1500",
+            // Bahn
+            "RAIL:32:400", "POWERED_RAIL:16:900", "DETECTOR_RAIL:8:400", "ACTIVATOR_RAIL:8:400", "MINECART:1:200",
+            "CHEST_MINECART:1:300", "HOPPER_MINECART:1:600", "FURNACE_MINECART:1:300"
+    };
+
     /** OP-Werkzeuge und seltene Items. Wochenende in $, Daily in Juwelen: Art;Wochenend-Preis;Daily-Preis. */
     private static final String[] SPECIALS = {
             "bohrer3;250000;80", "bohrer5;900000;220", "sellaxt_eisen;150000;40", "sellaxt_gold;350000;80",
@@ -180,6 +212,14 @@ public final class ShopService {
         for (String b : DECO) {
             String[] p = b.split(":");
             out.add(new String[] {"deco", p[0], p[1], p[2], null});
+        }
+        for (String b : FOOD) {
+            String[] p = b.split(":");
+            out.add(new String[] {"food", p[0], p[1], p[2], null});
+        }
+        for (String b : REDSTONE) {
+            String[] p = b.split(":");
+            out.add(new String[] {"redstone", p[0], p[1], p[2], null});
         }
         for (String s : SPECIALS) {
             String[] p = s.split(";");

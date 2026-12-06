@@ -111,13 +111,15 @@ public final class SkyShopScreen {
         c.text(50, 31, Canvas.fit(v.section(), true, 200), CLOUD, true);
         c.textRight(W - 10, 10, Canvas.caps("Coins"), MIST, false);
         c.textRight(W - 10, 22, Msg.coins(v.coins()) + " $", GOLD, true);
-        int y = 52, n = v.tabs().size(), tw = (W - 4 * (n - 1)) / Math.max(1, n);
+        // Reiter: bis 6 in einer Reihe, mehr in zwei Reihen (sonst werden die Namen zu kurz)
+        int y = 52, n = v.tabs().size(), perRow = n > 6 ? (n + 1) / 2 : Math.max(1, n), tw = (W - 4 * (perRow - 1)) / perRow;
         for (int k = 0; k < n; k++) {
             boolean on = k == v.tab();
-            c.smallButton(k * (tw + 4), y, tw, on ? KitData.Small.GOLD_ON : KitData.Small.DARK, Canvas.fit(v.tabs().get(k), true, tw - 6), on ? CLOUD : MIST, true);
-            c.action(k * (tw + 4), y, tw, KitData.SMALL_H, v.tabActions()[k], v.tabs().get(k));
+            int tx = (k % perRow) * (tw + 4), ty = y + (k / perRow) * (KitData.SMALL_H + 3);
+            c.smallButton(tx, ty, tw, on ? KitData.Small.GOLD_ON : KitData.Small.DARK, Canvas.fit(v.tabs().get(k), true, tw - 6), on ? CLOUD : MIST, true);
+            c.action(tx, ty, tw, KitData.SMALL_H, v.tabActions()[k], v.tabs().get(k));
         }
-        y += KitData.SMALL_H + 6;
+        y += ((n + perRow - 1) / perRow) * (KitData.SMALL_H + 3) + 3;
         int cw = (W - 4) / 2, ch = 56;
         for (int i = 0; i < v.cards().size(); i++) {
             Card cd = v.cards().get(i);

@@ -165,6 +165,14 @@ public final class KubySkyblock extends JavaPlugin {
             getConfig().set("config-stand", 10);
             saveConfig();
         }
+        // Shop aufgefüllt (v2.07, Beta): neue Items und Bereich Deko in bestehende Configs übernehmen, ohne geänderte
+        // Preise anzufassen (einmalig, config-stand 11)
+        if (getConfig().getInt("config-stand", 0) < 11) {
+            int n = de.kuby.kubyskyblock.service.SkyShopService.mergeDefaults(getConfig());
+            getConfig().set("config-stand", 11);
+            saveConfig();
+            if (n > 0) getLogger().info("Skyblock-Shop: " + n + " neue Angebote übernommen.");
+        }
         stages = new de.kuby.kubyskyblock.service.StageService(this, core);
         shop = new de.kuby.kubyskyblock.service.SkyShopService(this, core);
         core.registerShop(ModeService.SKYBLOCK, new KubyPlugins.ShopHook() {

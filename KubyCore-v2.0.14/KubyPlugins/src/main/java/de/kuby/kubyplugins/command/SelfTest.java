@@ -901,6 +901,12 @@ final class SelfTest {
                 if (it == null || !k.equals(plugin.tools().kind(it))) fails.add("Werkzeug " + k + ": falsch gebaut");
                 else ok[0]++;
             }
+            // Shop für die Beta gefüllt: jeder feste Bereich hat genug Angebote
+            for (String sec : de.kuby.kubyplugins.service.EconomyMarketService.DYNAMIC) {
+                int n = plugin.shop().items(sec).size();
+                if (n < 20) fails.add("Shop " + sec + ": nur " + n + " Angebote (mindestens 20 erwartet)");
+                else ok[0]++;
+            }
             for (String sec : de.kuby.kubyplugins.service.ShopService.SECTIONS) {
                 for (de.kuby.kubyplugins.service.ShopService.Item it : plugin.shop().items(sec)) {
                     if (it.special() != null && de.kuby.kubyplugins.tools.SpecialTools.def(it.special()) == null) {

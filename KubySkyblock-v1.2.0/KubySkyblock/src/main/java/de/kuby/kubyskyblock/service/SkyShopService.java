@@ -67,6 +67,43 @@ public final class SkyShopService {
         }
     }
 
+    /**
+     * Neue Standard-Angebote (aus der Config im Plugin) in eine bestehende Config übernehmen: fehlende Bereiche ganz,
+     * in vorhandenen Bereichen nur Items, deren Material dort noch fehlt. Geänderte Preise bleiben. Gibt die Anzahl
+     * neuer Einträge zurück.
+     */
+    public static int mergeDefaults(org.bukkit.configuration.file.FileConfiguration cfg) {
+        org.bukkit.configuration.Configuration def = cfg.getDefaults();
+        ConfigurationSection ds = def == null ? null : def.getConfigurationSection("shop.bereiche");
+        if (ds == null) return 0;
+        int added = 0;
+        for (String id : ds.getKeys(false)) {
+            String base = "shop.bereiche." + id;
+            List<String> defItems = ds.getStringList(id + ".items");
+            if (!cfg.isSet(base)) {
+                cfg.set(base + ".name", ds.getString(id + ".name", id));
+                cfg.set(base + ".icon", ds.getString(id + ".icon", "CHEST"));
+                cfg.set(base + ".items", new ArrayList<>(defItems));
+                added += defItems.size();
+                continue;
+            }
+            if (!cfg.isSet(base + ".items")) continue;
+            List<String> live = new ArrayList<>(cfg.getStringList(base + ".items"));
+            java.util.Set<String> have = new java.util.HashSet<>();
+            for (String raw : live) have.add(raw.split(";")[0].trim().toUpperCase(java.util.Locale.ROOT));
+            boolean changed = false;
+            for (String raw : defItems) {
+                if (have.add(raw.split(";")[0].trim().toUpperCase(java.util.Locale.ROOT))) {
+                    live.add(raw);
+                    added++;
+                    changed = true;
+                }
+            }
+            if (changed) cfg.set(base + ".items", live);
+        }
+        return added;
+    }
+
     public List<Section> sections() {
         return sections;
     }
