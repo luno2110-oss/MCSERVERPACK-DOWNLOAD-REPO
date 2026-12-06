@@ -1037,7 +1037,8 @@ public final class Canvas {
                 c.glyphs.add(g);
                 continue;
             }
-            double k = (Math.max(0, g.top) + 0.35 * Math.max(0, g.x)) / span;
+            int[] a = anchor(g, maxX * (double) maxY);
+            double k = (Math.max(0, a[1]) + 0.35 * Math.max(0, a[0])) / span;
             if (k > t) continue;
             int shift = g.y - g.line * LINE;
             boolean edge = k > t - REVEAL_EDGE && (g.kind == Kind.ICON || g.kind == Kind.ITEM || g.kind == Kind.HEAD)
@@ -1047,6 +1048,32 @@ public final class Canvas {
             if (flat.contains(g)) c.flat.add(out);
         }
         return c;
+    }
+
+    /**
+     * Wo ein Zeichen in der Welle erscheint: an der Ecke der kleinsten Kachel (Kasten, Knopf oder klickbarer Bereich),
+     * in der es liegt, damit eine Kachel mit Icon und Text als Ganzes kommt und nicht halb. Große Flächen (über 40 %
+     * des Fensters) zählen nicht als Kachel.
+     */
+    private int[] anchor(Glyph g, double area) {
+        int cx = g.x + g.w / 2, cy = (g.top + g.bottom) / 2;
+        int[] best = null;
+        long bestArea = Long.MAX_VALUE;
+        for (Frame f : frames) {
+            long ar = (long) f.w() * f.h();
+            if (f.holds(cx, cy) && ar < 0.4 * area && ar < bestArea) {
+                best = new int[]{f.x(), f.y()};
+                bestArea = ar;
+            }
+        }
+        for (Region r : regions) {
+            long ar = (long) r.w() * r.h();
+            if (cx >= r.x() && cx < r.x() + r.w() && cy >= r.y() && cy < r.y() + r.h() && ar < 0.4 * area && ar < bestArea) {
+                best = new int[]{r.x(), r.y()};
+                bestArea = ar;
+            }
+        }
+        return best != null ? best : new int[]{g.x, g.top};
     }
 
     /** Zwischenbild der Öffnen-Animation: Zeilen kommen vom fertigen Menü, nicht neu verteilen. */
