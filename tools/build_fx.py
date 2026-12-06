@@ -53,6 +53,7 @@ EFFECTS = {
 }
 # Icons (Art 3): Name -> Funktion, die die Bilder liefert, und die Zeiten je Bild
 SIGNATURE = (255, 0, 254, 1)
+CURTAINS = 32
 
 
 def header(px, kind, margin, flags, color, phase):
@@ -237,6 +238,11 @@ def build(out):
         effect_strip(kind, margin, flags, color, ticks).save(os.path.join(tex, name + ".png"))
         with open(os.path.join(tex, name + ".png.mcmeta"), "w", encoding="utf-8") as f:
             json.dump({"animation": {"frametime": 1}}, f)
+    # Vorhang der Öffnen-Animation (Art 5): 32 stehende Bilder, Schalter = Startzeit Bits 10-14 (Canvas#withCurtain)
+    for v in range(CURTAINS):
+        img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+        header(img.load(), 5, 0, v, "000000", 0.0)
+        img.save(os.path.join(tex, "curtain_%d.png" % v))
     for name, (fn, n, times) in ICONS.items():
         icon_strip(fn, n).save(os.path.join(tex, name + ".png"))
         with open(os.path.join(tex, name + ".png.mcmeta"), "w", encoding="utf-8") as f:

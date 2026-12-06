@@ -113,6 +113,7 @@ public final class UiDialog {
     }
 
     // ---------- Öffnen-Animation ----------
+    // Standard seit v2.07: Vorhang im Text-Shader mit voller Bildrate (siehe animate). Rückfall (ui.open-animation-art: bilder):
     // Geht ein anderes Menü auf (wie beim Klang: anderer Titel oder nach einer Pause neu geöffnet), baut es sich kurz
     // auf: erst die Kästen, dann eine Welle über Knöpfe, Icons und Text (Canvas#revealFrame). Nach 4 Bildern (je Bild
     // ui.open-animation-ticks, Standard 2) steht das fertige Menü mit den gültigen Klicks. Blättern, Live-Aktualisierungen,
@@ -128,8 +129,27 @@ public final class UiDialog {
         Integer lines = LINES.get(fin);
         if (plugin == null || lines == null || !plugin.getConfig().getBoolean("ui.open-animation", true)) return false;
         if (plugin.playerSettings() != null && !plugin.playerSettings().get(p.getUniqueId(), "menu.anim")) return false;
-        List<Dialog> frames = new java.util.ArrayList<>();
         ActionButton back = BACK.get(fin);
+        // v2.07: Vorhang im Shader (Canvas#withCurtain). Ein einziges Bild mit gültigen Klicks, der Client spielt die
+        // Animation selbst mit voller Bildrate ab (Spielzeit GameTime). Die alten Zwischenbilder (ui.open-animation-art:
+        // bilder) bleiben als Rückfall, z. B. für Clients ohne den Shader.
+        if (!"bilder".equalsIgnoreCase(plugin.getConfig().getString("ui.open-animation-art", "shader"))) {
+            try {
+                // Startzeit: jetzt plus die halbe Ping-Zeit in Ticks (so lange braucht das Paket zum Client)
+                long tick = p.getWorld().getGameTime() + Math.round(Math.max(0, p.getPing()) / 100.0);
+                Canvas cur = src.withCurtain(tick);
+                Component body = pad(cur.build(p), lines, src.width());
+                Dialog d = Dialog.create(b -> b.empty().base(base(src, body)).type(DialogType.serverLinks(back, 1, 100)));
+                CANVAS.put(d, src);
+                LINES.put(d, lines);
+                if (back != null) BACK.put(d, back);
+                p.showDialog(d);
+                return true;
+            } catch (RuntimeException e) {
+                return false;                 // im Zweifel ohne Animation
+            }
+        }
+        List<Dialog> frames = new java.util.ArrayList<>();
         try {
             for (double t : REVEAL) frames.add(frame(src, t, lines, back));
         } catch (RuntimeException e) {

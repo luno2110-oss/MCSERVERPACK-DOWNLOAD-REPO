@@ -1044,6 +1044,53 @@ public final class Canvas {
      * Icons, Text, Leuchten) erscheint als Welle von oben links nach unten rechts. Icons an der Wellenkante liegen
      * noch 2 px höher und fallen im nächsten Bild an ihren Platz. Ohne Klicks (nur zum Anschauen).
      */
+    /**
+     * Öffnen-Animation mit voller Bildrate (v2.07): eine Kopie mit einem Vorhang-Effekt (Shader Art 5) ganz zuletzt in
+     * der letzten Zeile. Der Text-Shader zieht ihn ab der Spielzeit {@code tick} (Weltzeit in Ticks, wie der Client sie
+     * kennt) in 0,4 s weg, ohne weitere Pakete vom Server. Ohne den Shader (anderer Client) ist der Vorhang unsichtbar.
+     * Gibt das Menü unverändert zurück, wenn es zu hoch ist (über 255 Zeilen).
+     */
+    public Canvas withCurtain(long tick) {
+        layout();
+        int maxLine = 0;
+        for (Glyph g : glyphs) if (g.kind != Kind.FX) maxLine = Math.max(maxLine, g.line);
+        if (maxLine > 255) return this;
+        Canvas c = new Canvas(width);
+        c.fixedLines = true;
+        c.heading = heading;
+        c.regions.addAll(regions);
+        c.frames.addAll(frames);
+        c.glyphs.addAll(glyphs);
+        c.flat.addAll(flat);
+        int code = (int) Math.floorMod(tick, 24000L);
+        int w8 = Math.min(63, (width + 7) / 8);
+        TextColor col = TextColor.color(maxLine, ((code >> 8) & 3) << 6 | w8, code & 255);
+        int y = maxLine * LINE;
+        Glyph g = new Glyph(Kind.FX, 0, y, w8 * 8, 8, 8, Integer.MAX_VALUE, "curtain_" + (code >> 10), col, false, 0, 0, y, y + 8);
+        g.line = maxLine;
+        c.glyphs.add(g);
+        return c;
+    }
+
+    /** Selbsttest: Startzeit aus der Vorhang-Farbe so zurückrechnen wie der Shader. */
+    public static String checkCurtain() {
+        for (long tick : new long[]{0, 1, 255, 256, 1023, 1024, 12_345, 23_999, 24_000, 987_654_321L}) {
+            Canvas c = new Canvas(390);
+            c.text(0, 0, "Test", NamedTextColor.WHITE, false);
+            c.text(0, 300, "Test", NamedTextColor.WHITE, false);
+            Canvas k = c.withCurtain(tick);
+            Glyph g = k.glyphs.get(k.glyphs.size() - 1);
+            if (!g.chars.startsWith("curtain_")) return "kein Vorhang bei " + tick;
+            int v = Integer.parseInt(g.chars.substring(8));
+            int code = v * 1024 + (g.color.green() >> 6) * 256 + g.color.blue();
+            if (code != Math.floorMod(tick, 24000L)) return "Startzeit " + tick + " wird zu " + code;
+            if ((g.color.green() & 63) * 8 < 390) return "Vorhang zu schmal";
+            if (g.color.red() != g.line) return "Vorhang zeigt auf die falsche Zeile";
+            if (v >= 32) return "Vorhang-Bild " + v + " fehlt";
+        }
+        return null;
+    }
+
     public Canvas revealFrame(double t) {
         layout();                                // Zeilen wie im fertigen Menü (sonst rutscht ein Kasten ohne Text darüber tiefer)
         Canvas c = new Canvas(width);
@@ -1177,6 +1224,11 @@ public final class Canvas {
 
     /** Effekt als Sprite-Objekt; die Farbe trägt Abstand zur Zeile (R = dy + 128) und Größe (G = w / 2, B = h / 2). */
     private static Component fxObject(Glyph g, int dy) {
+        if (g.chars.startsWith("curtain_")) {
+            // Vorhang: die Farbe trägt Zeilen, Breite und Startzeit (withCurtain), nicht die Lage wie bei den übrigen Effekten
+            return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
+                    .color(g.color).shadowColor(ShadowColor.none());
+        }
         return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
                 .color(TextColor.color(dy + 128, g.w / 2, g.h / 2)).shadowColor(ShadowColor.none());
     }
