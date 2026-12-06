@@ -43,6 +43,7 @@ public final class UiDialog {
 
     public static void forget(java.util.UUID id) {
         GENERATION.remove(id);
+        LAST.remove(id);
     }
 
     /** Vom Klick-Handler: eine Menü-Aktion dieses Spielers beginnt. */
@@ -90,6 +91,7 @@ public final class UiDialog {
     public static void open(Player p, Dialog dialog) {
         Canvas src = CANVAS.get(dialog);
         if (src != null && bedrockShow(p, src, null)) return;
+        if (src != null) menuSound(p, src);
         if (inClick(p)) shown = true;
         bump(p);
         p.showDialog(dialog);
@@ -105,6 +107,7 @@ public final class UiDialog {
         if (p == null || !de.kuby.kubyplugins.bedrock.Bedrock.forms(p)) return false;
         boolean click = inClick(p);
         if (!de.kuby.kubyplugins.bedrock.Bedrock.show(p, canvas, onClose, click)) return false;
+        menuSound(p, canvas);
         if (click) shown = true;
         bump(p);
         return true;
@@ -146,6 +149,7 @@ public final class UiDialog {
      */
     public static void showWithExit(Player player, Canvas canvas, int minHeight, java.util.function.Consumer<Player> onExit) {
         if (bedrockShow(player, canvas, onExit)) return;
+        menuSound(player, canvas);
         Component body = canvas.build(player);
         int lines = countLines(body);
         int want = (minHeight + 8) / 9;
@@ -167,6 +171,41 @@ public final class UiDialog {
                     if (audience instanceof Player pl) onExit.accept(pl);
                 }, opts));
         open(player, Dialog.create(b -> b.empty().base(base).type(DialogType.serverLinks(exit, 1, 120))));
+    }
+
+    // ---------- Klang je Menü (MenuSounds) ----------
+
+    /** Zuletzt gezeigtes Menü je Spieler: Titel und Zeitpunkt. */
+    private record Shown(String title, long at) {}
+
+    private static final java.util.Map<java.util.UUID, Shown> LAST = new java.util.concurrent.ConcurrentHashMap<>();
+    private static boolean silent;
+
+    /** Menü ohne Öffnungs-Klang zeigen (Live-Aktualisierung wie die Börse alle 10 s). */
+    public static void silently(Runnable r) {
+        boolean old = silent;
+        silent = true;
+        try {
+            r.run();
+        } finally {
+            silent = old;
+        }
+    }
+
+    /**
+     * Klang seiner Familie, wenn ein anderes Menü aufgeht (anderer Titel) oder dasselbe nach einer Pause neu geöffnet
+     * wird (Befehl, Menü-Item). Blättern im selben Menü und schnelle Animationen (Roulette, Rennen) bleiben still.
+     */
+    private static void menuSound(Player p, Canvas canvas) {
+        if (p == null) return;
+        String title = canvas.heading() == null ? "" : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer
+                .plainText().serialize(canvas.heading());
+        long now = System.currentTimeMillis();
+        Shown last = LAST.put(p.getUniqueId(), new Shown(title, now));
+        if (silent) return;
+        boolean other = last == null || !last.title().equals(title);
+        boolean again = !inClick(p) && (last == null || now - last.at() > 4000);
+        if (other || again) de.kuby.kubyplugins.util.MenuSounds.open(p, title);
     }
 
     /** Von Sfx: in dieser Menü-Aktion lief schon ein Ton. */

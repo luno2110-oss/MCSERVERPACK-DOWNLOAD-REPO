@@ -87,7 +87,7 @@ public final class TradingScreen {
                 LIVE.remove(e.getKey());
                 continue;
             }
-            new TradingScreen(plugin).open(p);
+            UiDialog.silently(() -> new TradingScreen(plugin).open(p));
         }
     }
 

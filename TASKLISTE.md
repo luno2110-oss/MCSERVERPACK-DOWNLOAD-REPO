@@ -13,7 +13,7 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [~] Shops mit Items füllen (`/shop` Essen und Redstone, Skyblock-Shop: erledigt v2.07; weitere Shops prüfen)
 - [ ] Keine Scroll-Menüs (lieber Seiten); wo Scrollen sein muss, eigene Textur um den Scrollbalken
 - [x] Shop-Icon neu zeichnen (v2.07): Marktstand im Generator-Stil statt flacher Tasche, gestreiftes Vordach (ein Bogen hängt tiefer), dunkler Innenraum mit warmem Glühen aus der Mitte, Smaragd, Münzstapel und Trank auf der Theke, Laterne, goldene Nieten, Bodenschatten, Funkeln (`hub_pixel_icons._shop_stall`)
-- [ ] Sound-Unterschiede je Menü
+- [x] Sound-Unterschiede je Menü (v2.07, `MenuSounds`): beim Öffnen klingt jede Menüfamilie anders, erkannt am Fenstertitel. Läden Ladenglocke (zwei Töne), Casino Glockenspiel mit Amethyst, Bank/Börse Tresor-Riegel, Fortschritt (Pässe, Quests, Erfolge, Ränge) Zaubertisch, Kampf (Duell, Turnier, Kopfgeld) Netherit-Rüstung, Skyblock luftiger Allay, Jobs/Verzauberungen Schmiedetisch, Angeln Platschen, Haustiere Allay, Kosmetik/Profil Amethyst, Freunde/Team/Homes Flöte, Kisten/Schlüssel Truhe, Admin Eisenfalltür, Hilfe/Guide/Regeln/Einstellungen Buchseite, Hauptmenü Elytra-Rauschen. Blättern im selben Menü bleibt beim leisen Klick, schnelle Animationen (Roulette, Rennen) und die 10-s-Aktualisierung der Börse bleiben still; abschaltbar wie alle Töne
 - [ ] Einführung bauen
 - [ ] Cosmetics überarbeiten (wartet auf einen Blender-Skill; Modelle mit ChatGPT/Blender)
 - [ ] Animationen, möglichst beim Öffnen eines Menüs (statt einfach da zu sein)
