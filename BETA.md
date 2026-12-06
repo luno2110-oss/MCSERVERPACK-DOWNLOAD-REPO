@@ -42,14 +42,19 @@ zum offiziellen Start ausgezahlt, automatisch beim nächsten Einloggen.
 
    | Stufe | Juwelen | Beispiel |
    |---|---|---|
-   | Klein | 25 | Tippfehler, Anzeige, Grafik |
-   | Mittel | 75 | Funktion falsch, es gibt einen Umweg |
-   | Schwer | 200 | Feature kaputt, Items oder Fortschritt weg |
-   | Kritisch | 500 | Absturz, Duplizieren, Geld-Exploit |
+   | Normal | 100 | Tippfehler, Anzeige, fehlende Grafik, Textur oder Sound |
+   | Schädlich | 300 | Funktion falsch, Glitch, Lag, es gibt einen Umweg |
+   | Gefährlich | 550 | Feature kaputt, Absturz, Items oder Fortschritt weg |
+   | Deep Exploit | 1000 | Juwelen, Tokens, XP oder Geld ohne die dafür gebauten Systeme |
+   | Besonders | 2000 | fand nicht mal der Code-Test |
    | Doppelt | 10 | schon gemeldet (Nummer des ersten Funds eintragen) |
    | Kein Bug | 0 | |
 
-   Höchstens 5.000 Juwelen je Spieler. Neu bewerten ändert die Gutschrift. „Behoben ✔“ markiert erledigte Bugs. Der
+   **Aufgabenbereich**: jeder echte Bug (Normal bis Besonders) im eigenen Bereich bringt **+300** dazu
+   (`beta.belohnung.aufgabenbereich`). Bereiche setzen: `/kp beta rolle <Spieler> survival,skyblock` (smp, survival,
+   skyblock, lobby; `keine` löscht), oder per LuckPerms-Recht `kuby.beta.bereich.<bereich>`. Der Tester wählt im
+   /bug-Fenster „Wo ist der Bug?“ (vorgewählt: wo er gerade ist), das Team kann es beim Bewerten korrigieren.
+   Keine Obergrenze je Spieler (`max-pro-spieler: 0`; alte Server werden beim Start umgestellt). Neu bewerten ändert die Gutschrift. „Behoben ✔“ markiert erledigte Bugs. Der
    Melder bekommt sofort Bescheid (offline beim nächsten Einloggen). Per Befehl: `/kp beta bewerten <Nr> <Stufe>
    [Nr des ersten Funds] [Notiz]`, `/kp beta behoben <Nr>`, `/kp beta gutschrift <Spieler> <Juwelen> [Grund]`
    (z. B. für gute Vorschläge), `/kp beta belohnungen` (Summen je Tester).

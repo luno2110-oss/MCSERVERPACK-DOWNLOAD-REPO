@@ -167,6 +167,20 @@ public final class LoadTestCommand implements CommandExecutor {
                     }, 160L);
                 }
             }
+            case "bug" -> {
+                // /kubytest bug <Spieler>: ein Test-Bug melden und das /bug-Fenster öffnen (Neon-Leuchten, Glanz, Käfer-Icon)
+                Player bp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;
+                if (bp != null && plugin.bugBounty() != null && plugin.bugScreen() != null) {
+                    String err = plugin.bugBounty().report(bp, BugBounty.Category.ASSET, "survival",
+                            "Kamera-Test: Textur am Casino-Eingang fehlt (lila-schwarzes Karomuster)", saved -> {
+                                if (bp.isOnline()) plugin.bugScreen().open(bp);
+                            });
+                    if (err != null) {
+                        plugin.getLogger().info("[Kamera] Test-Bug nicht gemeldet: " + err);
+                        plugin.bugScreen().open(bp);
+                    }
+                }
+            }
             case "kino" -> {
                 // /kubytest kino <Spieler>: zweimal eine kurze Kino-Szene, Leisten oben vorher/nachher zählen
                 Player kp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;

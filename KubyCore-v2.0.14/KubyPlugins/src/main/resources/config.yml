@@ -690,15 +690,26 @@ beta:
   belohnung-juwelen: 50         # erstes Feedback-Formular (v2.07: wie die Bug-Belohnung erst zum offiziellen Start)
   # Bug-Belohnungen (v2.07): das Team bewertet jede Meldung (/kadmin bugs), die Juwelen werden gutgeschrieben und zum
   # offiziellen Start ausgezahlt (beim nächsten Einloggen). Start per /kp beta start oder automatisch zum Zeitpunkt unten.
+  # Stufen wie im Text an die Tester (Start der Beta 12.12.2026 18:30):
   belohnung:
-    klein: 25                   # Tippfehler, Anzeige, Grafik
-    mittel: 75                  # Funktion falsch, es gibt einen Umweg
-    schwer: 200                 # Feature kaputt, Fortschritt oder Items weg
-    kritisch: 500               # Absturz, Duplizieren, Geld-Exploit
+    normal: 100                 # Normal: Tippfehler, fehlende Grafik, kleine Fehler
+    schaedlich: 300             # Schädlich: Mechanik kaputt, Fortschritt gestört
+    gefaehrlich: 550            # Gefährlich: Items/Fortschritt weg, Absturz, Schutz umgehbar
+    deep: 1000                  # Deep Exploit: Juwelen, Tokens, XP oder Geld ohne die dafür gebauten Systeme
+    besonders: 2000             # Besonders: fand nicht mal der Code-Test
     doppelt: 10                 # schon gemeldet (kleiner Dank)
     abgelehnt: 0                # kein Bug
-    max-pro-spieler: 5000       # Deckel für alle Gutschriften eines Spielers
+    aufgabenbereich: 300        # dazu, wenn der Bug im eigenen Aufgabenbereich liegt (Rolle: /kp beta rolle)
+    max-pro-spieler: 0          # Deckel für alle Gutschriften eines Spielers (0 = keiner)
+  beta-start: "2026-12-12 18:30"  # Beginn der Beta (Anzeige im Willkommensfenster)
   offizieller-start: ""         # z. B. "2027-01-10 18:00": ab dann wird automatisch ausgezahlt (leer = nur /kp beta start)
+  # Bug-Jäger-Bestenliste: zum offiziellen Start bekommen die besten Plätze einen Rang (LuckPerms-Gruppe) und Geld
+  # (in den Modus ihres ersten Aufgabenbereichs, sonst geld-modus). Hologramm: /kp beta holo
+  bestenliste:
+    plaetze: 3
+    rang: epic-tester
+    geld: 150000
+    geld-modus: survival
   bugs-pro-tag: 15
   bug-wartezeit-sekunden: 30
   bug-min-zeichen: 10

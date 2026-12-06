@@ -95,13 +95,42 @@ public final class BetaCommand implements CommandExecutor {
                     Sfx.play(plugin, tp, Sfx.Kind.EPIC);
                 }
             }
+            case "rolle", "rollen", "bereich" -> {
+                // /kp beta rolle <Spieler> <smp,survival,skyblock,lobby|keine>
+                if (args.length < 3) {
+                    Msg.send(p, "<red>/kp beta rolle <Spieler> <smp|survival|skyblock|lobby …|keine> <gray>(mehrere mit Komma oder Leerzeichen)");
+                    return;
+                }
+                OfflinePlayer t = Bukkit.getOfflinePlayerIfCached(args[2]);
+                if (t == null) {
+                    Msg.send(p, "<red>Diesen Spieler kennen wir nicht (muss einmal online gewesen sein).");
+                    return;
+                }
+                if (args.length < 4) {
+                    java.util.Set<String> r = beta.rolesOf(t.getUniqueId());
+                    Msg.send(p, "<#7CF5FF>" + t.getName() + "<gray>: Aufgabenbereich " + (r.isEmpty() ? "keiner"
+                            : String.join(", ", r.stream().map(BugBounty::areaLabel).toList())));
+                    return;
+                }
+                java.util.List<String> want = new java.util.ArrayList<>();
+                for (int i = 3; i < args.length; i++) {
+                    for (String a : args[i].split(",")) if (!a.isBlank() && !a.equalsIgnoreCase("keine")) want.add(a.trim());
+                }
+                java.util.Set<String> set = beta.setRoles(t.getUniqueId(), want);
+                if (!beta.isTester(t.getUniqueId())) beta.setTester(t.getUniqueId(), true);
+                Msg.send(p, "<green>" + t.getName() + ": Aufgabenbereich " + (set.isEmpty() ? "keiner"
+                        : String.join(", ", set.stream().map(BugBounty::areaLabel).toList()))
+                        + " <gray>(+" + plugin.bugBounty().areaBonus() + " Juwelen je echtem Bug dort)");
+            }
             case "liste", "list" -> {
                 Msg.send(p, "<#7CF5FF><b>Beta-Tester</b> <gray>(" + beta.testers().size() + (beta.everyone() ? ", alle Spieler sind Tester" : "")
                         + ") · abgeschickt: " + beta.submittedCount());
                 for (UUID u : beta.testers()) {
                     BetaService.Answers a = beta.answersOf(u);
                     String n = Bukkit.getOfflinePlayer(u).getName();
-                    Msg.send(p, "<white>" + (n == null ? u : n) + " <dark_gray>· " + (a.submitted > 0 ? "<green>abgeschickt" : "<gray>"
+                    java.util.Set<String> r = beta.rolesOf(u);
+                    Msg.send(p, "<white>" + (n == null ? u : n) + " <dark_gray>· <#7CF5FF>" + (r.isEmpty() ? "ohne Bereich"
+                            : String.join(", ", r.stream().map(BugBounty::areaLabel).toList())) + " <dark_gray>· " + (a.submitted > 0 ? "<green>abgeschickt" : "<gray>"
                             + a.values.size() + " Antworten im Entwurf"));
                 }
             }
@@ -123,7 +152,7 @@ public final class BetaCommand implements CommandExecutor {
             case "bewerten", "rate" -> {
                 // /kp beta bewerten <id> <stufe> [doppelt-zu] [Notiz…]
                 if (args.length < 4) {
-                    Msg.send(p, "<red>/kp beta bewerten <Nr> <klein|mittel|schwer|kritisch|doppelt|abgelehnt> [Nr des ersten Funds] [Notiz]");
+                    Msg.send(p, "<red>/kp beta bewerten <Nr> <normal|schaedlich|gefaehrlich|deep|besonders|doppelt|abgelehnt> [Nr des ersten Funds] [Notiz]");
                     return;
                 }
                 BugBounty.Severity s = BugBounty.Severity.of(args[3]);
@@ -190,7 +219,7 @@ public final class BetaCommand implements CommandExecutor {
                 plugin.bugBounty().stop();
                 Msg.send(p, "<gray>Wieder in der Beta (nur zum Testen; schon Ausgezahltes bleibt ausgezahlt).");
             }
-            default -> Msg.send(p, "<gold>/kp beta add|remove <Spieler> <gray>· <gold>liste <gray>· <gold>alle <gray>(alle Spieler als Tester an/aus) "
+            default -> Msg.send(p, "<gold>/kp beta add|remove <Spieler> <gray>· <gold>rolle <Spieler> <Bereiche> <gray>· <gold>liste <gray>· <gold>alle <gray>(alle Spieler als Tester an/aus) "
                     + "<gray>· <gold>export <gray>(CSV) · <gold>bewerten <Nr> <Stufe> <gray>· <gold>behoben <Nr> <gray>· <gold>gutschrift <Spieler> <Juwelen> "
                     + "<gray>· <gold>belohnungen <gray>· <gold>start <gray>· Auswertung: <yellow>/kadmin feedback");
         }

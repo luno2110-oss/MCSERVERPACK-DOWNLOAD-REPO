@@ -60,12 +60,14 @@ public final class BugBounty implements Listener {
 
     /** Art der Meldung (wählt der Tester): Schlüssel, Anzeige, vorgeschlagene Stufe fürs Team. */
     public enum Category {
-        ABSTURZ("absturz", "Absturz oder Fehlermeldung", "schwer"),
-        EXPLOIT("exploit", "Exploit, Duplizieren, Geld", "kritisch"),
-        SPIEL("spiel", "Funktion geht nicht richtig", "mittel"),
-        ANZEIGE("anzeige", "Anzeige, Text oder Grafik", "klein"),
-        LAG("lag", "Lag oder Ruckeln", "mittel"),
-        SONSTIGES("sonstiges", "Sonstiges", "klein");
+        SPIEL("spiel", "Spielmechanik kaputt", "schaedlich"),
+        GLITCH("glitch", "Glitch (durch Wände, Fliegen, Hängenbleiben)", "schaedlich"),
+        EXPLOIT("exploit", "Exploit (Juwelen, Tokens, XP oder Geld erschleichen)", "deep"),
+        ASSET("asset", "Fehlende Grafik, Textur oder Sound", "normal"),
+        ANZEIGE("anzeige", "Falscher Text oder Anzeige", "normal"),
+        ABSTURZ("absturz", "Absturz, Kick oder Fehlermeldung", "gefaehrlich"),
+        LAG("lag", "Lag oder Ruckeln", "schaedlich"),
+        SONSTIGES("sonstiges", "Sonstiges", "normal");
 
         public final String key, label, suggest;
 
@@ -81,31 +83,73 @@ public final class BugBounty implements Listener {
         }
     }
 
-    /** Bewertung: Schlüssel, Anzeige, Farbe (MiniMessage), Standard-Juwelen, neuer Status. */
+    /**
+     * Bewertung wie im Text an die Tester (12.12.2026): Normal 100, Schädlich 300, Gefährlich 550, Deep Exploit 1000
+     * (an Juwelen, Tokens, XP oder Geld kommen ohne die dafür gebauten Systeme), Besonders 2000 (fand nicht mal der
+     * Code-Test). Schlüssel, Anzeige, Farbe (MiniMessage), Standard-Juwelen, neuer Status, alte Schlüssel (v2.07 früh).
+     */
     public enum Severity {
-        KLEIN("klein", "Klein", "#8FD3FF", 25, "bestaetigt"),
-        MITTEL("mittel", "Mittel", "#6BF07A", 75, "bestaetigt"),
-        SCHWER("schwer", "Schwer", "#FF9A4A", 200, "bestaetigt"),
-        KRITISCH("kritisch", "Kritisch", "#FF4A6A", 500, "bestaetigt"),
-        DOPPELT("doppelt", "Doppelt", "#ACA48E", 10, "doppelt"),
-        ABGELEHNT("abgelehnt", "Kein Bug", "#7E7868", 0, "abgelehnt");
+        NORMAL("normal", "Normal", "#8FD3FF", 100, "bestaetigt", "klein"),
+        SCHAEDLICH("schaedlich", "Schädlich", "#FFD25A", 300, "bestaetigt", "mittel"),
+        GEFAEHRLICH("gefaehrlich", "Gefährlich", "#FF8A3D", 550, "bestaetigt", "schwer"),
+        DEEP("deep", "Deep Exploit", "#FF4A6A", 1000, "bestaetigt", "kritisch"),
+        BESONDERS("besonders", "Besonders", "#E58CFF", 2000, "bestaetigt", ""),
+        DOPPELT("doppelt", "Doppelt", "#ACA48E", 10, "doppelt", ""),
+        ABGELEHNT("abgelehnt", "Kein Bug", "#7E7868", 0, "abgelehnt", "");
 
-        public final String key, label, color, status;
+        public final String key, label, color, status, old;
         public final int def;
 
-        Severity(String key, String label, String color, int def, String status) {
+        Severity(String key, String label, String color, int def, String status, String old) {
             this.key = key;
             this.label = label;
             this.color = color;
             this.def = def;
             this.status = status;
+            this.old = old;
+        }
+
+        /** Echter Fund (zählt für Bonus und Bestenliste). */
+        public boolean real() {
+            return status.equals("bestaetigt");
         }
 
         public static Severity of(String key) {
-            if (key == null) return null;
-            for (Severity s : values()) if (s.key.equalsIgnoreCase(key) || s.label.equalsIgnoreCase(key)) return s;
+            if (key == null || key.isBlank()) return null;
+            String k = key.strip().replace(" ", "").replace("-", "").replace("_", "");
+            for (Severity s : values()) {
+                if (s.key.equalsIgnoreCase(k) || s.label.replace(" ", "").equalsIgnoreCase(k) || (!s.old.isEmpty() && s.old.equalsIgnoreCase(k))
+                        || (s == DEEP && k.equalsIgnoreCase("deepexploit")) || (s == GEFAEHRLICH && k.equalsIgnoreCase("gefährlich"))
+                        || (s == SCHAEDLICH && k.equalsIgnoreCase("schädlich"))) return s;
+            }
             return null;
         }
+
+        /** Die fünf Stufen echter Funde (ohne Doppelt und Kein Bug). */
+        public static List<Severity> tiers() {
+            return List.of(NORMAL, SCHAEDLICH, GEFAEHRLICH, DEEP, BESONDERS);
+        }
+    }
+
+    /** Bereiche, in denen getestet wird (Rollen der Tester). */
+    public static final List<String> AREAS = List.of("smp", "survival", "skyblock", "lobby");
+
+    public static String areaLabel(String area) {
+        return switch (area == null ? "" : area) {
+            case "smp" -> "SMP";
+            case "survival" -> "Survival";
+            case "skyblock" -> "Skyblock";
+            case "lobby", "hub" -> "Lobby";
+            default -> area == null || area.isEmpty() ? "?" : area;
+        };
+    }
+
+    /** Bereich aus einem Modus (hub → lobby), unbekannt → leer. */
+    public static String areaOf(String mode) {
+        if (mode == null) return "";
+        String m = mode.toLowerCase(Locale.ROOT);
+        if (m.equals("hub")) return "lobby";
+        return AREAS.contains(m) ? m : "";
     }
 
     private final KubyPlugins plugin;
@@ -125,6 +169,7 @@ public final class BugBounty implements Listener {
 
     public BugBounty(KubyPlugins plugin) {
         this.plugin = plugin;
+        migrate();
         open();
         // offizieller Start nach Zeitplan (beta.offizieller-start), jede Minute geprüft
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::checkSchedule, 20L * 30, 20L * 60);
@@ -133,6 +178,22 @@ public final class BugBounty implements Listener {
     // =================================================================================================================
     // Datenbank
     // =================================================================================================================
+
+    /**
+     * Alte Belohnungs-Schlüssel (klein/mittel/schwer/kritisch, Obergrenze 5000) auf die Stufen aus dem Text an die
+     * Tester umstellen: Normal 100, Schädlich 300, Gefährlich 550, Deep Exploit 1000, Besonders 2000, +300 im
+     * Aufgabenbereich, keine Obergrenze.
+     */
+    private void migrate() {
+        FileConfiguration c = plugin.getConfig();
+        if (!c.isSet("beta.belohnung.klein")) return;
+        for (String old : List.of("klein", "mittel", "schwer", "kritisch")) c.set("beta.belohnung." + old, null);
+        for (Severity s : Severity.values()) c.set("beta.belohnung." + s.key, s.def);
+        c.set("beta.belohnung.aufgabenbereich", 300);
+        c.set("beta.belohnung.max-pro-spieler", 0);
+        plugin.saveConfig();
+        plugin.getLogger().info("Beta-Belohnungen auf die neuen Stufen umgestellt (Normal 100 bis Besonders 2000, +300 Aufgabenbereich).");
+    }
 
     private void open() {
         FileConfiguration c = plugin.getConfig();
@@ -242,8 +303,19 @@ public final class BugBounty implements Listener {
         return Math.max(0, plugin.getConfig().getInt("beta.belohnung." + s.key, s.def));
     }
 
+    /** Obergrenze je Spieler (0 = keine, Standard; im Text an die Tester gibt es keine). */
     public long maxPerPlayer() {
-        return plugin.getConfig().getLong("beta.belohnung.max-pro-spieler", 5000);
+        return Math.max(0, plugin.getConfig().getLong("beta.belohnung.max-pro-spieler", 0));
+    }
+
+    /** Bonus je echtem Bug im eigenen Aufgabenbereich („Jeder Bug in deiner Aufgabenkategorie: 300 Juwelen“). */
+    public int areaBonus() {
+        return Math.max(0, plugin.getConfig().getInt("beta.belohnung.aufgabenbereich", 300));
+    }
+
+    /** Aufgabenbereiche eines Testers (aus /kp beta rolle oder LuckPerms kuby.beta.bereich.&lt;bereich&gt;). */
+    public Set<String> roles(UUID player) {
+        return plugin.beta() == null ? Set.of() : plugin.beta().rolesOf(player);
     }
 
     /**
@@ -251,6 +323,11 @@ public final class BugBounty implements Listener {
      * gespeicherte Meldung mit ID (oder null, wenn die Datenbank streikt).
      */
     public String report(Player p, Category cat, String text, Consumer<BountyStore.Bug> done) {
+        return report(p, cat, null, text, done);
+    }
+
+    /** area: Bereich des Bugs (smp, survival, skyblock, lobby; null = der Modus, in dem der Spieler gerade ist). */
+    public String report(Player p, Category cat, String area, String text, Consumer<BountyStore.Bug> done) {
         text = text == null ? "" : text.strip().replaceAll("\\s+", " ");
         int min = plugin.getConfig().getInt("beta.bug-min-zeichen", 10);
         if (text.length() < min) return "Bitte beschreib den Bug etwas genauer (mindestens " + min + " Zeichen).";
@@ -273,6 +350,7 @@ public final class BugBounty implements Listener {
         b.where = l.getWorld().getName() + " " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ();
         b.mode = plugin.modes() == null ? "?" : String.valueOf(plugin.modes().modeOf(p.getUniqueId()));
         b.category = cat.key;
+        b.area = area != null && AREAS.contains(area) ? area : areaOf(b.mode);
         b.text = text.length() > 1000 ? text.substring(0, 1000) : text;
         BountyStore.Bug similar = similar(b.text, b.mode);
         b.diag = diagnose(p) + (similar == null ? "" : " · ähnlich wie #" + similar.id);
@@ -284,11 +362,11 @@ public final class BugBounty implements Listener {
             }
             for (Player o : Bukkit.getOnlinePlayers()) {
                 if (o.hasPermission("kuby.admin") && !o.equals(p)) {
-                    Msg.send(o, "<#7CF5FF><b>BUG #" + saved.id + "</b> <dark_gray>▶ <white>" + saved.name + " <gray>(" + cat.label + ", " + saved.mode + "): <white>"
+                    Msg.send(o, "<#7CF5FF><b>BUG #" + saved.id + "</b> <dark_gray>▶ <white>" + saved.name + " <gray>(" + cat.label + ", " + areaLabel(saved.area) + "): <white>"
                             + Msg.escape(cut(saved.text, 120)) + " <click:run_command:'/kadmin bugs'><yellow>[Bewerten]</click>");
                 }
             }
-            webhook("🐞 **Bug #" + saved.id + "** von **" + saved.name + "** (" + cat.label + ", " + saved.mode + ")\n" + saved.text
+            webhook("🐞 **Bug #" + saved.id + "** von **" + saved.name + "** (" + cat.label + ", " + areaLabel(saved.area) + ")\n" + saved.text
                     + (similar == null ? "" : "\n_ähnlich wie #" + similar.id + "_"));
             if (done != null) done.accept(saved);
         });
@@ -449,6 +527,14 @@ public final class BugBounty implements Listener {
      * offene Gutschrift für denselben Bug; war sie schon ausgezahlt, kommt nur ein Plus als neue Gutschrift dazu.
      */
     public String rate(int id, Severity s, int dupOf, String note, String reviewer) {
+        return rate(id, s, dupOf, note, reviewer, null);
+    }
+
+    /**
+     * Wie oben; area korrigiert den Bereich (null = bleibt). Belohnung = Stufe + Aufgabenbereich-Bonus, wenn der Bug in
+     * einem Bereich des Melders liegt und ein echter Fund ist (nicht doppelt, nicht abgelehnt).
+     */
+    public String rate(int id, Severity s, int dupOf, String note, String reviewer, String area) {
         BountyStore.Bug b;
         long amount;
         BountyStore.Credit credit = null;
@@ -463,7 +549,10 @@ public final class BugBounty implements Listener {
             b.reviewer = reviewer;
             b.reviewed = System.currentTimeMillis();
             b.notified = false;
-            long base = reward(s);
+            if (area != null && AREAS.contains(area)) b.area = area;
+            int bonus = s.real() && !b.area.isEmpty() && roles(b.player).contains(b.area) ? areaBonus() : 0;
+            b.bonus = bonus;
+            long base = reward(s) + bonus;
             // Deckel je Spieler: alle anderen Gutschriften zählen mit
             long others = 0, paidForBug = 0;
             for (BountyStore.Credit c : credits) {
@@ -475,17 +564,18 @@ public final class BugBounty implements Listener {
                     others += c.amount;
                 }
             }
-            amount = Math.max(0, Math.min(base, maxPerPlayer() - others) - paidForBug);
+            long cap = maxPerPlayer() <= 0 ? Long.MAX_VALUE : maxPerPlayer() - others;
+            amount = Math.max(0, Math.min(base, cap) - paidForBug);
             b.reward = (int) Math.min(Integer.MAX_VALUE, amount + paidForBug);
             if (credit != null) {
                 credit.amount = amount;
-                credit.reason = "Bug #" + id + " (" + s.label + ")";
+                credit.reason = "Bug #" + id + " (" + s.label + (bonus > 0 ? " + Aufgabenbereich" : "") + ")";
             } else if (amount > 0) {
                 credit = new BountyStore.Credit();
                 credit.player = b.player;
                 credit.name = b.name;
                 credit.amount = amount;
-                credit.reason = "Bug #" + id + " (" + s.label + ")";
+                credit.reason = "Bug #" + id + " (" + s.label + (bonus > 0 ? " + Aufgabenbereich" : "") + ")";
                 credit.bugId = id;
                 credit.created = System.currentTimeMillis();
                 credits.add(credit);
@@ -567,7 +657,8 @@ public final class BugBounty implements Listener {
             line = "<gray>Bug #" + b.id + " wurde geprüft: kein Bug." + (b.note.isEmpty() ? "" : " <dark_gray>(" + Msg.escape(b.note) + ")");
         } else {
             line = "<white>Bug #" + b.id + " bewertet: <" + (s == null ? "white" : s.color) + "><b>" + (s == null ? b.severity : s.label) + "</b>"
-                    + (b.reward > 0 ? " <light_purple>+" + b.reward + " Juwelen" + (live() ? "" : " <gray>zum offiziellen Start") : "")
+                    + (b.reward > 0 ? " <light_purple>+" + b.reward + " Juwelen" + (b.bonus > 0 ? " <gray>(davon " + b.bonus + " Aufgabenbereich)" : "")
+                    + (live() ? "" : " <gray>zum offiziellen Start") : "")
                     + (b.note.isEmpty() ? "" : " <dark_gray>(" + Msg.escape(b.note) + ")");
         }
         Msg.send(p, PREFIX + line + " <click:run_command:'/bug'><yellow>[Meine Bugs]</click>");
@@ -718,10 +809,10 @@ public final class BugBounty implements Listener {
 
     /** CSV-Teil für /kp beta export: Bugs mit Bewertung und die Summen je Spieler. */
     public synchronized void exportCsv(java.io.PrintWriter w, java.text.SimpleDateFormat df) {
-        w.println("Bug;Spieler;Zeit;Modus;Ort;Art;Text;Status;Stufe;Juwelen;Doppelt zu;Notiz;Diagnose");
+        w.println("Bug;Spieler;Zeit;Modus;Bereich;Ort;Art;Text;Status;Stufe;Juwelen;davon Bonus;Doppelt zu;Notiz;Diagnose");
         for (BountyStore.Bug b : bugs.values()) {
-            w.println(b.id + ";" + csv(b.name) + ";" + df.format(new java.util.Date(b.created)) + ";" + csv(b.mode) + ";" + csv(b.where) + ";"
-                    + csv(Category.of(b.category).label) + ";" + csv(b.text) + ";" + b.status + ";" + b.severity + ";" + b.reward + ";"
+            w.println(b.id + ";" + csv(b.name) + ";" + df.format(new java.util.Date(b.created)) + ";" + csv(b.mode) + ";" + csv(areaLabel(b.area)) + ";"
+                    + csv(b.where) + ";" + csv(Category.of(b.category).label) + ";" + csv(b.text) + ";" + b.status + ";" + b.severity + ";" + b.reward + ";" + b.bonus + ";"
                     + (b.dupOf > 0 ? b.dupOf : "") + ";" + csv(b.note) + ";" + csv(b.diag));
         }
         w.println();
@@ -769,11 +860,14 @@ public final class BugBounty implements Listener {
             if (id <= 0) err.add("keine Bug-ID");
             b.id = id;
             b.status = "bestaetigt";
-            b.severity = "kritisch";
-            b.reward = 500;
+            b.severity = "deep";
+            b.reward = 1300;
+            b.area = "survival";
+            b.bonus = 300;
             st.updateBug(b);
             BountyStore.Bug back = st.loadBugs().stream().filter(x -> x.id == id).findFirst().orElse(null);
-            if (back == null || !back.severity.equals("kritisch") || back.reward != 500) err.add("Bewertung nicht gespeichert");
+            if (back == null || !back.severity.equals("deep") || back.reward != 1300) err.add("Bewertung nicht gespeichert");
+            if (back != null && (!back.area.equals("survival") || back.bonus != 300)) err.add("Bereich/Bonus nicht gespeichert");
             BountyStore.Credit c = new BountyStore.Credit();
             c.player = a;
             c.name = "Test";
@@ -800,6 +894,10 @@ public final class BugBounty implements Listener {
                 new File(dir, n).delete();
             }
         }
+        if (Severity.of("kritisch") != Severity.DEEP || Severity.of("Deep Exploit") != Severity.DEEP || Severity.of("gefährlich") != Severity.GEFAEHRLICH)
+            err.add("Stufen-Namen werden nicht erkannt");
+        if (Severity.NORMAL.def != 100 || Severity.SCHAEDLICH.def != 300 || Severity.GEFAEHRLICH.def != 550 || Severity.DEEP.def != 1000
+                || Severity.BESONDERS.def != 2000) err.add("Stufen passen nicht zum Text an die Tester");
         if (similarScore("Die Kiste dupliziert Items beim Schließen", "Kiste dupliziert Items wenn man sie schließt") < 0.3) err.add("Ähnlichkeit erkennt Doppelfund nicht");
         return err;
     }

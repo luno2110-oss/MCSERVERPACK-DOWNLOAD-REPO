@@ -21,6 +21,9 @@ pos = {chr(0xF811 + i): (1 << i) for i in range(10)}
 with open(os.path.join(FONT, "ui.json"), "w", encoding="utf-8") as f:
     json.dump({"providers": [{"type": "space", "advances": {**neg, **pos}}]}, f, ensure_ascii=True, indent=1)
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_fx  # noqa: E402
+
 with open(os.path.join(OUT, "pack.mcmeta"), "w", encoding="utf-8") as f:
     json.dump({"pack": {
         "description": "KubyUI: Menüs, Casino, Angeln und Scoreboard",
@@ -28,7 +31,9 @@ with open(os.path.join(OUT, "pack.mcmeta"), "w", encoding="utf-8") as f:
         "supported_formats": {"min_inclusive": 46, "max_inclusive": 1000},
         "min_format": 46,
         "max_format": 1000,
-    }}, f, indent=2)
+    }, "overlays": {"entries": [build_fx.overlay_entry()]}}, f, indent=2)
+# Fenster-Effekte (Neon-Rahmen, Glanz, animierte Icons) mit eigenem Text-Shader für 1.21.11, siehe build_fx.py
+print("ok fx:", build_fx.build(OUT))
 print("ok", OUT)
 
 

@@ -50,6 +50,10 @@ public interface BountyStore extends AutoCloseable {
         public String note = "";
         /** Melder hat die letzte Änderung (Bewertung) schon gesehen. */
         public boolean notified = true;
+        /** Bereich des Bugs (smp, survival, skyblock, lobby); bestimmt den Aufgabenbereich-Bonus (v2.07). */
+        public String area = "";
+        /** Davon Bonus für den Aufgabenbereich (in reward enthalten). */
+        public int bonus;
 
         public Bug copy() {
             Bug b = new Bug();
@@ -70,6 +74,8 @@ public interface BountyStore extends AutoCloseable {
             b.reviewed = reviewed;
             b.note = note;
             b.notified = notified;
+            b.area = area;
+            b.bonus = bonus;
             return b;
         }
     }
@@ -137,6 +143,14 @@ public interface BountyStore extends AutoCloseable {
                         + " amount BIGINT, reason VARCHAR(200), bug_id INT, created BIGINT, paid BIGINT)");
                 st.executeUpdate("CREATE TABLE IF NOT EXISTS kuby_meta (k VARCHAR(64) PRIMARY KEY, v VARCHAR(255))");
             }
+            // v2.07: Bereich und Aufgabenbereich-Bonus (ältere Tabellen nachrüsten; „gibt es schon“ ist kein Fehler)
+            for (String col : new String[]{"area VARCHAR(16)", "bonus INT"}) {
+                try (Statement st = con.createStatement()) {
+                    st.executeUpdate("ALTER TABLE kuby_bugs ADD COLUMN " + col);
+                } catch (SQLException ignored) {
+                    // Spalte vorhanden
+                }
+            }
         }
 
         /** SQLite-Datei. */
@@ -198,6 +212,8 @@ public interface BountyStore extends AutoCloseable {
                     b.reviewed = r.getLong("reviewed");
                     b.note = nz(r.getString("note"));
                     b.notified = r.getInt("notified") != 0;
+                    b.area = nz(r.getString("area"));
+                    b.bonus = r.getInt("bonus");
                     out.add(b);
                 }
             }
@@ -246,7 +262,7 @@ public interface BountyStore extends AutoCloseable {
         public synchronized int insertBug(Bug b) throws SQLException {
             alive();
             try (PreparedStatement ps = con.prepareStatement("INSERT INTO kuby_bugs (player, name, created, mode, location, category, text, diag,"
-                    + " status, severity, reward, dup_of, reviewer, reviewed, note, notified) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    + " status, severity, reward, dup_of, reviewer, reviewed, note, notified, area, bonus) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     Statement.RETURN_GENERATED_KEYS)) {
                 bindBug(ps, b);
                 ps.executeUpdate();
@@ -274,15 +290,17 @@ public interface BountyStore extends AutoCloseable {
             ps.setLong(14, b.reviewed);
             ps.setString(15, cut(b.note, 500));
             ps.setInt(16, b.notified ? 1 : 0);
+            ps.setString(17, cut(b.area, 16));
+            ps.setInt(18, b.bonus);
         }
 
         @Override
         public synchronized void updateBug(Bug b) throws SQLException {
             alive();
             try (PreparedStatement ps = con.prepareStatement("UPDATE kuby_bugs SET player=?, name=?, created=?, mode=?, location=?, category=?,"
-                    + " text=?, diag=?, status=?, severity=?, reward=?, dup_of=?, reviewer=?, reviewed=?, note=?, notified=? WHERE id=?")) {
+                    + " text=?, diag=?, status=?, severity=?, reward=?, dup_of=?, reviewer=?, reviewed=?, note=?, notified=?, area=?, bonus=? WHERE id=?")) {
                 bindBug(ps, b);
-                ps.setInt(17, b.id);
+                ps.setInt(19, b.id);
                 ps.executeUpdate();
             }
         }
@@ -431,6 +449,8 @@ public interface BountyStore extends AutoCloseable {
                         b.reviewed = s.getLong("bewertet-am");
                         b.note = s.getString("notiz", "");
                         b.notified = s.getBoolean("gesehen", true);
+                        b.area = s.getString("bereich", "");
+                        b.bonus = s.getInt("bonus");
                         bugs.put(b.id, b);
                     } catch (IllegalArgumentException ignored) {
                         // kaputter Eintrag
@@ -571,6 +591,8 @@ public interface BountyStore extends AutoCloseable {
                 y.set(k + "bewertet-am", b.reviewed);
                 y.set(k + "notiz", b.note);
                 y.set(k + "gesehen", b.notified);
+                y.set(k + "bereich", b.area);
+                y.set(k + "bonus", b.bonus);
             }
             for (Credit c : credits.values()) {
                 String k = "gutschriften." + c.id + ".";

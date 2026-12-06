@@ -1,0 +1,120 @@
+#version 330
+
+// KubyUI: Text-Shader von 1.21.11 mit Effekt-Glyphen (siehe rendertype_text.vsh). Normale Zeichen wie Vanilla.
+// Arten: 0 Neon-Rahmen (Leuchten aussen, pulsierend, Schalter 1: Funke laeuft rundum), 1 Glanz-Streifen,
+// 2 pulsierender Punkt, 3 Icon (Sprite in voller Groesse, Animation ueber .mcmeta).
+
+#moj_import <minecraft:fog.glsl>
+#moj_import <minecraft:dynamictransforms.glsl>
+
+uniform sampler2D Sampler0;
+
+in float sphericalVertexDistance;
+in float cylindricalVertexDistance;
+in vec4 vertexColor;
+in vec2 texCoord0;
+
+flat in int fxType;
+flat in vec4 fxParam;
+flat in vec4 fxColor;
+flat in vec4 fxUv;
+in vec2 fxLocal;
+
+out vec4 fragColor;
+
+// Abstand eines Pixels ausserhalb des Kastens (0 = innen)
+float outside(vec2 q, vec2 size) {
+    vec2 d = max(max(-q, q - size), vec2(0.0));
+    return length(d);
+}
+
+// Lage auf dem Umfang (0..1), im Uhrzeigersinn ab oben links
+float around(vec2 q, vec2 size) {
+    vec2 c = clamp(q, vec2(0.0), size);
+    float per = 2.0 * (size.x + size.y);
+    float s;
+    vec2 d = abs(q - c);
+    if (c.y <= 0.0 || (q.y < 0.0 && d.y >= d.x)) s = c.x;
+    else if (c.x >= size.x) s = size.x + c.y;
+    else if (c.y >= size.y) s = size.x + size.y + (size.x - c.x);
+    else s = 2.0 * size.x + size.y + (size.y - c.y);
+    return s / per;
+}
+
+vec4 fx() {
+    vec2 size = fxParam.xy;
+    float t = fxParam.z;
+    float margin = fxParam.w;
+    vec2 q = floor(fxLocal) + 0.5;
+    float pulse = 0.5 + 0.5 * sin(t * 6.2831853);
+
+    if (fxType == 0) {
+        float d = outside(q, size);
+        if (d <= 0.0 || d > margin) return vec4(0.0);
+        float k = 1.0 - (d - 0.5) / margin;
+        float a = k * k * (0.22 + 0.16 * pulse);
+        if (d < 1.5) a += 0.10 + 0.10 * pulse;
+        vec3 col = fxColor.rgb;
+        if (fxColor.a > 0.5) {
+            float s = fract(around(q, size) - t);
+            float spark = s > 0.985 ? (s - 0.985) / 0.015 : 0.0;
+            float tail = s > 0.9 ? (s - 0.9) / 0.1 : 0.0;
+            spark = max(spark, tail * 0.45) * clamp(1.0 - (d - 0.5) / 3.0, 0.0, 1.0);
+            a += spark * 0.7;
+            col = mix(col, vec3(1.0, 0.97, 0.9), spark * 0.6);
+        }
+        return vec4(col, clamp(a, 0.0, 0.85));
+    }
+    if (fxType == 1) {
+        if (q.x < 2.0 || q.y < 2.0 || q.x > size.x - 2.0 || q.y > size.y - 2.0) return vec4(0.0);
+        float run = t / 0.4;
+        if (run > 1.0) return vec4(0.0);
+        float slope = 0.7;
+        float span = size.x + size.y * slope + 40.0;
+        float center = run * span - 20.0;
+        float s = q.x + (size.y - q.y) * slope;
+        float w = abs(s - center);
+        float a = w < 3.0 ? 0.26 : w < 7.0 ? 0.12 : 0.0;
+        float w2 = abs(s - center + 13.0);
+        if (w2 < 1.5) a = max(a, 0.14);
+        return vec4(fxColor.rgb, a);
+    }
+    if (fxType == 2) {
+        vec2 c = size * 0.5;
+        float d = length(q - c);
+        float r = min(size.x, size.y) * 0.5;
+        if (d <= r) {
+            vec3 col = mix(fxColor.rgb * 0.75, min(fxColor.rgb * 1.25 + 0.15, vec3(1.0)), pulse);
+            if (q.x < c.x && q.y < c.y && d > r - 1.5) col = min(col + 0.2, vec3(1.0));
+            return vec4(col, 1.0);
+        }
+        float g = d - r;
+        if (g > margin) return vec4(0.0);
+        float k = 1.0 - g / margin;
+        return vec4(fxColor.rgb, k * k * 0.55 * pulse);
+    }
+    if (fxType == 3) {
+        if (q.x < 0.0 || q.y < 0.0 || q.x > size.x || q.y > size.y) return vec4(0.0);
+        vec2 uv = fxUv.xy + (q / size) * fxUv.zw;
+        vec4 c = textureLod(Sampler0, uv, 0.0);
+        if (c.a < 0.1) return vec4(0.0);
+        return c;
+    }
+    return vec4(0.0);
+}
+
+void main() {
+    if (fxType >= 0) {
+        vec4 c = fx() * vec4(1.0, 1.0, 1.0, ColorModulator.a);
+        if (c.a < 0.01) {
+            discard;
+        }
+        fragColor = c;
+        return;
+    }
+    vec4 color = texture(Sampler0, texCoord0) * vertexColor * ColorModulator;
+    if (color.a < 0.1) {
+        discard;
+    }
+    fragColor = apply_fog(color, sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd, FogRenderDistanceStart, FogRenderDistanceEnd, FogColor);
+}

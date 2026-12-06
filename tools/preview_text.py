@@ -107,6 +107,9 @@ def flatten(comp, style, out):
             st[k] = comp[k]
     if "click_event" in comp or "clickEvent" in comp:
         st["click"] = True
+    if "sprite" in comp:
+        # Sprite-Objekt (8 px breit); Effekt-Sprites zeichnet fx_overlay wie der Shader im Pack
+        out.append(("\uE000", dict(st, sprite=comp["sprite"])))
     text = comp.get("text", "")
     out.extend((ch, st) for ch in text)
     for c in comp.get("extra", []):
@@ -126,6 +129,75 @@ def tint(cell, rgb, alpha_scale=1.0):
     return out
 
 
+def fx_header(root, sprite):
+    """Kopfzeile eines Effekt-Sprites (tools/build_fx.py): Art, Rand, Schalter, Farbe; None ohne Kennung."""
+    ns, path = sprite.split(":", 1)
+    f = os.path.join(root, "assets", ns, "textures", path + ".png")
+    if not os.path.exists(f):
+        return None
+    im = Image.open(f).convert("RGBA")
+    px = im.load()
+    if px[0, 0] != (255, 0, 254, 1):
+        return None
+    k = px[2, 0]
+    return {"type": k[0], "margin": k[1], "flags": k[2], "color": px[3, 0][:3], "img": im.crop((0, 0, 32, 32))}
+
+
+def fx_draw(img, fx, x0, y0, w, h, t=0.18):
+    """Bild des Effekts zur Zeit t (0..1 im Takt), wie rendertype_text.fsh (Pixel für Pixel)."""
+    import math
+    m, col, typ = fx["margin"], fx["color"], fx["type"]
+    pulse = 0.5 + 0.5 * math.sin(t * 2 * math.pi)
+    layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    lp = layer.load()
+
+    def put(px_, py_, c, a):
+        if 0 <= px_ < img.width and 0 <= py_ < img.height and a > 0.004:
+            lp[px_, py_] = tuple(int(v) for v in c) + (int(min(1.0, a) * 255),)
+    for ly in range(-m, h + m):
+        for lx in range(-m, w + m):
+            qx, qy = lx + 0.5, ly + 0.5
+            gx, gy = x0 + lx, y0 + ly
+            if typ == 0:
+                dx = max(-qx, qx - w, 0.0)
+                dy = max(-qy, qy - h, 0.0)
+                d = math.hypot(dx, dy)
+                if d <= 0 or d > m:
+                    continue
+                k = 1 - (d - 0.5) / m
+                a = k * k * (0.22 + 0.16 * pulse) + (0.10 + 0.10 * pulse if d < 1.5 else 0)
+                put(gx, gy, col, min(a, 0.85))
+            elif typ == 1:
+                if qx < 2 or qy < 2 or qx > w - 2 or qy > h - 2:
+                    continue
+                run = t / 0.4
+                if run > 1:
+                    continue
+                center = run * (w + h * 0.7 + 40) - 20
+                sv = qx + (h - qy) * 0.7
+                dd = abs(sv - center)
+                a = 0.26 if dd < 3 else 0.12 if dd < 7 else 0
+                if abs(sv - center + 13) < 1.5:
+                    a = max(a, 0.14)
+                put(gx, gy, col, a)
+            elif typ == 2:
+                cx, cy = w / 2, h / 2
+                d = math.hypot(qx - cx, qy - cy)
+                r = min(w, h) / 2
+                if d <= r:
+                    c = tuple(min(255, v * (0.75 + 0.5 * pulse) + 40 * pulse) for v in col)
+                    put(gx, gy, c, 1)
+                elif d - r <= m:
+                    k = 1 - (d - r) / m
+                    put(gx, gy, col, k * k * 0.55 * pulse)
+            elif typ == 3:
+                if 0 <= lx < w and 0 <= ly < h:
+                    c = fx["img"].getpixel((int(qx / w * 32), int(qy / h * 32)))
+                    if c[3] >= 26:
+                        lp[gx, gy] = c
+    img.alpha_composite(layer)
+
+
 def render(comp, fonts, bg=(42, 60, 100, 255), margin=8):
     chars = []
     flatten(comp, {"font": "minecraft:default", "color": "white"}, chars)
@@ -140,18 +212,26 @@ def render(comp, fonts, bg=(42, 60, 100, 255), margin=8):
         x = 0
         mx = 0
         for ch, st in line:
-            adv = fonts.glyph(st.get("font", "minecraft:default"), ch)[0]
+            adv = 8 if "sprite" in st else fonts.glyph(st.get("font", "minecraft:default"), ch)[0]
             x += adv + (1 if st.get("bold") else 0)
             mx = max(mx, x)
         width = max(width, x)
     H = len(lines) * 9 + 2 * margin + 40
     img = Image.new("RGBA", (width + 2 * margin, H), bg)
     conflicts = []
+    effects = []
     for li, line in enumerate(lines):
         x = 0
         y0 = margin + li * 9
         drawn = []
         for ch, st in line:
+            if "sprite" in st:
+                fx = fx_header(fonts.roots[0], st["sprite"])
+                c = color_of(st.get("color")) or 0
+                if fx is not None:
+                    effects.append((fx, margin + x, y0 + ((c >> 16) & 255) - 128, (c >> 8 & 255) * 2, (c & 255) * 2))
+                x += 8
+                continue
             font = st.get("font", "minecraft:default")
             adv, cell, ascent, scale, tex = fonts.glyph(font, ch)
             bold = bool(st.get("bold"))
@@ -197,6 +277,8 @@ def render(comp, fonts, bg=(42, 60, 100, 255), margin=8):
                         break
                 if bad:
                     conflicts.append((li, ax - margin, ay - margin, bx - margin, by - margin))
+    for fx, ex, ey, ew, eh in effects:
+        fx_draw(img, fx, ex, ey, ew, eh)
     return img, conflicts
 
 

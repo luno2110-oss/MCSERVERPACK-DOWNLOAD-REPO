@@ -34,11 +34,11 @@ import java.util.function.Consumer;
 public final class Canvas {
 
     /** Ebenen: höher liegt oben. */
-    public static final int Z_BOX = 0, Z_BUTTON = 2, Z_FILL = 3, Z_ICON = 4, Z_TEXT = 5, Z_LINE = 6;
+    public static final int Z_BOX = 0, Z_BUTTON = 2, Z_FILL = 3, Z_ICON = 4, Z_TEXT = 5, Z_LINE = 6, Z_FX = 9;
 
     private static final int LINE = 9;
 
-    private enum Kind { TEXT, BG, ICON, ITEM, HEAD }
+    private enum Kind { TEXT, BG, ICON, ITEM, HEAD, FX }
 
     private static final class Glyph {
         final Kind kind;
@@ -558,6 +558,42 @@ public final class Canvas {
     }
 
     // =================================================================================================================
+    // Effekte (Text-Shader im KubyUI-Pack, nur Java 1.21.11; Bedrock und ältere Clients sehen nichts davon)
+    // =================================================================================================================
+
+    /** Effekt-Sprites unter kuby:block/fx/ (tools/build_fx.py). */
+    public enum Fx {
+        RING_CYAN("ring_cyan"), RING_VIOLET("ring_violet"), RING_GOLD("ring_gold"), BAND("band"), DOT_AMBER("dot_amber"),
+        DOT_GREEN("dot_green"), ICON_BUG("icon_bug");
+
+        public final String sprite;
+
+        Fx(String sprite) {
+            this.sprite = sprite;
+        }
+    }
+
+    private static final Key FX_ATLAS = Key.key("minecraft", "blocks");
+    /** Größte Verschiebung eines Effekts gegen seine Zeile (Rot-Kanal der Vertex-Farbe). */
+    private static final int FX_DY_MIN = -128, FX_DY_MAX = 127;
+
+    /**
+     * Effekt über dem Rechteck (x, y, w, h): Neon-Leuchten außen um einen Kasten (RING_*), Glanz-Streifen darüber
+     * (BAND), pulsierender Punkt (DOT_*) oder animiertes Icon in voller Größe (ICON_*). Breite und Höhe werden auf
+     * gerade Zahlen gerundet (höchstens 510).
+     */
+    public Canvas fx(int x, int y, int w, int h, Fx fx) {
+        int ew = Math.min(510, (w + 1) & ~1), eh = Math.min(510, (h + 1) & ~1);
+        glyphs.add(new Glyph(Kind.FX, x, y, ew, eh, 8, Z_FX, fx.sprite, NamedTextColor.WHITE, false, 0, 0, y, y + eh));
+        return this;
+    }
+
+    /** Neon-Leuchten um einen Kasten (nur außen, pulsierend). */
+    public Canvas glow(int x, int y, int w, int h, Fx ring) {
+        return fx(x, y, w, h, ring);
+    }
+
+    // =================================================================================================================
     // Icons
     // =================================================================================================================
 
@@ -928,6 +964,7 @@ public final class Canvas {
         UiClicks.Session session = viewer == null ? null : UiClicks.newSession(viewer);
         for (Region r : regions) tokens.add(session == null || r.onClick() == null ? null : session.register(r.onClick()));
         for (Glyph g : glyphs) {
+            if (g.kind == Kind.FX) continue;
             for (int i = regions.size() - 1; i >= 0; i--) {
                 if (regions.get(i).contains(g)) {
                     g.region = regions.get(i);
@@ -937,10 +974,16 @@ public final class Canvas {
         }
         assignLines();
         int maxLine = 0;
-        for (Glyph g : glyphs) maxLine = Math.max(maxLine, g.line);
+        for (Glyph g : glyphs) if (g.kind != Kind.FX) maxLine = Math.max(maxLine, g.line);
+        // Effekte zuletzt: in die späteste Zeile, aus der sie ihren Kasten noch erreichen (liegen so über allem)
+        for (Glyph g : glyphs) {
+            if (g.kind != Kind.FX) continue;
+            int line = Math.min(maxLine, Math.floorDiv(g.y - FX_DY_MIN, LINE));
+            g.line = g.y - line * LINE <= FX_DY_MAX && line >= 0 ? line : -1;
+        }
         List<List<Glyph>> lines = new ArrayList<>();
         for (int i = 0; i <= maxLine; i++) lines.add(new ArrayList<>());
-        for (Glyph g : glyphs) lines.get(g.line).add(g);
+        for (Glyph g : glyphs) if (g.line >= 0) lines.get(g.line).add(g);
 
         TextComponent.Builder all = Component.text();
         for (int i = 0; i < lines.size(); i++) {
@@ -953,6 +996,7 @@ public final class Canvas {
     /** Zeilen so spät wie möglich, aber vor allem, was darüber liegt. */
     private void assignLines() {
         List<Glyph> order = new ArrayList<>(glyphs);
+        order.removeIf(g -> g.kind == Kind.FX);
         order.sort(Comparator.comparingInt((Glyph g) -> -g.z));
         List<Glyph> placed = new ArrayList<>();
         int minLine = Integer.MAX_VALUE;
@@ -972,7 +1016,17 @@ public final class Canvas {
         topMargin = 0;
     }
 
-    private record Style(Key font, TextColor color, boolean bold, boolean noShadow, Region region) {}
+    private record Style(Key font, TextColor color, boolean bold, boolean noShadow, Region region, Component object) {
+        Style(Key font, TextColor color, boolean bold, boolean noShadow, Region region) {
+            this(font, color, bold, noShadow, region, null);
+        }
+    }
+
+    /** Effekt als Sprite-Objekt; die Farbe trägt Abstand zur Zeile (R = dy + 128) und Größe (G = w / 2, B = h / 2). */
+    private static Component fxObject(Glyph g, int dy) {
+        return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
+                .color(TextColor.color(dy + 128, g.w / 2, g.h / 2)).shadowColor(ShadowColor.none());
+    }
 
     private Component buildLine(List<Glyph> line, List<String> tokens) {
         // erst nach Ebene, dann von links nach rechts: Überlappendes in einer Zeile liegt so richtig übereinander
@@ -983,17 +1037,29 @@ public final class Canvas {
         for (Glyph g : line) {
             int lineIndex = g.line;
             int shift = g.y + topMargin - lineIndex * LINE;
+            if (g.kind == Kind.FX) {
+                int gap = g.x - cursor;
+                if (gap != 0) {
+                    styles.add(new Style(Key.key("kuby", "k/t0"), null, false, false, null));
+                    texts.add(new StringBuilder(Ui.spaceChars(gap)));
+                }
+                styles.add(new Style(null, null, false, true, null, fxObject(g, shift)));
+                texts.add(new StringBuilder());
+                cursor = g.x + g.advance;
+                continue;
+            }
             Key font = Key.key("kuby", switch (g.kind) {
                 case TEXT -> "k/t" + shift;
                 case BG -> "k/b" + shift;
                 case ICON -> "k/i" + shift;
                 case ITEM -> "k/x" + shift;
                 case HEAD -> "k/h" + shift;
+                case FX -> "k/t0";
             });
             int gap = g.x - cursor;
             if (gap != 0) {
                 Style last = styles.isEmpty() ? null : styles.get(styles.size() - 1);
-                if (last != null && !last.bold() && last.region() == null) {
+                if (last != null && !last.bold() && last.region() == null && last.object() == null) {
                     texts.get(texts.size() - 1).append(Ui.spaceChars(gap));
                 } else {
                     styles.add(new Style(font, null, false, false, null));
@@ -1004,7 +1070,7 @@ public final class Canvas {
             Style last = styles.isEmpty() ? null : styles.get(styles.size() - 1);
             if (last != null && last.equals(st)) {
                 texts.get(texts.size() - 1).append(g.chars);
-            } else if (last != null && last.color() == null && last.font().equals(font) && !g.bold && g.region == null
+            } else if (last != null && last.object() == null && last.color() == null && last.font().equals(font) && !g.bold && g.region == null
                     && g.kind != Kind.TEXT) {
                 // reine Leerzeichen davor: in diesen Lauf übernehmen
                 styles.set(styles.size() - 1, st);
@@ -1017,7 +1083,7 @@ public final class Canvas {
         }
         if (width != cursor) {
             Style last = styles.isEmpty() ? null : styles.get(styles.size() - 1);
-            if (last != null && !last.bold() && last.region() == null) {
+            if (last != null && !last.bold() && last.region() == null && last.object() == null) {
                 texts.get(texts.size() - 1).append(Ui.spaceChars(width - cursor));
             } else {
                 styles.add(new Style(Key.key("kuby", "k/t0"), null, false, false, null));
@@ -1027,6 +1093,10 @@ public final class Canvas {
         TextComponent.Builder b = Component.text();
         for (int i = 0; i < styles.size(); i++) {
             Style s = styles.get(i);
+            if (s.object() != null) {
+                b.append(s.object());
+                continue;
+            }
             TextComponent.Builder c = Component.text().content(texts.get(i).toString()).font(s.font());
             if (s.color() != null) c.color(s.color());
             if (s.bold()) c.decoration(TextDecoration.BOLD, true);

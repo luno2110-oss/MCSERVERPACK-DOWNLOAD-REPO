@@ -53,6 +53,8 @@ public final class BetaService implements Listener {
     private final KubyPlugins plugin;
     private final File file;
     private final Set<UUID> testers = new LinkedHashSet<>();
+    /** Aufgabenbereiche je Tester (smp, survival, skyblock, lobby): Bugs dort bringen den Aufgabenbereich-Bonus. */
+    private final Map<UUID, Set<String>> roles = new HashMap<>();
     private final Map<UUID, Answers> answers = new HashMap<>();
     private final List<Bug> bugs = new ArrayList<>();
     private final Map<UUID, PermissionAttachment> attachments = new HashMap<>();
@@ -93,6 +95,33 @@ public final class BetaService implements Listener {
             if (p != null) applyPermission(p);
         }
         return changed;
+    }
+
+    /** Aufgabenbereiche des Testers (aus beta.yml oder den Rechten kuby.beta.bereich.&lt;bereich&gt;, wenn online). */
+    public Set<String> rolesOf(UUID id) {
+        Set<String> out = new LinkedHashSet<>();
+        synchronized (this) {
+            out.addAll(roles.getOrDefault(id, Set.of()));
+        }
+        Player p = Bukkit.getPlayer(id);
+        if (p != null) {
+            for (String a : BugBounty.AREAS) if (p.hasPermission(PERM + ".bereich." + a)) out.add(a);
+        }
+        return out;
+    }
+
+    /** Setzt die Aufgabenbereiche (leer = keine); unbekannte Namen werden ignoriert. Gibt die gespeicherten Bereiche zurück. */
+    public synchronized Set<String> setRoles(UUID id, java.util.Collection<String> areas) {
+        Set<String> clean = new LinkedHashSet<>();
+        for (String a : areas) {
+            String k = BugBounty.areaOf(a);
+            if (!k.isEmpty()) clean.add(k);
+        }
+        if (clean.isEmpty()) roles.remove(id);
+        else roles.put(id, clean);
+        dirty = true;
+        save();
+        return clean;
     }
 
     private void applyPermission(Player p) {
@@ -278,6 +307,18 @@ public final class BetaService implements Listener {
                 // kaputter Eintrag
             }
         }
+        ConfigurationSection rs = y.getConfigurationSection("rollen");
+        if (rs != null) {
+            for (String k : rs.getKeys(false)) {
+                try {
+                    Set<String> set = new LinkedHashSet<>();
+                    for (String a : rs.getStringList(k)) if (!BugBounty.areaOf(a).isEmpty()) set.add(BugBounty.areaOf(a));
+                    if (!set.isEmpty()) roles.put(UUID.fromString(k), set);
+                } catch (IllegalArgumentException ignored) {
+                    // kaputter Eintrag
+                }
+            }
+        }
         ConfigurationSection as = y.getConfigurationSection("antworten");
         if (as != null) {
             for (String k : as.getKeys(false)) {
@@ -317,6 +358,7 @@ public final class BetaService implements Listener {
         List<String> t = new ArrayList<>();
         for (UUID u : testers) t.add(u.toString());
         y.set("tester", t);
+        roles.forEach((id, set) -> y.set("rollen." + id, new ArrayList<>(set)));
         answers.forEach((id, a) -> {
             String b = "antworten." + id + ".";
             y.set(b + "name", a.name);
