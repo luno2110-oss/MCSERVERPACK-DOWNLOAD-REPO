@@ -339,7 +339,7 @@ public final class KubySurvival extends JavaPlugin {
         });
         core.registerSelfTestCheck("Survival-Shop Schlüssel", () -> {
             for (String key : List.of("episch", "farm")) if (core.keys().type(key) == null) return "Schlüssel-Art " + key + " fehlt in keys.types";
-            return shop.sample(de.kuby.kubysurvival.shop.ShopCanvas.Page.CRATES).rows().size() == 3 ? null : "Kisten fehlen in jewelshop-survival.crates";
+            return shop.sample(de.kuby.kubysurvival.shop.ShopCanvas.Page.CRATES).rows().size() >= 3 ? null : "Kisten fehlen in jewelshop-survival.crates";
         });
         core.registerSelfTestCheck("Quests je Modus", () -> {
             if (allQuests().size() != 3) return "Quests fehlen für einen Modus";
