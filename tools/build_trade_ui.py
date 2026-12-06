@@ -383,8 +383,15 @@ def scale():
     return im
 
 
+def blank():
+    """Unsichtbar, aber nicht leer: ein Pixel mit Alpha 1, sonst überspringt der Bedrock-Pack-Bau das Modell."""
+    im = _img()
+    im.putpixel((8, 8), (30, 18, 8, 1))
+    return im
+
+
 ITEMS = {
-    "blank": _img,
+    "blank": blank,
     "lamp_off": dark_orb,
     "lamp_red": lambda: orb(RED, False),
     "lamp_green": lambda: orb(GREEN[1:] + [rgb("B8F0B0")], True),
