@@ -641,7 +641,7 @@ public final class CasinoAdmin {
                     pl -> List.of(new Source(pl.slots(), null, null, false)),
                     List.of(i("casino.slots.jackpot-start", "Jackpot-Start (drei Siebener)", 20_000, 5_000, 0, 100_000_000),
                             pct("casino.slots.jackpot-share", "Anteil jedes Drehs für den Jackpot", 0.02, 0.005, 0.2, null),
-                            dec("casino.slots.hocker-luft", "Luft zwischen Hocker und Pult (Blöcke)", 0.3, 0.05, 0, 1.5),
+                            dec("casino.slots.hocker-platz", "Luft zwischen Hocker und Pult (Blöcke)", 0.45, 0.05, 0, 1.5),
                             bool("casino.slots.kino", "Kino-Kamera bei zwei gleichen", true, "Spannung auf der letzten Walze"),
                             bool("casino.slots.tempo-wechsel", "Dreh-Tempo wechselt jede Runde", true, null)),
                     "Automaten hängen an einer Wand: zum Neu-Aufstellen auf die Wand schauen."),

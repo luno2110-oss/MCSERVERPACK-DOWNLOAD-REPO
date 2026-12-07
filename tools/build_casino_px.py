@@ -520,6 +520,40 @@ def slot_top(style):
         label = "GOLDRAUSCH"
         draw_text(img, (w - text_width(label)) // 2, 10, label, GOLD[4], outline=VELVET[0])
         return img
+    if style == "klassik":
+        # Klassik: Nussholz-Rahmen (oben heller, Licht von oben), Goldleiste innen, cremefarbenes Schild, rote Schrift
+        # mit dunkler Kontur, links und rechts je eine Kirsche; Birnen im Holz in gleichem Takt, eine bewusst aus
+        for y in range(h):
+            for x in range(w):
+                edge = x in (0, w - 1) or y in (0, h - 1)
+                wood = x in (1, 2, w - 2, w - 3) or y in (1, 2, h - 2, h - 3)
+                inner = x in (3, w - 4) or y in (3, h - 4)
+                if edge:
+                    px[x, y] = WALNUT[0]
+                elif wood:
+                    px[x, y] = WALNUT[3] if y == 1 else WALNUT[2] if y < h // 2 else WALNUT[1]
+                elif inner:
+                    px[x, y] = GOLD[3] if y < h // 2 else GOLD[1]
+                else:
+                    px[x, y] = CREAM[3] if y < 7 else CREAM[2] if y < 15 else CREAM[1]
+        k = 0
+        for x in range(5, w - 4, 6):
+            for y in (1, h - 2):
+                px[x, y] = GOLD[4] if k != 7 else GOLD[0]
+                k += 1
+        stem = rgb("3E7A2A")
+        for cx in (9, w - 11):
+            px[cx + 1, 8] = stem
+            px[cx, 9] = stem
+            px[cx + 2, 9] = stem
+            for bx in (cx - 1, cx + 2):
+                for dx in (0, 1):
+                    for dy in (0, 1):
+                        px[bx + dx, 10 + dy] = VELVET[3] if (dx, dy) == (0, 0) else VELVET[2]
+                px[bx + 1, 12] = VELVET[0]
+        label = "SLOTS"
+        draw_text(img, (w - text_width(label)) // 2, 10, label, VELVET[2], outline=VELVET[0])
+        return img
     if style == "ozean":
         # Tiefsee: Goldrahmen mit Nieten an den Ecken, innen Wasser von hell (oben) nach tief (unten), zwei Wellen,
         # aufsteigende Luftblasen (eine Spalte bewusst ohne), Schrift hell-türkis mit dunkler Kontur
@@ -566,6 +600,7 @@ def slot_front(style):
     img = Image.new("RGBA", (w, h), T)
     px = img.load()
     base, hi, frame, gem = ((LEATHER[1], LEATHER[2], GOLD[2], GOLD[3]) if style == "gold"
+                            else (WALNUT[1], WALNUT[2], GOLD[2], VELVET[2]) if style == "klassik"
                             else (OCEAN[1], OCEAN[2], GOLD[2], NEON_C[2]) if style == "ozean"
                             else (PURPLE[1], PURPLE[2], NEON_C[2], NEON_P[2]))
     for y in range(h):
@@ -576,7 +611,8 @@ def slot_front(style):
             for x in range(w):
                 if abs(x - cx) + abs(y - 8) <= r:
                     px[x, y] = gem
-        px[cx, 8 - r] = GOLD[4] if style == "gold" else NEON_C[3] if style == "ozean" else NEON_P[3]
+        px[cx, 8 - r] = (GOLD[4] if style == "gold" else VELVET[3] if style == "klassik" else NEON_C[3] if style == "ozean"
+                         else NEON_P[3])
     return img
 
 
@@ -668,7 +704,7 @@ def write(out):
     jukebox_front().save(os.path.join(tex, "jukebox_front.png"))
     jukebox_side().save(os.path.join(tex, "jukebox_side.png"))
     item("jukebox", jukebox_model())
-    for style in ("gold", "neon", "ozean"):
+    for style in ("gold", "neon", "ozean", "klassik"):
         slot_top(style).save(os.path.join(tex, "sl_" + style + "_top.png"))
         item("sl_" + style + "_top", flat_model(B + "sl_" + style + "_top", 0, 5, 16, 11))
         slot_front(style).save(os.path.join(tex, "sl_" + style + "_front.png"))

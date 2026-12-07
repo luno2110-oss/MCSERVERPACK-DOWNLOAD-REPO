@@ -56,7 +56,7 @@ public final class SlotMachine {
     private final double width;
     private final int desk;
 
-    /** Stil: "klassik" (vor gebautem Gehäuse wie im Clip), "gold" (Goldrausch), "neon" (Neon 7) oder "ozean" (Tiefsee). */
+    /** Stil: "klassik" (Nussholz, Gold, Kirschen), "gold" (Goldrausch), "neon" (Neon 7) oder "ozean" (Tiefsee). */
     private final String style;
     /** Symbole, Walzenfarbe und Gewinntabelle (v2.05: je Automat eigenes Thema). */
     private final SlotTheme theme;
@@ -180,17 +180,6 @@ public final class SlotMachine {
         });
     }
 
-    /** Block als Anzeige, Mitte bei c, gedreht und skaliert. */
-    private BlockDisplay block(Location c, Quaternionf q, Material m, float w, float h, float d) {
-        return c.getWorld().spawn(c, BlockDisplay.class, e -> {
-            e.setBlock(Bukkit.createBlockData(m));
-            Vector3f t = new Vector3f(-w / 2, -h / 2, -d / 2);
-            q.transform(t);
-            e.setTransformation(new Transformation(t, new Quaternionf(q), new Vector3f(w, h, d), new Quaternionf()));
-            mark(e, "static");
-        });
-    }
-
     private void interaction(Location at, float w, float h, String what) {
         at.getWorld().spawn(at, Interaction.class, e -> {
             e.setInteractionWidth(w);
@@ -273,11 +262,11 @@ public final class SlotMachine {
             // kleiner Automat (v2.05): der Hebel stand vor der linken Walze und verdeckte vom Hocker aus die Mittellinie.
             // Jetzt außen neben dem Walzenfenster, 2 mm innerhalb der Pultkante; beim Gehäuse vor den Säulen-Leuchtleisten
             lx = 1.5 * s + 0.068;
-            if (!style.equals("klassik")) lz = Math.max(ctrl, Math.max(rad + 0.12, 0.5) + 0.13);
+            lz = Math.max(ctrl, Math.max(rad + 0.12, 0.5) + 0.13);
         }
         Location lb = off(-lx, DESK_TOP + 0.09, lz);
-        if (style.equals("klassik")) block(lb, face, Material.POLISHED_ANDESITE, 0.34f, 0.18f, 0.3f);
-        else box(lb, face, 0.34f, 0.18f, 0.3f, style.equals("gold") ? "hd_gold" : style.equals("ozean") ? "hd_ocean" : "hd_dark");
+        box(lb, face, 0.34f, 0.18f, 0.3f, style.equals("gold") ? "hd_gold" : style.equals("ozean") ? "hd_ocean"
+                : style.equals("klassik") ? "hd_walnut" : "hd_dark");
         lever = lb.getWorld().spawn(lb.clone().add(0, 0.09, 0), BlockDisplay.class, e -> {
             Switch data = (Switch) Bukkit.createBlockData(Material.LEVER);
             data.setAttachedFace(org.bukkit.block.data.FaceAttachable.AttachedFace.FLOOR);
@@ -297,9 +286,10 @@ public final class SlotMachine {
         box(bt, face, 0.3f, 0.1f, 0.24f, "black");
         box(bt.clone().add(0, 0.065, 0), face, 0.17f, 0.04f, 0.13f, "screen");
         interaction(bt.clone().add(0, -0.05, 0), 0.32f, 0.2f, "button");
-        // Schild vorn am Pult (Gewinnplan)
-        if (desk > 0) {
-            Location sl = off(0, DESK_TOP - 0.5, desk + 0.02);
+        // Schild vorn am Pult (Gewinnplan), auch am eigenen Pult ohne gebaute Blöcke
+        double dd = deskDepth();
+        {
+            Location sl = off(0, DESK_TOP - 0.5, dd + 0.02);
             box(sl, face, (float) Math.min(1.2, 3 * s * 0.45), 0.42f, 0.04f,
                     style.equals("gold") ? "hd_gold" : style.equals("neon") || style.equals("ozean") ? "hd_neon_cyan" : "rack");
             box(sl.clone().add(0, 0, 0), face, (float) Math.min(1.12, 3 * s * 0.45 - 0.08), 0.34f, 0.05f,
@@ -329,19 +319,38 @@ public final class SlotMachine {
             if (style.equals("neon")) lights.add(box(stool.clone().add(0, 0.585, 0), sq, 0.52f, 0.02f, 0.52f, "hd_neon_cyan"));
             interaction(stool.clone(), 0.6f, 0.75f, "seat");
         }
-        if (!style.equals("klassik")) cabinet(face, s, rad, front);
+        // Gehäuse mit Unterbau bei allen Stilen (07.12.: „bei den Slots fehlt der komplette Außenkörper“, auch Klassik)
+        cabinet(face, s, rad);
+    }
+
+    /** Pult-Tiefe: die gebauten Pult-Blöcke, ohne sie (frei aufgestellt) das eigene Pult bis vor die Anzeige. */
+    private double deskDepth() {
+        return desk > 0 ? desk : freeDeskDepth(width);
+    }
+
+    /** Tiefe des eigenen Pults ohne gebaute Pult-Blöcke (Anzeige liegt bei Radius + 0,5, davor 0,16 Rand). */
+    public static double freeDeskDepth(double width) {
+        double rad = Math.min(0.45, width / 3 * 0.5);
+        return Math.ceil((rad + 0.5 + 0.16) * 10) / 10.0;
+    }
+
+    /** Boden unter dem Automaten: Höhe des Hockers, sonst ein Block unter der Pultkante. */
+    private double floorY() {
+        double fy = stool != null ? stool.getY() : center.getY() + DESK_TOP - 1;
+        return Math.max(center.getY() + DESK_TOP - 3, Math.min(center.getY() + DESK_TOP - 0.3, fy));
     }
 
     /**
-     * Eigenes Gehäuse für die Stile Goldrausch und Neon: Seitensäulen, Rückwand, Dach, Leuchtschild oben, Zierleisten
-     * (leuchten beim Drehen), Pultplatte und Pultfront. Das Walzenfenster bleibt wie beim klassischen Automaten.
+     * Eigenes Gehäuse aller Stile: Seitensäulen, Rückwand, Dach, Leuchtschild oben, Zierleisten (leuchten beim Drehen),
+     * Pultplatte, Pultfront und Unterbau bis zum Boden, hinten geschlossen. Steht damit auch frei im Raum.
      */
-    private void cabinet(Quaternionf face, double s, double rad, double front) {
+    private void cabinet(Quaternionf face, double s, double rad) {
         boolean gold = style.equals("gold");
         boolean ozean = style.equals("ozean");
-        String body = gold ? "hd_dark" : ozean ? "hd_ocean" : "hd_purple";
-        String trim = gold ? "hd_gold" : ozean ? "hd_neon_cyan" : "hd_neon_pink";
-        String trim2 = gold || ozean ? "hd_gold" : "hd_neon_cyan";
+        boolean klassik = style.equals("klassik");
+        String body = gold ? "hd_dark" : ozean ? "hd_ocean" : klassik ? "hd_walnut" : "hd_purple";
+        String trim = gold || klassik ? "hd_gold" : ozean ? "hd_neon_cyan" : "hd_neon_pink";
+        String trim2 = gold || ozean || klassik ? "hd_gold" : "hd_neon_cyan";
         double W = 3 * s + 0.16;
         double colW = 0.16;
         double top = rad + 0.25;
@@ -374,9 +383,21 @@ public final class SlotMachine {
         lights.add(sign);
         box(off(0, top + 0.12 + signH / 2, depth / 2 - 0.04), face, (float) signW, (float) signH, 0.05f, body);
         lights.add(box(off(0, top + 0.13 + signH, depth / 2), face, (float) signW + 0.004f, 0.03f, 0.08f, trim));
-        // Pultplatte und Pultfront
-        if (desk > 0) {
-            double d = desk;
+        float fullW = (float) (W + 2 * colW + 0.004);
+        double floorRel = floorY() + 0.002 - center.getY();
+        // Rückwand über die ganze Höhe (Boden bis Schild) hinter der alten Rückwand: vor einer Wand steckt sie in der
+        // Wand, frei aufgestellt schließt sie den Automaten hinten
+        double backTop = top + 0.12 + signH;
+        box(off(0, (floorRel + backTop) / 2, -0.07), face, fullW, (float) (backTop - floorRel), 0.06f, body);
+        // Pultplatte, Unterbau und Pultfront
+        {
+            double d = deskDepth();
+            // Unterbau vom Boden bis knapp unter die Pultplatte, 2 mm vor den gebauten Pult-Blöcken
+            double lowH = DESK_TOP - 0.003 - floorRel;
+            if (lowH > 0.05) {
+                double z0 = -0.04, z1 = d + 0.022;
+                box(off(0, floorRel + lowH / 2, (z0 + z1) / 2), face, fullW, (float) lowH, (float) (z1 - z0), body);
+            }
             // Pultplatte 2 mm breiter und 1,2 mm tiefer: Unterkante lag bündig mit Säulen, Hebel- und Knopfsockel (v2.04)
             box(off(0, DESK_TOP + 0.01 - 0.0012, d / 2 + 0.02), face, (float) (W + 2 * colW + 0.004), 0.02f, (float) d, body);
             lights.add(box(off(0, DESK_TOP + 0.025, d + 0.02), face, (float) (W + 2 * colW), 0.03f, 0.03f, trim));
@@ -588,40 +609,20 @@ public final class SlotMachine {
         return off(0, 0.1, radius() + 0.25);
     }
 
-    /** Redstone-Lampen im Gehäuse über den Walzen (Leuchtkasten) an- oder ausschalten. */
+    /** Leuchtleisten des Gehäuses beim Drehen an- oder ausschalten. */
     public void lamps(boolean on) {
         if (center.getWorld() == null) return;
-        if (!style.equals("klassik")) {
-            // Leuchtleisten: beim Drehen auf die helle Textur (…_lit) umschalten. Früher Glow-Umriss: im echten Client
-            // ersetzte der die Textur durch eine flache Farbe (beim Gold-Automaten texturlos, beim Neon dunkelrot).
-            for (ItemDisplay l : lights) {
-                if (!l.isValid()) continue;
-                l.setGlowing(false);
-                ItemStack it = l.getItemStack();
-                if (it == null || !it.hasItemMeta() || !it.getItemMeta().hasItemModel()) continue;
-                String key = it.getItemMeta().getItemModel().getKey();       // casino/m_hd_gold(_lit)
-                if (!key.startsWith("casino/m_hd_gold") && !key.startsWith("casino/m_hd_neon_")) continue;
-                String base = key.substring("casino/".length()).replace("_lit", "");
-                l.setItemStack(model(on ? base + "_lit" : base));
-            }
-            return;
-        }
-        double s = pitch();
-        int reach = (int) Math.ceil(1.5 * s + 0.5);
-        Vector3f r = right(), n = front();
-        java.util.Set<org.bukkit.block.Block> seen = new java.util.HashSet<>();
-        for (int a = -reach; a <= reach; a++) {
-            for (int up = 0; up <= 3; up++) {
-                for (int f = -1; f <= 1; f++) {
-                    Location l = center.clone().add(r.x * a + n.x * (f - 0.5), radius() + 0.3 + up * 0.8, r.z * a + n.z * (f - 0.5));
-                    org.bukkit.block.Block b = l.getBlock();
-                    if (!seen.add(b) || b.getType() != Material.REDSTONE_LAMP) continue;
-                    if (b.getBlockData() instanceof org.bukkit.block.data.Lightable lt && lt.isLit() != on) {
-                        lt.setLit(on);
-                        b.setBlockData(lt, false);
-                    }
-                }
-            }
+        // Leuchtleisten: beim Drehen auf die helle Textur (…_lit) umschalten. Früher Glow-Umriss: im echten Client
+        // ersetzte der die Textur durch eine flache Farbe (beim Gold-Automaten texturlos, beim Neon dunkelrot).
+        for (ItemDisplay l : lights) {
+            if (!l.isValid()) continue;
+            l.setGlowing(false);
+            ItemStack it = l.getItemStack();
+            if (it == null || !it.hasItemMeta() || !it.getItemMeta().hasItemModel()) continue;
+            String key = it.getItemMeta().getItemModel().getKey();       // casino/m_hd_gold(_lit)
+            if (!key.startsWith("casino/m_hd_gold") && !key.startsWith("casino/m_hd_neon_")) continue;
+            String base = key.substring("casino/".length()).replace("_lit", "");
+            l.setItemStack(model(on ? base + "_lit" : base));
         }
     }
 }

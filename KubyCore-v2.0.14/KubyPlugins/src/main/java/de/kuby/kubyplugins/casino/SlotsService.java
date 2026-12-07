@@ -96,14 +96,17 @@ public final class SlotsService implements Placeable, Listener {
 
     /**
      * Hocker vor das Pult auf die Mittelachse des Automaten (v2.05 „Hocker näher dran“, v2.07 „die Hocker sind zu nah“):
-     * die Sitzfläche (0,5 breit) endet casino.slots.hocker-luft vor der Pultkante (Standard 0,3: Platz für die Beine, der
-     * Sitzende steckt nicht im Pult). Neuer Schlüssel, damit der alte gespeicherte Wert 0,07 (hocker-abstand) nicht mehr
-     * greift. Höhe bleibt die gespeicherte (Boden). Gilt beim nächsten Laden auch für schon aufgestellte Automaten.
+     * die Sitzfläche (0,5 breit) endet casino.slots.hocker-platz vor der Pultkante (Standard 0,45: Platz für die Beine,
+     * 07.12. „der Sitz ist zu nah“; neuer Schlüssel, damit gespeicherte 0,3 von hocker-luft nicht mehr greifen). Ohne
+     * gebaute Pult-Blöcke hat der Automat ein eigenes Pult (SlotMachine.freeDeskDepth), der Hocker stand früher fest bei
+     * 0,85 und damit im Pult. Höhe bleibt die gespeicherte (Boden). Gilt beim nächsten Laden auch für schon aufgestellte
+     * Automaten.
      */
-    private Location closeStool(Location center, float yaw, int desk, double floorY) {
+    private Location closeStool(Location center, float yaw, int desk, double width, double floorY) {
         double r = Math.toRadians(yaw);
-        double gap = Math.max(0, Math.min(1.5, plugin.getConfig().getDouble("casino.slots.hocker-luft", 0.3)));
-        double dist = desk > 0 ? desk - 0.03 + 0.25 + gap : 0.85;
+        double gap = Math.max(0, Math.min(1.5, plugin.getConfig().getDouble("casino.slots.hocker-platz", 0.45)));
+        double edge = desk > 0 ? desk - 0.03 : SlotMachine.freeDeskDepth(width);
+        double dist = edge + 0.25 + gap;
         return new Location(center.getWorld(), center.getX() - Math.sin(r) * dist, floorY, center.getZ() + Math.cos(r) * dist);
     }
 
@@ -122,7 +125,7 @@ public final class SlotsService implements Placeable, Listener {
             String style = p.length >= 11 ? p[10] : "klassik";
             SlotTheme theme = p.length >= 12 ? SlotTheme.byName(p[11]) : null;
             float yaw = Float.parseFloat(p[4]);
-            if (stool != null) stool = closeStool(c, yaw, desk, stool.getY());
+            if (stool != null) stool = closeStool(c, yaw, desk, Double.parseDouble(p[5]), stool.getY());
             s = new State(new SlotMachine(id, c, yaw, Double.parseDouble(p[5]), desk, stool, tag, click, style, theme));
             machines.put(id, s);
             return s;
@@ -703,7 +706,7 @@ public final class SlotsService implements Placeable, Listener {
                     SlotTheme th = theme != null ? theme : SlotTheme.forStyle(st);
                     String id = "s" + (System.currentTimeMillis() + k) % 100000;
                     double floorY = p.getLocation().getBlockY();
-                    Location stool = closeStool(at.toLocation(p.getWorld()), yaw, desk, floorY);
+                    Location stool = closeStool(at.toLocation(p.getWorld()), yaw, desk, width, floorY);
                     raw.put(id, p.getWorld().getName() + ";" + at.getX() + ";" + at.getY() + ";" + at.getZ() + ";" + yaw + ";" + width
                             + ";" + stool.getX() + ";" + stool.getY() + ";" + stool.getZ() + ";" + desk + ";" + st + ";" + th.key);
                     State s = load(id);

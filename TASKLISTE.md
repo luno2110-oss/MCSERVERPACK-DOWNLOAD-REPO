@@ -136,6 +136,15 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     1,6 (Länge und Rundung des Tisches, Plätze rücken mit; Höhe, Karten und Chips bleiben). Alte Tische laden wie
     bisher. Nur, wenn niemand am Tisch sitzt
     - [ ] Besitzer prüft im Spiel: gedrehter Tisch (z. B. 15°/30°), Hinsetzen, Knöpfe auf dem Filz, Größe 0,7 und 1,6
+  - [x] **Slots: kompletter Außenkörper und Hocker weiter weg** (Besitzer 07.12.: „warum fehlt bei den Slots der
+    komplette Außenkörper?“, „auch bei den anderen“, „der Sitz ist zu nah“): Ursache: Unterbau, Pult und Rückseite
+    kamen bisher aus gebauten Blöcken, Klassik hatte gar kein Gehäuse. Jetzt hat jeder Automat (Klassik, Goldrausch,
+    Neon 7, Tiefsee, normal und klein) ein eigenes Gehäuse mit Unterbau bis zum Boden, eigenem Pult samt Gewinnplan-
+    Schild und geschlossener Rückwand, steht also auch frei im Raum. Klassik neu in Nussholz und Gold mit Schild
+    „SLOTS“ und Kirschen (sl_klassik_top/front), Leuchtleisten wie bei den anderen. Hocker: Luft zum Pult 0,45 statt
+    0,3 (neuer Schlüssel casino.slots.hocker-platz, im Casino-Admin einstellbar); ohne gebaute Pult-Blöcke stand er
+    fest bei 0,85 und damit im Pult, jetzt vor dem eigenen Pult. Gilt nach dem Neustart auch für aufgestellte Automaten
+    - [ ] Besitzer prüft im Spiel: Automaten frei und vor der Wand, Hocker-Abstand, Klassik-Gehäuse
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
     - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,
