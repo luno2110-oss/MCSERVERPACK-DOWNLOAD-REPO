@@ -37,9 +37,12 @@ LANGS = {"de_de": "de", "de_at": "de", "de_ch": "de", "en_us": "en", "en_gb": "e
 
 
 def logo_image(pack=None):
-    """KUBY-Schriftzug: oberer Teil des Hub-Logos der Anzeige, „HUB“ entfernt und die Unterkante der Buchstaben
-    nachgezeichnet (tools/assets/pause/kuby_word.png)."""
-    return Image.open(os.path.join(HERE, "assets", "pause", "kuby_word.png")).convert("RGBA")
+    """Schriftzug „KUBY NETWORK“ (Besitzer 07.12.: „Kuby Network bitte“) im Stil der Scoreboard-Logos: KUBY in Gold,
+    NETWORK in Silber darunter (build_sb_pack.logo, schmale Buchstaben wie bei SKYBLOCK), zugeschnitten."""
+    import build_sb_pack
+    img = build_sb_pack.logo("NETWORK", font=build_sb_pack.NARROW)
+    img.load()[img.width - 1, img.height - 1] = (0, 0, 0, 0)
+    return img.crop(img.getbbox())
 
 
 class Ascii:

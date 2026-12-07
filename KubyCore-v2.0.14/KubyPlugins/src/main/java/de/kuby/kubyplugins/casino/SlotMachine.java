@@ -6,14 +6,11 @@ import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.block.data.type.Switch;
 import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -56,7 +53,8 @@ public final class SlotMachine {
     private final double width;
     private final int desk;
 
-    /** Stil: "klassik" (Nussholz, Gold, Kirschen), "gold" (Goldrausch), "neon" (Neon 7) oder "ozean" (Tiefsee). */
+    /** Stil: "klassik" (Nussholz, Gold, Kirschen), "gold" (Goldrausch), "neon" (Neon 7), "ozean" (Tiefsee) oder
+     * "vulkan" (Obsidian und Lava). */
     private final String style;
     /** Symbole, Walzenfarbe und Gewinntabelle (v2.05: je Automat eigenes Thema). */
     private final SlotTheme theme;
@@ -69,7 +67,9 @@ public final class SlotMachine {
     private final java.util.List<Display> parts = new java.util.ArrayList<>();
     private TextDisplay panel;
     private TextDisplay holo;
-    private BlockDisplay lever;
+    /** Seitenarm: Stange und Kugel drehen um den Drehpunkt außen rechts am Gehäuse (Achse: rechts). */
+    private final java.util.List<ItemDisplay> arm = new java.util.ArrayList<>();
+    private final java.util.List<Vector3f[]> armShape = new java.util.ArrayList<>();
     private ArmorStand seat;
 
     public SlotMachine(String id, Location center, float frontYaw, double width, int desk, Location stool, NamespacedKey tag,
@@ -256,32 +256,7 @@ public final class SlotMachine {
         });
         interaction(off(0, DESK_TOP - 0.02, front - 0.1), 0.4f, 0.08f, "panel");
         double ctrl = rad + 0.26;
-        // Hebel und Knopf an den Enden des Pults: vom Hocker aus verdecken sie keine Symbole
-        double lx = 1.5 * s - 0.17, lz = ctrl;
-        if (s < 0.7) {
-            // kleiner Automat (v2.05): der Hebel stand vor der linken Walze und verdeckte vom Hocker aus die Mittellinie.
-            // Jetzt außen neben dem Walzenfenster, 2 mm innerhalb der Pultkante; beim Gehäuse vor den Säulen-Leuchtleisten
-            lx = 1.5 * s + 0.068;
-            lz = Math.max(ctrl, Math.max(rad + 0.12, 0.5) + 0.13);
-        }
-        Location lb = off(-lx, DESK_TOP + 0.09, lz);
-        box(lb, face, 0.34f, 0.18f, 0.3f, style.equals("gold") ? "hd_gold" : style.equals("ozean") ? "hd_ocean"
-                : style.equals("klassik") ? "hd_walnut" : "hd_dark");
-        lever = lb.getWorld().spawn(lb.clone().add(0, 0.09, 0), BlockDisplay.class, e -> {
-            Switch data = (Switch) Bukkit.createBlockData(Material.LEVER);
-            data.setAttachedFace(org.bukkit.block.data.FaceAttachable.AttachedFace.FLOOR);
-            data.setFacing(org.bukkit.block.BlockFace.NORTH);
-            // in Ruhe nach hinten gekippt, gezogen zum Spieler
-            data.setPowered(true);
-            e.setBlock(data);
-            // kippt nach vorn und hinten (zum Spieler gezogen)
-            Quaternionf q = new Quaternionf(face);
-            Vector3f t = new Vector3f(-0.5f, 0, -0.5f);
-            q.transform(t);
-            e.setTransformation(new Transformation(t, q, new Vector3f(1, 1, 1), new Quaternionf()));
-            mark(e, "lever");
-        });
-        interaction(lb.clone().add(0, -0.09, 0), 0.36f, 0.75f, "lever");
+        sideArm(face, s, rad);
         Location bt = off(1.5 * s - 0.17, DESK_TOP + 0.05, ctrl);
         box(bt, face, 0.3f, 0.1f, 0.24f, "black");
         box(bt.clone().add(0, 0.065, 0), face, 0.17f, 0.04f, 0.13f, "screen");
@@ -291,9 +266,11 @@ public final class SlotMachine {
         {
             Location sl = off(0, DESK_TOP - 0.5, dd + 0.02);
             box(sl, face, (float) Math.min(1.2, 3 * s * 0.45), 0.42f, 0.04f,
-                    style.equals("gold") ? "hd_gold" : style.equals("neon") || style.equals("ozean") ? "hd_neon_cyan" : "rack");
+                    style.equals("gold") ? "hd_gold" : style.equals("neon") || style.equals("ozean") ? "hd_neon_cyan"
+                            : style.equals("vulkan") ? "hd_lava" : "rack");
             box(sl.clone().add(0, 0, 0), face, (float) Math.min(1.12, 3 * s * 0.45 - 0.08), 0.34f, 0.05f,
-                    style.equals("gold") ? "hd_dark" : style.equals("neon") ? "hd_purple" : style.equals("ozean") ? "hd_ocean" : "wood");
+                    style.equals("gold") ? "hd_dark" : style.equals("neon") ? "hd_purple" : style.equals("ozean") ? "hd_ocean"
+                            : style.equals("vulkan") ? "hd_obsidian" : "wood");
             Vector3f n = front();
             interaction(sl.clone().add(n.x * 0.1, -0.25, n.z * 0.1), 0.5f, 0.5f, "sign");
         }
@@ -311,12 +288,15 @@ public final class SlotMachine {
         // Hocker
         if (stool != null) {
             Quaternionf sq = new Quaternionf().rotateY(faceAngle());
-            String leg = style.equals("gold") || style.equals("ozean") ? "hd_gold" : style.equals("neon") ? "hd_dark" : "white";
-            String top = style.equals("gold") ? "hd_velvet" : style.equals("neon") ? "hd_purple" : style.equals("ozean") ? "hd_ocean" : "white";
+            String leg = style.equals("gold") || style.equals("ozean") || style.equals("klassik") ? "hd_gold"
+                    : style.equals("neon") || style.equals("vulkan") ? "hd_dark" : "white";
+            String top = style.equals("gold") || style.equals("klassik") ? "hd_velvet" : style.equals("neon") ? "hd_purple"
+                    : style.equals("ozean") ? "hd_ocean" : style.equals("vulkan") ? "hd_obsidian" : "white";
             box(stool.clone().add(0, 0.03, 0), sq, 0.42f, 0.06f, 0.42f, leg);
             box(stool.clone().add(0, 0.33, 0), sq, 0.12f, 0.56f, 0.12f, leg);
             box(stool.clone().add(0, 0.64, 0), sq, 0.5f, 0.1f, 0.5f, top);
             if (style.equals("neon")) lights.add(box(stool.clone().add(0, 0.585, 0), sq, 0.52f, 0.02f, 0.52f, "hd_neon_cyan"));
+            if (style.equals("vulkan")) lights.add(box(stool.clone().add(0, 0.585, 0), sq, 0.52f, 0.02f, 0.52f, "hd_lava"));
             interaction(stool.clone(), 0.6f, 0.75f, "seat");
         }
         // Gehäuse mit Unterbau bei allen Stilen (07.12.: „bei den Slots fehlt der komplette Außenkörper“, auch Klassik)
@@ -348,9 +328,10 @@ public final class SlotMachine {
         boolean gold = style.equals("gold");
         boolean ozean = style.equals("ozean");
         boolean klassik = style.equals("klassik");
-        String body = gold ? "hd_dark" : ozean ? "hd_ocean" : klassik ? "hd_walnut" : "hd_purple";
-        String trim = gold || klassik ? "hd_gold" : ozean ? "hd_neon_cyan" : "hd_neon_pink";
-        String trim2 = gold || ozean || klassik ? "hd_gold" : "hd_neon_cyan";
+        boolean vulkan = style.equals("vulkan");
+        String body = gold ? "hd_dark" : ozean ? "hd_ocean" : klassik ? "hd_walnut" : vulkan ? "hd_obsidian" : "hd_purple";
+        String trim = gold || klassik ? "hd_gold" : ozean ? "hd_neon_cyan" : vulkan ? "hd_lava" : "hd_neon_pink";
+        String trim2 = gold || ozean || klassik ? "hd_gold" : vulkan ? "hd_lava" : "hd_neon_cyan";
         double W = 3 * s + 0.16;
         double colW = 0.16;
         double top = rad + 0.25;
@@ -581,11 +562,62 @@ public final class SlotMachine {
     }
 
     /** Hebel nach unten (gezogen) oder oben. */
+    /** Seitenarm ziehen (nach vorn unten zum Spieler) oder zurückfedern lassen, weich interpoliert. */
     public void lever(boolean pulled) {
-        if (lever == null || !lever.isValid()) return;
-        Switch data = (Switch) lever.getBlock();
-        data.setPowered(!pulled);
-        lever.setBlock(data);
+        Quaternionf q = armRotation(pulled);
+        for (int k = 0; k < arm.size(); k++) {
+            ItemDisplay e = arm.get(k);
+            if (!e.isValid()) continue;
+            Vector3f[] sh = armShape.get(k);
+            e.setInterpolationDelay(0);
+            e.setInterpolationDuration(pulled ? 3 : 6);
+            e.setTransformation(new Transformation(q.transform(new Vector3f(sh[0])), new Quaternionf(q), new Vector3f(sh[1]),
+                    new Quaternionf()));
+        }
+    }
+
+    private Quaternionf armRotation(boolean pulled) {
+        // in Ruhe 8° nach hinten geneigt, gezogen 70° nach vorn (lokal +Z = zum Spieler, Achse lokal +X = rechts)
+        return new Quaternionf().rotateY(faceAngle()).rotateX((float) Math.toRadians(pulled ? 70 : -8));
+    }
+
+    /**
+     * Seitenarm statt Minecraft-Hebel (Besitzer 07.12.: „dieser Hebel nervt“): klassischer Slot-Arm außen an der rechten
+     * Säule, Lagerbock im Gehäuseton, Chromstange (Goldrausch, Klassik: Gold) und Kugel (rot, bei Neon pink, bei Vulkan
+     * Lava). Länge wächst mit dem Automaten.
+     */
+    private void sideArm(Quaternionf face, double s, double rad) {
+        arm.clear();
+        armShape.clear();
+        double W = 3 * s + 0.16, colW = 0.16;
+        double depth = Math.max(rad + 0.12, 0.5);
+        double x = W / 2 + colW + 0.06;
+        Location pivot = off(x, -0.02, depth / 2 - 0.05);
+        String bodyCol = style.equals("gold") ? "hd_dark" : style.equals("ozean") ? "hd_ocean" : style.equals("klassik")
+                ? "hd_walnut" : style.equals("vulkan") ? "hd_obsidian" : "hd_purple";
+        String rodCol = style.equals("gold") || style.equals("klassik") ? "hd_gold" : "hd_chrome";
+        String ballCol = style.equals("neon") ? "hd_neon_pink" : style.equals("vulkan") ? "hd_lava" : "hd_ball";
+        // Lagerbock an der Säule und Achskappe
+        box(off(x - 0.03, -0.02, depth / 2 - 0.05), face, 0.06f, 0.26f, 0.22f, bodyCol);
+        box(off(x + 0.02, -0.02, depth / 2 - 0.05), face, 0.06f, 0.14f, 0.14f, rodCol);
+        float len = (float) (0.36 + rad * 0.5);
+        armPart(pivot, new Vector3f(0.025f, len / 2, 0), new Vector3f(0.05f, len, 0.05f), rodCol);
+        armPart(pivot, new Vector3f(0.025f, len + 0.07f, 0), new Vector3f(0.15f, 0.15f, 0.15f), ballCol);
+        lever(false);
+        interaction(pivot.clone().add(0, -0.1, 0), 0.4f, len + 0.3f, "lever");
+    }
+
+    private void armPart(Location pivot, Vector3f local, Vector3f size, String material) {
+        Quaternionf q = armRotation(false);
+        ItemDisplay e = pivot.getWorld().spawn(pivot, ItemDisplay.class, d -> {
+            d.setItemStack(model("m_" + material));
+            d.setTransformation(new Transformation(q.transform(new Vector3f(local)), new Quaternionf(q), new Vector3f(size),
+                    new Quaternionf()));
+            if (material.equals("hd_lava") || material.equals("hd_neon_pink")) d.setBrightness(new Display.Brightness(15, 15));
+            mark(d, "lever");
+        });
+        arm.add(e);
+        armShape.add(new Vector3f[]{local, size});
     }
 
     public ArmorStand seat() {
@@ -620,7 +652,7 @@ public final class SlotMachine {
             ItemStack it = l.getItemStack();
             if (it == null || !it.hasItemMeta() || !it.getItemMeta().hasItemModel()) continue;
             String key = it.getItemMeta().getItemModel().getKey();       // casino/m_hd_gold(_lit)
-            if (!key.startsWith("casino/m_hd_gold") && !key.startsWith("casino/m_hd_neon_")) continue;
+            if (!key.startsWith("casino/m_hd_gold") && !key.startsWith("casino/m_hd_neon_") && !key.startsWith("casino/m_hd_lava")) continue;
             String base = key.substring("casino/".length()).replace("_lit", "");
             l.setItemStack(model(on ? base + "_lit" : base));
         }

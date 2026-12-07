@@ -297,6 +297,12 @@ NARROW = {
     "L": ["XXX...."] * 6 + ["XXXXXXX"] * 2,
     "O": [".XXXXXX.", "XXXXXXXX", "XXX..XXX", "XXX..XXX", "XXX..XXX", "XXX..XXX", "XXXXXXXX", ".XXXXXX."],
     "C": [".XXXXXXX", "XXXXXXXX", "XXX.....", "XXX.....", "XXX.....", "XXX.....", "XXXXXXXX", ".XXXXXXX"],
+    # für NETWORK (Pause-Menü, 07.12.)
+    "N": ["XXX...XXX", "XXXX..XXX", "XXXXX.XXX", "XXXXXXXXX", "XXX.XXXXX", "XXX..XXXX", "XXX...XXX", "XXX...XXX"],
+    "E": ["XXXXXXXX", "XXXXXXXX", "XXX.....", "XXXXXX..", "XXXXXX..", "XXX.....", "XXXXXXXX", "XXXXXXXX"],
+    "T": ["XXXXXXXX", "XXXXXXXX"] + ["..XXXX.."] * 6,
+    "W": ["XXX...XXX", "XXX...XXX", "XXX.X.XXX", "XXXXXXXXX", "XXXXXXXXX", "XXXX.XXXX", "XXX...XXX", "XX.....XX"],
+    "R": ["XXXXXXX.", "XXXXXXXX", "XXX..XXX", "XXXXXXXX", "XXXXXXX.", "XXX.XXX.", "XXX..XXX", "XXX..XXX"],
 }
 # Unterschneidung (Pixel) für Paare, die sonst zu weit auseinander wirken
 KERN = {("K", "Y"): -1, ("Y", "B"): -1}

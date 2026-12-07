@@ -12,7 +12,8 @@ import java.util.Random;
  * Index 9 das Jackpot-Symbol (drei davon knacken den gemeinsamen Slots-Jackpot).
  *
  * <p>Alle Tabellen liegen bei rund 95 % Rückfluss (ohne den wachsenden Jackpot), unterscheiden sich aber im Spielgefühl:
- * Früchte-Klassik ausgewogen, Goldrausch selten und groß (bis 300x), Neon 7 mittel, Tiefsee oft kleine Gewinne.
+ * Früchte-Klassik ausgewogen, Goldrausch selten und groß (bis 300x), Neon 7 mittel, Tiefsee oft kleine Gewinne, Vulkan
+ * heiß und sprunghaft (bis 300x).
  * SELFTEST prüft die Quote jedes Themas ({@link #rtp()}).
  */
 public final class SlotTheme {
@@ -89,7 +90,17 @@ public final class SlotTheme {
             new int[]{0xFFB894, 0xFAA43A, 0x5AA8FA, 0xFF4A44, 0xBCC4CE, 0xB460E6, 0xC08A52, 0xFFFFFF, 0xFFC83A, 0x3EC4B4},
             new String[]{"warm", "warm", "cold", "red", "cold", "purple", "warm", "white", "gold", "cold"});
 
-    public static final List<SlotTheme> ALL = List.of(FRUCHT, GOLD, NEON, OZEAN);
+    /** Vulkan (07.12.): heiß und sprunghaft, seltene große Treffer (Feuerkristall 180x, Feuer-7 300x). */
+    public static final SlotTheme VULKAN = new SlotTheme("vulkan", "VULKAN",
+            new String[]{"v_ember", "v_flame", "v_rock", "v_fireball", "v_obsidian", "v_meteor", "v_egg", "v_crystal", "v_seven", "v_volcano"},
+            new String[]{"Glutstück", "Flamme", "Lavabrocken", "Feuerball", "Obsidian", "Meteor", "Drachenei", "Feuerkristall", "Feuer-7", "Vulkan"},
+            new String[]{"Glutstücke", "Flammen", "Lavabrocken", "Feuerbälle", "Obsidiane", "Meteore", "Dracheneier", "Feuerkristalle", "Feuer-Siebener", "Vulkane"},
+            new int[]{5, 7, 7, 6, 5, 4, 3, 3, 2, 1},
+            new double[]{12, 18, 25, 35, 50, 75, 120, 180, 300, 0}, 1, 3,
+            new int[]{0xFF8A3A, 0xFFA43A, 0xFF6A2A, 0xFF7A1A, 0xB460E6, 0xFF8A3A, 0xB460E6, 0xFF4A3A, 0xFFC83A, 0xFF5A1A},
+            new String[]{"warm", "gold", "red", "red", "purple", "warm", "purple", "red", "gold", "red"});
+
+    public static final List<SlotTheme> ALL = List.of(FRUCHT, GOLD, NEON, OZEAN, VULKAN);
 
     /** Thema nach Schlüssel oder Namen (frucht, früchte, klassik, gold, goldrausch, neon, ozean, tiefsee); sonst null. */
     public static SlotTheme byName(String s) {
@@ -99,11 +110,13 @@ public final class SlotTheme {
             case "gold", "goldrausch" -> GOLD;
             case "neon", "neon7" -> NEON;
             case "ozean", "tiefsee", "meer" -> OZEAN;
+            case "vulkan", "lava", "feuer" -> VULKAN;
             default -> null;
         };
     }
 
-    /** Standard-Thema zum Gehäuse-Stil (klassik → Früchte, gold → Goldrausch, neon → Neon 7, ozean → Tiefsee). */
+    /** Standard-Thema zum Gehäuse-Stil (klassik → Früchte, gold → Goldrausch, neon → Neon 7, ozean → Tiefsee,
+     * vulkan → Vulkan). */
     public static SlotTheme forStyle(String style) {
         SlotTheme t = byName(style);
         return t == null ? FRUCHT : t;

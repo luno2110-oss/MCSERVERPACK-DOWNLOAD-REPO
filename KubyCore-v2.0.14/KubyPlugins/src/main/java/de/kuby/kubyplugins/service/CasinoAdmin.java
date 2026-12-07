@@ -558,10 +558,10 @@ public final class CasinoAdmin {
         return "lbl".equals(b.key()) ? Canvas.width(b.label(), true) + 4 : bw(b.label());
     }
 
-    /** Slot-Automaten: die vier Automaten (Stil und Symbole) je normal und klein. */
+    /** Slot-Automaten: die fünf Automaten (Stil und Symbole) je normal und klein. */
     private static List<Btn> slotButtons() {
         String[][] st = {{"Klassik", "klassik", "Früchte"}, {"Goldrausch", "gold", "Gold-Symbole"},
-                {"Neon 7", "neon", "Neon-Symbole"}, {"Tiefsee", "ozean", "Meeres-Symbole"}};
+                {"Neon 7", "neon", "Neon-Symbole"}, {"Tiefsee", "ozean", "Meeres-Symbole"}, {"Vulkan", "vulkan", "Feuer-Symbole"}};
         List<Btn> out = new ArrayList<>();
         out.add(label("Normal"));
         for (String[] a : st) out.add(place(a[0], "casino slots automat " + a[1],

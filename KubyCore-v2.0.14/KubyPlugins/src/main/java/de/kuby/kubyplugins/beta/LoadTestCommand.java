@@ -379,7 +379,7 @@ public final class LoadTestCommand implements CommandExecutor {
         p.teleport(back);
         plugin.getLogger().info("[Inventar-Test] " + (ok ? "OK" : "FEHLER") + " " + String.join(" | ", res));
     }
-    private static Location camBj, camRl, camPk, camSlots, camSlotsKlein, camPlinko, camRennen, camCrash, camBjRot, camBjVio, camPkRot, camPkVio,
+    private static Location camBj, camRl, camPk, camSlots, camSlotsKlein, camSlotsVulkan, camPlinko, camRennen, camCrash, camBjRot, camBjVio, camPkRot, camPkVio,
             camRad, camLeute;
 
     /** Kamera-Punkte für Screenshots aus dem echten Client (CI "Client-Bilder"). */
@@ -471,6 +471,12 @@ public final class LoadTestCommand implements CommandExecutor {
                 if (camPlinko == null) return;
                 from = camPlinko.clone().add(-0.5, -1.0, 1.9);
                 to = camPlinko.clone().add(0.1, -1.55, 0);
+            }
+            case "slots_vulkan" -> {
+                // Vulkan (normal) und Klassik (klein) schräg von vorn: Gehäuse bis zum Boden, Seitenarm, Hocker
+                if (camSlotsVulkan == null) return;
+                from = camSlotsVulkan.clone().add(2.4, 2.0, 4.6);
+                to = camSlotsVulkan.clone().add(-0.8, 1.0, 0);
             }
             case "slots_klein" -> {
                 // kleiner Tiefsee-Automat (v2.05) schräg von vorn, Hocker im Bild
@@ -716,6 +722,7 @@ public final class LoadTestCommand implements CommandExecutor {
         }
         camRennen = new Location(w, gx - 14.0, gy + 0.9 + 1.95 * 0.7, gz + 8.0);
         camSlotsKlein = new Location(w, gx - 3.5, gy, gz - 7.5);
+        camSlotsVulkan = new Location(w, gx - 8.5, gy, gz - 7.5);
         // Glücksrad (v2.07): Bühne östlich hinter dem Roulette auf eigener Fläche (gut 7 breit, Rad 5,4 hoch), dunkle Wand
         // dahinter, Vorderseite nach Westen; die Kamera steht zwischen Roulette und Bühne
         flatten(w, gx + 16, gx + 27, gz - 6, gz + 9, (int) gy);
@@ -752,6 +759,12 @@ public final class LoadTestCommand implements CommandExecutor {
             // kleine Ausführung (v2.05): halbe Breite, eigenes Thema Tiefsee (Muscheln, Fische, Dreizack)
             plugin.slots().testMachine("kozean", slotC, 0f, new Location(w, slotC.getX(), gy, slotC.getZ() + 1.6), "ozean",
                     1.35, de.kuby.kubyplugins.casino.SlotTheme.OZEAN);
+            // Vulkan (07.12.) normal und Klassik klein, beide frei stehend mit eigenem Gehäuse und Seitenarm
+            Location slotD = new Location(w, gx - 7.5, gy + 1.5, gz - 7.5), slotE = new Location(w, gx - 11.0, gy + 1.5, gz - 7.5);
+            plugin.slots().testMachine("kvulkan", slotD, 0f, new Location(w, slotD.getX(), gy, slotD.getZ() + 1.85), "vulkan",
+                    2.7, de.kuby.kubyplugins.casino.SlotTheme.VULKAN);
+            plugin.slots().testMachine("kklassik", slotE, 0f, new Location(w, slotE.getX(), gy, slotE.getZ() + 1.55), "klassik",
+                    1.35, de.kuby.kubyplugins.casino.SlotTheme.FRUCHT);
             plugin.plinko().testBoard("kplinko", camPlinko, 0f, 0.8);
             plugin.race().testBoard(camRennen, -90f, 0.7);
             plugin.wheel().testBoard("krad", camRad, 90f, 0.9);

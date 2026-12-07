@@ -34,6 +34,9 @@ FELT_RED = [rgb(c) for c in ("3C0A14", "4E0F1C", "621624", "761E2E", "8A2A3A")]
 # Violett (höchste Stufe): gedecktes Königsviolett, Licht wärmer (ins Rosa), Schatten kühler (ins Blau)
 FELT_VIOLET = [rgb(c) for c in ("231238", "30194C", "3F2262", "512E78", "653D8E")]
 LEATHER = [rgb(c) for c in ("0E0C12", "1A171F", "26222C", "38333F")]
+# Vulkan (07.12.): Obsidian und Lava
+OBSID = [rgb(c) for c in ("0C0812", "161022", "221836", "32244C")]
+LAVA = [rgb(c) for c in ("8A1A04", "D04A0A", "FF8A1A", "FFD26A")]
 CREAM = [rgb(c) for c in ("B4A890", "CFC4AC", "E2D9C4", "F0EADB")]
 WALNUT = [rgb(c) for c in ("2A170C", "3E2614", "52341C", "684426")]
 VELVET = [rgb(c) for c in ("4A0610", "6E0A18", "961224", "B82434")]
@@ -327,11 +330,18 @@ MATERIALS = {
     "hd_neon_pink": lambda: mat_ramp(NEON_P, True), "hd_neon_cyan": lambda: mat_ramp(NEON_C, True),
     "hd_edge": lambda: _mat(lambda x, y: PAPER[2]),
     "hd_ocean": lambda: mat_ramp(OCEAN),
+    # Seitenarm der Slots (07.12.): Chromstange und rote Kugel
+    "hd_chrome": lambda: mat_ramp(JB_CHROME, True),
+    "hd_ball": lambda: mat_ramp([rgb(c) for c in ("7A0A14", "B8141E", "E8323A", "FF9A8A")], True),
+    # Vulkan-Automat (07.12.): Obsidian (Schatten kühl ins Violett) und Lava (leuchtet, beim Drehen heller)
+    "hd_obsidian": lambda: mat_ramp([rgb(c) for c in ("0C0812", "161022", "221836", "32244C")]),
+    "hd_lava": lambda: mat_ramp([rgb(c) for c in ("8A1A04", "D04A0A", "FF8A1A", "FFD26A")], True),
     "rv_wood": mat_rv_wood, "rv_rail": mat_rv_rail,
     # Leuchtleisten der Slot-Automaten im eingeschalteten Zustand (beim Drehen): hellere Rampe mit fast weißem Kern.
     # Früher leuchteten sie über den Glow-Umriss, der im echten Client die Textur durch eine flache Farbe ersetzte.
     "hd_gold_lit": lambda: mat_ramp([rgb(c) for c in ("D9A11A", "F2C23A", "FFE48A", "FFF8DC")], True),
     "hd_neon_pink_lit": lambda: mat_ramp([rgb(c) for c in ("D0207A", "FF6FB8", "FFC0E0", "FFF2F8")], True),
+    "hd_lava_lit": lambda: mat_ramp([rgb(c) for c in ("D04A0A", "FF8A1A", "FFD26A", "FFF4D0")], True),
     "hd_neon_cyan_lit": lambda: mat_ramp([rgb(c) for c in ("12A8C0", "52EEF6", "C2FAFC", "F2FFFF")], True),
 }
 
@@ -520,6 +530,29 @@ def slot_top(style):
         label = "GOLDRAUSCH"
         draw_text(img, (w - text_width(label)) // 2, 10, label, GOLD[4], outline=VELVET[0])
         return img
+    if style == "vulkan":
+        # Vulkan: Obsidian-Fläche, Rahmen aus Lava (oben heller, unten glühend dunkler), von oben laufen drei Lavatropfen
+        # ungleich lang herab, unten Glutpunkte im gleichen Takt (einer aus), Schrift gelb mit dunkelroter Kontur
+        for y in range(h):
+            for x in range(w):
+                edge = x in (0, w - 1) or y in (0, h - 1)
+                frame = x in (1, w - 2) or y in (1, h - 2)
+                if edge:
+                    px[x, y] = LAVA[0]
+                elif frame:
+                    px[x, y] = LAVA[3] if y == 1 else LAVA[2] if y < h // 2 else LAVA[1]
+                else:
+                    px[x, y] = OBSID[2] if y < 8 else OBSID[1] if y < 16 else OBSID[0]
+        for x0, n in ((7, 4), (30, 2), (52, 5)):
+            for k in range(n):
+                px[x0, 2 + k] = LAVA[2] if k < n - 1 else LAVA[3]
+        k = 0
+        for x in range(5, w - 4, 6):
+            px[x, h - 4] = LAVA[2] if k != 6 else OBSID[1]
+            k += 1
+        label = "VULKAN"
+        draw_text(img, (w - text_width(label)) // 2, 9, label, LAVA[3], outline=LAVA[0])
+        return img
     if style == "klassik":
         # Klassik: Nussholz-Rahmen (oben heller, Licht von oben), Goldleiste innen, cremefarbenes Schild, rote Schrift
         # mit dunkler Kontur, links und rechts je eine Kirsche; Birnen im Holz in gleichem Takt, eine bewusst aus
@@ -601,6 +634,7 @@ def slot_front(style):
     px = img.load()
     base, hi, frame, gem = ((LEATHER[1], LEATHER[2], GOLD[2], GOLD[3]) if style == "gold"
                             else (WALNUT[1], WALNUT[2], GOLD[2], VELVET[2]) if style == "klassik"
+                            else (OBSID[1], OBSID[2], LAVA[1], LAVA[2]) if style == "vulkan"
                             else (OCEAN[1], OCEAN[2], GOLD[2], NEON_C[2]) if style == "ozean"
                             else (PURPLE[1], PURPLE[2], NEON_C[2], NEON_P[2]))
     for y in range(h):
@@ -611,7 +645,8 @@ def slot_front(style):
             for x in range(w):
                 if abs(x - cx) + abs(y - 8) <= r:
                     px[x, y] = gem
-        px[cx, 8 - r] = (GOLD[4] if style == "gold" else VELVET[3] if style == "klassik" else NEON_C[3] if style == "ozean"
+        px[cx, 8 - r] = (GOLD[4] if style == "gold" else VELVET[3] if style == "klassik" else LAVA[3] if style == "vulkan"
+                         else NEON_C[3] if style == "ozean"
                          else NEON_P[3])
     return img
 
@@ -704,7 +739,7 @@ def write(out):
     jukebox_front().save(os.path.join(tex, "jukebox_front.png"))
     jukebox_side().save(os.path.join(tex, "jukebox_side.png"))
     item("jukebox", jukebox_model())
-    for style in ("gold", "neon", "ozean", "klassik"):
+    for style in ("gold", "neon", "ozean", "klassik", "vulkan"):
         slot_top(style).save(os.path.join(tex, "sl_" + style + "_top.png"))
         item("sl_" + style + "_top", flat_model(B + "sl_" + style + "_top", 0, 5, 16, 11))
         slot_front(style).save(os.path.join(tex, "sl_" + style + "_front.png"))

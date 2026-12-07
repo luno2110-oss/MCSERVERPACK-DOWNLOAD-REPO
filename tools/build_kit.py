@@ -903,11 +903,19 @@ def write_font(fdir, name, providers):
 
 TITLE_GOLD, TITLE_WHITE = 0xEE00, 0xEF00
 SMALL_FIRST, SMALL_CELL = 0xED00, 20
+# ED00-ED7F reicht für 128 kleine Icons (ab ED80 liegen die großen); weitere ab F600 (07.12., Vulkan-Symbole)
+SMALL_MORE = 0xF600
+
+
+def small_char(i):
+    return chr(SMALL_FIRST + i if i < 0x80 else SMALL_MORE + i - 0x80)
+
+
 BIG_FIRST = 0xED80          # eigene 32-px-Icons: ED80 + i (32 px), EDC0 + i (16 px)
 SPRITE_FIRST = 0xF000       # Kacheln (32 x 32) großer Grafiken: F000 + i
 STRIP_FIRST = 0xE000        # Balken mit Farbverlauf: je Länge 1..w ein Zeichen (w Zeichen je Verlauf, ab E000)
-# Blöcke für Verläufe: E000-E8FF (ab E900 liegen die Item-Symbole), dann freie Blöcke EB00 und F600
-STRIP_BLOCKS = [STRIP_FIRST + 0x100 * i for i in range(9)] + [0xEB00, 0xF600]
+# Blöcke für Verläufe: E000-E8FF (ab E900 liegen die Item-Symbole), dann der freie Block EB00 (F600: kleine Icons)
+STRIP_BLOCKS = [STRIP_FIRST + 0x100 * i for i in range(9)] + [0xEB00]
 # Vanilla-Icons: je zwei Zeichen (16 px, 32 px); die ersten 128 ab E900, weitere ab F700 (E900-E9FF ist voll)
 VANILLA_BLOCKS = (0xE900, 0xF700)
 ICON8_FIRST = 0xF500        # Vanilla-Icons in 8 px (halbe Größe): F500 + i
@@ -1074,12 +1082,13 @@ def build(out, spaces, vroot, own_icons=(), small_icons=(), big_icons=(), sprite
         simg = Image.new("RGBA", (SMALL_CELL * scols, SMALL_CELL * srows), T)
         for i, (name, img) in enumerate(small_icons):
             assert img.width <= SMALL_CELL and img.height <= SMALL_CELL, name
+            assert i < 0x180, "zu viele kleine Icons"
             simg.alpha_composite(img, ((i % scols) * SMALL_CELL, (i // scols) * SMALL_CELL))
             bbox = img.getchannel("A").getbbox()
-            small_data.append((name, chr(SMALL_FIRST + i), (bbox[2] if bbox else 0) + 1,
+            small_data.append((name, small_char(i), (bbox[2] if bbox else 0) + 1,
                                bbox[3] if bbox else 0))
         for r in range(srows):
-            small_chars.append("".join(chr(SMALL_FIRST + r * scols + c) if r * scols + c < len(small_icons)
+            small_chars.append("".join(small_char(r * scols + c) if r * scols + c < len(small_icons)
                                        else "\u0000" for c in range(scols)))
         simg.save(os.path.join(tex, "small.png"))
     if big_icons:

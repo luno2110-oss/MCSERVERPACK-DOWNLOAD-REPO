@@ -638,7 +638,7 @@ public final class SlotsService implements Placeable, Listener {
                         count = Math.max(1, Math.min(8, Integer.parseInt(args[2])));
                         ai = 3;
                     } catch (RuntimeException ex) {
-                        Msg.send(p, "<red>Nutzung: /casino slots reihe <Anzahl 1–8> [Breite|klein] [gold|neon|ozean|klassik] [symbole=Thema]");
+                        Msg.send(p, "<red>Nutzung: /casino slots reihe <Anzahl 1–8> [Breite|klein] [gold|neon|ozean|vulkan|klassik] [symbole=Thema]");
                         return;
                     }
                     width = 1.35;
@@ -648,19 +648,20 @@ public final class SlotsService implements Placeable, Listener {
                     if (a0.startsWith("symbole=") || a0.startsWith("thema=")) {
                         theme = SlotTheme.byName(a0.substring(a0.indexOf('=') + 1));
                         if (theme == null) {
-                            Msg.send(p, "<red>Unbekanntes Thema. Möglich: frucht, gold, neon, ozean");
+                            Msg.send(p, "<red>Unbekanntes Thema. Möglich: frucht, gold, neon, ozean, vulkan");
                             return;
                         }
                     } else if (a0.equals("klein") || a0.equals("kompakt") || a0.equals("mini")) width = 1.35;
                     else if (a0.equals("gold") || a0.equals("goldrausch")) style = "gold";
                     else if (a0.equals("neon")) style = "neon";
                     else if (a0.equals("ozean") || a0.equals("tiefsee")) style = "ozean";
+                    else if (a0.equals("vulkan") || a0.equals("lava")) style = "vulkan";
                     else if (a0.equals("klassik")) style = "klassik";
                     else {
                         try {
                             width = Math.max(1.2, Math.min(3.6, Double.parseDouble(a0.replace(',', '.'))));
                         } catch (NumberFormatException ex) {
-                            Msg.send(p, "<red>Nutzung: /casino slots automat [Breite 1,2–3,6|klein] [klassik|gold|neon|ozean] [symbole=Thema]");
+                            Msg.send(p, "<red>Nutzung: /casino slots automat [Breite 1,2–3,6|klein] [klassik|gold|neon|ozean|vulkan] [symbole=Thema]");
                             return;
                         }
                     }
@@ -685,7 +686,7 @@ public final class SlotsService implements Placeable, Listener {
                 float yaw = (float) Math.toDegrees(Math.atan2(-n.getX(), n.getZ()));
                 // Reihe: Gehäuse breit = Walzen + Säulen (0,48) + 0,22 Luft, auf halbe Blöcke gerundet; Themen wechseln
                 double step = Math.ceil((width + 0.7) * 2) / 2.0;
-                String[] cycle = {"gold", "neon", "ozean"};
+                String[] cycle = {"gold", "neon", "ozean", "vulkan"};
                 StringBuilder made = new StringBuilder();
                 int built = 0;
                 for (int k = 0; k < count; k++) {
@@ -756,9 +757,9 @@ public final class SlotsService implements Placeable, Listener {
                 Msg.send(p, "<gold>Slots-Jackpot: <yellow>" + CasinoText.chips(jackpot));
             }
             default -> Msg.send(p, "<gray>" + raw.size() + " Slot-Automaten. Aufbauen: Pult (1 Block hoch) vor eine Wand bauen, auf die"
-                    + " Wand direkt über der Pult-Mitte schauen und <white>/casino slots automat [Breite|klein] [klassik|gold|neon|ozean]"
-                    + " [symbole=frucht|gold|neon|ozean]</white> (Standard 2,7, klassik; Hocker kommt selbst vors Pult). Mehrere nebeneinander:"
-                    + " <white>/casino slots reihe <Anzahl> [klein|Breite] [Stil]</white> (ohne Stil wechseln Goldrausch, Neon 7, Tiefsee)."
+                    + " Wand direkt über der Pult-Mitte schauen und <white>/casino slots automat [Breite|klein] [klassik|gold|neon|ozean|vulkan]"
+                    + " [symbole=frucht|gold|neon|ozean|vulkan]</white> (Standard 2,7, klassik; Hocker kommt selbst vors Pult). Mehrere nebeneinander:"
+                    + " <white>/casino slots reihe <Anzahl> [klein|Breite] [Stil]</white> (ohne Stil wechseln Goldrausch, Neon 7, Tiefsee, Vulkan)."
                     + " Weiter: entfernen, jackpot [Betrag]");
         }
     }

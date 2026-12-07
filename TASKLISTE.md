@@ -145,6 +145,21 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     0,3 (neuer Schlüssel casino.slots.hocker-platz, im Casino-Admin einstellbar); ohne gebaute Pult-Blöcke stand er
     fest bei 0,85 und damit im Pult, jetzt vor dem eigenen Pult. Gilt nach dem Neustart auch für aufgestellte Automaten
     - [ ] Besitzer prüft im Spiel: Automaten frei und vor der Wand, Hocker-Abstand, Klassik-Gehäuse
+  - [x] **Slots: Seitenarm statt Minecraft-Hebel** (Besitzer 07.12.: „dieser Hebel nervt“): klassischer Slot-Arm
+    außen an der rechten Säule, Lagerbock im Gehäuseton, Stange (Gold bei Goldrausch und Klassik, sonst Chrom) und
+    Kugel (rot, Neon pink, Vulkan Lava). Beim Ziehen klappt er weich nach vorn unten und federt zurück. Der alte
+    Hebel-Sockel auf dem Pult ist weg
+  - [x] **Neuer Automat „Vulkan“** (Besitzer 07.12.: „ich brauche noch einen weiteren Automaten“, „Vulkan hört sich
+    cool an“): Gehäuse aus Obsidian mit Lava-Leuchtleisten (beim Drehen heller), Schild „VULKAN“ mit Lavatropfen,
+    Lava-Hocker. Zehn neue Symbole: Glutstück, Flamme, Lavabrocken, Feuerball, Obsidian, Meteor, Drachenei,
+    Feuerkristall, Feuer-7, Vulkan (Jackpot). Gewinne heiß und sprunghaft bis 300x, Rückfluss 95,2 %. Im Casino-Admin
+    unter Slots (normal und klein), Befehl `/casino slots automat vulkan`, Reihen wechseln jetzt Goldrausch, Neon 7,
+    Tiefsee, Vulkan. Kleine Menü-Icons haben einen zweiten Zeichenblock (F600), der erste war voll
+    - [ ] Besitzer gibt die Vulkan-Grafik frei (Client-Bild 30_slots_vulkan)
+  - [x] **Pause-Menü: „KUBY NETWORK“** (Besitzer 07.12.: „Kuby Network bitte“): unter KUBY steht NETWORK in Silber
+    wie bei den Scoreboard-Logos, fest für alle Modi (Wahl des Besitzers: kein Neuladen beim Moduswechsel)
+  - [ ] **Billard** als neues Casino-Spiel (Besitzer 07.12.: „mir würde nur Billiard einfallen“): Tisch aus Displays,
+    Queue zielen und Stoßkraft, Kugel-Physik, Einsatz in Chips. Kommt als eigener Schritt
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
     - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,

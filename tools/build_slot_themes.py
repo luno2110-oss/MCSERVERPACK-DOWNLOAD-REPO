@@ -11,6 +11,8 @@ Die Reihenfolge muss zu SlotTheme.java passen.
 * gold  (Goldrausch): Nugget, Spitzhacke, Grubenlampe, Hufeisen, Dynamit, Goldbarren, Geldsack, Krone, Rubin, Schatztruhe
 * neon  (Neon 7):     Neon-Kirsche, BAR, Doppel-BAR, Dreifach-BAR, Herz, Blitz, Würfel, Stern, blaue 7, Neon-7
 * ozean (Tiefsee):    Muschel, Seestern, Fisch, Krabbe, Anker, Krake, Steuerrad, Perle, Goldfisch, Dreizack
+* vulkan (Vulkan, 07.12.): Glutstück, Flamme, Lavabrocken, Feuerball, Obsidian, Meteor, Drachenei, Feuerkristall,
+  Feuer-7, Vulkan
 
 Je Thema eine eigene Walzen-Grundplatte (reel_plate_<thema>), damit jeder Automat auf einen Blick anders aussieht.
 Schreibt slot_<id>(_blur).png als Item, sym_<id>(_blur).png als Block-Textur und sr_<id>(_blur) als Walzen-Kachel.
@@ -496,6 +498,116 @@ def o_trident(p):
     glint(p, [(15, 4), (7, 5), (16, 15)], GOLD[4])
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# Vulkan (07.12.): dunkler Basalt, Lava von Rot über Orange nach Gelb, Obsidian kühl ins Violett
+# ---------------------------------------------------------------------------------------------------------------------
+LAVA = ramp("6A1404", "B8360A", "E8661A", "FAA43A", "FFE07A")
+BASALT = ramp("1A1416", "2C2428", "443A3E", "5E5258", "7A6E74")
+OBS = ramp("0E0818", "20123A", "34205A", "4E3480", "7A5AB0")
+
+
+def _cracks(p, pts, col=None):
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        p.line(x0, y0, x1, y1, col or LAVA[3], 1)
+
+
+def v_ember(p):
+    rock = poly([(8, 13), (12, 8), (20, 8), (25, 12), (26, 20), (22, 25), (12, 26), (7, 21)])
+    shade(p, rock, BASALT)
+    _cracks(p, [(11, 14), (15, 17), (14, 22)])
+    _cracks(p, [(15, 17), (21, 15), (23, 19)])
+    glint(p, [(15, 17), (21, 15)], LAVA[4])
+    glint(p, [(12, 10), (13, 10)], BASALT[4])
+
+
+def v_flame(p):
+    outer = poly([(16, 3), (20, 9), (25, 13), (26, 21), (22, 27), (10, 27), (6, 21), (8, 14), (12, 12), (13, 7)])
+    shade(p, outer, LAVA)
+    inner = poly([(16, 12), (20, 18), (20, 23), (16, 26), (12, 23), (13, 18)])
+    shade(p, inner, YEL)
+    glint(p, [(14, 20), (14, 21)], YEL[4])
+
+
+def v_rock(p):
+    rock = poly([(4, 22), (7, 13), (13, 10), (22, 10), (28, 15), (28, 24), (20, 28), (9, 28)])
+    shade(p, rock, BASALT)
+    pool = poly([(8, 14), (13, 11), (22, 11), (26, 15), (20, 17), (11, 17)])
+    shade(p, pool, LAVA, base=3)
+    for x, y in ((12, 18), (12, 19), (12, 20), (21, 18), (21, 19), (21, 20), (21, 21)):  # Lava läuft herab, ungleich lang
+        p.put(x, y, LAVA[2])
+    glint(p, [(13, 12), (14, 12)], LAVA[4])
+
+
+def v_fireball(p):
+    tail = poly([(3, 4), (19, 11), (11, 19)])                                 # Schweif läuft breit in die Kugel
+    shade(p, tail, LAVA, base=2)
+    p.line(4, 5, 13, 13, LAVA[4], 1)
+    shade(p, disk(18.5, 18.5, 8.2), LAVA)
+    shade(p, disk(18, 18, 4.6), YEL)
+    glint(p, [(16, 15), (17, 15), (16, 16)], YEL[4])
+
+
+def v_obsidian(p):
+    top = poly([(16, 5), (27, 10), (16, 15), (5, 10)])
+    left = poly([(5, 10), (16, 15), (16, 28), (5, 23)])
+    right = poly([(16, 15), (27, 10), (27, 23), (16, 28)])
+    flat(p, top, OBS[3])
+    flat(p, left, OBS[2])
+    flat(p, right, OBS[1])
+    for x, y in ((12, 9), (19, 8), (8, 17), (11, 22), (13, 15), (20, 20), (24, 15)):
+        p.put(x, y, OBS[4])
+    glint(p, [(15, 7), (16, 7)], OBS[4])
+
+
+def v_meteor(p):
+    for k, (x0, y0) in enumerate(((3, 3), (8, 2), (2, 9))):                 # drei Glutspuren, eine kürzer
+        p.line(x0, y0, 15, 15, LAVA[3 - (k == 1)], 2 if k == 0 else 1)
+    rock = poly([(12, 16), (16, 11), (24, 12), (28, 18), (26, 26), (18, 28), (12, 24)])
+    shade(p, rock, BASALT)
+    shade(p, poly([(12, 16), (16, 11), (19, 13), (15, 18)]), LAVA)
+    glint(p, [(21, 16), (22, 16)], BASALT[4])
+    p.put(20, 22, BASALT[1])
+    p.put(23, 20, BASALT[1])
+
+
+def v_egg(p):
+    pts = [(16 + 9.2 * math.cos(math.radians(a)), 17 + (12.2 if 0 <= a <= 180 else 10.6) * math.sin(math.radians(a)))
+           for a in range(0, 360, 15)]
+    shade(p, poly(pts), OBS)
+    for x, y in ((12, 11), (19, 9), (21, 16), (11, 19), (17, 22), (22, 23), (14, 15)):
+        flat(p, disk(x + 0.5, y + 0.5, 1.2), PURP[3])
+    glint(p, [(12, 8), (13, 7)], OBS[4])
+
+
+def v_crystal(p):
+    gem = poly([(16, 3), (23, 10), (22, 24), (16, 29), (10, 24), (9, 10)])
+    shade(p, gem, RED)
+    flat(p, poly([(16, 3), (23, 10), (16, 13), (9, 10)]), RED[3])
+    flat(p, poly([(9, 10), (16, 13), (16, 29), (10, 24)]), RED[2])
+    flat(p, poly([(23, 10), (16, 13), (16, 29), (22, 24)]), LAVA[1])
+    glint(p, [(13, 7), (14, 7), (13, 8)], LAVA[4])
+    p.put(14, 6, rgb("FFFFFF"))
+
+
+def v_seven(p):
+    _seven(p, LAVA, YEL)
+    for x, y in ((9, 2), (14, 1), (22, 2)):                                   # Flammenspitzen über der 7
+        shade(p, poly([(x - 2, 5), (x, y - 1), (x + 2, 5)]), LAVA, rim=False)
+    glint(p, [(8, 6), (9, 6)], YEL[4])
+
+
+def v_volcano(p):
+    mount = poly([(2, 29), (11, 13), (21, 13), (30, 29)])
+    shade(p, mount, BASALT)
+    flat(p, rect(11, 13, 21, 14), LAVA[3])                                    # Krater
+    for x0, y1 in ((13, 22), (18, 27), (15, 18)):                             # Lavaströme, ungleich lang
+        p.line(x0, 15, x0 - (2 if x0 < 16 else -2), y1, LAVA[2], 1)
+    for cx, cy, r in ((16, 7, 3.4), (10, 4, 1.8), (23, 3, 1.6)):              # Ausbruch
+        shade(p, disk(cx, cy, r), LAVA, rim=False)
+    shade(p, disk(16, 7, 1.8), YEL, rim=False)
+    glint(p, [(15, 6)], YEL[4])
+
+
 THEMES = {
     "gold": ([("g_nugget", g_nugget), ("g_pick", g_pick), ("g_lamp", g_lamp), ("g_horseshoe", g_horseshoe),
               ("g_dynamite", g_dynamite), ("g_bar", g_bar), ("g_sack", g_sack), ("g_crown", g_crown), ("g_ruby", g_ruby),
@@ -506,17 +618,24 @@ THEMES = {
     "ozean": ([("o_shell", o_shell), ("o_starfish", o_starfish), ("o_fish", o_fish), ("o_crab", o_crab),
                ("o_anchor", o_anchor), ("o_octopus", o_octopus), ("o_wheel", o_wheel), ("o_pearl", o_pearl),
                ("o_goldfish", o_goldfish), ("o_trident", o_trident)], ramp("2A6A7A", "CDEFF2", "EAFBFC")),
+    # helle, warme Aschewalze: dunkle Basalt-Symbole bleiben lesbar
+    "vulkan": ([("v_ember", v_ember), ("v_flame", v_flame), ("v_rock", v_rock), ("v_fireball", v_fireball),
+                ("v_obsidian", v_obsidian), ("v_meteor", v_meteor), ("v_egg", v_egg), ("v_crystal", v_crystal),
+                ("v_seven", v_seven), ("v_volcano", v_volcano)], ramp("4A2418", "E6D6C6", "F6ECE0")),
 }
 
 
 # Tiefe wie bei den Generator-Bildern (Lieblingsstil des Besitzers, v2.07): weicher Bodenschatten unter jedem Symbol,
 # Glühen hinter den wertvollen (Farbe, Stärke), Funkeln darüber (x, y, Größe 1 oder 2, Farbe der Arme)
 GLOW = {"g_crown": ("F8CC2A", 0.55), "g_ruby": ("F04A44", 0.55), "g_chest": ("FFD24A", 0.75), "o_pearl": ("CFE8FF", 0.65),
-        "o_trident": ("3EC4B4", 0.6), "g_bar": ("F8CC2A", 0.35)}
+        "o_trident": ("3EC4B4", 0.6), "g_bar": ("F8CC2A", 0.35),
+        "v_crystal": ("FF6A3A", 0.55), "v_seven": ("FFA43A", 0.5), "v_volcano": ("FF7A2A", 0.7), "v_egg": ("B460E6", 0.45)}
 SPARKLE = {"g_bar": [(25, 10, 2, "FCEB7A")], "g_crown": [(27, 5, 2, "FCEB7A"), (4, 16, 1, "FCEB7A")],
            "g_ruby": [(25, 6, 2, "FF8A6E")], "g_chest": [(26, 3, 2, "FCEB7A"), (5, 9, 1, "FCEB7A")],
            "o_pearl": [(23, 9, 2, "CFE8FF")], "o_trident": [(27, 3, 2, "9EF0DE"), (4, 6, 1, "FCEB7A")],
-           "o_goldfish": [(26, 6, 1, "FCEB7A")], "g_nugget": [(25, 7, 1, "FCEB7A")]}
+           "o_goldfish": [(26, 6, 1, "FCEB7A")], "g_nugget": [(25, 7, 1, "FCEB7A")],
+           "v_crystal": [(25, 6, 2, "FFD27A")], "v_volcano": [(27, 8, 2, "FFE07A"), (5, 10, 1, "FFE07A")],
+           "v_egg": [(25, 8, 1, "DCA8FA")], "v_seven": [(28, 12, 1, "FFE07A")]}
 
 
 def depth(img, name):
@@ -556,7 +675,7 @@ def symbol(fn):
     fn(p)
     img = p.image(outline=OUT)
     name = fn.__name__
-    return depth(img, name) if name[:2] in ("g_", "o_") else img
+    return depth(img, name) if name[:2] in ("g_", "o_", "v_") else img
 
 
 def plate(edge, base, light):
