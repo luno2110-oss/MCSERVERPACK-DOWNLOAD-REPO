@@ -582,8 +582,32 @@ ICONS = [
 ]
 
 
+# Icons aus der Referenz (Kosmetik-Bilder vom 07.12., ausgeschnitten nach tools/assets/trails/ref_<name>.png).
+# Wunsch des Besitzers: wo es ein Referenz-Icon gibt, wird es 1:1 übernommen, sonst gilt das gezeichnete.
+REF = {
+    "flame": "glutspur",
+    "soul_fire_flame": "seelenpfad",
+    "heart": "herzspur",
+    "note": "notenspur",
+    "end_rod": "sternenstaub",
+    "cherry_leaves": "bluetenpfad",
+    "totem_of_undying": "veteranen",
+}
+# noch ohne eigenen Trail: regenbogen, nexus, endlaeufer
+ASSETS = os.path.join(HERE, "assets", "trails")
+PIDS = [pid for pid, _fn, _l in ICONS]
+
+
+def icon_of(pid, fn):
+    if pid in REF:
+        path = os.path.join(ASSETS, "ref_" + REF[pid] + ".png")
+        if os.path.exists(path):
+            return Image.open(path).convert("RGBA")
+    return fn().render()
+
+
 def icons():
-    return [("p_" + pid, fn().render()) for pid, fn, _ in ICONS]
+    return [("p_" + pid, icon_of(pid, fn)) for pid, fn, _ in ICONS]
 
 
 def sheet(path):
@@ -594,7 +618,7 @@ def sheet(path):
     img = Image.new("RGBA", (cols * cell, rows * (cell + 24)), (24, 22, 30, 255))
     d = ImageDraw.Draw(img)
     for n, (pid, fn, label) in enumerate(ICONS):
-        ic = fn().render()
+        ic = icon_of(pid, fn)
         x, y = (n % cols) * cell, (n // cols) * (cell + 24)
         tile = Image.new("RGBA", (32 * 6 + 8, 32 * 6 + 8), (40, 36, 52, 255))
         img.alpha_composite(tile, (x + 8, y + 8))

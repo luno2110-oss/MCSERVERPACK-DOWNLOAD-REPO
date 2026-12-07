@@ -90,12 +90,14 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Bann mit Blitz und Kick-Nachricht; Teammitglieder sind geschützt; im Chat „[Rückgängig]“ (30 Min.); jeder Bann steht
     im Team-Feed und im Log. Rute nicht wegwerfbar, verschwindet beim Ausschalten
   - [ ] Besitzer testet Admin-Modus und Rang-Menü im Spiel
-  - [~] **Trail-Icons neu** nach der Kosmetik-Referenz vom 07.12. (Seelenpfad, Regenbogen-Spur, Herzspur, Glutspur …):
-    je Trail ein eigenes 32-px-Icon statt der Vanilla-Partikel, großes Motiv mit Kontur und Licht von oben links, dahinter
-    ein Schweif aus kleiner werdenden Funken. 15 Icons gezeichnet (`tools/build_trail_icons.py`, Kontaktbogen mit
-    `python3 tools/build_trail_icons.py bogen.png`): Flammenspur, Seelenfeuer, Herzregen, Musiknoten, Smaragdfunken,
-    Schneefall, Sternenstaub, Kirschblüten, Totem-Glanz, Goldtropfen, Goldfunken, Glücksfunken, Leuchtstaub, Hexenstaub,
-    Zauberschrift. **Noch nicht im Pack**, wartet auf Freigabe durch den Besitzer
+  - [x] **Trail-Icons neu** nach der Kosmetik-Referenz vom 07.12.: Wunsch „Icons von der Referenz übernehmen“. Die
+    10 Icons aus den Bildern ausgeschnitten (2 Bildschirm-Pixel je Pixel zurückgerechnet, Hintergrund entfernt, Farben
+    geschärft, `tools/assets/trails/ref_*.png`) und als 32-px-Icons ins Pack: Glutspur → Flammenspur, Seelenpfad →
+    Seelenfeuer, Herzspur → Herzregen, Notenspur → Musiknoten, Sternenstaub → Sternenstaub, Blütenpfad → Kirschblüten,
+    Veteranen-Spur → Totem-Glanz. Trails ohne Referenz (Smaragdfunken, Schneefall, Goldtropfen, Goldfunken, Glücksfunken,
+    Leuchtstaub, Hexenstaub, Zauberschrift) haben gezeichnete Icons im selben Aufbau (`tools/build_trail_icons.py`)
+    - [ ] Regenbogen-Spur, Nexus-Helix und Endläufer liegen als Icons bereit, es gibt die Trails aber noch nicht
+    - [ ] Besitzer schaut /cosmetics → Trails im Spiel an
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
     - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,

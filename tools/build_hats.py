@@ -529,8 +529,11 @@ PARTICLES = [
 
 def particle_icons(vroot):
     """[(name, Bild 16 x 16)]: drei Partikel schräg hintereinander wie eine Spur."""
+    import build_trail_icons  # eigene 32-px-Trail-Icons ersetzen diese (siehe build_ui_pack)
     out = []
     for pid, tex, tint in PARTICLES:
+        if pid in build_trail_icons.PIDS:
+            continue
         path = os.path.join(vroot, "assets/minecraft/textures/particle", tex + ".png")
         if not os.path.exists(path):
             print("WARNUNG: Partikel-Textur fehlt", tex)
