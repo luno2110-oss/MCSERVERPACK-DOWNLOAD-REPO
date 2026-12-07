@@ -238,6 +238,12 @@ final class SelfTest {
                             false, false, true), sn));
             List<de.kuby.kubyplugins.staff.StaffScreen.Tile> tiles = new ArrayList<>(de.kuby.kubyplugins.staff.StaffScreen.coreTiles());
             tiles.add(new de.kuby.kubyplugins.staff.StaffScreen.Tile("Verwaltung", org.bukkit.Material.IRON_SWORD, ww, longText, "addon0"));
+            // Rang-Verwaltung und Admin-Modus (v2.07)
+            List<de.kuby.kubyplugins.staff.KadminScreens.Page> rp = de.kuby.kubyplugins.staff.RankAdmin.samples(plugin);
+            for (int ri = 0; ri < rp.size(); ri++) {
+                var rpPage = rp.get(ri);
+                canvas.accept("Kadmin Ränge " + ri, () -> de.kuby.kubyplugins.staff.KadminScreens.render(rpPage));
+            }
             de.kuby.kubyplugins.service.CasinoAdmin.samples(canvas);
             de.kuby.kubyplugins.gui.KristalTradeScreen.samples(canvas);
             de.kuby.kubyplugins.gui.TechnoScreen.samples(canvas);

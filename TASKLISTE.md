@@ -77,6 +77,19 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
       Quest 100 Runden, Chip-Shop 150.000). Special-Songs entspannter: langsamer (Pixel 148→112, Sternenstaub 104→86,
       Lagerfeuer 96→80 BPM), weiches Schlagzeug ohne Fills, ruhigere Begleitung
     - [ ] Besitzer hört die neuen Songs und schaut die Losbude im Spiel an
+  - [x] **Rang-Verwaltung im Kadmin** (Kachel „Ränge“ unter Verwaltung, Wunsch: „Admin-Menü mit Kontrolle über die
+    Ränge“): alle Online-Spieler mit Rang, „Spieler suchen“ auch offline. Je Spieler alle Kuby-Gruppen nach Abschnitt
+    (SMP-Rang, Survival-Rang, Sonder, Team): grün = hat er (mit Ablaufzeit), blau = geerbt; Knöpfe „Geben“,
+    „30 Tage“, „Entfernen“, oben „Alle Ränge entfernen“. In einer Kette ersetzt der neue Rang den alten. Team-Rollen
+    mit Sicherheitsfrage, Admin/Owner nur durch den Owner oder OP, die eigene Team-Rolle nicht. Gruppen-Übersicht
+    (Gewicht, Erben, Rechte, wie viele online) und „Gruppen einrichten“. Unter der Haube LuckPerms (`lp user … parent …`),
+    gelesen über die LuckPerms-API ohne feste Abhängigkeit
+  - [x] **Admin-Modus** `/adminmodus` (oder Kachel im Kadmin): „ADMIN“ fett in Rot über dem Namensschild (für alle
+    anderen sichtbar, nicht für Unsichtbare), Fliegen auch in Survival, unverwundbar, kein Hunger, Mobs greifen nicht an.
+    Bleibt über Weltwechsel und neu Einloggen an (nicht über Neustart). **Bann-Rute** (Blaze-Rute, Slot 9): Treffer = 1 Tag
+    Bann mit Blitz und Kick-Nachricht; Teammitglieder sind geschützt; im Chat „[Rückgängig]“ (30 Min.); jeder Bann steht
+    im Team-Feed und im Log. Rute nicht wegwerfbar, verschwindet beim Ausschalten
+  - [ ] Besitzer testet Admin-Modus und Rang-Menü im Spiel
 - [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
   gegen Juwelen“). Alle Keys sind virtuell und gelten im Modus (`/keys`, `/crate`). Quellen je Modus:
   - Quests (Survival, SMP, Skyblock): optionales 9. Feld `key:art:N` (mehrere mit Komma). Alle Wochenaufträge geben einen

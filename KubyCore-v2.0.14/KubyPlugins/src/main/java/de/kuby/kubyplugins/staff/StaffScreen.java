@@ -830,6 +830,8 @@ public final class StaffScreen {
         l.add(new Tile(sec, Material.WRITABLE_BOOK, "Beta-Feedback", "Formulare, Bugs", "feedback"));
         String v = "Verwaltung";
         l.add(new Tile(v, Material.PLAYER_HEAD, "Spieler", "Akten, Aktionen", "spieler"));
+        l.add(new Tile(v, Material.NAME_TAG, "Ränge", "Geben, entfernen", "raenge"));
+        l.add(new Tile(v, Material.BLAZE_ROD, "Admin-Modus", "Fliegen, Bann-Rute", "adminmodus"));
         l.add(new Tile(v, Material.WHITE_BANNER, "Teams", "Teams verwalten", "teams"));
         l.add(new Tile(v, Material.COMMAND_BLOCK, "Config-Editor", "Jeder Wert", "config"));
         return l;

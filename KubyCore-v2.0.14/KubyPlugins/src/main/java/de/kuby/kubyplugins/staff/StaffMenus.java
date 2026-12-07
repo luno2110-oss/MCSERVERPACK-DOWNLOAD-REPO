@@ -611,6 +611,13 @@ public final class StaffMenus implements CommandExecutor, TabCompleter, Listener
     private KadminScreens screens;
 
     /** Kadmin-Seiten als Dialog (statt der alten Truhen). */
+    private RankAdmin ranks;
+
+    public RankAdmin ranks() {
+        if (ranks == null) ranks = new RankAdmin(plugin, screens());
+        return ranks;
+    }
+
     public KadminScreens screens() {
         if (screens == null) screens = new KadminScreens(plugin);
         return screens;
@@ -696,6 +703,11 @@ public final class StaffMenus implements CommandExecutor, TabCompleter, Listener
             case "markt" -> screens().market(p);
             case "spieler" -> players(p, 0);
             case "teams" -> screens().teams(p);
+            case "raenge" -> ranks().open(p);
+            case "adminmodus" -> {
+                if (plugin.adminMode() != null) plugin.adminMode().toggle(p);
+                kadmin(p);
+            }
             case "config" -> screens().config(p, "", 0);
             default -> {
                 if (key.startsWith("addon")) {

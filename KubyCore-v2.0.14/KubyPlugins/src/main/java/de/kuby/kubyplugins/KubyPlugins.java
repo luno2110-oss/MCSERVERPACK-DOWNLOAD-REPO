@@ -417,6 +417,14 @@ public final class KubyPlugins extends JavaPlugin {
             if (pc != null) pc.setTabCompleter(staffMenus);
         }
         getServer().getPluginManager().registerEvents(staffMenus, this);
+        // Admin-Modus (v2.07): ADMIN über dem Namen, Fliegen, Godmode, Bann-Rute
+        adminMode = new de.kuby.kubyplugins.staff.AdminMode(this);
+        setAll(adminMode, "adminmodus");
+        {
+            PluginCommand pc = getCommand("adminmodus");
+            if (pc != null) pc.setTabCompleter(adminMode);
+        }
+        getServer().getPluginManager().registerEvents(adminMode, this);
         getServer().getPluginManager().registerEvents(discord, this);
         getServer().getPluginManager().registerEvents(discordStatue, this);
         getServer().getPluginManager().registerEvents(friends, this);
@@ -665,6 +673,7 @@ public final class KubyPlugins extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (adminMode != null) adminMode.shutdown();
         if (bugBounty != null) bugBounty.shutdown();
         if (modeNpcs != null) modeNpcs.shutdown();
         if (cinema != null) cinema.shutdown();
@@ -1248,6 +1257,10 @@ public final class KubyPlugins extends JavaPlugin {
     public de.kuby.kubyplugins.staff.StaffService staff() { return staff; }
     private de.kuby.kubyplugins.staff.StaffMenus staffMenus;
     public de.kuby.kubyplugins.staff.StaffMenus staffMenus() { return staffMenus; }
+
+    private de.kuby.kubyplugins.staff.AdminMode adminMode;
+
+    public de.kuby.kubyplugins.staff.AdminMode adminMode() { return adminMode; }
     private final de.kuby.kubyplugins.service.RulesBook rulesBook = new de.kuby.kubyplugins.service.RulesBook(this);
     /** Serverregeln aus regeln.yml (/regeln). */
     public de.kuby.kubyplugins.service.RulesBook rules() { return rulesBook; }

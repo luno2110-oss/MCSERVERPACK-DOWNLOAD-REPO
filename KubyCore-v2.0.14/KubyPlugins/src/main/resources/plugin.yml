@@ -141,6 +141,11 @@ commands:
   coinflip:
     description: "Münzwurf um Coins"
     usage: "/coinflip <Betrag>"
+  adminmodus:
+    description: "Admin-Modus: ADMIN über dem Namen, Fliegen, Godmode, Bann-Rute (1 Tag Bann je Treffer)"
+    permission: kuby.admin
+    aliases: [amodus]
+    usage: "/adminmodus [an|aus|rute]"
   kadmin:
     description: "Admin-Panel öffnen (mit Grafik-Pack als Dialog, /kadmin truhe für die Truhe)"
     permission: kuby.admin
