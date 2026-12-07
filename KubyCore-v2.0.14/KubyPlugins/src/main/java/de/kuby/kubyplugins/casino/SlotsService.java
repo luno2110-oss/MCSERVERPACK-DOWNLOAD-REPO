@@ -691,15 +691,21 @@ public final class SlotsService implements Placeable, Listener {
                 int built = 0;
                 for (int k = 0; k < count; k++) {
                     Vector at = pos.clone().add(along.clone().multiply(k * step));
+                    // Fenstermitte mindestens 1,5 über dem Boden des Spielers: eine Ebene tiefer zählte der Fußboden als
+                    // 3 Blöcke tiefes Pult und Pultplatte und Front lagen flach auf dem Boden (Besitzer 07.12.)
+                    double feet = p.getLocation().getBlockY();
+                    if (at.getY() < feet + 1.5) at.setY(feet + 1.5);
                     String st = style != null ? style : cycle[k % cycle.length];
                     // Pult: feste Blöcke vor der Wand unter dem Fenster (je Automat neu gemessen)
                     org.bukkit.block.Block wall = p.getWorld().getBlockAt(at.clone().subtract(n.clone().multiply(0.5)).toLocation(p.getWorld()));
                     int desk = 0;
-                    for (int d = 1; d <= 3; d++) {
+                    for (int d = 1; d <= 4; d++) {
                         org.bukkit.block.Block bl = wall.getRelative(n.getBlockX() * d, -1, n.getBlockZ() * d);
                         if (!bl.getType().isSolid()) break;
                         desk = d;
                     }
+                    // mehr als 3 feste Blöcke davor ist kein Pult, sondern Boden: eigenes Pult bauen
+                    if (desk > 3) desk = 0;
                     if (row && desk == 0 && !wall.getType().isSolid()) {
                         Msg.send(p, "<yellow>Automat " + (k + 1) + ": keine Wand – Reihe hier beendet.");
                         break;

@@ -377,7 +377,11 @@ public final class SlotMachine {
             double lowH = DESK_TOP - 0.003 - floorRel;
             if (lowH > 0.05) {
                 double z0 = -0.04, z1 = d + 0.022;
-                box(off(0, floorRel + lowH / 2, (z0 + z1) / 2), face, fullW, (float) lowH, (float) (z1 - z0), body);
+                // seitlich 2 mm über die gebauten Pult-Blöcke hinaus: sonst steckten die Seitenteile in den Blöcken und
+                // von der Seite sah man nur Deepslate (Besitzer 07.12.: „fehlende Seitenteile am unteren Teil“)
+                double hl = deskSide(-1, fullW / 2.0), hr = deskSide(1, fullW / 2.0);
+                box(off((hr - hl) / 2, floorRel + lowH / 2, (z0 + z1) / 2), face, (float) (hl + hr), (float) lowH,
+                        (float) (z1 - z0), body);
             }
             // Pultplatte 2 mm breiter und 1,2 mm tiefer: Unterkante lag bündig mit Säulen, Hebel- und Knopfsockel (v2.04)
             box(off(0, DESK_TOP + 0.01 - 0.0012, d / 2 + 0.02), face, (float) (W + 2 * colW + 0.004), 0.02f, (float) d, body);
@@ -394,6 +398,28 @@ public final class SlotMachine {
             });
         }
         for (ItemDisplay l : lights) l.setBrightness(new Display.Brightness(15, 15));
+    }
+
+    /**
+     * Halbe Breite des Unterbaus nach links (-1) oder rechts (1): mindestens {@code half}, und wenn ein gebauter
+     * Pult-Block unter der Kante steht, bis 2 mm über dessen Außenseite (höchstens einen Block mehr).
+     */
+    private double deskSide(int side, double half) {
+        if (desk <= 0 || center.getWorld() == null) return half;
+        Vector3f rr = right();
+        double best = half;
+        for (int row = 0; row < desk; row++) {
+            Location probe = off(side * (half - 0.02), DESK_TOP - 0.5, row + 0.5);
+            org.bukkit.block.Block b = probe.getBlock();
+            if (!b.getType().isSolid()) continue;
+            for (int cx = 0; cx <= 1; cx++) {
+                for (int cz = 0; cz <= 1; cz++) {
+                    double lat = (b.getX() + cx - center.getX()) * rr.x + (b.getZ() + cz - center.getZ()) * rr.z;
+                    best = Math.max(best, side * lat + 0.002);
+                }
+            }
+        }
+        return Math.min(best, half + 1);
     }
 
     public void removeAll() {

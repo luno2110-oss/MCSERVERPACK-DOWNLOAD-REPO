@@ -156,6 +156,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     unter Slots (normal und klein), Befehl `/casino slots automat vulkan`, Reihen wechseln jetzt Goldrausch, Neon 7,
     Tiefsee, Vulkan. Kleine Menü-Icons haben einen zweiten Zeichenblock (F600), der erste war voll
     - [ ] Besitzer gibt die Vulkan-Grafik frei (Client-Bild 30_slots_vulkan)
+  - [x] **Slots: Unterbau und Aufstellhöhe** (Besitzer 07.12. mit Bildern): Der Unterbau reicht seitlich jetzt 2 mm
+    über die gebauten Pult-Blöcke hinaus, vorher steckten seine Seitenteile in den Blöcken und von der Seite sah man
+    nur Deepslate. Aufstellen eine Ebene zu tief („komplett kaputt“: Fußboden zählte als 3 Blöcke tiefes Pult, Platte und
+    Front lagen flach am Boden): Fenstermitte jetzt mindestens 1,5 über dem Boden, mehr als 3 feste Blöcke vor der
+    Wand gelten als Boden (eigenes Pult). Schon falsch aufgestellte Automaten mit `/casino slots entfernen` abbauen
+    und neu setzen
   - [x] **Pause-Menü: „KUBY NETWORK“** (Besitzer 07.12.: „Kuby Network bitte“): unter KUBY steht NETWORK in Silber
     wie bei den Scoreboard-Logos, fest für alle Modi (Wahl des Besitzers: kein Neuladen beim Moduswechsel)
   - [x] **Changelog nach jedem Update** (Besitzer 07.12.): `changelog.yml` im Plugin (kommt mit jedem Update mit),
