@@ -47,14 +47,15 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Filz-Tablett (12 Felder), rechts das blaue des Partners. **Neu: Geld mit anbieten** über drei Münz-Knöpfe (+100,
     +1.000, +10.000; Rechtsklick nimmt weg, Shift x10, Klick auf die Schale nimmt alles zurück), abgebucht erst beim
     Abschluss und vorher geprüft. Unten breite Knöpfe Annehmen, Status, Abbrechen. Ohne Pack wie bisher mit Glas
-  - [~] Öffnen-Animation flüssiger: Vorhang im Shader (ein Paket, der Client rechnet jedes Bild selbst aus der Spielzeit,
+  - [x] Öffnen-Animation flüssiger: Vorhang im Shader (ein Paket, der Client rechnet jedes Bild selbst aus der Spielzeit,
     also volle Bildrate statt 4 Server-Bilder). Im Test-Client nachgewiesen: Zeitlupe (4 s, `/kubytest menu <Spieler>
     x10`) und stehende Bilder (`/kubytest menu <Spieler> 0.3`) zeigen die schräge Welle mit goldener Lichtkante. Dabei
     gefunden: einzelne Teile (Bank, Glücksrad, Texte) lagen über dem Vorhang. Der Client zeichnet Menüs ohne Tiefentest,
     legt jede Textzeile in eine Ebene über den Zeilen, deren Rahmen sie schneidet, und sortiert in einer Ebene nach
     Pipeline und Textur. Neu: der Vorhang ist ein TrueType-Zeichen (`kuby:curtain`, `tools/build_curtain_font.py`,
     Graustufen-Pipeline nach allen anderen Glyphen, Shader `rendertype_text_intensity`) und seine Zeile trägt ein
-    unsichtbares 512-px-Rahmenzeichen, damit sie in die oberste Ebene kommt. Rückfall ohne Shader: `ui.open-animation-art: bilder`
+    unsichtbares 512-px-Rahmenzeichen, damit sie in die oberste Ebene kommt. Im Test-Client geprüft: bei 0 % ist das
+    ganze Menü bedeckt, die Kante sitzt pixelgenau auf dem Menürahmen. Rückfall ohne Shader: `ui.open-animation-art: bilder`
 - [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
   gegen Juwelen“). Alle Keys sind virtuell und gelten im Modus (`/keys`, `/crate`). Quellen je Modus:
   - Quests (Survival, SMP, Skyblock): optionales 9. Feld `key:art:N` (mehrere mit Komma). Alle Wochenaufträge geben einen
