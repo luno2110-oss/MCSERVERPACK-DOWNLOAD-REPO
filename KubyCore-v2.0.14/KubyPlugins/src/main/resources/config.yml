@@ -489,6 +489,9 @@ casino:
   plinko:                       # Plinko-Bretter (/casino plinko automat [Größe]), Rückfluss je Risiko rund 96 %
     min-bet: 10
     max-bet: 5000               # eigener Einsatz bis hierhin (nach dem ersten Jackpot dreifach)
+  billard:                      # Billardtische (/casino billard tisch), 8-Ball 1 gegen 1 um Chips (07.12.)
+    rake: 0.05                  # Hausanteil vom Topf (beide Einsätze), der Sieger bekommt den Rest
+    zug-sekunden: 45            # Zeit je Zug, abgelaufen = Foul, zweimal = verloren
   rennen:                       # Pferderennen-Bildschirm (/casino rennen bildschirm [Größe]), Quoten mit 5 % Hausvorteil
     wait-seconds: 25            # Countdown ab der ersten Wette
     min-bet: 10

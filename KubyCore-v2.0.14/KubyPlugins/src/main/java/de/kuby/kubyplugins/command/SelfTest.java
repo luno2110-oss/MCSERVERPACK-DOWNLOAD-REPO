@@ -163,6 +163,50 @@ final class SelfTest {
         }
         canvas.accept("Plinko leer, eigener Einsatz", () -> CasinoScreens.plinko(new CasinoScreens.PlinkoView(0, de.kuby.kubyplugins.casino.Plinko.Risk.MITTEL,
                 2500, new long[]{10, 50, 100, 500, 1000, 5000, 15000}, -1, "Wähle Risiko und Einsatz, dann BALL", List.of(), 10, 15_000), pla));
+        // Billard (8-Ball, 07.12.): Dialog in allen Zuständen, dazu Physik und Regeln ohne Welt
+        CasinoScreens.BillardActions bla = new CasinoScreens.BillardActions() {
+            public Consumer<Player> stake(int i) { return NO; }
+            public Consumer<Player> accept() { return NO; }
+            public Consumer<Player> withdraw() { return NO; }
+            public Consumer<Player> resign() { return NO; }
+        };
+        long[] bst = de.kuby.kubyplugins.casino.BilliardService.STAKES;
+        String[] bn = {"Wwwwwwwwwwwwwwww", "Spieler_Zwei"};
+        canvas.accept("Billard frei", () -> CasinoScreens.billard(new CasinoScreens.BillardView(12_345_678, "8-Ball · 1 gegen 1 um Chips", 0, bst,
+                0, 0, 5, new String[2], new String[2], new int[2], -1), bla));
+        canvas.accept("Billard annehmen", () -> CasinoScreens.billard(new CasinoScreens.BillardView(900, bn[0] + " sucht einen Gegner", 1, bst,
+                50_000, 95_000, 5, bn, new String[2], new int[2], -1), bla));
+        canvas.accept("Billard wartet", () -> CasinoScreens.billard(new CasinoScreens.BillardView(900, "Du wartest auf einen Gegner", 2, bst,
+                1_000, 1_900, 5, bn, new String[2], new int[2], -1), bla));
+        canvas.accept("Billard Partie", () -> CasinoScreens.billard(new CasinoScreens.BillardView(900, "Am Zug: " + bn[1], 4, bst,
+                10_000, 19_000, 5, bn, new String[]{"Volle (1–7)", "Halbe (9–15)"}, new int[]{0, 5}, 1), bla));
+        {
+            java.util.Random r = new java.util.Random(7);
+            de.kuby.kubyplugins.casino.Pool8 g = new de.kuby.kubyplugins.casino.Pool8(r);
+            if (!g.place(de.kuby.kubyplugins.casino.Pool8.HEAD_X, 0)) fails.add("Billard: Weiße lässt sich zum Anstoß nicht setzen");
+            g.shoot(1, 0.003, 1.0);
+            int t = 0;
+            while (g.tick() && t < 1200) t++;
+            if (t >= 1200) fails.add("Billard: Kugeln kommen nach dem Anstoß nicht zur Ruhe");
+            g.finish();
+            for (de.kuby.kubyplugins.casino.Pool8.Ball b : g.balls) {
+                if (!b.in && (Math.abs(b.x) > de.kuby.kubyplugins.casino.Pool8.L / 2 + 1e-3 || Math.abs(b.y) > de.kuby.kubyplugins.casino.Pool8.W / 2 + 1e-3)) {
+                    fails.add("Billard: Kugel " + b.n + " liegt nach dem Anstoß außerhalb des Tisches");
+                }
+            }
+            if (g.phase == de.kuby.kubyplugins.casino.Pool8.Phase.OVER) fails.add("Billard: der Anstoß beendet die Partie");
+            // Weiße direkt in die Ecktasche: Foul, Wechsel, Gegner hat die Kugel in der Hand
+            de.kuby.kubyplugins.casino.Pool8 f = new de.kuby.kubyplugins.casino.Pool8(new java.util.Random(3));
+            f.place(-1.0, -0.4);
+            double[] pk = de.kuby.kubyplugins.casino.Pool8.POCKETS[0];
+            f.shoot(pk[0] + 1.0, pk[1] + 0.4, 0.5);
+            t = 0;
+            while (f.tick() && t < 1200) t++;
+            de.kuby.kubyplugins.casino.Pool8.Shot sh = f.finish();
+            if (!sh.foul() || f.turn != 1 || !f.ballInHand || f.cue().in) {
+                fails.add("Billard: versenkte Weiße ist kein Foul mit Wechsel und Kugel in der Hand (Foul " + sh.foul() + ", am Zug " + f.turn + ")");
+            }
+        }
         FriendsScreen.Actions fa = new FriendsScreen.Actions() {
             public Consumer<Player> tab(FriendsScreen.Tab t, boolean sent) { return NO; }
             public Consumer<Player> accept(String n) { return NO; }

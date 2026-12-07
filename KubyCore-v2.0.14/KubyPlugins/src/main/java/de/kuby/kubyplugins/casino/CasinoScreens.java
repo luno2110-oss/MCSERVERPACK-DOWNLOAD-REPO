@@ -563,6 +563,111 @@ public final class CasinoScreens {
     }
 
     // =================================================================================================================
+    // Billard (8-Ball, 07.12.)
+    // =================================================================================================================
+
+    /**
+     * @param mode 0 Tisch frei, 1 jemand wartet (annehmen), 2 ich warte, 3 Partie läuft (zuschauen), 4 ich spiele
+     * @param names  Spieler (Sitz 0 und 1), groups Gruppe als Text, left übrige Kugeln, turn Sitz am Zug (−1 = keiner)
+     */
+    public record BillardView(long chips, String status, int mode, long[] stakes, long stake, long prize, long rakePct,
+                              String[] names, String[] groups, int[] left, int turn) {}
+
+    public interface BillardActions {
+        Consumer<Player> stake(int index);
+
+        Consumer<Player> accept();
+
+        Consumer<Player> withdraw();
+
+        Consumer<Player> resign();
+    }
+
+    private static final String[] BILLARD_CHIP = {"blue", "green", "black", "purple", "gold", "pink"};
+
+    public static Canvas billard(BillardView v, BillardActions a) {
+        Canvas c = new Canvas(W).heading("Billard", TextColor.color(0x7FE08A));
+        head(c, KitData.Icon.BILLARD_BIG, "BILLARD", v.status());
+        int nw = Canvas.width(num(v.chips()), true);
+        int lx = Math.min(315, 378 - nw - 4 - Canvas.width("Chips", false));
+        c.smallIcon(lx - 16, 21, KitData.SmallIcon.S_CHIP_RED);
+        c.text(lx, 16, "Deine", GRAY);
+        c.text(lx, 26, "Chips", GRAY);
+        c.textRight(378, 21, num(v.chips()), GOLD, true);
+
+        int y = 54;
+        switch (v.mode()) {
+            case 0 -> {
+                c.box(0, y, W, 60, KitData.Box.FELT);
+                c.text(12, y + 8, Canvas.caps("Herausfordern"), WHITE, true);
+                c.textRight(378, y + 8, "Einsatz je Spieler wählen", GRAY, false);
+                for (int i = 0; i < v.stakes().length; i++) {
+                    int cx = 40 + i * 62;
+                    long s = v.stakes()[i];
+                    c.smallIcon(cx - 9, y + 22, small("c_" + BILLARD_CHIP[Math.min(i, BILLARD_CHIP.length - 1)]));
+                    c.textCenter(cx + 1, y + 44, shortNum(s), GOLD_SOFT, true);
+                    c.action(cx - 28, y + 18, 56, 36, a.stake(i), tip("<white>Herausfordern um " + num(s) + " Chips",
+                            "<gray>Dein Einsatz liegt beim Tisch, bis jemand annimmt.",
+                            "<gray>Sieger bekommt <#F2DA90>" + num(2 * s - Math.round(2 * s * v.rakePct() / 100.0)) + " Chips"));
+                }
+                y += 63;
+            }
+            case 1, 2 -> {
+                c.box(0, y, W, 58, KitData.Box.FELT);
+                String who = v.mode() == 1 ? v.names()[0] + " fordert heraus" : "Du wartest auf einen Gegner";
+                c.text(12, y + 8, Canvas.fit(who, true, 360), WHITE, true);
+                c.text(12, y + 21, List.of(Canvas.Span.of("Einsatz ", GRAY), Canvas.Span.bold(num(v.stake()), GOLD),
+                        Canvas.Span.of(" Chips je Spieler · Sieger bekommt ", GRAY), Canvas.Span.bold(num(v.prize()), GOLD)));
+                if (v.mode() == 1) {
+                    c.smallButton(12, y + 36, 170, KitData.Small.GREEN, "Annehmen (" + shortNum(v.stake()) + ")", ON_GREEN, true);
+                    c.action(12, y + 36, 170, 16, a.accept(), tip("<white>Partie starten", "<gray>Kostet " + num(v.stake()) + " Chips,",
+                            "<gray>der Anstoß wird ausgelost."));
+                } else {
+                    c.smallButton(12, y + 36, 170, KitData.Small.DARK, "Zurückziehen", RED, true);
+                    c.action(12, y + 36, 170, 16, a.withdraw(), tip("<white>Herausforderung zurückziehen", "<gray>Dein Einsatz kommt zurück."));
+                }
+                y += 61;
+            }
+            default -> {
+                c.box(0, y, W, 58, KitData.Box.FELT);
+                c.text(12, y + 8, Canvas.caps("Partie"), WHITE, true);
+                c.textRight(378, y + 8, List.of(Canvas.Span.of("um ", GRAY), Canvas.Span.bold(num(v.stake()), GOLD), Canvas.Span.of(" je Spieler", GRAY)));
+                for (int i = 0; i < 2; i++) {
+                    int ry = y + 21 + i * 15;
+                    boolean on = v.turn() == i;
+                    c.text(12, ry, (on ? "▶ " : "   ") + Canvas.fit(v.names()[i] == null ? "–" : v.names()[i], true, 150), on ? GOLD : LIGHT, on);
+                    String g = v.groups()[i] == null ? "" : v.groups()[i];
+                    c.text(180, ry, g, GRAY, false);
+                    if (g.startsWith("Volle") || g.startsWith("Halbe")) {
+                        c.textRight(378, ry, v.left()[i] == 0 ? "jetzt die 8" : "noch " + v.left()[i], LIGHT, false);
+                    }
+                }
+                y += 61;
+                if (v.mode() == 4) {
+                    c.smallButton(0, y, 150, KitData.Small.DARK, "Aufgeben", RED, true);
+                    c.action(0, y, 150, 16, a.resign(), tip("<white>Partie aufgeben", "<gray>Dein Gegner gewinnt den Topf."));
+                    c.textRight(378, y + 4, "Auch: /casino billard aufgeben", GRAY, false);
+                    y += 19;
+                }
+            }
+        }
+
+        // So geht's
+        String[] rules = {
+                "Zielen: auf den Filz schauen, der Queue zeigt dorthin.",
+                "Schleichen halten lädt die Kraft, loslassen stößt.",
+                "Erst deine Gruppe (Volle 1–7 oder Halbe 9–15), dann die 8.",
+                "Foul (Weiße versenkt, falsche Kugel, keine Bande): Gegner legt die Weiße.",
+                "Je Zug 45 Sekunden. Wer geht oder aufgibt, verliert den Topf."};
+        int h = 22 + rules.length * 11;
+        c.box(0, y, W, h, KitData.Box.CASINO_DARK);
+        c.text(12, y + 8, Canvas.caps("So geht's"), WHITE, true);
+        c.textRight(378, y + 8, List.of(Canvas.Span.of("Haus ", GRAY), Canvas.Span.bold(v.rakePct() + " %", GOLD), Canvas.Span.of(" vom Topf", GRAY)));
+        for (int i = 0; i < rules.length; i++) c.text(12, y + 21 + i * 11, rules[i], LIGHT);
+        return c;
+    }
+
+    // =================================================================================================================
     // Pferderennen (v2.05)
     // =================================================================================================================
 

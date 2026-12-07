@@ -1130,5 +1130,10 @@ def build(out):
     import build_wheel
     if out:
         build_wheel.write(out)
-    big = [(n, f()) for n, f in BIG] + [("plinko_big", build_plinko.icon()), ("race_big", build_race.icon())]
+    # Billard (8-Ball, 07.12.): Kugeln bb_0..15, Filz, Banden, Taschen, Queue und das Dialog-Icon
+    import build_billard
+    if out:
+        build_billard.write(out)
+    big = [(n, f()) for n, f in BIG] + [("plinko_big", build_plinko.icon()), ("race_big", build_race.icon()),
+                                        ("billard_big", build_billard.icon())]
     return ([(n, f()) for n, f in ICONS16], small, big)

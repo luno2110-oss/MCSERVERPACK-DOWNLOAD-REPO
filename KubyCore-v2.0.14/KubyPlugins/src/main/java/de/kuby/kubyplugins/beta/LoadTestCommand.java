@@ -379,7 +379,7 @@ public final class LoadTestCommand implements CommandExecutor {
         p.teleport(back);
         plugin.getLogger().info("[Inventar-Test] " + (ok ? "OK" : "FEHLER") + " " + String.join(" | ", res));
     }
-    private static Location camBj, camRl, camPk, camSlots, camSlotsKlein, camSlotsVulkan, camSlotsPult, camPlinko, camRennen, camCrash, camBjRot, camBjVio, camPkRot, camPkVio,
+    private static Location camBj, camRl, camPk, camSlots, camSlotsKlein, camSlotsVulkan, camSlotsPult, camBillard, camPlinko, camRennen, camCrash, camBjRot, camBjVio, camPkRot, camPkVio,
             camRad, camLeute;
 
     /** Kamera-Punkte für Screenshots aus dem echten Client (CI "Client-Bilder"). */
@@ -471,6 +471,12 @@ public final class LoadTestCommand implements CommandExecutor {
                 if (camPlinko == null) return;
                 from = camPlinko.clone().add(-0.5, -1.0, 1.9);
                 to = camPlinko.clone().add(0.1, -1.55, 0);
+            }
+            case "billard" -> {
+                // Billardtisch (07.12.) schräg von vorn oben: Rahmen, Taschen, Kugeln im Dreieck, Queue an der Weißen
+                if (camBillard == null) return;
+                from = camBillard.clone().add(1.6, 2.3, 3.1);
+                to = camBillard.clone().add(0.2, 0.8, 0);
             }
             case "slots_pult" -> {
                 // Vulkan auf einem Pult aus Deepslate, schräg von der Seite: Unterbau deckt die Blöcke ab
@@ -785,6 +791,10 @@ public final class LoadTestCommand implements CommandExecutor {
                 camSlotsPult = slotF;
             }
             plugin.plinko().testBoard("kplinko", camPlinko, 0f, 0.8);
+            // Billard (07.12.): eigene Fläche westlich hinter der Rennwand, Längsseite zur Kamera (+z)
+            flatten(w, gx - 31, gx - 17, gz - 6, gz + 7, (int) gy);
+            camBillard = new Location(w, gx - 23.5, gy, gz + 0.5);
+            plugin.billard().testTable("kbillard", camBillard, 0f);
             plugin.race().testBoard(camRennen, -90f, 0.7);
             plugin.wheel().testBoard("krad", camRad, 90f, 0.9);
             // Glücksrad-Info (07.12.) neben der Bühne, Schrift zur Kamera (Westen)

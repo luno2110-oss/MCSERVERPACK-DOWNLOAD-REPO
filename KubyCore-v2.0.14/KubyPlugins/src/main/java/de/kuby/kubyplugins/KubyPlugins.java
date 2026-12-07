@@ -149,6 +149,7 @@ public final class KubyPlugins extends JavaPlugin {
     private de.kuby.kubyplugins.casino.SlotsService slots;
     private de.kuby.kubyplugins.casino.CrashGame crash;
     private de.kuby.kubyplugins.casino.PlinkoService plinko;
+    private de.kuby.kubyplugins.casino.BilliardService billard;
     private de.kuby.kubyplugins.casino.WheelService wheel;
     private de.kuby.kubyplugins.casino.RaceService race;
     private de.kuby.kubyplugins.casino.CasinoHolos casinoHolos;
@@ -311,6 +312,7 @@ public final class KubyPlugins extends JavaPlugin {
         slots = new de.kuby.kubyplugins.casino.SlotsService(this);
         crash = new de.kuby.kubyplugins.casino.CrashGame(this);
         plinko = new de.kuby.kubyplugins.casino.PlinkoService(this);
+        billard = new de.kuby.kubyplugins.casino.BilliardService(this);
         wheel = new de.kuby.kubyplugins.casino.WheelService(this);
         race = new de.kuby.kubyplugins.casino.RaceService(this);
         casinoHolos = new de.kuby.kubyplugins.casino.CasinoHolos(this);
@@ -614,6 +616,7 @@ public final class KubyPlugins extends JavaPlugin {
         getServer().getPluginManager().registerEvents(slots, this);
         getServer().getPluginManager().registerEvents(crash, this);
         getServer().getPluginManager().registerEvents(plinko, this);
+        getServer().getPluginManager().registerEvents(billard, this);
         getServer().getPluginManager().registerEvents(wheel, this);
         getServer().getPluginManager().registerEvents(race, this);
         getServer().getPluginManager().registerEvents(casinoHolos, this);
@@ -632,6 +635,7 @@ public final class KubyPlugins extends JavaPlugin {
             slots.respawn();
             crash.respawn();
             plinko.respawn();
+            billard.respawn();
             wheel.respawn();
             race.respawn();
             casinoHolos.respawnAll();
@@ -691,6 +695,7 @@ public final class KubyPlugins extends JavaPlugin {
         slots.shutdown();
         crash.shutdown();
         plinko.shutdown();
+        if (billard != null) billard.shutdown();
         wheel.shutdown();
         race.shutdown();
         casinoHolos.shutdown();
@@ -1184,6 +1189,7 @@ public final class KubyPlugins extends JavaPlugin {
     public de.kuby.kubyplugins.casino.SlotsService slots() { return slots; }
     public de.kuby.kubyplugins.casino.CrashGame crash() { return crash; }
     public de.kuby.kubyplugins.casino.PlinkoService plinko() { return plinko; }
+    public de.kuby.kubyplugins.casino.BilliardService billard() { return billard; }
 
     /** Glücksrad im Casino (v2.07): alle 6 Stunden ein Gratis-Dreh. */
     public de.kuby.kubyplugins.casino.WheelService wheel() { return wheel; }

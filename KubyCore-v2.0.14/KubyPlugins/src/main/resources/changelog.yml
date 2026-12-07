@@ -13,6 +13,25 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-07e"
+    datum: "07.12.2026"
+    titel: "Neu im Casino: Billard"
+    abschnitte:
+      - name: "Billard"
+        farbe: gruen
+        punkte:
+          - "8-Ball 1 gegen 1 um Chips: Tisch anklicken, Einsatz wählen, Gegner nimmt an"
+          - "Zielen mit dem Blick auf den Filz, Zielhilfe zeigt Laufweg und Geisterkugel"
+          - "Schleichen halten lädt die Kraft, loslassen stößt"
+          - "Echte Regeln: Volle oder Halbe, Fouls mit Kugel in der Hand, zum Schluss die 8"
+          - "Der Sieger bekommt beide Einsätze (abzüglich 5 % fürs Haus)"
+      - name: "Admin"
+        farbe: rot
+        admin: true
+        punkte:
+          - "Billardtisch: /casino billard tisch (erscheint 1,6 Blöcke vor dir), entfernen, liste"
+          - "Casino-Admin → Tische → Billard: verschieben, drehen, Hausanteil und Zeit je Zug"
+          - "Der Tisch hat keine Kollision: bei Bedarf Barrieren darunter setzen"
   - id: "2026-12-07d"
     datum: "07.12.2026"
     titel: "Kosmetik"

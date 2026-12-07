@@ -198,9 +198,27 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [x] **Gewinn-Klänge bei drei Gleichen abgeschnitten** (Besitzer 07.12.: „wirkt unnatürlich“): Das Kino stoppte am Ende
     jeder Szene alle Klänge (MASTER), bei drei Gleichen läuft immer die Spannungsszene. Jetzt stoppt es bei normalem Ende nur
     eigene Klänge, die schon über 3 s laufen; Gewinn-Klänge klingen aus. Abbruch stoppt weiter alles.
-  - [ ] **Billard** als neues Casino-Spiel (Besitzer 07.12.: „mir würde nur Billiard einfallen“, dann „erstmal normales
-    1 gegen 1 um Chips, normales Billard, also 8-Ball“): Tisch aus Displays,
-    Queue zielen und Stoßkraft, Kugel-Physik, Einsatz in Chips. Kommt als eigener Schritt
+  - [x] **Billard** als neues Casino-Spiel (Besitzer 07.12.: „mir würde nur Billiard einfallen“, dann „erstmal normales
+    1 gegen 1 um Chips, normales Billard, also 8-Ball“), **im Spiel noch ungetestet**:
+    - Tisch aus Anzeigen (`casino/BilliardTable.java`): Nussholz-Beine mit Goldfuß, Zarge, grüner Filz, Banden, Rahmen mit
+      Goldkante und Rauten, sechs Taschen mit Lederbeutel, Schild darüber; Kugeln als Bilder (`bb_0..15`), Queue aus
+      Ahorn-Schaft und Ebenholz-Griff. Grafik: `tools/build_billard.py` (über `build_casino.py`), Dialog-Icon `billard_big`
+    - Physik und Regeln ohne Bukkit (`casino/Pool8.java`): Reibung, fast elastische Stöße, Banden, Taschen mit Mund;
+      8-Ball nach WPA vereinfacht (Anstoß hinter der Kopflinie, offener Tisch, Gruppen, Fouls: Weiße versenkt, keine
+      Kugel, falsche Kugel zuerst, keine Bande; Kugel in der Hand nach Foul; 8 zu früh oder mit Foul = verloren; 8 beim
+      Anstoß wird wieder aufgesetzt)
+    - Ablauf (`casino/BilliardService.java`): Klick auf freien Tisch → Einsatz 100 bis 50.000 wählen (Chips liegen beim
+      Tisch, `billard.yml` escrow, nach Absturz zurück) → zweiter Spieler nimmt an, Anstoß ausgelost. Zielen: auf den
+      Filz schauen (Queue, Zielhilfe nur für den Schützen: Linie, Geisterkugel, Laufweg der getroffenen Kugel);
+      Schleichen halten lädt die Kraft (pendelt, Balken in der Actionbar), loslassen stößt. Weiße in der Hand folgt dem
+      Blick, Schleichen oder Rechtsklick legt sie hin. 45 s je Zug (Foul), zweimal = verloren; Verlassen/Aufgeben =
+      verloren. Sieger bekommt beide Einsätze minus 5 % (`casino.billard.rake`), Casino-Statistik „Billard“
+    - Admin: `/casino billard tisch|entfernen|liste`, Casino-Admin unter „Tische“ (verschieben, drehen, Rake, Zugzeit);
+      Spieler: `/casino billard`, `/casino billard aufgeben`. Der Tisch hat keine Kollision (bei Bedarf Barrieren)
+    - SELFTEST: vier Dialog-Zustände, Anstoß kommt zur Ruhe und bleibt auf dem Tisch, versenkte Weiße = Foul mit
+      Wechsel. Kamera `billard` in den Client-Bildern
+    - [ ] Besitzer testet eine Partie zu zweit (Zielen mit Blick, Schleichen-Stoß, Gefühl der Kraft, Klänge)
+    - [ ] Später: Turniere, Zuschauer-Wetten, eigener Queue im Chip-Shop
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
     - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,
