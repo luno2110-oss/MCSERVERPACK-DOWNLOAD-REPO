@@ -184,7 +184,12 @@ def show_plan(server, plan, stale, geyser, src, stand):
     print("Server: %s (%s), Status: %s" % (server.get("name"), server["id"], STATUS.get(server["status"], server["status"])))
     print("Quelle: %s%s" % (src, ("  (Commit %s)" % stand) if stand else ""))
     for what, path, size, old in plan:
-        print("  %-9s %-60s %8.1f KB%s" % (what, path, size / 1024, ("  (vorher %.1f KB)" % (old / 1024)) if old else ""))
+        note = ""
+        if old == size:
+            note = "  (vorher gleich groß, Inhalt kann trotzdem neu sein)"
+        elif old is not None:
+            note = "  (vorher %.1f KB)" % (old / 1024)
+        print("  %-9s %-60s %8.1f KB%s" % (what, path, size / 1024, note))
     for n in stale:
         print("  löschen   plugins/%s  (alter Name)" % n)
     if not geyser:
