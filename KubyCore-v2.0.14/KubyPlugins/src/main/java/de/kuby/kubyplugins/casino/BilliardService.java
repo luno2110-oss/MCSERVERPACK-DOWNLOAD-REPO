@@ -660,6 +660,11 @@ public final class BilliardService implements Placeable, Listener {
             confirm(p, t, m);
             return;
         }
+        if (m != null && m.state == State.PLAY && !m.placing && m.seat(p.getUniqueId()) == m.g.turn) {
+            // Schütze klickt (z. B. um zu stoßen): kein Fenster mitten im Zielen, nur der Hinweis
+            p.sendActionBar(Msg.parse("<white>Schleichen halten</white> <gray>lädt die Kraft, <white>loslassen</white> <gray>stößt · Aufgeben: /casino billard aufgeben"));
+            return;
+        }
         String blocked = plugin.casino().checkMode(p);
         if (blocked != null) {
             CasinoText.error(p, blocked);
