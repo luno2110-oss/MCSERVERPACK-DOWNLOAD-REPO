@@ -79,12 +79,26 @@ public final class SurvivalHud implements Listener {
         return false;
     }
 
+    /** Spieler in einer Kino-Szene: danach wird die Leiste einmal ganz neu aufgebaut. */
+    private final java.util.Set<UUID> inScene = new java.util.HashSet<>();
+
     private void tick() {
         for (Player p : Bukkit.getOnlinePlayers()) {
             UUID id = p.getUniqueId();
-            // Während einer Kino-Szene nichts anfassen: die Szene blendet unsere Leisten aus und am Ende genau diese wieder
-            // ein. Früher wurden sie hier entfernt und neu gebaut – nach jeder Szene stand die Leiste dann doppelt da.
-            if (de.kuby.kubyplugins.cinema.Cinema.busy(id)) continue;
+            if (de.kuby.kubyplugins.cinema.Cinema.busy(id)) {
+                inScene.add(id);
+                continue;
+            }
+            if (inScene.remove(id)) {
+                // Die Szene zeigt am Ende unsere Balken in beliebiger Reihenfolge wieder (Besitzer 07.12.: „nach der
+                // Animation verschiebt sich die Leiste nach unten“): alles weg und in der richtigen Reihenfolge neu
+                BossBar old = bars.remove(id);
+                if (old != null) p.hideBossBar(old);
+                for (Row r : rows.getOrDefault(id, List.of())) p.hideBossBar(r.bar());
+                rows.remove(id);
+                BossBar sp = spacers.remove(id);
+                if (sp != null) p.hideBossBar(sp);
+            }
             BossBar bar = bars.get(id);
             boolean added = false;
             if (!wants(p)) {
@@ -172,6 +186,8 @@ public final class SurvivalHud implements Listener {
             }
             if (fresh.isEmpty()) rows.remove(id);
             else rows.put(id, fresh);
+            // Goldene Zeit (Casino) gehört unter die Leiste und ihre Balken
+            if (core.casinoPlay() != null) core.casinoPlay().rebarGolden(p);
             return;
         }
         for (int i = 0; i < have.size(); i++) {
@@ -188,6 +204,7 @@ public final class SurvivalHud implements Listener {
         bars.remove(id);
         rows.remove(id);
         spacers.remove(id);
+        inScene.remove(id);
     }
 
     public void shutdown() {

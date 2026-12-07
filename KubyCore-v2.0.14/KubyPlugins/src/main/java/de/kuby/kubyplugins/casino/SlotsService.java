@@ -372,6 +372,9 @@ public final class SlotsService implements Placeable, Listener {
         de.kuby.kubyplugins.cinema.Cinema.Options o = new de.kuby.kubyplugins.cinema.Cinema.Options();
         o.anchor = s.machine.center();
         o.skippable = false;
+        // Sitz (unsichtbarer Rüstungsständer) ausblenden: im Zuschauermodus der Szene sah man ihn sonst durchscheinend
+        var seatStand = s.machine.seat();
+        if (seatStand != null) o.shared.add(seatStand);
         o.onEnd = (pp, res) -> {
             // zurück auf den Hocker
             if (!pp.isOnline() || pp.getVehicle() != null) return;

@@ -357,8 +357,9 @@ public final class Cinema implements Listener {
 
     private void actor(Run r, Frame f) {
         if (f.actor == null) {
+            // ausblenden statt unsichtbar: Zuschauer (die Szene läuft im Zuschauermodus) sehen Unsichtbares durchscheinend
             if (r.actor != null && !r.hidden) {
-                r.actor.setInvisible(true);
+                r.p.hideEntity(plugin, r.actor);
                 r.hidden = true;
             }
             return;
@@ -385,7 +386,7 @@ public final class Cinema implements Listener {
             r.p.showEntity(plugin, r.actor);
         }
         if (r.hidden) {
-            r.actor.setInvisible(false);
+            r.p.showEntity(plugin, r.actor);
             r.hidden = false;
         }
         r.actor.teleport(l);

@@ -293,10 +293,22 @@ public final class CasinoPlay {
         goldenBar.setTitle("§6§l✦ GOLDENE ZEIT ✦ §r§eGewinne x" + fmt(goldenFactor()) + " §7· noch §f" + goldenMinutes() / 60 + ":"
                 + String.format(Locale.ROOT, "%02d", goldenMinutes() % 60) + " h");
         for (Player p : Bukkit.getOnlinePlayers()) {
-            boolean in = plugin.casino() != null && plugin.casino().inActiveCasino(p.getLocation());
+            // während einer Kino-Szene ausgeblendet wie alle anderen Balken
+            boolean in = plugin.casino() != null && plugin.casino().inActiveCasino(p.getLocation())
+                    && !de.kuby.kubyplugins.cinema.Cinema.busy(p.getUniqueId());
             if (in && !goldenBar.getPlayers().contains(p)) goldenBar.addPlayer(p);
             else if (!in && goldenBar.getPlayers().contains(p)) goldenBar.removePlayer(p);
         }
+    }
+
+    /**
+     * Setzt den Balken „Goldene Zeit“ wieder unter alle anderen Balken (der Client zeigt Bossbars in der Reihenfolge, in
+     * der sie kamen). Die Leiste ruft das nach jedem Neuaufbau auf, sonst stand Goldene Zeit nach einer Szene oben.
+     */
+    public void rebarGolden(Player p) {
+        if (goldenBar == null || !goldenBar.getPlayers().contains(p)) return;
+        goldenBar.removePlayer(p);
+        goldenBar.addPlayer(p);
     }
 
     public void shutdown() {

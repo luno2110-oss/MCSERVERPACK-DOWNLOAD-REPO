@@ -167,6 +167,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     „Knapp!“-Zeile zeigen ihn. Gespeichert unter `jackpots.<id>` in slots-automaten.yml; schon aufgestellte Automaten
     starten mit dem alten gemeinsamen Stand, neue mit `casino.slots.jackpot-start`. Die Meldung nennt den Automaten.
     `/casino slots jackpot [Betrag]` gilt für den nächsten Automaten (6 Blöcke), `… <Betrag> alle` für alle
+  - [x] **Slots-Szene „Knapp“: Rüstungsständer und verrutschte Leiste** (Besitzer 07.12. mit Bild): In der Szene (Zuschauermodus)
+    sah man den unsichtbaren Sitz-Rüstungsständer durchscheinend, jetzt für den Spieler ausgeblendet; auch der
+    Kino-Darsteller wird ausgeblendet statt unsichtbar gemacht. Nach der Szene kamen die Bossbars in beliebiger
+    Reihenfolge zurück (Goldene Zeit oben, Leiste darunter): die Survival-Leiste baut sich danach einmal ganz neu auf,
+    Goldene Zeit ist während der Szene aus und steht danach wieder unter Leiste und Quest-Balken
   - [x] **Pause-Menü: „KUBY NETWORK“** (Besitzer 07.12.: „Kuby Network bitte“): unter KUBY steht NETWORK in Silber
     wie bei den Scoreboard-Logos, fest für alle Modi (Wahl des Besitzers: kein Neuladen beim Moduswechsel)
   - [x] **Changelog nach jedem Update** (Besitzer 07.12.): `changelog.yml` im Plugin (kommt mit jedem Update mit),
