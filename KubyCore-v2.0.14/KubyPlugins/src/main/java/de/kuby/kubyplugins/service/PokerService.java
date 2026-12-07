@@ -209,9 +209,15 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
 
     /** Tisch setzen: Mitte = Block unter dem Admin, Dealerin an der Seite, auf die er schaut (Blick zur Mitte). */
     public synchronized void setTable(Location at) {
-        if (desk != null) desk.removeAll();
         float yaw = Math.round((at.getYaw() + 180f) / 90f) * 90f;
-        tisch = at.getWorld().getName() + ";" + at.getBlockX() + ";" + at.getBlockY() + ";" + at.getBlockZ() + ";" + yaw;
+        placeExact(new Location(at.getWorld(), at.getBlockX() + 0.5, at.getBlockY(), at.getBlockZ() + 0.5), yaw, storedSize());
+    }
+
+    /** Tisch genau setzen (Casino-Admin, 07.12.): Mitte frei, Blick der Dealerin in beliebigem Winkel, Größe. */
+    private synchronized void placeExact(Location center, float yaw, double size) {
+        if (desk != null) desk.removeAll();
+        tisch = center.getWorld().getName() + ";" + Double.toString(center.getX()) + ";" + Double.toString(center.getY()) + ";"
+                + Double.toString(center.getZ()) + ";" + yaw + ";" + Double.toString(size);
         if (display != null) display.remove();
         display = null;
         desk = null;
@@ -224,9 +230,8 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         if (desk != null) return desk;
         Location t = table();
         if (t == null) return null;
-        String[] p = tisch.split(";");
-        float yaw = p.length > 4 ? Float.parseFloat(p[4]) : 0f;
-        desk = new de.kuby.kubyplugins.casino.PokerTable(plugin, tier == de.kuby.kubyplugins.casino.TableTier.GRUEN ? "pk" : tier == de.kuby.kubyplugins.casino.TableTier.ROT ? "pkr" : "pkv", t, yaw, ptag, pclick).tier(tier);
+        float yaw = storedYaw();
+        desk = new de.kuby.kubyplugins.casino.PokerTable(plugin, tier == de.kuby.kubyplugins.casino.TableTier.GRUEN ? "pk" : tier == de.kuby.kubyplugins.casino.TableTier.ROT ? "pkr" : "pkv", t, yaw, ptag, pclick).tier(tier).size(storedSize());
         return desk;
     }
 
@@ -1473,9 +1478,33 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         World w = Bukkit.getWorld(p[0]);
         if (w == null) return null;
         try {
-            return new Location(w, (int) Double.parseDouble(p[1]) + 0.5, (int) Double.parseDouble(p[2]), (int) Double.parseDouble(p[3]) + 0.5);
+            // alte Fassung: ganze Blockzahlen (Mitte = Block + 0,5); neue: genaue Mitte mit Nachkommastelle
+            if (!p[1].contains(".")) {
+                return new Location(w, (int) Double.parseDouble(p[1]) + 0.5, (int) Double.parseDouble(p[2]), (int) Double.parseDouble(p[3]) + 0.5);
+            }
+            return new Location(w, Double.parseDouble(p[1]), Double.parseDouble(p[2]), Double.parseDouble(p[3]));
         } catch (NumberFormatException e) {
             return null;
+        }
+    }
+
+    private float storedYaw() {
+        if (tisch == null) return 0f;
+        String[] p = tisch.split(";");
+        try {
+            return p.length > 4 ? Float.parseFloat(p[4]) : 0f;
+        } catch (NumberFormatException e) {
+            return 0f;
+        }
+    }
+
+    private double storedSize() {
+        if (tisch == null) return 1.0;
+        String[] p = tisch.split(";");
+        try {
+            return p.length > 5 ? Math.max(0.7, Math.min(1.6, Double.parseDouble(p[5]))) : 1.0;
+        } catch (NumberFormatException e) {
+            return 1.0;
         }
     }
 
@@ -1507,24 +1536,35 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
             case ROT -> "Pokertisch High Roller";
             case VIOLETT -> "Pokertisch Elite";
         } + (index > 1 ? " " + index : "");
-        return java.util.List.of(new de.kuby.kubyplugins.casino.Placeable.Piece("tisch", name, t, tableYaw(), Double.NaN,
+        return java.util.List.of(new de.kuby.kubyplugins.casino.Placeable.Piece("tisch", name, t, storedYaw(), storedSize(),
                 busy ? seats.size() + " am Tisch" : "frei", busy));
     }
 
-    /** Poker steht auf ganzen Blöcken: Verschieben in ganzen Blöcken, Drehen in 90°-Schritten. */
+    /** Frei verschieben (auch 0,1 und 0,5) und in beliebigen Schritten drehen (Casino-Admin: 15° und 90°, 07.12.). */
     @Override
     public synchronized String move(String id, double dx, double dy, double dz, float dyaw) {
         Location t = table();
         if (t == null) return "Kein Pokertisch aufgestellt.";
         if (!seats.isEmpty()) return "Am Tisch sitzen Spieler – erst wenn er leer ist.";
-        int bx = (int) Math.round(dx), by = (int) Math.round(dy), bz = (int) Math.round(dz);
-        float turn = Math.round(dyaw / 90f) * 90f;
-        if (bx == 0 && by == 0 && bz == 0 && turn == 0) return "Poker rückt nur ganze Blöcke und 90° (Schritt 1 wählen).";
-        Location n = t.clone().add(bx, by, bz);
-        // setTable dreht um 180° (Dealerin schaut zur Mitte): Blick so wählen, dass die neue Richtung herauskommt
-        n.setYaw(de.kuby.kubyplugins.casino.Placeable.norm(tableYaw() + turn - 180f));
-        setTable(n);
+        Location n = t.clone().add(dx, dy, dz);
+        placeExact(n, de.kuby.kubyplugins.casino.Placeable.norm(storedYaw() + dyaw), storedSize());
         return null;
+    }
+
+    @Override
+    public synchronized String resize(String id, double delta) {
+        Location t = table();
+        if (t == null) return "Kein Pokertisch aufgestellt.";
+        if (!seats.isEmpty()) return "Am Tisch sitzen Spieler – erst wenn er leer ist.";
+        double v = Math.round((storedSize() + delta) * 10) / 10.0;
+        if (v < 0.7 - 1e-9 || v > 1.6 + 1e-9) return "Größe geht von 0,7 bis 1,6.";
+        placeExact(t, storedYaw(), v);
+        return null;
+    }
+
+    @Override
+    public double sizeStep() {
+        return 0.1;
     }
 
     @Override

@@ -635,7 +635,7 @@ public final class CasinoAdmin {
                             i("casino.poker.turn-seconds", "Grün: Zeit je Zug (s)", 30, 5, 10, 180),
                             i("casino.poker-rot.turn-seconds", "Rot: Zeit je Zug (s)", 30, 5, 10, 180),
                             i("casino.poker-violett.turn-seconds", "Violett: Zeit je Zug (s)", 40, 5, 10, 180)),
-                    "Poker steht auf ganzen Blöcken: verschieben in ganzen Blöcken, drehen in 90°-Schritten, nur wenn niemand sitzt."),
+                    "Verschieben, drehen (15° oder 90°) und Größe ändern geht nur, wenn niemand am Tisch sitzt."),
             new Kind("slots", "Automaten", KitData.Icon.SLOT_BIG, "Slots", "Automaten an der Wand",
                     slotButtons(),
                     pl -> List.of(new Source(pl.slots(), null, null, false)),
@@ -920,8 +920,7 @@ public final class CasinoAdmin {
 
     /** Poker steht auf ganzen Blöcken: kleine Schritte auf 1 aufrunden. */
     private static double dx2(Source src, double d) {
-        if (src.p() instanceof PokerService && d != 0 && Math.abs(d) < 1) return Math.signum(d);
-        return d;
+        return d;   // Poker rückt seit 07.12. auch in 0,1 und 0,5
     }
 
     private static int parseInt(String s) {
@@ -1056,14 +1055,13 @@ public final class CasinoAdmin {
             else build(plugin, p);
             return;
         }
-        boolean poker = src.p() instanceof PokerService;
         TableTier tier = src.p() instanceof de.kuby.kubyplugins.casino.BlackjackService bj ? bj.tierOf(pc.id()) : null;
         String size = src.p().sizeStep() > 0 && !Double.isNaN(pc.size()) ? Placeable.short1(pc.size()) : null;
         String sub = Placeable.where(pc.at()) + " · Blick " + Math.round(pc.yaw()) + "°" + (pc.info() == null || pc.info().isEmpty() ? "" : " · " + pc.info());
         String hint = pc.busy() ? "Gerade in Benutzung: Verschieben geht erst danach." : k.hint();
         String name = pc.name() + (src.tier() != null && !pc.name().contains("High") && !pc.name().contains("Elite") && !src.tier().equals("Grün")
                 ? " · " + src.tier() : "");
-        show(p, piece(new PieceView(k.icon(), name, sub, poker ? Math.max(1, s.step) : s.step, poker, size, tier, src.floor(), s.armed,
+        show(p, piece(new PieceView(k.icon(), name, sub, s.step, false, size, tier, src.floor(), s.armed,
                 s.cat, hint, src.p().variantName(pc.id())), nav(plugin)));
     }
 

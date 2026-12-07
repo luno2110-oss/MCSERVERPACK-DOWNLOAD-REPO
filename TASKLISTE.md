@@ -130,6 +130,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     (Glücksrad → „Info“) oder `/casino gluecksrad info`, verschieben und entfernen wie jedes Teil, `info entfernen`
     - [ ] Client-CI-Bild der Test-Bühne ansehen (Info neben der Bühne)
   - [x] **Crash-Info zentriert** (Besitzer 07.12.): Zeilen jetzt mittig statt linksbündig
+  - [x] **Pokertisch frei aufstellen** (Besitzer 07.12.: „Rotation mit 15 Grad“, „die 0,1 und 0,5 Schritte
+    funktionieren nicht“, „Größe ändern“): Im Casino-Admin dreht der Pokertisch jetzt in 15°- und 90°-Schritten,
+    verschiebt in 0,1 / 0,5 / 1 / 5 (vorher wurde alles auf ganze Blöcke gerundet) und hat „Größe − / +“ von 0,7 bis
+    1,6 (Länge und Rundung des Tisches, Plätze rücken mit; Höhe, Karten und Chips bleiben). Alte Tische laden wie
+    bisher. Nur, wenn niemand am Tisch sitzt
+    - [ ] Besitzer prüft im Spiel: gedrehter Tisch (z. B. 15°/30°), Hinsetzen, Knöpfe auf dem Filz, Größe 0,7 und 1,6
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
     - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,

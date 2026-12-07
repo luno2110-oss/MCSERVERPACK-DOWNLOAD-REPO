@@ -46,8 +46,10 @@ public final class PokerTable {
     private static final double[] SEAT_T = {0.08, 0.2, 0.32, 0.68, 0.8, 0.92};
     static final double FELT_Y = 0.8;
     private static final double RIM_TOP = FELT_Y + 0.10;
-    private static final double S = 1.35;   // halbe Länge der geraden Seiten
-    private static final double R = 1.35;   // Radius der Enden
+    private static final double S0 = 1.35;   // halbe Länge der geraden Seiten (Größe 1)
+    private static final double R0 = 1.35;   // Radius der Enden (Größe 1)
+    /** Größe (Casino-Admin, 07.12.): Länge und Rundung wachsen mit, Höhe, Karten und Chips bleiben. */
+    private double S = S0, R = R0, size = 1.0;
     private static final float CARD = 0.46f;
 
     public final String id;
@@ -80,6 +82,17 @@ public final class PokerTable {
     public PokerTable tier(TableTier t) {
         this.tier = t == null ? TableTier.GRUEN : t;
         return this;
+    }
+
+    public PokerTable size(double f) {
+        this.size = Math.max(0.7, Math.min(1.6, f));
+        this.S = S0 * size;
+        this.R = R0 * size;
+        return this;
+    }
+
+    public double size() {
+        return size;
     }
 
     public PokerTable highRoller(boolean hr) {
@@ -135,7 +148,7 @@ public final class PokerTable {
     }
 
     /** Punkt am Rand der Stadion-Form bei Umfangsanteil t, um d nach außen versetzt. [x, z, nx, nz] lokal. */
-    static double[] edge(double t, double d) {
+    double[] edge(double t, double d) {
         double len = 4 * S + 2 * Math.PI * R;
         double s = ((t % 1) + 1) % 1 * len;
         double[] seg = {S, Math.PI * R, 2 * S, Math.PI * R, S};
