@@ -202,85 +202,103 @@ public final class AngelScreens {
         head(c, Theme.NAVY, null, KitData.Icon.ROD, "ANGELN", v.rank + " · Level " + v.level,
                 List.of(Span.of("Angel-Punkte ", GRAY), Span.bold(AngelText.num(v.points), AQUA)));
 
-        // Dein Profil
-        c.box(0, 54, W, 88, KitData.Box.NAVY);
-        c.text(10, 64, "Dein Profil", CYAN, true);
-        c.textRight(380, 64, v.rank, GRAY, false);
-        int lw = c.text(12, 78, "Level " + v.level, WHITE, true);
-        int bx = Math.max(70, 12 + lw + 14);
-        c.bar(bx, 78, 40, v.levelFrac, KitData.Fill.GOLD);
-        c.text(bx + 45, 78, v.level >= 100 ? "Höchstes Level erreicht" : "noch " + AngelText.num(v.nextLevelPoints)
-                + " Punkte bis Level " + (v.level + 1), LIGHT, false);
-        row(c, 90, "Fänge", AngelText.num(v.catches), "Diese Woche", AngelText.num(v.weekCatches), WHITE);
-        row(c, 101, "Fischbuch", v.species + "/" + FishSpecies.ALL.size(), "Verdient", AngelText.money(v.earned), WHITE);
-        row(c, 112, "Beste Serie", "x" + v.bestStreak, "Schätze", AngelText.num(v.treasures), WHITE);
-        c.text(12, 123, v.jobBonus >= 0
-                ? "Angler-Job aktiv (Level " + v.jobLevel + "): +" + v.jobBonus + " % Glück und Preis"
-                : "Kein Angler-Job: mit dem Angler-Job mehr Glück und Preis", LIGHT, false);
-
-        // Heute
-        c.box(0, 153, W, 52, KitData.Box.NAVY);
-        c.text(10, 163, "Heute", CYAN, true);
-        c.textRight(380, 163, v.golden ? "Goldene Stunde läuft noch " + AngelText.duration(v.goldenSeconds)
-                : "Goldene Stunde in " + AngelText.duration(v.goldenSeconds), GRAY, false);
-        int fx = 11;
-        int priceW = Canvas.width("+50 % Preis", false);
-        for (int i = 0; i < v.fishOfDay.size(); i++) {
-            FishSpecies s = v.fishOfDay.get(i);
-            c.icon(fx, 172, fishIcon(s, true), false);
-            // der letzte Name endet vor „+50 % Preis“
-            int max = i == v.fishOfDay.size() - 1 ? 380 - priceW - 8 - (fx + 21) : 139 - 26;
-            c.text(fx + 21, 176, Canvas.fit(s.name(), false, Math.max(20, max)), s.rarity().color(), false);
-            fx += 128;
-        }
-        c.textRight(380, 176, "+50 % Preis", GREEN, false);
-        c.action(0, 153, W, 52, nav.dealer(), "Fische des Tages: +50 % beim Händler");
-
-        // Kacheln
-        int y = 216;
-        tile(c, 0, y, Theme.NAVY, KitData.Icon.FISH_BOOK, "Fischbuch", null,
-                spans(v.species + "/" + FishSpecies.ALL.size() + " Arten gefangen", GRAY), true, nav.book(Water.FLUSS),
-                "Alle Arten, Rekorde und wo sie beißen");
-        tile(c, 198, y, Theme.NAVY, KitData.Icon.ROD, "Rute & Upgrades", null,
-                spans("Glück +" + AngelText.dec(Math.round(v.luck)) + " % · Tempo +" + AngelText.dec(Math.round(v.faster)) + " %", GRAY),
-                true, nav.rod(), "Verbessere deine Angel dauerhaft");
-        tile(c, 0, y + 36, Theme.NAVY, v.activeBaitIcon == null ? KitData.Icon.BUNDLE : v.activeBaitIcon, "Köder", null,
-                spans(v.activeBait == null ? "Kein Köder aktiv" : v.activeBait + " aktiv (" + v.activeBaitCount + ")", GRAY),
-                true, nav.baits(), "Köder kaufen, basteln und wechseln");
-        tile(c, 198, y + 36, Theme.NAVY, KitData.Icon.EMERALD, "Fischhändler", null,
-                spans("Deine Fische: " + AngelText.money(v.fishValue), GRAY), true, nav.dealer(), "Fische zum Tagespreis verkaufen");
-        tile(c, 0, y + 72, Theme.NAVY, KitData.Icon.BOOK_PLAIN, "Tagesaufträge", null,
-                spans(v.ordersDone + "/3 erledigt", GRAY), true, nav.orders(), "Drei neue Aufträge jeden Tag");
-        tile(c, 198, y + 72, Theme.NAVY, KitData.Icon.GOLD_HELMET, "Bestenliste", null,
-                spans("Woche, Ränge und Rekorde", GRAY), true, nav.top("woche"), "Die besten Angler");
-        tile(c, 0, y + 108, Theme.TEAL, Rod.DIAMANT.icon(), "Angel-Shop", null,
-                spans(v.rodsOwned + "/11 Angeln · eigene Vorteile", GRAY), true, nav.shop(0), "Holz- bis Netherite-Angel für Coins");
-        tile(c, 198, y + 108, Theme.PURPLE, Rod.GOETTLICH.icon(), "Juwelen-Angeln", null,
-                spans("Rainbow, Void, Göttlich", GRAY), true, nav.shop(1), "Die stärksten Angeln, nur für Juwelen");
-
-        tile(c, 0, y + 144, Theme.TEAL, KitData.Icon.FILLED_MAP, "Angelwelt", null,
-                spans(v.worldReady ? "8 Gewässer mit Boni" : "Noch nicht eingerichtet", GRAY), true, nav.world(),
-                "Eigene Welt zum Angeln: Gewässer mit Boni, manche nur mit Angel, Köder und Level");
-        tile(c, 198, y + 144, Theme.GOLD, Rod.KOSMOS.icon(), "Angelpass", null,
-                spans("75 Stufen · 3 besondere Angeln", GRAY), true, nav.pass(),
-                "Pass-Vorteile, Belohnungen und Stufen");
-
-        // Knöpfe
+        // Zur Angel-Zone (nur wenn eingerichtet): kleiner Link im Kopf unter den Punkten
         if (v.hasZone) {
-            textButton(c, 0, 402, KitData.Button.TEAL_LINE, "Zur Angel-Zone", AQUA, false, nav.toZone(),
+            String zl = "» Zur Angel-Zone";
+            c.textRight(380, 30, zl, AQUA, false);
+            c.action(380 - Canvas.width(zl, false), 27, Canvas.width(zl, false), 12, nav.toZone(),
                     "+10 % Glück, Mythen-Fische und Schätze");
         }
-        int hw = textButtonRight(c, W, 402, KitData.Button.DARK, "So funktioniert's", TAB, false, nav.help(), "Kurz erklärt");
-        textButtonRight(c, W - hw - 6, 402, KitData.Button.PURPLE_LINE, "Fisch-Markt", TextColor.color(0xD6A4FF), false, nav.market(),
-                "Extrem seltene Fische gegen Juwelen kaufen und anbieten");
+
+        // Profil (links) und Heute (rechts) in einem Kasten: das Menü passt so ohne Scrollen auch bei GUI-Größe 3
+        // auf 1080p (vorher 422 px hoch, Platz 290; Wunsch des Besitzers: „die Leiste wird dort nicht benötigt“)
+        c.box(0, 56, W, 70, KitData.Box.NAVY);
+        c.text(10, 66, "Dein Profil", CYAN, true);
+        c.textRight(188, 66, v.jobBonus >= 0 ? "Job +" + v.jobBonus + " %" : "ohne Angler-Job", GRAY, false);
+        int lw = c.text(12, 80, "Level " + v.level, WHITE, true);
+        int bx = 12 + lw + 6;
+        c.bar(bx, 80, 188 - bx, v.levelFrac, KitData.Fill.GOLD);
+        row2(c, 92, "Fänge", AngelText.num(v.catches) + " · Woche " + AngelText.num(v.weekCatches));
+        row2(c, 103, "Fischbuch", v.species + "/" + FishSpecies.ALL.size());
+        row2(c, 114, "Verdient", AngelText.money(v.earned));
+        c.action(0, 56, 196, 70, nav.top("woche"), v.level >= 100 ? "Höchstes Level erreicht"
+                : "Noch " + AngelText.num(v.nextLevelPoints) + " Punkte bis Level " + (v.level + 1)
+                + " · Beste Serie x" + v.bestStreak + " · Schätze " + AngelText.num(v.treasures));
+
+        c.text(204, 66, "Heute", CYAN, true);
+        c.textRight(380, 66, "+50 % Preis", GREEN, false);
+        int fy = 76;
+        for (FishSpecies s : v.fishOfDay) {
+            c.icon(203, fy, fishIcon(s, true), false);
+            c.text(224, fy + 4, Canvas.fit(s.name(), false, 380 - 224), s.rarity().color(), false);
+            fy += 17;
+        }
+        c.textRight(380, 114, v.golden ? "Goldene Stunde noch " + AngelText.duration(v.goldenSeconds)
+                : "Goldene Stunde in " + AngelText.duration(v.goldenSeconds), GRAY, false);
+        c.action(198, 56, 192, 70, nav.dealer(), "Fische des Tages: +50 % beim Händler");
+
+        // Kacheln in drei Spalten
+        int y = 130;
+        small(c, 0, y, Theme.NAVY, KitData.Icon.FISH_BOOK, "Fischbuch", v.species + "/" + FishSpecies.ALL.size() + " Arten",
+                nav.book(Water.FLUSS), "Alle Arten, Rekorde und wo sie beißen");
+        small(c, 1, y, Theme.NAVY, KitData.Icon.ROD, "Rute & Upgrades", "Glück +" + AngelText.dec(Math.round(v.luck)) + " %",
+                nav.rod(), "Verbessere deine Angel dauerhaft · Glück +" + AngelText.dec(Math.round(v.luck)) + " %, Tempo +"
+                        + AngelText.dec(Math.round(v.faster)) + " %");
+        small(c, 2, y, Theme.NAVY, v.activeBaitIcon == null ? KitData.Icon.BUNDLE : v.activeBaitIcon, "Köder",
+                v.activeBait == null ? "Kein Köder aktiv" : v.activeBait + " (" + v.activeBaitCount + ")",
+                nav.baits(), "Köder kaufen, basteln und wechseln");
+        y += 32;
+        small(c, 0, y, Theme.NAVY, KitData.Icon.EMERALD, "Fischhändler", "Fische: " + AngelText.money(v.fishValue),
+                nav.dealer(), "Fische zum Tagespreis verkaufen");
+        small(c, 1, y, Theme.NAVY, KitData.Icon.BOOK_PLAIN, "Tagesaufträge", v.ordersDone + "/3 erledigt",
+                nav.orders(), "Drei neue Aufträge jeden Tag");
+        small(c, 2, y, Theme.NAVY, KitData.Icon.GOLD_HELMET, "Bestenliste", "Woche & Rekorde",
+                nav.top("woche"), "Die besten Angler: Woche, Ränge und Rekorde");
+        y += 32;
+        small(c, 0, y, Theme.TEAL, Rod.DIAMANT.icon(), "Angel-Shop", v.rodsOwned + "/11 Angeln",
+                nav.shop(0), "Holz- bis Netherite-Angel für Coins, jede mit eigenen Vorteilen");
+        small(c, 1, y, Theme.PURPLE, Rod.GOETTLICH.icon(), "Juwelen-Angeln", "Rainbow bis Göttlich",
+                nav.shop(1), "Die stärksten Angeln, nur für Juwelen: Rainbow, Void, Göttlich");
+        small(c, 2, y, Theme.GOLD, Rod.KOSMOS.icon(), "Angelpass", "75 Stufen",
+                nav.pass(), "Pass-Vorteile, Belohnungen, Stufen und 3 besondere Angeln");
+        y += 32;
+        small(c, 0, y, Theme.TEAL, KitData.Icon.FILLED_MAP, "Angelwelt", v.worldReady ? "8 Gewässer" : "nicht eingerichtet",
+                nav.world(), "Eigene Welt zum Angeln: Gewässer mit Boni, manche nur mit Angel, Köder und Level");
+        small(c, 1, y, Theme.PURPLE, KitData.Icon.EMERALD, "Fisch-Markt", "Seltene Fische",
+                nav.market(), "Extrem seltene Fische gegen Juwelen kaufen und anbieten");
+        small(c, 2, y, Theme.NAVY, KitData.Icon.BOOK, "So geht's", "Kurz erklärt",
+                nav.help(), "Angeln in Survival kurz erklärt");
         return c;
     }
 
-    private static void row(Canvas c, int y, String l1, String v1, String l2, String v2, TextColor v2Color) {
-        c.text(12, y, l1, GRAY, false);
-        c.textRight(188, y, v1, WHITE, false);
-        c.text(202, y, l2, GRAY, false);
-        c.textRight(380, y, v2, v2Color, false);
+    /** Selbsttest: Hauptmenü mit langen Namen und großen Zahlen (muss ohne Scrollen passen). */
+    public static void samples(java.util.function.BiConsumer<String, java.util.function.Supplier<Canvas>> reg) {
+        Consumer<Player> no = p -> { };
+        Nav nav = (Nav) java.lang.reflect.Proxy.newProxyInstance(Nav.class.getClassLoader(), new Class<?>[]{Nav.class},
+                (o, m, a) -> m.getReturnType() == Consumer.class ? no : m.getName().equals("toString") ? "Nav" : null);
+        List<FishSpecies> day = new ArrayList<>(FishSpecies.ALL.subList(0, Math.min(2, FishSpecies.ALL.size())));
+        for (boolean zone : new boolean[]{false, true}) {
+            reg.accept("Angeln Hauptmenü" + (zone ? " mit Zone" : ""), () -> main(new MainView(99_999_999L, 100,
+                    "WWWWWWWWWWWW", 0, 1.0, 9_999_999, 99_999, FishSpecies.ALL.size(), 999_999_999_999L, 999, 99_999, 50,
+                    100, day, zone, 86_399, 999, 999, "WWWWWWWWWWWWWWWW", null, 999, 999_999_999_999L, 3, zone, 11, true), nav));
+        }
+    }
+
+    /** Kachel 128 x 30 in einer von drei Spalten (0, 1, 2): Icon, Titel, eine Zeile darunter; ganz klickbar. */
+    static void small(Canvas c, int col, int y, Theme t, KitData.Icon icon, String title, String sub,
+                      Consumer<Player> click, String hover) {
+        int x = col * 131;
+        c.box(x, y, 128, 30, t.box);
+        if (icon != null) c.icon(x + 7, y + 7, icon, false);
+        int tx = x + 28, max = 128 - 28 - 5;
+        c.text(tx, y + 6, Canvas.fit(title, true, max), t.accent, true);
+        c.text(tx, y + 17, Canvas.fit(sub, false, max), GRAY, false);
+        c.action(x, y, 128, 30, click, hover);
+    }
+
+    private static void row2(Canvas c, int y, String label, String value) {
+        c.text(12, y, label, GRAY, false);
+        c.textRight(188, y, value, WHITE, false);
     }
 
     // =================================================================================================================

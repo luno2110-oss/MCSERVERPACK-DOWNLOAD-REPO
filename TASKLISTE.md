@@ -102,6 +102,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     so“). Die Röhre war mit 9 px gerundet, die Kästen nur mit 5 px; die Kastenpixel dazwischen wurden deckend in einem
     festen Dunkelton übermalt, der nur vor dunklem Hintergrund unsichtbar war. Jetzt rundet die Röhre wie die Kästen
     (5 px) und außen gibt es nur noch durchscheinenden Schein (`tools/fx_shaders/rendertype_text.fsh`)
+  - [x] **Angelmenü ohne Scrollbalken** (Bild des Besitzers: rechts die Leiste, oben der Kopf abgeschnitten). Das
+    Hauptmenü war 422 px hoch, Platz ist bei GUI-Größe 3 auf 1080p nur 290 px. Jetzt 256 px: Profil (Level-Balken, Fänge
+    mit Woche, Fischbuch, Verdient, Job-Bonus) und „Heute“ (Fische des Tages, +50 %, Goldene Stunde) nebeneinander in
+    einem Kasten, die 12 Kacheln in drei Spalten (Fisch-Markt und „So geht's“ sind jetzt auch Kacheln), „» Zur
+    Angel-Zone“ als Link im Kopf. Beste Serie und Schätze stehen im Tooltip des Profils. Das Menü ist jetzt im
+    Selbsttest (Scroll-Prüfung)
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
     - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,

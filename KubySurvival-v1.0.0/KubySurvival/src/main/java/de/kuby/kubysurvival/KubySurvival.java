@@ -301,6 +301,7 @@ public final class KubySurvival extends JavaPlugin {
         de.kuby.kubysurvival.claim.ClaimScreen.samples(core::registerSelfTestCanvas);
         de.kuby.kubysurvival.pets.PetScreen.samples(core::registerSelfTestCanvas);
         de.kuby.kubysurvival.farmpass.FarmpassScreen.samples(core::registerSelfTestCanvas);
+        de.kuby.kubysurvival.angeln.AngelScreens.samples(core::registerSelfTestCanvas);
         core.registerSelfTestCheck("Möbel-Katalog", () -> {
             int n = 0;
             for (FurnitureCatalog.Tab t : FurnitureCatalog.tabs()) {
