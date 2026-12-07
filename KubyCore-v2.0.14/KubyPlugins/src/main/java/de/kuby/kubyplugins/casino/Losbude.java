@@ -99,7 +99,7 @@ public final class Losbude {
     static final int W = 390, HEIGHT = 280;
     private static final TextColor SUB = TextColor.color(0x9FA1A7), DESC = TextColor.color(0xD1D2D5),
             WHITE = TextColor.color(0xFFFFFF), GOLD = TextColor.color(0xF2C94C), CHIP = TextColor.color(0xFF8AD0),
-            GREEN = TextColor.color(0x5AE878), RED = TextColor.color(0xFF5A5A), BUY = TextColor.color(0x0E2A12),
+            GREEN = TextColor.color(0x5AE878), RED = TextColor.color(0xFF5A5A), BUY = TextColor.color(0x5AE878),
             TIP_CLICK = TextColor.color(0xF2C94C);
 
     /** Das gerade gekaufte Rubbellos je Spieler (bis zum nächsten Kauf oder bis er zur Losbude zurückgeht). */
@@ -218,7 +218,7 @@ public final class Losbude {
             center(c, cx, y + 60, List.of(Span.of("Preis ", SUB), Span.bold(CasinoText.num(k.price()), CHIP), Span.of(" Chips", SUB)));
             center(c, cx, y + 80, "Hauptgewinn", SUB, false);
             center(c, cx, y + 91, CasinoText.num(k.price() * MULT[MULT.length - 1]) + " Chips", GOLD, true);
-            center(c, cx, y + 106, "Gewinnchance etwa 1 zu 3", DESC, false);
+            center(c, cx, y + 106, "Chance etwa 1 zu 3", DESC, false);
             boolean can = chips >= k.price();
             int bx = x + 6, by = y + ch - 24, bw = cw - 12;
             c.box(bx, by, bw, 18, can ? KitData.Box.JS_GREEN : KitData.Box.JS_GRAY, 1);
@@ -272,7 +272,7 @@ public final class Losbude {
             center(c, mid, y + 40, "Drei gleiche gewinnen", DESC, false);
             center(c, mid, y + 52, List.of(Span.of("Hauptgewinn ", SUB), Span.bold(CasinoText.num(k.price() * MULT[MULT.length - 1]), GOLD)));
             c.box(rx + 10, y + 82, rw - 20, 18, KitData.Box.JS_GOLD, 1);
-            center(c, mid, y + 87, "ALLES AUFDECKEN", TextColor.color(0x3A2A06), true);
+            center(c, mid, y + 87, "ALLES AUFDECKEN", GOLD, true);
             if (plugin != null) c.action(rx + 10, y + 82, rw - 20, 18, pl -> revealAll(plugin, pl), tip("Alles aufdecken", "Alle neun Felder auf einmal.", "Klick: aufdecken"));
         } else if (t.prize > 0) {
             center(c, mid, y + 32, "GEWONNEN!", GREEN, true);

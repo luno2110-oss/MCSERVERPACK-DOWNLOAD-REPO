@@ -68,7 +68,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     - [x] Losbude als eigenes Fenster statt Truhe: drei Los-Karten (Bronze, Silber, Gold) mit Preis, Hauptgewinn und
       Kaufknopf, Gewinnplan mit den 5 Symbolen; Rubbellos mit 9 Feldern (einzeln oder „Alles aufdecken“), Ergebnis
       rechts, „Noch ein Los“ und „‹ Zur Losbude“. Bilder aus den Casino-Texturen (`tools/build_losbude_art.py`, Präfix
-      `lb_`). Test: `/kubytest zeige <Spieler> losbude|rubbellos`, CI-Bilder `42_shop_losbude*`
+      `lb_`). Test: `/kubytest zeige <Spieler> losbude|rubbellos`, CI-Bilder `42_shop_losbude*`. Nach dem ersten
+      CI-Bild: Knopftexte grün/gold statt dunkel (waren auf dem dunklen Knopf unsichtbar), „Chance etwa 1 zu 3“ passt in
+      die Karte
     - [x] Casino-Musik: die drei ungeliebten Klassik-Songs neu im Stil von Velvet Lounge / Golden Hour Swing (Flügel,
       Kontrabass, Besen, Streicher): **Champagner-Suite** (Reich, Ballade in Es), **High Roller Swing** (Casino,
       schneller Swing in B), **Mitternachts-Piano** (Piano-Jazz-Trio in As). Freischalten wie vorher (Zufallsfund,
