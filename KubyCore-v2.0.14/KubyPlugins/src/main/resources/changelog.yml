@@ -9,6 +9,20 @@
 # farbe: gold, lila, blau, gruen, tuerkis, rot, braun, grau. Je Version höchstens 4 Abschnitte und 10 Punkte, damit
 # das Fenster ohne Scrollen passt (prüft der SELFTEST).
 versionen:
+  - id: "2026-12-07c"
+    datum: "07.12.2026"
+    titel: "Slots-Jackpots und Feinschliff"
+    abschnitte:
+      - name: "Slots"
+        farbe: gold
+        punkte:
+          - "Jeder Automat hat jetzt seinen eigenen Jackpot"
+          - "Gehäuse auch an den Seiten geschlossen"
+          - "Spannungsszene ohne störende Teile, Leisten bleiben danach an ihrem Platz"
+      - name: "Casino"
+        farbe: lila
+        punkte:
+          - "Glücksrad- und Crash-Info ohne grauen Text hinter dem Titel"
   - id: "2026-12-07b"
     datum: "07.12.2026"
     titel: "Casino-Update: Vulkan"

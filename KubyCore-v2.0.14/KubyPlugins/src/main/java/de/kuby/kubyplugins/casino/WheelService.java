@@ -572,12 +572,11 @@ public final class WheelService implements Placeable, Listener {
     /** Zeilen der Info, Werte aus der config (Stunden, Serie, Goldener Dreh, Preise, VIP-Drehs). */
     Component infoBody() {
         String w = Wheel.CASINO;
-        TextColor dim = TextColor.color(0x8E8E96), gold = TextColor.color(0xF2C94C), jewel = TextColor.color(0x6BE0C8);
+        TextColor gold = TextColor.color(0xF2C94C), jewel = TextColor.color(0x6BE0C8);
         Component dot = Component.text(" · ", NamedTextColor.DARK_GRAY);
         long h = hours(w), serie = streakMs(w) / 3_600_000L;
         int vip = Math.max(1, cfg().getInt("gluecksrad." + w + ".vip-drehs", 3));
         return Component.text()
-                .append(Component.text("So funktioniert das Rad", dim)).append(Component.newline())
                 .append(Component.text("✦", gold)).append(dot).append(Component.text("Alle ", LIGHT))
                 .append(Component.text(h + " Stunden", YELLOW)).append(Component.text(" ein Gratis-Dreh", LIGHT)).append(Component.newline())
                 .append(Component.text("★", TextColor.color(0xC08CF0))).append(dot).append(Component.text("Legend: ", TextColor.color(0xC08CF0)))

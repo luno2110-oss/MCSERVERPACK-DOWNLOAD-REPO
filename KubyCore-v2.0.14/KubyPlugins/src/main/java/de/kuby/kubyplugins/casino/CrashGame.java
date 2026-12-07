@@ -748,10 +748,8 @@ public final class CrashGame implements Placeable, Listener, CommandExecutor {
         // CRASH gelb nach orange, INFO durchgehend rot (das I war weiß)
         int[] infoColors = {0xFFE23C, 0xFFCC34, 0xFFB02C, 0xFF9426, 0xFF7A26, 0xF65A2A, 0xF2502A, 0xEE4430, 0xEA3832, 0xE62E32};
         spawnInfo(at.clone().add(0, 0.95, 0), q, CrashScreen.logo("CRASH INFO", infoColors), 0.7f);
-        TextColor dim = TextColor.color(0x8E8E96);
         Component dot = Component.text(" · ", NamedTextColor.DARK_GRAY);
         Component body = Component.text()
-                .append(Component.text("So funktioniert das Spiel", dim)).append(Component.newline())
                 // Zeichen statt des 20-px-Chip-Icons: das ragte in die nächste Zeile
                 .append(Component.text("●", TextColor.color(0xFF6BB5)))
                 .append(dot).append(Component.text("Setz deine ", LIGHT)).append(Component.text("Chips", YELLOW))

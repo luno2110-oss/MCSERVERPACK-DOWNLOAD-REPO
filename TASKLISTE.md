@@ -179,7 +179,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     sich beim Betreten, sobald das Pack geladen ist, einmal je neuer Version (Schalter „Changelog beim Join“; neue
     Spieler nicht). Ohne Pack im Chat. `/changelog` (auch /news, /neuigkeiten, /updates). SELFTEST prüft jede Version.
     **Bei jedem Update oben eine neue Version eintragen.**
-  - [ ] **Billard** als neues Casino-Spiel (Besitzer 07.12.: „mir würde nur Billiard einfallen“): Tisch aus Displays,
+  - [x] **Grauer Text hinter „GLÜCKSRAD INFO“** (Besitzer-Bild 07.12.): die graue Zeile „So funktioniert das Rad“ lag
+    hinter dem großen Titel (das „ad“ am Rand). Zeile entfernt, ebenso „So funktioniert das Spiel“ bei der Crash-Info.
+    Changelog 2026-12-07c (Jackpot je Automat, Gehäuse, Szene, Info).
+  - [ ] **Billard** als neues Casino-Spiel (Besitzer 07.12.: „mir würde nur Billiard einfallen“, dann „erstmal normales
+    1 gegen 1 um Chips, normales Billard, also 8-Ball“): Tisch aus Displays,
     Queue zielen und Stoßkraft, Kugel-Physik, Einsatz in Chips. Kommt als eigener Schritt
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
