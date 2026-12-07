@@ -143,9 +143,16 @@ public final class TokenOffers {
     private static List<Offer> withDeals(KubySurvival addon, List<Offer> in) {
         de.kuby.kubyplugins.service.ShopOffers so = addon.core().shopOffers();
         if (so == null) return in;
+        // ein Angebot gilt je Bereich nur für ein Stück (Wunsch des Besitzers 07.12.): das teuerste kaufbare
+        java.util.Map<String, Offer> top = new java.util.HashMap<>();
+        for (Offer o : in) {
+            if (o.price() <= 0 || o.note() != null || !o.enabled()) continue;
+            Offer t = top.get(o.section());
+            if (t == null || o.price() > t.price()) top.put(o.section(), o);
+        }
         List<Offer> out = new ArrayList<>();
         for (Offer o : in) {
-            de.kuby.kubyplugins.service.ShopOffers.Deal d = o.price() > 0 && o.note() == null && o.enabled()
+            de.kuby.kubyplugins.service.ShopOffers.Deal d = top.get(o.section()) == o
                     ? so.deal("token", o.section(), o.name()) : null;
             if (d == null || d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE) {
                 out.add(o);

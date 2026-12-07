@@ -32,7 +32,8 @@ import java.util.function.BiConsumer;
  *   <li>Ziel: {@code *} oder Kategorien, Arten oder Angebots-IDs mit Komma (z. B. {@code geld,juwelen,booster},
  *   {@code crates,packs}, {@code Claim-Blöcke})</li>
  * </ul>
- * Gilt für ein Angebot mehr als eine Regel, zählt die erste. Angebote dürfen auch auf Neon-umrandeten Waren liegen.
+ * Gilt für ein Angebot mehr als eine Regel, zählt die erste. Ein Angebot liegt je Kategorie nur auf dem einen besten
+ * Stück (bestes Preis-Leistungs-Verhältnis, sonst das teuerste), das auch den Neon-Rahmen trägt; die Shops wählen es aus.
  */
 public final class ShopOffers {
 

@@ -2,8 +2,8 @@
 
 // KubyUI: Text-Shader von 1.21.11 mit Effekt-Glyphen fuer die Fenster (Neon-Rahmen, Glanz, Punkte, Icons).
 // Normale Zeichen bleiben genau wie in Vanilla. Ein Effekt ist ein Sprite-Objekt (kuby:block/fx/...) im Text,
-// erkannt an der Kennung im Sprite-Pixel (0,0). Die Vertex-Farbe traegt die Lage: R = dy + 128, G = Breite / 2,
-// B = Hoehe / 2. Pixel (1,0) ist die Uhr (sin, cos), (2,0) Art, Rand, Schalter, (3,0) die Farbe, (4,0) die zweite Farbe (Neon-Verlauf).
+// erkannt an der Kennung im Sprite-Pixel (0,0). Die Vertex-Farbe traegt die Lage: R = Unterkante des Kastens gegen die
+// Zeile + 128 (vom unteren Rand aus, so liegt der Effekt in einer Zeile nach dem ganzen Kasten), G = Breite / 2, B = Hoehe / 2. Pixel (1,0) ist die Uhr (sin, cos), (2,0) Art, Rand, Schalter, (3,0) die Farbe, (4,0) die zweite Farbe (Neon-Verlauf).
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -69,7 +69,7 @@ void main() {
             vec2 size = vec2(float(c.g), float(c.b)) * 2.0;
             float margin = float(kind.g);
             vec2 glyphTopLeft = Position.xy - corner * 8.0;
-            vec2 boxTopLeft = vec2(glyphTopLeft.x, glyphTopLeft.y + 1.0 + dy);
+            vec2 boxTopLeft = vec2(glyphTopLeft.x, glyphTopLeft.y + 1.0 + dy - size.y);
             vec2 local = corner * (size + 2.0 * margin) - margin;
             pos.xy = boxTopLeft + local;
             float phase = atan(clock.r * 2.0 - 1.0, clock.g * 2.0 - 1.0) / 6.2831853;

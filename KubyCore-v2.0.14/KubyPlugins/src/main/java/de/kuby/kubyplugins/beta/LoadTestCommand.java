@@ -97,6 +97,20 @@ public final class LoadTestCommand implements CommandExecutor {
                 else if (mp != null && args.length > 2) de.kuby.kubyplugins.ui.UiDialog.showStillFrame(mp, Double.parseDouble(args[2]));
                 if (mp != null) new de.kuby.kubyplugins.gui.MainScreen(plugin).open(mp);
             }
+            case "zeige" -> {
+                // /kubytest zeige <Spieler> <pakete|raenge|kisten|chipshop[:kategorie]|losbude>: Menü für Bilder im echten Client
+                Player zp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;
+                String w = args.length > 2 ? args[2].toLowerCase(java.util.Locale.ROOT) : "";
+                if (zp == null) return true;
+                if (w.startsWith("chipshop:")) plugin.chipShop().open(zp, w.substring(9));
+                else switch (w) {
+                    case "pakete" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelShopScreen.Page.PACKS);
+                    case "raenge" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelShopScreen.Page.RANKS);
+                    case "kisten" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelShopScreen.Page.CRATES);
+                    case "chipshop" -> plugin.chipShop().open(zp);
+                    default -> zp.performCommand(w);
+                }
+            }
             case "dreh" -> {
                 // /kubytest dreh <Spieler>: Hebel am Gold-Automaten ziehen (für das Slot-Video im echten Client)
                 Player dp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;

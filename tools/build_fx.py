@@ -45,14 +45,33 @@ EFFECTS = {
     "ring_violet_soft": (0, 3, 1, "C070FF", 100),
     # Neon-Röhre (Art 4) für das beste Preis-Leistungs-Angebot: Rand leuchtet ruhig mit Farbverlauf rundum (2);
     # Schalter 1 (kurzes Flackern) ist aus: im Spiel sah die Röhre dann wie halb kaputt aus
-    "neon_legend": (4, 6, 2, ("FF7A1F", "FFD84A"), 120),
-    "neon_violet": (4, 6, 2, ("B54CFF", "FF5CD0"), 120),
-    "neon_pink": (4, 6, 2, ("FF3F9A", "FFB13F"), 120),
+    "neon_legend": (4, 6, 3, ("FF7A1F", "FFD84A"), 120),
+    "neon_violet": (4, 6, 3, ("B54CFF", "FF5CD0"), 120),
+    "neon_pink": (4, 6, 3, ("FF3F9A", "FFB13F"), 120),
     "dot_amber": (2, 3, 0, "FFC23A", 30),
     "dot_green": (2, 3, 0, "6CE86E", 40),
 }
 # Icons (Art 3): Name -> Funktion, die die Bilder liefert, und die Zeiten je Bild
 SIGNATURE = (255, 0, 254, 1)
+
+
+def bounds_font(out):
+    """Schrift kuby:fxb: U+E07F ist ein unsichtbares Zeichen, 512 x 512 Pixel groß (ragt 505 Pixel über die Zeile),
+    danach U+E07E mit Vorschub -9. Canvas setzt es an den Anfang jeder Zeile mit Effekten: der Client legt eine
+    Textzeile in eine Ebene über allen früheren Zeilen, deren Rahmen sie schneidet, so liegt die Effekt-Zeile über dem
+    ganzen Kasten. Alpha 1: jeder Text-Shader verwirft den Pixel, die Glyphe zählt trotzdem für den Rahmen."""
+    tex = os.path.join(out, "assets/kuby/textures/font")
+    os.makedirs(tex, exist_ok=True)
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    for y in range(64):
+        img.putpixel((0, y), (0, 0, 0, 1))
+    img.save(os.path.join(tex, "fx_bounds.png"))
+    font = os.path.join(out, "assets/kuby/font")
+    os.makedirs(font, exist_ok=True)
+    with open(os.path.join(font, "fxb.json"), "w", encoding="utf-8") as f:
+        json.dump({"providers": [
+            {"type": "bitmap", "file": "kuby:font/fx_bounds.png", "height": 512, "ascent": 512, "chars": ["\ue07f"]},
+            {"type": "space", "advances": {"\ue07e": -9}}]}, f)
 
 
 def header(px, kind, margin, flags, color, phase):
@@ -237,6 +256,7 @@ def build(out):
         effect_strip(kind, margin, flags, color, ticks).save(os.path.join(tex, name + ".png"))
         with open(os.path.join(tex, name + ".png.mcmeta"), "w", encoding="utf-8") as f:
             json.dump({"animation": {"frametime": 1}}, f)
+    bounds_font(out)
     # Shader-Vorhang der Öffnen-Animation (v2.07) wieder entfernt: Reste aus älteren Bauten löschen
     for f in os.listdir(tex):
         if f.startswith("curtain_") and f.endswith(".png"):

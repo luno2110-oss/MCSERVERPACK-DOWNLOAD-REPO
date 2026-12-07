@@ -87,9 +87,10 @@ public final class XpShopScreen {
         }
     }
 
-    /** category null = Übersicht. boosters: laufende persönliche Booster (oder leer). */
+    /** category null = Übersicht. boosters: laufende persönliche Booster (oder leer). featured: ID des einen Stücks
+     *  der Kategorie mit Neon und Angebot (oder null). */
     public record View(String mode, boolean english, long xp, Category category, List<Category> categories,
-                       List<Row> rows, int page, int pages, String boosters) {}
+                       List<Row> rows, int page, int pages, String boosters, String featured) {}
 
     public interface Actions {
         Consumer<Player> home();
@@ -327,14 +328,16 @@ public final class XpShopScreen {
         for (Category c : cats) if (c.id().equals(category.get(id))) cat = c;
         List<Row> rows = new ArrayList<>();
         int page = 0, pageCount = 1;
+        String feat = null;
         if (cat != null) {
             List<Offer> all = offers(plugin.getConfig(), mode, cat.id());
+            feat = featured(all);
             pageCount = Math.max(1, (all.size() + PER_PAGE - 1) / PER_PAGE);
             page = Math.max(0, Math.min(pageCount - 1, pages.getOrDefault(id, 0)));
             for (int i = page * PER_PAGE; i < Math.min(all.size(), (page + 1) * PER_PAGE); i++) {
                 Offer o = all.get(i);
                 int n = "KEY".equals(o.kind()) ? amounts.getOrDefault(id, Map.of()).getOrDefault(o.id(), 1) : 1;
-                de.kuby.kubyplugins.service.ShopOffers.Deal deal = deal(cat.id(), o);
+                de.kuby.kubyplugins.service.ShopOffers.Deal deal = deal(mode, cat.id(), o);
                 long price = deal == null ? o.price() * n : deal.price(o.price() * n);
                 State st = xp < price ? State.MISSING : o.id().equals(armed.get(id)) ? State.ARMED : State.BUY;
                 String info = info(p, mode, o, en);
@@ -342,17 +345,35 @@ public final class XpShopScreen {
                 rows.add(new Row(o, price, st, n, info, deal));
             }
         }
-        return new View(mode, en, xp, cat, cats, rows, page, pageCount, boosters(id, en));
+        return new View(mode, en, xp, cat, cats, rows, page, pageCount, boosters(id, en), feat);
     }
 
-    /** Laufendes Angebot für eine Ware (Kategorie, Art oder ID passt). */
-    private de.kuby.kubyplugins.service.ShopOffers.Deal deal(String category, Offer o) {
+    /**
+     * Laufendes Angebot für eine Ware (Kategorie, Art oder ID passt). Es liegt nur auf dem einen besten Stück der
+     * Kategorie ({@link #featured}), nie auf allen.
+     */
+    private de.kuby.kubyplugins.service.ShopOffers.Deal deal(String mode, String category, Offer o) {
         de.kuby.kubyplugins.service.ShopOffers so = plugin.shopOffers();
         de.kuby.kubyplugins.service.ShopOffers.Deal d = so == null ? null : so.deal("xp", category, o.kind(), o.id());
         // „mehr“ geht nur bei Mengen (Geld, Juwelen, Keys)
         if (d != null && d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE
                 && !List.of("COINS", "JEWELS", "KEY", "TEAMBANK").contains(o.kind())) return null;
+        if (d != null && !o.id().equals(featured(offers(plugin.getConfig(), mode, category)))) return null;
         return d;
+    }
+
+    /**
+     * Das eine Stück einer Kategorie mit Neon-Rahmen und (falls eins läuft) Angebot: bestes Preis-Leistungs-Verhältnis
+     * (Geld, Juwelen, Booster), ohne messbaren Wert das teuerste.
+     */
+    static String featured(List<Offer> all) {
+        List<long[]> vp = new ArrayList<>();
+        for (Offer o : all) vp.add(value(o, o.price()));
+        int best = de.kuby.kubyplugins.ui.ShopArt.bestValue(vp);
+        if (best >= 0) return all.get(best).id();
+        Offer top = null;
+        for (Offer o : all) if (top == null || o.price() > top.price()) top = o;
+        return top == null ? null : top.id();
     }
 
     /** Zeile für „mehr zum selben Preis“: was man jetzt bekommt. */
@@ -476,7 +497,7 @@ public final class XpShopScreen {
             return false;
         }
         int n = "KEY".equals(o.kind()) ? amounts.getOrDefault(id, Map.of()).getOrDefault(o.id(), 1) : 1;
-        de.kuby.kubyplugins.service.ShopOffers.Deal deal = deal(o.category(), o);
+        de.kuby.kubyplugins.service.ShopOffers.Deal deal = deal(mode, o.category(), o);
         long price = deal == null ? o.price() * n : deal.price(o.price() * n);
         StatsService.Stats s = plugin.stats().get(id);
         if (s.xp < price) {
@@ -657,18 +678,14 @@ public final class XpShopScreen {
         c.text(42, 26, Canvas.fit(cat.line(en), false, 240), SUB, false);
         balance(c, v.xp(), en);
         int y = 49;
-        // Neon nur für das beste Preis-Leistungs-Verhältnis der Seite (Geld, Juwelen, Booster)
-        List<long[]> vp = new ArrayList<>();
-        for (Row r : v.rows()) vp.add(valueOf(r));
-        int best = de.kuby.kubyplugins.ui.ShopArt.bestValue(vp);
-        int i0 = 0;
+        // Neon und Angebot nur auf dem einen besten Stück der Kategorie (featured, über alle Seiten gerechnet)
+        String bestId = v.featured();
         for (Row r : v.rows()) {
             Offer o = r.offer();
             KitData.Box b = JewelShopScreen.box(cat.style());
             c.box(0, y, W, 50, b);
-            boolean isBest = i0++ == best;
-            // laufendes Angebot (Feiertag, Q4 …) oder bestes Preis-Leistungs-Verhältnis: Neon-Rahmen
-            if (r.deal() != null || isBest) c.highlight(0, y, W, 50, neonFor(cat.style()));
+            boolean isBest = o.id().equals(bestId);
+            if (isBest) c.highlight(0, y, W, 50, neonFor(cat.style()));
             KitData.Sprite art = art(o, v.rows());
             if (art != null) c.sprite(24 - (art.width + 1) / 2, y + 25 - (art.height + 1) / 2, art);
             else c.item(8, y + 9, material(o.icon(), Material.CHEST), true, KitData.Icon.CHEST);
@@ -716,11 +733,10 @@ public final class XpShopScreen {
     }
 
     /** Wert und Preis für den Preis-Leistungs-Vergleich; null = nicht vergleichbar. */
-    private static long[] valueOf(Row r) {
-        Offer o = r.offer();
+    private static long[] value(Offer o, long price) {
         try {
             return switch (o.kind()) {
-                case "COINS", "JEWELS", "TEAMBANK" -> new long[]{Long.parseLong(o.value().trim()), r.price()};
+                case "COINS", "JEWELS", "TEAMBANK" -> new long[]{Long.parseLong(o.value().trim()), price};
                 case "BOOSTER" -> {
                     // Zusatz-Minuten: (Faktor - 1) x Minuten, bei mehreren die Summe
                     double sum = 0;
@@ -728,7 +744,7 @@ public final class XpShopScreen {
                         String[] p = part.split(":");
                         if (p.length >= 3) sum += (Double.parseDouble(p[1]) - 1) * Double.parseDouble(p[2]);
                     }
-                    yield new long[]{Math.round(sum * 100), r.price()};
+                    yield new long[]{Math.round(sum * 100), price};
                 }
                 default -> null;
             };
@@ -834,8 +850,10 @@ public final class XpShopScreen {
         for (Category c : cats) if (c.id().equals(cat)) sel = c;
         List<Row> rows = new ArrayList<>();
         int pageCount = 1;
+        String feat = null;
         if (sel != null) {
             List<Offer> all = offers(cfg, mode, sel.id());
+            feat = featured(all);
             pageCount = Math.max(1, (all.size() + PER_PAGE - 1) / PER_PAGE);
             for (int i = 0; i < Math.min(PER_PAGE, all.size()); i++) {
                 Offer o = all.get(i);
@@ -843,6 +861,6 @@ public final class XpShopScreen {
                         "KEY".equals(o.kind()) ? "" : en ? "Goes straight into your inventory" : "Kommt sofort in dein Inventar"));
             }
         }
-        return new View(mode, en, xp, sel, cats, rows, 0, pageCount, cat == null ? "XP x2 · noch 23 min" : "");
+        return new View(mode, en, xp, sel, cats, rows, 0, pageCount, cat == null ? "XP x2 · noch 23 min" : "", feat);
     }
 }

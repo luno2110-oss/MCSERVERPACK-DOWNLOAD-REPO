@@ -1188,11 +1188,14 @@ public final class Canvas {
         assignLines();
         int maxLine = 0;
         for (Glyph g : glyphs) if (g.kind != Kind.FX) maxLine = Math.max(maxLine, g.line);
-        // Effekte zuletzt: in die späteste Zeile, aus der sie ihren Kasten noch erreichen (liegen so über allem)
+        // Effekte zuletzt: in die späteste Zeile, aus der sie die Unterkante ihres Kastens noch erreichen. Der Shader
+        // rechnet die Lage vom unteren Rand aus; so kommt der Effekt auch bei hohen Kästen (Pakete, 157 px) in eine Zeile
+        // nach allen Zeilen des Kastens (vorher lag er mittendrin und die späteren Zeilen deckten Teile der Röhre ab).
         for (Glyph g : glyphs) {
             if (g.kind != Kind.FX) continue;
-            int line = Math.min(maxLine, Math.floorDiv(g.y - FX_DY_MIN, LINE));
-            g.line = g.y - line * LINE <= FX_DY_MAX && line >= 0 ? line : -1;
+            int bottom = g.y + g.h;
+            int line = Math.min(maxLine, Math.floorDiv(bottom - FX_DY_MIN, LINE));
+            g.line = bottom - line * LINE <= FX_DY_MAX && line >= 0 ? line : -1;
         }
     }
 
@@ -1254,11 +1257,22 @@ public final class Canvas {
         }
     }
 
-    /** Effekt als Sprite-Objekt; die Farbe trägt Abstand zur Zeile (R = dy + 128) und Größe (G = w / 2, B = h / 2). */
+    /**
+     * Effekt als Sprite-Objekt; die Farbe trägt die Unterkante des Kastens gegen die Zeile (R = dy + h + 128) und die
+     * Größe (G = w / 2, B = h / 2).
+     */
     private static Component fxObject(Glyph g, int dy) {
         return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
-                .color(TextColor.color(dy + 128, g.w / 2, g.h / 2)).shadowColor(ShadowColor.none());
+                .color(TextColor.color(dy + g.h + 128, g.w / 2, g.h / 2)).shadowColor(ShadowColor.none());
     }
+
+    /**
+     * Unsichtbares Rahmen-Zeichen (Schrift kuby:fxb, 512 px hoch, Vorschub 0) am Anfang jeder Zeile mit Effekten: der
+     * Client legt jede Textzeile in eine Ebene über allen früheren Zeilen, deren Rahmen sie schneidet. Ohne das Zeichen
+     * ist der Rahmen der Effekt-Zeile nur so groß wie das Sprite vor dem Shader, und die Röhre lag mal über, mal unter
+     * dem Kasten (Sortierung nach Textur).
+     */
+    private static final Component FX_BOUNDS = Component.text("\uE07F\uE07E").font(Key.key("kuby", "fxb")).shadowColor(ShadowColor.none());
 
     private Component buildLine(List<Glyph> line, List<String> tokens) {
         // erst nach Ebene, dann von links nach rechts: Überlappendes in einer Zeile liegt so richtig übereinander
@@ -1323,6 +1337,12 @@ public final class Canvas {
             }
         }
         TextComponent.Builder b = Component.text();
+        for (Glyph g : line) {
+            if (g.kind == Kind.FX) {
+                b.append(FX_BOUNDS);
+                break;
+            }
+        }
         for (int i = 0; i < styles.size(); i++) {
             Style s = styles.get(i);
             if (s.object() != null) {

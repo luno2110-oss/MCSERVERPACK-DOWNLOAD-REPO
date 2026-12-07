@@ -248,6 +248,12 @@ jobs:
           for t in 0.0 0.3 0.55 0.8; do echo "kubytest menu Kamera $t" >&3; sleep 2.5; shot "41_menue_bild_$t"; done
           xdotool key Escape 2>/dev/null || true
           sleep 1
+          # Shops mit Neon-Rahmen (nur das beste Stück je Kategorie) und Chip-Shop: je zwei Bilder (Röhre flackert und
+          # wandert, das zweite zeigt einen anderen Zeitpunkt)
+          for m in pakete raenge kisten chipshop chipshop:booster chipshop:kosmetik; do
+            echo "kubytest zeige Kamera $m" >&3; sleep 3; shot "42_shop_${m/:/_}"; sleep 1.1; shot "42_shop_${m/:/_}_b"
+            xdotool key Escape 2>/dev/null || true; sleep 1.5
+          done
           # Casino einrichten (Bereich, Spawnpunkt) wie mit den Werkzeugen, dann /casino: Scoreboard und Musik im Casino
           echo "kubytest einrichten Kamera" >&3
           sleep 12

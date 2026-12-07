@@ -270,7 +270,7 @@ public final class JewelShopScreen {
                         rows.add(new Row(o, o.price(), i == owned ? State.OWNED : State.INCLUDED, 1));
                         continue;
                     }
-                    de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.RANKS, o.id(), "");
+                    de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.RANKS, o.id(), "", to);
                     long price = Math.max(0, o.price() - paid);
                     if (d != null) price = d.price(price);
                     rows.add(new Row(o, price, state(jewels, price, armedId, o.id()), 1, d));
@@ -280,7 +280,7 @@ public final class JewelShopScreen {
                 Offer o = pass();
                 if (o != null) {
                     boolean has = plugin.battlepass().hasPremium(to.getUniqueId());
-                    de.kuby.kubyplugins.service.ShopOffers.Deal d = has ? null : deal(Page.PASS, o.id(), "");
+                    de.kuby.kubyplugins.service.ShopOffers.Deal d = has ? null : deal(Page.PASS, o.id(), "", to);
                     long price = d == null ? o.price() : d.price(o.price());
                     rows.add(new Row(o, price, has ? State.OWNED : state(jewels, price, armedId, o.id()), 1, d));
                 }
@@ -288,14 +288,14 @@ public final class JewelShopScreen {
             case CRATES -> {
                 for (Offer o : crates()) {
                     int n = amountOf(id, o.id());
-                    de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.CRATES, o.id(), o.key());
+                    de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.CRATES, o.id(), o.key(), to);
                     long price = d == null ? o.price() * n : d.price(o.price() * n);
                     rows.add(new Row(o, price, state(jewels, price, armedId, o.id()), n, d));
                 }
             }
             case PACKS -> {
                 for (Pack k : packs()) {
-                    de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.PACKS, k.id(), "");
+                    de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.PACKS, k.id(), "", to);
                     long price = d == null ? k.price() : d.price(k.price());
                     packRows.add(new PackRow(k, state(jewels, price, armedId, "pack:" + k.id()), d));
                 }
@@ -324,15 +324,57 @@ public final class JewelShopScreen {
         return new View(page, 0, null, false, storeText(), rows, packRows);
     }
 
-    /** Laufendes Angebot (service/ShopOffers, Shop „juwelen“): Ziel Seite (ranks, pass, crates, packs), ID oder Schlüssel. */
-    private de.kuby.kubyplugins.service.ShopOffers.Deal deal(Page page, String id, String key) {
+    /**
+     * Laufendes Angebot (service/ShopOffers, Shop „juwelen“): Ziel Seite (ranks, pass, crates, packs), ID oder Schlüssel.
+     * Ein Angebot liegt immer nur auf dem einen besten Stück der Seite ({@link #featured}), nie auf allen.
+     */
+    private de.kuby.kubyplugins.service.ShopOffers.Deal deal(Page page, String id, String key, Player to) {
         de.kuby.kubyplugins.service.ShopOffers so = plugin.shopOffers();
         if (so == null) return null;
         de.kuby.kubyplugins.service.ShopOffers.Deal d = so.deal("juwelen", page.name().toLowerCase(Locale.ROOT), id, key);
         // „mehr“ geht nur, wo es eine Menge gibt (Schlüssel und Pakete)
         if (d != null && d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE && page != Page.CRATES && page != Page.PACKS)
             return null;
+        if (d != null && !id.equals(featured(page, to))) return null;
         return d;
+    }
+
+    /**
+     * Das eine Stück der Seite mit Neon-Rahmen und (falls eins läuft) Angebot (Wunsch des Besitzers 07.12.: „das beste
+     * Preis-Leistungs-Angebot einer Kategorie bekommt das Angebot und die Neon-Umrandung“). Pakete: Inhalt einzeln
+     * gerechnet je Juwel; ohne messbaren Wert (Ränge, Schlüssel) das teuerste noch offene Stück.
+     */
+    private String featured(Page page, Player to) {
+        return switch (page) {
+            case PACKS -> featuredPack(packs());
+            case RANKS -> {
+                List<Offer> r = ranks();
+                int owned = to == null ? -1 : ownedRank(to, r);
+                yield mostExpensive(r.subList(Math.min(r.size(), owned + 1), r.size()));
+            }
+            case CRATES -> mostExpensive(crates());
+            case PASS -> {
+                Offer o = pass();
+                yield o == null ? null : o.id();
+            }
+            default -> null;
+        };
+    }
+
+    static String featuredPack(List<Pack> packs) {
+        List<long[]> vp = new ArrayList<>();
+        for (Pack k : packs) vp.add(new long[]{k.worth(), k.price()});
+        int best = de.kuby.kubyplugins.ui.ShopArt.bestValue(vp);
+        if (best >= 0) return packs.get(best).id();
+        Pack top = null;
+        for (Pack k : packs) if (top == null || k.price() > top.price()) top = k;
+        return top == null ? null : top.id();
+    }
+
+    static String mostExpensive(List<Offer> offers) {
+        Offer top = null;
+        for (Offer o : offers) if (top == null || o.price() > top.price()) top = o;
+        return top == null ? null : top.id();
     }
 
     private static State state(long jewels, long price, String armedId, String id) {
@@ -455,7 +497,7 @@ public final class JewelShopScreen {
             case CRATES -> {
                 Offer o = crates().stream().filter(r -> r.id().equals(id)).findFirst().orElse(null);
                 if (o == null || plugin.keys().type(o.key()) == null) return "Diesen Schlüssel gibt es nicht.";
-                de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.CRATES, o.id(), o.key());
+                de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.CRATES, o.id(), o.key(), to);
                 int n = amountOf(payer.getUniqueId(), id);
                 int keys = d != null && d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE ? (int) d.amount(n) : n;
                 what = keys + "x " + o.name();
@@ -465,7 +507,7 @@ public final class JewelShopScreen {
                 Pack k = packs().stream().filter(r -> ("pack:" + r.id()).equals(id)).findFirst().orElse(null);
                 if (k == null) return "Dieses Paket gibt es nicht.";
                 what = k.name() + "-Paket";
-                de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.PACKS, k.id(), "");
+                de.kuby.kubyplugins.service.ShopOffers.Deal d = deal(Page.PACKS, k.id(), "", to);
                 boolean more = d != null && d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE;
                 give = () -> {
                     for (PackItem it : k.items())
@@ -481,10 +523,10 @@ public final class JewelShopScreen {
         // Extra eines Angebots (XP, Cash, Tokens) bekommt der Käufer
         if (plugin.shopOffers() != null) {
             String off = page == Page.PACKS ? id.substring(5) : id;
-            de.kuby.kubyplugins.service.ShopOffers.Deal extra = deal(page, off, "");
+            de.kuby.kubyplugins.service.ShopOffers.Deal extra = deal(page, off, "", to);
             if (page == Page.CRATES) {
                 Offer co = crates().stream().filter(r -> r.id().equals(id)).findFirst().orElse(null);
-                if (co != null) extra = deal(page, co.id(), co.key());
+                if (co != null) extra = deal(page, co.id(), co.key(), to);
             }
             if (extra != null && extra.type() == de.kuby.kubyplugins.service.ShopOffers.Type.EXTRA) plugin.shopOffers().giveExtra(payer, extra);
         }
@@ -682,8 +724,7 @@ public final class JewelShopScreen {
             }
         }
         int y = 49;
-        // Spitzen-Angebot der Seite (teuerstes, noch nicht im Besitz): höchster Rang mit goldenem Leuchten und Glanz,
-        // teuerster Schlüssel nur mit Glanz; der Battlepass bleibt ruhig
+        // Das eine Stück der Seite (teuerstes noch offenes, wie featured()): Neon-Röhre, dazu das laufende Angebot
         Row top = null;
         for (Row r : v.rows()) {
             if (r.state() == State.OWNED || r.state() == State.INCLUDED) continue;
@@ -696,9 +737,7 @@ public final class JewelShopScreen {
             Offer o = r.offer();
             KitData.Box b = box(o.style());
             c.box(0, y, W, rh, b);
-            if (r.deal() != null) c.highlight(0, y, W, rh, Canvas.Highlight.NEON_LEGEND);
-            else if (r == top && v.page() == Page.RANKS) c.highlight(0, y, W, rh, Canvas.Highlight.FEATURED_GOLD);
-            if (r == top && v.page() == Page.CRATES) c.highlight(0, y, W, rh, Canvas.Highlight.GLINT_GOLD);
+            if (r == top) c.highlight(0, y, W, rh, Canvas.Highlight.NEON_LEGEND);
             KitData.Sprite icon = sprite(o.icon());
             // Icon mittig im Feld links (wie in der Referenz: Mitte bei x 24, y 25)
             c.sprite(24 - (icon.width + 1) / 2, y + rh / 2 - (icon.height + 1) / 2, icon);
@@ -815,26 +854,18 @@ public final class JewelShopScreen {
         subHead(c, v, en ? "Bundles" : "Vorteilspakete", VIOLET, en ? "The best deals & exclusive bundles"
                 : "Die besten Deals & exklusive Pakete", a);
         int x = 0;
-        // Neon: bestes Preis-Leistungs-Verhältnis (Inhalt einzeln gerechnet je Juwel); ohne Vergleich das teuerste Paket
-        // nur mit violettem Leuchten
-        List<long[]> vp = new ArrayList<>();
-        for (PackRow pr : v.packs()) vp.add(pr.state() == State.OWNED || pr.state() == State.INCLUDED ? null
-                : new long[]{pr.pack().worth(), pr.pack().price()});
-        int bestIdx = de.kuby.kubyplugins.ui.ShopArt.bestValue(vp);
-        PackRow best = bestIdx >= 0 ? v.packs().get(bestIdx) : null;
-        PackRow featured = null;
-        if (best == null) {
-            for (PackRow pr : v.packs()) {
-                if (pr.state() == State.OWNED || pr.state() == State.INCLUDED) continue;
-                if (featured == null || pr.pack().price() > featured.pack().price()) featured = pr;
-            }
-        }
+        // Neon und Angebot nur auf dem einen Paket mit dem besten Preis-Leistungs-Verhältnis (Inhalt einzeln gerechnet
+        // je Juwel, ohne Vergleich das teuerste)
+        List<Pack> all = new ArrayList<>();
+        for (PackRow pr : v.packs()) all.add(pr.pack());
+        String bestId = featuredPack(all);
+        PackRow best = null;
+        for (PackRow pr : v.packs()) if (pr.pack().id().equals(bestId)) best = pr;
         for (PackRow pr : v.packs()) {
             Pack k = pr.pack();
             KitData.Box b = box(k.style());
             c.box(x, 53, 126, 157, b);
-            if (pr == best || pr.deal() != null) c.highlight(x, 53, 126, 157, Canvas.Highlight.NEON_VIOLET);
-            else if (pr == featured) c.highlight(x, 53, 126, 157, Canvas.Highlight.FEATURED_VIOLET);
+            if (pr == best) c.highlight(x, 53, 126, 157, Canvas.Highlight.NEON_VIOLET);
 
             KitData.Sprite icon = sprite(k.icon());
             c.sprite(x + 63 - (icon.width + 1) / 2, 60, icon);
