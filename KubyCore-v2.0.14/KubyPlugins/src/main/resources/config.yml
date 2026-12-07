@@ -968,10 +968,7 @@ tips:
     - "Open crates with virtual keys: <white>/keys</white>"
     - "Problems or questions? <white>/support</white> opens a ticket."
 
-# Neuerungen, die Spieler beim Betreten sehen (Schalter "Changelog beim Join"). Format "JJJJ-MM-TT: Text",
-# jeder sieht nur, was er noch nicht gesehen hat (neue Spieler höchstens die letzten drei).
-changelog:
-  - "2026-10-25: Neue Einstellungen mit fünf Reitern: <white>/settings</white>"
+# Der Changelog steht seit 07.12. in changelog.yml im Plugin (kommt mit jedem Update mit, /changelog).
 
 # Auto-Übersetzen im Chat (Schalter unten in /settings). provider: none, deepl oder libre.
 # deepl: key = API-Schlüssel von deepl.com (kostenlos bis 500.000 Zeichen im Monat). libre: url = LibreTranslate-Server,

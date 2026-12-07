@@ -636,6 +636,15 @@ final class SelfTest {
             canvas.accept("Regeln §" + (i + 1), () -> de.kuby.kubyplugins.gui.RulesScreen.paragraph(book, k, ra));
         }
 
+        // Changelog: jede Version aus changelog.yml, mit allen Knöpfen
+        java.util.List<de.kuby.kubyplugins.service.Changelog.Version> cl = plugin.changelog().versions();
+        if (cl.isEmpty()) fails.add("Changelog: changelog.yml leer oder nicht lesbar");
+        for (int i = 0; i < cl.size(); i++) {
+            int k = i;
+            canvas.accept("Changelog " + cl.get(i).id(),
+                    () -> de.kuby.kubyplugins.gui.ChangelogScreen.page(cl.get(k), k, cl.size(), NO, NO, NO));
+        }
+
         // Support: alle Seiten leer und voll, Neues Ticket mit Feldern und zwei Knöpfen (Fläche hinter der Beschriftung)
         SupportScreen.Actions su = (SupportScreen.Actions) java.lang.reflect.Proxy.newProxyInstance(
                 SupportScreen.Actions.class.getClassLoader(), new Class<?>[]{SupportScreen.Actions.class}, (o, m, args) -> NO);

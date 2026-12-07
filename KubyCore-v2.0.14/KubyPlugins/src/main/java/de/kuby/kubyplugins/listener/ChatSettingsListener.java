@@ -24,7 +24,7 @@ import java.util.Map;
 /**
  * Was die Schalter im Reiter "Chat" tun: öffentlichen Chat ausblenden, Join/Leave- und Todesmeldungen nur an die, die
  * sie sehen wollen, bei vertippten Befehlen den passenden vorschlagen (Chat-Hilfe) und beim Betreten die Neuerungen aus
- * changelog in der config.yml zeigen (je Spieler nur, was er noch nicht gesehen hat).
+ * Changelog aus changelog.yml im Plugin zeigen (je Spieler einmal je neuer Version).
  */
 public final class ChatSettingsListener implements Listener {
 
@@ -154,31 +154,26 @@ public final class ChatSettingsListener implements Listener {
     // =================================================================================================================
 
     /**
-     * Einträge aus changelog (Liste "JJJJ-MM-TT: Text"), die neuer sind als der zuletzt gesehene. Neue Spieler sehen
-     * höchstens die letzten drei.
+     * Changelog aus changelog.yml (07.12.): Wer die neueste Version noch nicht gesehen hat, bekommt das Fenster, sobald
+     * sein Pack geladen ist (bis 30 s warten, sonst Chat). Neue Spieler sehen ihn nicht (sie bekommen die Einführung),
+     * mit „Changelog beim Join“ aus wird nur gemerkt.
      */
     private void changelog(Player p) {
-        List<String> all = plugin.getConfig().getStringList("changelog");
-        if (all.isEmpty()) return;
+        String newest = plugin.changelog().newestId();
+        if (newest == null) return;
         String seen = plugin.playerSettings().text(p.getUniqueId(), "changelog.seen");
-        List<String[]> fresh = new ArrayList<>();
-        String newest = seen;
-        for (String raw : all) {
-            int i = raw.indexOf(':');
-            if (i < 8) continue;
-            String date = raw.substring(0, i).trim();
-            if (date.compareTo(seen) > 0) fresh.add(new String[]{date, raw.substring(i + 1).trim()});
-            if (date.compareTo(newest) > 0) newest = date;
-        }
+        if (seen != null && seen.compareTo(newest) >= 0) return;
         plugin.playerSettings().setText(p.getUniqueId(), "changelog.seen", newest);
-        if (fresh.isEmpty() || !on(p, "chat.changelog")) return;
-        fresh.sort((x, y) -> y[0].compareTo(x[0]));
-        if (fresh.size() > 3) fresh = fresh.subList(0, 3);
-        boolean en = plugin.playerSettings().english(p.getUniqueId());
-        Msg.send(p, "<#B7A6FC><b>" + (en ? "WHAT'S NEW" : "NEU AUF DEM SERVER") + "</b>");
-        for (String[] f : fresh) {
-            String d = f[0].length() >= 10 ? f[0].substring(8, 10) + "." + f[0].substring(5, 7) + "." : f[0];
-            Msg.send(p, "<dark_gray>• <gray>" + d + " <white>" + f[1]);
+        if (seen == null || seen.isEmpty() || !on(p, "chat.changelog")) return;
+        showWhenReady(p, 0);
+    }
+
+    private void showWhenReady(Player p, int tries) {
+        if (!p.isOnline()) return;
+        if (plugin.uiPack().active(p) || tries >= 30) {
+            plugin.changelogScreen().show(p, 0);
+            return;
         }
+        Bukkit.getScheduler().runTaskLater(plugin, () -> showWhenReady(p, tries + 1), 20L);
     }
 }

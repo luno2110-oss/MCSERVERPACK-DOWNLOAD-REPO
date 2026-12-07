@@ -433,6 +433,10 @@ public final class KubyPlugins extends JavaPlugin {
         setAll(new PokerCommand(this), "poker");
         de.kuby.kubyplugins.command.RulesCommand rules = new de.kuby.kubyplugins.command.RulesCommand(this);
         setAll(rules, "regeln", "report");
+        setAll((sender, c, label, args) -> {
+            if (sender instanceof org.bukkit.entity.Player pl) changelogScreen.show(pl, 0);
+            return true;
+        }, "changelog");
         for (String n : List.of("regeln", "report")) {
             PluginCommand rc = getCommand(n);
             if (rc != null) rc.setTabCompleter(rules);
@@ -1264,6 +1268,11 @@ public final class KubyPlugins extends JavaPlugin {
     private final de.kuby.kubyplugins.service.RulesBook rulesBook = new de.kuby.kubyplugins.service.RulesBook(this);
     /** Serverregeln aus regeln.yml (/regeln). */
     public de.kuby.kubyplugins.service.RulesBook rules() { return rulesBook; }
+    private final de.kuby.kubyplugins.service.Changelog changelog = new de.kuby.kubyplugins.service.Changelog(this);
+    private final de.kuby.kubyplugins.gui.ChangelogScreen changelogScreen = new de.kuby.kubyplugins.gui.ChangelogScreen(this);
+    /** Changelog aus changelog.yml im Jar (/changelog, Fenster nach Updates). */
+    public de.kuby.kubyplugins.service.Changelog changelog() { return changelog; }
+    public de.kuby.kubyplugins.gui.ChangelogScreen changelogScreen() { return changelogScreen; }
     public TeleportEffectService teleportFx() { return teleportFx; }
     public VisibilityService visibility() { return visibility; }
     public QuizService quiz() { return quiz; }

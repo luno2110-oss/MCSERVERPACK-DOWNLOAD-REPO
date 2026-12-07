@@ -1,0 +1,31 @@
+# Changelog (Besitzer 07.12.: „Changelog, der bei jedem Update neu angezeigt wird, mit den Features“).
+# Liegt im Plugin, nicht in der config.yml des Servers: kommt also mit jedem Update neu mit.
+#
+# Bei jedem Update OBEN eine neue Version anlegen. id = Datum JJJJ-MM-TT plus Buchstabe (a, b, c ...), immer größer als
+# die vorige: Wer die neueste id noch nicht gesehen hat, bekommt beim Betreten das Fenster (Schalter
+# „Changelog beim Join“ in /settings). Neue Spieler sehen es nicht (sie bekommen die Einführung). /changelog zeigt es
+# jederzeit, mit „Ältere“ und „Neuere“ blättert man durch die Versionen.
+#
+# farbe: gold, lila, blau, gruen, tuerkis, rot, braun, grau. Je Version höchstens 4 Abschnitte und 10 Punkte, damit
+# das Fenster ohne Scrollen passt (prüft der SELFTEST).
+versionen:
+  - id: "2026-12-07b"
+    datum: "07.12.2026"
+    titel: "Casino-Update: Vulkan"
+    abschnitte:
+      - name: "Slots"
+        farbe: gold
+        punkte:
+          - "Neuer Automat Vulkan: zehn Feuer-Symbole und Gewinne bis 300x"
+          - "Alle Automaten mit komplettem Gehäuse bis zum Boden"
+          - "Seitenarm mit Kugel statt Hebel, dazu mehr Platz am Hocker"
+          - "Klassik-Automat im neuen Look aus Nussholz und Gold"
+      - name: "Casino"
+        farbe: lila
+        punkte:
+          - "Info-Tafel am Glücksrad, Crash-Info jetzt mittig"
+      - name: "Menüs"
+        farbe: blau
+        punkte:
+          - "Neues Pause-Menü im Kuby-Stil mit Discord-Banner"
+          - "Dieser Changelog: nach jedem Update siehst du, was neu ist (/changelog)"

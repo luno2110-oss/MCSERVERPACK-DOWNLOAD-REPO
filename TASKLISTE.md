@@ -158,6 +158,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     - [ ] Besitzer gibt die Vulkan-Grafik frei (Client-Bild 30_slots_vulkan)
   - [x] **Pause-Menü: „KUBY NETWORK“** (Besitzer 07.12.: „Kuby Network bitte“): unter KUBY steht NETWORK in Silber
     wie bei den Scoreboard-Logos, fest für alle Modi (Wahl des Besitzers: kein Neuladen beim Moduswechsel)
+  - [x] **Changelog nach jedem Update** (Besitzer 07.12.): `changelog.yml` im Plugin (kommt mit jedem Update mit),
+    Fenster im Regeln-Stil (Kopf „NEU AUF KUBY“ mit Datum, farbige Abschnitte, Ältere / Alles klar! / Neuere), öffnet
+    sich beim Betreten, sobald das Pack geladen ist, einmal je neuer Version (Schalter „Changelog beim Join“; neue
+    Spieler nicht). Ohne Pack im Chat. `/changelog` (auch /news, /neuigkeiten, /updates). SELFTEST prüft jede Version.
+    **Bei jedem Update oben eine neue Version eintragen.**
   - [ ] **Billard** als neues Casino-Spiel (Besitzer 07.12.: „mir würde nur Billiard einfallen“): Tisch aus Displays,
     Queue zielen und Stoßkraft, Kugel-Physik, Einsatz in Chips. Kommt als eigener Schritt
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und

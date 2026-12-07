@@ -17,6 +17,10 @@ commands:
     description: "Guide mit 12 Seiten: Start, Wirtschaft, Teams, PvP, Belohnungen und mehr"
     usage: "/guide [seite]"
     aliases: [wiki]
+  changelog:
+    description: "Neuigkeiten der letzten Updates"
+    usage: "/changelog"
+    aliases: [neuigkeiten, news, updates]
   regeln:
     description: "Serverregeln, /regeln <Nummer> für einen Paragraphen"
     usage: "/regeln [Nummer]"
