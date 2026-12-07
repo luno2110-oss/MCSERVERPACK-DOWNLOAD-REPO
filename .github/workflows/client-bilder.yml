@@ -254,6 +254,9 @@ jobs:
             echo "kubytest zeige Kamera $m" >&3; sleep 3; shot "42_shop_${m/:/_}"; sleep 1.1; shot "42_shop_${m/:/_}_b"
             xdotool key Escape 2>/dev/null || true; sleep 1.5
           done
+          # Pause-Menü (Esc) mit KUBY-Logo über den Knöpfen und Discord-Banner darunter (Referenz 07.12.)
+          xdotool key Escape 2>/dev/null || true; sleep 2; shot "43_pausemenue"
+          xdotool key Escape 2>/dev/null || true; sleep 1.5
           # Casino einrichten (Bereich, Spawnpunkt) wie mit den Werkzeugen, dann /casino: Scoreboard und Musik im Casino
           echo "kubytest einrichten Kamera" >&3
           sleep 12

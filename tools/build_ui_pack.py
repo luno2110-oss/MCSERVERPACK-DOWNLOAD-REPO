@@ -133,6 +133,9 @@ if VANILLA and os.path.isdir(VANILLA):
     import build_menu_icons  # noqa: E402
     import build_trail_icons  # noqa: E402  Trail-Icons (Referenz 07.12. + gezeichnete)
     own += build_menu_icons.icons(VANILLA)
+    # Pause-Menü (Esc): KUBY-Logo über den Knöpfen, Discord-Banner darunter (Referenz 07.12.)
+    import build_pause_menu  # noqa: E402
+    build_pause_menu.build(OUT, VANILLA)
     # Angel-Shop: 14 Angeln (Vanilla-Angel in Materialfarben), Icons angel_<id>
     import build_angel_rods  # noqa: E402
     own += build_angel_rods.build(OUT, VANILLA)

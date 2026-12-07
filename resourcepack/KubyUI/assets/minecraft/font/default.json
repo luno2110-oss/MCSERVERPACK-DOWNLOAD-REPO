@@ -1,0 +1,44 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "": -21,
+    "": -100,
+    "": -58,
+    "": -147,
+    "": -18,
+    "": -103,
+    "": -60,
+    "": -145
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "kuby:font/pause_logo.png",
+   "height": 62,
+   "ascent": 59,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kuby:font/pause_banner_de.png",
+   "height": 40,
+   "ascent": -13,
+   "chars": [
+    ""
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kuby:font/pause_banner_en.png",
+   "height": 40,
+   "ascent": -13,
+   "chars": [
+    ""
+   ]
+  }
+ ]
+}
