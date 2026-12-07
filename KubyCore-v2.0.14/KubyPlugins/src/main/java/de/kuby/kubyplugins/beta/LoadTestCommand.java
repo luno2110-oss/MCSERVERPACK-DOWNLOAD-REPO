@@ -1063,8 +1063,9 @@ public final class LoadTestCommand implements CommandExecutor {
     private void standUpTest(Player p) {
         if (p.getGameMode() == org.bukkit.GameMode.SPECTATOR) p.setGameMode(org.bukkit.GameMode.ADVENTURE);
         p.setFlying(false);
-        // freie Stelle im Testgelände (zwischen Slots und Rand), Boden = Oberkante der eingeebneten Fläche
-        Location base = arenaA.clone().add(13.5, 1, 1.5);
+        // freie Stelle im Testgelände (zwischen Slots und Rand), Boden = Oberkante der eingeebneten Fläche. Östlich der
+        // Pult-Wand (x bis gx+1, z = gz-13) und westlich der Plinko-Wand (ab gx+8): Sitz, Hocker und Aufstehpunkt frei
+        Location base = arenaA.clone().add(17.5, 1, 1.5);
         base.setYaw(0f);
         base.setPitch(20f);
         p.teleport(base);

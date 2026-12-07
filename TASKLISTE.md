@@ -219,6 +219,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
       Wechsel. Kamera `billard` in den Client-Bildern
     - [ ] Besitzer testet eine Partie zu zweit (Zielen mit Blick, Schleichen-Stoß, Gefühl der Kraft, Klänge)
     - [ ] Später: Turniere, Zuschauer-Wetten, eigener Queue im Chip-Shop
+  - [x] **CI Client-Bilder rot seit 8b2e115** („Aufstehen: hocker FALSCH“): Die neue Pult-Wand für die Kamera `slots_pult`
+    stand genau auf der Teststelle des Aufsteh-Tests, das Plugin wich darum korrekt auf eine freie Stelle aus. Teststelle
+    4 Blöcke nach Osten verlegt (zwischen Pult- und Plinko-Wand). Billard war nicht beteiligt.
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
     - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,
