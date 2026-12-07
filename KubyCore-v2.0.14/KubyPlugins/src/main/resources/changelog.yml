@@ -19,6 +19,7 @@ versionen:
           - "Jeder Automat hat jetzt seinen eigenen Jackpot"
           - "Gehäuse auch an den Seiten geschlossen, auch auf breiten Pulten"
           - "Einsatz-Anzeige auf dem Pult wieder ganz sichtbar"
+          - "Gewinn-Klänge nach der Spannungsszene klingen aus statt abzubrechen"
           - "Spannungsszene ohne störende Teile, Leisten bleiben danach an ihrem Platz"
       - name: "Casino"
         farbe: lila

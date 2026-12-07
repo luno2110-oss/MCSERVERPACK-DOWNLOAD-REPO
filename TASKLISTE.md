@@ -187,6 +187,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [x] **Vulkan: Seiten unten fehlten immer noch** (Besitzer 07.12.): deskSide tastet jetzt alle Höhen und die ganze
     Pulttiefe ab, folgt festen Blöcken seitlich bis zur Lücke (höchstens 2 Blöcke) und gilt auch, wenn beim Aufstellen kein
     Pult erkannt wurde. Neue Kamera `slots_pult` im Bilder-Test: Deepslate-Wand, Pult 3 breit, Vulkan 1,35 von der Seite.
+  - [x] **Gewinn-Klänge bei drei Gleichen abgeschnitten** (Besitzer 07.12.: „wirkt unnatürlich“): Das Kino stoppte am Ende
+    jeder Szene alle Klänge (MASTER), bei drei Gleichen läuft immer die Spannungsszene. Jetzt stoppt es bei normalem Ende nur
+    eigene Klänge, die schon über 3 s laufen; Gewinn-Klänge klingen aus. Abbruch stoppt weiter alles.
   - [ ] **Billard** als neues Casino-Spiel (Besitzer 07.12.: „mir würde nur Billiard einfallen“, dann „erstmal normales
     1 gegen 1 um Chips, normales Billard, also 8-Ball“): Tisch aus Displays,
     Queue zielen und Stoßkraft, Kugel-Physik, Einsatz in Chips. Kommt als eigener Schritt

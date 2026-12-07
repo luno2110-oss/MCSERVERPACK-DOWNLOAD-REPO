@@ -149,6 +149,8 @@ public final class Cinema implements Listener {
         final Map<Location, BlockData> fake = new LinkedHashMap<>();
         final Map<Location, Integer> damage = new HashMap<>();
         final List<BossBar> hiddenBars = new ArrayList<>();
+        /** Eigene Klänge der Szene: Schlüssel und Tick, zu dem sie zuletzt starteten (für ein sanftes Ende). */
+        final Map<String, Integer> soundsAt = new HashMap<>();
         final BossBar top = BossBar.bossBar(Component.empty(), 0f, BossBar.Color.WHITE, BossBar.Overlay.PROGRESS);
         GameMode mode;
         Location back;
@@ -261,7 +263,16 @@ public final class Cinema implements Listener {
             p.sendActionBar(Component.empty());
             p.hideBossBar(r.top);
             for (BossBar b : r.hiddenBars) p.showBossBar(b);
-            p.stopSound(SoundStop.source(Sound.Source.MASTER));
+            if (res != Result.DONE) {
+                p.stopSound(SoundStop.source(Sound.Source.MASTER));
+            } else {
+                // normales Ende: nur eigene Klänge stoppen, die schon über 3 s laufen; was eben erst anfing (Gewinn-Klang
+                // der Slots-Szene) und alle Klänge außerhalb der Szene klingen aus (Besitzer 07.12.: bei drei Gleichen
+                // wurden die Gewinn-Klänge mittendrin abgeschnitten, „wirkt unnatürlich“)
+                for (Map.Entry<String, Integer> e : r.soundsAt.entrySet()) {
+                    if (e.getValue() < r.t - 60) p.stopSound(SoundStop.named(Key.key(e.getKey())));
+                }
+            }
             p.getPersistentDataContainer().remove(restoreKey);
         }
         BUSY.remove(p.getUniqueId());
@@ -555,10 +566,16 @@ public final class Cinema implements Listener {
             // an der Kamera, nicht am Spieler: beim Zuschauen bleibt der Spieler-Körper im Client am Startpunkt stehen,
             // gehört wird an der Kamera. Mit Emitter.self wurden Stimme und Töne an entfernten Stationen leise bis stumm
             // (im echten Client: Poker und Roulette im Rundgang nicht zu hören, Slots 13 dB leiser) – v2.02
-            case Ev.Sound s -> p.playSound(Sound.sound(Key.key(s.key()), Sound.Source.MASTER, s.volume(), s.pitch()),
+            case Ev.Sound s -> {
+                r.soundsAt.put(s.key(), r.t);
+                p.playSound(Sound.sound(Key.key(s.key()), Sound.Source.MASTER, s.volume(), s.pitch()),
                     !r.bedrock && r.cam != null && r.cam.isValid() ? r.cam : Sound.Emitter.self());
-            case Ev.SoundAt s -> p.playSound(Sound.sound(Key.key(s.key()), Sound.Source.MASTER, s.volume(), s.pitch()),
-                    s.pos().x(), s.pos().y(), s.pos().z());
+            }
+            case Ev.SoundAt s -> {
+                r.soundsAt.put(s.key(), r.t);
+                p.playSound(Sound.sound(Key.key(s.key()), Sound.Source.MASTER, s.volume(), s.pitch()),
+                        s.pos().x(), s.pos().y(), s.pos().z());
+            }
             case Ev.Silence s -> p.stopSound(SoundStop.source(Sound.Source.MASTER));
             case Ev.Particle pa -> particle(p, pa);
             case Ev.Flash fl when r.bedrock -> {
