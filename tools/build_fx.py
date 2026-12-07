@@ -270,10 +270,21 @@ def curtain_font(out):
     im Grund-Pack nur Leerzeichen mit Vorschub 8 (andere Versionen ohne den Shader sehen nichts)."""
     import build_curtain_font as bcf
     chars = sorted(bcf.chars())
+    # Rahmen-Zeichen U+E07F (danach U+E07E: Vorschub -9): unsichtbar, 512 x 512 Pixel groß, ragt 505 Pixel über die
+    # Zeile. Die Oberfläche legt jede Textzeile in eine Ebene über allen Zeilen, deren Rahmen sie schneidet; so schneidet
+    # die Vorhang-Zeile das ganze Menü und kommt in die oberste Ebene (sonst lagen einzelne Zeilen über dem Vorhang).
+    spaces = {chr(c): 8 for c in chars}
+    spaces[chr(0xE07E)] = -9
     base = os.path.join(out, "assets/kuby/font")
     os.makedirs(base, exist_ok=True)
     with open(os.path.join(base, "curtain.json"), "w", encoding="utf-8") as f:
-        json.dump({"providers": [{"type": "space", "advances": {chr(c): 8 for c in chars}}]}, f, ensure_ascii=False)
+        json.dump({"providers": [{"type": "space", "advances": dict(spaces, **{chr(0xE07F): 9})}]}, f, ensure_ascii=False)
+    tex = os.path.join(out, OVERLAY, "assets/kuby/textures/font")
+    os.makedirs(tex, exist_ok=True)
+    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    for y in range(64):
+        img.putpixel((0, y), (0, 0, 0, 1))      # Alpha 1: der Shader verwirft es, die Glyphe zählt trotzdem
+    img.save(os.path.join(tex, "curtain_bounds.png"))
     over = os.path.join(out, OVERLAY, "assets/kuby/font")
     os.makedirs(over, exist_ok=True)
     src = os.path.join(HERE, "assets", "fx", "curtain.ttf")
@@ -281,8 +292,10 @@ def curtain_font(out):
         bcf.build(src)
     shutil.copyfile(src, os.path.join(over, "curtain.ttf"))
     with open(os.path.join(over, "curtain.json"), "w", encoding="utf-8") as f:
-        json.dump({"providers": [{"type": "ttf", "file": "kuby:curtain.ttf", "size": 8.0, "oversample": 2.0,
-                                  "shift": [0.0, 0.0], "skip": ""}]}, f)
+        json.dump({"providers": [
+            {"type": "bitmap", "file": "kuby:font/curtain_bounds.png", "height": 512, "ascent": 512, "chars": ["\ue07f"]},
+            {"type": "space", "advances": {"\ue07e": -9}},
+            {"type": "ttf", "file": "kuby:curtain.ttf", "size": 8.0, "oversample": 2.0, "shift": [0.0, 0.0], "skip": ""}]}, f)
 
 
 def overlay_entry():

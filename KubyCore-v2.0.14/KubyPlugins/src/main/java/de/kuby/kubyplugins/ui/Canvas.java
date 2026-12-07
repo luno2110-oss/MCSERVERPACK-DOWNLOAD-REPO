@@ -1335,7 +1335,9 @@ public final class Canvas {
         if (g.chars.startsWith("curtain_")) {
             // Vorhang: TrueType-Zeichen aus kuby:curtain (Graustufen-Glyphen zeichnet der Client nach allen anderen, so
             // liegt er sicher oben). Die Farbe trägt Zeilen, Breite und Startzeit (withCurtain)
-            return Component.text(String.valueOf(curtainChar(g.chars))).font(Key.key("kuby", "curtain"))
+            // davor das unsichtbare Rahmen-Zeichen (512 px hoch) und -9 zurück: die Zeile schneidet so das ganze Menü und
+            // die Oberfläche legt sie in die oberste Ebene
+            return Component.text("\uE07F\uE07E" + curtainChar(g.chars)).font(Key.key("kuby", "curtain"))
                     .color(g.color).shadowColor(ShadowColor.none());
         }
         return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))

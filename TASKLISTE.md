@@ -50,10 +50,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [~] Öffnen-Animation flüssiger: Vorhang im Shader (ein Paket, der Client rechnet jedes Bild selbst aus der Spielzeit,
     also volle Bildrate statt 4 Server-Bilder). Im Test-Client nachgewiesen: Zeitlupe (4 s, `/kubytest menu <Spieler>
     x10`) und stehende Bilder (`/kubytest menu <Spieler> 0.3`) zeigen die schräge Welle mit goldener Lichtkante. Dabei
-    gefunden: der Client zeichnet Menüs ohne Tiefentest und sortiert Glyphen nach Textur, ein Sprite-Vorhang lag deshalb
-    unter einzelnen Teilen (Bank, Glücksrad, Texte). Neu ist der Vorhang ein TrueType-Zeichen (`kuby:curtain`,
-    `tools/build_curtain_font.py`); Graustufen-Glyphen kommen in einer eigenen Pipeline nach allen anderen, er liegt
-    damit sicher oben (Shader `rendertype_text_intensity`). Rückfall ohne Shader: `ui.open-animation-art: bilder`
+    gefunden: einzelne Teile (Bank, Glücksrad, Texte) lagen über dem Vorhang. Der Client zeichnet Menüs ohne Tiefentest,
+    legt jede Textzeile in eine Ebene über den Zeilen, deren Rahmen sie schneidet, und sortiert in einer Ebene nach
+    Pipeline und Textur. Neu: der Vorhang ist ein TrueType-Zeichen (`kuby:curtain`, `tools/build_curtain_font.py`,
+    Graustufen-Pipeline nach allen anderen Glyphen, Shader `rendertype_text_intensity`) und seine Zeile trägt ein
+    unsichtbares 512-px-Rahmenzeichen, damit sie in die oberste Ebene kommt. Rückfall ohne Shader: `ui.open-animation-art: bilder`
 - [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
   gegen Juwelen“). Alle Keys sind virtuell und gelten im Modus (`/keys`, `/crate`). Quellen je Modus:
   - Quests (Survival, SMP, Skyblock): optionales 9. Feld `key:art:N` (mehrere mit Komma). Alle Wochenaufträge geben einen
