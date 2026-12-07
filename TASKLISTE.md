@@ -182,6 +182,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [x] **Grauer Text hinter „GLÜCKSRAD INFO“** (Besitzer-Bild 07.12.): die graue Zeile „So funktioniert das Rad“ lag
     hinter dem großen Titel (das „ad“ am Rand). Zeile entfernt, ebenso „So funktioniert das Spiel“ bei der Crash-Info.
     Changelog 2026-12-07c (Jackpot je Automat, Gehäuse, Szene, Info).
+  - [x] **Einsatz-Anzeige hing in der Pultplatte** (Besitzer 07.12., jeder Automat): Anzeige lag bei Pult + 0,012, die
+    Platte reicht seit dem eigenen Gehäuse bis + 0,019, die Zahlenreihe steckte darin. Jetzt + 0,026.
+  - [x] **Vulkan: Seiten unten fehlten immer noch** (Besitzer 07.12.): deskSide tastet jetzt alle Höhen und die ganze
+    Pulttiefe ab, folgt festen Blöcken seitlich bis zur Lücke (höchstens 2 Blöcke) und gilt auch, wenn beim Aufstellen kein
+    Pult erkannt wurde. Neue Kamera `slots_pult` im Bilder-Test: Deepslate-Wand, Pult 3 breit, Vulkan 1,35 von der Seite.
   - [ ] **Billard** als neues Casino-Spiel (Besitzer 07.12.: „mir würde nur Billiard einfallen“, dann „erstmal normales
     1 gegen 1 um Chips, normales Billard, also 8-Ball“): Tisch aus Displays,
     Queue zielen und Stoßkraft, Kugel-Physik, Einsatz in Chips. Kommt als eigener Schritt

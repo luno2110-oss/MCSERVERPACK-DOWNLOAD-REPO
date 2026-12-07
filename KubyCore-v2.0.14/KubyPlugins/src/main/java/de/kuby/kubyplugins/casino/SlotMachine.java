@@ -243,7 +243,9 @@ public final class SlotMachine {
         }
         // Pult: Einsatz-Anzeige flach vorn, Hebel links, Knopf rechts
         double front = desk > 0 ? Math.max(rad + 0.4, desk - 0.08) : rad + 0.5;
-        Location pl = off(0, DESK_TOP + 0.012, front);
+        // über der Pultplatte (Oberkante DESK_TOP + 0,019): bei + 0,012 steckte die vordere Hälfte mit der Zahlenreihe in
+        // der Platte (Besitzer 07.12.: „Einsatz-Anzeige hängt bei jeder Slot-Maschine in der Grafik“)
+        Location pl = off(0, DESK_TOP + 0.026, front);
         panel = pl.getWorld().spawn(pl, TextDisplay.class, e -> {
             e.setBillboard(Display.Billboard.FIXED);
             e.setBackgroundColor(Color.fromARGB(225, 10, 24, 28));
@@ -379,7 +381,7 @@ public final class SlotMachine {
                 double z0 = -0.04, z1 = d + 0.022;
                 // seitlich 2 mm über die gebauten Pult-Blöcke hinaus: sonst steckten die Seitenteile in den Blöcken und
                 // von der Seite sah man nur Deepslate (Besitzer 07.12.: „fehlende Seitenteile am unteren Teil“)
-                double hl = deskSide(-1, fullW / 2.0), hr = deskSide(1, fullW / 2.0);
+                double hl = deskSide(-1, fullW / 2.0, floorRel, d), hr = deskSide(1, fullW / 2.0, floorRel, d);
                 box(off((hr - hl) / 2, floorRel + lowH / 2, (z0 + z1) / 2), face, (float) (hl + hr), (float) lowH,
                         (float) (z1 - z0), body);
             }
@@ -401,25 +403,36 @@ public final class SlotMachine {
     }
 
     /**
-     * Halbe Breite des Unterbaus nach links (-1) oder rechts (1): mindestens {@code half}, und wenn ein gebauter
-     * Pult-Block unter der Kante steht, bis 2 mm über dessen Außenseite (höchstens einen Block mehr).
+     * Halbe Breite des Unterbaus nach links (-1) oder rechts (1): mindestens {@code half}; stehen unter der Kante
+     * feste Blöcke (gebautes Pult, auch breiter als der Automat), bis 2 mm über die Außenseite des letzten Blocks ohne
+     * Lücke, höchstens 2 Blöcke mehr. Tastet alle Höhen vom Boden bis unter die Pultplatte und die ganze Pulttiefe ab,
+     * unabhängig davon, ob beim Aufstellen ein Pult erkannt wurde (Besitzer 07.12.: Seiten fehlten immer noch).
      */
-    private double deskSide(int side, double half) {
-        if (desk <= 0 || center.getWorld() == null) return half;
+    private double deskSide(int side, double half, double floorRel, double depthF) {
+        if (center.getWorld() == null) return half;
         Vector3f rr = right();
         double best = half;
-        for (int row = 0; row < desk; row++) {
-            Location probe = off(side * (half - 0.02), DESK_TOP - 0.5, row + 0.5);
-            org.bukkit.block.Block b = probe.getBlock();
-            if (!b.getType().isSolid()) continue;
-            for (int cx = 0; cx <= 1; cx++) {
-                for (int cz = 0; cz <= 1; cz++) {
-                    double lat = (b.getX() + cx - center.getX()) * rr.x + (b.getZ() + cz - center.getZ()) * rr.z;
-                    best = Math.max(best, side * lat + 0.002);
+        for (double up = floorRel + 0.25; up < DESK_TOP - 0.05; up += 0.5) {
+            for (double f = 0.1; f < depthF; f += 0.4) {
+                double t = half - 0.02;
+                int guard = 0;
+                while (t < half + 2 && guard++ < 6) {
+                    org.bukkit.block.Block b = off(side * t, up, f).getBlock();
+                    if (!b.getType().isSolid()) break;
+                    double ext = t;
+                    for (int cx = 0; cx <= 1; cx++) {
+                        for (int cz = 0; cz <= 1; cz++) {
+                            double lat = (b.getX() + cx - center.getX()) * rr.x + (b.getZ() + cz - center.getZ()) * rr.z;
+                            ext = Math.max(ext, side * lat);
+                        }
+                    }
+                    best = Math.max(best, ext + 0.002);
+                    if (ext <= t + 1e-3) break;
+                    t = ext + 0.05;
                 }
             }
         }
-        return Math.min(best, half + 1);
+        return Math.min(best, half + 2);
     }
 
     public void removeAll() {

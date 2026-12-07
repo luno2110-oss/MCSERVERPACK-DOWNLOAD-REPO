@@ -379,7 +379,7 @@ public final class LoadTestCommand implements CommandExecutor {
         p.teleport(back);
         plugin.getLogger().info("[Inventar-Test] " + (ok ? "OK" : "FEHLER") + " " + String.join(" | ", res));
     }
-    private static Location camBj, camRl, camPk, camSlots, camSlotsKlein, camSlotsVulkan, camPlinko, camRennen, camCrash, camBjRot, camBjVio, camPkRot, camPkVio,
+    private static Location camBj, camRl, camPk, camSlots, camSlotsKlein, camSlotsVulkan, camSlotsPult, camPlinko, camRennen, camCrash, camBjRot, camBjVio, camPkRot, camPkVio,
             camRad, camLeute;
 
     /** Kamera-Punkte für Screenshots aus dem echten Client (CI "Client-Bilder"). */
@@ -471,6 +471,12 @@ public final class LoadTestCommand implements CommandExecutor {
                 if (camPlinko == null) return;
                 from = camPlinko.clone().add(-0.5, -1.0, 1.9);
                 to = camPlinko.clone().add(0.1, -1.55, 0);
+            }
+            case "slots_pult" -> {
+                // Vulkan auf einem Pult aus Deepslate, schräg von der Seite: Unterbau deckt die Blöcke ab
+                if (camSlotsPult == null) return;
+                from = camSlotsPult.clone().add(3.2, 0.6, 2.2);
+                to = camSlotsPult.clone().add(0.2, -0.9, 0.4);
             }
             case "slots_vulkan" -> {
                 // Vulkan (normal) und Klassik (klein) schräg von vorn: Gehäuse bis zum Boden, Seitenarm, Hocker
@@ -765,6 +771,19 @@ public final class LoadTestCommand implements CommandExecutor {
                     2.7, de.kuby.kubyplugins.casino.SlotTheme.VULKAN);
             plugin.slots().testMachine("kklassik", slotE, 0f, new Location(w, slotE.getX(), gy, slotE.getZ() + 1.55), "klassik",
                     1.35, de.kuby.kubyplugins.casino.SlotTheme.FRUCHT);
+            // Pult aus Blöcken wie beim Besitzer (07.12.): Deepslate-Wand, Pult 3 Blöcke breit und 1 tief, Vulkan 1,35
+            // davor. Die Seitenkamera prüft, dass der Unterbau die Pult-Blöcke auch seitlich abdeckt
+            {
+                int bx = gx - 1, wz = gz - 13, by = (int) gy;
+                for (int x = bx - 2; x <= bx + 2; x++) {
+                    for (int y = by; y < by + 4; y++) w.getBlockAt(x, y, wz).setType(org.bukkit.Material.DEEPSLATE_TILES, false);
+                }
+                for (int x = bx - 1; x <= bx + 1; x++) w.getBlockAt(x, by, wz + 1).setType(org.bukkit.Material.DEEPSLATE_TILES, false);
+                Location slotF = new Location(w, bx + 0.5, by + 1.5, wz + 1.03);
+                plugin.slots().testMachine("kpult", slotF, 0f, new Location(w, slotF.getX(), gy, wz + 2.6), "vulkan",
+                        1.35, de.kuby.kubyplugins.casino.SlotTheme.VULKAN);
+                camSlotsPult = slotF;
+            }
             plugin.plinko().testBoard("kplinko", camPlinko, 0f, 0.8);
             plugin.race().testBoard(camRennen, -90f, 0.7);
             plugin.wheel().testBoard("krad", camRad, 90f, 0.9);
