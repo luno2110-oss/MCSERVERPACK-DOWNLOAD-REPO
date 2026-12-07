@@ -65,7 +65,7 @@ public final class SkyShopScreen {
         int t = Math.max(0, Math.min(tab, secs.size() - 1));
         Section sec = secs.get(t);
         long coins = sb().core().economy().balance(p.getUniqueId());
-        int per = 10, pages = Math.max(1, (sec.entries().size() + per - 1) / per), pg = Math.max(0, Math.min(page, pages - 1));
+        int per = PER, pages = Math.max(1, (sec.entries().size() + per - 1) / per), pg = Math.max(0, Math.min(page, pages - 1));
         List<Card> cards = new ArrayList<>();
         for (Entry e : sec.entries().subList(pg * per, Math.min(sec.entries().size(), pg * per + per))) {
             int have = s.count(p, e.material());
@@ -103,6 +103,9 @@ public final class SkyShopScreen {
                 }), run(IslandScreen::open))), 330);
     }
 
+    /** Karten je Seite: vier Reihen passen mit Reitern und Knopfzeile ohne Scrollen. */
+    static final int PER = 8;
+
     public static Canvas canvas(View v) {
         Canvas c = new Canvas(W).heading("Skyblock-Shop", SKY);
         c.box(0, 0, W, 46, KitData.Box.CLOUD);
@@ -120,15 +123,16 @@ public final class SkyShopScreen {
             c.action(tx, ty, tw, KitData.SMALL_H, v.tabActions()[k], v.tabs().get(k));
         }
         y += ((n + perRow - 1) / perRow) * (KitData.SMALL_H + 3) + 3;
-        int cw = (W - 4) / 2, ch = 56;
-        for (int i = 0; i < v.cards().size(); i++) {
-            Card cd = v.cards().get(i);
-            int x = (i % 2) * (cw + 4), cy = y + (i / 2) * (ch + 4);
+        int cw = (W - 4) / 2, ch = 48;
+        List<Card> cards = v.cards().subList(0, Math.min(PER, v.cards().size()));
+        for (int i = 0; i < cards.size(); i++) {
+            Card cd = cards.get(i);
+            int x = (i % 2) * (cw + 4), cy = y + (i / 2) * (ch + 3);
             c.box(x, cy, cw, ch, KitData.Box.CLOUD_CARD);
-            c.item(x + 5, cy + 12, cd.material(), true, KitData.Icon.PAPER);
-            c.text(x + 40, cy + 5, Canvas.fit(cd.name(), true, cw - 46), CLOUD, true);
-            c.text(x + 40, cy + 16, Canvas.fit(cd.buyLine(), false, cw - 46), GOLD, false);
-            c.text(x + 40, cy + 26, Canvas.fit(cd.sellLine(), false, cw - 46), GREEN, false);
+            c.item(x + 5, cy + 8, cd.material(), true, KitData.Icon.PAPER);
+            c.text(x + 40, cy + 4, Canvas.fit(cd.name(), true, cw - 46), CLOUD, true);
+            c.text(x + 40, cy + 14, Canvas.fit(cd.buyLine(), false, cw - 46), GOLD, false);
+            c.text(x + 40, cy + 23, Canvas.fit(cd.sellLine(), false, cw - 46), GREEN, false);
             int bw = (cw - 46) / 2 - 2;
             if (cd.buy() != null) {
                 c.smallButton(x + 40, cy + ch - KitData.SMALL_H - 2, bw, cd.canBuy() ? KitData.Small.GOLD : KitData.Small.DARK, "Kaufen", cd.canBuy() ? GOLD : DIM, true);
@@ -140,7 +144,7 @@ public final class SkyShopScreen {
                 c.action(x + 44 + bw, cy + ch - KitData.SMALL_H - 2, bw, KitData.SMALL_H, cd.sell(), "Alle verkaufen: " + cd.sellLine());
             }
         }
-        y += ((v.cards().size() + 1) / 2) * (ch + 4);
+        y += ((cards.size() + 1) / 2) * (ch + 3) + 1;
         if (v.cards().isEmpty()) {
             c.box(0, y, W, 24, KitData.Box.CLOUD_CARD);
             c.text(10, y + 8, "Dieser Bereich ist leer.", DIM, false);

@@ -517,35 +517,38 @@ public final class GeneratorScreen {
             c.text(10, y + 11, "Hier gibt es noch keine Generatoren.", DIM, false);
             y += 34;
         }
-        for (ShopRow r : v.rows) {
+        // Zeilen 34 hoch (Tempo steht im Hover): fünf Generatoren passen ohne Scrollen
+        int rh = 34;
+        for (ShopRow r : v.rows.subList(0, Math.min(5, v.rows.size()))) {
             boolean locked = r.lock() != null;
-            c.box(0, y, W, 50, locked ? KitData.Box.GRAY : KitData.Box.STEEL_CARD);
-            c.sprite(8 + (32 - r.art().width) / 2, y + 9 + (32 - r.art().height) / 2, r.art());
-            int nw = c.text(48, y + 7, Canvas.fit(r.name(), true, 170), locked ? DIM : STEEL, true);
-            if (r.placed() > 0) c.text(52 + nw, y + 7, "· " + r.placed() + " aktiv", GREEN, false);
-            int px = 48;
+            c.box(0, y, W, rh, locked ? KitData.Box.GRAY : KitData.Box.STEEL_CARD);
+            c.sprite(8 + (32 - r.art().width) / 2, y + 1 + (32 - r.art().height) / 2, r.art());
+            int nw = c.text(48, y + 4, Canvas.fit(r.name(), true, 170), locked ? DIM : STEEL, true);
+            if (r.placed() > 0) c.text(52 + nw, y + 4, "· " + r.placed() + " aktiv", GREEN, false);
+            int px = 48, right = W - 10 - (locked ? Math.min(140, Canvas.width(r.lock(), false)) : 64) - 6;
             if (r.kind() == Kind.ITEM) {
-                for (int k = 0; k < r.products().size() && k < 8; k++) {
-                    c.item(px, y + 17, r.products().get(k), false, KitData.Icon.CHEST);
+                for (int k = 0; k < r.products().size() && k < 8 && px + 16 < right; k++) {
+                    c.item(px, y + 14, r.products().get(k), false, KitData.Icon.CHEST);
                     px += 18;
                 }
-                if (r.rate() != null) c.text(px + 3, y + 22, Canvas.fit(r.rate(), false, W - 90 - px), DIM, false);
+                if (r.rate() != null && right - px > 30) c.text(px + 3, y + 19, Canvas.fit(r.rate(), false, right - px - 3), DIM, false);
             } else {
-                c.icon(px, y + 17, r.kind() == Kind.MONEY ? KitData.Icon.GOLD_NUGGET : KitData.Icon.EXPERIENCE, false);
-                c.text(px + 20, y + 22, Canvas.fit(r.rate(), true, W - 110 - px), r.kind() == Kind.MONEY ? GOLD : XPC, true);
+                c.icon(px, y + 14, r.kind() == Kind.MONEY ? KitData.Icon.GOLD_NUGGET : KitData.Icon.EXPERIENCE, false);
+                c.text(px + 20, y + 19, Canvas.fit(r.rate(), true, right - px - 20), r.kind() == Kind.MONEY ? GOLD : XPC, true);
             }
-            c.text(48, y + 37, Canvas.fit(r.speed(), false, W - 48 - (locked ? 8 + Math.min(140, Canvas.width(r.lock(), false)) : 80) - 6), DIM, false);
-            c.textRight(W - 10, y + 7, Canvas.num(r.price()) + " $", locked ? DIM : r.afford() ? GOLD : RED, true);
+            c.textRight(W - 10, y + 4, Canvas.num(r.price()) + " $", locked ? DIM : r.afford() ? GOLD : RED, true);
+            String info = r.name() + " · " + r.speed();
             if (locked) {
-                c.textRight(W - 10, y + 22, "Gesperrt", RED, true);
-                c.textRight(W - 10, y + 33, Canvas.fit(r.lock(), false, 140), RED, false);
+                c.textRight(W - 10, y + 15, "Gesperrt", RED, true);
+                c.textRight(W - 10, y + 25, Canvas.fit(r.lock(), false, 140), RED, false);
+                c.action(0, y, W, rh, null, info + " · gesperrt: " + r.lock());
             } else {
-                c.smallButton(W - 10 - 64, y + 27, 64, r.afford() ? KitData.Small.GOLD : KitData.Small.DARK, "Kaufen", r.afford() ? GOLD : DIM, true);
-                if (r.afford()) c.action(0, y, W, 50, r.buy(), r.name() + " für " + Msg.coins(r.price()) + " $ kaufen, läuft sofort");
-                else if (full) c.action(0, y, W, 50, null, "Alle Plätze belegt: Größen-Upgrade der Insel oder einen Generator ausbauen");
-                else c.action(0, y, W, 50, null, "Dir fehlen noch " + Msg.coins(r.price() - v.coins) + " $");
+                c.smallButton(W - 10 - 64, y + 16, 64, r.afford() ? KitData.Small.GOLD : KitData.Small.DARK, "Kaufen", r.afford() ? GOLD : DIM, true);
+                if (r.afford()) c.action(0, y, W, rh, r.buy(), info + " · für " + Msg.coins(r.price()) + " $ kaufen, läuft sofort");
+                else if (full) c.action(0, y, W, rh, null, info + " · alle Plätze belegt: Größen-Upgrade der Insel oder einen Generator ausbauen");
+                else c.action(0, y, W, rh, null, info + " · dir fehlen noch " + Msg.coins(r.price() - v.coins) + " $");
             }
-            y += 53;
+            y += rh + 3;
         }
         c.smallButton(0, y + 2, W, KitData.Small.DARK, "Premium-Generatoren und Booster (Juwelen) ›", JEWEL, true);
         c.action(0, y + 2, W, KitData.SMALL_H, v.premium, "Silber, Gold, Diamant: mehr Ertrag, Auto-Verkauf");
@@ -571,23 +574,24 @@ public final class GeneratorScreen {
         c.textRight(W - 8, 14, balance, balColor, true);
         c.smallButton(W - 8 - 60, 30, 60, KitData.Small.DARK, "Zurück", STEEL, false);
         c.action(W - 8 - 60, 30, 60, KitData.SMALL_H, back, "Zurück");
-        int y = 60, cw = (W - 4) / 2, ch = 62;
+        // Karten 44 hoch, Beschreibung einzeilig (ganz im Hover): zehn Angebote passen ohne Scrollen
+        int y = 58, cw = (W - 4) / 2, ch = 44;
         for (int i = 0; i < offers.size(); i++) {
             Offer o = offers.get(i);
-            int x = (i % 2) * (cw + 4), oy = y + (i / 2) * (ch + 4);
+            int x = (i % 2) * (cw + 4), oy = y + (i / 2) * (ch + 3);
             c.box(x, oy, cw, ch, o.unlock() != null ? KitData.Box.GRAY : KitData.Box.STEEL_CARD);
             c.sprite(x + 6 + (32 - o.art().width) / 2, oy + 6 + (32 - o.art().height) / 2, o.art());
-            c.text(x + 44, oy + 7, Canvas.fit(o.name(), true, cw - 50), o.unlock() != null ? DIM : STEEL, true);
-            List<String> d = Canvas.wrap(o.desc(), cw - 50);
-            for (int l = 0; l < Math.min(2, d.size()); l++) c.text(x + 44, oy + 19 + 10 * l, Canvas.fit(d.get(l), false, cw - 50), DIM, false);
+            c.text(x + 44, oy + 5, Canvas.fit(o.name(), true, cw - 50), o.unlock() != null ? DIM : STEEL, true);
+            c.text(x + 44, oy + 16, Canvas.fit(o.desc(), false, cw - 50), DIM, false);
             if (o.unlock() != null) {
-                c.text(x + 8, oy + ch - 13, Canvas.fit("Gesperrt: " + o.unlock(), false, cw - 16), RED, false);
+                c.text(x + 44, oy + 30, Canvas.fit("Gesperrt: " + o.unlock(), false, cw - 50), RED, false);
+                c.action(x, oy, cw, ch, null, o.name() + ": " + o.desc() + " · gesperrt: " + o.unlock());
             } else {
-                c.text(x + 8, oy + ch - 13, Canvas.fit(o.price() > 0 ? Canvas.num(o.price()) + (title.contains("Juwel") ? " Juwelen" : " $") : "", true, cw - 84),
+                c.text(x + 44, oy + 30, Canvas.fit(o.price() > 0 ? Canvas.num(o.price()) + (title.contains("Juwel") ? " Juwelen" : " $") : "", true, cw - 116),
                         o.ok() ? GOLD : RED, true);
                 c.smallButton(x + cw - 6 - 60, oy + ch - 19, 60, o.ok() ? KitData.Small.GOLD : KitData.Small.DARK, o.price() > 0 ? "Kaufen" : "Öffnen",
                         o.ok() ? GOLD : DIM, true);
-                if (o.buy() != null && o.ok()) c.action(x, oy, cw, ch, o.buy(), o.name() + " kaufen");
+                c.action(x, oy, cw, ch, o.buy() != null && o.ok() ? o.buy() : null, o.name() + ": " + o.desc() + (o.ok() ? " · kaufen" : ""));
             }
         }
         return c;

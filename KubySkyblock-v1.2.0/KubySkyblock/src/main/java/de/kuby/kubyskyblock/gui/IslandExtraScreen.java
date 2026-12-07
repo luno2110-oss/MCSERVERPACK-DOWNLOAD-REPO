@@ -31,7 +31,7 @@ public final class IslandExtraScreen {
     static final int W = IslandScreen.W;
     static final TextColor SKY = IslandScreen.SKY, CLOUD = IslandScreen.CLOUD, MIST = IslandScreen.MIST, GOLD = IslandScreen.GOLD,
             GREEN = IslandScreen.GREEN, RED = IslandScreen.RED, DIM = IslandScreen.DIM;
-    static final int PER_PAGE = 8;
+    static final int PER_PAGE = 7;
 
     private IslandExtraScreen() {
     }
@@ -177,7 +177,7 @@ public final class IslandExtraScreen {
     public static Canvas visitCanvas(VisitView v) {
         Canvas c = head("Besuchen", v.tab() == 0 ? "Offene Inseln anderer Spieler, beste zuerst" : "Inseln mit eigenem Biom und seinen Tieren",
                 v.tab() == 0 ? KitData.Sprite.HB_IS_BESUCH : KitData.Sprite.HB_IS_BIOM, v.back());
-        int y = 60, tw = (W - 4) / 2;
+        int y = 60, tw = (W - 84 - 4 - 6 - 3 * 3) / 3;
         String[] tabs = {"Offene Inseln", "Biom-Inseln"};
         @SuppressWarnings("unchecked")
         Consumer<Player>[] ta = new Consumer[]{v.tab0(), v.tab1()};
@@ -186,44 +186,49 @@ public final class IslandExtraScreen {
             c.smallButton(k * (tw + 4), y, tw, on ? KitData.Small.GOLD_ON : KitData.Small.DARK, tabs[k], on ? CLOUD : MIST, true);
             if (!on && ta[k] != null) c.action(k * (tw + 4), y, tw, KitData.SMALL_H, ta[k], tabs[k]);
         }
+        if (v.random() != null) {
+            c.smallButton(2 * (tw + 4), y, tw, KitData.Small.GREEN, "Zufällig", CLOUD, true);
+            c.action(2 * (tw + 4), y, tw, KitData.SMALL_H, v.random(), "Eine zufällige offene Insel besuchen");
+        }
+        if (v.pages() > 1) {
+            int px = W - 84;
+            c.textCenter(px + 42, y + 4, (v.page() + 1) + "/" + v.pages(), MIST, false);
+            if (v.prev() != null) {
+                c.smallButton(px, y, 24, KitData.Small.DARK, "‹", CLOUD, true);
+                c.action(px, y, 24, KitData.SMALL_H, v.prev(), "Vorige Seite");
+            }
+            if (v.next() != null) {
+                c.smallButton(W - 24, y, 24, KitData.Small.DARK, "›", CLOUD, true);
+                c.action(W - 24, y, 24, KitData.SMALL_H, v.next(), "Nächste Seite");
+            }
+        }
         y += KitData.SMALL_H + 6;
-        for (Row r : v.rows()) {
-            int h = 30;
+        for (Row r : v.rows().subList(0, Math.min(PER_PAGE, v.rows().size()))) {
+            int h = 26;
             c.box(0, y, W, h, r.mine() ? KitData.Box.GOLD : KitData.Box.CLOUD_CARD);
-            if (r.icon() != null) c.icon(8, y + 7, r.icon(), false);
-            else c.textCenter(16, y + 11, r.rank() < 1000 ? "#" + r.rank() : String.valueOf(r.rank()), r.rank() <= 3 ? GOLD : MIST, r.rank() < 1000);
+            if (r.icon() != null) c.icon(8, y + 5, r.icon(), false);
+            else c.textCenter(16, y + 9, r.rank() < 1000 ? "#" + r.rank() : String.valueOf(r.rank()), r.rank() <= 3 ? GOLD : MIST, r.rank() < 1000);
             int right = W - 8;
             int bw1 = r.b1() == null ? 0 : Math.max(44, Canvas.width(r.b1(), true) + 16), bw2 = r.b2() == null ? 0 : Math.max(44, Canvas.width(r.b2(), true) + 16);
             int bx2 = right - bw2, bx1 = bx2 - (bw2 > 0 ? 4 : 0) - bw1;
             if (r.b2() != null) {
-                c.smallButton(bx2, y + 7, bw2, r.s2(), r.b2(), r.s2() == KitData.Small.DARK ? RED : r.s2() == KitData.Small.GOLD ? GOLD : CLOUD, true);
-                if (r.a2() != null) c.action(bx2, y + 7, bw2, KitData.SMALL_H, r.a2(), r.b2());
+                c.smallButton(bx2, y + 5, bw2, r.s2(), r.b2(), r.s2() == KitData.Small.DARK ? RED : r.s2() == KitData.Small.GOLD ? GOLD : CLOUD, true);
+                if (r.a2() != null) c.action(bx2, y + 5, bw2, KitData.SMALL_H, r.a2(), r.b2());
             }
             if (r.b1() != null) {
-                c.smallButton(bx1, y + 7, bw1, r.s1(), r.b1(), CLOUD, true);
-                if (r.a1() != null) c.action(bx1, y + 7, bw1, KitData.SMALL_H, r.a1(), r.b1() + ": " + r.name());
+                c.smallButton(bx1, y + 5, bw1, r.s1(), r.b1(), CLOUD, true);
+                if (r.a1() != null) c.action(bx1, y + 5, bw1, KitData.SMALL_H, r.a1(), r.b1() + ": " + r.name());
             }
             int tx = 32, tmax = bx1 - 6 - tx;
-            c.text(tx, y + 5, Canvas.fit(Canvas.lit(r.name()), true, tmax), r.mine() ? GOLD : CLOUD, true);
-            c.text(tx, y + 17, Canvas.fit(Canvas.lit(r.sub()), false, tmax), r.subColor(), false);
-            y += h + 3;
+            c.text(tx, y + 4, Canvas.fit(Canvas.lit(r.name()), true, tmax), r.mine() ? GOLD : CLOUD, true);
+            c.text(tx, y + 15, Canvas.fit(Canvas.lit(r.sub()), false, tmax), r.subColor(), false);
+            c.action(tx, y, Math.max(10, tmax), h, null, Canvas.lit(r.name()) + " · " + Canvas.lit(r.sub()));
+            y += h + 2;
         }
         if (v.rows().isEmpty()) {
             c.box(0, y, W, 24, KitData.Box.CLOUD_CARD);
             c.text(10, y + 8, Canvas.fit(v.empty(), false, W - 20), DIM, false);
             y += 28;
-        }
-        y += 3;
-        if (v.random() != null) {
-            c.smallButton(0, y, 130, KitData.Small.GREEN, "Zufällige Insel", CLOUD, true);
-            c.action(0, y, 130, KitData.SMALL_H, v.random(), "Eine zufällige offene Insel besuchen");
-        }
-        if (v.pages() > 1) {
-            c.smallButton(W - 150, y, 40, KitData.Small.DARK, "«", v.prev() == null ? DIM : CLOUD, true);
-            if (v.prev() != null) c.action(W - 150, y, 40, KitData.SMALL_H, v.prev(), "Vorige Seite");
-            c.textCenter(W - 80, y + 4, (v.page() + 1) + "/" + v.pages(), MIST, false);
-            c.smallButton(W - 40, y, 40, KitData.Small.DARK, "»", v.next() == null ? DIM : CLOUD, true);
-            if (v.next() != null) c.action(W - 40, y, 40, KitData.SMALL_H, v.next(), "Nächste Seite");
         }
         return c;
     }
@@ -298,8 +303,8 @@ public final class IslandExtraScreen {
         int hW = column(c, 0, y, cw, "Woche", v.weekIn(), v.week(), v.lastWeek());
         int hM = column(c, cw + 4, y, cw, "Monat", v.monthIn(), v.month(), v.lastMonth());
         y += Math.max(hW, hM) + 6;
-        for (String l : Canvas.wrap("Coins und Juwelen bekommt jedes Mitglied der Insel, der Booster gilt für alle Generatoren der Insel. "
-                + "Gezählt wird das Insel-Level zur Zeit der Auszahlung.", W - 8)) {
+        for (String l : Canvas.wrap("Coins und Juwelen bekommt jedes Mitglied, der Booster gilt für alle Generatoren der Insel. "
+                + "Gezählt wird das Level bei der Auszahlung.", W - 8)) {
             c.text(4, y, l, DIM, false);
             y += 10;
         }
@@ -312,9 +317,10 @@ public final class IslandExtraScreen {
         int h = 22;
         List<List<String>> wrapped = new ArrayList<>();
         for (PrizeRow r : rows) {
+            // eine Zeile je Preis, der ganze Text steht im Hover: beide Spalten passen ohne Scrollen
             List<String> l = Canvas.wrap(r.text(), w - 40);
-            wrapped.add(l.subList(0, Math.min(2, l.size())));
-            h += 13 + 10 * Math.min(2, l.size()) + 4;
+            wrapped.add(List.of(l.size() > 1 ? Canvas.fit(r.text(), false, w - 40) : l.isEmpty() ? "" : l.get(0)));
+            h += 13 + 10 + 3;
         }
         if (rows.isEmpty()) h += 14;
         h += 18 + 10 * Math.max(1, last.size()) + 4;
@@ -336,7 +342,8 @@ public final class IslandExtraScreen {
                 c.text(x + 30, ly, l, GOLD, false);
                 ly += 10;
             }
-            ry = ly + 4;
+            c.action(x + 4, ry - 1, w - 8, ly - ry + 1, null, r.label() + ": " + r.text());
+            ry = ly + 3;
         }
         if (rows.isEmpty()) {
             c.text(x + 8, ry, "Keine Preise eingestellt.", DIM, false);

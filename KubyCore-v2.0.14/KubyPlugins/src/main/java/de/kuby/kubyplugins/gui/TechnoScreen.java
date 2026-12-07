@@ -102,153 +102,140 @@ public final class TechnoScreen {
             c.smallButton(380 - 54, 26, 54, KitData.Small.TECH, "↻ Neu", WHITE, true);
             c.action(380 - 54, 26, 54, 16, a.refresh(), "Anzeige auffrischen");
         }
-        // Now Playing
+        // Now Playing (kompakt: ohne Scrollen, auch mit Zurück-Knopf)
         int y = 55;
         if (draw) {
-            c.box(0, y, W, 72, KitData.Box.HX_CARD);
-            c.text(10, y + 8, Canvas.caps("Now Playing"), RED_SOFT, true);
-            c.textRight(380, y + 8, v.bpm() + " BPM · Teil " + (v.part() + 1) + "/" + v.parts(), DIM, false);
+            c.box(0, y, W, 58, KitData.Box.HX_CARD);
+            c.text(10, y + 7, Canvas.caps("Now Playing"), RED_SOFT, true);
+            c.textRight(380, y + 7, v.bpm() + " BPM · Teil " + (v.part() + 1) + "/" + v.parts() + " · " + time(v.secs()) + " / " + time(v.total()),
+                    DIM, false);
             String sec = v.section() == null ? "" : "  ·  " + v.section().toUpperCase(java.util.Locale.ROOT);
             boolean drop = v.section() != null && (v.section().startsWith("Acid") || v.section().startsWith("Drop"));
-            c.text(10, y + 21, List.of(Canvas.Span.bold(v.on() ? v.song() : "—", WHITE), Canvas.Span.bold(sec, drop ? ACID : RED_SOFT)), 260);
-            c.textRight(380, y + 21, time(v.secs()) + " / " + time(v.total()), GRAY, false);
-            c.bar(10, y + 34, W - 20, v.total() == 0 ? 0 : v.secs() / (double) v.total(), KitData.Fill.RED);
+            c.text(10, y + 18, List.of(Canvas.Span.bold(v.on() ? v.song() : "—", WHITE), Canvas.Span.bold(sec, drop ? ACID : RED_SOFT)), W - 20);
+            c.bar(10, y + 29, W - 20, v.total() == 0 ? 0 : v.secs() / (double) v.total(), KitData.Fill.RED);
             int n = Math.max(1, v.sections().size()), gap = 3, bw = (W - 20 - gap * (n - 1)) / n;
             for (int i = 0; i < v.sections().size(); i++) {
                 boolean cur = i == v.active();
                 int x = 10 + i * (bw + gap);
-                c.smallButton(x, y + 49, bw, cur ? KitData.Small.TECH_ON : KitData.Small.TECH, Canvas.fit(v.sections().get(i), true, bw - 8),
+                c.smallButton(x, y + 38, bw, cur ? KitData.Small.TECH_ON : KitData.Small.TECH, Canvas.fit(v.sections().get(i), true, bw - 8),
                         cur ? WHITE : GRAY, true);
             }
         }
-        y += 76;
-        // Songs (links) und Warteliste (rechts)
-        // Warteliste: bis zu 5 Plätze, darunter eine Fußzeile („+N weitere“, „Zurückziehen“)
-        int rows = Math.max(v.songs().size(), Math.min(6, Math.max(5, v.queue().size()))), ch = 26 + 20 * rows + 18, half = (W - 4) / 2;
+        y += 62;
+        // Songs (links) und Warteliste (rechts): je Zeile eine Zeile Text, Warteliste bis 3 Plätze, Fußzeile nur bei Bedarf
+        int shownQ = Math.min(3, v.queue().size());
+        boolean mine = false;
+        for (int i = 0; i < shownQ; i++) mine |= v.queue().get(i).mine();
+        boolean more = v.queueSize() > shownQ, foot = more || mine;
+        int rows = Math.max(v.songs().size(), Math.max(2, shownQ)), ch = 22 + 18 * rows + (foot ? 18 : 0), half = (W - 4) / 2;
         if (draw) {
             c.box(0, y, half, ch, KitData.Box.HX_CARD);
-            c.text(10, y + 8, Canvas.caps("Songs"), RED_SOFT, true);
-            c.textRight(half - 10, y + 8, v.rank() > 0 ? "du darfst wünschen" : "nur für DJs", DIM, false);
-            int ry = y + 22;
+            c.text(10, y + 7, Canvas.caps("Songs"), RED_SOFT, true);
+            c.textRight(half - 10, y + 7, v.rank() > 0 ? "du darfst wünschen" : "nur für DJs", DIM, false);
+            int ry = y + 21;
             for (SongRow s : v.songs()) {
-                c.text(10, ry + 1, Canvas.fit(s.name(), true, half - 90), s.playing() ? RED : WHITE, true);
-                c.text(10, ry + 11, s.bpm() + " BPM · " + time(s.secs()), DIM, false);
-                int bw = 64, bx = half - 10 - bw;
+                int bw = 64, bx = half - 8 - bw;
+                int nw = c.text(10, ry + 4, Canvas.fit(s.name(), true, half - 100), s.playing() ? RED : WHITE, true);
+                c.text(14 + nw, ry + 4, Canvas.fit(s.bpm() + " BPM", false, bx - 18 - nw), DIM, false);
+                c.action(10, ry, bx - 14, 16, null, s.name() + " · " + s.bpm() + " BPM · " + time(s.secs()));
                 if (s.playing()) {
-                    c.smallButton(bx, ry + 1, bw, KitData.Small.TECH_ON, "▶ läuft", WHITE, true);
-                    if (v.rank() > 0) c.action(bx, ry + 1, bw, 16, a.request(s.id()), "Läuft gerade; trotzdem noch einmal wünschen");
+                    c.smallButton(bx, ry, bw, KitData.Small.TECH_ON, "▶ läuft", WHITE, true);
+                    if (v.rank() > 0) c.action(bx, ry, bw, 16, a.request(s.id()), "Läuft gerade; trotzdem noch einmal wünschen");
                 } else if (v.rank() > 0) {
-                    c.smallButton(bx, ry + 1, bw, KitData.Small.TECH, "Wünschen", WHITE, true);
-                    c.action(bx, ry + 1, bw, 16, a.request(s.id()), v.rank() >= 2 ? "In die Warteliste (DJ+: Platz 2 bis 5)"
+                    c.smallButton(bx, ry, bw, KitData.Small.TECH, "Wünschen", WHITE, true);
+                    c.action(bx, ry, bw, 16, a.request(s.id()), v.rank() >= 2 ? "In die Warteliste (DJ+: Platz 2 bis 5)"
                             : "Ans Ende der Warteliste");
                 } else {
-                    c.smallButton(bx, ry + 1, bw, KitData.Small.DARK, "nur DJ", OFF, true);
-                    c.action(bx, ry + 1, bw, 16, null, "Songs wünschen dürfen nur DJs: Rang unten kaufen");
+                    c.smallButton(bx, ry, bw, KitData.Small.DARK, "nur DJ", OFF, true);
+                    c.action(bx, ry, bw, 16, null, "Songs wünschen dürfen nur DJs: Rang unten kaufen");
                 }
-                ry += 20;
+                ry += 18;
             }
             int qx = half + 4;
             c.box(qx, y, half, ch, KitData.Box.HX_CARD);
-            c.text(qx + 10, y + 8, Canvas.caps("Warteliste"), RED_SOFT, true);
-            c.textRight(W - 10, y + 8, v.queueSize() + (v.queueSize() == 1 ? " Wunsch" : " Wünsche"), DIM, false);
-            ry = y + 22;
+            c.text(qx + 10, y + 7, Canvas.caps("Warteliste"), RED_SOFT, true);
+            c.textRight(W - 10, y + 7, v.queueSize() + (v.queueSize() == 1 ? " Wunsch" : " Wünsche"), DIM, false);
+            ry = y + 21;
             if (v.queue().isEmpty()) {
                 c.text(qx + 10, ry + 4, "Leer – nach dem Song läuft", DIM, false);
                 c.text(qx + 10, ry + 14, "der nächste der Reihe.", DIM, false);
             }
-            boolean mine = false;
-            for (QueueRow q : v.queue()) {
-                c.text(qx + 10, ry + 1, "#" + q.pos(), q.mine() ? RED : GRAY, true);
-                int nx = qx + 30;
-                c.text(nx, ry + 1, Canvas.fit(q.name(), true, half - 80), q.mine() ? WHITE : GRAY, true);
-                if (q.plus()) c.textRight(W - 10, ry + 1, "DJ+", RED, true);
-                c.text(nx, ry + 11, Canvas.fit(q.song(), false, half - 50), DIM, false);
-                mine |= q.mine();
-                ry += 20;
+            for (QueueRow q : v.queue().subList(0, shownQ)) {
+                c.text(qx + 10, ry + 4, "#" + q.pos(), q.mine() ? RED : GRAY, true);
+                int nx = qx + 30, right = W - 10 - (q.plus() ? 26 : 0);
+                c.text(nx, ry + 4, Canvas.fit(q.name(), true, right - nx), q.mine() ? WHITE : GRAY, true);
+                if (q.plus()) c.textRight(W - 10, ry + 4, "DJ+", RED, true);
+                c.action(qx + 6, ry, half - 12, 16, null, "#" + q.pos() + " " + q.name() + " wünscht " + q.song());
+                ry += 18;
             }
-            int fy = y + ch - 22;
-            if (v.queueSize() > v.queue().size()) c.text(qx + 10, fy + 4, "+" + (v.queueSize() - v.queue().size()) + " weitere", DIM, false);
-            if (mine) {
-                int bw = 84;
-                c.smallButton(W - 10 - bw, fy, bw, KitData.Small.DARK, "Zurückziehen", RED_SOFT, true);
-                c.action(W - 10 - bw, fy, bw, 16, a.cancel(), "Deinen Wunsch aus der Warteliste nehmen");
+            if (foot) {
+                int fy = y + ch - 21;
+                if (more) c.text(qx + 10, fy + 4, "+" + (v.queueSize() - shownQ) + " weitere", DIM, false);
+                if (mine) {
+                    int bw = 84;
+                    c.smallButton(W - 10 - bw, fy, bw, KitData.Small.DARK, "Zurückziehen", RED_SOFT, true);
+                    c.action(W - 10 - bw, fy, bw, 16, a.cancel(), "Deinen Wunsch aus der Warteliste nehmen");
+                }
             }
         }
         y += ch + 4;
-        // Dein Sound
+        // unten zwei Hälften: links Steuerung (Admins) oder Dein Sound, rechts Dein Sound (Admins) oder DJ-Rang
+        int half2 = (W - 4) / 2, bh = 42;
         if (draw) {
-            c.box(0, y, W, 40, KitData.Box.HX_CARD);
-            c.text(10, y + 7, Canvas.caps("Dein Sound"), RED_SOFT, true);
-            c.textRight(380, y + 7, v.dist() < 0 ? "zu weit weg" : v.dist() + " Blöcke zur Tanzfläche", GRAY, false);
-            int cw = (W - 20) / 4;
+            int sx = v.admin() ? half2 + 4 : 0;
+            c.box(sx, y, half2, bh, KitData.Box.HX_CARD);
+            c.text(sx + 8, y + 6, Canvas.caps("Dein Sound"), RED_SOFT, true);
+            c.textRight(sx + half2 - 8, y + 6, v.dist() < 0 ? "zu weit weg" : v.dist() + " Blöcke", GRAY, false);
+            int cw = (half2 - 16) / 4;
             for (int i = 0; i < v.sources().size() && i < 4; i++) {
                 Source s = v.sources().get(i);
-                int x = 10 + i * cw;
+                int x = sx + 8 + i * cw;
                 TextColor col = s.level() == 0 ? RED : s.level() >= 4 ? OFF : s.level() == 3 ? RED_SOFT : GRAY;
-                c.text(x, y + 19, s.name(), WHITE, true);
-                c.textRight(x + cw - 6, y + 19, levelText(s.level()), col, false);
-                c.bar(x, y + 29, cw - 6, Math.max(0, 4 - s.level()) / 4.0, KitData.Fill.RED);
+                c.text(x, y + 19, Canvas.fit(s.name(), false, cw - 4), col, false);
+                c.bar(x, y + 30, cw - 4, Math.max(0, 4 - s.level()) / 4.0, KitData.Fill.RED);
+                c.action(x, y + 17, cw - 2, 20, null, s.name() + ": " + levelText(s.level()));
             }
-        }
-        y += 44;
-        // DJ-Rang
-        if (draw) {
-            c.box(0, y, W, 42, KitData.Box.HX_TILE);
-            c.text(10, y + 6, Canvas.caps("DJ-Rang"), RED_SOFT, true);
-            c.textRight(380, y + 6, v.jewels() + " Juwelen", JEWEL, false);
-            int by = y + 20;
-            if (v.rank() == 0) {
-                c.text(10, by + 4, "Songs wünschen:", GRAY, false);
-                int x = 10 + Canvas.width("Songs wünschen:", false) + 6, w1 = 110, w2 = 122;
-                c.smallButton(x, by, w1, KitData.Small.TECH, "DJ · " + v.priceDj() + " Juwelen", WHITE, true);
-                c.action(x, by, w1, 16, a.buy(1), "DJ: Songs in die Warteliste wünschen (" + v.priceDj() + " Juwelen)");
-                x += w1 + 4;
-                c.smallButton(x, by, w2, KitData.Small.TECH_ON, "DJ+ · " + v.pricePlus() + " Juwelen", WHITE, true);
-                c.action(x, by, w2, 16, a.buy(2), "DJ+: Wünsche landen immer auf Platz 2 bis 5 (" + v.pricePlus() + " Juwelen)");
-            } else if (v.rank() == 1) {
-                c.text(10, by + 4, "Du bist DJ · Wünsche ans Ende der Liste", WHITE, false);
-                long up = v.pricePlus() - v.priceDj();
-                int w2 = 130;
-                c.smallButton(380 - w2, by, w2, KitData.Small.TECH_ON, "DJ+ · " + up + " Juwelen", WHITE, true);
-                c.action(380 - w2, by, w2, 16, a.buy(2), "Auf DJ+: Wünsche auf Platz 2 bis 5 (" + up + " Juwelen)");
-            } else {
-                c.text(10, by + 4, List.of(Canvas.Span.bold("Du bist DJ+", RED), Canvas.Span.of(" · deine Wünsche landen auf Platz 2 bis 5", GRAY)),
-                        W - 20);
-            }
-        }
-        y += 46;
-        // Steuerung (Admins)
-        if (v.admin()) {
-            if (draw) {
-                c.box(0, y, W, 42, KitData.Box.HX_TILE);
-                c.text(10, y + 6, Canvas.caps("Steuerung"), RED_SOFT, true);
-                int x = 10, by = y + 20;
-                int w1 = 70;
-                c.smallButton(x, by, w1, v.on() ? KitData.Small.TECH_ON : KitData.Small.TECH, v.on() ? "Musik AN" : "Musik AUS", WHITE, true);
-                c.action(x, by, w1, 16, a.toggle(), v.on() ? "Musik ausschalten" : "Musik einschalten");
-                x += w1 + 4;
-                c.smallButton(x, by, 50, KitData.Small.TECH, "Skip ›", WHITE, true);
-                c.action(x, by, 50, 16, a.skip(), "Nächster Song (Warteliste oder Reihe)");
-                x += 54;
+            if (v.admin()) {
+                c.box(0, y, half2, bh, KitData.Box.HX_TILE);
+                int x = 6, by = y + 4;
+                c.smallButton(x, by, 72, v.on() ? KitData.Small.TECH_ON : KitData.Small.TECH, v.on() ? "Musik AN" : "Musik AUS", WHITE, true);
+                c.action(x, by, 72, 16, a.toggle(), v.on() ? "Musik ausschalten" : "Musik einschalten");
+                c.smallButton(x + 75, by, 50, KitData.Small.TECH, "Skip ›", WHITE, true);
+                c.action(x + 75, by, 50, 16, a.skip(), "Nächster Song (Warteliste oder Reihe)");
+                c.smallButton(x + 128, by, half2 - 140, KitData.Small.TECH, "Hier", WHITE, true);
+                c.action(x + 128, by, half2 - 140, 16, a.here(), "Tanzfläche hier setzen: Mitte da, wo du stehst; Bühne in Blickrichtung");
+                by += 20;
                 c.smallButton(x, by, 22, KitData.Small.TECH, "−", WHITE, true);
                 c.action(x, by, 22, 16, a.radius(-1), "Tanzfläche kleiner (Quellen rücken zusammen)");
-                x += 25;
-                String r = "R " + (int) v.radius();
-                c.text(x + 2, by + 4, r, GRAY, false);
-                x += Canvas.width(r, false) + 6;
-                c.smallButton(x, by, 22, KitData.Small.TECH, "+", WHITE, true);
-                c.action(x, by, 22, 16, a.radius(1), "Tanzfläche größer");
-                x += 26;
-                int w2 = 80;
-                c.smallButton(x, by, w2, KitData.Small.TECH, "Hier setzen", WHITE, true);
-                c.action(x, by, w2, 16, a.here(), "Mitte da, wo du stehst; Bühne in Blickrichtung");
-                x += w2 + 4;
-                int w3 = 380 - x;
-                c.smallButton(x, by, w3, KitData.Small.DARK, "Entfernen", RED, true);
-                c.action(x, by, w3, 16, a.remove(), "Tanzfläche entfernen");
+                c.textCenter(x + 41, by + 4, "R " + (int) v.radius(), GRAY, false);
+                c.smallButton(x + 60, by, 22, KitData.Small.TECH, "+", WHITE, true);
+                c.action(x + 60, by, 22, 16, a.radius(1), "Tanzfläche größer");
+                c.smallButton(x + 88, by, half2 - 100, KitData.Small.DARK, "Entfernen", RED, true);
+                c.action(x + 88, by, half2 - 100, 16, a.remove(), "Tanzfläche entfernen");
+            } else {
+                int dx = half2 + 4;
+                c.box(dx, y, half2, bh, KitData.Box.HX_TILE);
+                c.text(dx + 8, y + 6, Canvas.caps("DJ-Rang"), RED_SOFT, true);
+                c.textRight(W - 8, y + 6, v.jewels() + " Juwelen", JEWEL, false);
+                int by = y + 20;
+                if (v.rank() == 0) {
+                    int w1 = (half2 - 20) / 2;
+                    c.smallButton(dx + 8, by, w1, KitData.Small.TECH, "DJ · " + v.priceDj(), WHITE, true);
+                    c.action(dx + 8, by, w1, 16, a.buy(1), "DJ: Songs in die Warteliste wünschen (" + v.priceDj() + " Juwelen)");
+                    c.smallButton(dx + 12 + w1, by, w1, KitData.Small.TECH_ON, "DJ+ · " + v.pricePlus(), WHITE, true);
+                    c.action(dx + 12 + w1, by, w1, 16, a.buy(2), "DJ+: Wünsche landen immer auf Platz 2 bis 5 (" + v.pricePlus() + " Juwelen)");
+                } else if (v.rank() == 1) {
+                    long up = v.pricePlus() - v.priceDj();
+                    c.text(dx + 8, by + 4, "Du bist DJ", WHITE, true);
+                    int w2 = 96;
+                    c.smallButton(W - 8 - w2, by, w2, KitData.Small.TECH_ON, "DJ+ · " + up, WHITE, true);
+                    c.action(W - 8 - w2, by, w2, 16, a.buy(2), "Auf DJ+: Wünsche auf Platz 2 bis 5 (" + up + " Juwelen)");
+                } else {
+                    c.text(dx + 8, by + 4, List.of(Canvas.Span.bold("Du bist DJ+", RED), Canvas.Span.of(" · Platz 2 bis 5", GRAY)), half2 - 16);
+                }
             }
-            y += 46;
         }
+        y += bh + 4;
         return y;
     }
 

@@ -815,28 +815,37 @@ public final class IslandScreen {
             y += KitData.SMALL_H + 6;
         }
         KitData.Sprite[] medals = {KitData.Sprite.QU_M_GOLD, KitData.Sprite.QU_M_SILVER, KitData.Sprite.QU_M_BRONZE};
-        for (TopRow t : rows) y = topRow(c, y, t, medals);
+        // Plätze 1 bis 3 breit, 4 bis 10 in zwei Spalten: die ganze Liste passt ohne Scrollen
+        List<TopRow> podium = new ArrayList<>(), rest = new ArrayList<>();
+        for (TopRow t : rows.subList(0, Math.min(10, rows.size()))) (t.rank() <= 3 ? podium : rest).add(t);
+        for (TopRow t : podium) y = topRow(c, 0, y, W, t, medals);
+        int cw = (W - 4) / 2, left = (rest.size() + 1) / 2;
+        for (int k = 0; k < rest.size(); k++) topRow(c, k < left ? 0 : cw + 4, y + (k < left ? k : k - left) * 21, cw, rest.get(k), medals);
+        y += left * 21;
         if (rows.isEmpty()) {
             c.text(4, y, "Noch keine Inseln.", MIST, false);
             y += 14;
         }
-        if (own != null && own.rank() > rows.size()) {
-            y += 6;
-            topRow(c, y, own, medals);
+        if (own != null && own.rank() > Math.min(10, rows.size())) {
+            y += 4;
+            topRow(c, 0, y, W, own, medals);
         }
         return c;
     }
 
-    private static int topRow(Canvas c, int y, TopRow t, KitData.Sprite[] medals) {
-        int h = t.rank() <= 3 ? 32 : 22;
-        c.box(0, y, W, h, t.mine() ? KitData.Box.GOLD : KitData.Box.CLOUD_CARD);
-        if (t.rank() <= 3) c.sprite(8 + (18 - medals[t.rank() - 1].width) / 2, y + (h - medals[t.rank() - 1].height) / 2, medals[t.rank() - 1]);
-        else c.textCenter(17, y + 7, t.rank() < 1000 ? "#" + t.rank() : String.valueOf(t.rank()), MIST, t.rank() < 1000);
-        int lw = c.textRight(W - 10, y + 7, "Level " + Canvas.num(t.level()), GOLD, true);
-        c.text(34, y + 7, Canvas.fit(Canvas.lit(t.name()), true, Math.min(210, W - 10 - lw - 40)), t.mine() ? GOLD : CLOUD, true);
-        if (h == 32) c.text(34, y + 18, Canvas.lit(t.owner()), MIST, false);
-        if (h == 32) c.textRight(W - 10, y + 18, Canvas.num(t.points()) + " Punkte", MIST, false);
-        return y + h + 3;
+    private static int topRow(Canvas c, int x, int y, int w, TopRow t, KitData.Sprite[] medals) {
+        int h = t.rank() <= 3 ? 26 : 19;
+        c.box(x, y, w, h, t.mine() ? KitData.Box.GOLD : KitData.Box.CLOUD_CARD);
+        if (t.rank() <= 3) c.sprite(x + 8 + (18 - medals[t.rank() - 1].width) / 2, y + (h - medals[t.rank() - 1].height) / 2, medals[t.rank() - 1]);
+        else c.textCenter(x + 17, y + 6, t.rank() < 1000 ? "#" + t.rank() : String.valueOf(t.rank()), MIST, t.rank() < 1000);
+        String lvl = (w < W ? "Lv " : "Level ") + Canvas.num(t.level());
+        int lw = c.textRight(x + w - 8, y + (h == 26 ? 4 : 6), lvl, GOLD, true);
+        c.text(x + 34, y + (h == 26 ? 4 : 6), Canvas.fit(Canvas.lit(t.name()), true, Math.min(210, w - 8 - lw - 40)), t.mine() ? GOLD : CLOUD, true);
+        if (h == 26) c.text(x + 34, y + 15, Canvas.lit(t.owner()), MIST, false);
+        if (h == 26) c.textRight(x + w - 8, y + 15, Canvas.num(t.points()) + " Punkte", MIST, false);
+        c.action(x, y, w, h, null, "#" + t.rank() + " " + Canvas.lit(t.name()) + " · " + Canvas.lit(t.owner()) + " · Level " + Canvas.num(t.level())
+                + " · " + Canvas.num(t.points()) + " Punkte");
+        return y + h + 2;
     }
 
     public static Canvas choose(List<Choice> choices, String title, String sub) {
@@ -845,17 +854,21 @@ public final class IslandScreen {
         c.sprite(10 + (32 - KitData.Sprite.HB_INSEL.width) / 2, 11, KitData.Sprite.HB_INSEL);
         c.headline(50, 12, title, SKY);
         c.text(50, 36, sub, MIST, false);
-        int y = 60, cw = (W - 4) / 2, ch = 64;
+        // 48 hohe Karten: acht Vorlagen passen ohne Scrollen, der ganze Text steht im Hover
+        int y = 60, cw = (W - 4) / 2, ch = 48;
         for (int k = 0; k < choices.size(); k++) {
             Choice ch1 = choices.get(k);
-            int x = (k % 2) * (cw + 4), cy = y + (k / 2) * (ch + 4);
+            int x = (k % 2) * (cw + 4), cy = y + (k / 2) * (ch + 3);
             c.box(x, cy, cw, ch, KitData.Box.CLOUD_CARD);
             c.icon(x + 8, cy + 8, ch1.icon(), true);
-            c.text(x + 48, cy + 9, Canvas.fit(ch1.name(), true, cw - 56), CLOUD, true);
+            int pw = c.textRight(x + cw - 8, cy + 6, "Wählen ›", GOLD, true);
+            c.text(x + 48, cy + 6, Canvas.fit(ch1.name(), true, cw - 60 - pw), CLOUD, true);
             List<String> dl = Canvas.wrap(ch1.desc(), cw - 56);
-            for (int l = 0; l < Math.min(2, dl.size()); l++) c.text(x + 48, cy + 21 + 10 * l, dl.get(l), MIST, false);
-            c.smallButton(x + cw - 8 - 70, cy + ch - 20, 70, KitData.Small.GOLD, "Wählen", GOLD, true);
-            c.action(x, cy, cw, ch, ch1.pick(), ch1.name() + " wählen");
+            for (int l = 0; l < Math.min(2, dl.size()); l++) {
+                String line = l == 1 && dl.size() > 2 ? Canvas.fit(dl.get(l) + " …", false, cw - 56) : dl.get(l);
+                c.text(x + 48, cy + 18 + 10 * l, line, MIST, false);
+            }
+            c.action(x, cy, cw, ch, ch1.pick(), ch1.name() + " wählen: " + ch1.desc());
         }
         if (choices.isEmpty()) c.text(4, y, "Es gibt noch keine Insel-Vorlage.", MIST, false);
         return c;
@@ -919,7 +932,8 @@ public final class IslandScreen {
         reg.accept("Insel Gäste", () -> access(new AccessView(w, rn, on, tg, many, many, many, no, no, no, 1, Canvas.Paging.sample(1), tgo)));
         reg.accept("Insel Besucher", () -> access(new AccessView(w, rn, on, tg, many, many, many, no, no, no, 2, Canvas.Paging.sample(0), tgo)));
         reg.accept("Insel Gesperrt", () -> access(new AccessView(w, rn, on, tg, many, many, many, no, no, no, 3, Canvas.Paging.sample(2), tgo)));
-        reg.accept("Insel Rechte leer", () -> access(new AccessView("Insel", rn, on, tg, List.of(), List.of(), List.of(), no, no, no)));
+        reg.accept("Insel Rechte leer", () -> access(new AccessView("Insel", rn, on, tg, List.of(), List.of(), List.of(), no, no, no, 0,
+                Canvas.Paging.FIRST, tgo)));
         List<Choice> cs = new ArrayList<>();
         for (int k = 0; k < 7; k++) cs.add(new Choice(w, "W".repeat(120), KitData.Icon.GRASS_BLOCK, no));
         reg.accept("Insel Vorlagen", () -> choose(cs, "Wähle deine Insel", "Du kannst sie später mit „Neu starten“ wechseln"));

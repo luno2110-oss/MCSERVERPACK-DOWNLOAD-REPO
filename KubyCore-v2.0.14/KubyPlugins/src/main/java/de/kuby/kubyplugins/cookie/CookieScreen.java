@@ -91,16 +91,12 @@ public final class CookieScreen {
         c.box(0, 0, W, 52, KitData.Box.WOOD);
         c.sprite(9 + (32 - KitData.Sprite.CK_COOKIE.width) / 2, 10 + (32 - KitData.Sprite.CK_COOKIE.height) / 2, KitData.Sprite.CK_COOKIE);
         c.headline(48, 8, h.area(), GOLD);
-        c.text(48, 35, Canvas.fit(h.title() + " · Stufe " + n(h.level()), false, 170), TAN, false);
+        if (h.buff() != null) c.text(48, 35, Canvas.fit(h.buff(), true, 170), GOLD, true);
+        else c.text(48, 35, Canvas.fit(h.title() + " · Stufe " + n(h.level()), false, 170), TAN, false);
         c.textRight(W - 10, 8, Canvas.caps("Kekse"), DIM, false);
         c.textRight(W - 10, 19, n(h.cookies()), CREAM, true);
         int w = c.textRight(W - 10, 35, Canvas.fit("+" + n(h.click()) + " je Klick", false, 90), GOLD, false);
         c.textRight(W - 14 - w, 35, Canvas.fit("+" + n(h.cps()) + "/s ·", false, 100), GREEN, false);
-        if (h.buff() != null) {
-            c.box(0, 56, W, 16, KitData.Box.GOLD);
-            c.textCenter(W / 2, 60, h.buff(), GOLD, true);
-            return 76;
-        }
         return 58;
     }
 
@@ -199,7 +195,7 @@ public final class CookieScreen {
                         buildings(q, page);
                     })));
         }
-        int per = 7, pages = Math.max(1, (rows.size() + per - 1) / per), pg = Math.max(0, Math.min(page, pages - 1));
+        int per = BUILD_PER, pages = Math.max(1, (rows.size() + per - 1) / per), pg = Math.max(0, Math.min(page, pages - 1));
         List<BRow> shown = rows.subList(pg * per, Math.min(rows.size(), pg * per + per));
         @SuppressWarnings("unchecked")
         Consumer<Player>[] modes = new Consumer[4];
@@ -216,6 +212,8 @@ public final class CookieScreen {
                 run(CookieScreen::main))), 330);
     }
 
+    static final int BUILD_PER = 5, UP_PER = 8, ACH_PER = 12;
+
     public static Canvas buildings(BuildView v) {
         Canvas c = new Canvas(W).heading("Gebäude", GOLD);
         int y = head(c, v.head());
@@ -225,30 +223,44 @@ public final class CookieScreen {
         for (int i = 0; i < 4; i++) {
             boolean on = v.amount() == am[i];
             c.smallButton(60 + i * 58, y, 54, on ? KitData.Small.GOLD_ON : KitData.Small.DARK, labels[i], on ? CREAM : TAN, true);
-            c.action(60 + i * 58, y, 54, KitData.SMALL_H, v.modes()[i], "Kaufmenge " + labels[i]);
+            c.action(60 + i * 58, y, 54, KitData.SMALL_H, v.modes()[i], "Kaufmenge " + labels[i] + " · jedes Stück kostet 15 % mehr");
         }
-        c.textRight(W - 4, y + 4, "je Stück +15 %", DIM, false);
+        pagerSmall(c, y, v.page(), v.pages(), v.prev(), v.next());
         y += KitData.SMALL_H + 4;
-        for (BRow r : v.rows()) {
-            c.box(0, y, W, 38, KitData.Box.WOOD_CARD);
-            c.sprite(4 + (32 - r.art().width) / 2, y + 3 + (32 - r.art().height) / 2, r.art());
-            int nw = c.text(42, y + 6, Canvas.fit(r.name(), true, 120), CREAM, true);
-            c.text(46 + nw, y + 6, "x" + r.count(), GOLD, true);
-            c.text(42, y + 17, Canvas.fit(r.each(), false, 190), GREEN, false);
-            c.text(42, y + 27, Canvas.fit(r.total(), false, 190), DIM, false);
-            c.textRight(W - 8, y + 6, Canvas.fit(r.price() + " Kekse", true, 120), r.affordable() ? GOLD : RED, true);
-            c.smallButton(W - 118, y + 18, 110, r.affordable() ? KitData.Small.GOLD : KitData.Small.DARK, r.buyLabel(), r.affordable() ? GOLD : DIM, true);
-            c.action(W - 118, y + 18, 110, KitData.SMALL_H, r.buy(), r.buyLabel());
-            y += 41;
+        List<BRow> rows = v.rows().subList(0, Math.min(BUILD_PER, v.rows().size()));
+        for (BRow r : rows) {
+            c.box(0, y, W, 36, KitData.Box.WOOD_CARD);
+            c.sprite(4 + (32 - r.art().width) / 2, y + 2 + (32 - r.art().height) / 2, r.art());
+            int nw = c.text(42, y + 5, Canvas.fit(r.name(), true, 120), CREAM, true);
+            c.text(46 + nw, y + 5, "x" + r.count(), GOLD, true);
+            c.text(42, y + 16, Canvas.fit(r.each(), false, 190), GREEN, false);
+            c.text(42, y + 26, Canvas.fit(r.total(), false, 190), DIM, false);
+            c.textRight(W - 8, y + 5, Canvas.fit(r.price() + " Kekse", true, 120), r.affordable() ? GOLD : RED, true);
+            c.smallButton(W - 118, y + 17, 110, r.affordable() ? KitData.Small.GOLD : KitData.Small.DARK, r.buyLabel(), r.affordable() ? GOLD : DIM, true);
+            c.action(W - 118, y + 17, 110, KitData.SMALL_H, r.buy(), r.buyLabel());
+            y += 38;
         }
-        if (v.locked() != null) {
-            c.box(0, y, W, 24, KitData.Box.WOOD_CARD);
-            c.text(10, y + 8, Canvas.fit(v.locked(), false, W - 20), DIM, false);
-            y += 27;
-        }
-        pager(c, y + 2, v.page(), v.pages(), v.prev(), v.next());
         back(c, y + 2, v.back());
+        if (v.locked() != null) {
+            c.text(126, y + 6, Canvas.fit(v.locked(), false, W - 130), DIM, false);
+            c.action(126, y + 2, W - 126, KitData.SMALL_H, null, v.locked());
+        }
         return c;
+    }
+
+    /** Blätterer 84 breit, rechts bündig (für Kopfzeilen). */
+    private static void pagerSmall(Canvas c, int y, int page, int pages, Consumer<Player> prev, Consumer<Player> next) {
+        if (pages <= 1) return;
+        int x = W - 84;
+        c.textCenter(x + 42, y + 4, (page + 1) + "/" + pages, TAN, false);
+        if (prev != null) {
+            c.smallButton(x, y, 24, KitData.Small.DARK, "‹", CREAM, true);
+            c.action(x, y, 24, KitData.SMALL_H, prev, "Vorige Seite");
+        }
+        if (next != null) {
+            c.smallButton(W - 24, y, 24, KitData.Small.DARK, "›", CREAM, true);
+            c.action(W - 24, y, 24, KitData.SMALL_H, next, "Nächste Seite");
+        }
     }
 
     private static void pager(Canvas c, int y, int page, int pages, Consumer<Player> prev, Consumer<Player> next) {
@@ -290,7 +302,7 @@ public final class CookieScreen {
                 upgrades(q, page);
             })));
         }
-        int per = 10, pages = Math.max(1, (cards.size() + per - 1) / per), pg = Math.max(0, Math.min(page, pages - 1));
+        int per = UP_PER, pages = Math.max(1, (cards.size() + per - 1) / per), pg = Math.max(0, Math.min(page, pages - 1));
         String footer = d.upgrades.size() + " gekauft · " + s.locked(d) + " noch gesperrt (???: mehr Gebäude, Klicks, Kekse oder Glückskekse)";
         UiDialog.show(p, upgrades(new UpView(head(d, "Upgrades"), cards.subList(pg * per, Math.min(cards.size(), pg * per + per)), footer, pg, pages,
                 pg > 0 ? run(q -> upgrades(q, pg - 1)) : null, pg < pages - 1 ? run(q -> upgrades(q, pg + 1)) : null, run(CookieScreen::main))), 330);
@@ -300,8 +312,9 @@ public final class CookieScreen {
         Canvas c = new Canvas(W).heading("Upgrades", GOLD);
         int y = head(c, v.head());
         int cw = (W - 4) / 2, ch = 46;
-        for (int i = 0; i < v.cards().size(); i++) {
-            UCard u = v.cards().get(i);
+        List<UCard> cards = v.cards().subList(0, Math.min(UP_PER, v.cards().size()));
+        for (int i = 0; i < cards.size(); i++) {
+            UCard u = cards.get(i);
             int x = (i % 2) * (cw + 4), cy = y + (i / 2) * (ch + 4);
             c.box(x, cy, cw, ch, u.affordable() ? KitData.Box.WOOD : KitData.Box.WOOD_CARD);
             c.sprite(x + 4 + (32 - u.art().width) / 2, cy + 3 + (32 - u.art().height) / 2, u.art());
@@ -317,7 +330,7 @@ public final class CookieScreen {
             c.text(10, y + 10, Canvas.fit("Gerade kein Upgrade frei: mehr Gebäude kaufen, klicken oder backen.", false, W - 20), DIM, false);
             y += 32;
         } else {
-            y += ((v.cards().size() + 1) / 2) * (ch + 4);
+            y += ((cards.size() + 1) / 2) * (ch + 4);
         }
         c.text(4, y, Canvas.fit(v.footer(), false, W - 8), DIM, false);
         y += 14;
@@ -425,7 +438,7 @@ public final class CookieScreen {
             int ti = i;
             tabs[i] = run(q -> achievements(q, ti, 0));
         }
-        int per = 14, pages = Math.max(1, (cells.size() + per - 1) / per), pg = Math.max(0, Math.min(page, pages - 1));
+        int per = ACH_PER, pages = Math.max(1, (cells.size() + per - 1) / per), pg = Math.max(0, Math.min(page, pages - 1));
         UiDialog.show(p, achievements(new AchView(head(d, "Erfolge"), tab, counts, totals, cells.subList(pg * per, Math.min(cells.size(), pg * per + per)),
                 pg, pages, tabs, pg > 0 ? run(q -> achievements(q, tab, pg - 1)) : null, pg < pages - 1 ? run(q -> achievements(q, tab, pg + 1)) : null,
                 run(CookieScreen::main))), 330);
@@ -442,16 +455,18 @@ public final class CookieScreen {
             c.action(i * (tw + 4), y, tw, KitData.SMALL_H, v.tabs()[i], CookieContent.TABS.get(i));
         }
         y += KitData.SMALL_H + 4;
-        int cw = (W - 4) / 2, ch = 28;
-        for (int i = 0; i < v.cells().size(); i++) {
-            ACell a = v.cells().get(i);
+        int cw = (W - 4) / 2, ch = 26;
+        List<ACell> cells = v.cells().subList(0, Math.min(ACH_PER, v.cells().size()));
+        for (int i = 0; i < cells.size(); i++) {
+            ACell a = cells.get(i);
             int x = (i % 2) * (cw + 4), cy = y + (i / 2) * (ch + 3);
             c.box(x, cy, cw, ch, a.done() ? KitData.Box.WOOD : KitData.Box.WOOD_CARD);
-            c.icon(x + 5, cy + 6, a.done() ? KitData.Icon.STAR : KitData.Icon.BARRIER, false);
-            c.text(x + 26, cy + 5, Canvas.fit(a.name(), true, cw - 32), a.done() ? GOLD : DIM, true);
-            c.text(x + 26, cy + 16, Canvas.fit(a.desc(), false, cw - 32), a.done() ? TAN : DIM, false);
+            c.icon(x + 5, cy + 5, a.done() ? KitData.Icon.STAR : KitData.Icon.BARRIER, false);
+            c.text(x + 26, cy + 4, Canvas.fit(a.name(), true, cw - 32), a.done() ? GOLD : DIM, true);
+            c.text(x + 26, cy + 15, Canvas.fit(a.desc(), false, cw - 32), a.done() ? TAN : DIM, false);
+            c.action(x, cy, cw, ch, null, a.name() + ": " + a.desc());
         }
-        y += ((v.cells().size() + 1) / 2) * (ch + 3) + 2;
+        y += ((cells.size() + 1) / 2) * (ch + 3) + 2;
         c.text(4, y, "Jeder Erfolg: +2 % Kekse pro Sekunde, für immer.", DIM, false);
         y += 14;
         pager(c, y, v.page(), v.pages(), v.prev(), v.next());
@@ -512,34 +527,34 @@ public final class CookieScreen {
     public static Canvas prestige(PrestigeView v) {
         Canvas c = new Canvas(W).heading("Aufstieg", GOLD);
         int y = head(c, v.head());
-        c.box(0, y, W, 66, KitData.Box.WOOD);
-        c.sprite(8 + (32 - KitData.Sprite.CK_M_AUFSTIEG.width) / 2, y + 8, KitData.Sprite.CK_M_AUFSTIEG);
-        c.text(46, y + 6, "Stufe " + n(v.level()) + " · +" + n(2 * v.level()) + " % Kekse für immer", GOLD, true);
-        c.text(46, y + 18, Canvas.fit("Mit deinen Keksen: Stufe " + n(v.levelNow()) + " · Nächste bei " + v.next(), false, W - 54), TAN, false);
-        c.bar(46, y + 31, W - 200, Math.max(0, Math.min(1, v.progress())), KitData.Fill.GOLD);
-        c.text(46, y + 42, Canvas.fit("Backsterne: " + n(v.stars()) + " frei · " + v.ascensions() + " Aufstiege", false, 220), CREAM, false);
+        c.box(0, y, W, 52, KitData.Box.WOOD);
+        c.sprite(8 + (32 - KitData.Sprite.CK_M_AUFSTIEG.width) / 2, y + 10, KitData.Sprite.CK_M_AUFSTIEG);
+        c.text(46, y + 5, "Stufe " + n(v.level()) + " · +" + n(2 * v.level()) + " % Kekse für immer", GOLD, true);
+        c.text(46, y + 16, Canvas.fit("Mit deinen Keksen: Stufe " + n(v.levelNow()) + " · Nächste bei " + v.next(), false, W - 54), TAN, false);
+        c.bar(46, y + 28, W - 200, Math.max(0, Math.min(1, v.progress())), KitData.Fill.GOLD);
+        c.text(46, y + 37, Canvas.fit("Backsterne: " + n(v.stars()) + " frei · " + v.ascensions() + " Aufstiege", false, 220), CREAM, false);
         String label = v.gain() > 0 ? "Aufsteigen · +" + n(v.gain()) + " ★" : "Noch kein Stern";
-        c.smallButton(W - 146, y + 26, 138, v.ascend() != null ? KitData.Small.GOLD : KitData.Small.DARK, label, v.ascend() != null ? GOLD : DIM, true);
-        if (v.ascend() != null) c.action(W - 146, y + 26, 138, KitData.SMALL_H, v.ascend(), "Neu starten mit Backsternen");
-        y += 70;
+        c.smallButton(W - 146, y + 28, 138, v.ascend() != null ? KitData.Small.GOLD : KitData.Small.DARK, label, v.ascend() != null ? GOLD : DIM, true);
+        if (v.ascend() != null) c.action(W - 146, y + 28, 138, KitData.SMALL_H, v.ascend(), "Neu starten mit Backsternen");
+        y += 55;
         c.text(4, y, Canvas.caps("Sternen-Baum") + " · bleibt für immer", GOLD, true);
         y += 12;
-        int cw = (W - 4) / 2, ch = 36;
+        // drei Spalten: der ganze Baum passt ohne Scrollen, die volle Beschreibung steht im Hover
+        int cols = 3, cw = (W - 2 * 4) / cols, ch = 34;
         for (int i = 0; i < v.nodes().size(); i++) {
             NCard nd = v.nodes().get(i);
-            int x = (i % 2) * (cw + 4), cy = y + (i / 2) * (ch + 3);
+            int x = (i % cols) * (cw + 4), cy = y + (i / cols) * (ch + 3);
             c.box(x, cy, cw, ch, nd.state() == 2 ? KitData.Box.WOOD : KitData.Box.WOOD_CARD);
-            c.text(x + 6, cy + 5, Canvas.fit(nd.name(), true, cw - 70), nd.state() == 2 ? GOLD : nd.state() < 0 ? DIM : CREAM, true);
-            c.text(x + 6, cy + 17, Canvas.fit(nd.desc(), false, cw - 12), nd.state() < 0 ? DIM : TAN, false);
             String st = nd.state() == 2 ? "✔" : nd.cost() + " ★";
-            if (nd.state() == 1) {
-                c.smallButton(x + cw - 62, cy + 3, 56, KitData.Small.GOLD, st, GOLD, true);
-                c.action(x + cw - 62, cy + 3, 56, KitData.SMALL_H, nd.buy(), nd.desc());
-            } else {
-                c.textRight(x + cw - 8, cy + 5, st, nd.state() == 2 ? GREEN : nd.state() == 0 ? RED : DIM, true);
-            }
+            int sw = nd.state() == 1 ? 40 : Canvas.width(st, true) + 4;
+            c.text(x + 5, cy + 5, Canvas.fit(nd.name(), true, cw - sw - 12), nd.state() == 2 ? GOLD : nd.state() < 0 ? DIM : CREAM, true);
+            c.text(x + 5, cy + 19, Canvas.fit(nd.desc(), false, cw - 10), nd.state() < 0 ? DIM : TAN, false);
+            if (nd.state() == 1) c.smallButton(x + cw - 44, cy + 2, 40, KitData.Small.GOLD, st, GOLD, true);
+            else c.textRight(x + cw - 6, cy + 5, st, nd.state() == 2 ? GREEN : nd.state() == 0 ? RED : DIM, true);
+            c.action(x, cy, cw, ch, nd.buy(), nd.name() + ": " + nd.desc() + (nd.state() == 1 ? " · für " + nd.cost() + " ★ kaufen"
+                    : nd.state() == 0 ? " · " + nd.cost() + " ★ nötig" : nd.state() < 0 ? " · erst den Zweig davor kaufen" : ""));
         }
-        y += ((v.nodes().size() + 1) / 2) * (ch + 3) + 2;
+        y += ((v.nodes().size() + cols - 1) / cols) * (ch + 3) + 2;
         back(c, y, v.back());
         return c;
     }
@@ -580,21 +595,21 @@ public final class CookieScreen {
             c.action(b.ordinal() * (tw + 4), y, tw, KitData.SMALL_H, v.boards()[b.ordinal()], b.label);
         }
         y += KitData.SMALL_H + 4;
-        for (RRow r : v.rows()) {
-            c.box(0, y, W, 20, r.self() ? KitData.Box.WOOD : KitData.Box.WOOD_CARD);
+        for (RRow r : v.rows().subList(0, Math.min(10, v.rows().size()))) {
+            c.box(0, y, W, 18, r.self() ? KitData.Box.WOOD : KitData.Box.WOOD_CARD);
             TextColor pc = r.place() == 1 ? GOLD : r.place() == 2 ? TextColor.color(0xD8DEE8) : r.place() == 3 ? TextColor.color(0xD08A4A) : TAN;
-            c.text(8, y + 6, "#" + r.place(), pc, true);
-            c.text(40, y + 6, Canvas.fit(r.name(), true, 220), r.self() ? GOLD : CREAM, true);
-            c.textRight(W - 8, y + 6, r.value(), GOLD, true);
-            y += 22;
+            c.text(8, y + 5, "#" + r.place(), pc, true);
+            c.text(40, y + 5, Canvas.fit(r.name(), true, 220), r.self() ? GOLD : CREAM, true);
+            c.textRight(W - 8, y + 5, r.value(), GOLD, true);
+            y += 19;
         }
         if (v.rows().isEmpty()) {
             c.box(0, y, W, 24, KitData.Box.WOOD_CARD);
             c.text(10, y + 8, "Noch niemand in dieser Liste.", DIM, false);
             y += 26;
         }
-        c.text(4, y + 2, v.own(), CREAM, false);
-        y += 16;
+        y += 2;
+        c.textRight(W - 4, y + 4, Canvas.fit(v.own(), false, W - 130), CREAM, false);
         back(c, y, v.back());
         return c;
     }
