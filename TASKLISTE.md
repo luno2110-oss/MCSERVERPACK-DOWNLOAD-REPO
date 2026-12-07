@@ -120,6 +120,16 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
       Server schickt Server-Links (Paper ServerLinks), dann zeigt das Pause-Menü statt „Fehler melden“ den Knopf
       „Server-Links …“ mit Discord
     - [ ] Besitzer schaut es im Spiel an (Esc drücken)
+  - [x] **Casino-Admin Slots: Automat wählen** (Besitzer 07.12.: „bei den Slots fehlt in der GUI die Möglichkeit die
+    verschiedenen Slots für Normal und klein auszuwählen“). Statt „Automat“ und „Klein“ jetzt zwei Reihen: „Normal“
+    und „Klein“, je Klassik, Goldrausch, Neon 7 und Tiefsee (Gehäuse und Symbole passen zusammen). Neu im Selbsttest
+    („Casino-Admin Kategorie Slots“)
+  - [x] **Glücksrad-Info wie bei Crash** (Besitzer 07.12.): Hologramm „GLÜCKSRAD INFO“ (Gold, INFO violett) mit
+    Gratis-Dreh alle 24 h, Legend 3 Drehs, Serie (48 h), jeder 7. Dreh golden und doppelt, Extra-Dreh 85 und Goldener
+    Dreh 200 Juwelen, „Rad anklicken oder /gluecksrad“. Werte kommen aus der config. Aufstellen im Casino-Admin
+    (Glücksrad → „Info“) oder `/casino gluecksrad info`, verschieben und entfernen wie jedes Teil, `info entfernen`
+    - [ ] Client-CI-Bild der Test-Bühne ansehen (Info neben der Bühne)
+  - [x] **Crash-Info zentriert** (Besitzer 07.12.): Zeilen jetzt mittig statt linksbündig
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
     - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,

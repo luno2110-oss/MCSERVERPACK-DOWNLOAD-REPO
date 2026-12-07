@@ -764,8 +764,8 @@ public final class CrashGame implements Placeable, Listener, CommandExecutor {
                 .append(Component.newline())
                 .append(Component.text("✦ Wer zu lange wartet, verliert alles ✦", TextColor.color(0xF2C94C)))
                 .build();
-        // linksbündig: die Zeichen vor den Zeilen stehen so in einer Spalte (zentriert lagen sie je nach Zeilenlänge versetzt)
-        spawnInfo(at, q, body, 0.55f, TextDisplay.TextAlignment.LEFT);
+        // Zeilen mittig (Wunsch des Besitzers 07.12.)
+        spawnInfo(at, q, body, 0.55f, TextDisplay.TextAlignment.CENTER);
     }
 
     private void spawnInfo(Location at, Quaternionf q, Component text, float scale) {

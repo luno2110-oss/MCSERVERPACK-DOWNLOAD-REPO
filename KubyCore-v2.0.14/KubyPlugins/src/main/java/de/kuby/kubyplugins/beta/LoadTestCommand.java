@@ -755,6 +755,8 @@ public final class LoadTestCommand implements CommandExecutor {
             plugin.plinko().testBoard("kplinko", camPlinko, 0f, 0.8);
             plugin.race().testBoard(camRennen, -90f, 0.7);
             plugin.wheel().testBoard("krad", camRad, 90f, 0.9);
+            // Glücksrad-Info (07.12.) neben der Bühne, Schrift zur Kamera (Westen)
+            plugin.wheel().testInfo(camRad.clone().add(-0.6, 2.6, 4.6), 90f);
             leute(w, gx, gy, gz);
             int bjSeat = 0, pkSeat = 0;
             for (int i = 0; i < players.size(); i++) {

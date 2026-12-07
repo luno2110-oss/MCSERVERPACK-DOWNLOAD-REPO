@@ -259,7 +259,12 @@ public final class CasinoAdmin {
     static int placeRows(List<Btn> place) {
         int x = 0, rows = place.isEmpty() ? 0 : 1;
         for (Btn b : place) {
-            int w = bw(b.label());
+            if (b == BREAK) {
+                x = 0;
+                rows++;
+                continue;
+            }
+            int w = placeWidth(b);
             if (x + w > W) {
                 x = 0;
                 rows++;
@@ -280,12 +285,20 @@ public final class CasinoAdmin {
         headPager(c, v.page(), v.pages(), nav, "kat:" + v.catKey() + ":");
         int x = 0, y = 55;
         for (Btn b : v.place()) {
-            int w = bw(b.label());
+            if (b == BREAK) {
+                x = 0;
+                y += 19;
+                continue;
+            }
+            int w = placeWidth(b);
             if (x + w > W) {
                 x = 0;
                 y += 19;
             }
-            x += button(c, x, y, w, b, nav) + 3;
+            if ("lbl".equals(b.key())) {
+                c.text(x + 1, y + 4, b.label(), b.color(), true);
+                x += w + 3;
+            } else x += button(c, x, y, w, b, nav) + 3;
         }
         y += 21;
         if (v.rows().isEmpty()) {
@@ -479,6 +492,10 @@ public final class CasinoAdmin {
         List<Row> fewer = new ArrayList<>(rows.subList(0, Math.min(rows.size(), perPage(many))));
         reg.accept("Casino-Admin Kategorie Leute", () -> category(new Cat(KitData.Icon.STAR, "Leute", "Gäste und Security mit Tätigkeiten",
                 many, fewer, 0, 2, "leute", "leer"), nav));
+        List<Btn> slots = new ArrayList<>(slotButtons());
+        slots.add(new Btn("Einstellungen", KitData.Small.VIOLET, LIGHT, "x", "h"));
+        reg.accept("Casino-Admin Kategorie Slots", () -> category(new Cat(KitData.Icon.SLOT_BIG, "Slots", "Automaten an der Wand",
+                slots, rows.subList(0, Math.min(rows.size(), perPage(slots))), 0, 2, "slots", "leer"), nav));
         reg.accept("Casino-Admin Kategorie leer", () -> category(new Cat(KitData.Icon.STAR, "Glücksrad", "Bühne", List.of(), List.of(), 0, 1,
                 "gluecksrad", "Noch nichts aufgestellt."), nav));
         reg.accept("Casino-Admin Teil", () -> piece(new PieceView(KitData.Icon.CHIP_GREEN, "Blackjack-Tisch 12 · High Roller " + "W".repeat(10),
@@ -527,6 +544,33 @@ public final class CasinoAdmin {
 
     private static Btn place(String label, String cmd, String hover) {
         return new Btn(label, KitData.Small.GOLD, GOLD_SOFT, "cmd:" + cmd, hover);
+    }
+
+    /** In der Aufstell-Reihe: neue Zeile beginnen. */
+    static final Btn BREAK = new Btn("", null, null, "br", null);
+
+    /** In der Aufstell-Reihe: Beschriftung vor einer Knopfgruppe (kein Knopf). */
+    private static Btn label(String text) {
+        return new Btn(text, null, GOLD_SOFT, "lbl", null);
+    }
+
+    private static int placeWidth(Btn b) {
+        return "lbl".equals(b.key()) ? Canvas.width(b.label(), true) + 4 : bw(b.label());
+    }
+
+    /** Slot-Automaten: die vier Automaten (Stil und Symbole) je normal und klein. */
+    private static List<Btn> slotButtons() {
+        String[][] st = {{"Klassik", "klassik", "Früchte"}, {"Goldrausch", "gold", "Gold-Symbole"},
+                {"Neon 7", "neon", "Neon-Symbole"}, {"Tiefsee", "ozean", "Meeres-Symbole"}};
+        List<Btn> out = new ArrayList<>();
+        out.add(label("Normal"));
+        for (String[] a : st) out.add(place(a[0], "casino slots automat " + a[1],
+                a[0] + " (" + a[2] + "), normale Breite: auf die Wand über der Pult-Mitte schauen (Pult 1 hoch, 3 breit)"));
+        out.add(BREAK);
+        out.add(label("Klein"));
+        for (String[] a : st) out.add(place(a[0], "casino slots automat klein " + a[1],
+                a[0] + " (" + a[2] + "), halbe Breite: auf die Wand über dem Pult schauen"));
+        return out;
     }
 
     private static Setting i(String path, String label, double def, double step, double min, double max) {
@@ -593,8 +637,7 @@ public final class CasinoAdmin {
                             i("casino.poker-violett.turn-seconds", "Violett: Zeit je Zug (s)", 40, 5, 10, 180)),
                     "Poker steht auf ganzen Blöcken: verschieben in ganzen Blöcken, drehen in 90°-Schritten, nur wenn niemand sitzt."),
             new Kind("slots", "Automaten", KitData.Icon.SLOT_BIG, "Slots", "Automaten an der Wand",
-                    List.of(place("Automat", "casino slots automat", "Auf die Wand über der Pult-Mitte schauen (Pult 1 hoch, 3 breit)"),
-                            place("Klein", "casino slots automat klein", "Halbe Breite: auf die Wand über dem Pult schauen")),
+                    slotButtons(),
                     pl -> List.of(new Source(pl.slots(), null, null, false)),
                     List.of(i("casino.slots.jackpot-start", "Jackpot-Start (drei Siebener)", 20_000, 5_000, 0, 100_000_000),
                             pct("casino.slots.jackpot-share", "Anteil jedes Drehs für den Jackpot", 0.02, 0.005, 0.2, null),
@@ -629,7 +672,8 @@ public final class CasinoAdmin {
                             pct("casino.crash.house-edge", "Hausvorteil", 0.03, 0.005, 0.2, "Rückfluss = 100 % minus Hausvorteil")),
                     "Verschieben nimmt Bildschirm, Titel, „Letzte Runden“ und Info mit; Schilder sind echte Blöcke."),
             new Kind("gluecksrad", "Automaten", KitData.Icon.STAR, "Glücksrad", "Große Bühne",
-                    List.of(place("Bühne hier", "casino gluecksrad aufstellen", "Vor eine Wand stellen, Blick zur Wand (Bühne gut 7 breit)")),
+                    List.of(place("Bühne hier", "casino gluecksrad aufstellen", "Vor eine Wand stellen, Blick zur Wand (Bühne gut 7 breit)"),
+                            place("Info", "casino gluecksrad info", "Auf die Wand über oder neben der Bühne schauen: Info wie bei Crash")),
                     pl -> List.of(new Source(pl.wheel(), null, null, true)),
                     List.of(i("gluecksrad.casino.stunden", "Casino: Stunden bis zum nächsten Dreh", 24, 1, 1, 168),
                             i("gluecksrad.casino.serie-stunden", "Casino: Serie reißt nach (h)", 48, 1, 1, 336),

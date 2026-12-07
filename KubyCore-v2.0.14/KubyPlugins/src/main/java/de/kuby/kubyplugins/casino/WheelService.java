@@ -74,6 +74,7 @@ import java.util.UUID;
 public final class WheelService implements Placeable, Listener {
 
     private static final SecureRandom RNG = new SecureRandom();
+    private static final TextColor LIGHT = TextColor.color(0xE8E4DC), YELLOW = TextColor.color(0xF6E23A);
     /** Ausholen vor dem Dreh: Ticks und Grad zurück. */
     private static final int WINDUP = 14;
     private static final double WINDUP_DEG = 10;
@@ -156,6 +157,9 @@ public final class WheelService implements Placeable, Listener {
     private final NamespacedKey tag;
     private final NamespacedKey click;
     private final Map<String, String> raw = new LinkedHashMap<>();
+    /** Info-Hologramm über der Bühne wie bei Crash (v2.07): "welt;x;y;z;yaw" oder null. */
+    private String infoRaw;
+    private final NamespacedKey infoTag;
     private final Map<String, Stage> stages = new LinkedHashMap<>();
     private final Map<String, Map<UUID, Long>> last = new HashMap<>();
     /** Gratis-Zeitraum je Spieler: {Start, genutzte Drehs} (VIP/Legend: mehrere Drehs je Zeitraum, v2.07). */
@@ -180,7 +184,9 @@ public final class WheelService implements Placeable, Listener {
         this.file = new File(plugin.getDataFolder(), "gluecksrad.yml");
         this.tag = new NamespacedKey(plugin, "gluecksrad");
         this.click = new NamespacedKey(plugin, "gluecksrad_click");
+        this.infoTag = new NamespacedKey(plugin, "gluecksrad_info");
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
+        infoRaw = yml.getString("info");
         ConfigurationSection r = yml.getConfigurationSection("raeder");
         if (r != null) for (String id : r.getKeys(false)) raw.put(id, r.getString(id));
         ConfigurationSection z = yml.getConfigurationSection("zeit");
@@ -255,6 +261,7 @@ public final class WheelService implements Placeable, Listener {
     private synchronized void save() {
         YamlConfiguration yml = new YamlConfiguration();
         raw.forEach((k, v) -> yml.set("raeder." + k, v));
+        yml.set("info", infoRaw);
         long cut = System.currentTimeMillis() - 30L * 86_400_000L;
         last.forEach((w, m) -> m.forEach((k, v) -> {
             if (v > cut) yml.set("zeit." + w + "." + k, v);
@@ -505,11 +512,17 @@ public final class WheelService implements Placeable, Listener {
             Location c = b.st.center();
             if (c.getWorld().isChunkLoaded(c.getBlockX() >> 4, c.getBlockZ() >> 4) && !b.st.ready()) build(b);
         }
+        buildInfo();
         start();
     }
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent e) {
+        Location il = parseInfo();
+        if (il != null && il.getWorld().equals(e.getWorld()) && (il.getBlockX() >> 4) == e.getChunk().getX()
+                && (il.getBlockZ() >> 4) == e.getChunk().getZ()) {
+            plugin.getServer().getScheduler().runTaskLater(plugin, this::buildInfo, 5L);
+        }
         for (String id : raw.keySet()) {
             Stage b = load(id);
             if (b == null) continue;
@@ -533,7 +546,109 @@ public final class WheelService implements Placeable, Listener {
         }
         for (Spin s : new ArrayList<>(uiSpins.values())) finish(s, null, false);
         uiSpins.clear();
+        removeInfo();
         save();
+    }
+
+    // =================================================================================================================
+    // Info-Hologramm (wie die Crash-Info, Wunsch des Besitzers 07.12.)
+    // =================================================================================================================
+
+    private Location parseInfo() {
+        if (infoRaw == null) return null;
+        String[] q = infoRaw.split(";");
+        if (q.length < 4) return null;
+        World w = Bukkit.getWorld(q[0]);
+        if (w == null) return null;
+        try {
+            Location l = new Location(w, Double.parseDouble(q[1]), Double.parseDouble(q[2]), Double.parseDouble(q[3]));
+            if (q.length >= 5) l.setYaw(Float.parseFloat(q[4]));
+            return l;
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    /** Zeilen der Info, Werte aus der config (Stunden, Serie, Goldener Dreh, Preise, VIP-Drehs). */
+    Component infoBody() {
+        String w = Wheel.CASINO;
+        TextColor dim = TextColor.color(0x8E8E96), gold = TextColor.color(0xF2C94C), jewel = TextColor.color(0x6BE0C8);
+        Component dot = Component.text(" · ", NamedTextColor.DARK_GRAY);
+        long h = hours(w), serie = streakMs(w) / 3_600_000L;
+        int vip = Math.max(1, cfg().getInt("gluecksrad." + w + ".vip-drehs", 3));
+        return Component.text()
+                .append(Component.text("So funktioniert das Rad", dim)).append(Component.newline())
+                .append(Component.text("✦", gold)).append(dot).append(Component.text("Alle ", LIGHT))
+                .append(Component.text(h + " Stunden", YELLOW)).append(Component.text(" ein Gratis-Dreh", LIGHT)).append(Component.newline())
+                .append(Component.text("★", TextColor.color(0xC08CF0))).append(dot).append(Component.text("Legend: ", TextColor.color(0xC08CF0)))
+                .append(Component.text(vip + " Drehs", YELLOW)).append(Component.text(" alle " + h + " Stunden", LIGHT)).append(Component.newline())
+                .append(Component.text("⟳", TextColor.color(0x7FD8FF))).append(dot).append(Component.text("Dreh innerhalb von ", LIGHT))
+                .append(Component.text(serie + " Stunden", YELLOW)).append(Component.text(" wieder und deine ", LIGHT))
+                .append(Component.text("Serie", TextColor.color(0x7FD8FF))).append(Component.text(" wächst", LIGHT)).append(Component.newline())
+                .append(Component.text("✔", TextColor.color(0x6BF07A))).append(dot).append(Component.text("Jeder " + goldEvery(w) + ". Dreh der Serie ist ", LIGHT))
+                .append(Component.text("golden", gold)).append(Component.text(" und zahlt doppelt", LIGHT)).append(Component.newline())
+                .append(Component.text("◆", jewel)).append(dot).append(Component.text("Extra-Dreh ", LIGHT))
+                .append(Component.text(price(w, false) + " Juwelen", jewel)).append(dot).append(Component.text("Goldener Dreh ", LIGHT))
+                .append(Component.text(price(w, true) + " Juwelen", jewel)).append(Component.newline())
+                .append(Component.text("✦ Rad anklicken oder /gluecksrad ✦", gold))
+                .build();
+    }
+
+    private void buildInfo() {
+        removeInfo();
+        Location at = parseInfo();
+        if (at == null || !at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) return;
+        float yaw = at.getYaw();
+        at.setYaw(0);
+        org.joml.Quaternionf q = new org.joml.Quaternionf().rotateY((float) Math.toRadians(-yaw));
+        // GLÜCKSRAD hell- nach tiefgold, INFO wie das Rad violett
+        int[] colors = {0xFFF1A0, 0xFFE27A, 0xFFD45C, 0xFCC646, 0xF6B838, 0xF0AA2E, 0xE89C28, 0xE08E24, 0xD8801E, 0xC08CF0, 0xB47CEA, 0xA86CE4, 0x9C5CDE};
+        spawnInfo(at.clone().add(0, 0.95, 0), q, CrashScreen.logo("GLÜCKSRAD INFO", colors), 0.7f);
+        spawnInfo(at, q, infoBody(), 0.55f);
+    }
+
+    private void spawnInfo(Location at, org.joml.Quaternionf q, Component text, float scale) {
+        at.getWorld().spawn(at, org.bukkit.entity.TextDisplay.class, d -> {
+            d.text(text);
+            d.setAlignment(org.bukkit.entity.TextDisplay.TextAlignment.CENTER);
+            d.setBillboard(org.bukkit.entity.Display.Billboard.FIXED);
+            d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
+            d.setShadowed(true);
+            d.setLineWidth(400);
+            d.setPersistent(false);
+            d.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(), new org.joml.Quaternionf(q),
+                    new org.joml.Vector3f(scale, scale, scale), new org.joml.Quaternionf()));
+            d.getPersistentDataContainer().set(infoTag, PersistentDataType.BYTE, (byte) 1);
+        });
+    }
+
+    private void removeInfo() {
+        Location at = parseInfo();
+        if (at == null || !at.getWorld().isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) return;
+        for (Entity e : at.getWorld().getNearbyEntities(at, 3, 3, 3)) {
+            if (e.getPersistentDataContainer().has(infoTag, PersistentDataType.BYTE)) e.remove();
+        }
+    }
+
+    /** Auf die Wand schauen (oder 2 Blöcke vor sich): Info dort aufstellen, Schrift zum Spieler. */
+    private void placeInfo(Player p) {
+        Location l = null;
+        org.bukkit.util.RayTraceResult hit = p.rayTraceBlocks(8);
+        if (hit != null && hit.getHitBlockFace() != null) {
+            org.bukkit.util.Vector n = hit.getHitBlockFace().getDirection();
+            if (Math.abs(n.getY()) < 0.5) {
+                l = hit.getHitPosition().add(n.clone().multiply(0.08)).toLocation(p.getWorld());
+                l.setYaw((float) Math.toDegrees(Math.atan2(-n.getX(), n.getZ())));
+            }
+        }
+        if (l == null) {
+            l = p.getEyeLocation().add(p.getLocation().getDirection().setY(0).normalize().multiply(2));
+            l.setYaw(p.getLocation().getYaw() + 180);
+        }
+        removeInfo();
+        infoRaw = l.getWorld().getName() + ";" + l.getX() + ";" + l.getY() + ";" + l.getZ() + ";" + l.getYaw();
+        save();
+        buildInfo();
     }
 
     // =================================================================================================================
@@ -1288,6 +1403,13 @@ public final class WheelService implements Placeable, Listener {
         start();
     }
 
+    /** Bilder-CI: Info-Hologramm an fester Stelle (Blick der Schrift: yaw wie die Wandnormale). */
+    public void testInfo(Location at, float yaw) {
+        removeInfo();
+        infoRaw = at.getWorld().getName() + ";" + at.getX() + ";" + at.getY() + ";" + at.getZ() + ";" + yaw;
+        buildInfo();
+    }
+
     /** Belastungstest: Dreh ohne Wartezeit. Fehlermeldung oder null. */
     public String testSpin(Player p, String id) {
         Stage b = load(id);
@@ -1329,6 +1451,8 @@ public final class WheelService implements Placeable, Listener {
             out.add(new Piece(id, "Glücksrad-Bühne " + i++, b.st.center(), (float) Placeable.fieldValue(raw.get(id), 4, 0), b.st.size(),
                     b.spin != null ? "dreht" : "Leerlauf", b.spin != null));
         }
+        Location il = parseInfo();
+        if (il != null) out.add(new Piece("info", "Glücksrad-Info", il, il.getYaw(), Double.NaN, "Hologramm", false));
         return out;
     }
 
@@ -1348,6 +1472,14 @@ public final class WheelService implements Placeable, Listener {
 
     @Override
     public String move(String id, double dx, double dy, double dz, float dyaw) {
+        if (id.equals("info")) {
+            if (infoRaw == null) return "Keine Glücksrad-Info aufgestellt.";
+            removeInfo();
+            infoRaw = Placeable.shift(infoRaw, dx, dy, dz, dyaw);
+            save();
+            buildInfo();
+            return null;
+        }
         if (!raw.containsKey(id)) return "Glücksrad nicht gefunden.";
         return rebuild(id, Placeable.shift(raw.get(id), dx, dy, dz, dyaw));
     }
@@ -1366,6 +1498,13 @@ public final class WheelService implements Placeable, Listener {
 
     @Override
     public String remove(String id) {
+        if (id.equals("info")) {
+            if (infoRaw == null) return "Keine Glücksrad-Info aufgestellt.";
+            removeInfo();
+            infoRaw = null;
+            save();
+            return null;
+        }
         Stage b = load(id);
         if (b == null) return "Glücksrad nicht gefunden.";
         if (b.spin != null) finish(b.spin, b, false);
@@ -1436,6 +1575,17 @@ public final class WheelService implements Placeable, Listener {
                 save();
                 Msg.send(p, "<green>Glücksrad entfernt.");
             }
+            case "info" -> {
+                if (args.length > 2 && args[2].equalsIgnoreCase("entfernen")) {
+                    removeInfo();
+                    infoRaw = null;
+                    save();
+                    Msg.send(p, "<green>Glücksrad-Info entfernt.");
+                } else {
+                    placeInfo(p);
+                    Msg.send(p, "<green>Glücksrad-Info aufgestellt. Verschieben im Casino-Admin, entfernen: /casino gluecksrad info entfernen");
+                }
+            }
             case "zuruecksetzen", "reset" -> {
                 Player t = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : p;
                 if (t == null) {
@@ -1449,7 +1599,7 @@ public final class WheelService implements Placeable, Listener {
                 Msg.send(p, "<green>Wartezeit von " + t.getName() + " zurückgesetzt (Serie bleibt).");
             }
             default -> Msg.send(p, "<gray>" + raw.size() + " Glücksrad-Bühnen. Aufstellen: freie Fläche vor dir (gut 9 x 4 Blöcke,"
-                    + " 6 hoch), <white>/casino gluecksrad aufstellen [Größe 0,6–1,5]</white>. Weiter: entfernen, zuruecksetzen <Spieler>."
+                    + " 6 hoch), <white>/casino gluecksrad aufstellen [Größe 0,6–1,5]</white>. Weiter: info [entfernen], entfernen, zuruecksetzen <Spieler>."
                     + " Gewinne: gluecksrad.casino.felder in der config.yml.");
         }
     }
