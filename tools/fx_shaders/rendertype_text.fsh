@@ -112,8 +112,9 @@ vec4 fx() {
             float g = 0.5 + 0.5 * sin((around(q, size) - t) * 6.2831853 * 2.0);
             col = mix(fxColor.rgb, fxColor2.rgb, g);
         }
-        // abgerundetes Rechteck (Radius 9 px): Abstand > 0 aussen, < 0 innen
-        float r = min(9.0, min(size.x, size.y) * 0.5);
+        // abgerundetes Rechteck mit dem Radius der Kasten-Ecken (5 px, CORNER_BOX in build_kit.py): so liegt kein
+        // Kastenpixel ausserhalb der Roehre und nichts muss uebermalt werden. Abstand > 0 aussen, < 0 innen
+        float r = min(5.0, min(size.x, size.y) * 0.5);
         vec2 e = abs(q - size * 0.5) - (size * 0.5 - r);
         float sd = length(max(e, vec2(0.0))) + min(max(e.x, e.y), 0.0) - r;
         float dout = sd;
@@ -132,9 +133,8 @@ vec4 fx() {
         if (dout > margin) return vec4(0.0);
         float k = 1.0 - (dout - 0.5) / margin;
         float a = k * k * 0.6 * hum;
-        // Die eckigen Pixel des Kastens ausserhalb der Rundung: deckend uebermalt mit genau dem Schein, den dort der
-        // dunkle Menue-Hintergrund haette. So laeuft der Verlauf ohne Kante weiter und keine Ecke schaut heraus.
-        if (outside(q, size) <= 0.0) return vec4(mix(vec3(0.07, 0.06, 0.10), col, a), 1.0);
+        // Ausserhalb nur durchscheinender Schein, nie deckend: dahinter kann die Welt liegen (heller Himmel), ein
+        // fest dunkler Ton wuerde dort als schwarze Ecke auffallen (Bild des Besitzers vom 07.12.)
         return vec4(col, a);
     }
     return vec4(0.0);

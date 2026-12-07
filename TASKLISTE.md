@@ -98,6 +98,10 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Leuchtstaub, Hexenstaub, Zauberschrift) haben gezeichnete Icons im selben Aufbau (`tools/build_trail_icons.py`)
     - [ ] Regenbogen-Spur, Nexus-Helix und Endläufer liegen als Icons bereit, es gibt die Trails aber noch nicht
     - [ ] Besitzer schaut /cosmetics → Trails im Spiel an
+  - [x] **Neon-Rand: dunkle Ecken behoben** (Bild des Besitzers: Juwelenshop vor hellem Himmel, „bei jedem Neon-Rand
+    so“). Die Röhre war mit 9 px gerundet, die Kästen nur mit 5 px; die Kastenpixel dazwischen wurden deckend in einem
+    festen Dunkelton übermalt, der nur vor dunklem Hintergrund unsichtbar war. Jetzt rundet die Röhre wie die Kästen
+    (5 px) und außen gibt es nur noch durchscheinenden Schein (`tools/fx_shaders/rendertype_text.fsh`)
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
     - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,
