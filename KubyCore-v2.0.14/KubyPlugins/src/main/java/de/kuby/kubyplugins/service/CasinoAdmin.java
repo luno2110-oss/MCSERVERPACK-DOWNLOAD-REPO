@@ -130,6 +130,11 @@ public final class CasinoAdmin {
 
     /** Violetter Kopf mit Goldrahmen: Icon, große Titelschrift (sonst fett), Unterzeile, rechts Zurück oder Status. */
     private static void head(Canvas c, KitData.Icon icon, String title, String sub, Nav nav, String back, Boolean open) {
+        head(c, icon, title, sub, nav, back, open, false);
+    }
+
+    /** pager: rechts unten im Kopf bleibt Platz für die Blätter-Knöpfe (headPager). */
+    private static void head(Canvas c, KitData.Icon icon, String title, String sub, Nav nav, String back, Boolean open, boolean pager) {
         c.box(0, 0, W, 51, KitData.Box.CV_HEAD);
         c.icon(10, 10, icon, true);
         int right = 380;
@@ -147,7 +152,17 @@ public final class CasinoAdmin {
         int room = right - 8 - 47;
         if (titleOk(title) && Canvas.titleWidth(title) <= room) c.title(46, 11, title);
         else c.text(47, 14, Canvas.fit(title, true, room), GOLD, true);
-        c.text(47, 33, Canvas.fit(sub, false, room), GRAY, false);
+        c.text(47, 33, Canvas.fit(sub, false, pager ? Math.min(room, 380 - 96 - 47) : room), GRAY, false);
+    }
+
+    /** Blättern im Kopf (unter Zurück/Status): die Liste darunter passt ohne Scrollen. */
+    private static void headPager(Canvas c, int page, int pages, Nav nav, String prefix) {
+        if (pages <= 1) return;
+        int px = 380 - 84;
+        c.textCenter(px + 42, 33, (page + 1) + "/" + pages, GRAY, false);
+        button(c, px, 29, 24, "‹", KitData.Small.VIOLET, LIGHT, page > 0 ? nav.go(prefix + (page - 1)) : null, page > 0 ? "Vorherige Seite" : null);
+        button(c, 380 - 24, 29, 24, "›", KitData.Small.VIOLET, LIGHT, page + 1 < pages ? nav.go(prefix + (page + 1)) : null,
+                page + 1 < pages ? "Nächste Seite" : null);
     }
 
     /** Reiter über die ganze Breite: aktiver gold, die anderen violett. */
@@ -169,17 +184,6 @@ public final class CasinoAdmin {
     private static void card(Canvas c, int y, int h, String caps) {
         c.box(0, y, W, h, KitData.Box.CV_CARD);
         if (caps != null) c.text(10, y + 8, Canvas.caps(caps), GOLD, true);
-    }
-
-    private static void pager(Canvas c, int y, int page, int pages, Nav nav, String prefix) {
-        if (pages <= 1) return;
-        String label = "Seite " + (page + 1) + " / " + pages;
-        int lw = Canvas.width(label, false);
-        c.textCenter(W / 2, y + 4, label, GRAY, false);
-        int lx = W / 2 - lw / 2 - 8 - 24, rx = W / 2 + lw / 2 + 8;
-        button(c, lx, y, 24, "‹", KitData.Small.VIOLET, LIGHT, page > 0 ? nav.go(prefix + (page - 1)) : null, page > 0 ? "Vorherige Seite" : null);
-        button(c, rx, y, 24, "›", KitData.Small.VIOLET, LIGHT, page + 1 < pages ? nav.go(prefix + (page + 1)) : null,
-                page + 1 < pages ? "Nächste Seite" : null);
     }
 
     // =================================================================================================================
@@ -235,16 +239,16 @@ public final class CasinoAdmin {
         int y = 76, tw = (W - 20 - 2 * 4) / 3;
         for (Map.Entry<String, List<Tile>> e : sections.entrySet()) {
             int rows = (e.getValue().size() + 2) / 3;
-            int h = 20 + 30 * rows + 2;
+            int h = 18 + 26 * rows + 1;
             card(c, y, h, e.getKey());
             for (int i = 0; i < e.getValue().size(); i++) {
                 Tile t = e.getValue().get(i);
-                int x = 10 + (i % 3) * (tw + 4), ty = y + 18 + 30 * (i / 3);
-                c.box(x, ty, tw, 28, KitData.Box.CV_TILE, Canvas.Z_BOX + 1);
-                c.icon(x + 6, ty + 6, t.icon(), false);
-                c.text(x + 27, ty + 6, Canvas.fit(t.name(), true, tw - 31), GOLD_SOFT, true);
-                c.text(x + 27, ty + 17, Canvas.fit(t.desc(), false, tw - 31), t.desc().startsWith("noch") ? DIM : GRAY, false);
-                c.action(x, ty, tw, 28, nav.go("kat:" + t.key()), t.name() + " · " + t.desc());
+                int x = 10 + (i % 3) * (tw + 4), ty = y + 17 + 26 * (i / 3);
+                c.box(x, ty, tw, 24, KitData.Box.CV_TILE, Canvas.Z_BOX + 1);
+                c.icon(x + 4, ty + 4, t.icon(), false);
+                c.text(x + 25, ty + 4, Canvas.fit(t.name(), true, tw - 29), GOLD_SOFT, true);
+                c.text(x + 25, ty + 14, Canvas.fit(t.desc(), false, tw - 29), t.desc().startsWith("noch") ? DIM : GRAY, false);
+                c.action(x, ty, tw, 24, nav.go("kat:" + t.key()), t.name() + " · " + t.desc());
             }
             y += h + 3;
         }
@@ -272,7 +276,8 @@ public final class CasinoAdmin {
 
     public static Canvas category(Cat v, Nav nav) {
         Canvas c = base();
-        head(c, v.icon(), v.name().toUpperCase(Locale.ROOT), v.desc(), nav, "tab:aufbau", null);
+        head(c, v.icon(), v.name().toUpperCase(Locale.ROOT), v.desc(), nav, "tab:aufbau", null, v.pages() > 1);
+        headPager(c, v.page(), v.pages(), nav, "kat:" + v.catKey() + ":");
         int x = 0, y = 55;
         for (Btn b : v.place()) {
             int w = bw(b.label());
@@ -289,24 +294,23 @@ public final class CasinoAdmin {
             y += 30;
         }
         for (Row r : v.rows()) {
-            c.box(0, y, W, 26, KitData.Box.CV_CARD);
+            c.box(0, y, W, 22, KitData.Box.CV_CARD);
             int right = W - 6;
             String[][] bs = {{"Bewegen", "teil:" + r.key()}, {"Hin", "hin:" + r.key()}};
             for (int i = bs.length - 1; i >= 0; i--) {
                 boolean gold = i == 0;
                 int w = bw(bs[i][0]);
                 right -= w;
-                button(c, right, y + 5, w, bs[i][0], gold ? KitData.Small.GOLD : KitData.Small.VIOLET, gold ? GOLD_SOFT : LIGHT, nav.go(bs[i][1]),
+                button(c, right, y + 3, w, bs[i][0], gold ? KitData.Small.GOLD : KitData.Small.VIOLET, gold ? GOLD_SOFT : LIGHT, nav.go(bs[i][1]),
                         gold ? "Verschieben, drehen, Größe, Farbe, entfernen" : "Hinfliegen");
                 right -= 3;
             }
             int max = right - 3 - 10;
-            c.text(10, y + 4, Canvas.fit(r.title(), true, max), r.color() == null ? GOLD_SOFT : r.color(), true);
-            c.text(10, y + 15, Canvas.fit(r.sub(), false, max), r.busy() ? TextColor.color(0xFF9A4A) : GRAY, false);
-            c.action(0, y, Math.max(40, right - 3), 26, nav.go("teil:" + r.key()), r.title());
-            y += 28;
+            c.text(10, y + 3, Canvas.fit(r.title(), true, max), r.color() == null ? GOLD_SOFT : r.color(), true);
+            c.text(10, y + 12, Canvas.fit(r.sub(), false, max), r.busy() ? TextColor.color(0xFF9A4A) : GRAY, false);
+            c.action(0, y, Math.max(40, right - 3), 22, nav.go("teil:" + r.key()), r.title() + " · " + r.sub());
+            y += 24;
         }
-        pager(c, y + 2, v.page(), v.pages(), nav, "kat:" + v.catKey() + ":");
         return c;
     }
 
@@ -396,50 +400,55 @@ public final class CasinoAdmin {
     public static Canvas settings(SettingsView v, boolean open, Nav nav) {
         Canvas c = base();
         boolean main = v.back() == null;
-        head(c, v.icon(), v.title(), v.sub(), nav, v.back(), main ? open : null);
+        head(c, v.icon(), v.title(), v.sub(), nav, v.back(), main ? open : null, v.pages() > 1);
+        headPager(c, v.page(), v.pages(), nav, v.prefix());
         int y = 55;
         if (main) {
             tabs(c, Tab.SETTINGS, nav);
             y = 76;
         }
         for (SetRow r : v.rows()) {
-            c.box(0, y, W, 26, KitData.Box.CV_CARD);
+            c.box(0, y, W, 22, KitData.Box.CV_CARD);
             int right = W - 6;
             if (r.bool()) {
                 String l = r.on() ? "An" : "Aus";
                 int w = 44;
                 right -= w;
-                c.smallButton(right, y + 5, w, r.on() ? KitData.Small.GREEN : KitData.Small.DARK, l, r.on() ? ON_GREEN : BTN_GRAY, true);
-                c.action(right, y + 5, w, 16, nav.go("set:" + r.key() + ":toggle"), r.on() ? "Ausschalten" : "Einschalten");
+                c.smallButton(right, y + 3, w, r.on() ? KitData.Small.GREEN : KitData.Small.DARK, l, r.on() ? ON_GREEN : BTN_GRAY, true);
+                c.action(right, y + 3, w, 16, nav.go("set:" + r.key() + ":toggle"), r.on() ? "Ausschalten" : "Einschalten");
             } else {
                 int w = bw("Wert");
                 right -= w;
-                button(c, right, y + 5, w, "Wert", KitData.Small.GOLD, GOLD_SOFT, nav.go("set:" + r.key() + ":edit"), "Wert eingeben");
+                button(c, right, y + 3, w, "Wert", KitData.Small.GOLD, GOLD_SOFT, nav.go("set:" + r.key() + ":edit"), "Wert eingeben");
                 right -= 3 + 24;
-                button(c, right, y + 5, 24, "+", KitData.Small.VIOLET, LIGHT, nav.go("set:" + r.key() + ":+"), "Mehr");
+                button(c, right, y + 3, 24, "+", KitData.Small.VIOLET, LIGHT, nav.go("set:" + r.key() + ":+"), "Mehr");
                 right -= 3 + 24;
-                button(c, right, y + 5, 24, "−", KitData.Small.VIOLET, LIGHT, nav.go("set:" + r.key() + ":-"), "Weniger");
+                button(c, right, y + 3, 24, "−", KitData.Small.VIOLET, LIGHT, nav.go("set:" + r.key() + ":-"), "Weniger");
                 right -= 6;
-                right -= c.textRight(right, y + 9, r.value(), GOLD, true) + 6;
+                right -= c.textRight(right, y + 7, r.value(), GOLD, true) + 6;
             }
             int max = right - 10;
-            c.text(10, y + (r.hover() == null ? 9 : 4), Canvas.fit(r.label(), true, max), GOLD_SOFT, true);
-            if (r.hover() != null) c.text(10, y + 15, Canvas.fit(r.hover(), false, max), DIM, false);
-            y += 28;
+            c.text(10, y + (r.hover() == null ? 7 : 3), Canvas.fit(r.label(), true, max), GOLD_SOFT, true);
+            if (r.hover() != null) c.text(10, y + 12, Canvas.fit(r.hover(), false, max), DIM, false);
+            c.action(0, y, Math.max(40, max), 22, null, r.label() + (r.hover() == null ? "" : " · " + r.hover()));
+            y += 24;
         }
-        pager(c, y + 2, v.page(), v.pages(), nav, v.prefix());
         return c;
     }
 
     public static Canvas log(List<String> lines, int page, int pages, boolean open, Nav nav) {
         Canvas c = base();
-        head(c, KitData.Icon.ROULETTE_WHEEL, "PROTOKOLL", "Neueste zuerst · vollständig in casino-log.txt", nav, null, open);
+        head(c, KitData.Icon.ROULETTE_WHEEL, "PROTOKOLL", "Neueste zuerst · vollständig in casino-log.txt", nav, null, open, pages > 1);
+        headPager(c, page, pages, nav, "log:");
         tabs(c, Tab.LOG, nav);
-        int y = 76, h = 14 + 14 * Math.max(1, lines.size());
+        List<String> shown = lines.subList(0, Math.min(LOG_PER, lines.size()));
+        int y = 76, h = 12 + 13 * Math.max(1, shown.size());
         card(c, y, h, null);
-        if (lines.isEmpty()) c.text(10, y + 8, "Noch keine Einträge seit dem Start.", DIM, false);
-        for (int i = 0; i < lines.size(); i++) c.text(10, y + 8 + 14 * i, Canvas.fit(lines.get(i), false, W - 20), LIGHT, false);
-        pager(c, y + h + 4, page, pages, nav, "log:");
+        if (lines.isEmpty()) c.text(10, y + 7, "Noch keine Einträge seit dem Start.", DIM, false);
+        for (int i = 0; i < shown.size(); i++) {
+            c.text(10, y + 7 + 13 * i, Canvas.fit(shown.get(i), false, W - 20), LIGHT, false);
+            c.action(6, y + 5 + 13 * i, W - 12, 12, null, shown.get(i));
+        }
         return c;
     }
 

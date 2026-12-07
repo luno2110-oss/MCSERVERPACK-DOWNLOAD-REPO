@@ -27,7 +27,7 @@ import java.util.function.IntFunction;
  */
 public final class PetScreen {
 
-    static final int W = 390, PER_PAGE = 16;
+    static final int W = 390, PER_PAGE = 15;
     static final TextColor PINK = TextColor.color(0xFFB0D8), CREAM = TextColor.color(0xFFF0F6), ROSE = TextColor.color(0xC890AC),
             GOLD = TextColor.color(0xF8D35A), GREEN = TextColor.color(0x7FE08A), WHITE = TextColor.color(0xF4F4F4),
             DIM = TextColor.color(0x806878), JEWEL = TextColor.color(0x5FE3A0), LOCKED = TextColor.color(0x505050);
@@ -178,36 +178,42 @@ public final class PetScreen {
         c.headline(50, 12, "Haustiere", PINK);
         c.text(50, 36, "Rufen, reiten, umbenennen · ★ = Liebling", ROSE, false);
         c.textRight(378, 12, v.owned() + " / " + v.total(), CREAM, true);
-        c.textRight(378, 24, Canvas.caps("gesammelt"), ROSE, false);
+        // Blättern oben rechts im Kopf: so passt die volle Seite ohne Scrollen
+        if (v.pages() > 1) {
+            c.textRight(378, 24, Canvas.caps("gesammelt"), ROSE, false);
+            c.pagerCompact(382, 34, v.page(), v.pages(), v.goTo(), CREAM);
+        } else {
+            c.textRight(378, 24, Canvas.caps("gesammelt"), ROSE, false);
+        }
         int y = 60;
         if (v.active() != null) {
-            c.box(0, y, W, 30, KitData.Box.PETAL_CARD);
-            c.text(10, y + 11, Canvas.caps("Gerufen:"), ROSE, false);
-            c.text(62, y + 11, Canvas.fit(Canvas.lit(v.active().name()), true, 170), CREAM, true);
+            c.box(0, y, W, 26, KitData.Box.PETAL_CARD);
+            c.text(10, y + 9, Canvas.caps("Gerufen:"), ROSE, false);
+            c.text(62, y + 9, Canvas.fit(Canvas.lit(v.active().name()), true, 170), CREAM, true);
             int x = W - 8;
             x -= 86;
-            c.smallButton(x, y + 7, 86, KitData.Small.DARK, "Wegschicken", CREAM, false);
-            c.action(x, y + 7, 86, KitData.SMALL_H, v.active().dismiss(), "Haustier wegschicken");
+            c.smallButton(x, y + 5, 86, KitData.Small.DARK, "Wegschicken", CREAM, false);
+            c.action(x, y + 5, 86, KitData.SMALL_H, v.active().dismiss(), "Haustier wegschicken");
             if (v.active().rideable()) {
                 x -= 78;
-                c.smallButton(x, y + 7, 74, KitData.Small.GREEN, "Aufsteigen", WHITE, false);
-                c.action(x, y + 7, 74, KitData.SMALL_H, v.active().ride(), "Aufsteigen (/pet ride)");
+                c.smallButton(x, y + 5, 74, KitData.Small.GREEN, "Aufsteigen", WHITE, false);
+                c.action(x, y + 5, 74, KitData.SMALL_H, v.active().ride(), "Aufsteigen (/pet ride)");
             }
-            y += 30 + 6;
+            y += 26 + 4;
         }
-        int cols = 4, cw = (W - 9) / cols, ch = 62;
+        int cols = 5, cw = (W - 12) / cols, ch = 58;
         for (int i = 0; i < v.pets().size(); i++) {
             Pet pt = v.pets().get(i);
             int x = (i % cols) * (cw + 3), py = y + (i / cols) * (ch + 3);
             c.box(x, py, cw, ch, pt.out() ? KitData.Box.GOLD : pt.own() ? KitData.Box.PETAL_CARD : KitData.Box.GRAY);
             if (pt.sprite() != null) {
-                c.sprite(x + (cw - pt.sprite().width) / 2, py + 4, pt.sprite(), Canvas.Z_ICON, pt.own() ? NamedTextColor.WHITE : LOCKED);
+                c.sprite(x + (cw - pt.sprite().width) / 2, py + 3, pt.sprite(), Canvas.Z_ICON, pt.own() ? NamedTextColor.WHITE : LOCKED);
             } else {
-                c.icon(x + (cw - 32) / 2, py + 3, pt.icon(), true, pt.own() ? NamedTextColor.WHITE : LOCKED);
+                c.icon(x + (cw - 32) / 2, py + 2, pt.icon(), true, pt.own() ? NamedTextColor.WHITE : LOCKED);
             }
             String name = Canvas.fit(Canvas.lit(pt.name()), true, cw - 8);
-            c.textCenter(x + cw / 2, py + 37, name, pt.own() ? CREAM : DIM, true);
-            c.textCenter(x + cw / 2, py + 48, Canvas.fit(pt.state(), false, cw - 6), pt.stateColor(), false);
+            c.textCenter(x + cw / 2, py + 35, name, pt.own() ? CREAM : DIM, true);
+            c.textCenter(x + cw / 2, py + 46, Canvas.fit(pt.state(), false, cw - 6), pt.stateColor(), false);
             if (pt.click() != null) c.action(x, py, cw, 34, pt.click(), pt.state());
             if (pt.favorite() != null) {
                 c.smallButton(x + 3, py + 3, 14, pt.fav() ? KitData.Small.GOLD_ON : KitData.Small.DARK, "★", pt.fav() ? TextColor.color(0x3A2A06) : DIM, false);
@@ -218,18 +224,7 @@ public final class PetScreen {
                 c.action(x + cw - 17, py + 3, 14, KitData.SMALL_H, pt.rename(), "Umbenennen");
             }
         }
-        y += ((v.pets().size() + cols - 1) / cols) * (ch + 3) + 3;
-        if (v.pages() > 1) {
-            c.textCenter(W / 2, y + 4, "Seite " + (v.page() + 1) + " / " + v.pages(), ROSE, false);
-            if (v.page() > 0) {
-                c.smallButton(W / 2 - 90, y, 40, KitData.Small.DARK, "‹", CREAM, true);
-                c.action(W / 2 - 90, y, 40, KitData.SMALL_H, v.goTo().apply(v.page() - 1), "Vorige Seite");
-            }
-            if (v.page() + 1 < v.pages()) {
-                c.smallButton(W / 2 + 50, y, 40, KitData.Small.DARK, "›", CREAM, true);
-                c.action(W / 2 + 50, y, 40, KitData.SMALL_H, v.goTo().apply(v.page() + 1), "Nächste Seite");
-            }
-        }
+        y += ((v.pets().size() + cols - 1) / cols) * (ch + 3);
         return c;
     }
 }

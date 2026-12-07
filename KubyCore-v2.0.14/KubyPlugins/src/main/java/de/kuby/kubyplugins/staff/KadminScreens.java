@@ -102,8 +102,17 @@ public final class KadminScreens {
         int backW = v.back() == null ? 0 : bw("‹ Zurück");
         int room = 378 - backW - 8 - 47;
         c.text(47, 14, Canvas.fit(v.title(), true, room), GOLD, true);
-        c.text(47, 33, Canvas.fit(v.sub(), false, room), GRAY, false);
+        c.text(47, 33, Canvas.fit(v.sub(), false, v.pages() > 1 ? 378 - 47 - 96 : room), GRAY, false);
         if (v.back() != null) button(c, 380 - backW, 9, new Btn("‹ Zurück", false, v.back(), "Zurück"));
+        // Blättern oben rechts im Kopf: acht Zeilen passen ohne Scrollen
+        if (v.pages() > 1) {
+            int px = 380 - 84;
+            c.textCenter(px + 42, 33, (v.page() + 1) + "/" + v.pages(), GRAY, false);
+            c.smallButton(px, 29, 24, v.prev() != null ? KitData.Small.DARK : KitData.Small.GOLD_GRAY, "‹", v.prev() != null ? LIGHT : BTN_GRAY, true);
+            if (v.prev() != null) c.action(px, 29, 24, 16, v.prev(), "Vorherige Seite");
+            c.smallButton(380 - 24, 29, 24, v.next() != null ? KitData.Small.DARK : KitData.Small.GOLD_GRAY, "›", v.next() != null ? LIGHT : BTN_GRAY, true);
+            if (v.next() != null) c.action(380 - 24, 29, 24, 16, v.next(), "Nächste Seite");
+        }
         // Knopfleiste
         int x = 0, y = 55;
         for (Btn b : v.top()) {
@@ -120,11 +129,11 @@ public final class KadminScreens {
             c.text(10, y + 9, Canvas.fit(v.empty() == null ? "Nichts da." : v.empty(), false, W - 20), GRAY, false);
             y += 30;
         }
-        for (Row r : v.rows()) {
-            c.box(0, y, W, 26, KitData.Box.CASINO_DARK);
+        for (Row r : v.rows().subList(0, Math.min(PER, v.rows().size()))) {
+            c.box(0, y, W, 23, KitData.Box.CASINO_DARK);
             int tx = 8;
             if (r.icon() != null) {
-                c.item(6, y + 5, r.icon(), false, KitData.Icon.PAPER);
+                c.item(6, y + 4, r.icon(), false, KitData.Icon.PAPER);
                 tx = 27;
             }
             int right = W - 6;
@@ -133,29 +142,19 @@ public final class KadminScreens {
                 Btn b = bs.get(i);
                 int w = bw(b.label());
                 right -= w;
-                button(c, right, y + 5, b);
+                button(c, right, y + 4, b);
                 right -= 3;
             }
             int vw = 0;
             if (r.value() != null && !r.value().isEmpty()) {
-                vw = c.textRight(right - 3, y + 9, Canvas.fit(r.value(), true, 120), r.valueColor() == null ? WHITE : r.valueColor(), true) + 8;
+                vw = c.textRight(right - 3, y + 8, Canvas.fit(r.value(), true, 120), r.valueColor() == null ? WHITE : r.valueColor(), true) + 8;
             }
             int max = right - 3 - vw - tx;
             boolean two = r.sub() != null && !r.sub().isEmpty();
-            c.text(tx, y + (two ? 4 : 9), Canvas.fit(r.title(), true, max), r.color() == null ? GOLD_SOFT : r.color(), true);
-            if (two) c.text(tx, y + 15, Canvas.fit(r.sub(), false, max), GRAY, false);
-            if (r.click() != null) c.action(0, y, Math.max(40, right - 3), 26, r.click(), r.hover() == null ? r.title() : r.hover());
-            y += 28;
-        }
-        if (v.pages() > 1) {
-            String label = "Seite " + (v.page() + 1) + " / " + v.pages();
-            int lw = Canvas.width(label, false);
-            c.textCenter(W / 2, y + 6, label, GRAY, false);
-            int lx = W / 2 - lw / 2 - 8 - 24, rx = W / 2 + lw / 2 + 8;
-            c.smallButton(lx, y + 2, 24, v.prev() != null ? KitData.Small.DARK : KitData.Small.GOLD_GRAY, "‹", v.prev() != null ? LIGHT : BTN_GRAY, true);
-            if (v.prev() != null) c.action(lx, y + 2, 24, 16, v.prev(), "Vorherige Seite");
-            c.smallButton(rx, y + 2, 24, v.next() != null ? KitData.Small.DARK : KitData.Small.GOLD_GRAY, "›", v.next() != null ? LIGHT : BTN_GRAY, true);
-            if (v.next() != null) c.action(rx, y + 2, 24, 16, v.next(), "Nächste Seite");
+            c.text(tx, y + (two ? 3 : 8), Canvas.fit(r.title(), true, max), r.color() == null ? GOLD_SOFT : r.color(), true);
+            if (two) c.text(tx, y + 13, Canvas.fit(r.sub(), false, max), GRAY, false);
+            if (r.click() != null) c.action(0, y, Math.max(40, right - 3), 23, r.click(), r.hover() == null ? r.title() : r.hover());
+            y += 25;
         }
         return c;
     }

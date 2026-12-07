@@ -264,50 +264,49 @@ public final class WarpScreen {
         int placeW = Canvas.width(place, false);
         int coordsW = Canvas.width(Canvas.clean(w.coords()), false);
         boolean inline = 60 + placeW + 24 + coordsW <= 220;
-        int lines = 2 + (inline ? 0 : 1) + (w.desc().isBlank() ? 0 : 1);
-        int h = 27 + 10 * lines;
+        // flach (39 hoch, Raster 45): drei Karten passen ohne Scrollen; Koordinaten (wenn zu lang) und Beschreibung im Hover
+        int h = 39;
         c.box(0, y, W, h, card(w.category()));
-        if (w.category() == Category.SHOPS) c.sprite(3, y + 3, KitData.Sprite.PW_STALL);
-        else if (w.category() == Category.BUECHER) c.sprite(3, y + 3, KitData.Sprite.PW_SHELF);
-        else c.sprite(9, y + 6, KitData.Sprite.PW_PORTAL);
+        // flache Karte: Stand und Regal als Item-Bild (die großen Bilder sind 51 hoch), Portal knapp oben
+        if (w.category() == Category.SHOPS) c.icon(8, y + 4, KitData.Icon.CHEST, true);
+        else if (w.category() == Category.BUECHER) c.icon(8, y + 4, KitData.Icon.BOOKSHELF, true);
+        else c.sprite(9, y + 1, KitData.Sprite.PW_PORTAL);
         // Kategorie rechts; Name und Besitzer enden spätestens 6 px davor
-        int room = 382 - c.textRight(382, y + 9, w.category().label, label(w.category()), true) - 6 - 48;
-        int nx = 48 + c.text(48, y + 9, Canvas.fit(Canvas.lit(w.name()), true, Math.min(130, room - 40)), TextColor.color(w.color()), true);
+        int room = 382 - c.textRight(382, y + 7, w.category().label, label(w.category()), true) - 6 - 48;
+        int nx = 48 + c.text(48, y + 7, Canvas.fit(Canvas.lit(w.name()), true, Math.min(130, room - 40)), TextColor.color(w.color()), true);
         // „ von “ nicht als Vorlage (würde in anderen Texten mitübersetzt)
         String von = I18n.context() ? " by " : " von ";
         int vonW = Canvas.width(von, false);
-        c.text(nx + 2, y + 9, List.of(Span.of(von, GRAY),
+        c.text(nx + 2, y + 7, List.of(Span.of(von, GRAY),
                 Span.of(Canvas.fit(Canvas.lit(w.owner()), false, Math.max(10, 48 + room - nx - 2 - vonW)), GRAY)));
         // Textspalte wie im Original abwechselnd 61 / 60 / 61 px
-        int ty = y + 20;
+        int ty = y + 18;
         c.sprite(48, ty - 1, KitData.Sprite.PW_R_HOUSE);
         c.text(61, ty, place, BODY, false);
         if (inline) {
             int px = 60 + placeW + 12;
             c.sprite(px, ty - 1, KitData.Sprite.PW_R_PIN);
             c.text(px + 12, ty, w.coords(), BODY, false);
-        } else {
-            ty += 10;
-            c.sprite(48, ty - 1, KitData.Sprite.PW_R_PIN);
-            c.text(60, ty, w.coords(), BODY, false);
         }
         ty += 10;
         c.sprite(48, ty - 2, KitData.Sprite.PW_R_PEOPLE);
-        c.text(inline ? 60 : 61, ty, Canvas.fit(n(w.week()) + " diese Woche · " + n(w.total()) + " gesamt", false, 166), BODY, false);
-        if (!w.desc().isBlank()) c.text(48, ty + 10, Canvas.fit(Canvas.lit(w.desc()), false, 330), GRAY, false);
+        c.text(60, ty, Canvas.fit(n(w.week()) + " diese Woche · " + n(w.total()) + " gesamt", false, 166), BODY, false);
+        c.action(44, y + 16, 186, 21, null, Canvas.lit(w.place()) + " · " + w.coords()
+                + (w.desc().isBlank() ? "" : "\n" + Canvas.lit(w.desc())));
         // Anpinnen (eigene Warps: Bearbeiten), Teleport
-        c.box(233, y + 18, 80, 18, KitData.Box.PW_PIN, Canvas.Z_BUTTON);
+        int by = y + 17;
+        c.box(233, by, 80, 18, KitData.Box.PW_PIN, Canvas.Z_BUTTON);
         if (own) {
-            c.textCenter(273, y + 23, "Bearbeiten", NAV, true);
-            c.action(233, y + 18, 80, 18, a.edit(w.name()), "Ort, Beschreibung, Kategorie, Farbe");
+            c.textCenter(273, by + 5, "Bearbeiten", NAV, true);
+            c.action(233, by, 80, 18, a.edit(w.name()), "Ort, Beschreibung, Kategorie, Farbe");
         } else {
-            c.sprite(240, y + 24, KitData.Sprite.PW_STAR);
-            c.text(254, y + 23, w.pinned() ? "Angepinnt" : "Anpinnen", w.pinned() ? GOLD : NAV, true);
-            c.action(233, y + 18, 80, 18, a.pin(w.name()), w.pinned() ? "Nicht mehr anpinnen" : "Oben in der Liste halten");
+            c.sprite(240, by + 6, KitData.Sprite.PW_STAR);
+            c.text(254, by + 5, w.pinned() ? "Angepinnt" : "Anpinnen", w.pinned() ? GOLD : NAV, true);
+            c.action(233, by, 80, 18, a.pin(w.name()), w.pinned() ? "Nicht mehr anpinnen" : "Oben in der Liste halten");
         }
-        c.box(317, y + 18, 65, 18, teleport(w.category()), Canvas.Z_BUTTON);
-        c.text(317 + (65 - Canvas.width(Canvas.clean("Teleport"), true)) / 2, y + 23, "Teleport", ON, true);
-        c.action(317, y + 18, 65, 18, a.teleport(w.name()), "Zu " + w.name() + " reisen");
+        c.box(317, by, 65, 18, teleport(w.category()), Canvas.Z_BUTTON);
+        c.text(317 + (65 - Canvas.width(Canvas.clean("Teleport"), true)) / 2, by + 5, "Teleport", ON, true);
+        c.action(317, by, 65, 18, a.teleport(w.name()), "Zu " + w.name() + " reisen");
         return h;
     }
 

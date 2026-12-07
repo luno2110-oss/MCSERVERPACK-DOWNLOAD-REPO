@@ -141,36 +141,42 @@ public final class CrateScreens {
         int kw = Canvas.width(kt, true);
         c.icon(378 - kw - 19, 17, KitData.Icon.TRIAL_KEY, false);
         c.textRight(378, 21, List.of(Span.bold(kt, v.keys() > 0 ? WHITE : GRAY)));
-        int y = 53;
-        int rows = Math.min(13, (v.lines().size() + 1) / 2);
-        int h = 22 + 18 * Math.max(1, rows) + 2;
+        // kompakt (ohne Scrollen): Knöpfe oben im Inhalt-Kasten, Zeilen 16 hoch, höchstens 24 Einträge
+        int y = 53, max = 24;
+        int n = Math.min(max, v.lines().size()), rows = Math.max(1, (n + 1) / 2);
+        int h = 22 + 16 * rows + 2;
         c.box(0, y, W, h, KitData.Box.GOLD);
-        c.text(9, y + 9, "INHALT", ACCENT, true);
-        for (int i = 0; i < v.lines().size() && i < 26; i++) {
+        c.text(9, y + 8, "INHALT", ACCENT, true);
+        int bx = 378;
+        String kl = "Deine Schlüssel";
+        int kw2 = Canvas.width(kl, false) + 16;
+        bx -= kw2;
+        c.smallButton(bx, y + 4, kw2, KitData.Small.DARK, kl, NAV, false);
+        c.action(bx, y + 4, kw2, KitData.SMALL_H, keys, "Alle deine Schlüssel (/keys)");
+        if (v.atCrate()) {
+            boolean can = v.keys() > 0;
+            String label = can ? "Öffnen" : "Kein Schlüssel";
+            int w = Canvas.width(label, can) + 18;
+            bx -= w + 4;
+            c.smallButton(bx, y + 4, w, can ? KitData.Small.GOLD_ON : KitData.Small.DARK, label, can ? ON : DIM, can);
+            if (can) c.action(bx, y + 4, w, KitData.SMALL_H, open, "Kiste mit einem Schlüssel öffnen · Rechtsklick öffnet, "
+                    + "Schleichen + Rechtsklick ohne Animation");
+        }
+        for (int i = 0; i < n; i++) {
             Line l = v.lines().get(i);
             int col = i / rows, row = i % rows;
-            int x = 8 + col * 190, ly = y + 19 + row * 18;
+            int x = 8 + col * 190, ly = y + 21 + row * 16;
+            boolean more = i == n - 1 && v.lines().size() > n;
+            if (more) {
+                c.text(x + 19, ly + 4, "+" + (v.lines().size() - n + 1) + " weitere", DIM, false);
+                continue;
+            }
             c.icon(x, ly, l.icon(), false);
             String pct = String.format(Locale.GERMANY, l.chance() < 1 ? "%.2f %%" : "%.1f %%", l.chance());
             int pw = Canvas.width(pct, false);
             c.text(x + 19, ly + 4, Canvas.fit(l.name(), true, 180 - 19 - pw - 6), CrateService.colorOf(l.chance()), true);
             c.textRight(x + 180, ly + 4, pct, DIM, false);
         }
-        y += h + 3;
-        int bx = 0;
-        if (v.atCrate()) {
-            boolean can = v.keys() > 0;
-            String label = can ? "Öffnen" : "Kein Schlüssel";
-            int w = Canvas.width(label, can) - 1 + (can ? 24 : 18);
-            c.button(0, y, w, can ? KitData.Button.H_GOLD : KitData.Button.H_NAV, label, can ? ON : DIM, can);
-            if (can) c.action(0, y, w, KitData.BTN_H, open, "Kiste mit einem Schlüssel öffnen (Schleichen: ohne Animation)");
-            bx = w + 4;
-        }
-        String kl = "Deine Schlüssel";
-        int kw2 = Canvas.width(kl, false) - 1 + 18;
-        c.button(bx, y, kw2, KitData.Button.H_NAV, kl, NAV, false);
-        c.action(bx, y, kw2, KitData.BTN_H, keys, "Alle deine Schlüssel (/keys)");
-        c.text(4, y + 28, "Rechtsklick öffnet, Schleichen + Rechtsklick ohne Animation.", DIM, false);
         return c;
     }
 

@@ -689,41 +689,44 @@ public final class JewelShopScreen {
             if (r.state() == State.OWNED || r.state() == State.INCLUDED) continue;
             if (top == null || r.offer().price() > top.offer().price()) top = r;
         }
+        // ab fünf Zeilen kompakter (44 statt 50 hoch): passt mit Zurück-Knopf ohne Scrollen
+        boolean k = v.rows().size() > 4;
+        int rh = k ? 44 : 50, d = k ? -3 : 0;
         for (Row r : v.rows()) {
             Offer o = r.offer();
             KitData.Box b = box(o.style());
-            c.box(0, y, W, 50, b);
-            if (r.deal() != null) c.highlight(0, y, W, 50, Canvas.Highlight.NEON_LEGEND);
-            else if (r == top && v.page() == Page.RANKS) c.highlight(0, y, W, 50, Canvas.Highlight.FEATURED_GOLD);
-            if (r == top && v.page() == Page.CRATES) c.highlight(0, y, W, 50, Canvas.Highlight.GLINT_GOLD);
+            c.box(0, y, W, rh, b);
+            if (r.deal() != null) c.highlight(0, y, W, rh, Canvas.Highlight.NEON_LEGEND);
+            else if (r == top && v.page() == Page.RANKS) c.highlight(0, y, W, rh, Canvas.Highlight.FEATURED_GOLD);
+            if (r == top && v.page() == Page.CRATES) c.highlight(0, y, W, rh, Canvas.Highlight.GLINT_GOLD);
             KitData.Sprite icon = sprite(o.icon());
             // Icon mittig im Feld links (wie in der Referenz: Mitte bei x 24, y 25)
-            c.sprite(24 - (icon.width + 1) / 2, y + 25 - (icon.height + 1) / 2, icon);
-            c.text(48, y + 9, o.name().toUpperCase(Locale.GERMAN), o.color(), true);
+            c.sprite(24 - (icon.width + 1) / 2, y + rh / 2 - (icon.height + 1) / 2, icon);
+            c.text(48, y + 9 + d, o.name().toUpperCase(Locale.GERMAN), o.color(), true);
             if (r.deal() != null) {
                 String tag = "★ " + r.deal().badge(en);
                 int tx = 48 + Canvas.width(o.name().toUpperCase(Locale.GERMAN), true) + 6;
-                if (tx + Canvas.width(tag, false) < 262) c.text(tx, y + 9, tag, TextColor.color(0xFFE27A), false);
+                if (tx + Canvas.width(tag, false) < 262) c.text(tx, y + 9 + d, tag, TextColor.color(0xFFE27A), false);
             }
             if (v.page() == Page.CRATES) {
-                if (!o.lines().isEmpty()) c.text(48, y + 21, Canvas.fit(o.lines().get(0), false, 216), DESC, false);
-                c.text(48, y + 34, en ? "Amount" : "Menge", SUB, false);
+                if (!o.lines().isEmpty()) c.text(48, y + 21 + d, Canvas.fit(o.lines().get(0), false, 216), DESC, false);
+                c.text(48, y + 34 + 2 * d, en ? "Amount" : "Menge", SUB, false);
                 for (int i = 0; i < AMOUNTS.length; i++) {
                     int px = 84 + 27 * i;
                     boolean on = AMOUNTS[i] == r.amount();
-                    c.sprite(px, y + 32, on ? pill(o.style()) : KitData.Sprite.JS_PILL_OFF);
-                    center(c, px + 12, y + 35, String.valueOf(AMOUNTS[i]), on ? DARK : DESC, false);
-                    if (a != null && !on) c.action(px, y + 32, 24, 14, a.amount(o.id(), AMOUNTS[i]),
+                    c.sprite(px, y + 32 + 2 * d, on ? pill(o.style()) : KitData.Sprite.JS_PILL_OFF);
+                    center(c, px + 12, y + 35 + 2 * d, String.valueOf(AMOUNTS[i]), on ? DARK : DESC, false);
+                    if (a != null && !on) c.action(px, y + 32 + 2 * d, 24, 14, a.amount(o.id(), AMOUNTS[i]),
                             Component.text((en ? "Amount " : "Menge ") + AMOUNTS[i], WHITE));
                 }
             } else {
                 for (int i = 0; i < Math.min(2, o.lines().size()); i++) {
-                    c.text(48, y + 21 + 11 * i, Canvas.fit(o.lines().get(i), false, 216), DESC, false);
+                    c.text(48, y + 21 + d + 11 * i, Canvas.fit(o.lines().get(i), false, 216), DESC, false);
                 }
             }
-            price(c, 325, y + 7, r.price());
-            button(c, a, 270, y + 23, 110, r.state(), r.price(), v.jewels(), en, o.id(), tipFor(v, r, en));
-            y += 54;
+            price(c, 325, y + 7 + d, r.price());
+            button(c, a, 270, y + 23 + d, 110, r.state(), r.price(), v.jewels(), en, o.id(), tipFor(v, r, en));
+            y += rh + (k ? 2 : 4);
         }
         if (footer != null) center(c, W / 2, y + 5, footer, SUB, false);
         return c;

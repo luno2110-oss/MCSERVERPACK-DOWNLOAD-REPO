@@ -179,40 +179,39 @@ public final class TradeScreens {
         c.text(50, 36, "Spieler handeln untereinander · " + Msg.coins(count) + " Angebote", SAND, false);
         c.textRight(378, 14, Msg.coins(coins) + " $", GOLD, true);
         c.textRight(378, 26, Canvas.caps("Guthaben"), SAND, false);
-        int y = 60, cw = (W - 4) / 2, ch = 52;
+        // kompakt: Karten 44 hoch, Knöpfe in der Überschrift, vier neueste Angebote: passt ohne Scrollen
+        int y = 60, cw = (W - 4) / 2, ch = 44;
         for (int i = 0; i < cards.size(); i++) {
             Card k = cards.get(i);
-            int x = (i % 2) * (cw + 4), cy = y + (i / 2) * (ch + 4);
+            int x = (i % 2) * (cw + 4), cy = y + (i / 2) * (ch + 3);
             c.box(x, cy, cw, ch, KitData.Box.WOOD_CARD, Canvas.Z_BUTTON);
-            c.sprite(x + 8 + (32 - k.art().width) / 2, cy + 10 + (32 - k.art().height) / 2, k.art());
-            c.text(x + 46, cy + 9, Canvas.fit(k.name(), true, cw - 52), CREAM, true);
-            c.text(x + 46, cy + 21, Canvas.fit(k.desc(), false, cw - 52), SAND, false);
-            if (k.extra() != null) c.text(x + 46, cy + 34, k.extra(), AMBER, true);
+            c.sprite(x + 8 + (32 - k.art().width) / 2, cy + 6 + (32 - k.art().height) / 2, k.art());
+            c.text(x + 46, cy + 6, Canvas.fit(k.name(), true, cw - 52), CREAM, true);
+            c.text(x + 46, cy + 17, Canvas.fit(k.desc(), false, cw - 52), SAND, false);
+            if (k.extra() != null) c.text(x + 46, cy + 28, k.extra(), AMBER, true);
             c.action(x, cy, cw, ch, k.click(), k.name() + " · " + k.desc());
         }
-        y += ((cards.size() + 1) / 2) * (ch + 4) + 6;
-        c.text(2, y, Canvas.caps("Neueste Angebote"), AMBER, true);
-        c.line(4 + Canvas.width(Canvas.caps("Neueste Angebote"), true) + 4, y + 3, W - 8 - Canvas.width(Canvas.caps("Neueste Angebote"), true) - 4, AMBER);
-        y += 12;
+        y += ((cards.size() + 1) / 2) * (ch + 3) + 3;
+        c.text(2, y + 4, Canvas.caps("Neueste Angebote"), AMBER, true);
+        c.smallButton(W - 92, y, 92, KitData.Small.GOLD, "Abholbox", GOLD, true);
+        c.action(W - 92, y, 92, KitData.SMALL_H, pickup, "Gekaufte und zurückgegebene Items");
+        c.smallButton(W - 92 - 4 - 100, y, 100, KitData.Small.GOLD, "Alle Angebote", GOLD, true);
+        c.action(W - 92 - 4 - 100, y, 100, KitData.SMALL_H, browse, "Alle Angebote");
+        y += KitData.SMALL_H + 3;
         if (latest.isEmpty()) {
             c.box(0, y, W, 26, KitData.Box.WOOD_CARD);
             c.text(10, y + 9, "Noch keine Angebote. Sei der Erste: Item in die Hand, „Verkaufen“.", SAND, false);
             y += 26 + 4;
         }
-        for (Offer o : latest) {
-            c.box(0, y, W, 22, KitData.Box.WOOD_CARD);
-            c.item(5, y + 3, o.icon(), false, KitData.Icon.PAPER);
-            c.text(26, y + 7, Canvas.fit(Canvas.lit(o.name()), true, 200), CREAM, true);
-            int pw = c.textRight(W - 8, y + 7, Canvas.num(o.price()) + " $", GOLD, true);
-            c.text(232, y + 7, Canvas.fit(Canvas.lit(o.seller()), false, Math.min(80, W - 8 - pw - 232 - 6)), SAND, false);
-            c.action(0, y, W, 22, browse, "Im Markt ansehen");
-            y += 24;
+        for (Offer o : latest.subList(0, Math.min(4, latest.size()))) {
+            c.box(0, y, W, 20, KitData.Box.WOOD_CARD);
+            c.item(5, y + 2, o.icon(), false, KitData.Icon.PAPER);
+            c.text(26, y + 6, Canvas.fit(Canvas.lit(o.name()), true, 200), CREAM, true);
+            int pw = c.textRight(W - 8, y + 6, Canvas.num(o.price()) + " $", GOLD, true);
+            c.text(232, y + 6, Canvas.fit(Canvas.lit(o.seller()), false, Math.min(80, W - 8 - pw - 232 - 6)), SAND, false);
+            c.action(0, y, W, 20, browse, "Im Markt ansehen");
+            y += 22;
         }
-        y += 4;
-        c.smallButton(W - 8 - 100, y, 100, KitData.Small.GOLD, "Abholbox", GOLD, true);
-        c.action(W - 8 - 100, y, 100, KitData.SMALL_H, pickup, "Gekaufte und zurückgegebene Items");
-        c.smallButton(W - 8 - 210, y, 100, KitData.Small.GOLD, "Alle Angebote", GOLD, true);
-        c.action(W - 8 - 210, y, 100, KitData.SMALL_H, browse, "Alle Angebote");
         return c;
     }
 

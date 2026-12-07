@@ -117,30 +117,30 @@ public final class SmpScreens {
         c.textRight(378, 36, v.league(), v.leagueColor(), true);
         int y = 60;
         // Fortschritt zur nächsten Liga
-        c.box(0, y, W, 30, KitData.Box.FROST_CARD);
-        c.text(10, y + 11, v.next() == null ? "Höchste Liga erreicht!" : "Bis " + v.next() + ":", v.next() == null ? GOLD : MIST, v.next() == null);
+        c.box(0, y, W, 26, KitData.Box.FROST_CARD);
+        c.text(10, y + 9, v.next() == null ? "Höchste Liga erreicht!" : "Bis " + v.next() + ":", v.next() == null ? GOLD : MIST, v.next() == null);
         if (v.next() != null) {
-            c.bar(90, y + 12, 220, v.progress(), KitData.Fill.CYAN);
-            c.textRight(380, y + 11, Msg.coins(v.trophies()) + " / " + Msg.coins(v.nextMin()), ICE, false);
+            c.bar(90, y + 10, 220, v.progress(), KitData.Fill.CYAN);
+            c.textRight(380, y + 9, Msg.coins(v.trophies()) + " / " + Msg.coins(v.nextMin()), ICE, false);
         }
-        y += 30 + 6;
-        // Leiter: höchste Liga oben
+        y += 26 + 4;
+        // Leiter: höchste Liga oben (Sprossen 28 hoch: alle Ligen passen ohne Scrollen)
         for (int i = v.rungs().size() - 1; i >= 0; i--) {
             Rung r = v.rungs().get(i);
-            c.box(0, y, W, 34, r.current() ? KitData.Box.GOLD : r.reached() ? KitData.Box.FROST_CARD : KitData.Box.GRAY);
-            c.icon(8, y + 9, r.icon(), false, r.reached() ? NamedTextColor.WHITE : TextColor.color(0x505050));
+            c.box(0, y, W, 28, r.current() ? KitData.Box.GOLD : r.reached() ? KitData.Box.FROST_CARD : KitData.Box.GRAY);
+            c.icon(8, y + 6, r.icon(), false, r.reached() ? NamedTextColor.WHITE : TextColor.color(0x505050));
             String reward = Canvas.num(r.coins()) + "$" + (r.jewels() > 0 ? " + " + Canvas.num(r.jewels()) + " Juwelen" : "");
-            int rw = c.textRight(270, y + 7, Canvas.fit(reward, false, 150), r.reached() ? GOLD : DIM, false);
-            c.text(30, y + 7, Canvas.fit(r.name(), true, 270 - rw - 36), r.reached() ? r.color() : DIM, true);
-            c.text(30, y + 19, Canvas.fit("ab " + Msg.coins(r.min()) + " Trophäen", false, 160), r.reached() ? MIST : DIM, false);
-            if (r.current()) c.textRight(270, y + 19, "✔ deine Liga", GREEN, false);
+            int rw = c.textRight(270, y + 5, Canvas.fit(reward, false, 150), r.reached() ? GOLD : DIM, false);
+            c.text(30, y + 5, Canvas.fit(r.name(), true, 270 - rw - 36), r.reached() ? r.color() : DIM, true);
+            c.text(30, y + 16, Canvas.fit("ab " + Msg.coins(r.min()) + " Trophäen", false, 160), r.reached() ? MIST : DIM, false);
+            if (r.current()) c.textRight(270, y + 16, "✔ deine Liga", GREEN, false);
             if (r.claim() != null) {
-                c.smallButton(280, y + 9, 100, KitData.Small.GREEN, "Abholen!", WHITE, true);
-                c.action(0, y, W, 34, r.claim(), "Belohnung abholen");
+                c.smallButton(280, y + 6, 100, KitData.Small.GREEN, "Abholen!", WHITE, true);
+                c.action(0, y, W, 28, r.claim(), "Belohnung abholen");
             } else {
-                c.textRight(380, y + 13, r.claimed() ? "abgeholt" : r.reached() ? "–" : "✘ noch nicht", r.claimed() ? GREEN : DIM, false);
+                c.textRight(380, y + 10, r.claimed() ? "abgeholt" : r.reached() ? "–" : "✘ noch nicht", r.claimed() ? GREEN : DIM, false);
             }
-            y += 34 + 3;
+            y += 28 + 2;
         }
         return c;
     }

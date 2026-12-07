@@ -781,22 +781,26 @@ public final class StaffScreen {
         tabs(c, v.f(), Tab.KADMIN, nav);
         Map<String, List<Tile>> sections = new LinkedHashMap<>();
         for (Tile t : v.tiles()) sections.computeIfAbsent(t.section(), s -> new ArrayList<>()).add(t);
-        int y = TOP;
-        int tw = (W - 20 - 2 * 4) / 3;
+        // Bereiche als Spalten nebeneinander (je Zeile ein Knopf, Beschreibung im Hover): alles passt ohne Scrollen
+        int y = TOP, cols = Math.min(4, Math.max(1, sections.size())), gap = 3, cw = (W - gap * (cols - 1)) / cols, k = 0, rowH = 0;
         for (Map.Entry<String, List<Tile>> e : sections.entrySet()) {
-            int rows = (e.getValue().size() + 2) / 3;
-            int h = 20 + 30 * rows + 2;
-            card(c, 0, y, W, h, e.getKey());
+            int col = k % cols;
+            if (col == 0 && k > 0) {
+                y += rowH + 3;
+                rowH = 0;
+            }
+            int x = col * (cw + gap), h = 20 + 21 * e.getValue().size() + 2;
+            card(c, x, y, cw, h, e.getKey());
             for (int i = 0; i < e.getValue().size(); i++) {
                 Tile t = e.getValue().get(i);
-                int x = 10 + (i % 3) * (tw + 4), ty = y + 18 + 30 * (i / 3);
-                c.box(x, ty, tw, 28, KitData.Box.FIELD_BLACK, Canvas.Z_BOX + 1);
-                c.item(x + 6, ty + 6, t.icon(), false, KitData.Icon.PAPER);
-                c.text(x + 27, ty + 6, Canvas.fit(t.name(), true, tw - 31), GOLD_SOFT, true);
-                c.text(x + 27, ty + 17, Canvas.fit(t.desc(), false, tw - 31), GRAY, false);
-                c.action(x, ty, tw, 28, nav.go("k:" + t.key()), t.name() + " · " + t.desc());
+                int tx = x + 4, ty = y + 19 + 21 * i, tw = cw - 8;
+                c.box(tx, ty, tw, 20, KitData.Box.FIELD_BLACK, Canvas.Z_BOX + 1);
+                c.item(tx + 2, ty + 2, t.icon(), false, KitData.Icon.PAPER);
+                c.text(tx + 21, ty + 6, Canvas.fit(t.name(), false, tw - 24), GOLD_SOFT, false);
+                c.action(tx, ty, tw, 20, nav.go("k:" + t.key()), t.name() + " · " + t.desc());
             }
-            y += h + 3;
+            rowH = Math.max(rowH, h);
+            k++;
         }
         return c;
     }

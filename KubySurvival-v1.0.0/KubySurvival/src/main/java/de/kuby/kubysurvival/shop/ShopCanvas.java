@@ -222,7 +222,7 @@ public final class ShopCanvas {
     /** Höhe des Dialogs je Seite (für UiDialog.show). */
     public static int height(Page page) {
         return switch (page) {
-            case HOME -> 292;
+            case HOME -> 276;
             case FARMPASS -> 248;
             case CRATES -> 222;
             case RANKS -> 276;
@@ -249,48 +249,53 @@ public final class ShopCanvas {
                 Page.FARMPASS);
         card(c, a, 264, 50, "crate", KitData.Sprite.JSS_OV_CRATE, 40, 7, "CRATES", VIOLET, "Keys in jeder Menge",
                 Page.CRATES);
-        card(c, a, 0, 158, "red", KitData.Sprite.JSS_OV_PACKS, 39, 7, "VORTEILSPAKETE", RED, "Viele Keys, Sparpreis",
+        card(c, a, 0, 148, "red", KitData.Sprite.JSS_OV_PACKS, 39, 7, "VORTEILSPAKETE", RED, "Viele Keys, Sparpreis",
                 Page.PACKS);
-        card(c, a, 132, 158, "brown", KitData.Sprite.JSS_OV_FURNITURE, 39, 11, "MÖBEL", BROWN, "Selbst aussuchen",
+        card(c, a, 132, 148, "brown", KitData.Sprite.JSS_OV_FURNITURE, 39, 11, "MÖBEL", BROWN, "Selbst aussuchen",
                 Page.FURNITURE);
-        card(c, a, 264, 158, "pink", KitData.Sprite.JSS_OV_PETS, 42, 7, "PETS", PINK, "Haustiere für Juwelen", Page.PETS);
+        card(c, a, 264, 148, "pink", KitData.Sprite.JSS_OV_PETS, 42, 7, "PETS", PINK, "Haustiere für Juwelen", Page.PETS);
         boolean gift = v.giftTo() != null;
         bottom(c, 0, "gift", KitData.Sprite.JSS_GIFT, gift ? "Für " + v.giftTo() : "Als Geschenk", FARM,
                 gift ? "Klick: beenden" : "für Freunde");
-        if (a != null) c.action(0, 261, 126, 27, a.gift(), gift
+        if (a != null) c.action(0, BOTTOM_Y, 126, 27, a.gift(), gift
                 ? tip("Geschenk beenden", "Käufe sind wieder für dich.", "Klick")
                 : tip("Als Geschenk", "Ränge, Keys, Pakete, Möbel, Pets und Tokens für einen anderen Spieler kaufen, "
                 + "bezahlt mit deinen Juwelen.", "Klick: Spieler wählen"));
         bottom(c, 132, "token", KitData.Sprite.JSS_TOKEN, "Tokens", TOKEN, "für Juwelen");
-        if (a != null) c.action(132, 261, 126, 27, a.page(Page.TOKENS), tip("Tokens", "Tokens für Juwelen, sofort auf "
+        if (a != null) c.action(132, BOTTOM_Y, 126, 27, a.page(Page.TOKENS), tip("Tokens", "Tokens für Juwelen, sofort auf "
                 + "dein Konto.", "Klick: öffnen"));
         bottom(c, 264, "store", KitData.Sprite.JSS_CART, "Zum Store", STORE, "Juwelen holen");
         if (a != null && !a.storeUrl().isBlank()) {
-            c.actionUrl(264, 261, 126, 27, a.storeUrl(), tip("Zum Store", "Juwelen gibt es im Store: " + v.storeText(),
+            c.actionUrl(264, BOTTOM_Y, 126, 27, a.storeUrl(), tip("Zum Store", "Juwelen gibt es im Store: " + v.storeText(),
                     "Klick: Link öffnen"));
         }
         return c;
     }
 
+    /** Fußknöpfe der Übersicht (Geschenk, Tokens, Store). */
+    private static final int BOTTOM_Y = 246;
+
     private static void card(Canvas c, Actions a, int x, int y, String style, KitData.Sprite art, int ax, int ay,
                              String title, TextColor color, String sub, Page target) {
-        c.box(x, y, 126, 99, box("c_" + style));
-        c.sprite(x + ax, y + ay, art);
-        center(c, x + 63, y + 58, title, color, true);
-        center(c, x + 63, y + 69, sub, DESC, false);
-        c.box(x + 6, y + 79, 114, 18, box("cb_" + style), 1);
-        center(c, x + 63, y + 84, "ANSEHEN", color, true);
-        c.text(x + 108, y + 84, "›", color, true);
-        if (a != null) c.action(x, y, 126, 99, a.page(target), tip(title, sub, "Klick: öffnen"));
+        // 94 hoch (statt 99): die Übersicht passt mit dem Zurück-Knopf ohne Scrollen
+        c.box(x, y, 126, 94, box("c_" + style));
+        c.sprite(x + ax, y + ay - 2, art);
+        center(c, x + 63, y + 54, title, color, true);
+        center(c, x + 63, y + 65, sub, DESC, false);
+        c.box(x + 6, y + 74, 114, 18, box("cb_" + style), 1);
+        center(c, x + 63, y + 79, "ANSEHEN", color, true);
+        c.text(x + 108, y + 79, "›", color, true);
+        if (a != null) c.action(x, y, 126, 94, a.page(target), tip(title, sub, "Klick: öffnen"));
     }
 
     private static void bottom(Canvas c, int x, String style, KitData.Sprite icon, String title, TextColor color,
                                String sub) {
-        c.box(x, 261, 126, 27, box("b_" + style));
-        c.sprite(x + 3, 264, icon);
-        c.text(x + 29, 266, Canvas.fit(title, true, 84), color, true);
-        c.text(x + 29, 275, sub, SUB, false);
-        c.text(x + 114, 272, "›", color, true);
+        int y = BOTTOM_Y;
+        c.box(x, y, 126, 27, box("b_" + style));
+        c.sprite(x + 3, y + 3, icon);
+        c.text(x + 29, y + 5, Canvas.fit(title, true, 84), color, true);
+        c.text(x + 29, y + 14, sub, SUB, false);
+        c.text(x + 114, y + 11, "›", color, true);
     }
 
     // =================================================================================================================
@@ -364,6 +369,9 @@ public final class ShopCanvas {
     // Zeilen: Crates und Ränge
     // =================================================================================================================
 
+    /** Zeilenhöhe Crates und Ränge (42: fünf Zeilen passen mit Zurück-Knopf ohne Scrollen). */
+    private static final int ROW_H = 42;
+
     private static Canvas rows(View v, Actions a) {
         Canvas c = new Canvas(W).heading("Juwelenshop", TextColor.color(0x54FC54));
         boolean ranks = v.page() == Page.RANKS;
@@ -371,35 +379,35 @@ public final class ShopCanvas {
         int y = 41;
         for (Row r : v.rows()) {
             KitData.Box b = box(r.box());
-            c.box(0, y, W, 48, b);
+            c.box(0, y, W, ROW_H, b);
             KitData.Sprite icon = sprite(r.icon());
-            c.sprite(24 - (icon.width + 1) / 2, y + 24 - (icon.height + 1) / 2, icon);
+            c.sprite(24 - (icon.width + 1) / 2, y + ROW_H / 2 - (icon.height + 1) / 2, icon);
             List<Span> title = new ArrayList<>();
             // Leerzeichen vor „(x5)“ noch fett (1 px breiter), wie in der Referenz
             // erst übersetzen, dann groß (sonst wird nur „RANG“ zu „RANK“)
             String name = I18n.ctx(r.name()).toUpperCase(Locale.GERMAN);
             title.add(Span.bold(r.count() > 1 ? name + " " : name, r.color()));
             if (r.count() > 1) title.add(Span.of("(x" + r.count() + ")", SUB));
-            c.text(48, y + 9, title);
-            if (!r.lines().isEmpty()) c.text(48, y + 20, Canvas.fit(r.lines().get(0), false, 216), DESC, false);
+            c.text(48, y + 6, title);
+            if (!r.lines().isEmpty()) c.text(48, y + 16, Canvas.fit(r.lines().get(0), false, 216), DESC, false);
             if (r.amounts() != null && r.amounts().length > 0) {
-                c.text(48, y + 32, "Menge", SUB, false);
+                c.text(48, y + 28, "Menge", SUB, false);
                 for (int i = 0; i < r.amounts().length; i++) {
                     int px = 84 + 27 * i;
                     boolean on = r.amounts()[i] == r.amount();
-                    c.sprite(px, y + 31, on ? (r.box().contains("farm") ? KitData.Sprite.JSS_PILL_GREEN
+                    c.sprite(px, y + 26, on ? (r.box().contains("farm") ? KitData.Sprite.JSS_PILL_GREEN
                             : KitData.Sprite.JSS_PILL_VIOLET) : KitData.Sprite.JSS_PILL_OFF);
-                    center(c, px + 12, y + 34, String.valueOf(r.amounts()[i]), on ? DARK : DESC, false);
-                    if (a != null && !on) c.action(px, y + 31, 24, 14, a.amount(r.id(), r.amounts()[i]),
+                    center(c, px + 12, y + 29, String.valueOf(r.amounts()[i]), on ? DARK : DESC, false);
+                    if (a != null && !on) c.action(px, y + 26, 24, 14, a.amount(r.id(), r.amounts()[i]),
                             Component.text("Menge " + r.amounts()[i], WHITE));
                 }
             } else if (r.lines().size() > 1) {
-                c.text(48, y + 31, Canvas.fit(r.lines().get(1), false, 216), DESC, false);
+                c.text(48, y + 27, Canvas.fit(r.lines().get(1), false, 216), DESC, false);
             }
-            price(c, 325, y + 7, r.price());
-            button(c, a, 270, y + 22, 110, KitData.Box.JSS_GRAY, r.state(), r.price(), v.jewels(), r.id(),
+            price(c, 325, y + 4, r.price());
+            button(c, a, 270, y + 20, 110, KitData.Box.JSS_GRAY, r.state(), r.price(), v.jewels(), r.id(),
                     rowTip(v, r));
-            y += 54;
+            y += ROW_H + 2;
         }
         center(c, W / 2, y + 2, ranks ? "Mit Rang zahlst du beim Aufstieg nur den Unterschied."
                 : "Die Schlüssel landen sofort bei dir. Öffnen am Spawn.", SUB, false);
