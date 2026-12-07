@@ -823,6 +823,12 @@ final class SelfTest {
                 canvas.accept("Chip-Shop " + cc.id() + " reich", () -> de.kuby.kubyplugins.casino.ChipShop.canvas(
                         de.kuby.kubyplugins.casino.ChipShop.sample(plugin.getConfig(), cc.id(), 9_999_999_999L), cha));
             }
+            // Losbude (v2.07): Übersicht, halb aufgedecktes Los, Niete
+            List<Canvas> lose = de.kuby.kubyplugins.casino.Losbude.samples();
+            for (int li = 0; li < lose.size(); li++) {
+                Canvas lc = lose.get(li);
+                canvas.accept("Losbude " + li, () -> lc);
+            }
             // Glücksrad-Fenster (v2.07): Casino und SMP, bereit, Wartezeit, Gold-Dreh, nach dem Gewinn
             de.kuby.kubyplugins.casino.WheelScreen.Actions wha = new de.kuby.kubyplugins.casino.WheelScreen.Actions() {
                 public Consumer<Player> spin() { return NO; }

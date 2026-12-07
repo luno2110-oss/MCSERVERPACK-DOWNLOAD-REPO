@@ -340,10 +340,10 @@ public final class CasinoNpc implements Placeable, Listener {
         if (roleOf(e.getEntity()) != null) e.setCancelled(true);
     }
 
-    /** Rubbellos zugemacht, ohne alles aufzudecken: Ergebnis trotzdem nennen. */
+    /** Rubbellos der Losbude beim Verlassen vergessen (das Ergebnis ist schon gutgeschrieben). */
     @EventHandler
-    public void onClose(org.bukkit.event.inventory.InventoryCloseEvent e) {
-        if (e.getInventory().getHolder() instanceof Losbude.Scratch s && e.getPlayer() instanceof Player p) s.closed(p);
+    public void onQuitLosbude(org.bukkit.event.player.PlayerQuitEvent e) {
+        Losbude.forget(e.getPlayer().getUniqueId());
     }
 
     /** Der Crash-Creeper explodiert nie. */

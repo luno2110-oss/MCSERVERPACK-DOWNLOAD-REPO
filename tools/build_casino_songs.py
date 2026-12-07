@@ -6,8 +6,9 @@ Alles eigene Kompositionen (Akkordfolgen, Motive, Begleitmuster), als MIDI gebau
 gerendert wie tools/build_casino_jazz.py. Bekannte Titel werden nicht nachgespielt; „Plaza bei Nacht“ trifft die
 Stimmung einer nächtlichen Mittelmeer-Piazza mit Akkordeon und Swing-Gitarre, die Melodie ist eigen.
 
-Klassik (Casino):  Plaza bei Nacht (Akkordeon-Swing), Roulette Rumba (Bossa Nova), Neon Boulevard (Cool Jazz, Trompete)
-Special:           Pixel-Abenteuer (Chiptune), Sternenstaub (Synthwave), Lagerfeuer (Folk)
+Special:           Pixel-Abenteuer (Chiptune), Sternenstaub (Synthwave), Lagerfeuer (Folk), seit v2.07 entspannter
+                   (langsamer, weiches Schlagzeug, ruhigere Begleitung)
+Die Klassik-Songs baut seit v2.07 tools/build_casino_jazz.py (Stil Velvet Lounge / Golden Hour Swing).
 
 Ausgabe wie build_casino_jazz.py: assets/kuby/sounds/music/<id>.ogg, „music.<id>“ in sounds.json und
 KubyCore .../resources/casino/songs/<id>.audio mit „Name|Ticks|Sound|Kategorie|Freischalten“.
@@ -223,20 +224,17 @@ def style_chip(p, rnd):
     at = chords_at_fn(bars)
     for beat, length, root, q, nxt in each_chord(bars):
         ts = tones(root, q, 60, 79)[:4] or [60 + root]
-        for k in range(int(length * 4)):
-            s.note("arp", beat + 0.25 * k, 0.22, ts[k % len(ts)], 50, rnd)
-        base = 36 + root % 12
         for k in range(int(length * 2)):
-            s.note("bass", beat + 0.5 * k, 0.4, base + (12 if k % 2 else 0), 82, rnd)
-    melody(s, "lead", rnd, bars, at, 76, [[0, 0.5, 1, 1.5, 2, 3], [0, 1, 1.5, 2, 2.5, 3], [0, 0.75, 1.5, 2, 3]], (84, 72), 1.0, rest=0.05)
+            s.note("arp", beat + 0.5 * k, 0.45, ts[k % len(ts)], 36, rnd)
+        base = 36 + root % 12
+        for k in range(int(length)):
+            s.note("bass", beat + k, 0.9, base + (7 if k % 2 else 0), 64, rnd)
+    melody(s, "lead", rnd, bars, at, 76, [[0, 1, 2, 3], [0, 1.5, 2, 3], [0, 1, 2.5]], (70, 60), 1.5, rest=0.2)
     for i in range(len(bars)):
         for k in range(4):
             b = 4 * i + k
-            s.note("drums", b, 0.2, 36 if k % 2 == 0 else 38, 90 if k % 2 == 0 else 80, rnd)
-            s.note("drums", b + 0.5, 0.1, 42, 50, rnd)
-        if i % 4 == 3:
-            for f in (3.25, 3.5, 3.75):
-                s.note("drums", 4 * i + f, 0.1, 38, 70, rnd)
+            s.note("drums", b, 0.2, 36 if k % 2 == 0 else 38, 52 if k % 2 == 0 else 40, rnd)
+            s.note("drums", b + 0.5, 0.1, 42, 26, rnd)
     return s, 4 * len(bars)
 
 
@@ -250,18 +248,14 @@ def style_synthwave(p, rnd):
         for n in v:
             s.note("pad", beat, length, n, 44, rnd)
         base = 33 + (root - 9) % 12
-        for k in range(int(length * 2)):
-            s.note("bass", beat + 0.5 * k, 0.42, base, 80 if k % 2 == 0 else 68, rnd)
+        for k in range(int(length)):
+            s.note("bass", beat + k, 0.9, base, 66 if k % 2 == 0 else 56, rnd)
     melody(s, "lead", rnd, bars, at, 72, [[0, 1, 2, 2.5], [0, 1.5, 3], [0.5, 1, 2, 3], [0, 2, 3, 3.5]], (80, 70), 2.0, echo="echo", rest=0.2)
     for i in range(len(bars)):
         for k in range(4):
             b = 4 * i + k
-            s.note("drums", b, 0.3, 36 if k % 2 == 0 else 40, 92 if k % 2 == 0 else 84, rnd)
-            s.note("drums", b, 0.2, 42, 46, rnd)
-            s.note("drums", b + 0.5, 0.2, 42, 38, rnd)
-        if i % 8 == 7:
-            for f in (3, 3.25, 3.5, 3.75):
-                s.note("drums", 4 * i + f, 0.2, 45 + int(f * 4) % 5, 70, rnd)   # Tom-Fill
+            s.note("drums", b, 0.3, 36 if k % 2 == 0 else 40, 54 if k % 2 == 0 else 44, rnd)
+            s.note("drums", b + 0.5, 0.2, 42, 24, rnd)
     return s, 4 * len(bars)
 
 
@@ -270,7 +264,7 @@ def style_folk(p, rnd):
     s = Song(p["bpm"], 0.56, ("lead", "guitar", "bass", "drums"))
     bars = bars_of(p["form"])
     at = chords_at_fn(bars)
-    strum = [(0, 1, 70), (1, 1, 52), (1.5, 0, 48), (2.5, 0, 56), (3, 1, 50), (3.5, 0, 46)]   # (Beat, ab?, Stärke)
+    strum = [(0, 1, 56), (1.5, 0, 40), (2, 1, 46), (3, 1, 42), (3.5, 0, 36)]   # (Beat, ab?, Stärke)
     for beat, length, root, q, nxt in each_chord(bars):
         ts = tones(root, q, 52, 67)[:5] or [52 + root % 12]
         for off, down, vel in strum:
@@ -278,7 +272,7 @@ def style_folk(p, rnd):
                 continue
             seq = ts if down else list(reversed(ts))
             for k, n in enumerate(seq):
-                s.note("guitar", beat + off + 0.03 * k, 0.45, n, vel - 2 * k, rnd)
+                s.note("guitar", beat + off + 0.05 * k, 0.9, n, vel - 2 * k, rnd)
         base = 40 + (root - 4) % 12
         s.note("bass", beat, 1.8, base, 70, rnd)
         if length >= 4:
@@ -286,7 +280,7 @@ def style_folk(p, rnd):
     melody(s, "lead", rnd, bars, at, 79, [[0, 1, 1.5, 2, 3], [0, 0.5, 1, 2, 3], [0, 1.5, 2, 3]], (72, 62), 1.75, rest=0.25)
     for i in range(len(bars)):
         for k in range(8):
-            s.note("drums", 4 * i + 0.5 * k, 0.2, 82, 30 if k % 2 else 40, rnd)   # Shaker
+            s.note("drums", 4 * i + 0.5 * k, 0.2, 82, 18 if k % 2 else 26, rnd)   # Shaker
     return s, 4 * len(bars)
 
 
@@ -305,38 +299,16 @@ SETUP = {
 }
 
 PIECES = {
-    # Klassik: Casino-Stimmung
-    "plaza": dict(name="Plaza bei Nacht", style="plaza", bpm=124, seed=31, cat="klassik", unlock="drop", form=[
-        "Dm9|Dm9|Gm9|A7b9|Dm9|Bbmaj7|Em7b5 A7b9|Dm9",
-        "Dm9|Dm9|Gm9|C13|Fmaj9|Bbmaj7|Em7b5 A7b9|Dm9",
-        "Fmaj7|Fmaj7|Bbmaj7|Bbmaj7|Gm9|C13|Fmaj9|Em7b5 A7b9",
-        "Dm9|Dm9|Gm9|A7b9|Dm9 Gm9|Em7b5 A7b9|Dm9|Dm9",
-        "Dm9|Dm9|Gm9|A7b9|Dm9|Bbmaj7|Em7b5 A7b9|Dm9",
-        "Fmaj7|Fmaj7|Bbmaj7|Bbmaj7|Gm9|C13|Fmaj9|Em7b5 A7b9",
-        "Dm9|Dm9|Gm9|A7b9|Dm9 Gm9|Em7b5 A7b9|Dm9|Dm9"]),
-    "rumba": dict(name="Roulette Rumba", style="rumba", bpm=128, seed=44, cat="klassik", unlock="quest:runden:100", form=[
-        "Cmaj9|Cmaj9|D9|D9|Dm9|G13|Cmaj9|Abmaj7 G7b9",
-        "Cmaj9|Cmaj9|D9|D9|Dm9|G13|Em7 A7b9|Dm9 G13",
-        "Fmaj9|Fmaj9|Bb13|Bb13|Em9|A7b9|Dm9|G7sus",
-        "Cmaj9|Cmaj9|D9|D9|Dm9|G13|Cmaj9|Cmaj9",
-        "Cmaj9|Cmaj9|D9|D9|Dm9|G13|Em7 A7b9|Dm9 G13",
-        "Fmaj9|Fmaj9|Bb13|Bb13|Em9|A7b9|Dm9|G7sus"]),
-    "neon": dict(name="Neon Boulevard", style="cool", bpm=104, seed=52, cat="klassik", unlock="shop:150000", form=[
-        "Ebmaj9|Cm9|Fm9|Bb13|Gm7|C7b9|Fm9|Bb13",
-        "Ebmaj9|Eb9|Abmaj9|Abm9 Db9|Gm7|C7b9|Fm9 Bb13|Ebmaj9",
-        "Am7b5 D7b9|Gm9|Gm7b5 C7b9|Fm9|Abmaj9|Dm7b5 G7b9|Cm9 F13|Fm9 Bb7sus",
-        "Ebmaj9|Cm9|Fm9|Bb13|Gm7 C7b9|Fm9 Bb13|Eb6/9|Eb6/9",
-        "Ebmaj9|Cm9|Fm9|Bb13|Gm7|C7b9|Fm9|Bb13",
-        "Ebmaj9|Eb9|Abmaj9|Abm9 Db9|Gm7|C7b9|Fm9 Bb13|Ebmaj9"]),
+    # Klassik (plaza, rumba, neon) kommt seit v2.07 aus build_casino_jazz.py im Stil von Velvet Lounge
     # Special: nicht im Casino-Stil
-    "pixel": dict(name="Pixel-Abenteuer", style="chip", bpm=148, seed=63, cat="special", unlock="quest:serie:5", form=[
+    "pixel": dict(name="Pixel-Abenteuer", style="chip", bpm=112, seed=63, cat="special", unlock="quest:serie:5", form=[
         "C|Am7|F|G", "C|Am7|F|G", "Am7|F|C|G", "F|G|Em7|Am7",
         "C|Am7|F|G", "C|Am7|F|G", "Am7|F|C|G", "F|G|C|C",
         "F|G|Em7|Am7", "Dm7|G|C|C", "C|Am7|F|G", "F|G|C|C"]),
-    "sternenstaub": dict(name="Sternenstaub", style="synthwave", bpm=104, seed=77, cat="special", unlock="drop", form=[
+    "sternenstaub": dict(name="Sternenstaub", style="synthwave", bpm=86, seed=77, cat="special", unlock="drop", form=[
         "Am7|Fmaj7|C|G", "Am7|Fmaj7|C|G", "Dm7|Fmaj7|Am7|G", "Am7|Fmaj7|C|Em7",
         "Fmaj7|G|Am7|Am7", "Fmaj7|G|Cmaj7|Em7", "Am7|Fmaj7|C|G", "Dm7|Fmaj7|Am7|Am7"]),
-    "lagerfeuer": dict(name="Lagerfeuer", style="folk", bpm=96, seed=88, cat="special", unlock="shop:100000", form=[
+    "lagerfeuer": dict(name="Lagerfeuer", style="folk", bpm=80, seed=88, cat="special", unlock="shop:100000", form=[
         "G|D|Em7|C", "G|D|C|D", "Em7|C|G|D", "C|D|G|G",
         "G|D|Em7|C", "G|D|C|D", "Em7|C|G|D", "C|D|G|G"]),
 }

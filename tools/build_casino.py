@@ -1084,6 +1084,8 @@ def blur(img):
 
 
 SMALL += [("y_" + n, (lambda fn=fn: _small_symbol(fn))) for n, fn in SYMBOLS]
+# Chip-Shop und Losbude (v2.07): kleiner Chip in Textgröße neben Preisen und dem Kontostand (C_PINK war zu groß)
+SMALL += [("s_chip_pink", lambda: chip_small("pink"))]
 
 
 def write_slot_symbols(out):

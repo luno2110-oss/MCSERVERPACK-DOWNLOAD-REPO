@@ -866,9 +866,9 @@ public final class CasinoScreens {
             }
         };
         List<Song> k = List.of(new Song("velvet", "Velvet Lounge", "2:12", true, ""), new Song("golden", "Golden Hour Swing", "2:41", true, ""),
-                new Song("plaza", "Plaza bei Nacht", "1:51", false, "Zufallsfund beim Spielen"),
-                new Song("rumba", "Roulette Rumba", "1:32", false, "Quest: Runden spielen 37/100"),
-                new Song("neon", "Neon Boulevard", "1:54", false, "Chip-Shop · 150.000 Chips"));
+                new Song("plaza", "Champagner-Suite", "1:52", false, "Zufallsfund beim Spielen"),
+                new Song("rumba", "High Roller Swing", "1:59", false, "Quest: Runden spielen 37/100"),
+                new Song("neon", "Mitternachts-Piano", "2:04", false, "Chip-Shop · 150.000 Chips"));
         List<Song> sp = List.of(new Song("pixel", "Pixel-Abenteuer", "1:20", true, ""), new Song("sternenstaub", "Sternenstaub " + "W".repeat(20), "1:18", false, "Zufallsfund beim Spielen"),
                 new Song("lagerfeuer", "Lagerfeuer", "1:23", false, "Chip-Shop · 100.000 Chips"));
         reg.accept("Casino-Musik Klassik", () -> music(new MusicView(k, "alle:klassik", "klassik", "Golden Hour Swing", "2:41", 2, 5, 1, 3), no));

@@ -98,7 +98,7 @@ public final class LoadTestCommand implements CommandExecutor {
                 if (mp != null) new de.kuby.kubyplugins.gui.MainScreen(plugin).open(mp);
             }
             case "zeige" -> {
-                // /kubytest zeige <Spieler> <pakete|raenge|kisten|chipshop[:kategorie]|losbude>: Menü für Bilder im echten Client
+                // /kubytest zeige <Spieler> <pakete|raenge|kisten|chipshop[:kategorie]|losbude|rubbellos>: Menü für Bilder im echten Client
                 Player zp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;
                 String w = args.length > 2 ? args[2].toLowerCase(java.util.Locale.ROOT) : "";
                 if (zp == null) return true;
@@ -108,6 +108,8 @@ public final class LoadTestCommand implements CommandExecutor {
                     case "raenge" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelShopScreen.Page.RANKS);
                     case "kisten" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelShopScreen.Page.CRATES);
                     case "chipshop" -> plugin.chipShop().open(zp);
+                    case "losbude" -> de.kuby.kubyplugins.casino.Losbude.preview(plugin, zp, false);
+                    case "rubbellos" -> de.kuby.kubyplugins.casino.Losbude.preview(plugin, zp, true);
                     default -> zp.performCommand(w);
                 }
             }

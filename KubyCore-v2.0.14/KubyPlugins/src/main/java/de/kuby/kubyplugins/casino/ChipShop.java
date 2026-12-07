@@ -148,6 +148,10 @@ public final class ChipShop {
     public static List<Offer> offers(FileConfiguration cfg, String cat) {
         List<Offer> out = new ArrayList<>();
         for (String raw : cfg.getStringList("casino.chip-shop.angebote." + cat)) {
+            // v2.07: „Neon Boulevard“ heißt jetzt „Mitternachts-Piano“ (neu komponiert), alte Configs mitnehmen
+            if (raw.startsWith("m_neon;Song: Neon Boulevard;"))
+                raw = "m_neon;Song: Mitternachts-Piano;" + raw.substring("m_neon;Song: Neon Boulevard;".length())
+                        .replace("Cool Jazz mit gedämpfter Trompete", "Piano-Jazz-Trio zu später Stunde");
             String[] p = raw.split(";");
             if (p.length < 5) continue;
             long price;
@@ -524,13 +528,12 @@ public final class ChipShop {
         }
     }
 
-    /** Rechts im Kopf: Chip, „Deine / Chips“, Anzahl. */
-    private static void balance(Canvas c, long chips) {
+    /** Rechts im Kopf wie im Juwelenshop: kleiner Chip, „Deine / Chips“, Anzahl (Chip berührt den Text nicht mehr). */
+    static void balance(Canvas c, long chips) {
         String n = CasinoText.num(chips);
-        int nw = Canvas.width(n, true);
-        int nx = 380 - nw;
-        int lx = Math.min(330, nx - 38);
-        c.smallIcon(lx - 19, 11, KitData.SmallIcon.C_PINK);
+        int nx = 380 - Canvas.width(n, true);
+        int lx = Math.min(330, nx - 34);
+        c.smallIcon(lx - 15, 13, KitData.SmallIcon.S_CHIP_PINK);
         c.text(lx, 9, "Deine", SUB, false);
         c.text(lx, 19, "Chips", SUB, false);
         c.text(nx, 14, n, CHIP, true);
@@ -543,7 +546,8 @@ public final class ChipShop {
     private static Canvas home(View v, Actions a) {
         Canvas c = new Canvas(W).heading("Chip-Shop", CHIP);
         c.box(0, 0, W, 46, KitData.Box.CASINO_DARK);
-        icon(c, 6, 7, "item:GOLD_BLOCK");
+        // Chip statt Goldblock, so groß wie der Schriftzug (der 32-px-Block war viel zu groß)
+        c.smallIcon(17, 7, KitData.SmallIcon.C_PINK);
         c.sprite(46, 8, KitData.Sprite.XS_CHIP_TITLE);
         c.text(47, 30, "→ Besonderes für deine Chips · gilt in allen Modi", SUB, false);
         balance(c, v.chips());
@@ -649,9 +653,9 @@ public final class ChipShop {
     private static void price(Canvas c, int cx, int y, long price) {
         String n = CasinoText.num(price);
         int w = Canvas.width(n, true);
-        int adv = KitData.SmallIcon.C_PINK.advance + 3;
+        int adv = KitData.SmallIcon.S_CHIP_PINK.advance + 2;
         int x = cx - (adv + w + 1) / 2;
-        c.smallIcon(x, y + 1, KitData.SmallIcon.C_PINK);
+        c.smallIcon(x, y + 2, KitData.SmallIcon.S_CHIP_PINK);
         c.text(x + adv, y + 4, n, CHIP, true);
     }
 

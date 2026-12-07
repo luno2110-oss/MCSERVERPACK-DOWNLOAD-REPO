@@ -56,6 +56,25 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Ursache: ESC löst im Client die Aktion des Knopfs unten aus, und der Zurück-Verlauf lief über alle Menüs weiter.
     Jetzt fängt der Verlauf neu an, wenn ein Menü nicht aus einem Menü-Klick aufgeht; dort heißt der Knopf „Schließen“
     und ESC schließt. Innerhalb einer Menü-Kette bleibt „‹ Zurück“ wie bisher
+  - [~] **Runde 07.12.** (Screenshots und Neon-Clip des Besitzers)
+    - [x] Neon und Angebot nur noch auf **einem** Stück je Kategorie: dem mit dem besten Preis-Leistungs-Verhältnis
+      (Wert je Juwel/Chip/XP, sonst das teuerste). Gilt im Juwelenshop (Pakete, Ränge, Kisten), XP-Shop, Token-Shop und
+      Chip-Shop. Neon wieder als alte Röhre wie im Clip (Legend: Verlauf Orange ↔ Gold, Leuchten außen, Flackern) und
+      jetzt auch an hohen Kästen ganz (Effekt wird von der Unterkante aus gesetzt). CI-Bilder `42_shop_*` geprüft
+    - [x] Crash-Info: das „I“ von INFO durchgehend rot, Chip-Symbol und Textzeilen links ausgerichtet
+    - [x] Chip-Shop: Kontostand-Chip berührte „Chips“ und saß zu tief, Preis-Chip war doppelt so hoch wie die Zahl → neuer
+      kleiner Chip in Textgröße (`S_CHIP_PINK`, 12 × 11) neben Kontostand und Preisen; der 32-px-Goldblock im Kopf ist
+      jetzt ein Chip in Schriftzug-Höhe
+    - [x] Losbude als eigenes Fenster statt Truhe: drei Los-Karten (Bronze, Silber, Gold) mit Preis, Hauptgewinn und
+      Kaufknopf, Gewinnplan mit den 5 Symbolen; Rubbellos mit 9 Feldern (einzeln oder „Alles aufdecken“), Ergebnis
+      rechts, „Noch ein Los“ und „‹ Zur Losbude“. Bilder aus den Casino-Texturen (`tools/build_losbude_art.py`, Präfix
+      `lb_`). Test: `/kubytest zeige <Spieler> losbude|rubbellos`, CI-Bilder `42_shop_losbude*`
+    - [x] Casino-Musik: die drei ungeliebten Klassik-Songs neu im Stil von Velvet Lounge / Golden Hour Swing (Flügel,
+      Kontrabass, Besen, Streicher): **Champagner-Suite** (Reich, Ballade in Es), **High Roller Swing** (Casino,
+      schneller Swing in B), **Mitternachts-Piano** (Piano-Jazz-Trio in As). Freischalten wie vorher (Zufallsfund,
+      Quest 100 Runden, Chip-Shop 150.000). Special-Songs entspannter: langsamer (Pixel 148→112, Sternenstaub 104→86,
+      Lagerfeuer 96→80 BPM), weiches Schlagzeug ohne Fills, ruhigere Begleitung
+    - [ ] Besitzer hört die neuen Songs und schaut die Losbude im Spiel an
 - [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
   gegen Juwelen“). Alle Keys sind virtuell und gelten im Modus (`/keys`, `/crate`). Quellen je Modus:
   - Quests (Survival, SMP, Skyblock): optionales 9. Feld `key:art:N` (mehrere mit Komma). Alle Wochenaufträge geben einen

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Zwei luxuriöse Piano-Jazz-Stücke für die Casino-Jukebox (Flügel, Kontrabass, Besen-Schlagzeug, leise Streicher).
+"""Luxuriöse Piano-Jazz-Stücke für die Casino-Jukebox (Flügel, Kontrabass, Besen-Schlagzeug, leise Streicher).
+
+Velvet Lounge und Golden Hour Swing gefallen dem Besitzer; die anderen Klassik-Songs sind seit v2.07 im selben Stil
+(Wunsch: „so sollen die anderen auch in der Art sein. Reich, Casino, Piano Jazz“). Die Kennungen plaza, rumba und neon
+bleiben, damit Freischaltungen (Zufallsfund, Quest, Chip-Shop) und gespeicherte Songs gültig bleiben.
 
 Komponiert als MIDI (Akkordfolgen mit Stimmführung, Rootless-Voicings, Walking Bass, Swing-Achtel, Melodie aus
 Motiven) und mit fluidsynth und FluidR3_GM gerendert. Ausgabe:
@@ -117,7 +121,7 @@ def melody_phrase(song, rnd, bars, start_beat, chords_at, center, density):
     return pitch
 
 
-def build(form, bpm, swing, seed, ballad):
+def build(form, bpm, swing, seed, ballad, drums=1.0):
     rnd = random.Random(seed)
     s = Song(bpm, swing)
     bars = []   # (Akkorde je Takt: Liste von (Beat-Offset, Symbol))
@@ -210,6 +214,8 @@ def build(form, bpm, swing, seed, ballad):
                 s.note("drums", b, 0.4, 38, 26, rnd)
         if i % 8 == 7 and not ballad:
             s.note("drums", 4 * i + 3.5, 0.3, 38, 60, rnd)                  # kleiner Fill vor dem Abschnitt
+    if drums != 1.0:
+        s.ev["drums"] = [(a, b, p, max(1, int(v * drums))) for a, b, p, v in s.ev["drums"]]
     # ---- Schluss: Fermate auf dem Tonika-Akkord ----
     root, q = chord(form[0].split("|")[0].split()[0])
     end = total_beats
@@ -264,16 +270,42 @@ PIECES = {
         "Fmaj9|F9|Bbmaj9|Bbm9 Eb9|Am7|D7b9|Gm9 C13|Fmaj9",
         "Am7b5 D7b9|Gm9|Gm7b5 C7b9|Fmaj9|Bbmaj9|Em7b5 A7b9|Dm9 G13|Gm9 C7sus",
         "Fmaj9|Dm9|Gm9|C13|Am7 D7b9|Gm9 C13|F6/9|F6/9"]),
+    # Reich: langsame Champagner-Ballade in Es, Flügel-Arpeggien über Streichern, Zwischenteil nach Ces
+    "plaza": dict(name="Champagner-Suite", bpm=72, swing=0.6, seed=104, ballad=True, unlock="drop", form=[
+        "Ebmaj9|Cm9|Fm9|Bb13|Gm7 C7b9|Fm9 Bb13|Ebmaj9|Bb7sus",
+        "Ebmaj9|Cm9|Fm9|Bb13|Abmaj9|Db13#11|Gm7 C7b9|Fm9 Bb13",
+        "Abmaj9|Abm9 Db13|Gbmaj9|Gbmaj9|Fm9|Bb13|Ebmaj9|Fm9 Bb7b9",
+        "Ebmaj9|Cm9|Fm9|Bb13|Gm7 C7b9|Fm9 Bb13|Eb6/9|Eb6/9"]),
+    # Casino: schneller Swing in B, Charleston-Comping, Walking Bass, zwei Chorusse
+    "rumba": dict(name="High Roller Swing", bpm=132, swing=0.66, seed=118, ballad=False, unlock="quest:runden:100", form=[
+        "Bbmaj9|Gm9|Cm9|F13|Dm7|G7b9|Cm9|F13",
+        "Bbmaj9|Bb9|Ebmaj9|Ebm9 Ab13|Dm7|G7b9|Cm9 F13|Bbmaj9",
+        "Dm7b5 G7b9|Cm9|Cm7b5 F7b9|Bbmaj9|Ebmaj9|Am7b5 D7b9|Gm9 C13|Cm9 F7sus",
+        "Bbmaj9|Gm9|Cm9|F13|Dm7 G7b9|Cm9 F13|Bb6/9|Bb6/9",
+        "Bbmaj9|Gm9|Cm9|F13|Dm7|G7b9|Cm9|F13",
+        "Bbmaj9|Bb9|Ebmaj9|Ebm9 Ab13|Dm7|G7b9|Cm9 F13|Bbmaj9",
+        "Dm7b5 G7b9|Cm9|Cm7b5 F7b9|Bbmaj9|Ebmaj9|Am7b5 D7b9|Gm9 C13|Cm9 F7sus",
+        "Bbmaj9|Gm9|Cm9|F13|Dm7 G7b9|Cm9 F13|Bb6/9|Bb6/9"]),
+    # Piano Jazz: Trio in As, ruhiges Mitteltempo, Schlagzeug nur angedeutet
+    "neon": dict(name="Mitternachts-Piano", bpm=96, swing=0.64, seed=131, ballad=False, drums=0.7, unlock="shop:150000", form=[
+        "Abmaj9|Fm9|Bbm9|Eb13|Cm7|F7b9|Bbm9|Eb13",
+        "Abmaj9|Ab9|Dbmaj9|Dbm9 Gb13|Cm7|F7b9|Bbm9 Eb13|Abmaj9",
+        "Cm7b5 F7b9|Bbm9|Bbm7b5 Eb7b9|Abmaj9|Dbmaj9|Gm7b5 C7b9|Fm9 Bb13|Bbm9 Eb7sus",
+        "Abmaj9|Fm9|Bbm9|Eb13|Cm7 F7b9|Bbm9 Eb13|Ab6/9|Ab6/9",
+        "Abmaj9|Fm9|Bbm9|Eb13|Cm7|F7b9|Bbm9|Eb13",
+        "Abmaj9|Ab9|Dbmaj9|Dbm9 Gb13|Cm7|F7b9|Bbm9 Eb13|Abmaj9"]),
 }
 
 
-def main():
+def main(only=()):
     os.makedirs(os.path.join(PACK, "sounds", "music"), exist_ok=True)
     sj = os.path.join(PACK, "sounds.json")
     data = json.load(open(sj, encoding="utf-8")) if os.path.exists(sj) else {}
     with tempfile.TemporaryDirectory() as tmp:
         for sid, p in PIECES.items():
-            song, beats = build(p["form"], p["bpm"], p["swing"], p["seed"], p["ballad"])
+            if only and sid not in only:
+                continue
+            song, beats = build(p["form"], p["bpm"], p["swing"], p["seed"], p["ballad"], p.get("drums", 1.0))
             mid = os.path.join(tmp, sid + ".mid")
             wav = os.path.join(tmp, sid + ".wav")
             write_midi(song, mid)
@@ -290,11 +322,12 @@ def main():
             ticks = int(dur * 20) + 20
             data["music." + sid] = {"sounds": [{"name": "kuby:music/" + sid, "stream": True}]}
             with open(os.path.join(SONGS, sid + ".audio"), "w", encoding="utf-8") as f:
-                f.write("%s|%d|kuby:music.%s|klassik|frei\n" % (p["name"], ticks, sid))   # Kategorie, Freischalten (v2.07)
+                f.write("%s|%d|kuby:music.%s|klassik|%s\n" % (p["name"], ticks, sid, p.get("unlock", "frei")))   # Kategorie, Freischalten (v2.07)
             print(sid, p["name"], "%.0f s" % dur, os.path.getsize(ogg) // 1024, "KB")
     with open(sj, "w", encoding="utf-8") as fh:
         json.dump(data, fh, indent=1)
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1:])

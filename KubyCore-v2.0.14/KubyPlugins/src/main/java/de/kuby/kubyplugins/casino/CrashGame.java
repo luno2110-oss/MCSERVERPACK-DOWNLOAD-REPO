@@ -745,14 +745,15 @@ public final class CrashGame implements Placeable, Listener, CommandExecutor {
         float yaw = at.getYaw();
         at.setYaw(0);
         Quaternionf q = new Quaternionf().rotateY((float) Math.toRadians(-yaw));
-        int[] infoColors = {0xFFE23C, 0xFFCC34, 0xFFB02C, 0xFF9426, 0xFF7A26, 0xFFFFFF, 0xF2502A, 0xEE4430, 0xEA3832, 0xE62E32};
+        // CRASH gelb nach orange, INFO durchgehend rot (das I war weiß)
+        int[] infoColors = {0xFFE23C, 0xFFCC34, 0xFFB02C, 0xFF9426, 0xFF7A26, 0xF65A2A, 0xF2502A, 0xEE4430, 0xEA3832, 0xE62E32};
         spawnInfo(at.clone().add(0, 0.95, 0), q, CrashScreen.logo("CRASH INFO", infoColors), 0.7f);
-        net.kyori.adventure.key.Key icons = net.kyori.adventure.key.Key.key("kuby", "k/i0");
         TextColor dim = TextColor.color(0x8E8E96);
         Component dot = Component.text(" · ", NamedTextColor.DARK_GRAY);
         Component body = Component.text()
                 .append(Component.text("So funktioniert das Spiel", dim)).append(Component.newline())
-                .append(Component.text(String.valueOf(de.kuby.kubyplugins.ui.KitData.SmallIcon.C_PINK.c)).font(icons).color(NamedTextColor.WHITE))
+                // Zeichen statt des 20-px-Chip-Icons: das ragte in die nächste Zeile
+                .append(Component.text("●", TextColor.color(0xFF6BB5)))
                 .append(dot).append(Component.text("Setz deine ", LIGHT)).append(Component.text("Chips", YELLOW))
                 .append(Component.text(" vor dem Start", LIGHT)).append(Component.newline())
                 .append(Component.text("⬆", TextColor.color(0xC8CCD8))).append(dot).append(Component.text("Der ", LIGHT))
@@ -763,12 +764,18 @@ public final class CrashGame implements Placeable, Listener, CommandExecutor {
                 .append(Component.newline())
                 .append(Component.text("✦ Wer zu lange wartet, verliert alles ✦", TextColor.color(0xF2C94C)))
                 .build();
-        spawnInfo(at, q, body, 0.55f);
+        // linksbündig: die Zeichen vor den Zeilen stehen so in einer Spalte (zentriert lagen sie je nach Zeilenlänge versetzt)
+        spawnInfo(at, q, body, 0.55f, TextDisplay.TextAlignment.LEFT);
     }
 
     private void spawnInfo(Location at, Quaternionf q, Component text, float scale) {
+        spawnInfo(at, q, text, scale, TextDisplay.TextAlignment.CENTER);
+    }
+
+    private void spawnInfo(Location at, Quaternionf q, Component text, float scale, TextDisplay.TextAlignment align) {
         at.getWorld().spawn(at, TextDisplay.class, d -> {
             d.text(text);
+            d.setAlignment(align);
             d.setBillboard(Display.Billboard.FIXED);
             d.setBackgroundColor(Color.fromARGB(0, 0, 0, 0));
             d.setShadowed(true);

@@ -475,8 +475,8 @@ casino:
         - "smaragd;Smaragd Rang;RANK;smaragd;1000000;sprite:JSS_RANK_SMARAGD;+3 Homes · 50 Freundesplätze · Pet Laubdrache"
         - "netherit;Netherit Rang;RANK;netherit;1500000;sprite:JSS_RANK_NETHERIT;+4 Homes · 75 Freundesplätze · Pet Magmadrache"
       musik:                    # Songs für /music (Art MUSIC, Wert = Song-ID); gilt für Songs mit „shop:<Preis>“
-        - "m_lagerfeuer;Song: Lagerfeuer;MUSIC;lagerfeuer;100000;item:MUSIC_DISC_FAR;Special · Gitarre und Pfeife am Feuer"
-        - "m_neon;Song: Neon Boulevard;MUSIC;neon;150000;item:MUSIC_DISC_CAT;Klassik · Cool Jazz mit gedämpfter Trompete"
+        - "m_lagerfeuer;Song: Lagerfeuer;MUSIC;lagerfeuer;100000;item:MUSIC_DISC_FAR;Special · ruhige Gitarre und Pfeife am Feuer"
+        - "m_neon;Song: Mitternachts-Piano;MUSIC;neon;150000;item:MUSIC_DISC_CAT;Klassik · Piano-Jazz-Trio zu später Stunde"
       titel:
         - "t_gluckspilz;Titel: Glückspilz;TAG;c_gluckspilz;30000;item:NAME_TAG;Für alle, die Glück haben"
         - "t_zocker;Titel: Zocker;TAG;c_zocker;60000;item:NAME_TAG;Am Automaten zu Hause"
