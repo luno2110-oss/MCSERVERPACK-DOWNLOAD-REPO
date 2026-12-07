@@ -90,6 +90,31 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Bann mit Blitz und Kick-Nachricht; Teammitglieder sind geschützt; im Chat „[Rückgängig]“ (30 Min.); jeder Bann steht
     im Team-Feed und im Log. Rute nicht wegwerfbar, verschwindet beim Ausschalten
   - [ ] Besitzer testet Admin-Modus und Rang-Menü im Spiel
+  - [~] **Trail-Icons neu** nach der Kosmetik-Referenz vom 07.12. (Seelenpfad, Regenbogen-Spur, Herzspur, Glutspur …):
+    je Trail ein eigenes 32-px-Icon statt der Vanilla-Partikel, großes Motiv mit Kontur und Licht von oben links, dahinter
+    ein Schweif aus kleiner werdenden Funken. 15 Icons gezeichnet (`tools/build_trail_icons.py`, Kontaktbogen mit
+    `python3 tools/build_trail_icons.py bogen.png`): Flammenspur, Seelenfeuer, Herzregen, Musiknoten, Smaragdfunken,
+    Schneefall, Sternenstaub, Kirschblüten, Totem-Glanz, Goldtropfen, Goldfunken, Glücksfunken, Leuchtstaub, Hexenstaub,
+    Zauberschrift. **Noch nicht im Pack**, wartet auf Freigabe durch den Besitzer
+  - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
+    Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
+    - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,
+      Schwierigkeit Leicht/Normal/Schwer, Bestzeit, START, Ranglisten, Hilfe, Einstellungen, Bestzeiten Solo/Gruppe
+    - 8 Klassen mit Rolle und Fähigkeit: Heiler (Heilkreis 20 s), Paladin (alle +5 Extra-Herzen), Tank (−20 % Schaden,
+      Aura −25 %), Ritter (Schildstoß + Spott 8 s), Baumeister (Steinwall 5×3 für 30 s), Schütze (Sprengpfeile 15 s),
+      Berserker (Raserei +3 Reichweite), Schatten (Satz nach vorn, Krit ×2,5). Fähigkeit mit zweimal schnell Schleichen,
+      die XP-Leiste zeigt die Abklingzeit; in einer Gruppe jede Klasse nur einmal
+    - Monster in Wellen, jeder Kill bringt Punkte; nach jeder zweiten Welle 30 s Kaufpause, `/dungeon next` überspringt
+    - Händler im Dungeon: Schmied (Schwerter, Rüstung, Bögen), Perk-Automat (Perks), Runen-Amboss (Zauber wie Schärfe);
+      in Abschnitt 2 bessere Waren und höhere Stufen
+    - Siegel mit Torwächter: Klick ruft den Endkeeper; besiegt → Abschnitt 2 mit stärkeren Monstern, am Ende Boss Big Pig
+    - Wer in den Wellen umfällt, steht nach kurzer Zeit wieder auf; im Bosskampf holen einen nur die Freunde hoch
+    - Eigene Sachen bleiben draußen und kommen danach zurück
+    - Coins je geschaffter Welle und besiegtem Boss, auf Schwer mehr; Sieg = alles, sonst die Hälfte; Rangliste der
+      schnellsten Siege
+    - Befehle: `/dungeon`, `/dungeon invite <Spieler>`, `/dungeon next`, `/dungeon top`, `/dungeon leave`
+    - Hilfe-Seite im Survival-Karussell (Regeln ‹ Dungeons › Einstieg) mit „Lobby öffnen“
+    - Offen zu klären: Arena (gebaute Karte des Besitzers oder vom Plugin erzeugt), Aussehen von Endkeeper und Big Pig
 - [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
   gegen Juwelen“). Alle Keys sind virtuell und gelten im Modus (`/keys`, `/crate`). Quellen je Modus:
   - Quests (Survival, SMP, Skyblock): optionales 9. Feld `key:art:N` (mehrere mit Komma). Alle Wochenaufträge geben einen
