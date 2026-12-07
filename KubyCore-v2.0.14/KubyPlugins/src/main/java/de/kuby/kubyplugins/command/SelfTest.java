@@ -644,6 +644,12 @@ final class SelfTest {
             canvas.accept("Changelog " + cl.get(i).id(),
                     () -> de.kuby.kubyplugins.gui.ChangelogScreen.page(cl.get(k), k, cl.size(), NO, NO, NO));
         }
+        // Spieler-Sicht: ohne Admin-Abschnitte, und keine Admin-Zeile darf durchrutschen
+        for (de.kuby.kubyplugins.service.Changelog.Version v : plugin.changelog().versions(false)) {
+            for (de.kuby.kubyplugins.service.Changelog.Section sec : v.sections()) {
+                if (sec.admin()) fails.add("Changelog " + v.id() + ": Admin-Abschnitt in der Spieler-Sicht");
+            }
+        }
 
         // Support: alle Seiten leer und voll, Neues Ticket mit Feldern und zwei Knöpfen (Fläche hinter der Beschriftung)
         SupportScreen.Actions su = (SupportScreen.Actions) java.lang.reflect.Proxy.newProxyInstance(

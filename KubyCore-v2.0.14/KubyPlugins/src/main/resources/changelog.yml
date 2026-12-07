@@ -8,6 +8,10 @@
 #
 # farbe: gold, lila, blau, gruen, tuerkis, rot, braun, grau. Je Version höchstens 4 Abschnitte und 10 Punkte, damit
 # das Fenster ohne Scrollen passt (prüft der SELFTEST).
+#
+# Nur Relevantes für Spieler (Besitzer 07.12.). Was nur Admins betrifft (Befehle, Einrichtung, Casino-Admin, Dateien),
+# kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
+# „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
   - id: "2026-12-07d"
     datum: "07.12.2026"
@@ -17,6 +21,11 @@ versionen:
         farbe: tuerkis
         punkte:
           - "Trails in /cosmetics wieder mit den gewohnten Partikel-Icons"
+      - name: "Admin"
+        farbe: rot
+        admin: true
+        punkte:
+          - "Changelog: Abschnitte mit admin: true (wie dieser) sehen nur Admins, Spieler nur das für sie Relevante"
   - id: "2026-12-07c"
     datum: "07.12.2026"
     titel: "Slots-Jackpots und Feinschliff"

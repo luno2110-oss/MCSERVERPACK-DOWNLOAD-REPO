@@ -98,6 +98,10 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Leuchtstaub, Hexenstaub, Zauberschrift) haben gezeichnete Icons im selben Aufbau (`tools/build_trail_icons.py`)
     - [ ] Regenbogen-Spur, Nexus-Helix und Endläufer liegen als Icons bereit, es gibt die Trails aber noch nicht
     - [ ] Besitzer schaut /cosmetics → Trails im Spiel an
+  - [x] **Changelog: Admin-Bereich** (Besitzer 07.12.: „nur Relevante für Spieler, bei Admins einen eigenen Bereich, den
+    nur Admins sehen können“): Abschnitte in `changelog.yml` mit `admin: true` sehen nur Spieler mit `kuby.admin` (rechts
+    „Nur für Admins sichtbar“), Spieler bekommen nur ihre Abschnitte; Versionen ohne Spieler-Abschnitt erscheinen für
+    Spieler nicht und lösen beim Betreten nichts aus. SELFTEST prüft, dass kein Admin-Abschnitt in die Spieler-Sicht rutscht
   - [x] **Zurück zu den alten Trail-Icons** (Besitzer 07.12.: „füge bitte wieder die alten Cosmetic-Icons bei Trails
     ein“): die Partikel-Icons aus den Vanilla-Texturen (`build_hats.particle_icons`) sind wieder im Pack, die Referenz-
     und gezeichneten Icons (`tools/build_trail_icons.py`, `tools/assets/trails/`) bleiben im Repo, werden aber nicht mehr

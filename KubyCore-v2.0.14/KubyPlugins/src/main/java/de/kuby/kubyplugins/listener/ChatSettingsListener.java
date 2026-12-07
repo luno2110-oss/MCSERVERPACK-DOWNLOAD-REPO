@@ -159,7 +159,7 @@ public final class ChatSettingsListener implements Listener {
      * mit „Changelog beim Join“ aus wird nur gemerkt.
      */
     private void changelog(Player p) {
-        String newest = plugin.changelog().newestId();
+        String newest = plugin.changelog().newestId(p);
         if (newest == null) return;
         String seen = plugin.playerSettings().text(p.getUniqueId(), "changelog.seen");
         if (seen != null && seen.compareTo(newest) >= 0) return;

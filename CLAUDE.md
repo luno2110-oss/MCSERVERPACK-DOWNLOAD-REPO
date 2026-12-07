@@ -38,7 +38,9 @@ Stil-Regeln (vom Besitzer, dazu die Messwerte in STYLE.md):
 ## Arbeitsablauf
 
 - Bei jedem Update für die Spieler: oben in `KubyCore-v2.0.14/KubyPlugins/src/main/resources/changelog.yml` eine neue
-  Version mit den neuen Features eintragen (id größer als die vorige), sie erscheint dann beim Betreten.
+  Version mit den neuen Features eintragen (id größer als die vorige), sie erscheint dann beim Betreten. Nur
+  Relevantes für Spieler; Admin-Themen (Befehle, Einrichtung, Casino-Admin) in einen Abschnitt mit `admin: true`, den
+  nur Admins sehen.
 - Nach jeder Änderung: `TASKLISTE.md` aktualisieren, auf `main` committen und pushen, CI prüfen (Build plugins,
   Server-Test, SELFTEST mit 0 Fehlern), dann KubyPlugins.zip, KubyUI-Pack.zip, TASKLISTE.md und ein Übersichtsbild
   liefern.

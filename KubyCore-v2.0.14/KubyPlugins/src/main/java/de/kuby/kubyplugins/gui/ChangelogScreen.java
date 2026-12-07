@@ -15,7 +15,8 @@ import java.util.function.Consumer;
 
 /**
  * Changelog-Fenster (07.12.) im Stil von /regeln: Kopf mit Buch, „NEU AUF KUBY“ und Datum, je Abschnitt ein farbiger
- * Kasten mit Punkten, unten Ältere / Alles klar! / Neuere. Ohne Pack: Text im Chat.
+ * Kasten mit Punkten, unten Ältere / Alles klar! / Neuere. Ohne Pack: Text im Chat. Admin-Abschnitte (admin: true)
+ * sehen nur Admins, rechts mit „Nur für Admins sichtbar“.
  */
 public final class ChangelogScreen {
 
@@ -46,7 +47,7 @@ public final class ChangelogScreen {
 
     /** Version index (0 = neueste) als Fenster, ohne Pack im Chat. */
     public void show(Player p, int index) {
-        List<Changelog.Version> vs = plugin.changelog().versions();
+        List<Changelog.Version> vs = plugin.changelog().versions(p);
         if (vs.isEmpty()) {
             Msg.send(p, "<gray>Noch keine Neuigkeiten.");
             return;
@@ -65,7 +66,7 @@ public final class ChangelogScreen {
     public static void chat(Player p, Changelog.Version v) {
         Msg.send(p, "<#FCD45D><b>NEU AUF KUBY</b> <gray>" + v.date() + " · <white>" + v.title());
         for (Changelog.Section s : v.sections()) {
-            Msg.send(p, "<#9FA1A7>" + s.name() + ":");
+            Msg.send(p, "<#9FA1A7>" + s.name() + (s.admin() ? " <dark_gray>(nur für Admins)" : "") + ":");
             for (String pt : s.points()) Msg.send(p, "<dark_gray> • <white>" + pt);
         }
         Msg.send(p, "<dark_gray>Alle Versionen: <gray>/changelog");
@@ -88,6 +89,10 @@ public final class ChangelogScreen {
             Look lk = look(s.color());
             int ty = y + 10;
             c.text(10, ty, s.name().toUpperCase(Locale.GERMAN), lk.color(), true);
+            if (s.admin()) {
+                String tag = "Nur für Admins sichtbar";
+                c.text(W - 10 - Canvas.width(tag, false), ty, tag, GRAY, false);
+            }
             for (String pt : s.points()) {
                 ty += ITEM + 2;
                 bullet(c, 13, ty + 3, lk.color());
