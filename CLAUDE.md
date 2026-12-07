@@ -40,5 +40,7 @@ Stil-Regeln (vom Besitzer, dazu die Messwerte in STYLE.md):
 - Nach jeder Änderung: `TASKLISTE.md` aktualisieren, auf `main` committen und pushen, CI prüfen (Build plugins,
   Server-Test, SELFTEST mit 0 Fehlern), dann KubyPlugins.zip, KubyUI-Pack.zip, TASKLISTE.md und ein Übersichtsbild
   liefern.
+- Auf den exaroton-Server aufspielen: Skill `exaroton-deploy` (`.claude/skills/exaroton-deploy/SKILL.md`), immer erst
+  `plan` zeigen, dann nach Okay `deploy`.
 - Pack neu bauen: `KUBY_VANILLA=<vanilla-assets> python3 tools/build_ui_pack.py resourcepack/KubyUI` (baut auch
   Item-Bilder und Kategorie-Titel), danach `python3 tools/check_fonts.py`.
