@@ -177,8 +177,8 @@ public final class QuestScreen {
         nw = c.textRight(380 - tw - 5, 28, n(h.tokens()), WHITE, true);
         c.sprite(Math.min(315, 380 - tw - 5 - nw - 3 - KitData.Sprite.QU_MEDAL.width), 25, KitData.Sprite.QU_MEDAL);
 
-        // verfolgte Quest
-        c.box(0, 54, W, 105, KitData.Box.QU_CARD_GOLD);
+        // verfolgte Quest (v2.07: 74 statt 105 hoch, Aufgabe höchstens 2 Zeilen; das ganze Fenster passt ohne Scrollen)
+        c.box(0, 54, W, 74, KitData.Box.QU_CARD_GOLD);
         Tracked t = v.tracked();
         if (t == null) {
             c.text(9, 63, Canvas.caps("Verfolgt"), GOLD, false);
@@ -199,33 +199,34 @@ public final class QuestScreen {
             rewards(c, rx, 72, t.coins(), t.claims(), t.tokens());
             int ty = 92;
             for (String line : Canvas.wrap(t.task(), 240)) {
-                if (ty > 122) break;
+                if (ty > 102) break;
                 c.text(30, ty, line, BODY, false);
                 ty += 10;
             }
             int gw = t.goal() == null ? 0 : Canvas.width(t.goal(), false);
-            bar(c, 30, 136, Math.min(150, 273 - gw - 8 - 30), t.progress());
-            if (t.goal() != null) c.textRight(273, 135, t.goal(), WHITE, false);
+            bar(c, 30, 116, Math.min(150, 273 - gw - 8 - 30), t.progress());
+            if (t.goal() != null) c.textRight(273, 115, t.goal(), WHITE, false);
             if (t.button() != null) {
                 c.box(284, 91, 96, 18, KitData.Box.QU_BTN_GOLD, Canvas.Z_BUTTON);
                 String bt = Canvas.fit(t.button(), true, 90);
                 c.textFlat(332 - Canvas.width(bt, true) / 2, 97, bt, DARK, true);
                 c.action(284, 91, 96, 18, a.track(), t.button());
             }
-            if (t.hint() != null) c.textCenter(332, 113, Canvas.caps(Canvas.fit(t.hint(), false, 96)), GOLD, false);
+            if (t.hint() != null) c.textCenter(332, 112, Canvas.caps(Canvas.fit(t.hint(), false, 96)), GOLD, false);
         }
 
         // Kacheln 3 x 3 (die letzte Zeile: Nebenquests und vier kleine Knöpfe)
         int i = 0;
         for (Tile tile : v.tiles()) {
-            int x = (i % 3) * 132, y = 171 + (i / 3) * 72;
+            int x = (i % 3) * 132, y = TILE_Y + (i / 3) * TILE_DY;
             tile(c, x, y, tile, a);
             i++;
         }
-        small(c, 132, 324, KitData.Box.QU_SMALL_RANK, KitData.Sprite.QU_S_RANK, "Rangliste", a.ranking());
-        small(c, 264, 324, KitData.Box.QU_SMALL_BOX, KitData.Sprite.QU_S_BOX, "Abholbox", a.box());
-        small(c, 132, 351, KitData.Box.QU_SMALL_STREAK, KitData.Sprite.QU_S_STREAK, "Streak", a.streak());
-        small(c, 264, 351, KitData.Box.QU_SMALL_HELP, KitData.Sprite.QU_S_HELP, "Hilfe", a.help());
+        int sy = TILE_Y + 2 * TILE_DY;
+        small(c, 132, sy, KitData.Box.QU_SMALL_RANK, KitData.Sprite.QU_S_RANK, "Rangliste", a.ranking());
+        small(c, 264, sy, KitData.Box.QU_SMALL_BOX, KitData.Sprite.QU_S_BOX, "Abholbox", a.box());
+        small(c, 132, sy + 22, KitData.Box.QU_SMALL_STREAK, KitData.Sprite.QU_S_STREAK, "Streak", a.streak());
+        small(c, 264, sy + 22, KitData.Box.QU_SMALL_HELP, KitData.Sprite.QU_S_HELP, "Hilfe", a.help());
         return c;
     }
 
@@ -254,27 +255,31 @@ public final class QuestScreen {
         return Math.max(0, w - 11);
     }
 
+    /** Kachel 126 x 42 (v2.07, vorher 67): Icon links, rechts Titel, Untertitel und darunter Balken mit Zähler. */
+    static final int TILE_Y = 134, TILE_H = 42, TILE_DY = 46;
+
     private static void tile(Canvas c, int x, int y, Tile t, Actions a) {
         Area ar = t.area();
-        c.box(x, y, 126, 67, ar.tile, Canvas.Z_BUTTON);
-        icon(c, x + 8, y + 7, 30, 32, t.art() != null ? t.art() : ar.icon);
-        c.text(x + 44, y + 9, Canvas.caps(Canvas.fit(t.title(), ar.bold, 78)), ar.title, ar.bold);
+        c.box(x, y, 126, TILE_H, ar.tile, Canvas.Z_BUTTON);
+        icon(c, x + 7, y + 5, 30, 32, t.art() != null ? t.art() : ar.icon);
+        c.text(x + 44, y + 6, Canvas.caps(Canvas.fit(t.title(), ar.bold, 78)), ar.title, ar.bold);
         // Untertitel kommt fertig (Kapitälchen außer Zahlen und Einheiten wie „24min“)
-        c.text(x + 44, y + 20, Canvas.fit(t.sub(), false, 78), ar.sub, false);
-        bar(c, x + 7, y + 52, 64, t.total() > 0 ? (double) t.done() / t.total() : t.total() < 0 ? t.done() / 100.0 : 0);
+        c.text(x + 44, y + 16, Canvas.fit(t.sub(), false, 78), ar.sub, false);
         String count = t.total() < 0 ? t.done() + " %" : t.done() + "/" + t.total();
-        c.textRight(x + 119, y + 50, count, WHITE, false);
-        c.action(x, y, 126, 67, a.area(ar), ar.label);
+        int cw = Canvas.width(count, false);
+        bar(c, x + 44, y + 30, Math.max(20, 119 - cw - 5 - 44), t.total() > 0 ? (double) t.done() / t.total() : t.total() < 0 ? t.done() / 100.0 : 0);
+        c.textRight(x + 119, y + 28, count, WHITE, false);
+        c.action(x, y, 126, TILE_H, a.area(ar), ar.label);
         if (t.alert()) c.sprite(x + 126 - 16, y - 7, KitData.Sprite.HB_ALERT);
     }
 
     private static void small(Canvas c, int x, int y, KitData.Box box, KitData.Sprite s, String label, Consumer<Player> click) {
-        c.box(x, y, 126, 22, box, Canvas.Z_BUTTON);
+        c.box(x, y, 126, 20, box, Canvas.Z_BUTTON);
         int gw = 16 + 3 + Canvas.width(label, false);
         int gx = x + (126 - gw) / 2;
-        icon(c, gx, y + 3, 16, 16, s);
-        c.text(gx + 19, y + 7, label, WHITE, false);
-        c.action(x, y, 126, 22, click, label);
+        icon(c, gx, y + 2, 16, 16, s);
+        c.text(gx + 19, y + 6, label, WHITE, false);
+        c.action(x, y, 126, 20, click, label);
     }
 
     // =================================================================================================================
@@ -553,24 +558,24 @@ public final class QuestScreen {
         int nw = c.textRight(380, 13, n(v.balance()), th.color(), true);
         icon(c, 380 - nw - 17, 10, 14, 14, th.coin());
         c.textRight(380, 27, Canvas.caps(Canvas.fit(v.currency(), false, 100)), LIGHT, false);
-        int y = 54, cw = (W - 4) / 2, ch = 46;
+        int y = 52, cw = (W - 4) / 2, ch = 38; // v2.07: 38 statt 46, Abstand 3: sechs Reihen passen ohne Scrollen
         for (int i = 0; i < v.offers().size(); i++) {
             ShopOffer o = v.offers().get(i);
-            int x = (i % 2) * (cw + 4), oy = y + (i / 2) * (ch + 4);
+            int x = (i % 2) * (cw + 4), oy = y + (i / 2) * (ch + 3);
             c.box(x, oy, cw, ch, o.owned() ? KitData.Box.QU_CARD_BROWN : o.affordable() ? KitData.Box.QU_CARD_GOLD : KitData.Box.QU_CARD_GRAY);
-            if (o.item() != null) c.item(x + 8, oy + 8, o.item(), false, o.icon());
-            else c.icon(x + 8, oy + 8, o.icon(), false);
-            c.text(x + 30, oy + 10, Canvas.fit(o.name(), true, cw - 38), o.owned() ? LIGHT : NAME, true);
-            icon(c, x + 8, oy + 27, 16, 14, th.coin());
-            c.text(x + 28, oy + 30, n(o.price()), o.affordable() || o.owned() ? th.color() : GRAY, true);
+            if (o.item() != null) c.item(x + 8, oy + 5, o.item(), false, o.icon());
+            else c.icon(x + 8, oy + 5, o.icon(), false);
+            c.text(x + 30, oy + 7, Canvas.fit(o.name(), true, cw - 38), o.owned() ? LIGHT : NAME, true);
+            icon(c, x + 8, oy + 21, 16, 14, th.coin());
+            c.text(x + 28, oy + 24, n(o.price()), o.affordable() || o.owned() ? th.color() : GRAY, true);
             if (o.owned()) {
-                c.textRight(x + cw - 10, oy + 30, "✔ " + Canvas.caps("Gekauft"), LIGHT, false);
+                c.textRight(x + cw - 10, oy + 24, "✔ " + Canvas.caps("Gekauft"), LIGHT, false);
             } else {
                 int bw = 64;
-                c.box(x + cw - 8 - bw, oy + 23, bw, 18, o.affordable() ? KitData.Box.QU_BTN_GOLD : KitData.Box.QU_BTN_LINE, Canvas.Z_BUTTON);
+                c.box(x + cw - 8 - bw, oy + 17, bw, 18, o.affordable() ? KitData.Box.QU_BTN_GOLD : KitData.Box.QU_BTN_LINE, Canvas.Z_BUTTON);
                 String l = "Kaufen";
-                if (o.affordable()) c.textFlat(x + cw - 8 - bw / 2 - Canvas.width(l, true) / 2, oy + 29, l, DARK, true);
-                else c.text(x + cw - 8 - bw / 2 - Canvas.width(l, true) / 2, oy + 29, l, GRAY, true);
+                if (o.affordable()) c.textFlat(x + cw - 8 - bw / 2 - Canvas.width(l, true) / 2, oy + 23, l, DARK, true);
+                else c.text(x + cw - 8 - bw / 2 - Canvas.width(l, true) / 2, oy + 23, l, GRAY, true);
                 if (o.buy() != null) c.action(x, oy, cw, ch, o.buy(), o.name() + " für " + n(o.price()) + " " + v.currency());
             }
         }
@@ -747,8 +752,9 @@ public final class QuestScreen {
         c.textRight(380 - ew - 5, 20, v.done() + "/" + v.total(), WHITE, true);
         int i = 0;
         for (Npc n : v.npcs()) {
-            int x = (i % 3) * 132, y = 54 + (i / 3) * 81;
-            c.box(x, y, 126, 72, KitData.Box.QU_NPC, Canvas.Z_BUTTON);
+            // v2.07: 70 hoch im Abstand 74 (vorher 72/81): drei Reihen und die Seitenleiste ohne Scrollen
+            int x = (i % 3) * 132, y = 54 + (i / 3) * 74;
+            c.box(x, y, 126, 70, KitData.Box.QU_NPC, Canvas.Z_BUTTON);
             KitData.Sprite f = face(n.face());
             c.sprite(x + 7 + (24 - f.width) / 2, y + 7 + (24 - f.height) / 2, f);
             c.text(x + 35, y + 9, Canvas.fit(Canvas.lit(n.name()), true, 66), NAME, true);
@@ -757,17 +763,17 @@ public final class QuestScreen {
             // Beruf und Aufgabe unten bündig (zweizeilige Aufgabe schiebt den Beruf nach oben)
             List<String> ql = Canvas.wrap(n.quest(), 116);
             if (ql.size() > 2) ql = ql.subList(0, 2);
-            int ty = y + 54 - 10 * (ql.size() - 1);
+            int ty = y + 52 - 10 * (ql.size() - 1);
             c.text(x + 7, ty - 11, Canvas.caps(Canvas.fit(n.job(), false, 112)), SIDE_JOB, false);
             for (String line : ql) {
                 c.text(x + 7, ty, line, BODY, false);
                 ty += 10;
             }
-            if (n.click() != null) c.action(x, y, 126, 72, n.click(), n.name());
+            if (n.click() != null) c.action(x, y, 126, 70, n.click(), n.name());
             i++;
         }
         if (v.pages() > 1) {
-            int y = 54 + 3 * 81;
+            int y = 54 + 3 * 74;
             String label = Canvas.caps("Seite") + " " + (v.page() + 1) + "/" + v.pages();
             int tw = Canvas.width(label, false);
             if (v.page() > 0) {
@@ -822,8 +828,8 @@ public final class QuestScreen {
             gy += 18;
         }
         // Belohnung
-        int ry = 54 + h + 12;
-        c.box(0, ry, W, 60, KitData.Box.QU_CARD_BROWN);
+        int ry = 54 + h + 6;
+        c.box(0, ry, W, 52, KitData.Box.QU_CARD_BROWN);
         c.sprite(8, ry + 7, KitData.Sprite.QU_GIFT);
         c.text(30, ry + 11, Canvas.caps("Belohnung"), GOLD, false);
         c.sprite(9, ry + 27, KitData.Sprite.QU_COIN);
@@ -836,7 +842,7 @@ public final class QuestScreen {
         }
         // breiter Knopf
         if (d.button() != null) {
-            int by = ry + 60 + 12;
+            int by = ry + 52 + 6;
             c.box(0, by, W, 20, KitData.Box.QU_BTN_WIDE, Canvas.Z_BUTTON);
             int tw = Canvas.width(d.button(), true);
             int gx = 194 - (17 + tw) / 2;
@@ -1022,15 +1028,15 @@ public final class QuestScreen {
             if (i != page) c.action(x, 54, 95, 22, tab.apply(i), tabs[i]);
         }
         int y = 81;
-        for (HelpCard card : cards) y += helpCard(c, y, card) + 12;
+        for (HelpCard card : cards) y += helpCard(c, y, card) + 6;
         return c;
     }
 
     private static int helpCard(Canvas c, int y0, HelpCard card) {
         // erst messen (Höhe), dann zeichnen
+        // v2.07: Höhe genau (vorher in 9er-Schritten), Abstände kleiner, Große Zeilen zweispaltig: kein Scrollen
         int bottom = layoutHelp(null, y0, card);
-        int h = 6;
-        while (h < bottom - y0 + 12) h += 9;
+        int h = bottom - y0 + 9;
         c.box(0, y0, W, h, KitData.Box.QU_CARD_GREEN);
         layoutHelp(c, y0, card);
         return h;
@@ -1038,9 +1044,15 @@ public final class QuestScreen {
 
     /** Zeichnet (c != null) oder misst die Karte. Gibt die Unterkante des Inhalts zurück. */
     private static int layoutHelp(Canvas c, int y0, HelpCard card) {
-        if (c != null) c.text(9, y0 + 9, Canvas.caps(card.title()), GOLD, false);
-        int y = y0 + 22, bottom = y0 + 16;
+        if (c != null) c.text(9, y0 + 8, Canvas.caps(card.title()), GOLD, false);
+        int y = y0 + 21, bottom = y0 + 16;
+        int bigCol = 0, bigRow = 0;
         for (HelpItem it : card.items()) {
+            if (!(it instanceof Big) && bigCol == 1) {
+                y += bigRow;
+                bigCol = 0;
+                bigRow = 0;
+            }
             switch (it) {
                 case Para p -> {
                     for (String line : Canvas.wrap(p.text(), 370)) {
@@ -1048,7 +1060,7 @@ public final class QuestScreen {
                         bottom = y + 7;
                         y += 10;
                     }
-                    y += 6;
+                    y += 3;
                 }
                 case Row r -> {
                     List<String> lines = Canvas.wrap(r.text(), 382 - r.textX());
@@ -1062,22 +1074,36 @@ public final class QuestScreen {
                         }
                     }
                     bottom = y + 10 * (lines.size() - 1) + 7;
-                    y += r.icon() != null ? Math.max(20, 10 * lines.size() + 6) : 10 * lines.size() + 3;
+                    y += r.icon() != null ? Math.max(18, 10 * lines.size() + 4) : 10 * lines.size() + 2;
                 }
                 case Big b -> {
-                    List<String> lines = Canvas.wrap(b.text(), 300);
+                    // zwei Spalten: links x 0, rechts x 195; Text höchstens 3 Zeilen
+                    int bx = bigCol == 0 ? 0 : 195;
+                    List<String> lines = Canvas.wrap(b.text(), 142);
+                    if (lines.size() > 3) {
+                        lines = new java.util.ArrayList<>(lines.subList(0, 3));
+                        lines.set(2, Canvas.fit(lines.get(2) + " …", false, 142));
+                    }
                     if (c != null) {
-                        if (b.icon().height > 32) c.sprite(8 + (32 - b.icon().width) / 2, y - 10, b.icon());
-                        else icon(c, 8, y - 3, 32, 32, b.icon());
-                        c.text(49, y, Canvas.caps(b.title()), b.color(), true);
+                        if (b.icon().height > 32) c.sprite(bx + 8 + (32 - b.icon().width) / 2, y - 10, b.icon());
+                        else icon(c, bx + 8, y - 3, 32, 32, b.icon());
+                        c.text(bx + 46, y, Canvas.caps(Canvas.fit(b.title(), true, 142)), b.color(), true);
                         int ly = y + 11;
                         for (String line : lines) {
-                            c.text(49, ly, line, BODY, false);
+                            c.text(bx + 46, ly, line, BODY, false);
                             ly += 10;
                         }
                     }
-                    bottom = y + 28;
-                    y += 36;
+                    int hh = Math.max(32, 11 + 10 * lines.size());
+                    bigRow = Math.max(bigRow, hh + 4);
+                    bottom = Math.max(bottom, y + hh - 4);
+                    if (bigCol == 1) {
+                        y += bigRow;
+                        bigCol = 0;
+                        bigRow = 0;
+                    } else {
+                        bigCol = 1;
+                    }
                 }
                 case Pair p -> {
                     if (c != null) {
@@ -1085,7 +1111,7 @@ public final class QuestScreen {
                         c.textRight(381, y, p.right(), BODY, false);
                     }
                     bottom = y + 7;
-                    y += 13;
+                    y += 11;
                 }
                 case Chips ch -> {
                     if (c != null) {
@@ -1158,8 +1184,7 @@ public final class QuestScreen {
                             new Chips(List.of(KitData.Sprite.QU_COIN, KitData.Sprite.QU_SHOVEL, KitData.Sprite.QU_MEDAL_S, KitData.Sprite.QU_FEATHER, KitData.Sprite.QU_GIFT),
                                     List.of("Coins", "Claim-Blöcke", "Tokens", "Titel", "Items")),
                             new Row(null, "Aufträge", "Coins und Tokens. Team-Aufgaben zahlen in die Team-Kasse.", 9, 80),
-                            new Row(null, "Einmalige", "Dazu Claim-Blöcke, Titel oder Items.", 9, 80),
-                            new Row(null, "Discord", "Titel nur mit verifiziertem Account (/verify).", 9, 80),
+                            new Row(null, "Einmalige", "Dazu Claim-Blöcke, Items oder Titel (Titel nur mit /verify).", 9, 80),
                             new Row(null, "Set-Bonus", setBonus, 9, 80),
                             new Row(null, "Abholbox", "Items, die nicht ins Inventar passen, warten dort.", 9, 80))),
                     new HelpCard("Streak", List.of(

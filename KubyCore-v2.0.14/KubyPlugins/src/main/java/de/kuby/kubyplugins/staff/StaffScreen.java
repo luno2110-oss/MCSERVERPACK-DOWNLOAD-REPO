@@ -442,7 +442,7 @@ public final class StaffScreen {
         chips(c, 380, 9, List.of("Offene", "Alle"), List.of("meldungen:offen:0", "meldungen:alle:0"), v.openOnly() ? 0 : 1, nav);
         tabs(c, v.f(), Tab.REPORTS, nav);
         int y = TOP;
-        int n = v.rows().size();
+        int n = Math.min(REPORTS_PER_PAGE, v.rows().size());
         int h = 24 + 26 * Math.max(1, n);
         card(c, 0, y, W, h, v.openOnly() ? "Offene Meldungen" : "Alle Meldungen");
         c.textRight(380, y + 8, "Klick: öffnen", DIM, false);
@@ -581,7 +581,7 @@ public final class StaffScreen {
         head(c, KitData.Icon.WRITTEN_BOOK, "TICKETS", "Fragen der Spieler aus /support · Klick öffnet das Ticket", 330);
         tabs(c, v.f(), Tab.TICKETS, nav);
         int y = TOP;
-        int n = v.rows().size();
+        int n = Math.min(TICKETS_PER_PAGE, v.rows().size());
         int h = 24 + 26 * Math.max(1, n);
         String title = switch (v.tab()) {
             case "team" -> "Beim Team";

@@ -178,9 +178,9 @@ public final class TradingScreen {
         Canvas c = switch (st.tab) {
             case "kurse" -> list(head, Tab.KURSE, "Alle Werte · nach Veränderung (24 h)", rowsKurse(p, all), st.listPage, tabs(p),
                     page(p, -1), page(p, 1));
-            case "depot" -> list(head, Tab.DEPOT, "Deine Positionen", rowsDepot(p), 0, tabs(p), null, null);
-            case "orders" -> list(head, Tab.ORDERS, "Offene Orders · werden bei jedem Kurs-Schritt geprüft", rowsOrders(p), 0, tabs(p), null, null);
-            case "verlauf" -> list(head, Tab.VERLAUF, "Deine letzten Trades", rowsHistory(p), 0, tabs(p), null, null);
+            case "depot" -> list(head, Tab.DEPOT, "Deine Positionen", rowsDepot(p), st.listPage, tabs(p), page(p, -1), page(p, 1));
+            case "orders" -> list(head, Tab.ORDERS, "Offene Orders · werden bei jedem Kurs-Schritt geprüft", rowsOrders(p), st.listPage, tabs(p), page(p, -1), page(p, 1));
+            case "verlauf" -> list(head, Tab.VERLAUF, "Deine letzten Trades", rowsHistory(p), st.listPage, tabs(p), page(p, -1), page(p, 1));
             default -> market(market(p, all, head), tabs(p));
         };
         // Live: Kurse aktualisieren sich von selbst, bis der Spieler schließt oder ein anderes Fenster öffnet
@@ -194,7 +194,10 @@ public final class TradingScreen {
 
     private Map<Tab, Consumer<Player>> tabs(Player p) {
         Map<Tab, Consumer<Player>> m = new java.util.EnumMap<>(Tab.class);
-        for (Tab t : Tab.values()) m.put(t, go(pl -> state(pl).tab = t.key));
+        for (Tab t : Tab.values()) m.put(t, go(pl -> {
+            state(pl).tab = t.key;
+            state(pl).listPage = 0;
+        }));
         return m;
     }
 
@@ -465,30 +468,27 @@ public final class TradingScreen {
         Canvas c = new Canvas(W).heading("KubyTrade", CYAN);
         int y = top(c, m.head(), Tab.MARKT, tabs);
 
-        // Ticker-Leiste
-        int cw = 68, x = 0;
-        c.smallButton(0, y + 4, 16, KitData.Small.DARK, "‹", m.prev() ? TEXT : GRID, true);
-        if (m.prev()) c.action(0, y + 4, 16, KitData.SMALL_H, m.prevPage(), "Vorige Werte");
-        x = 19;
-        for (Chip ch : m.chips()) {
-            c.box(x, y, cw, 24, ch.selected() ? KitData.Box.GOLD : KitData.Box.TERMINAL_ROW, Canvas.Z_BUTTON);
-            c.text(x + 5, y + 4, ch.symbol(), ch.selected() ? GOLD : TEXT, true);
-            c.textRight(x + cw - 4, y + 4, pctShort(ch.change()), sign(ch.change()), false);
-            c.text(x + 5, y + 14, TradingService.money(ch.price()), DIM, false);
-            if (!ch.selected()) c.action(x, y, cw, 24, ch.click(), ch.symbol());
-            x += cw + 3;
+        // v2.07: kompakt ohne Scrollen. Wert wechseln mit ‹ ›, Chart links, Handel rechts daneben.
+        Chip prevChip = null, nextChip = null;
+        for (int i = 0; i < m.chips().size(); i++) {
+            if (!m.chips().get(i).selected()) continue;
+            if (i > 0) prevChip = m.chips().get(i - 1);
+            if (i + 1 < m.chips().size()) nextChip = m.chips().get(i + 1);
         }
-        c.smallButton(W - 16, y + 4, 16, KitData.Small.DARK, "›", m.next() ? TEXT : GRID, true);
-        if (m.next()) c.action(W - 16, y + 4, 16, KitData.SMALL_H, m.nextPage(), "Weitere Werte");
-        y += 28;
+        Consumer<Player> goPrev = prevChip != null ? prevChip.click() : m.prev() ? m.prevPage() : null;
+        Consumer<Player> goNext = nextChip != null ? nextChip.click() : m.next() ? m.nextPage() : null;
 
         // Kurs
-        c.item(2, y, m.icon(), false, KitData.Icon.PAPER);
-        int nw = c.text(22, y + 4, m.symbol(), CYAN, true);
-        c.text(22 + nw + 6, y + 4, Canvas.fit(m.name(), false, 120), DIM, false);
-        c.textRight(W - 2, y, TradingService.money(m.price()), TEXT, true);
-        c.textRight(W - 2, y + 10, pct(m.change()) + " · 24h", sign(m.change()), false);
-        y += 22;
+        c.smallButton(0, y + 2, 16, KitData.Small.DARK, "‹", goPrev != null ? TEXT : GRID, true);
+        if (goPrev != null) c.action(0, y + 2, 16, KitData.SMALL_H, goPrev, prevChip != null ? "Voriger Wert: " + prevChip.symbol() : "Vorige Werte");
+        c.item(20, y, m.icon(), false, KitData.Icon.PAPER);
+        int nw = c.text(40, y + 4, m.symbol(), CYAN, true);
+        c.text(40 + nw + 6, y + 4, Canvas.fit(m.name(), false, 130), DIM, false);
+        c.smallButton(W - 16, y + 2, 16, KitData.Small.DARK, "›", goNext != null ? TEXT : GRID, true);
+        if (goNext != null) c.action(W - 16, y + 2, 16, KitData.SMALL_H, goNext, nextChip != null ? "Nächster Wert: " + nextChip.symbol() : "Weitere Werte");
+        c.textRight(W - 22, y, TradingService.money(m.price()), TEXT, true);
+        c.textRight(W - 22, y + 10, pct(m.change()) + " · 24h", sign(m.change()), false);
+        y += 24;
         int hx = c.text(2, y, "Hoch " + TradingService.money(m.hi()) + " · Tief " + TradingService.money(m.lo()), DIM, false);
         if (m.pressure() >= 0) {
             // Spieler-Druck der letzten Stunde: Anteil Käufe am Umsatz (über 50 % treibt den Kurs nach oben)
@@ -502,12 +502,12 @@ public final class TradingScreen {
             if (!on && m.frames() != null) c.action(fx, y - 4, 32, KitData.SMALL_H, m.frames().get(f), "Zeitrahmen " + f.label);
             fx += 34;
         }
-        y += 16;
+        y += 15;
 
-        // Kerzen-Chart
-        int ch = 112, plotX = 6, plotW = 300;
-        c.box(0, y, W, ch, KitData.Box.TERMINAL);
-        int top = y + 6, bottom = y + ch - 8, plotH = bottom - top;
+        // Kerzen-Chart links
+        int ch = 118, cwid = 196, plotX = 6, plotW = 120;
+        c.box(0, y, cwid, ch, KitData.Box.TERMINAL);
+        int top = y + 6, bottom = y + ch - 22, plotH = bottom - top;
         List<Bar> bars = m.bars();
         int n = Math.min(bars.size(), plotW / 5);
         List<Bar> vis = bars.subList(bars.size() - n, bars.size());
@@ -527,7 +527,7 @@ public final class TradingScreen {
             for (int gx = plotX; gx < plotX + plotW; gx += 6) c.line(gx, gy, 3, GRID);
             double v = H - (H - L) * g / 3;
             // Achsen-Wert ausblenden, wo das Kursschild steht (sonst lagen beide Zahlen übereinander)
-            if (Math.abs(gy - priceY) >= 11) c.text(plotX + plotW + 6, gy - 4, TradingService.money(v), DIM, false);
+            if (Math.abs(gy - priceY) >= 11) c.text(plotX + plotW + 4, gy - 4, Canvas.fit(TradingService.money(v), false, cwid - plotX - plotW - 8), DIM, false);
         }
         for (int i = 0; i < vis.size(); i++) {
             Bar b = vis.get(i);
@@ -541,53 +541,53 @@ public final class TradingScreen {
         }
         int cy = py.applyAsInt(m.price());
         for (int gx = plotX; gx < plotX + plotW; gx += 4) c.line(gx, cy, 2, CYAN);
-        c.box(plotX + plotW + 2, cy - 6, W - plotX - plotW - 6, 13, KitData.Box.TERMINAL_ROW, Canvas.Z_ICON);
-        c.text(plotX + plotW + 6, cy - 3, TradingService.money(m.price()), CYAN, true);
-        y += ch + 6;
-
-        // Position
+        c.box(plotX + plotW + 1, cy - 6, cwid - plotX - plotW - 4, 13, KitData.Box.TERMINAL_ROW, Canvas.Z_ICON);
+        c.text(plotX + plotW + 4, cy - 3, Canvas.fit(TradingService.money(m.price()), true, cwid - plotX - plotW - 8), CYAN, true);
+        // Position unter dem Chart
+        int posY = y + ch - 14;
         if (m.position() != null) {
-            c.text(2, y, "Position: ", DIM, false);
-            c.text(2 + Canvas.width("Position: ", false), y, Canvas.fit(m.position(), false, W - 60), sign(m.posPnl()), false);
+            int pw = c.text(6, posY, "Position: ", DIM, false);
+            c.text(6 + pw, posY, Canvas.fit(m.position(), false, cwid - 12 - pw), sign(m.posPnl()), false);
         } else {
-            c.text(2, y, "Keine Position in " + m.symbol() + " · Gebühr " + String.format(Locale.GERMANY, "%.1f", m.fee()) + " % je Trade", DIM, false);
+            c.text(6, posY, Canvas.fit("Keine Position · Gebühr " + String.format(Locale.GERMANY, "%.1f", m.fee()) + " % je Trade", false, cwid - 12), DIM, false);
         }
-        y += 14;
 
-        // Long (auf steigende Kurse), Short (auf fallende Kurse), Position schließen
+        // Handel rechts: Long (auf steigende Kurse), Short (auf fallende Kurse), Position schließen
         Map<String, Consumer<Player>> a = m.actions();
-        String[][] amounts = {{"100", "100 $"}, {"1000", "1.000 $"}, {"10000", "10.000 $"}, {"X", "Betrag"}};
+        String[][] amounts = {{"100", "100 $", "100 $"}, {"1000", "1k $", "1.000 $"}, {"10000", "10k $", "10.000 $"}, {"X", "Betrag", "eigener Betrag"}};
         String[][] close = {{"close25", "25 %"}, {"close50", "50 %"}, {"close100", "Alles"}};
-        int bx, bw = 54;
-        c.text(2, y + 4, "LONG ▲", UP, true);
-        bx = 58;
+        int px = cwid + 4, pw = W - px, bw = (pw - 12 - 9) / 4;
+        c.box(px, y, pw, ch, KitData.Box.TERMINAL);
+        int ry = y + 6;
+        c.text(px + 6, ry, "LONG ▲", UP, true);
+        c.textRight(W - 6, ry, "steigt: Gewinn", DIM, false);
+        int bx = px + 6;
         for (String[] b : amounts) {
-            c.smallButton(bx, y, bw, KitData.Small.GREEN, b[1], TEXT, true);
-            if (a.get("buy" + b[0]) != null) c.action(bx, y, bw, KitData.SMALL_H, a.get("buy" + b[0]), "Long (kaufen): " + b[1]);
+            c.smallButton(bx, ry + 10, bw, KitData.Small.GREEN, b[1], TEXT, true);
+            if (a.get("buy" + b[0]) != null) c.action(bx, ry + 10, bw, KitData.SMALL_H, a.get("buy" + b[0]), "Long (kaufen): " + b[2]);
             bx += bw + 3;
         }
-        c.text(bx + 4, y + 4, Canvas.fit("steigt: Gewinn", false, W - bx - 6), DIM, false);
-        y += KitData.SMALL_H + 3;
-        c.text(2, y + 4, "SHORT ▼", DOWN, true);
-        bx = 58;
+        ry += 30;
+        c.text(px + 6, ry, "SHORT ▼", DOWN, true);
+        c.textRight(W - 6, ry, "fällt: Gewinn", DIM, false);
+        bx = px + 6;
         for (String[] b : amounts) {
-            c.smallButton(bx, y, bw, KitData.Small.DARK, b[1], DOWN, true);
-            if (a.get("short" + b[0]) != null) c.action(bx, y, bw, KitData.SMALL_H, a.get("short" + b[0]), "Short (auf fallende Kurse): " + b[1]);
+            c.smallButton(bx, ry + 10, bw, KitData.Small.DARK, b[1], DOWN, true);
+            if (a.get("short" + b[0]) != null) c.action(bx, ry + 10, bw, KitData.SMALL_H, a.get("short" + b[0]), "Short (auf fallende Kurse): " + b[2]);
             bx += bw + 3;
         }
-        c.text(bx + 4, y + 4, Canvas.fit("fällt: Gewinn", false, W - bx - 6), DIM, false);
-        y += KitData.SMALL_H + 3;
-        c.text(2, y + 4, "Schließen", m.position() != null ? CYAN : GRID, false);
-        bx = 58;
+        ry += 30;
+        c.text(px + 6, ry, "SCHLIESSEN", m.position() != null ? CYAN : GRID, true);
+        bx = px + 6;
         for (String[] b : close) {
             boolean on = a.get(b[0]) != null;
-            c.smallButton(bx, y, bw, KitData.Small.DARK, b[1], on ? CYAN : GRID, true);
-            if (on) c.action(bx, y, bw, KitData.SMALL_H, a.get(b[0]), (m.isShort() ? "Short schließen: " : "Verkaufen: ") + b[1]);
+            c.smallButton(bx, ry + 10, bw, KitData.Small.DARK, b[1], on ? CYAN : GRID, true);
+            if (on) c.action(bx, ry + 10, bw, KitData.SMALL_H, a.get(b[0]), (m.isShort() ? "Short schließen: " : "Verkaufen: ") + b[1]);
             bx += bw + 3;
         }
-        c.smallButton(W - 70, y, 70, KitData.Small.DARK, "↻ Live", CYAN, false);
-        if (a.get("refresh") != null) c.action(W - 70, y, 70, KitData.SMALL_H, a.get("refresh"), "Kurse aktualisieren sich von selbst (Klick: sofort)");
-        y += KitData.SMALL_H + 5;
+        c.smallButton(bx, ry + 10, bw, KitData.Small.DARK, "↻", CYAN, true);
+        if (a.get("refresh") != null) c.action(bx, ry + 10, bw, KitData.SMALL_H, a.get("refresh"), "Kurse aktualisieren sich von selbst (Klick: sofort)");
+        y += ch + 3;
         String[][] ord = {{"limitBuy", "Limit-Kauf"}, {"stop", "Stop-Loss"}, {"tp", "Take-Profit"}, {"limitSell", "Limit-Verkauf"}};
         int ow = (W - 9) / 4;
         bx = 0;
@@ -597,26 +597,28 @@ public final class TradingScreen {
             if (on && a.get(o[0]) != null) c.action(bx, y, ow, KitData.SMALL_H, a.get(o[0]), o[1]);
             bx += ow + 3;
         }
-        y += KitData.SMALL_H + 6;
+        y += KitData.SMALL_H + 3;
 
-        // offene Orders zu diesem Wert
-        for (int i = 0; i < m.orders().size(); i++) {
+        // offene Orders zu diesem Wert und Nachrichten, so viele wie ohne Scrollen passen
+        int room = MARKET_BOTTOM - y;
+        int shownOrders = Math.min(m.orders().size(), Math.max(0, room / 20));
+        for (int i = 0; i < shownOrders; i++) {
             String[] o = m.orders().get(i);
             c.box(0, y, W, 18, KitData.Box.TERMINAL_ROW);
             c.text(6, y + 5, o[0], o[0].equals("Stop-Loss") ? DOWN : CYAN, true);
             c.text(110, y + 5, "bei " + o[1], TEXT, false);
-            c.text(220, y + 5, o[2], DIM, false);
+            c.text(220, y + 5, Canvas.fit(o[2] + (i == shownOrders - 1 && m.orders().size() > shownOrders
+                    ? " · +" + (m.orders().size() - shownOrders) + " im Reiter Orders" : ""), false, W - 24 - 224), DIM, false);
             c.smallButton(W - 24, y + 1, 20, KitData.Small.DARK, "×", DOWN, true);
             if (m.cancels() != null && i < m.cancels().size()) c.action(W - 24, y + 1, 20, KitData.SMALL_H, m.cancels().get(i), "Order stornieren");
             y += 20;
         }
-
-        // Nachrichten zu diesem Wert und zum ganzen Markt
-        if (!m.news().isEmpty()) {
-            if (!m.orders().isEmpty()) y += 2;
-            c.box(0, y, W, 8 + 11 * m.news().size() + 4, KitData.Box.TERMINAL);
+        int newsN = Math.min(m.news().size(), Math.max(0, (MARKET_BOTTOM - y - 12) / 11));
+        if (newsN > 0) {
+            c.box(0, y, W, 8 + 11 * newsN + 4, KitData.Box.TERMINAL);
             int ny = y + 6;
-            for (NewsLine nl : m.news()) {
+            for (int i = 0; i < newsN; i++) {
+                NewsLine nl = m.news().get(i);
                 int nx = 6;
                 nx += c.text(nx, ny, nl.time(), DIM, false) + 6;
                 nx += c.text(nx, ny, nl.symbol().isEmpty() ? "MARKT" : nl.symbol(), CYAN, true) + 6;
@@ -629,9 +631,14 @@ public final class TradingScreen {
         return c;
     }
 
+    /** Unterkante des Markt-Reiters: darunter folgt der Zurück-Knopf, nichts soll scrollen. */
+    static final int MARKET_BOTTOM = 274;
+
     private static String pctShort(double v) {
         return String.format(Locale.GERMANY, "%+.1f%%", v);
     }
+
+    static final int LIST_PER = 7;
 
     /** Listen-Reiter (Kurse, Depot, Orders, Verlauf). */
     public static Canvas list(Head head, Tab tab, String sub, List<Row> rows, int page, Map<Tab, Consumer<Player>> tabs,
@@ -640,7 +647,7 @@ public final class TradingScreen {
         int y = top(c, head, tab, tabs);
         c.text(2, y, sub, DIM, false);
         y += 13;
-        int per = tab == Tab.KURSE ? 12 : 30;
+        int per = LIST_PER; // v2.07: 7 Zeilen je Seite, alle Reiter (vorher 12 und 30, das scrollte)
         int pages = Math.max(1, (rows.size() + per - 1) / per);
         page = Math.max(0, Math.min(page, pages - 1));
         for (int i = page * per; i < Math.min(rows.size(), (page + 1) * per); i++) {
