@@ -35,15 +35,23 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [x] Zurück-Knopf in jedem Menü: Fenster ohne eigenen Zurück-Knopf bekommen unten „‹ Zurück“ (Verlauf je Spieler,
     Blättern zählt nicht als Schritt), ohne Verlauf „‹ Hauptmenü“, im Hauptmenü „Schließen“
   - [x] Scrollbalken mit eigener Textur (Goldgriff mit Kerben, dunkle Schiene, `tools/build_scroller.py`)
-  - [~] Unnötiges Scrollen: Angeln „Rute & Upgrades“ als Kartenraster in zwei Spalten (vorher lange Liste); der
-    Server-Test listet alle Menüs über 290 px (`[Scrollen]`), die übrigen folgen
+  - [~] Unnötiges Scrollen: alle Menüs kompakter (Platz bei 1080p und GUI-Größe 3: 318 px mit eigenem Zurück im Fenster,
+    290 px mit Zurück-Knopf unten; Textzeilen ragen ~15 px über). Blättern als kleiner Pager „‹ 1/3 ›“ im Kopf statt
+    unten, Zeilen niedriger, Beschreibungen in den Hover, Listen je Seite begrenzt. Hauptmenü, Glücksrad, Bestenlisten,
+    Quests, Börse, Erfolge, Titel, Kits, Farmpass, Jobs, Cookie Clicker, Technobunker, Insel, Skyblock-Shop, Generatoren,
+    Haustiere, Kadmin, Casino-Admin, Markt, Trophäen, Angelpass, Fisch-Markt, Juwelenshop, Spielerwarps, Kisten-Vorschau.
+    Der Server-Test misst jedes Menü (`[Scrollen] gesamt`); lokal 0 von 178, CI-Ergebnis steht noch aus
   - [x] **Trade-Menü als Handelstisch** statt Raster (`tools/build_trade_ui.py`, `service/TradeService`): Nussholz mit
     Messing, oben die Köpfe beider Spieler mit Pfeil-Schildern und je einer Lampe (rot = offen, grün = angenommen), in der
     Mitte eine Waage, deren vier Lampen beim 5-Sekunden-Countdown nacheinander aufleuchten. Links dein grünes
     Filz-Tablett (12 Felder), rechts das blaue des Partners. **Neu: Geld mit anbieten** über drei Münz-Knöpfe (+100,
     +1.000, +10.000; Rechtsklick nimmt weg, Shift x10, Klick auf die Schale nimmt alles zurück), abgebucht erst beim
     Abschluss und vorher geprüft. Unten breite Knöpfe Annehmen, Status, Abbrechen. Ohne Pack wie bisher mit Glas
-  - [ ] Öffnen-Animation flüssiger
+  - [~] Öffnen-Animation flüssiger: Vorhang jetzt im Text-Shader (ein Paket, der Client rechnet jedes Bild selbst aus der
+    Spielzeit, also volle Bildrate statt 4 Server-Bilder). Im Test-Video war er noch nicht zu sehen; der Test-Client zeichnet
+    nur wenige Bilder pro Sekunde und die 0,4 s sind vorbei, bevor das erste Bild kommt. Zum Nachweis gibt es jetzt eine
+    Zeitlupe (4 s, `/kubytest menu <Spieler> x10`) und stehende Shader-Bilder (`/kubytest menu <Spieler> 0.3`). Rückfall
+    ohne Shader: `ui.open-animation-art: bilder`
 - [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
   gegen Juwelen“). Alle Keys sind virtuell und gelten im Modus (`/keys`, `/crate`). Quellen je Modus:
   - Quests (Survival, SMP, Skyblock): optionales 9. Feld `key:art:N` (mehrere mit Komma). Alle Wochenaufträge geben einen

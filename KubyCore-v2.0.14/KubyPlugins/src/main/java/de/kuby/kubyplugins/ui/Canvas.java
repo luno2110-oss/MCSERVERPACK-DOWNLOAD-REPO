@@ -1130,6 +1130,20 @@ public final class Canvas {
      * Gibt das Menü unverändert zurück, wenn es zu hoch ist (über 255 Zeilen).
      */
     public Canvas withCurtain(long tick) {
+        return withCurtain(tick, "");
+    }
+
+    /** Test-Videos: Vorhang in Zeitlupe (80 statt 8 Ticks). */
+    public Canvas withCurtainSlow(long tick) {
+        return withCurtain(tick, "s");
+    }
+
+    /** Test-Bilder: Vorhang als stehendes Zwischenbild bei Fortschritt t (0 bis 1, in Zehnteln). */
+    public Canvas withCurtainStill(double t) {
+        return withCurtain(0, "p" + 10 * Math.round(Math.max(0, Math.min(1, t)) * 10));
+    }
+
+    private Canvas withCurtain(long tick, String variant) {
         layout();
         int maxLine = 0;
         for (Glyph g : glyphs) if (g.kind != Kind.FX) maxLine = Math.max(maxLine, g.line);
@@ -1145,7 +1159,7 @@ public final class Canvas {
         int w8 = Math.min(63, (width + 7) / 8);
         TextColor col = TextColor.color(maxLine, ((code >> 8) & 3) << 6 | w8, code & 255);
         int y = maxLine * LINE;
-        Glyph g = new Glyph(Kind.FX, 0, y, w8 * 8, 8, 8, Integer.MAX_VALUE, "curtain_" + (code >> 10), col, false, 0, 0, y, y + 8);
+        Glyph g = new Glyph(Kind.FX, 0, y, w8 * 8, 8, 8, Integer.MAX_VALUE, "curtain_" + (variant.startsWith("p") ? variant : variant + (code >> 10)), col, false, 0, 0, y, y + 8);
         g.line = maxLine;
         c.glyphs.add(g);
         return c;
@@ -1167,6 +1181,11 @@ public final class Canvas {
             if (g.color.red() != g.line) return "Vorhang zeigt auf die falsche Zeile";
             if (v >= 32) return "Vorhang-Bild " + v + " fehlt";
         }
+        Canvas c = new Canvas(390);
+        c.text(0, 0, "Test", NamedTextColor.WHITE, false);
+        Canvas s = c.withCurtainSlow(5000), st = c.withCurtainStill(0.55);
+        if (!s.glyphs.get(s.glyphs.size() - 1).chars.equals("curtain_s4")) return "Zeitlupen-Vorhang falsch benannt";
+        if (!st.glyphs.get(st.glyphs.size() - 1).chars.equals("curtain_p60")) return "stehender Vorhang falsch benannt";
         return null;
     }
 

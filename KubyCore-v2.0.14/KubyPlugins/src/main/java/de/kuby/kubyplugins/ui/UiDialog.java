@@ -98,6 +98,13 @@ public final class UiDialog {
         Double still = STILL.remove(p.getUniqueId());
         if (still != null && src != null) {
             Integer lines = LINES.get(dialog);
+            if (lines != null && !"bilder".equalsIgnoreCase(de.kuby.kubyplugins.KubyPlugins.get().getConfig().getString("ui.open-animation-art", "shader"))) {
+                // Vorhang im Shader, angehalten bei t: zeigt im Test-Client, dass der Shader den Vorhang wirklich zeichnet
+                Dialog d = Dialog.create(b -> b.empty().base(base(src, pad(src.withCurtainStill(still).build(p), lines, src.width())))
+                        .type(DialogType.serverLinks(BACK.get(dialog), 1, 100)));
+                p.showDialog(d);
+                return;
+            }
             p.showDialog(frame(src, still, lines == null ? 0 : lines, BACK.get(dialog)));
             return;
         }
@@ -137,7 +144,7 @@ public final class UiDialog {
             try {
                 // Startzeit: jetzt plus die halbe Ping-Zeit in Ticks (so lange braucht das Paket zum Client)
                 long tick = p.getWorld().getGameTime() + Math.round(Math.max(0, p.getPing()) / 100.0);
-                Canvas cur = src.withCurtain(tick);
+                Canvas cur = SLOW.remove(p.getUniqueId()) != null ? src.withCurtainSlow(tick) : src.withCurtain(tick);
                 Component body = pad(cur.build(p), lines, src.width());
                 Dialog d = Dialog.create(b -> b.empty().base(base(src, body)).type(DialogType.serverLinks(back, 1, 100)));
                 CANVAS.put(d, src);

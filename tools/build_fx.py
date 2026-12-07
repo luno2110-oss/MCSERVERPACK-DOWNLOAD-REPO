@@ -54,6 +54,7 @@ EFFECTS = {
 # Icons (Art 3): Name -> Funktion, die die Bilder liefert, und die Zeiten je Bild
 SIGNATURE = (255, 0, 254, 1)
 CURTAINS = 32
+CURTAIN_TICKS = 8
 
 
 def header(px, kind, margin, flags, color, phase):
@@ -239,10 +240,17 @@ def build(out):
         with open(os.path.join(tex, name + ".png.mcmeta"), "w", encoding="utf-8") as f:
             json.dump({"animation": {"frametime": 1}}, f)
     # Vorhang der Öffnen-Animation (Art 5): 32 stehende Bilder, Schalter = Startzeit Bits 10-14 (Canvas#withCurtain)
+    # Rand-Feld (2,0).g = Dauer in Ticks: curtain_<v> 8 Ticks, curtain_s<v> 80 Ticks (Zeitlupe für Test-Videos);
+    # curtain_p<n>: Dauer 0 = stehendes Zwischenbild, Schalter = Fortschritt in Prozent (n = 0, 10, ..., 100)
     for v in range(CURTAINS):
+        for name, ticks in (("curtain_%d", CURTAIN_TICKS), ("curtain_s%d", CURTAIN_TICKS * 10)):
+            img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+            header(img.load(), 5, ticks, v, "000000", 0.0)
+            img.save(os.path.join(tex, name % v + ".png"))
+    for n in range(0, 101, 10):
         img = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
-        header(img.load(), 5, 0, v, "000000", 0.0)
-        img.save(os.path.join(tex, "curtain_%d.png" % v))
+        header(img.load(), 5, 0, n, "000000", 0.0)
+        img.save(os.path.join(tex, "curtain_p%d.png" % n))
     for name, (fn, n, times) in ICONS.items():
         icon_strip(fn, n).save(os.path.join(tex, name + ".png"))
         with open(os.path.join(tex, name + ".png.mcmeta"), "w", encoding="utf-8") as f:

@@ -4,7 +4,7 @@
 // Normale Zeichen bleiben genau wie in Vanilla. Ein Effekt ist ein Sprite-Objekt (kuby:block/fx/...) im Text,
 // erkannt an der Kennung im Sprite-Pixel (0,0). Die Vertex-Farbe traegt die Lage: R = dy + 128, G = Breite / 2,
 // B = Hoehe / 2. Pixel (1,0) ist die Uhr (sin, cos), (2,0) Art, Rand, Schalter, (3,0) die Farbe, (4,0) die zweite Farbe (Neon-Verlauf).
-// Art 5 (Vorhang, Oeffnen-Animation v2.07) liest die Farbe anders: R = Zeilen bis zum oberen Rand des Menues (je 9 px),
+// Art 5 (Vorhang, Oeffnen-Animation v2.07; Rand (2,0).g = Dauer in Ticks) liest die Farbe anders: R = Zeilen bis zum oberen Rand des Menues (je 9 px),
 // G = Breite / 8 (Bits 0-5) und Startzeit Bits 8-9 (Bits 6-7), B = Startzeit Bits 0-7; Schalter (2,0).b = Startzeit Bits 10-14.
 // Die Zeit kommt aus GameTime (Globals, im Client je Bild mit Teil-Tick): der Vorhang laeuft mit voller Bildrate.
 
@@ -75,8 +75,9 @@ void main() {
             pos.xy = boxTopLeft + local;
             // vergangene Ticks seit dem Senden (Spielzeit laeuft je Tag bis 24000 und faengt dann neu an)
             float el = mod(GameTime * 24000.0 - float(code) + 48000.0, 24000.0);
-            // etwas zu frueh angekommen (Uhr des Clients knapp hinterher): noch ganz zu, sonst Fortschritt in 8 Ticks
-            float prog = el > 23980.0 ? 0.0 : el / 8.0;
+            // etwas zu frueh angekommen (Uhr des Clients knapp hinterher): noch ganz zu, sonst Fortschritt in kind.g Ticks
+            // (8, Zeitlupe 80); kind.g = 0: stehendes Bild, Fortschritt kind.b Prozent
+            float prog = kind.g == 0 ? float(kind.b) / 100.0 : (el > 23980.0 ? 0.0 : el / float(kind.g));
             fxType = 5;
             fxParam = vec4(size, prog, 0.0);
             fxLocal = local;

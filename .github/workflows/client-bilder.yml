@@ -226,7 +226,7 @@ jobs:
           sleep 2
           # Öffnen-Animation (v2.07): Hauptmenü baut sich auf (Kästen, dann Welle über Icons und Text), Video mit 30 fps;
           # zweimal in normaler Geschwindigkeit (2 Ticks je Bild), mit Pause dazwischen (wer dasselbe Menü sofort wieder
-          # öffnet, bekommt keine Animation), dann einmal in Zeitlupe (10 Ticks je Bild), weil der Software-Client nur
+          # öffnet, bekommt keine Animation), dann einmal in Zeitlupe (Shader-Vorhang 4 s statt 0,4 s), weil der Software-Client nur
           # wenige Bilder pro Sekunde zeichnet
           ffmpeg -loglevel error -y -f x11grab -framerate 30 -video_size 1600x900 -i :99 -t 22 -c:v libx264 -preset ultrafast \
             -crf 26 -pix_fmt yuv420p -vf scale=1280:720 "shots/video_menue_oeffnen.mp4" > /dev/null 2>&1 &
@@ -241,10 +241,10 @@ jobs:
           xdotool key Escape 2>/dev/null || true
           sleep 5
           echo "kubytest menu Kamera x10" >&3
-          sleep 4
+          sleep 6
           xdotool key Escape 2>/dev/null || true
           sleep 1.5
-          # die Zwischenbilder einzeln und stehend (der Software-Client ist zu langsam, um 50-ms-Bilder im Video zu zeigen)
+          # die Zwischenbilder einzeln und stehend (Shader-Vorhang angehalten bei t; der Software-Client ist zu langsam für 60 fps)
           for t in 0.0 0.3 0.55 0.8; do echo "kubytest menu Kamera $t" >&3; sleep 2.5; shot "41_menue_bild_$t"; done
           xdotool key Escape 2>/dev/null || true
           sleep 1
