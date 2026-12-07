@@ -108,15 +108,17 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     einem Kasten, die 12 Kacheln in drei Spalten (Fisch-Markt und „So geht's“ sind jetzt auch Kacheln), „» Zur
     Angel-Zone“ als Link im Kopf. Beste Serie und Schätze stehen im Tooltip des Profils. Das Menü ist jetzt im
     Selbsttest (Scroll-Prüfung). CI grün: 640 Dialoge, 0 Fehler, 0 von 550 Menüs scrollen
-  - [~] **Pause-Menü (Esc) wie in der Referenz** (Bild des Besitzers 07.12.): KUBY-Logo groß über den Knöpfen,
+  - [x] **Pause-Menü (Esc) wie in der Referenz** (Bild des Besitzers 07.12.): KUBY-Logo groß über den Knöpfen,
     Knöpfe „Weiter auf Kuby“ und „Bis bald auf Kuby!“, darunter ein goldener Kasten „TRITT UNSEREM DISCORD BEI – für
     Events, Updates und Vorteile!“, Überschrift „Spielmenü“ ausgeblendet. Nur Resourcepack (Sprachdatei und
     Standard-Schrift, `tools/build_pause_menu.py`): Logo und Banner sind Schriftzeichen am Text des obersten und des
     untersten Knopfs und sitzen deshalb bei jeder Fenstergröße direkt über bzw. unter den Knöpfen. Logo aus dem
     Hub-Logo, „HUB“ entfernt (`tools/assets/pause/kuby_word.png`). Deutsch und Englisch
-    - [ ] Client-CI-Bild `43_pausemenue` ansehen: zeichnet Minecraft Logo und Banner außerhalb der Knöpfe?
-    - [ ] Discord-Banner ist nur ein Bild (Knöpfe im Pause-Menü kann ein Pack nicht hinzufügen); der Link kommt
-      über den vorhandenen Knopf „Server-Links“, falls der Server dort Discord einträgt
+    - [x] Client-CI-Bild `43_pausemenue` (echter Client 1.21.11): Logo über den Knöpfen und Banner darunter werden
+      gezeichnet, nichts abgeschnitten
+    - [ ] Discord-Banner ist nur ein Bild (Knöpfe im Pause-Menü kann ein Pack nicht hinzufügen). Möglich: der
+      Server schickt Server-Links (Paper ServerLinks), dann zeigt das Pause-Menü statt „Fehler melden“ den Knopf
+      „Server-Links …“ mit Discord
     - [ ] Besitzer schaut es im Spiel an (Esc drücken)
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
