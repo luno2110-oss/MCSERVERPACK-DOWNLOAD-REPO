@@ -110,11 +110,27 @@ public final class MainScreen {
 
     /** Menü eines Modus: Kopf-Grafik und Farbe des Modus (null = Standard). */
     public record View(String player, String mode, long coins, long jewels, List<Quick> quick, List<Section> sections,
-                       List<Quick> footer, KitData.Sprite head, TextColor modeColor) {
+                       List<Quick> footer, KitData.Sprite head, TextColor modeColor, int tab, int page,
+                       java.util.function.BiFunction<Integer, Integer, Consumer<Player>> go) {
         public View(String player, String mode, long coins, long jewels, List<Quick> quick, List<Section> sections, List<Quick> footer) {
             this(player, mode, coins, jewels, quick, sections, footer, null, null);
         }
+
+        public View(String player, String mode, long coins, long jewels, List<Quick> quick, List<Section> sections,
+                    List<Quick> footer, KitData.Sprite head, TextColor modeColor) {
+            this(player, mode, coins, jewels, quick, sections, footer, head, modeColor, 0, 0, null);
+        }
+
+        /** Gleiche Ansicht auf Reiter tab, Seite page. */
+        public View at(int tab, int page) {
+            return new View(player, mode, coins, jewels, quick, sections, footer, head, modeColor, tab, page, go);
+        }
     }
+
+    /** Kacheln je Reiter-Seite: drei Reihen zu vier passen mit Schnellknöpfen, Reitern und Fußleiste ohne Scrollen. */
+    static final int PER_PAGE = 12;
+    /** Gewählter Reiter je Spieler {Reiter, Seite}: /menu öffnet wieder dort. */
+    private static final java.util.Map<java.util.UUID, int[]> TAB = new java.util.concurrent.ConcurrentHashMap<>();
 
     private final KubyPlugins plugin;
 
@@ -129,7 +145,15 @@ public final class MainScreen {
             new MainMenu(plugin).open(p);
             return;
         }
-        UiDialog.show(p, canvas(view(p)), 330);
+        int[] st = TAB.getOrDefault(p.getUniqueId(), new int[2]);
+        View v = view(p);
+        v = new View(v.player(), v.mode(), v.coins(), v.jewels(), v.quick(), v.sections(), v.footer(), v.head(), v.modeColor(),
+                st[0], st[1], (t, pg) -> pl -> {
+                    de.kuby.kubyplugins.util.Sfx.play(plugin, pl, de.kuby.kubyplugins.util.Sfx.Kind.CLICK);
+                    TAB.put(pl.getUniqueId(), new int[]{t, pg});
+                    open(pl);
+                });
+        UiDialog.show(p, canvas(v), 288);
     }
 
     /** Erst den Dialog schließen, dann öffnen (Truhen und andere Dialoge). */
@@ -255,29 +279,48 @@ public final class MainScreen {
         c.icon(372 - jw - 20, 28, KitData.Icon.EMERALD, false);
 
         // Schnellknöpfe
-        int y = 60;
+        int y = 58;
         quickRow(c, y, v.quick(), WHITE);
-        y += 22 + 8;
+        y += 22 + 6;
 
-        // Bereiche mit Kacheln (4 je Reihe)
-        for (Section s : v.sections()) {
-            c.text(2, y, Canvas.caps(s.title()), s.color(), true);
-            c.line(4 + Canvas.width(Canvas.caps(s.title()), true) + 4, y + 3, W - 8 - Canvas.width(Canvas.caps(s.title()), true) - 4,
-                    s.color());
-            y += 12;
-            int i = 0;
-            for (Tile t : s.tiles()) {
+        // v2.07: Bereiche als Reiter (vorher untereinander, das echte Menü war bis zu 460 px hoch und scrollte)
+        List<Section> secs = v.sections().stream().filter(s -> !s.tiles().isEmpty()).toList();
+        int tab = secs.isEmpty() ? 0 : Math.max(0, Math.min(v.tab(), secs.size() - 1));
+        Section cur = secs.isEmpty() ? null : secs.get(tab);
+        int pages = cur == null ? 1 : Canvas.pages(cur.tiles().size(), PER_PAGE);
+        int page = cur == null ? 0 : Canvas.clampPage(v.page(), cur.tiles().size(), PER_PAGE);
+        int pagerW = pages > 1 ? 88 : 0;
+        int n = Math.max(1, secs.size());
+        int tw = (W - pagerW - (n - 1) * GAP) / n;
+        for (int i = 0; i < secs.size(); i++) {
+            Section s = secs.get(i);
+            int x = i * (tw + GAP);
+            boolean on = i == tab;
+            String label = Canvas.fit(s.title() + " · " + s.tiles().size(), true, tw - 12);
+            c.smallButton(x, y, tw, on ? KitData.Small.GOLD_ON : KitData.Small.DARK, label, on ? DARK : s.color(), true);
+            if (!on && v.go() != null) c.action(x, y, tw, KitData.SMALL_H, v.go().apply(i, 0), s.title());
+            if (!on && s.tiles().stream().anyMatch(Tile::alert)) c.sprite(x + tw - 12, y - 7, KitData.Sprite.HB_ALERT);
+        }
+        if (pages > 1 && v.go() != null) {
+            int t0 = tab;
+            c.pagerCompact(W, y, page, pages, pg -> v.go().apply(t0, pg), CREAM);
+        }
+        y += KitData.SMALL_H + 6;
+        if (cur != null) {
+            List<Tile> tiles = Canvas.slice(cur.tiles(), page, PER_PAGE);
+            for (int i = 0; i < tiles.size(); i++) {
+                Tile t = tiles.get(i);
                 int x = (i % 4) * (TW + GAP), ty = y + (i / 4) * (TH + GAP);
-                c.box(x, ty, TW, TH, s.box(), Canvas.Z_BUTTON);
+                c.box(x, ty, TW, TH, cur.box(), Canvas.Z_BUTTON);
                 if (t.art() != null) c.sprite(x + (TW - t.art().width) / 2, ty + 3 + (32 - t.art().height) / 2, t.art());
                 else c.icon(x + (TW - 32) / 2, ty + 3, t.icon(), true, Icons.tint(t.icon()));
                 c.textCenter(x + TW / 2, ty + 35, Canvas.fit(t.name(), true, TW - 8), CREAM, true);
                 c.action(x, ty, TW, TH, t.click(), t.name() + " · " + t.desc());
                 if (t.alert()) c.sprite(x + TW - 15, ty - 6, KitData.Sprite.HB_ALERT);
-                i++;
             }
-            y += ((s.tiles().size() + 3) / 4) * (TH + GAP) + 6;
         }
+        // feste Höhe: die Fußleiste steht bei jedem Reiter an derselben Stelle
+        y += 3 * (TH + GAP) + 3;
         // Fußleiste
         quickRow(c, y, v.footer(), GOLD);
         return c;

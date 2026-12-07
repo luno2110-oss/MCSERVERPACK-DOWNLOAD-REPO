@@ -338,7 +338,7 @@ public final class SurvivalHelp {
         int i = Math.floorMod(index, size);
         Page page = PAGES.get(i);
         if (plugin.uiPack().active(p)) {
-            UiDialog.show(p, screen(i, actions(plugin)), 300);
+            UiDialog.show(p, screen(i, actions(plugin)), 288);
             return;
         }
         Page prev = PAGES.get(Math.floorMod(i - 1, size));
@@ -351,7 +351,7 @@ public final class SurvivalHelp {
     }
 
     private static void overview(KubyPlugins plugin, Player p) {
-        UiDialog.show(p, overview(actions(plugin)), 300);
+        UiDialog.show(p, overview(actions(plugin)), 288);
     }
 
     private static Actions actions(KubyPlugins plugin) {
@@ -427,10 +427,6 @@ public final class SurvivalHelp {
      * Kastenhöhe wie in der Referenz: der Inhalt wird auf ganze 9-px-Textzeilen aufgerundet, dazu 7 px Rand.
      * Beispiel: 5 Zeilen in 3 Punkten = 24 + 55 + 6 = 85 → 10 Zeilen → 97 px.
      */
-    private static int rowsHeight(int content) {
-        return 9 * ((content + 8) / 9) + 7;
-    }
-
     /**
      * Umbruch wie in der Referenz: geschätzte Breite (Ui.width) höchstens 360 px. Damit brechen alle Zeilen genau an
      * denselben Stellen um wie in den Referenz-Screenshots.
@@ -484,19 +480,20 @@ public final class SurvivalHelp {
             for (int j = 0; j < w.size(); j++) {
                 rows.add(new int[]{ly, j == 0 ? 1 : 0});
                 texts.add(w.get(j));
-                ly += 11;
+                ly += 10;
             }
         }
-        int h = rowsHeight(24 + 11 * rows.size() + 3 * (page.how().size() - 1));
+        // v2.07: Zeilen 10 statt 11, Kästen ohne Aufrunden, Abstände 5: jede Seite passt ohne Scrollen
+        int h = 24 + 10 * rows.size() + 3 * (page.how().size() - 1) + 3;
         c.box(0, y, W, h, body);
         c.text(9, y + 10, "SO GEHT'S", t.accent, true);
         for (int k = 0; k < rows.size(); k++) {
             if (rows.get(k)[1] == 1) c.text(10, rows.get(k)[0], "•", t.accent, false);
             c.text(21, rows.get(k)[0], texts.get(k), LIGHT, false);
         }
-        y += h + 11;
+        y += h + 5;
         if (!page.commands().isEmpty()) {
-            h = rowsHeight(22 + 11 * page.commands().size());
+            h = 22 + 10 * page.commands().size() + 3;
             c.box(0, y, W, h, body);
             c.text(9, y + 10, "BEFEHLE", t.accent, true);
             // Beschreibung direkt hinter dem längsten Befehl der Seite (Referenz: 11 px Abstand)
@@ -505,10 +502,10 @@ public final class SurvivalHelp {
             col = Math.min(12 + col + 11, 200);
             for (int k = 0; k < page.commands().size(); k++) {
                 String[] cmd = page.commands().get(k);
-                c.text(12, y + 24 + 11 * k, Canvas.fit(cmd[0], false, col - 23), CMD, false);
-                c.text(col, y + 24 + 11 * k, Canvas.fit(cmd[1], false, W - col - 12), LIGHT, false);
+                c.text(12, y + 24 + 10 * k, Canvas.fit(cmd[0], false, col - 23), CMD, false);
+                c.text(col, y + 24 + 10 * k, Canvas.fit(cmd[1], false, W - col - 12), LIGHT, false);
             }
-            y += h + 9;
+            y += h + 5;
         }
         Page prev = PAGES.get(Math.floorMod(i - 1, size));
         Page next = PAGES.get(Math.floorMod(i + 1, size));
@@ -534,22 +531,22 @@ public final class SurvivalHelp {
         c.text(40, 15, "HILFE", TextColor.color(0x64C0FF), true);
         c.text(40, 28, "Alles über Survival · klick auf ein Thema", GRAY, false);
         c.textRight(W - 12, 21, PAGES.size() + " Themen", GRAY, false);
-        int cols = 4, gap = 3, tw = (W - gap * (cols - 1)) / cols, th = 24, top = 54;
+        int cols = 4, gap = 3, tw = (W - gap * (cols - 1)) / cols, th = 22, top = 54; // 22 + 2: alle Themen ohne Scrollen
         for (int i = 0; i < PAGES.size(); i++) {
             Page page = PAGES.get(i);
             int x = (i % cols) * (tw + gap) + (i % cols == cols - 1 ? W - (cols * tw + gap * (cols - 1)) : 0);
-            int y = top + (i / cols) * (th + 3);
+            int y = top + (i / cols) * (th + 2);
             c.box(x, y, tw, th, box(page.theme()));
             c.smallIcon(x + 3, y + 3, page.icon());
             // zu lange Namen ("Juwelen & Shop") auf den ersten Teil kürzen
             String label = page.nav();
             int room = tw - 26;
             if (Canvas.width(label, false) > room && label.contains(" & ")) label = label.substring(0, label.indexOf(" & "));
-            c.text(x + 23, y + 9, Canvas.fit(label, false, room), LIGHT, false);
+            c.text(x + 23, y + 8, Canvas.fit(label, false, room), LIGHT, false);
             c.action(x, y, tw, th, a.page(i), page.subtitle());
         }
         int rows = (PAGES.size() + cols - 1) / cols;
-        c.textCenter(W / 2, top + rows * (th + 3) + 4, "Tipp: /hilfe <Thema> öffnet ein Thema direkt", GRAY, false);
+        c.textCenter(W / 2, top + rows * (th + 2) + 3, "Tipp: /hilfe <Thema> öffnet ein Thema direkt", GRAY, false);
         return c;
     }
 

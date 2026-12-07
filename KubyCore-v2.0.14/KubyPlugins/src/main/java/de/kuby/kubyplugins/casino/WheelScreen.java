@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  */
 public final class WheelScreen {
 
-    public static final int W = 390, HEIGHT = 310;
+    public static final int W = 390, HEIGHT = 288;
     public static final Key FONT = Key.key("kuby", "wheel");
     /** Schrift kuby:wheel: Bild i des Casino-Rads = E000 + i, SMP-Rad = E040 + i, Nadel k = E080 + k. */
     public static final char CASINO_BASE = '', SMP_BASE = '', NEEDLE_BASE = '', BACK = '', FWD = '';
@@ -107,14 +107,15 @@ public final class WheelScreen {
         TextColor accent = casino ? GOLD : TEAL;
         Canvas c = new Canvas(W).heading(casino ? "Glücksrad · Casino" : "Glücksrad · SMP", accent);
         // Kopf: Schriftzug, Untertitel, Serie
-        c.box(0, 0, W, 46, KitData.Box.CASINO_DARK);
+        // v2.07: 288 hoch, damit es mit dem Zurück-Knopf ohne Scrollen passt (Kaufleiste rechts unter dem Dreh-Knopf)
+        c.box(0, 0, W, 42, KitData.Box.CASINO_DARK);
         c.headline(10, 9, "GLÜCKS|RAD", GOLD);
         c.text(10, 31, Canvas.fit((casino ? "Casino" : "SMP") + (v.freePer() > 1 ? " · Legend: " + v.freePer() + " Drehs je " + v.hours() + " h"
                 : " · alle " + v.hours() + " h ein Gratis-Dreh"), false, 196), v.freePer() > 1 ? LIGHT : SUB, false);
         streak(c, v);
         // links: das Rad
-        c.box(0, 50, 172, 156, KitData.Box.CASINO_DARK);
-        c.sprite(22, 54, casino ? KitData.Sprite.WH_UI_CASINO : KitData.Sprite.WH_UI_SMP);
+        c.box(0, 45, 172, 156, KitData.Box.CASINO_DARK);
+        c.sprite(22, 49, casino ? KitData.Sprite.WH_UI_CASINO : KitData.Sprite.WH_UI_SMP);
         // links unten: letzter Gewinn oder letzte Gewinner
         bottomLeft(c, v);
         // rechts: Felder mit Chance
@@ -126,20 +127,20 @@ public final class WheelScreen {
         return c;
     }
 
-    /** Kaufleiste (v2.07): Extra-Dreh und Goldener Dreh (Gewinn x2, goldenes Rad mit Glitzer) für Juwelen. */
+    /** Kaufleiste (v2.07): Extra-Dreh und Goldener Dreh (Gewinn x2, goldenes Rad mit Glitzer) für Juwelen, rechts unten. */
     private static void shop(Canvas c, View v, Actions a) {
-        int y = 282, w = (W - 6) / 2;
+        int x0 = 178, y = 249, w = (W - x0 - 4) / 2;
         boolean canN = v.jewels() >= v.priceSpin(), canG = v.jewels() >= v.priceGold();
-        c.box(0, y, w, 26, KitData.Box.JS_VIOLET, 1);
-        c.text(8, y + 4, "EXTRA-DREH" + (v.bought() > 0 ? " (" + v.bought() + " gekauft)" : ""), WHITE, true);
-        c.text(8, y + 15, Canvas.fit(v.priceSpin() + " Juwelen · sofort drehen", false, w - 16), canN ? DESC : SUB, false);
-        if (a != null && a.buy(false) != null) c.action(0, y, w, 26, a.buy(false), tip("Extra-Dreh",
+        c.box(x0, y, w, 26, KitData.Box.JS_VIOLET, 1);
+        c.text(x0 + 7, y + 4, Canvas.fit("EXTRA-DREH" + (v.bought() > 0 ? " (" + v.bought() + ")" : ""), true, w - 14), WHITE, true);
+        c.text(x0 + 7, y + 15, Canvas.fit(v.priceSpin() + " Juwelen", false, w - 14), canN ? DESC : SUB, false);
+        if (a != null && a.buy(false) != null) c.action(x0, y, w, 26, a.buy(false), tip("Extra-Dreh",
                 "Ein weiterer Dreh für " + v.priceSpin() + " Juwelen, ohne auf die Wartezeit zu warten. Stehst du am großen Rad im Casino,"
                         + " dreht es dort. Deine Juwelen: " + v.jewels() + ".", canN ? "Klick: kaufen und drehen" : "Dir fehlen Juwelen"));
         int x = W - w;
         c.box(x, y, w, 26, KitData.Box.JS_GOLD, 1);
-        c.text(x + 8, y + 4, "★ GOLDENER DREH" + (v.boughtGold() > 0 ? " (" + v.boughtGold() + ")" : ""), LIGHT, true);
-        c.text(x + 8, y + 15, Canvas.fit(v.priceGold() + " Juwelen · Gewinn x2", false, w - 16), canG ? WHITE : SUB, false);
+        c.text(x + 7, y + 4, Canvas.fit("★ GOLD-DREH" + (v.boughtGold() > 0 ? " (" + v.boughtGold() + ")" : ""), true, w - 14), LIGHT, true);
+        c.text(x + 7, y + 15, Canvas.fit(v.priceGold() + " Juwelen · x2", false, w - 14), canG ? WHITE : SUB, false);
         if (a != null && a.buy(true) != null) c.action(x, y, w, 26, a.buy(true), tip("Goldener Dreh",
                 "Das Rad wird golden, Glitzer überall – und jeder Gewinn zählt doppelt. " + v.priceGold() + " Juwelen."
                         + " Deine Juwelen: " + v.jewels() + ".", canG ? "Klick: kaufen und drehen" : "Dir fehlen Juwelen"));
@@ -173,18 +174,18 @@ public final class WheelScreen {
     }
 
     private static void bottomLeft(Canvas c, View v) {
-        int y = 210;
+        int y = 204;
         Win win = v.win();
         if (win != null) {
             KitData.Box b = win.jackpot() || win.gold() ? KitData.Box.JS_GOLD : KitData.Box.JS_GREEN;
-            c.box(0, y, 172, 66, b);
-            c.textCenter(86, y + 8, win.jackpot() ? "HAUPTGEWINN!" : win.gold() ? "GOLD-DREH!" : "GEWONNEN!", win.jackpot() || win.gold() ? LIGHT : GREEN, true);
+            c.box(0, y, 172, 60, b);
+            c.textCenter(86, y + 7, win.jackpot() ? "HAUPTGEWINN!" : win.gold() ? "GOLD-DREH!" : "GEWONNEN!", win.jackpot() || win.gold() ? LIGHT : GREEN, true);
             List<String> lines = Canvas.wrap(win.text().replaceFirst("^GOLD-DREH: ", ""), 156);
-            for (int i = 0; i < Math.min(3, lines.size()); i++) c.textCenter(86, y + 22 + 11 * i, lines.get(i), WHITE, i == 0);
+            for (int i = 0; i < Math.min(3, lines.size()); i++) c.textCenter(86, y + 20 + 11 * i, lines.get(i), WHITE, i == 0);
             return;
         }
-        c.box(0, y, 172, 66, KitData.Box.CASINO_DARK);
-        c.text(8, y + 6, "LETZTE GEWINNER", GOLD, true);
+        c.box(0, y, 172, 60, KitData.Box.CASINO_DARK);
+        c.text(8, y + 5, "LETZTE GEWINNER", GOLD, true);
         if (v.winners().isEmpty()) {
             c.text(8, y + 20, "Noch niemand – du?", SUB, false);
             return;
@@ -195,13 +196,13 @@ public final class WheelScreen {
             boolean big = p.length > 4 && ("1".equals(p[3]) || "1".equals(p[4]));
             String name = Canvas.fit(p[0], false, 62);
             int nw = Canvas.width(name, false);
-            c.text(8, y + 19 + 11 * i, name, DESC, false);
-            c.text(8 + nw + 4, y + 19 + 11 * i, Canvas.fit(p[1], big, 156 - nw - 4), big ? LIGHT : WHITE, big);
+            c.text(8, y + 17 + 10 * i, name, DESC, false);
+            c.text(8 + nw + 4, y + 17 + 10 * i, Canvas.fit(p[1], big, 156 - nw - 4), big ? LIGHT : WHITE, big);
         }
     }
 
     private static void fieldList(Canvas c, View v, TextColor accent) {
-        int x = 178, y = 50, w = W - x;
+        int x = 178, y = 45, w = W - x;
         c.box(x, y, w, 172, KitData.Box.CASINO_DARK);
         c.text(x + 8, y + 6, "GEWINNE", accent, true);
         c.textRight(W - 8, y + 6, v.nextGold() ? "doppelt beim Gold-Dreh" : "Chance", v.nextGold() ? LIGHT : SUB, false);
@@ -223,7 +224,7 @@ public final class WheelScreen {
     }
 
     private static void action(Canvas c, View v, Actions a) {
-        int x = 178, y = 226, w = W - x;
+        int x = 178, y = 220, w = W - x;
         if (v.spinning()) {
             c.box(x, y, w, 26, KitData.Box.JS_GRAY, 1);
             c.textCenter(x + w / 2, y + 9, "Das Rad dreht …", DESC, false);
@@ -253,10 +254,13 @@ public final class WheelScreen {
             if (a != null) c.action(x, y, w, 26, a.refresh(), tip("Wartezeit", "Komm wieder, wenn die Zeit um ist. Du bekommst eine Nachricht, sobald dein Rad bereit ist."
                     + (v.streak() > 0 ? " Dreh vor Ablauf der Serie, sonst beginnt sie von vorn." : ""), "Klick: aktualisieren"));
         }
-        int by = 258;
+        // links unter den Gewinnern
+        int by = 267;
+        x = 0;
+        w = 172;
         if (v.hasStage()) {
             c.box(x, by, w, 18, KitData.Box.JS_GOLD, 1);
-            c.textCenter(x + w / 2, by + 5, "Zum großen Rad im Casino ›", LIGHT, true);
+            c.textCenter(x + w / 2, by + 5, Canvas.fit("Zum großen Rad im Casino ›", true, w - 8), LIGHT, true);
             if (a != null) c.action(x, by, w, 18, a.casino(), tip("Großes Rad", "Im Casino steht das Rad auf der Bühne: Rechtsklick aufs Rad, alle sehen deinen Gewinn. Gleiche Wartezeit wie hier.", "Klick: zum Casino"));
         } else {
             c.textCenter(x + w / 2, by + 4, Wheel.SKYBLOCK.equals(v.wheel()) ? "Gewinne gelten in Skyblock" : Wheel.SMP.equals(v.wheel()) ? "Gewinne gelten in SMP" : "Gewinne gelten in Survival", SUB, false);

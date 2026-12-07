@@ -105,9 +105,9 @@ public final class DailyScreens {
         c.textRight(378, 24, Canvas.caps("Tage"), MIST, false);
         c.bar(318, 36, 60, n == 0 ? 0 : v.done() / (double) n, KitData.Fill.CYAN);
 
-        // 30 Felder in 6 Spalten
-        int cols = 6, cw = (W - (cols - 1) * 3) / cols, ch = 40;
-        int y = 60;
+        // 30 Felder in 6 Spalten (37 hoch: mit Zurück-Knopf ohne Scrollen)
+        int cols = 6, cw = (W - (cols - 1) * 3) / cols, ch = 37;
+        int y = 58;
         int today = v.canClaim() ? v.done() + 1 : -1;
         for (int i = 0; i < n; i++) {
             int day = i + 1;
@@ -121,18 +121,18 @@ public final class DailyScreens {
             else c.text(x + 7, dy + 7, label, head, false);
             String reward = Msg.coins(v.rewards()[i]) + "$";
             if (done) {
-                c.text(x + 7, dy + 20, Canvas.fit(reward, true, cw - 14), MIST, true);
+                c.text(x + 7, dy + 19, Canvas.fit(reward, true, cw - 14), MIST, true);
                 c.textRight(x + cw - 7, dy + 7, "✔", GREEN, true);
             } else if (now) {
-                c.text(x + 7, dy + 20, Canvas.fit(reward, true, cw - 14), GOLD, true);
+                c.text(x + 7, dy + 19, Canvas.fit(reward, true, cw - 14), GOLD, true);
                 c.action(x, dy, cw, ch, v.claim(), "Tag " + day + " abholen");
             } else {
-                c.textFlat(x + 7, dy + 20, Canvas.fit(reward, true, cw - 14), INK, true);
+                c.textFlat(x + 7, dy + 19, Canvas.fit(reward, true, cw - 14), INK, true);
             }
-            if (bonus) c.icon(x + cw - 20, dy + 20, KitData.Icon.EMERALD, false);
-            if (i < v.keys().length && v.keys()[i]) c.icon(x + cw - (bonus ? 36 : 20), dy + 20, KitData.Icon.BP_KEY, false);
+            if (bonus) c.icon(x + cw - 20, dy + 19, KitData.Icon.EMERALD, false);
+            if (i < v.keys().length && v.keys()[i]) c.icon(x + cw - (bonus ? 36 : 20), dy + 19, KitData.Icon.BP_KEY, false);
         }
-        y += ((n + cols - 1) / cols) * (ch + 3) + 5;
+        y += ((n + cols - 1) / cols) * (ch + 3) + 4;
         if (v.canClaim()) {
             c.button(0, y, W, KitData.Button.GREEN);
             String t = "Heute abholen: Tag " + today + " · " + Msg.coins(v.rewards()[today - 1]) + "$";

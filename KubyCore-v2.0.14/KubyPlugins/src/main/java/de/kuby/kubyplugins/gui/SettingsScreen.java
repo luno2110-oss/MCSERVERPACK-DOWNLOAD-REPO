@@ -303,7 +303,8 @@ public final class SettingsScreen {
         // Inhalt
         Look look = Look.values()[v.tab().ordinal()];
         int rows = Math.max(1, (v.tiles().size() + 1) / 2);
-        int boxH = 33 + rows * 27;
+        // unten 6 statt 9 Rand und 6 statt 12 Abstand: fünf Reihen passen so mit dem Zurück-Knopf ohne Scrollen
+        int boxH = 30 + rows * 27;
         c.box(0, BOX_Y, W, boxH, look.box);
         c.smallIcon(9 + (16 - (look.section.advance - 1)) / 2, 97 + (16 - look.section.height) / 2, look.section);
         c.text(30, 101, Canvas.caps(look.label(en)), look.color, true);
@@ -331,7 +332,7 @@ public final class SettingsScreen {
         }
 
         // unten
-        int by = BOX_Y + boxH + 12;
+        int by = BOX_Y + boxH + 6;
         bottom(c, 0, by, "Sprache · Language", en ? "Open own page" : "Eigene Seite öffnen",
                 a == null ? null : a.language(), languageTip(v, en));
         String tr = en ? "Auto-translate · " + (v.translate() ? "On" : "Off") : "Auto-Übersetzen · " + (v.translate() ? "An" : "Aus");

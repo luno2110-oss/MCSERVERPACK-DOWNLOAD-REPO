@@ -196,13 +196,13 @@ public final class SupportScreen {
         }
         y += bh + 3;
 
-        // Bestenliste, Discord-Ticket
-        row(c, y, KitData.Box.SU_GOLD, KitData.Sprite.SU_TROPHY, "Bestenliste", "Die Top 10 Helfer", GOLD);
-        c.action(0, y, W, 32, a.board(true), "Bestenliste ansehen");
-        y += 36;
-        row(c, y, KitData.Box.SU_NAVY, KitData.Sprite.SU_DISCORD, "Discord-Ticket", "Reports, Strafen, Entbannung", NAVY);
+        // Bestenliste, Discord-Ticket nebeneinander (v2.07: passt so mit dem Zurück-Knopf ohne Scrollen)
+        int hw = (W - 4) / 2;
+        row(c, 0, y, hw, KitData.Box.SU_GOLD, KitData.Sprite.SU_TROPHY, "Bestenliste", "Die Top 10 Helfer", GOLD);
+        c.action(0, y, hw, 32, a.board(true), "Bestenliste ansehen");
+        row(c, W - hw, y, hw, KitData.Box.SU_NAVY, KitData.Sprite.SU_DISCORD, "Discord-Ticket", "Reports, Strafen, Entbannung", NAVY);
         if (h.discordUrl() != null && !h.discordUrl().isBlank()) {
-            c.actionUrl(0, y, W, 32, h.discordUrl(), Component.text()
+            c.actionUrl(W - hw, y, hw, 32, h.discordUrl(), Component.text()
                     .append(Component.text(I18n.ctx("Für Reports und Strafen: Discord-Ticket."), NamedTextColor.WHITE))
                     .append(Component.newline())
                     .append(Component.text(I18n.ctx("Klick"), NamedTextColor.YELLOW))
@@ -224,12 +224,12 @@ public final class SupportScreen {
     }
 
     /** Zeile 32 hoch: Grafik, Titel fett, Untertitel grau, Pfeil rechts. */
-    private static void row(Canvas c, int y, KitData.Box box, KitData.Sprite icon, String title, String sub, TextColor color) {
-        c.box(0, y, W, 32, box);
-        c.sprite(10, y + 8, icon);
-        c.text(34, y + 6, title, color, true);
-        c.text(34, y + 18, sub, GRAY, false);
-        c.text(376, y + 12, "›", color, true);
+    private static void row(Canvas c, int x, int y, int w, KitData.Box box, KitData.Sprite icon, String title, String sub, TextColor color) {
+        c.box(x, y, w, 32, box);
+        c.sprite(x + 10, y + 8, icon);
+        c.text(x + 34, y + 6, Canvas.fit(title, true, w - 34 - 18), color, true);
+        c.text(x + 34, y + 18, Canvas.fit(sub, false, w - 34 - 18), GRAY, false);
+        c.text(x + w - 14, y + 12, "›", color, true);
     }
 
     // =================================================================================================================
@@ -264,7 +264,7 @@ public final class SupportScreen {
         toggle(c, 248, "Woche", b.week(), a.board(true));
         toggle(c, 316, "Gesamt", !b.week(), a.board(false));
         for (int i = 0; i < 10; i++) {
-            int y = 48 + 27 * i;
+            int y = 48 + 24 * i; // 24 statt 27: Liste und Fußzeile passen ohne Scrollen
             c.box(0, y, W, 20, i < 3 ? RANK_BOX[i] : KitData.Box.SU_LB_GRAY);
             TextColor rc = i < 3 ? RANK_COLOR[i] : GRAY;
             c.textRight(34, y + 6, "#" + (i + 1), rc, true);
@@ -277,8 +277,8 @@ public final class SupportScreen {
                 c.textRight(376, y + 6, p.points() + (p.points() == 1 ? " Punkt" : " Punkte"), rc, true);
             }
         }
-        c.box(0, 327, W, 20, KitData.Box.SU_FOOTER);
-        c.text(12, 333, Canvas.fit(b.footer(), false, 366), BODY, false);
+        c.box(0, 290, W, 20, KitData.Box.SU_FOOTER);
+        c.text(12, 296, Canvas.fit(b.footer(), false, 366), BODY, false);
         return c;
     }
 

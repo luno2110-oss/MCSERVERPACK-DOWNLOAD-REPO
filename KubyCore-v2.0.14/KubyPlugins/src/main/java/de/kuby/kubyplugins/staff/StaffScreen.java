@@ -21,7 +21,8 @@ import java.util.function.Consumer;
  */
 public final class StaffScreen {
 
-    public static final int W = 390, HEIGHT = 330;
+    // v2.07: 288 statt 330, damit jede Seite mit dem Zurück-Knopf ohne Scrollen passt
+    public static final int W = 390, HEIGHT = 288;
 
     static final TextColor HEAD = TextColor.color(0xF2B829);
     static final TextColor GRAY = TextColor.color(0xACA48E);
@@ -274,6 +275,7 @@ public final class StaffScreen {
         y += th + 3;
         // Aktivität
         int room = HEIGHT - y;
+        if (room < 36) return c; // kein Platz mehr: lieber ohne Aktivität als mit Scrollen
         int max = Math.max(1, (room - 26) / 10);
         int n = Math.min(max, v.feed().size());
         int fh = 26 + 10 * Math.max(1, n);
@@ -432,7 +434,7 @@ public final class StaffScreen {
 
     public record Reports(Frame f, boolean openOnly, List<ReportRow> rows, int page, int pages, int open, int inWork, int total) {}
 
-    public static final int REPORTS_PER_PAGE = 8;
+    public static final int REPORTS_PER_PAGE = 6;
 
     public static Canvas reports(Reports v, Nav nav) {
         Canvas c = base("Team-Bereich");
@@ -471,6 +473,14 @@ public final class StaffScreen {
                                String handler, String note, int againstCount, boolean canClaim, boolean canDone,
                                boolean canReopen) {}
 
+    /** Höchstens max Zeilen, die letzte mit „…“, wenn gekürzt. */
+    private static List<String> clip(List<String> lines, int max) {
+        if (lines.size() <= max) return lines;
+        List<String> out = new ArrayList<>(lines.subList(0, max));
+        out.set(max - 1, Canvas.fit(out.get(max - 1) + " …", false, W - 102));
+        return out;
+    }
+
     public static Canvas report(ReportDetail v, Nav nav) {
         Canvas c = base("Team-Bereich");
         int bw = width("‹ Zurück");
@@ -479,8 +489,10 @@ public final class StaffScreen {
         c.textRight(380, 33, v.status(), v.color(), true);
         tabs(c, v.f(), Tab.REPORTS, nav);
         int y = TOP;
-        List<String> reason = Canvas.wrap(v.reason(), W - 102);
-        List<String> note = v.note() == null || v.note().isEmpty() ? List.of() : Canvas.wrap(v.note(), W - 102);
+        // Grund höchstens 3, Notiz höchstens 2 Zeilen (ganzer Text im Hover): die Meldung passt ohne Scrollen
+        List<String> reasonAll = Canvas.wrap(v.reason(), W - 102);
+        List<String> noteAll = v.note() == null || v.note().isEmpty() ? List.of() : Canvas.wrap(v.note(), W - 102);
+        List<String> reason = clip(reasonAll, 3), note = clip(noteAll, 2);
         int h = 24 + 11 * 5 + 11 * reason.size() + (note.isEmpty() ? 0 : 11 * note.size()) + 4;
         card(c, 0, y, W, h, "Details");
         int ry = y + 21;
@@ -503,12 +515,14 @@ public final class StaffScreen {
         c.text(90, ry, v.handler() == null ? "noch niemand" : v.handler(), v.handler() == null ? DIM : GOLD_SOFT, v.handler() != null);
         ry += 11;
         c.text(12, ry, "Grund", GRAY, false);
+        if (reason.size() < reasonAll.size()) c.action(86, ry - 2, W - 96, 11 * reason.size(), null, v.reason());
         for (String s : reason) {
             c.text(90, ry, s, WHITE, false);
             ry += 11;
         }
         if (!note.isEmpty()) {
             c.text(12, ry, "Notiz", GRAY, false);
+            if (note.size() < noteAll.size()) c.action(86, ry - 2, W - 96, 11 * note.size(), null, v.note());
             for (String s : note) {
                 c.text(90, ry, s, GREEN, false);
                 ry += 11;
@@ -560,7 +574,7 @@ public final class StaffScreen {
     public record Tickets(Frame f, String tab, boolean team, int teamCount, int openCount, int workCount, List<TicketRow> rows,
                           int page, int pages, List<Member> helpers) {}
 
-    public static final int TICKETS_PER_PAGE = 6;
+    public static final int TICKETS_PER_PAGE = 5;
 
     public static Canvas tickets(Tickets v, Nav nav) {
         Canvas c = base("Team-Bereich");
@@ -607,7 +621,7 @@ public final class StaffScreen {
             y += 20;
         }
         int room = HEIGHT - y;
-        if (room >= 40) {
+        if (room >= 34) {
             card(c, 0, y, W, Math.min(room, 37), "Helfer online");
             c.textRight(380, y + 8, "Punkte diese Woche", DIM, false);
             if (v.helpers().isEmpty()) c.text(12, y + 21, "Gerade ist kein Helfer online.", GRAY, false);
@@ -633,7 +647,7 @@ public final class StaffScreen {
 
     public record Players(Frame f, List<PlayerRow> rows, int page, int pages, int online) {}
 
-    public static final int PLAYERS_PER_PAGE = 22;
+    public static final int PLAYERS_PER_PAGE = 18;
 
     public static Canvas players(Players v, Nav nav) {
         Canvas c = base("Team-Bereich");

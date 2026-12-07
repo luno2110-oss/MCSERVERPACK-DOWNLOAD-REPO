@@ -25,12 +25,13 @@ import java.util.function.Consumer;
  */
 public final class InfoBarScreen {
 
-    public static final int W = 390, HEIGHT = 350;
+    public static final int W = 390, HEIGHT = 288;
     private static final TextColor BLUE = TextColor.color(0x62CAFC), GRAY = TextColor.color(0x9FA1A7),
             BODY = TextColor.color(0xD1D2D5), WHITE = TextColor.color(0xFCFCFC), DIM = TextColor.color(0x797D84),
             GREEN = TextColor.color(0x6DE288), RED = TextColor.color(0xF97785), GOLD = TextColor.color(0xFCD45D),
             NAV = TextColor.color(0xC0C4CB), ON = TextColor.color(0x201400), DOT = TextColor.color(0x545454);
-    private static final int ROW0 = 218, ROW_DY = 18, DESIGN0 = 89, DESIGN_DY = 27;
+    // v2.07: Designs 24 statt 27 Abstand, Elemente in zwei Spalten (4 + 3): passt mit dem Zurück-Knopf ohne Scrollen
+    private static final int EL_Y = 190, ROW0 = EL_Y + 11, ROW_DY = 18, EL_ROWS = 4, COL_W = 195, DESIGN0 = 89, DESIGN_DY = 24;
 
     /** Werte für die Vorschau: Geld und Juwelen (fertig geschrieben), Job, Insel (Skyblock). */
     public record Sample(String coins, String jewels, InfoBar.JobLine job, InfoBar.IslandLine island) {
@@ -135,7 +136,7 @@ public final class InfoBarScreen {
         c.textRight(state - 6, 22, "Leiste", GRAY, false);
 
         // Design
-        c.box(0, 54, W, 142, KitData.Box.IB_PANEL);
+        c.box(0, 54, W, 132, KitData.Box.IB_PANEL);
         c.text(10, 68, upper("Design"), BLUE, true);
         c.box(177, 62, 78, 20, KitData.Box.IB_GOLD, Canvas.Z_BUTTON);
         c.sprite(185, 65, KitData.Sprite.IB_REFRESH);
@@ -160,24 +161,25 @@ public final class InfoBarScreen {
         }
 
         // Elemente
-        c.box(0, 207, W, 142, KitData.Box.IB_PANEL);
         List<Element> order = v.order();
+        int rows = Math.min(EL_ROWS, order.size());
+        c.box(0, EL_Y, W, 34 + ROW_DY * Math.max(0, rows - 1), KitData.Box.IB_PANEL);
         for (int i = 0; i < order.size(); i++) {
             Element e = order.get(i);
             boolean vis = v.visible().get(i);
-            int y = ROW0 + ROW_DY * i;
+            // erst die linke Spalte von oben nach unten, dann die rechte: die Reihenfolge liest sich wie eine Liste
+            int x = (i / EL_ROWS) * COL_W, y = ROW0 + ROW_DY * (i % EL_ROWS);
             boolean up = i > 0, down = i + 1 < order.size();
-            c.sprite(13, y, up ? KitData.Sprite.IB_UP_ON : KitData.Sprite.IB_UP_OFF);
-            c.sprite(29, y, down ? KitData.Sprite.IB_DOWN_ON : KitData.Sprite.IB_DOWN_OFF);
-            if (up) c.action(9, y - 4, 14, 16, a.move(e, -1), "Nach oben");
-            if (down) c.action(25, y - 4, 14, 16, a.move(e, 1), "Nach unten");
+            c.sprite(x + 13, y, up ? KitData.Sprite.IB_UP_ON : KitData.Sprite.IB_UP_OFF);
+            c.sprite(x + 29, y, down ? KitData.Sprite.IB_DOWN_ON : KitData.Sprite.IB_DOWN_OFF);
+            if (up) c.action(x + 9, y - 4, 14, 16, a.move(e, -1), "Nach oben");
+            if (down) c.action(x + 25, y - 4, 14, 16, a.move(e, 1), "Nach unten");
             KitData.Sprite icon = icon(e);
-            c.sprite(icon == KitData.Sprite.IB_EL_TIME || icon == KitData.Sprite.IB_EL_COINS
-                    || icon == KitData.Sprite.IB_EL_JEWELS ? 46 : 45, y - 2, icon);
-            c.text(63, y, e.label, vis ? WHITE : BODY, true);
-            c.text(139, y, e.desc, vis ? BODY : DIM, false);
-            c.sprite(368, vis ? y + 2 : y, vis ? KitData.Sprite.IB_EYE_ON : KitData.Sprite.IB_EYE_OFF);
-            c.action(60, y - 4, W - 66, 16, a.toggle(e), vis ? "Ausblenden" : "Einblenden");
+            c.sprite(x + (icon == KitData.Sprite.IB_EL_TIME || icon == KitData.Sprite.IB_EL_COINS
+                    || icon == KitData.Sprite.IB_EL_JEWELS ? 46 : 45), y - 2, icon);
+            c.text(x + 63, y, Canvas.fit(e.label, true, 100), vis ? WHITE : BODY, true);
+            c.sprite(x + COL_W - 22, vis ? y + 2 : y, vis ? KitData.Sprite.IB_EYE_ON : KitData.Sprite.IB_EYE_OFF);
+            c.action(x + 60, y - 4, COL_W - 66, 16, a.toggle(e), e.desc + " · " + (vis ? "Klick: ausblenden" : "Klick: einblenden"));
         }
         return c;
     }

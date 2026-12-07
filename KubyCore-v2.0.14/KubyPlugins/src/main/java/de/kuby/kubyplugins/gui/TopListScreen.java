@@ -104,21 +104,21 @@ public final class TopListScreen {
         }
         y += tall + 6;
 
-        // Plätze 4 bis 10
+        // Plätze 4 bis 10 in zwei Spalten (4–7 links, 8–10 rechts): passt mit Zurück-Knopf ohne Scrollen
+        int cw = (W - 4) / 2;
         for (int i = 3; i < 10; i++) {
             Entry e = i < v.entries().size() ? v.entries().get(i) : null;
-            c.box(0, y, W, 22, i % 2 == 0 ? KitData.Box.ROYAL : KitData.Box.ROYAL_ROW);
-            c.textRight(28, y + 7, "#" + (i + 1), MAUVE, true);
+            int col = (i - 3) / 4, x = col * (cw + 4), ry = y + ((i - 3) % 4) * 24;
+            c.box(x, ry, cw, 22, i % 2 == 0 ? KitData.Box.ROYAL : KitData.Box.ROYAL_ROW);
+            c.textRight(x + 28, ry + 7, "#" + (i + 1), MAUVE, true);
             if (e != null) {
-                int vw = c.textRight(380, y + 7, e.value(), v.valueColor(), true);
-                int ew = 0;
-                if (e.extra() != null) ew = c.textRight(380 - vw - 10, y + 7, Canvas.fit(e.extra(), false, 120), MAUVE, false) + 10;
-                c.text(38, y + 7, Canvas.fit(Canvas.lit(e.name()), false, 380 - vw - 10 - ew - 38), CREAM, false);
+                int vw = c.textRight(x + cw - 8, ry + 7, Canvas.fit(e.value(), true, 105), v.valueColor(), true);
+                c.text(x + 36, ry + 7, Canvas.fit(Canvas.lit(e.name()), false, cw - 8 - vw - 8 - 36), CREAM, false);
             } else {
-                c.text(38, y + 7, "—", DIM, false);
+                c.text(x + 36, ry + 7, "—", DIM, false);
             }
-            y += 22 + 2;
         }
+        y += 4 * 24;
         y += 4;
         if (v.me() != null) {
             c.box(0, y, W, 24, KitData.Box.GOLD);

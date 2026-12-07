@@ -171,12 +171,21 @@ public final class TeamScreen {
         c.text(2, y, t, INDIGO, true);
         c.line(Canvas.width(t, true) + 8, y + 3, W - Canvas.width(t, true) - 10, DIM);
         y += 12;
-        int x = 0;
-        for (Member m : v.members()) {
+        int x = 0, row = 0;
+        // höchstens 4 Reihen (v2.07: sonst scrollt das Fenster), der Rest als „+N“
+        for (int mi = 0; mi < v.members().size(); mi++) {
+            Member m = v.members().get(mi);
             String label = Canvas.fit(Canvas.lit((m.leader() ? "★ " : "") + m.name()), false, 110);
             int w = Canvas.width(label, false) + 14;
             if (x + w > W) {
+                if (row == 3) {
+                    String more = "+" + (v.members().size() - mi);
+                    int mw = Canvas.width(more, true) + 14;
+                    c.smallButton(Math.min(x, W - mw), y, mw, KitData.Small.DARK, more, LAV, true);
+                    break;
+                }
                 x = 0;
+                row++;
                 y += KitData.SMALL_H + 3;
             }
             c.smallButton(x, y, w, m.leader() ? KitData.Small.GOLD : KitData.Small.DARK, label,

@@ -22,7 +22,8 @@ import java.util.function.Consumer;
  */
 public final class RulesScreen {
 
-    private static final int W = 390, TEXT_RIGHT = 380, LINE = 11, ITEM = 14;
+    // v2.07: Zeilen 10, Punkte 12, Abstände 5 (vorher 11/14/11): Übersicht und Paragraphen passen ohne Scrollen
+    private static final int W = 390, TEXT_RIGHT = 380, LINE = 10, ITEM = 12;
     private static final TextColor BODY = TextColor.color(0xD1D2D5), GRAY = TextColor.color(0x9FA1A7),
             NAV = TextColor.color(0xC0C4CB), ON = TextColor.color(0x201400), GREEN = TextColor.color(0x6DE288),
             WHITE = TextColor.color(0xFCFCFC);
@@ -90,8 +91,8 @@ public final class RulesScreen {
 
     /** Höhe eines Kastens wie im Original: mindestens Inhalt + Rand, gerundet auf 9·k+7. */
     private static int boxHeight(int lastTop, int boxY) {
-        int need = lastTop - boxY + 17;
-        return 7 + 9 * Math.max(1, (need - 7 + 8) / 9);
+        // v2.07 ohne Aufrunden auf 9er-Schritte (spart bis 8 px je Kasten)
+        return Math.max(16, lastTop - boxY + 15);
     }
 
     public static Canvas overview(Book b, Actions a) {
@@ -121,22 +122,22 @@ public final class RulesScreen {
         }
         int h = boxHeight(ty, y);
         c.box(0, y, W, h, KitData.Box.RG_GREEN);
-        y += h + 11;
+        y += h + 5;
 
         // Paragraphen in zwei Spalten
         List<Paragraph> ps = b.paragraphs();
         for (int i = 0; i < ps.size(); i++) {
             Paragraph p = ps.get(i);
             Look lk = look(p.color());
-            int bx = (i % 2) * 198, by = y + (i / 2) * 27;
-            c.box(bx, by, 192, 25, lk.box());
+            int bx = (i % 2) * 198, by = y + (i / 2) * 26;
+            c.box(bx, by, 192, 24, lk.box());
             c.sprite(bx + 10, by + 8, icon(p.icon()));
             String num = (i + 1) + ".";
             // Nummer rechtsbündig (jede weitere Ziffer 7 px weiter links), Titel immer ab x + 42
             c.text(bx + 28 - 7 * (String.valueOf(i + 1).length() - 1), by + 8, num, lk.color(), true);
             c.text(bx + 42, by + 8, Canvas.fit(p.title(), true, 135), lk.color(), true);
             c.text(bx + 178, by + 8, "›", lk.color(), true);
-            c.action(bx, by, 192, 25, a.paragraph(i), "§" + (i + 1) + " " + p.title() + " lesen");
+            c.action(bx, by, 192, 24, a.paragraph(i), "§" + (i + 1) + " " + p.title() + " lesen");
         }
         return c;
     }
@@ -190,7 +191,7 @@ public final class RulesScreen {
             }
             int h = boxHeight(ty, y);
             c.box(0, y, W, h, lk.box());
-            y += h + 11;
+            y += h + 5;
         }
 
         // Vorheriger / Alle Regeln / Nächster

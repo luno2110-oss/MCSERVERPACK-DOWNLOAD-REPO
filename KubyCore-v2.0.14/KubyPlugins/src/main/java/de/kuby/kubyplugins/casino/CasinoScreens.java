@@ -609,11 +609,20 @@ public final class CasinoScreens {
 
         // Pferde mit Form und Quoten
         HorseRace.Field f = v.field();
+        // v2.07 kompakter (Zeilen 18, Chips einzeilig, letzte Sieger oben, Wetten zweispaltig): kein Scrollen mehr
         int py = 54;
-        int rowH = 20;
+        int rowH = 18;
         c.box(0, py, W, 24 + HorseRace.HORSES * rowH + 2, KitData.Box.FELT);
         c.text(12, py + 8, Canvas.caps("Pferde"), WHITE, true);
-        c.textRight(378, py + 8, List.of(Canvas.Span.of("Sieg = Erster · Platz = unter den ersten zwei", GRAY)));
+        // Letzte Sieger rechts in der Kopfzeile
+        c.text(82, py + 8, "Zuletzt", GRAY, false);
+        if (v.winners().isEmpty()) c.text(124, py + 8, "noch kein Rennen gelaufen", LIGHT, false);
+        for (int i = 0; i < Math.min(10, v.winners().size()); i++) {
+            int lane = v.winners().get(i);
+            int x = 124 + i * 25;
+            laneCell(c, x, py + 4, 22, lane);
+            c.textCenter(x + 11, py + 8, String.valueOf(lane + 1), WHITE, true);
+        }
         for (int lane = 0; lane < HorseRace.HORSES; lane++) {
             int ry = py + 22 + lane * rowH;
             laneCell(c, 10, ry, 20, lane);
@@ -635,33 +644,35 @@ public final class CasinoScreens {
                 String hover3 = v.open() ? (v.chipValue() > 0 ? "<gray>Klick setzt <yellow>" + num(v.chipValue()) + " Chips" : "<gray>Erst einen Chip wählen")
                         : "<gray>Das Rennen läuft";
                 String hover4 = mineHere > 0 ? "<gray>Deine Wette hier: <#F2C94C>" + num(mineHere) + " Chips" : null;
-                c.action(bx, ry, 92, 16, v.open() ? a.bet(lane, place) : null, tip(hover1, hover2, hover3, hover4));
+                c.action(bx, ry, 92, 16, v.open() ? a.bet(lane, place) : null, tip(hover1, hover2 + (place ? " · Platz = unter den ersten zwei"
+                        : " · Sieg = Erster"), hover3, hover4));
             }
         }
 
         // Chip wählen
         int cy = py + 24 + HorseRace.HORSES * rowH + 5;
-        c.box(0, cy, W, 60, KitData.Box.CASINO_DARK);
-        c.text(12, cy + 8, Canvas.caps("Chip wählen"), WHITE, true);
-        c.textRight(378, cy + 8, List.of(Canvas.Span.of("Jeder Klick setzt ", GRAY),
-                Canvas.Span.bold(v.chipValue() > 0 ? num(v.chipValue()) : "-", GOLD)));
+        c.box(0, cy, W, 40, KitData.Box.CASINO_DARK);
+        c.text(12, cy + 9, Canvas.caps("Chip wählen"), WHITE, true);
+        c.text(12, cy + 22, List.of(Canvas.Span.of("Klick setzt ", GRAY),
+                Canvas.Span.bold(v.chipValue() > 0 ? shortNum(v.chipValue()) : "-", GOLD)));
         String[] chipNames = {"white", "red", "blue", "green", "black", "purple"};
         String[] labels = {"10", "50", "100", "500", "1.000", "EIGEN"};
         for (int i = 0; i < 6; i++) {
-            int x = 38 + 62 * i;
+            int x = 160 + 42 * i;
             boolean sel = i == v.chip();
-            c.smallIcon(x - 9, cy + (sel ? 21 : 24), small("c_" + chipNames[i]));
-            String label = i == 5 ? (sel && v.chipValue() > 0 ? num(v.chipValue()) : Canvas.caps("Eigen")) : labels[i];
-            c.textCenter(x + 1, cy + 44, label, sel ? GOLD : GRAY, sel);
-            c.action(x - 26, cy + 20, 52, 34, i == 5 ? a.custom() : a.chip(i), i == 5
+            c.smallIcon(x - 9, cy + (sel ? 3 : 5), small("c_" + chipNames[i]));
+            String label = i == 5 ? (sel && v.chipValue() > 0 ? shortNum(v.chipValue()) : Canvas.caps("Eigen")) : labels[i];
+            c.textCenter(x + 1, cy + 28, Canvas.fit(label, sel, 40), sel ? GOLD : GRAY, sel);
+            c.action(x - 20, cy + 2, 40, 36, i == 5 ? a.custom() : a.chip(i), i == 5
                     ? tip("Eigenen Betrag eingeben", "<gray>" + num(v.minBet()) + " bis " + num(v.maxRound()) + " Chips je Rennen")
                     : tip("Jeder Klick setzt <yellow>" + labels[i] + " Chips"));
         }
 
         // Deine Wetten
-        int ey = cy + 63;
-        int rows = Math.max(1, v.mine().size());
-        int eh = 22 + 10 * rows + 6;
+        int ey = cy + 43;
+        int shown = Math.min(4, v.mine().size());
+        int rows = Math.max(1, (shown + 1) / 2);
+        int eh = 22 + 10 * rows + 4;
         c.box(0, ey, W, eh, KitData.Box.CASINO_DARK);
         c.smallIcon(13, ey + 8, KitData.SmallIcon.S_COIN);
         c.text(26, ey + 8, Canvas.caps("Deine Wetten"), WHITE, true);
@@ -677,27 +688,17 @@ public final class CasinoScreens {
             } else {
                 c.textRight(378, ey + 8, List.of(Canvas.Span.of("Gesamt ", GRAY), Canvas.Span.bold(num(sum), GOLD)));
             }
-            int y = ey + 20;
-            for (RaceBetLine b : v.mine()) {
-                c.text(26, y, "#" + (b.lane() + 1) + " " + HorseRace.NAMES[b.lane()], RaceBoard.color(b.lane()), true);
-                c.text(140, y, (b.place() ? "Platz" : "Sieg") + " zu " + HorseRace.fmt(b.odds()), LIGHT, false);
-                c.textRight(378, y, List.of(Canvas.Span.of(num(b.amount()) + " → ", GRAY),
-                        Canvas.Span.bold(num(Math.round(b.amount() * b.odds())), GOLD_SOFT)));
-                y += 10;
+            if (v.mine().size() > shown) c.text(130, ey + 8, "+" + (v.mine().size() - shown) + " weitere", GRAY, false);
+            for (int i = 0; i < shown; i++) {
+                RaceBetLine b = v.mine().get(i);
+                int x = i % 2 == 0 ? 12 : 198, y = ey + 20 + 10 * (i / 2), right = x + 180;
+                int nw2 = c.text(x, y, "#" + (b.lane() + 1) + " " + Canvas.fit(HorseRace.NAMES[b.lane()], true, 52), RaceBoard.color(b.lane()), true);
+                c.text(x + Math.max(nw2, 62) + 4, y, (b.place() ? "Platz " : "Sieg ") + HorseRace.fmt(b.odds()), LIGHT, false);
+                c.textRight(right - 6, y, List.of(Canvas.Span.of(shortNum(b.amount()) + "→", GRAY),
+                        Canvas.Span.bold(shortNum(Math.round(b.amount() * b.odds())), GOLD_SOFT)));
             }
         }
 
-        // Letzte Sieger
-        int hy = ey + eh + 3;
-        c.box(0, hy, W, 30, KitData.Box.CASINO_DARK);
-        c.text(12, hy + 10, Canvas.caps("Letzte Sieger"), WHITE, true);
-        if (v.winners().isEmpty()) c.text(120, hy + 10, "Noch kein Rennen gelaufen.", LIGHT);
-        for (int i = 0; i < Math.min(10, v.winners().size()); i++) {
-            int lane = v.winners().get(i);
-            int x = 120 + i * 26;
-            laneCell(c, x, hy + 7, 22, lane);
-            c.textCenter(x + 11, hy + 11, String.valueOf(lane + 1), WHITE, true);
-        }
         return c;
     }
 
