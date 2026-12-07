@@ -1,1 +1,0 @@
-{"providers": [{"type": "bitmap", "file": "kuby:font/curtain_bounds.png", "height": 512, "ascent": 512, "chars": ["\ue07f"]}, {"type": "space", "advances": {"\ue07e": -9}}, {"type": "ttf", "file": "kuby:curtain.ttf", "size": 8.0, "oversample": 2.0, "shift": [0.0, 0.0], "skip": ""}]}

@@ -33,7 +33,7 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [x] Beta: Cosmetics, Möbel und Pets gesperrt (`beta.gesperrt`, `beta/BetaLocks`): Befehle (/cosmetics, /pet, /moebel
     und Aliase), die Fenster selbst und die Möbel-/Pet-Seiten im Survival-Shop. Das Team (kuby.admin) kommt hinein
   - [x] Zurück-Knopf in jedem Menü: Fenster ohne eigenen Zurück-Knopf bekommen unten „‹ Zurück“ (Verlauf je Spieler,
-    Blättern zählt nicht als Schritt), ohne Verlauf „‹ Hauptmenü“, im Hauptmenü „Schließen“
+    Blättern zählt nicht als Schritt), ohne Verlauf und im Hauptmenü „Schließen“ (seit 07.12., siehe unten)
   - [x] Scrollbalken mit eigener Textur (Goldgriff mit Kerben, dunkle Schiene, `tools/build_scroller.py`)
   - [x] Unnötiges Scrollen: alle Menüs kompakter (Platz bei 1080p und GUI-Größe 3: 318 px mit eigenem Zurück im Fenster,
     290 px mit Zurück-Knopf unten; Textzeilen ragen ~15 px über). Blättern als kleiner Pager „‹ 1/3 ›“ im Kopf statt
@@ -47,15 +47,15 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Filz-Tablett (12 Felder), rechts das blaue des Partners. **Neu: Geld mit anbieten** über drei Münz-Knöpfe (+100,
     +1.000, +10.000; Rechtsklick nimmt weg, Shift x10, Klick auf die Schale nimmt alles zurück), abgebucht erst beim
     Abschluss und vorher geprüft. Unten breite Knöpfe Annehmen, Status, Abbrechen. Ohne Pack wie bisher mit Glas
-  - [x] Öffnen-Animation flüssiger: Vorhang im Shader (ein Paket, der Client rechnet jedes Bild selbst aus der Spielzeit,
-    also volle Bildrate statt 4 Server-Bilder). Im Test-Client nachgewiesen: Zeitlupe (4 s, `/kubytest menu <Spieler>
-    x10`) und stehende Bilder (`/kubytest menu <Spieler> 0.3`) zeigen die schräge Welle mit goldener Lichtkante. Dabei
-    gefunden: einzelne Teile (Bank, Glücksrad, Texte) lagen über dem Vorhang. Der Client zeichnet Menüs ohne Tiefentest,
-    legt jede Textzeile in eine Ebene über den Zeilen, deren Rahmen sie schneidet, und sortiert in einer Ebene nach
-    Pipeline und Textur. Neu: der Vorhang ist ein TrueType-Zeichen (`kuby:curtain`, `tools/build_curtain_font.py`,
-    Graustufen-Pipeline nach allen anderen Glyphen, Shader `rendertype_text_intensity`) und seine Zeile trägt ein
-    unsichtbares 512-px-Rahmenzeichen, damit sie in die oberste Ebene kommt. Im Test-Client geprüft: bei 0 % ist das
-    ganze Menü bedeckt, die Kante sitzt pixelgenau auf dem Menürahmen. Rückfall ohne Shader: `ui.open-animation-art: bilder`
+  - [x] Shader-Vorhang der Öffnen-Animation wieder entfernt (Wunsch des Besitzers 07.12.): Menüs öffnen wieder mit der
+    Welle aus 4 Zwischenbildern vom Server (`ui.open-animation-ticks`, Standard 2). Code, Schrift `kuby:curtain` und
+    Shader `rendertype_text_intensity` sind aus Plugin und Pack raus. Warum die Welle nicht mit 60 FPS: der Server
+    schickt höchstens 20 Bilder je Sekunde (1 Tick), jedes Bild ist ein ganzes Menü-Paket; flüssiger geht nur, wenn der
+    Client die Bilder selbst rechnet (Shader), und dafür bräuchte jedes Menüteil seine eigene Startzeit
+  - [x] ESC bei DJ Mia (und allen Menüs, die von außen aufgehen: NPC, Befehl, Item) führte ins zuletzt benutzte Menü.
+    Ursache: ESC löst im Client die Aktion des Knopfs unten aus, und der Zurück-Verlauf lief über alle Menüs weiter.
+    Jetzt fängt der Verlauf neu an, wenn ein Menü nicht aus einem Menü-Klick aufgeht; dort heißt der Knopf „Schließen“
+    und ESC schließt. Innerhalb einer Menü-Kette bleibt „‹ Zurück“ wie bisher
 - [x] Keys ohne Item überall erspielbar und für Juwelen kaufbar (v2.07, Wunsch des Besitzers „viele Wege kostenlos, dazu
   gegen Juwelen“). Alle Keys sind virtuell und gelten im Modus (`/keys`, `/crate`). Quellen je Modus:
   - Quests (Survival, SMP, Skyblock): optionales 9. Feld `key:art:N` (mehrere mit Komma). Alle Wochenaufträge geben einen

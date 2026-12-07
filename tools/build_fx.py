@@ -53,8 +53,6 @@ EFFECTS = {
 }
 # Icons (Art 3): Name -> Funktion, die die Bilder liefert, und die Zeiten je Bild
 SIGNATURE = (255, 0, 254, 1)
-CURTAINS = 32
-CURTAIN_TICKS = 8
 
 
 def header(px, kind, margin, flags, color, phase):
@@ -239,12 +237,16 @@ def build(out):
         effect_strip(kind, margin, flags, color, ticks).save(os.path.join(tex, name + ".png"))
         with open(os.path.join(tex, name + ".png.mcmeta"), "w", encoding="utf-8") as f:
             json.dump({"animation": {"frametime": 1}}, f)
-    # Vorhang der Öffnen-Animation (Art 5): 32 stehende Bilder, Schalter = Startzeit Bits 10-14 (Canvas#withCurtain)
-    # Vorhang der Öffnen-Animation: seit v2.07b ein TrueType-Zeichen (tools/build_curtain_font.py), die alten Sprites weg
+    # Shader-Vorhang der Öffnen-Animation (v2.07) wieder entfernt: Reste aus älteren Bauten löschen
     for f in os.listdir(tex):
         if f.startswith("curtain_") and f.endswith(".png"):
             os.remove(os.path.join(tex, f))
-    curtain_font(out)
+    for f in ("assets/kuby/font/curtain.json", OVERLAY + "/assets/kuby/font/curtain.json", OVERLAY + "/assets/kuby/font/curtain.ttf",
+              OVERLAY + "/assets/kuby/textures/font/curtain_bounds.png",
+              OVERLAY + "/assets/minecraft/shaders/core/rendertype_text_intensity.vsh",
+              OVERLAY + "/assets/minecraft/shaders/core/rendertype_text_intensity.fsh"):
+        if os.path.exists(os.path.join(out, f)):
+            os.remove(os.path.join(out, f))
     for name, (fn, n, times) in ICONS.items():
         icon_strip(fn, n).save(os.path.join(tex, name + ".png"))
         with open(os.path.join(tex, name + ".png.mcmeta"), "w", encoding="utf-8") as f:
@@ -260,42 +262,9 @@ def build(out):
     # Shader als Overlay nur für 1.21.11 (Pack-Format 75): ältere oder neuere Clients behalten den Vanilla-Shader
     core = os.path.join(out, OVERLAY, "assets/minecraft/shaders/core")
     os.makedirs(core, exist_ok=True)
-    for f in ("rendertype_text.vsh", "rendertype_text.fsh", "rendertype_text_intensity.vsh", "rendertype_text_intensity.fsh"):
+    for f in ("rendertype_text.vsh", "rendertype_text.fsh"):
         shutil.copyfile(os.path.join(HERE, "fx_shaders", f), os.path.join(core, f))
     return len(EFFECTS) + len(ICONS)
-
-
-def curtain_font(out):
-    """Schrift kuby:curtain. Im Overlay (1.21.11) das TrueType-Zeichen, das der Graustufen-Shader als Vorhang zeichnet;
-    im Grund-Pack nur Leerzeichen mit Vorschub 8 (andere Versionen ohne den Shader sehen nichts)."""
-    import build_curtain_font as bcf
-    chars = sorted(bcf.chars())
-    # Rahmen-Zeichen U+E07F (danach U+E07E: Vorschub -9): unsichtbar, 512 x 512 Pixel groß, ragt 505 Pixel über die
-    # Zeile. Die Oberfläche legt jede Textzeile in eine Ebene über allen Zeilen, deren Rahmen sie schneidet; so schneidet
-    # die Vorhang-Zeile das ganze Menü und kommt in die oberste Ebene (sonst lagen einzelne Zeilen über dem Vorhang).
-    spaces = {chr(c): 8 for c in chars}
-    spaces[chr(0xE07E)] = -9
-    base = os.path.join(out, "assets/kuby/font")
-    os.makedirs(base, exist_ok=True)
-    with open(os.path.join(base, "curtain.json"), "w", encoding="utf-8") as f:
-        json.dump({"providers": [{"type": "space", "advances": dict(spaces, **{chr(0xE07F): 9})}]}, f, ensure_ascii=False)
-    tex = os.path.join(out, OVERLAY, "assets/kuby/textures/font")
-    os.makedirs(tex, exist_ok=True)
-    img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
-    for y in range(64):
-        img.putpixel((0, y), (0, 0, 0, 1))      # Alpha 1: der Shader verwirft es, die Glyphe zählt trotzdem
-    img.save(os.path.join(tex, "curtain_bounds.png"))
-    over = os.path.join(out, OVERLAY, "assets/kuby/font")
-    os.makedirs(over, exist_ok=True)
-    src = os.path.join(HERE, "assets", "fx", "curtain.ttf")
-    if not os.path.exists(src):
-        bcf.build(src)
-    shutil.copyfile(src, os.path.join(over, "curtain.ttf"))
-    with open(os.path.join(over, "curtain.json"), "w", encoding="utf-8") as f:
-        json.dump({"providers": [
-            {"type": "bitmap", "file": "kuby:font/curtain_bounds.png", "height": 512, "ascent": 512, "chars": ["\ue07f"]},
-            {"type": "space", "advances": {"\ue07e": -9}},
-            {"type": "ttf", "file": "kuby:curtain.ttf", "size": 8.0, "oversample": 2.0, "shift": [0.0, 0.0], "skip": ""}]}, f)
 
 
 def overlay_entry():

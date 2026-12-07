@@ -2486,10 +2486,7 @@ bedrock:
 ui:
   # Menüs bauen sich beim Öffnen kurz auf (Spieler können es in /settings „Menü-Animation“ abschalten)
   open-animation: true
-  # Art: shader = goldene Lichtkante gibt das Menü frei, im Client mit voller Bildrate (60+ FPS, braucht das Pack für
-  # 1.21.11); bilder = alte Art mit 4 Zwischenbildern vom Server (höchstens 20 Bilder je Sekunde)
-  open-animation-art: shader
-  # nur für „bilder“: Ticks je Zwischenbild (1 bis 10)
+  # Ticks je Zwischenbild (1 bis 10)
   open-animation-ticks: 2
   pack-url: "auto"
   pack-prompt: "Grafiken für Menüs und Casino"

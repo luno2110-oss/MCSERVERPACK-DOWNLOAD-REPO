@@ -1123,82 +1123,6 @@ public final class Canvas {
      * Icons, Text, Leuchten) erscheint als Welle von oben links nach unten rechts. Icons an der Wellenkante liegen
      * noch 2 px höher und fallen im nächsten Bild an ihren Platz. Ohne Klicks (nur zum Anschauen).
      */
-    /**
-     * Öffnen-Animation mit voller Bildrate (v2.07): eine Kopie mit einem Vorhang-Effekt (Shader Art 5) ganz zuletzt in
-     * der letzten Zeile. Der Text-Shader zieht ihn ab der Spielzeit {@code tick} (Weltzeit in Ticks, wie der Client sie
-     * kennt) in 0,4 s weg, ohne weitere Pakete vom Server. Ohne den Shader (anderer Client) ist der Vorhang unsichtbar.
-     * Gibt das Menü unverändert zurück, wenn es zu hoch ist (über 255 Zeilen).
-     */
-    public Canvas withCurtain(long tick) {
-        return withCurtain(tick, "");
-    }
-
-    /** Test-Videos: Vorhang in Zeitlupe (80 statt 8 Ticks). */
-    public Canvas withCurtainSlow(long tick) {
-        return withCurtain(tick, "s");
-    }
-
-    /** Test-Bilder: Vorhang als stehendes Zwischenbild bei Fortschritt t (0 bis 1, in Zehnteln). */
-    public Canvas withCurtainStill(double t) {
-        return withCurtain(0, "p" + 10 * Math.round(Math.max(0, Math.min(1, t)) * 10));
-    }
-
-    private Canvas withCurtain(long tick, String variant) {
-        layout();
-        int maxLine = 0;
-        for (Glyph g : glyphs) if (g.kind != Kind.FX) maxLine = Math.max(maxLine, g.line);
-        if (maxLine > 255) return this;
-        Canvas c = new Canvas(width);
-        c.fixedLines = true;
-        c.heading = heading;
-        c.regions.addAll(regions);
-        c.frames.addAll(frames);
-        c.glyphs.addAll(glyphs);
-        c.flat.addAll(flat);
-        int code = (int) Math.floorMod(tick, 24000L);
-        int w8 = Math.min(63, (width + 7) / 8);
-        TextColor col = TextColor.color(maxLine, ((code >> 8) & 3) << 6 | w8, code & 255);
-        int y = maxLine * LINE;
-        Glyph g = new Glyph(Kind.FX, 0, y, w8 * 8, 8, 8, Integer.MAX_VALUE, "curtain_" + (variant.startsWith("p") ? variant : variant + (code >> 10)), col, false, 0, 0, y, y + 8);
-        g.line = maxLine;
-        c.glyphs.add(g);
-        return c;
-    }
-
-    /** Zeichen des Vorhangs (tools/build_curtain_font.py): U+E000+v normal, U+E020+v Zeitlupe, U+E040+n stehend. */
-    static char curtainChar(String name) {
-        String v = name.substring("curtain_".length());
-        if (v.startsWith("p")) return (char) (0xE040 + Integer.parseInt(v.substring(1)) / 10);
-        if (v.startsWith("s")) return (char) (0xE020 + Integer.parseInt(v.substring(1)));
-        return (char) (0xE000 + Integer.parseInt(v));
-    }
-
-    /** Selbsttest: Startzeit aus der Vorhang-Farbe so zurückrechnen wie der Shader. */
-    public static String checkCurtain() {
-        for (long tick : new long[]{0, 1, 255, 256, 1023, 1024, 12_345, 23_999, 24_000, 987_654_321L}) {
-            Canvas c = new Canvas(390);
-            c.text(0, 0, "Test", NamedTextColor.WHITE, false);
-            c.text(0, 300, "Test", NamedTextColor.WHITE, false);
-            Canvas k = c.withCurtain(tick);
-            Glyph g = k.glyphs.get(k.glyphs.size() - 1);
-            if (!g.chars.startsWith("curtain_")) return "kein Vorhang bei " + tick;
-            int v = Integer.parseInt(g.chars.substring(8));
-            int code = v * 1024 + (g.color.green() >> 6) * 256 + g.color.blue();
-            if (code != Math.floorMod(tick, 24000L)) return "Startzeit " + tick + " wird zu " + code;
-            if ((g.color.green() & 63) * 8 < 390) return "Vorhang zu schmal";
-            if (g.color.red() != g.line) return "Vorhang zeigt auf die falsche Zeile";
-            if (v >= 32) return "Vorhang-Bild " + v + " fehlt";
-        }
-        Canvas c = new Canvas(390);
-        c.text(0, 0, "Test", NamedTextColor.WHITE, false);
-        Canvas s = c.withCurtainSlow(5000), st = c.withCurtainStill(0.55);
-        if (!s.glyphs.get(s.glyphs.size() - 1).chars.equals("curtain_s4")) return "Zeitlupen-Vorhang falsch benannt";
-        if (!st.glyphs.get(st.glyphs.size() - 1).chars.equals("curtain_p60")) return "stehender Vorhang falsch benannt";
-        if (curtainChar("curtain_4") != '\uE004' || curtainChar("curtain_s31") != '\uE03F' || curtainChar("curtain_p60") != '\uE046')
-            return "Vorhang-Zeichen falsch";
-        return null;
-    }
-
     public Canvas revealFrame(double t) {
         layout();                                // Zeilen wie im fertigen Menü (sonst rutscht ein Kasten ohne Text darüber tiefer)
         Canvas c = new Canvas(width);
@@ -1332,14 +1256,6 @@ public final class Canvas {
 
     /** Effekt als Sprite-Objekt; die Farbe trägt Abstand zur Zeile (R = dy + 128) und Größe (G = w / 2, B = h / 2). */
     private static Component fxObject(Glyph g, int dy) {
-        if (g.chars.startsWith("curtain_")) {
-            // Vorhang: TrueType-Zeichen aus kuby:curtain (Graustufen-Glyphen zeichnet der Client nach allen anderen, so
-            // liegt er sicher oben). Die Farbe trägt Zeilen, Breite und Startzeit (withCurtain)
-            // davor das unsichtbare Rahmen-Zeichen (512 px hoch) und -9 zurück: die Zeile schneidet so das ganze Menü und
-            // die Oberfläche legt sie in die oberste Ebene
-            return Component.text("\uE07F\uE07E" + curtainChar(g.chars)).font(Key.key("kuby", "curtain"))
-                    .color(g.color).shadowColor(ShadowColor.none());
-        }
         return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
                 .color(TextColor.color(dy + 128, g.w / 2, g.h / 2)).shadowColor(ShadowColor.none());
     }

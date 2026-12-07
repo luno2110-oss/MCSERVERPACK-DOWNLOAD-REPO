@@ -43,6 +43,7 @@ public final class UiDialog {
 
     public static void forget(java.util.UUID id) {
         HISTORY.remove(id);
+        LAST_CLICK.remove(id);
         GENERATION.remove(id);
         LAST.remove(id);
     }
@@ -50,6 +51,7 @@ public final class UiDialog {
     /** Vom Klick-Handler: eine Menü-Aktion dieses Spielers beginnt. */
     static void beginClick(Player p) {
         clickPlayer = p.getUniqueId();
+        LAST_CLICK.put(p.getUniqueId(), System.currentTimeMillis());
         closeRequested = false;
         shown = false;
         sounded = false;
@@ -98,13 +100,6 @@ public final class UiDialog {
         Double still = STILL.remove(p.getUniqueId());
         if (still != null && src != null) {
             Integer lines = LINES.get(dialog);
-            if (lines != null && !"bilder".equalsIgnoreCase(de.kuby.kubyplugins.KubyPlugins.get().getConfig().getString("ui.open-animation-art", "shader"))) {
-                // Vorhang im Shader, angehalten bei t: zeigt im Test-Client, dass der Shader den Vorhang wirklich zeichnet
-                Dialog d = Dialog.create(b -> b.empty().base(base(src, pad(src.withCurtainStill(still).build(p), lines, src.width())))
-                        .type(DialogType.serverLinks(BACK.get(dialog), 1, 100)));
-                p.showDialog(d);
-                return;
-            }
             p.showDialog(frame(src, still, lines == null ? 0 : lines, BACK.get(dialog)));
             return;
         }
@@ -120,7 +115,6 @@ public final class UiDialog {
     }
 
     // ---------- Öffnen-Animation ----------
-    // Standard seit v2.07: Vorhang im Text-Shader mit voller Bildrate (siehe animate). Rückfall (ui.open-animation-art: bilder):
     // Geht ein anderes Menü auf (wie beim Klang: anderer Titel oder nach einer Pause neu geöffnet), baut es sich kurz
     // auf: erst die Kästen, dann eine Welle über Knöpfe, Icons und Text (Canvas#revealFrame). Nach 4 Bildern (je Bild
     // ui.open-animation-ticks, Standard 2) steht das fertige Menü mit den gültigen Klicks. Blättern, Live-Aktualisierungen,
@@ -137,25 +131,6 @@ public final class UiDialog {
         if (plugin == null || lines == null || !plugin.getConfig().getBoolean("ui.open-animation", true)) return false;
         if (plugin.playerSettings() != null && !plugin.playerSettings().get(p.getUniqueId(), "menu.anim")) return false;
         ActionButton back = BACK.get(fin);
-        // v2.07: Vorhang im Shader (Canvas#withCurtain). Ein einziges Bild mit gültigen Klicks, der Client spielt die
-        // Animation selbst mit voller Bildrate ab (Spielzeit GameTime). Die alten Zwischenbilder (ui.open-animation-art:
-        // bilder) bleiben als Rückfall, z. B. für Clients ohne den Shader.
-        if (!"bilder".equalsIgnoreCase(plugin.getConfig().getString("ui.open-animation-art", "shader"))) {
-            try {
-                // Startzeit: jetzt plus die halbe Ping-Zeit in Ticks (so lange braucht das Paket zum Client)
-                long tick = p.getWorld().getGameTime() + Math.round(Math.max(0, p.getPing()) / 100.0);
-                Canvas cur = SLOW.remove(p.getUniqueId()) != null ? src.withCurtainSlow(tick) : src.withCurtain(tick);
-                Component body = pad(cur.build(p), lines, src.width());
-                Dialog d = Dialog.create(b -> b.empty().base(base(src, body)).type(DialogType.serverLinks(back, 1, 100)));
-                CANVAS.put(d, src);
-                LINES.put(d, lines);
-                if (back != null) BACK.put(d, back);
-                p.showDialog(d);
-                return true;
-            } catch (RuntimeException e) {
-                return false;                 // im Zweifel ohne Animation
-            }
-        }
         List<Dialog> frames = new java.util.ArrayList<>();
         try {
             for (double t : REVEAL) frames.add(frame(src, t, lines, back));
@@ -361,7 +336,13 @@ public final class UiDialog {
 
     // ---------- Zurück-Knopf (v2.07: „Jedes Menü benötigt einen Zurück-Knopf“) ----------
     // Fenster ohne eigenen Zurück-Knopf (Canvas#hasBack) bekommen unten einen: er führt zum vorherigen Menü (Verlauf je
-    // Spieler, Blättern im selben Menü zählt nicht als neuer Schritt), ohne Verlauf ins Hauptmenü, im Hauptmenü schließt er.
+    // Spieler, Blättern im selben Menü zählt nicht als neuer Schritt). Ohne vorheriges Menü und im Hauptmenü schließt er.
+    // Wichtig: ESC löst im Client dieselbe Aktion aus wie dieser Knopf. Darum fängt der Verlauf neu an, wenn ein Menü von
+    // außen aufgeht (NPC, Befehl, Item, nicht aus einem Menü-Klick): sonst führte ESC z. B. bei DJ Mia ins zuletzt
+    // benutzte, ganz andere Menü.
+
+    /** Zeit des letzten Menü-Klicks je Spieler (Menüs, die nach einem Klick etwas später aufgehen, zählen noch dazu). */
+    private static final java.util.Map<java.util.UUID, Long> LAST_CLICK = new java.util.concurrent.ConcurrentHashMap<>();
 
     private record Hist(String title, Canvas canvas, int minHeight) {}
 
@@ -378,8 +359,12 @@ public final class UiDialog {
     private static ActionButton backButton(Player p, Canvas canvas, int minHeight) {
         String title = title(canvas);
         java.util.Deque<Hist> d = HISTORY.computeIfAbsent(p.getUniqueId(), k -> new java.util.ArrayDeque<>());
+        Long lastClick = LAST_CLICK.get(p.getUniqueId());
+        boolean fromMenu = inClick(p) || lastClick != null && System.currentTimeMillis() - lastClick < 3000;
         synchronized (d) {
             Hist top = d.peekFirst();
+            // von außen geöffnet (kein Menü-Klick): neuer Verlauf; dasselbe Menü, das sich selbst aktualisiert, bleibt
+            if (!fromMenu && (top == null || !top.title().equals(title))) d.clear();
             if (top != null && top.title().equals(title)) d.pollFirst();
             // war das Menü schon weiter unten im Verlauf (zurück über eigene Knöpfe), dort abschneiden: kein Kreis
             java.util.Iterator<Hist> it = d.iterator();
@@ -400,7 +385,7 @@ public final class UiDialog {
         synchronized (d) {
             prev = d.size() > 1 ? new java.util.ArrayList<>(d).get(1) : null;
         }
-        String label = main ? (en ? "Close" : "Schließen") : prev != null ? "‹ " + (en ? "Back" : "Zurück") : "‹ " + (en ? "Main menu" : "Hauptmenü");
+        String label = main || prev == null ? (en ? "Close" : "Schließen") : "‹ " + (en ? "Back" : "Zurück");
         net.kyori.adventure.text.event.ClickCallback.Options opts = net.kyori.adventure.text.event.ClickCallback.Options.builder()
                 .uses(1).lifetime(java.time.Duration.ofMinutes(30)).build();
         return ActionButton.create(Component.text(label, net.kyori.adventure.text.format.TextColor.color(0xE8E0C8)), null, 100,
@@ -426,7 +411,7 @@ public final class UiDialog {
             }
         }
         if (prev != null) show(p, prev.canvas(), prev.minHeight());
-        else p.performCommand("menu");
+        else close(p);
     }
 
     public static void show(Player player, Canvas canvas) {

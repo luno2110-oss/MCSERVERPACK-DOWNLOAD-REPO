@@ -76,8 +76,6 @@ final class SelfTest {
                 if (d == null) throw new IllegalStateException("kein Dialog");
                 String anim = UiDialog.checkAnimation(cv, 330);
                 if (anim != null) fails.add(name + ": Öffnen-Animation: " + anim);
-                int bh0 = UiDialog.bodyHeight(cv), bhc = UiDialog.bodyHeight(cv.withCurtain(12_345));
-                if (bh0 != bhc) fails.add(name + ": Vorhang ändert die Höhe (" + bh0 + " -> " + bhc + " px)");
                 // Fenster, die bei GUI-Größe 3 auf 1080p (360 px hoch) scrollen müssen: Kopf 33 px, Fuß 33 px mit dem
                 // Zurück-Knopf unten, 5 px ohne ihn (Fenster mit eigenem Zurück-Pfeil), dazu ~4 px Rand
                 // Messung mit Mindesthöhe 330 wie die meisten Familien: die Auffüllung darf nie selbst zum Scrollen führen
@@ -508,15 +506,6 @@ final class SelfTest {
             else fails.add("Beta-Sperren: " + err);
         } catch (Throwable t) {
             fails.add("Beta-Sperren: " + t);
-        }
-
-        // Öffnen-Animation im Shader (v2.07): Startzeit und Lage des Vorhangs lassen sich wie im Shader zurückrechnen
-        try {
-            String err = de.kuby.kubyplugins.ui.Canvas.checkCurtain();
-            if (err == null) ok[0]++;
-            else fails.add("Vorhang: " + err);
-        } catch (Throwable t) {
-            fails.add("Vorhang: " + t);
         }
 
         // Handelstisch (v2.07): 12 Felder je Seite, keine Überschneidung mit Knöpfen, Geld oder Countdown
