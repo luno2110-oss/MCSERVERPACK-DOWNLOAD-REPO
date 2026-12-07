@@ -1165,6 +1165,14 @@ public final class Canvas {
         return c;
     }
 
+    /** Zeichen des Vorhangs (tools/build_curtain_font.py): U+E000+v normal, U+E020+v Zeitlupe, U+E040+n stehend. */
+    static char curtainChar(String name) {
+        String v = name.substring("curtain_".length());
+        if (v.startsWith("p")) return (char) (0xE040 + Integer.parseInt(v.substring(1)) / 10);
+        if (v.startsWith("s")) return (char) (0xE020 + Integer.parseInt(v.substring(1)));
+        return (char) (0xE000 + Integer.parseInt(v));
+    }
+
     /** Selbsttest: Startzeit aus der Vorhang-Farbe so zurückrechnen wie der Shader. */
     public static String checkCurtain() {
         for (long tick : new long[]{0, 1, 255, 256, 1023, 1024, 12_345, 23_999, 24_000, 987_654_321L}) {
@@ -1186,6 +1194,8 @@ public final class Canvas {
         Canvas s = c.withCurtainSlow(5000), st = c.withCurtainStill(0.55);
         if (!s.glyphs.get(s.glyphs.size() - 1).chars.equals("curtain_s4")) return "Zeitlupen-Vorhang falsch benannt";
         if (!st.glyphs.get(st.glyphs.size() - 1).chars.equals("curtain_p60")) return "stehender Vorhang falsch benannt";
+        if (curtainChar("curtain_4") != '\uE004' || curtainChar("curtain_s31") != '\uE03F' || curtainChar("curtain_p60") != '\uE046')
+            return "Vorhang-Zeichen falsch";
         return null;
     }
 
@@ -1323,8 +1333,9 @@ public final class Canvas {
     /** Effekt als Sprite-Objekt; die Farbe trägt Abstand zur Zeile (R = dy + 128) und Größe (G = w / 2, B = h / 2). */
     private static Component fxObject(Glyph g, int dy) {
         if (g.chars.startsWith("curtain_")) {
-            // Vorhang: die Farbe trägt Zeilen, Breite und Startzeit (withCurtain), nicht die Lage wie bei den übrigen Effekten
-            return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
+            // Vorhang: TrueType-Zeichen aus kuby:curtain (Graustufen-Glyphen zeichnet der Client nach allen anderen, so
+            // liegt er sicher oben). Die Farbe trägt Zeilen, Breite und Startzeit (withCurtain)
+            return Component.text(String.valueOf(curtainChar(g.chars))).font(Key.key("kuby", "curtain"))
                     .color(g.color).shadowColor(ShadowColor.none());
         }
         return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
