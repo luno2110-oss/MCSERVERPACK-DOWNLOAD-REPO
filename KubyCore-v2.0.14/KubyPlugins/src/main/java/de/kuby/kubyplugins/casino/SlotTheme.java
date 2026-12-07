@@ -9,7 +9,7 @@ import java.util.Random;
  * Thema eines Slot-Automaten (v2.05, Wunsch des Besitzers: „pro Slot-Maschine unterschiedliche Icons und Gewinne“):
  * zehn eigene Walzen-Symbole (Bilder: tools/build_slot_themes.py, Früchte: tools/build_casino.py), eigene Walzenfarbe und
  * eigene Gewinntabelle. Index 0 ist das kleine Symbol (zahlt schon einzeln oder doppelt auf der Linie, wie die Kirsche),
- * Index 9 das Jackpot-Symbol (drei davon knacken den gemeinsamen Slots-Jackpot).
+ * Index 9 das Jackpot-Symbol (drei davon knacken den Jackpot dieses Automaten).
  *
  * <p>Alle Tabellen liegen bei rund 95 % Rückfluss (ohne den wachsenden Jackpot), unterscheiden sich aber im Spielgefühl:
  * Früchte-Klassik ausgewogen, Goldrausch selten und groß (bis 300x), Neon 7 mittel, Tiefsee oft kleine Gewinne, Vulkan

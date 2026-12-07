@@ -162,6 +162,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Front lagen flach am Boden): Fenstermitte jetzt mindestens 1,5 über dem Boden, mehr als 3 feste Blöcke vor der
     Wand gelten als Boden (eigenes Pult). Schon falsch aufgestellte Automaten mit `/casino slots entfernen` abbauen
     und neu setzen
+  - [x] **Eigener Jackpot je Automat** (Besitzer 07.12.: „jeder Automat soll seinen eigenen Jackpot haben“): jeder
+    Dreh füllt nur den Jackpot seines Automaten, drei Jackpot-Symbole zahlen aus diesem Topf, Hologramm, Gewinnplan und
+    „Knapp!“-Zeile zeigen ihn. Gespeichert unter `jackpots.<id>` in slots-automaten.yml; schon aufgestellte Automaten
+    starten mit dem alten gemeinsamen Stand, neue mit `casino.slots.jackpot-start`. Die Meldung nennt den Automaten.
+    `/casino slots jackpot [Betrag]` gilt für den nächsten Automaten (6 Blöcke), `… <Betrag> alle` für alle
   - [x] **Pause-Menü: „KUBY NETWORK“** (Besitzer 07.12.: „Kuby Network bitte“): unter KUBY steht NETWORK in Silber
     wie bei den Scoreboard-Logos, fest für alle Modi (Wahl des Besitzers: kein Neuladen beim Moduswechsel)
   - [x] **Changelog nach jedem Update** (Besitzer 07.12.): `changelog.yml` im Plugin (kommt mit jedem Update mit),

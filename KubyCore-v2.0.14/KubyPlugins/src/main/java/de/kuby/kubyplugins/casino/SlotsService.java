@@ -41,7 +41,7 @@ import java.util.UUID;
 /**
  * Slot-Automaten wie im Clip: Hebel ziehen dreht drei Walzen, die nacheinander stehen bleiben. Gewertet wird die
  * Mittellinie. Einsatz 10 bis 5.000 (Knopf: höher, Schleichen + Knopf: tiefer). Drei Siebener knacken den
- * Slots-Jackpot (wächst mit jedem Dreh). Rückfluss ohne Jackpot rund 95 %.
+ * Jeder Automat hat seinen eigenen Jackpot (Besitzer 07.12.), der mit jedem Dreh an diesem Automaten wächst. Rückfluss ohne Jackpot rund 95 %.
  */
 public final class SlotsService implements Placeable, Listener {
 
@@ -68,7 +68,9 @@ public final class SlotsService implements Placeable, Listener {
     private final Map<String, String> raw = new LinkedHashMap<>();
     private final Map<String, State> machines = new LinkedHashMap<>();
     private final Map<UUID, Integer> level = new HashMap<>();
-    private long jackpot;
+    /** Jackpot je Automat (ID). Fehlt ein Eintrag, gilt {@link #legacyJackpot} (alter gemeinsamer Topf) oder der Start. */
+    private final Map<String, Long> jackpots = new HashMap<>();
+    private long legacyJackpot;
 
     /** Alle aufgebauten Automaten (für den Rundgang). */
     public java.util.List<SlotMachine> machineList() {
@@ -87,7 +89,20 @@ public final class SlotsService implements Placeable, Listener {
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
         ConfigurationSection m = yml.getConfigurationSection("automaten");
         if (m != null) for (String id : m.getKeys(false)) raw.put(id, m.getString(id));
-        jackpot = yml.getLong("jackpot", startJackpot());
+        // alter gemeinsamer Jackpot: schon aufgestellte Automaten starten mit diesem Stand, neue mit dem Startwert
+        legacyJackpot = yml.getLong("jackpot", startJackpot());
+        ConfigurationSection j = yml.getConfigurationSection("jackpots");
+        if (j != null) for (String id : j.getKeys(false)) jackpots.put(id, j.getLong(id));
+        for (String id : raw.keySet()) jackpots.putIfAbsent(id, legacyJackpot);
+    }
+
+    /** Jackpot eines Automaten. */
+    public long jackpot(String id) {
+        return jackpots.getOrDefault(id, startJackpot());
+    }
+
+    private void holo(State s) {
+        s.machine.holo(jackpot(s.machine.id), LEVELS[0], LEVELS[LEVELS.length - 1]);
     }
 
     private long startJackpot() {
@@ -146,7 +161,7 @@ public final class SlotsService implements Placeable, Listener {
     private void build(State s) {
         s.machine.build(s.shown);
         s.machine.panel(LEVELS, 0);
-        s.machine.holo(jackpot, LEVELS[0], LEVELS[LEVELS.length - 1]);
+        holo(s);
     }
 
     @EventHandler
@@ -172,14 +187,17 @@ public final class SlotsService implements Placeable, Listener {
         return !raw.isEmpty();
     }
 
+    /** Höchster Jackpot aller Automaten. */
     public long jackpot() {
-        return jackpot;
+        long max = 0;
+        for (String id : raw.keySet()) max = Math.max(max, jackpot(id));
+        return max;
     }
 
     private void save() {
         YamlConfiguration yml = new YamlConfiguration();
         for (Map.Entry<String, String> e : raw.entrySet()) yml.set("automaten." + e.getKey(), e.getValue());
-        yml.set("jackpot", jackpot);
+        for (String id : raw.keySet()) yml.set("jackpots." + id, jackpot(id));
         try {
             plugin.getDataFolder().mkdirs();
             yml.save(file);
@@ -189,7 +207,7 @@ public final class SlotsService implements Placeable, Listener {
     }
 
     private void updateHolos() {
-        for (State s : machines.values()) s.machine.holo(jackpot, LEVELS[0], LEVELS[LEVELS.length - 1]);
+        for (State s : machines.values()) holo(s);
     }
 
     // =================================================================================================================
@@ -234,7 +252,8 @@ public final class SlotsService implements Placeable, Listener {
             CasinoText.error(p, err);
             return;
         }
-        if (!jw) jackpot += Math.max(1, Math.round(bet * plugin.getConfig().getDouble("casino.slots.jackpot-share", 0.02)));
+        if (!jw) jackpots.put(s.machine.id, jackpot(s.machine.id)
+                + Math.max(1, Math.round(bet * plugin.getConfig().getDouble("casino.slots.jackpot-share", 0.02))));
         s.busy = true;
         SlotTheme th = s.machine.theme();
         int[] result = {th.pick(RNG), th.pick(RNG), th.pick(RNG)};
@@ -393,11 +412,11 @@ public final class SlotsService implements Placeable, Listener {
                 pay = bet * 100;
                 what = "Drei " + th.plurals[9] + "!";
             } else if (r[0] == 9) {
+                long jackpot = jackpot(s.machine.id);
                 long share = Math.max(bet * 100, jackpot * bet / LEVELS[LEVELS.length - 1]);
                 share = Math.min(share, jackpot);
                 pay = share;
-                jackpot -= share;
-                if (jackpot < startJackpot()) jackpot = startJackpot();
+                jackpots.put(s.machine.id, Math.max(startJackpot(), jackpot - share));
                 what = "JACKPOT! Drei " + th.plurals[9];
                 jack = true;
             } else {
@@ -432,7 +451,7 @@ public final class SlotsService implements Placeable, Listener {
             if (near) {
                 plugin.getServer().getScheduler().runTaskLater(plugin, () -> p.sendActionBar(Msg.parse(
                         "<yellow>Knapp!</yellow> <gray>Zwei gleiche · Einsatz <white>" + CasinoText.num(bet) + unit + "</white> · Jackpot <yellow>"
-                                + CasinoText.num(jackpot))), 30L);
+                                + CasinoText.num(jackpot(s.machine.id)))), 30L);
                 p.playSound(fx, Sound.BLOCK_NOTE_BLOCK_BIT, 0.6f, 0.9f);
             }
         }
@@ -440,7 +459,7 @@ public final class SlotsService implements Placeable, Listener {
             p.showTitle(Title.title(Msg.parse("<b><gradient:#FFE070:#F2A21C>JACKPOT!</gradient></b>"),
                     Msg.parse("<yellow>+" + CasinoText.chips(o.payout())), Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofMillis(600))));
             CasinoFx.jackpot(plugin, p.getUniqueId(), fx, pay);
-            plugin.notifications().send("notify.jackpot", CasinoText.PREFIX + "<yellow><b>" + Msg.escape(p.getName()) + "</b> knackt den Slots-Jackpot: <gold>"
+            plugin.notifications().send("notify.jackpot", CasinoText.PREFIX + "<yellow><b>" + Msg.escape(p.getName()) + "</b> knackt den Jackpot am Automaten " + Msg.escape(th.title.charAt(0) + th.title.substring(1).toLowerCase(java.util.Locale.ROOT)) + ": <gold>"
                     + CasinoText.chips(o.payout()) + "</gold>!");
             // erster Jackpot: der Gastgeber begleitet zum Geschäftsführer, danach dreifache Höchsteinsätze
             if (plugin.casinoPlay().firstJackpot(p.getUniqueId())) {
@@ -481,7 +500,7 @@ public final class SlotsService implements Placeable, Listener {
                 p.sendActionBar(Msg.parse("<gray>Einsatz: <white>" + plugin.casinoPlay().unit(p.getUniqueId(), "slots", levels(p)[l])
                         + "</white> · Knopf: höher, Schleichen + Knopf: tiefer"));
             }
-            case "panel", "sign" -> UiDialog.show(p, CasinoScreens.slotsPaytable(s.machine.theme(), jackpot, levels(p)[levelOf(p)]));
+            case "panel", "sign" -> UiDialog.show(p, CasinoScreens.slotsPaytable(s.machine.theme(), jackpot(s.machine.id), levels(p)[levelOf(p)]));
             case "seat" -> {
                 if (s.seated != null && !s.seated.equals(p.getUniqueId())) {
                     CasinoText.error(p, "Der Hocker ist besetzt.");
@@ -746,21 +765,52 @@ public final class SlotsService implements Placeable, Listener {
                 State s = machines.remove(best);
                 if (s != null) s.machine.removeAll();
                 raw.remove(best);
+                jackpots.remove(best);
                 save();
                 Msg.send(p, "<green>Slot-Automat entfernt.");
             }
             case "jackpot" -> {
+                // nächster Automat im Umkreis von 6 Blöcken; „alle“ als drittes Wort setzt jeden Automaten
+                boolean all = args.length > 3 && args[3].equalsIgnoreCase("alle");
+                String best = null;
+                double bd = 36;
+                for (String id : raw.keySet()) {
+                    State s = load(id);
+                    if (s == null || !s.machine.center().getWorld().equals(p.getWorld())) continue;
+                    double d = s.machine.center().distanceSquared(p.getLocation());
+                    if (d < bd) {
+                        bd = d;
+                        best = id;
+                    }
+                }
                 if (args.length > 2) {
+                    long v;
                     try {
-                        jackpot = Math.max(0, Long.parseLong(args[2]));
-                        save();
-                        updateHolos();
+                        v = Math.max(0, Long.parseLong(args[2]));
                     } catch (NumberFormatException ex) {
                         Msg.send(p, "<red>Ungültiger Betrag.");
                         return;
                     }
+                    if (all) {
+                        for (String id : raw.keySet()) jackpots.put(id, v);
+                    } else if (best != null) {
+                        jackpots.put(best, v);
+                    } else {
+                        Msg.send(p, "<red>Kein Slot-Automat im Umkreis von 6 Blöcken (oder: /casino slots jackpot <Betrag> alle).");
+                        return;
+                    }
+                    save();
+                    updateHolos();
                 }
-                Msg.send(p, "<gold>Slots-Jackpot: <yellow>" + CasinoText.chips(jackpot));
+                if (best != null && !all) {
+                    Msg.send(p, "<gold>Jackpot dieses Automaten: <yellow>" + CasinoText.chips(jackpot(best)));
+                } else {
+                    for (String id : raw.keySet()) {
+                        State s = load(id);
+                        String name = s == null ? id : s.machine.theme().title.charAt(0) + s.machine.theme().title.substring(1).toLowerCase(java.util.Locale.ROOT);
+                        Msg.send(p, "<gold>" + name + " <gray>(" + id + "): <yellow>" + CasinoText.chips(jackpot(id)));
+                    }
+                }
             }
             default -> Msg.send(p, "<gray>" + raw.size() + " Slot-Automaten. Aufbauen: Pult (1 Block hoch) vor eine Wand bauen, auf die"
                     + " Wand direkt über der Pult-Mitte schauen und <white>/casino slots automat [Breite|klein] [klassik|gold|neon|ozean|vulkan]"

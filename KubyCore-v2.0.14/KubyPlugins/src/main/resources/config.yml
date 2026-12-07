@@ -427,8 +427,8 @@ casino:
     max-multiplier: 50          # Höchstwert, dort wird automatisch ausgezahlt
     house-edge: 0.03            # Hausvorteil (3 %): Rückfluss 97 %
   slots:
-    jackpot-start: 20000        # Slots-Jackpot (drei Siebener), startet nach einem Gewinn wieder hier
-    jackpot-share: 0.02         # so viel von jedem Dreh wandert in den Slots-Jackpot
+    jackpot-start: 20000        # Jackpot je Slot-Automat (drei Siebener), startet nach einem Gewinn wieder hier
+    jackpot-share: 0.02         # so viel von jedem Dreh wandert in den Jackpot dieses Automaten
     kino: true                  # zwei gleiche: Kino-Kamera auf die letzte Walze (Vignette, Herzschlag, Einrasten)
     hocker-platz: 0.45          # Luft zwischen Hocker-Sitzfläche und Pultkante (Blöcke); hocker-luft und hocker-abstand gelten nicht mehr
     tempo-wechsel: true         # jede Runde anderes Dreh-Tempo (schnell, normal, lang, einzeln, zusammen); false = immer normal
