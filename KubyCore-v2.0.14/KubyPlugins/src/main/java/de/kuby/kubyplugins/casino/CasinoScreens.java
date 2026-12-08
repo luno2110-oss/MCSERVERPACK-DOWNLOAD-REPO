@@ -569,9 +569,10 @@ public final class CasinoScreens {
     /**
      * @param mode 0 Tisch frei, 1 jemand wartet (annehmen), 2 ich warte, 3 Partie läuft (zuschauen), 4 ich spiele
      * @param names  Spieler (Sitz 0 und 1), groups Gruppe als Text, left übrige Kugeln, turn Sitz am Zug (−1 = keiner)
+     * @param solo   laufende Partie ist ein Solo gegen die KI, soloQuote Auszahlung je Einsatz, ai Name der KI
      */
     public record BillardView(long chips, String status, int mode, long[] stakes, long stake, long prize, long rakePct,
-                              String[] names, String[] groups, int[] left, int turn) {}
+                              String[] names, String[] groups, int[] left, int turn, boolean solo, double soloQuote, String ai) {}
 
     public interface BillardActions {
         Consumer<Player> stake(int index);
@@ -581,6 +582,9 @@ public final class CasinoScreens {
         Consumer<Player> withdraw();
 
         Consumer<Player> resign();
+
+        /** Solo gegen die KI mit Einsatz Nr. index, −1 = Übung ohne Chips. */
+        Consumer<Player> solo(int index);
     }
 
     private static final String[] BILLARD_CHIP = {"blue", "green", "black", "purple", "gold", "pink"};
@@ -611,6 +615,22 @@ public final class CasinoScreens {
                             "<gray>Sieger bekommt <#F2DA90>" + num(2 * s - Math.round(2 * s * v.rakePct() / 100.0)) + " Chips"));
                 }
                 y += 63;
+                // Solo gegen die Haus-KI (08.12.): Einsatz oder Übung
+                c.box(0, y, W, 60, KitData.Box.CASINO_DARK);
+                c.text(12, y + 8, Canvas.caps("Solo gegen " + v.ai()), WHITE, true);
+                c.smallButton(290, y + 4, 88, KitData.Small.DARK, "Übung", LIGHT, true);
+                c.action(290, y + 4, 88, 16, a.solo(-1), tip("<white>Übungspartie gegen " + v.ai(), "<gray>Ohne Chips, zum Lernen."));
+                String quote = String.format(java.util.Locale.GERMAN, "%.1f", v.soloQuote()).replace(",0", "");
+                for (int i = 0; i < v.stakes().length; i++) {
+                    int cx = 40 + i * 62;
+                    long s = v.stakes()[i];
+                    c.smallIcon(cx - 9, y + 22, small("c_" + BILLARD_CHIP[Math.min(i, BILLARD_CHIP.length - 1)]));
+                    c.textCenter(cx + 1, y + 44, shortNum(s), GOLD_SOFT, true);
+                    c.action(cx - 28, y + 18, 56, 36, a.solo(i), tip("<white>Solo um " + num(s) + " Chips",
+                            "<gray>Sieg gegen " + v.ai() + " zahlt das " + quote + "-Fache:",
+                            "<#F2DA90>" + num(Math.round(s * v.soloQuote())) + " Chips"));
+                }
+                y += 63;
             }
             case 1, 2 -> {
                 c.box(0, y, W, 58, KitData.Box.FELT);
@@ -631,7 +651,10 @@ public final class CasinoScreens {
             default -> {
                 c.box(0, y, W, 58, KitData.Box.FELT);
                 c.text(12, y + 8, Canvas.caps("Partie"), WHITE, true);
-                c.textRight(378, y + 8, List.of(Canvas.Span.of("um ", GRAY), Canvas.Span.bold(num(v.stake()), GOLD), Canvas.Span.of(" je Spieler", GRAY)));
+                if (v.solo() && v.stake() <= 0) c.textRight(378, y + 8, "Übungspartie", GRAY, false);
+                else if (v.solo()) c.textRight(378, y + 8, List.of(Canvas.Span.of("um ", GRAY), Canvas.Span.bold(num(v.stake()), GOLD),
+                        Canvas.Span.of(" · Sieg ", GRAY), Canvas.Span.bold(num(v.prize()), GOLD)));
+                else c.textRight(378, y + 8, List.of(Canvas.Span.of("um ", GRAY), Canvas.Span.bold(num(v.stake()), GOLD), Canvas.Span.of(" je Spieler", GRAY)));
                 for (int i = 0; i < 2; i++) {
                     int ry = y + 21 + i * 15;
                     boolean on = v.turn() == i;
@@ -645,7 +668,8 @@ public final class CasinoScreens {
                 y += 61;
                 if (v.mode() == 4) {
                     c.smallButton(0, y, 150, KitData.Small.DARK, "Aufgeben", RED, true);
-                    c.action(0, y, 150, 16, a.resign(), tip("<white>Partie aufgeben", "<gray>Dein Gegner gewinnt den Topf."));
+                    c.action(0, y, 150, 16, a.resign(), tip("<white>Partie aufgeben", v.solo() ? "<gray>" + v.ai() + " gewinnt, der Einsatz ist weg."
+                            : "<gray>Dein Gegner gewinnt den Topf."));
                     c.textRight(378, y + 4, "Auch: /casino billard aufgeben", GRAY, false);
                     y += 19;
                 }

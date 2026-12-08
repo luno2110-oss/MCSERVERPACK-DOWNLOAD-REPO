@@ -492,6 +492,8 @@ casino:
   billard:                      # Billardtische (/casino billard tisch), 8-Ball 1 gegen 1 um Chips (07.12.)
     rake: 0.05                  # Hausanteil vom Topf (beide Einsätze), der Sieger bekommt den Rest
     zug-sekunden: 45            # Zeit je Zug, abgelaufen = Foul, zweimal = verloren
+    solo-quote: 1.8             # Solo gegen die KI: ein Sieg zahlt das 1,8-Fache des Einsatzes (Übung ohne Chips)
+    ki-streuung: 1.2            # Zielfehler der KI in Grad (0 = trifft fast alles, 3 = schwach)
   rennen:                       # Pferderennen-Bildschirm (/casino rennen bildschirm [Größe]), Quoten mit 5 % Hausvorteil
     wait-seconds: 25            # Countdown ab der ersten Wette
     min-bet: 10

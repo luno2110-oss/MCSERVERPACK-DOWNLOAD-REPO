@@ -24,8 +24,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Der Billardtisch (8-Ball, 07.12.) aus Anzeigen: Nussholz-Beine und Zarge, grüner Filz, Banden, Nussholz-Rahmen mit
- * Goldkante und goldenen Rauten, sechs Taschen mit Leder-Beutel. Die Kugeln sind Bilder, die sich immer zur Kamera
+ * Der Billardtisch (8-Ball, 07.12., neu 08.12. nach dem Bild des Besitzers „nur reicher und edler“) aus Anzeigen:
+ * geschlossener Korpus aus lackiertem Mahagoni, der nach unten schmaler wird, goldene Eckkappen über die ganze Höhe,
+ * dicke schwarze Beine mit Goldringen, Fenster mit Goldrahmen an den langen Seiten, Chip-Einwurf an der Fußseite und
+ * eine Kugelablage an der Kopfseite (versenkte Kugeln rollen sichtbar hinein), dunkler Rahmen mit Goldlinien und Rauten,
+ * goldene Taschenkappen, Smaragd-Filz. Die Kugeln sind Bilder, die sich immer zur Kamera
  * drehen (sehen rund aus), der Queue sind zwei Quader (Ahorn-Schaft, Ebenholz-Griff). Darüber ein Schild mit Spielern
  * und Einsatz.
  *
@@ -50,6 +53,14 @@ public final class BilliardTable {
     private final NamespacedKey click;
     private final ItemDisplay[] balls = new ItemDisplay[16];
     private final boolean[] sunk = new boolean[16];
+    private final long[] sunkAt = new long[16];
+    private final int[] tray = new int[16];
+
+    {
+        java.util.Arrays.fill(tray, -1);
+    }
+
+    private int trayNext;
     private ItemDisplay shaft, butt;
     private TextDisplay holo;
 
@@ -156,21 +167,98 @@ public final class BilliardTable {
         return holo != null && holo.isValid();
     }
 
+    /**
+     * Quader, der sich neigt: Mitte (x, y, h), Maße wie {@link #box}, die Oberkante steht um (leanX, leanY) je Meter Höhe
+     * versetzt (Korpuswände, die nach unten schmaler werden).
+     */
+    private ItemDisplay lean(double x, double y, double h, double lx, double hy, double ly, double leanX, double leanY, String mat) {
+        Vector3f r = right(), n = front();
+        Vector3f up = new Vector3f((float) (r.x * leanX + n.x * leanY), 1f, (float) (r.z * leanX + n.z * leanY)).normalize();
+        Quaternionf q = new Quaternionf().rotationTo(new Vector3f(0, 1, 0), up).mul(turn());
+        return center.getWorld().spawn(at(x, y, h), ItemDisplay.class, e -> {
+            e.setItemStack(model("m_" + mat));
+            e.setTransformation(new Transformation(new Vector3f(), q, new Vector3f((float) lx, (float) hy, (float) ly), new Quaternionf()));
+            mark(e, "static");
+        });
+    }
+
+    // Korpus (nach dem Bild des Besitzers vom 08.12.: Münztisch-Form, „nur reicher und edler“)
+    /** Unterkante und Oberkante des Korpus, Einzug je Seite unten, Wandstärke. */
+    private static final double CAB_LO = 0.34, CAB_HI = TOP - 0.09, TAPER = 0.07, WALL = 0.04;
+
+    /** Außenkante des Korpus in Höhe h (halbe Länge bzw. Breite). */
+    private static double cabEdge(double half, double h) {
+        return half - 0.02 - TAPER * (CAB_HI - h) / (CAB_HI - CAB_LO);
+    }
+
+    /** Ablage der versenkten Kugeln an der Kopfseite: Höhe der Kugelmitte. */
+    private static final double TRAY_H = CAB_LO + 0.07 + 0.0125 + Pool8.R;
+
     public void build() {
         if (center.getWorld() == null) return;
         removeAll();
         double L = Pool8.L, W = Pool8.W, hl = L / 2, hw = W / 2;
-        // Beine mit Goldfuß, Zarge
-        double legH = TOP - 0.26;
+        double hoL = OUT_L / 2, hoW = OUT_W / 2;
+        double cabH = CAB_HI - CAB_LO, mid = (CAB_LO + CAB_HI) / 2, tilt = TAPER / cabH, slant = cabH / Math.cos(Math.atan(tilt));
+        // Beine: schwarzer Lack, dick, mit Goldring oben und Goldfuß, darunter ein dunkler Stellfuß
         for (int sx = -1; sx <= 1; sx += 2) {
             for (int sy = -1; sy <= 1; sy += 2) {
-                double x = sx * (hl - 0.22), y = sy * (hw - 0.14);
-                box(x, y, legH / 2, 0.2, legH, 0.2, 0, "hd_walnut");
-                box(x, y, 0.025, 0.26, 0.05, 0.26, 0, "hd_gold");
-                box(x, y, legH - 0.06, 0.24, 0.04, 0.24, 0, "hd_gold");
+                double x = sx * (hoL - 0.42), y = sy * (hoW - 0.36);
+                box(x, y, 0.02, 0.27, 0.04, 0.27, 0, "hd_pool_rail");
+                box(x, y, 0.06, 0.25, 0.04, 0.25, 0, "hd_gold");
+                box(x, y, (0.08 + CAB_LO) / 2, 0.21, CAB_LO - 0.08, 0.21, 0, "hd_pool_leg");
+                box(x, y, CAB_LO - 0.035, 0.235, 0.03, 0.235, 0, "hd_gold");
             }
         }
-        box(0, 0, TOP - 0.17, L + 0.24, 0.2, W + 0.24, 0, "hd_walnut");
+        // Kern (füllt den Korpus, damit an den Fugen nichts durchscheint) und Boden
+        box(0, 0, mid, OUT_L - 0.04 - 2 * TAPER - 0.03, cabH, OUT_W - 0.04 - 2 * TAPER - 0.03, 0, "hd_pool_cab");
+        // Wände: lackiertes Mahagoni, oben breiter als unten
+        // so lang wie die Unterkante: unten bündig, oben decken die Eckkappen die Lücke
+        double wl = OUT_L - 0.04 - 2 * TAPER, ww = OUT_W - 0.04 - 2 * TAPER;
+        for (int s = -1; s <= 1; s += 2) {
+            double oy = cabEdge(hoW, mid) - WALL / 2, ox = cabEdge(hoL, mid) - WALL / 2;
+            lean(0, s * oy, mid, wl, slant, WALL, 0, s * tilt, "hd_pool_cab");
+            lean(s * ox, 0, mid, WALL, slant, ww, s * tilt, 0, "hd_pool_cab");
+            // Goldene Zierlinie oben um den ganzen Korpus
+            double hz = CAB_HI - 0.05;
+            lean(0, s * (cabEdge(hoW, hz) + 0.003), hz, wl - 0.06, 0.012, 0.006, 0, s * tilt, "hd_gold");
+            lean(s * (cabEdge(hoL, hz) + 0.003), 0, hz, 0.006, 0.012, ww - 0.06, s * tilt, 0, "hd_gold");
+            // Unten eine dunkle Sockelleiste mit Goldkante
+            double hs = CAB_LO + 0.02;
+            lean(0, s * (cabEdge(hoW, hs) - 0.005), hs, wl - 0.1, 0.04, 0.03, 0, s * tilt, "hd_pool_rail");
+            lean(s * (cabEdge(hoL, hs) - 0.005), 0, hs, 0.03, 0.04, ww - 0.1, s * tilt, 0, "hd_pool_rail");
+        }
+        // Ecken: goldene Kappen über die ganze Korpushöhe, schräg nach außen wie die Wände, 4 mm vor der Wand
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sy = -1; sy <= 1; sy += 2) {
+                double x = sx * (cabEdge(hoL, mid) - 0.046), y = sy * (cabEdge(hoW, mid) - 0.046);
+                lean(x, y, mid, 0.1, cabH / Math.cos(Math.atan(tilt * Math.sqrt(2))), 0.1, sx * tilt, sy * tilt, "hd_gold");
+            }
+        }
+        // Lange Seiten: je zwei dunkle Fenster mit Goldrahmen (wie die Schlitze im Bild)
+        for (int s = -1; s <= 1; s += 2) {
+            for (int k = -1; k <= 1; k += 2) {
+                double hwin = mid - 0.01, oy = cabEdge(hoW, hwin);
+                lean(k * 0.95, s * (oy + 0.004), hwin, 0.62, 0.13, 0.008, 0, s * tilt, "hd_gold");
+                lean(k * 0.95, s * (oy + 0.009), hwin, 0.56, 0.08, 0.008, 0, s * tilt, "hd_pool_hole");
+            }
+        }
+        // Kopfseite: Kugelablage (dunkle Öffnung, goldene Leiste, auf der die versenkten Kugeln liegen)
+        {
+            double ho = TRAY_H + 0.03, ox = -cabEdge(hoL, ho);
+            lean(ox - 0.004, 0, ho, 0.008, 0.17, 1.22, -tilt, 0, "hd_gold");
+            lean(ox - 0.009, 0, ho + 0.005, 0.008, 0.12, 1.14, -tilt, 0, "hd_pool_hole");
+            double hl2 = CAB_LO + 0.07, lx = -cabEdge(hoL, hl2) - 0.045;
+            box(lx, 0, hl2, 0.1, 0.025, 1.22, 0, "hd_gold");
+            box(lx - 0.048, 0, hl2 + 0.022, 0.012, 0.02, 1.22, 0, "hd_gold");
+        }
+        // Fußseite: Chip-Einwurf (Goldplatte, dunkles Feld, drei Schieber)
+        {
+            double hc = mid + 0.02, ox = cabEdge(hoL, hc);
+            lean(ox + 0.004, 0, hc, 0.008, 0.22, 0.42, tilt, 0, "hd_gold");
+            lean(ox + 0.009, 0, hc, 0.008, 0.17, 0.37, tilt, 0, "hd_pool_hole");
+            for (int k = -1; k <= 1; k++) lean(ox + 0.016, k * 0.11, hc, 0.012, 0.11, 0.05, tilt, 0, "hd_gold");
+        }
         // Filz (Schieferplatte)
         box(0, 0, TOP - 0.035, L, 0.07, W, 0, "hd_pool_felt");
         // Banden zwischen den Taschen
@@ -181,13 +269,15 @@ public final class BilliardTable {
             box(sj + seg / 2, sy * (hw + CUSH / 2), ch, seg, 0.05, CUSH, 0, "hd_pool_cushion");
         }
         for (int sx = -1; sx <= 1; sx += 2) box(sx * (hl + CUSH / 2), 0, ch, CUSH, 0.05, W - 2 * cj, 0, "hd_pool_cushion");
-        // Rahmen aus Nussholz mit Goldkante außen
+        // Rahmen: dunkler Lack, außen eine goldene Linie oben und ein goldenes Band an der Kante
         double rh = TOP - 0.02, rt = 0.14, oy = hw + CUSH + RAIL / 2, ox = hl + CUSH + RAIL / 2;
         for (int s = -1; s <= 1; s += 2) {
-            box(0, s * oy, rh, OUT_L, rt, RAIL, 0, "hd_walnut");
-            box(s * ox, 0, rh, RAIL, rt, W + 2 * CUSH, 0, "hd_walnut");
-            box(0, s * (OUT_W / 2 - 0.012), TOP + 0.052, OUT_L - 0.02, 0.006, 0.018, 0, "hd_gold");
-            box(s * (OUT_L / 2 - 0.012), 0, TOP + 0.052, 0.018, 0.006, OUT_W - 0.02, 0, "hd_gold");
+            box(0, s * oy, rh, OUT_L, rt, RAIL, 0, "hd_pool_rail");
+            box(s * ox, 0, rh, RAIL, rt, W + 2 * CUSH, 0, "hd_pool_rail");
+            box(0, s * (hoW - 0.012), TOP + 0.052, OUT_L - 0.02, 0.006, 0.018, 0, "hd_gold");
+            box(s * (hoL - 0.012), 0, TOP + 0.052, 0.018, 0.006, OUT_W - 0.02, 0, "hd_gold");
+            box(0, s * (hoW + 0.004), TOP + 0.022, OUT_L, 0.026, 0.008, 0, "hd_gold");
+            box(s * (hoL + 0.004), 0, TOP + 0.022, 0.008, 0.026, OUT_W, 0, "hd_gold");
         }
         // Rauten: je Hälfte der langen Bande drei, an den kurzen drei
         for (int s = -1; s <= 1; s += 2) {
@@ -198,16 +288,26 @@ public final class BilliardTable {
             }
             for (int k = -1; k <= 1; k++) box(s * ox, k * W / 4, TOP + 0.052, 0.034, 0.006, 0.034, 45, "hd_gold");
         }
-        // Taschen: Loch im Filz und im Rahmen (Achteck aus zwei Quadraten), darunter der Lederbeutel
+        // Taschen: goldene Eckkappen (L-förmig um die Ecke) und Mittelkappen, darauf das Loch
+        double capH = TOP + 0.06, capT = 0.03;
+        for (int sx = -1; sx <= 1; sx += 2) {
+            for (int sy = -1; sy <= 1; sy += 2) {
+                double a0 = hl - 0.07, a1 = hoL + 0.006, b0 = hw + CUSH, b1 = hoW + 0.006;
+                box(sx * (a0 + a1) / 2, sy * (b0 + b1) / 2, capH, a1 - a0, capT, b1 - b0, 0, "hd_gold");
+                double c0 = hw - 0.07, c1 = hoW + 0.006, d0 = hl + CUSH, d1 = hoL + 0.006;
+                box(sx * (d0 + d1) / 2, sy * (c0 + c1) / 2, capH, d1 - d0, capT, c1 - c0, 0, "hd_gold");
+            }
+        }
+        for (int sy = -1; sy <= 1; sy += 2) {
+            double b0 = hw + CUSH, b1 = hoW + 0.006;
+            box(0, sy * (b0 + b1) / 2, capH, 0.34, capT, b1 - b0, 0, "hd_gold");
+        }
         for (double[] pk : Pool8.POCKETS) {
             double r = pk[2] * 1.05;
-            for (double hh : new double[]{TOP + 0.002, TOP + 0.053}) {
+            for (double hh : new double[]{TOP + 0.002, capH + capT / 2 + 0.002}) {
                 box(pk[0], pk[1], hh, 2 * r * 0.83, 0.004, 2 * r * 0.83, 0, "hd_pool_hole");
                 box(pk[0], pk[1], hh, 2 * r * 0.83, 0.004, 2 * r * 0.83, 45, "hd_pool_hole");
             }
-            double ux = Math.abs(pk[0]) > 0.1 ? Math.signum(pk[0]) * 0.1 : 0, uy = Math.signum(pk[1]) * 0.1;
-            box(pk[0] + ux, pk[1] + uy, TOP - 0.17, 0.2, 0.16, 0.2, 0, "hd_pool_hole");
-            box(pk[0] + ux, pk[1] + uy, TOP - 0.085, 0.22, 0.012, 0.22, 0, "hd_gold");
         }
         // Schild über dem Tisch
         holo = center.getWorld().spawn(at(0, 0, TOP + 1.45), TextDisplay.class, e -> {
@@ -240,6 +340,9 @@ public final class BilliardTable {
         holo = null;
         shaft = butt = null;
         java.util.Arrays.fill(balls, null);
+        java.util.Arrays.fill(sunk, false);
+        java.util.Arrays.fill(tray, -1);
+        trayNext = 0;
     }
 
     /** Alle Teile (für Abbau und Tests). */
@@ -270,25 +373,37 @@ public final class BilliardTable {
                 if (e != null) e.remove();
                 balls[n] = null;
                 sunk[n] = false;
+                trayNext = 0;
                 continue;
             }
             if (b.in) {
-                if (e != null && e.isValid() && !sunk[n]) sink(e, b);
-                sunk[n] = true;
+                long now = center.getWorld().getGameTime();
+                if (e == null || !e.isValid()) {
+                    // Tisch neu aufgebaut: versenkte Kugeln liegen gleich in der Ablage
+                    if (n != 0) {
+                        if (tray[n] < 0 || !sunk[n]) tray[n] = trayNext++;
+                        balls[n] = spawnBall(n, trayAt(tray[n]));
+                    }
+                    sunk[n] = true;
+                    sunkAt[n] = now - 100;
+                    continue;
+                }
+                if (!sunk[n]) {
+                    if (e != null && e.isValid()) sink(e, b);
+                    sunk[n] = true;
+                    sunkAt[n] = now;
+                    tray[n] = -1;
+                } else if (n != 0 && tray[n] < 0 && now - sunkAt[n] >= 8 && e != null && e.isValid()) {
+                    // nach dem Fallen rollt sie in die Ablage an der Kopfseite
+                    tray[n] = trayNext++;
+                    toTray(e, tray[n]);
+                }
                 continue;
             }
             Location to = at(b.x, b.y, TOP + Pool8.R);
             if (e == null || !e.isValid() || sunk[n]) {
                 if (e != null) e.remove();
-                int k = n;
-                balls[n] = center.getWorld().spawn(to, ItemDisplay.class, d -> {
-                    d.setItemStack(model("bb_" + k));
-                    d.setBillboard(Display.Billboard.CENTER);
-                    d.setTeleportDuration(1);
-                    d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
-                            new Vector3f(BALL_SCALE, BALL_SCALE, BALL_SCALE), new Quaternionf()));
-                    mark(d, "ball");
-                });
+                balls[n] = spawnBall(n, to);
                 sunk[n] = false;
             } else if (e.getLocation().distanceSquared(to) > 1e-6) {
                 e.teleport(to);
@@ -303,6 +418,31 @@ public final class BilliardTable {
         e.setInterpolationDelay(0);
         e.setInterpolationDuration(6);
         e.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0, 0, 0), new Quaternionf()));
+    }
+
+    private ItemDisplay spawnBall(int n, Location to) {
+        return center.getWorld().spawn(to, ItemDisplay.class, d -> {
+            d.setItemStack(model("bb_" + n));
+            d.setBillboard(Display.Billboard.CENTER);
+            d.setTeleportDuration(1);
+            d.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
+                    new Vector3f(BALL_SCALE, BALL_SCALE, BALL_SCALE), new Quaternionf()));
+            mark(d, "ball");
+        });
+    }
+
+    /** Platz k in der Ablage (von links, eng wie in einer echten Rinne). */
+    private Location trayAt(int k) {
+        return at(-cabEdge(OUT_L / 2, TRAY_H) - 0.055, -0.52 + Math.min(14, k) * 0.075, TRAY_H);
+    }
+
+    /** Kugel rollt in die Ablage. */
+    private void toTray(ItemDisplay e, int k) {
+        e.teleport(trayAt(k));
+        e.setInterpolationDelay(0);
+        e.setInterpolationDuration(4);
+        e.setTransformation(new Transformation(new Vector3f(), new Quaternionf(),
+                new Vector3f(BALL_SCALE, BALL_SCALE, BALL_SCALE), new Quaternionf()));
     }
 
     /** Queue hinter der weißen in Richtung (dx, dy), pull = Ausholen (0..1). */

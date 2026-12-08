@@ -218,6 +218,20 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     - SELFTEST: vier Dialog-Zustände, Anstoß kommt zur Ruhe und bleibt auf dem Tisch, versenkte Weiße = Foul mit
       Wechsel. Kamera `billard` in den Client-Bildern
     - [ ] Besitzer testet eine Partie zu zweit (Zielen mit Blick, Schleichen-Stoß, Gefühl der Kraft, Klänge)
+    - [x] **Tisch neu nach dem Bild des Besitzers** (08.12.: Münztisch-Form, „so wie im Bild nur reicher und edler“):
+      geschlossener Korpus aus lackiertem Mahagoni, der nach unten schmaler wird (geneigte Wände), goldene Eckkappen
+      über die ganze Höhe, goldene Zierlinie und dunkle Sockelleiste, dicke schwarz lackierte Beine mit Goldring und
+      Goldfuß, je zwei Fenster mit Goldrahmen an den langen Seiten, Chip-Einwurf an der Fußseite, Kugelablage an der
+      Kopfseite (versenkte Kugeln rollen nach dem Fallen sichtbar hinein), dunkler Lackrahmen mit Goldlinie und
+      Goldband, goldene L-Kappen an den Ecktaschen und Mittelkappen, Smaragd-Filz. Neue Materialien `m_hd_pool_cab`,
+      `m_hd_pool_rail`, `m_hd_pool_leg`. Zweite Kamera `billard_ende` (Kopfseite tief) im Bildertest
+    - [x] **Solo gegen eine einfache KI** (08.12.): „Bruno (KI)“ sucht je erlaubter Kugel und Tasche einen geraden Stoß
+      (Wege frei, Schnitt nicht zu dünn), Kraft aus Reibung und Weg, kleiner Zielfehler (`casino.billard.ki-streuung`,
+      1,2°), ab und zu der zweitbeste Stoß, sonst Sicherheitsstoß; mit Kugel in der Hand probiert sie ein Raster von
+      Plätzen. Sichtbar: überlegt, dreht den Queue ins Ziel, holt aus, stößt. Einsatz (Sieg zahlt 1,8-fach,
+      `casino.billard.solo-quote`) oder Übung ohne Chips. SELFTEST: 4 Partien KI gegen KI. Lokal 40 Partien: alle zu
+      Ende, rund 44 Stöße je Partie, etwa jede dritte angespielte Kugel fällt
+    - [ ] Besitzer testet Tisch-Optik und Solo (Stärke der KI passend? sonst ki-streuung anpassen)
     - [ ] Später: Turniere, Zuschauer-Wetten, eigener Queue im Chip-Shop
   - [x] **CI Client-Bilder rot seit 8b2e115** („Aufstehen: hocker FALSCH“): Die neue Pult-Wand für die Kamera `slots_pult`
     stand genau auf der Teststelle des Aufsteh-Tests, das Plugin wich darum korrekt auf eine freie Stelle aus. Teststelle

@@ -46,6 +46,9 @@ import java.util.function.Consumer;
  * halten lädt die Kraft (pendelt), Loslassen stößt. Weiße in der Hand: sie folgt dem Blick, Schleichen oder Rechtsklick
  * legt sie hin. Je Zug 45 s, Zeit um: Foul; zweimal: verloren. Wer geht oder aufgibt, verliert. Der Gewinner bekommt beide
  * Einsätze minus Hausanteil (casino.billard.rake, 5 %).
+ *
+ * <p>Solo (08.12.): gegen die Haus-KI {@link #AI} ({@link BilliardAi}), mit Einsatz (Sieg zahlt casino.billard.solo-quote,
+ * 1,8-fach) oder als Übung ohne Chips. Die KI überlegt kurz, dreht den Queue sichtbar ins Ziel, holt aus und stößt.
  */
 public final class BilliardService implements Placeable, Listener {
 
@@ -53,6 +56,8 @@ public final class BilliardService implements Placeable, Listener {
     private static final String GAME = "Billard";
     private static final int WAIT_TICKS = 20 * 180, CHARGE = 30;
     private static final double NEAR = 4.4;
+    /** Name der Haus-KI im Solo-Spiel. */
+    public static final String AI = "Bruno (KI)";
 
     enum State { WAIT, PLAY, OVER }
 
@@ -67,6 +72,11 @@ public final class BilliardService implements Placeable, Listener {
         boolean placing, lastSneak;
         double power;
         double[] aim = {1, 0};
+        /** Solo gegen die KI (Sitz 1, ohne Spieler). */
+        boolean solo;
+        BilliardAi.Plan plan;
+        int aiStart;
+        double aiFrom;
 
         Match(Player host, long stake) {
             p[0] = host.getUniqueId();
@@ -220,6 +230,19 @@ public final class BilliardService implements Placeable, Listener {
         return pot - Math.round(pot * rake());
     }
 
+    private double soloQuote() {
+        return Math.max(1.0, Math.min(3.0, plugin.getConfig().getDouble("casino.billard.solo-quote", 1.8)));
+    }
+
+    /** Auszahlung bei einem Sieg gegen die KI. */
+    public long soloPrize(long stake) {
+        return Math.round(stake * soloQuote());
+    }
+
+    private double aiError() {
+        return Math.max(0, Math.min(10, plugin.getConfig().getDouble("casino.billard.ki-streuung", 1.2)));
+    }
+
     // =================================================================================================================
     // Partie: herausfordern, annehmen, abbrechen
     // =================================================================================================================
@@ -298,6 +321,39 @@ public final class BilliardService implements Placeable, Listener {
                     + Msg.escape(breaker) + "</white>.");
             Msg.send(q, "<dark_gray> • <gray>Auf den Filz schauen = zielen · <white>Schleichen halten</white> = Kraft · loslassen = Stoß");
         }
+        return null;
+    }
+
+    /** Solo gegen die Haus-KI; stake 0 = Übung ohne Chips. */
+    public String solo(Player p, String id, long stake) {
+        Table t = load(id);
+        if (t == null) return "Tisch nicht gefunden.";
+        String blocked = blocked(p, t);
+        if (blocked != null) return blocked;
+        if (t.m != null) return "An diesem Tisch wird schon gespielt.";
+        if (matchOf(p.getUniqueId()) != null) return "Du spielst schon an einem Billardtisch.";
+        if (stake < 0) return "Ungültiger Einsatz.";
+        if (stake > 0) {
+            String err = take(p, stake);
+            if (err != null) return err;
+        }
+        Match m = new Match(p, stake);
+        m.solo = true;
+        m.name[1] = AI;
+        m.g = new Pool8(rng);
+        m.g.turn = rng.nextInt(2);
+        m.state = State.PLAY;
+        m.placing = true;
+        m.turnTicks = 0;
+        t.m = m;
+        t.t.balls(m.g);
+        refresh(t);
+        UiDialog.close(p);
+        p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.7f, 1.4f);
+        Msg.send(p, CasinoText.PREFIX + "<#7FE08A><b>Billard solo</b></#7FE08A> <gray>gegen <white>" + AI + "</white> "
+                + (stake > 0 ? "um <yellow>" + CasinoText.chips(stake) + "</yellow> · Sieg zahlt <gold>" + CasinoText.chips(soloPrize(stake)) + "</gold>"
+                : "· Übungspartie ohne Chips") + ". <gray>Anstoß: <white>" + (m.g.turn == 0 ? Msg.escape(p.getName()) : AI) + "</white>.");
+        Msg.send(p, "<dark_gray> • <gray>Auf den Filz schauen = zielen · <white>Schleichen halten</white> = Kraft · loslassen = Stoß");
         return null;
     }
 
@@ -399,9 +455,13 @@ public final class BilliardService implements Placeable, Listener {
             }
             return;
         }
+        if (m.solo && g.turn == 1) {
+            ai(t, m);
+            return;
+        }
         Player cur = Bukkit.getPlayer(m.p[g.turn]);
         if (cur == null) return;   // Verlassen regelt onQuit
-        Player other = Bukkit.getPlayer(m.p[1 - g.turn]);
+        Player other = m.p[1 - g.turn] == null ? null : Bukkit.getPlayer(m.p[1 - g.turn]);
         int left = turnTicks() - ++m.turnTicks;
         if (left <= 0) {
             timeout(t, m);
@@ -462,6 +522,46 @@ public final class BilliardService implements Placeable, Listener {
         if (other != null && m.turnTicks % 20 == 1) {
             other.sendActionBar(Msg.parse("<gray>" + Msg.escape(m.name[g.turn]) + " ist dran · " + clockCol + clock
                     + " <dark_gray>| <gray>" + groupText(m, 1 - g.turn)));
+        }
+    }
+
+    /** Zug der KI: kurz überlegen, Weiße legen, Queue ins Ziel drehen, ausholen, stoßen. */
+    private void ai(Table t, Match m) {
+        Pool8 g = m.g;
+        m.turnTicks++;
+        Player human = Bukkit.getPlayer(m.p[0]);
+        if (human != null && m.turnTicks % 20 == 1) {
+            human.sendActionBar(Msg.parse("<gray>" + AI + (m.plan == null ? " überlegt …" : " zielt …") + " <dark_gray>| <gray>" + groupText(m, 0)));
+        }
+        if (m.plan == null) {
+            if (m.turnTicks == 1) t.t.hideCue();
+            if (m.turnTicks < 30) return;
+            m.plan = BilliardAi.plan(g, 1, rng, aiError());
+            if (g.ballInHand && !Double.isNaN(m.plan.px()) && g.place(m.plan.px(), m.plan.py())) {
+                t.t.balls(g);
+                Location at = t.t.spot(m.plan.px(), m.plan.py());
+                at.getWorld().playSound(at, Sound.BLOCK_CALCITE_PLACE, 0.6f, 1.6f);
+            }
+            m.placing = false;
+            m.aiFrom = Math.atan2(m.aim[1], m.aim[0]);
+            m.aiStart = m.turnTicks;
+            return;
+        }
+        int k = m.turnTicks - m.aiStart;
+        double to = Math.atan2(m.plan.dy(), m.plan.dx());
+        if (k <= 24) {
+            double d = Math.atan2(Math.sin(to - m.aiFrom), Math.cos(to - m.aiFrom)), f = k / 24.0;
+            double a = m.aiFrom + d * f * f * (3 - 2 * f);
+            m.aim = new double[]{Math.cos(a), Math.sin(a)};
+            t.t.cue(g, m.aim[0], m.aim[1], 0);
+        } else if (k <= 40) {
+            m.aim = new double[]{Math.cos(to), Math.sin(to)};
+            t.t.cue(g, m.aim[0], m.aim[1], (k - 24) / 16.0 * m.plan.power());
+        } else {
+            m.aim = new double[]{Math.cos(to), Math.sin(to)};
+            m.power = m.plan.power();
+            m.plan = null;
+            shoot(t, m, null);
         }
     }
 
@@ -563,6 +663,7 @@ public final class BilliardService implements Placeable, Listener {
         m.placing = g.ballInHand;
         m.charge = -1;
         m.lastSneak = true;
+        m.plan = null;
         refresh(t);
     }
 
@@ -594,25 +695,33 @@ public final class BilliardService implements Placeable, Listener {
         m.state = State.OVER;
         m.overTicks = 0;
         t.t.hideCue();
+        // Solo: Sitz 1 ist die KI (kein Spieler, keine Chips)
         UUID w = m.p[winnerSeat], l = m.p[1 - winnerSeat];
-        long prize = prize(m.stake);
+        long prize = m.stake <= 0 ? 0 : m.solo ? soloPrize(m.stake) : prize(m.stake);
         escrow.remove(m.p[0]);
         if (m.p[1] != null) escrow.remove(m.p[1]);
         save();
-        plugin.casino().giveChips(w, prize);
-        if (plugin.casinoLog() != null) {
-            plugin.casinoLog().record(GAME, w, m.stake, prize);
+        if (w != null && prize > 0) plugin.casino().giveChips(w, prize);
+        if (plugin.casinoLog() != null && m.stake > 0) {
+            if (w != null) plugin.casinoLog().record(GAME, w, m.stake, prize);
             if (l != null) plugin.casinoLog().record(GAME, l, m.stake, 0);
         }
         String wn = Msg.escape(m.name[winnerSeat]), ln = Msg.escape(m.name[1 - winnerSeat]);
+        String gain = m.stake <= 0 ? "<gray>Übungspartie" : w == null ? "<gray>Einsatz geht ans Haus" : "<gold>+" + CasinoText.chips(prize - m.stake) + "</gold>";
         String msg = CasinoText.PREFIX + "<#7FE08A><b>" + wn + "</b></#7FE08A> <gray>gewinnt Billard gegen <white>" + ln + "</white> ("
-                + why + ") · <gold>+" + CasinoText.chips(prize - m.stake) + "</gold>";
+                + why + ") · " + gain;
         Location at = t.t.spot(0, 0);
-        for (Player o : at.getWorld().getPlayers()) if (o.getLocation().distanceSquared(at) < 900) Msg.send(o, msg);
-        Player wp = Bukkit.getPlayer(w), lp = l == null ? null : Bukkit.getPlayer(l);
-        if (wp != null) {
+        if (m.solo) {
+            for (Player o : players(m)) Msg.send(o, msg);
+        } else {
+            for (Player o : at.getWorld().getPlayers()) if (o.getLocation().distanceSquared(at) < 900) Msg.send(o, msg);
+        }
+        Player wp = w == null ? null : Bukkit.getPlayer(w), lp = l == null ? null : Bukkit.getPlayer(l);
+        if (wp != null && prize > 0) {
             wp.playSound(wp.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.1f);
             if (m.stake >= 10_000) CasinoFx.show(plugin, w, at, CasinoFx.Result.BIG_WIN, prize - m.stake);
+        } else if (wp != null) {
+            wp.playSound(wp.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.1f);
         }
         if (lp != null) lp.playSound(lp.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.7f, 0.6f);
         de.kuby.kubyplugins.util.Fx.particle(plugin, at.clone().add(0, 0.4, 0), Particle.FIREWORK, 40, 0.8, 0.3, 0.5, 0.05);
@@ -628,14 +737,15 @@ public final class BilliardService implements Placeable, Listener {
         Match m = t.m;
         String text;
         if (m == null) {
-            text = "<#7FE08A><b>BILLARD</b></#7FE08A>\n<gray>8-Ball · 1 gegen 1 um Chips\n<white>Klick auf den Tisch</white> <gray>zum Herausfordern";
+            text = "<#7FE08A><b>BILLARD</b></#7FE08A>\n<gray>8-Ball · 1 gegen 1 oder solo gegen " + AI + "\n<white>Klick auf den Tisch</white> <gray>zum Spielen";
         } else if (m.state == State.WAIT) {
             text = "<#7FE08A><b>BILLARD</b></#7FE08A>\n<white>" + Msg.escape(m.name[0]) + "</white> <gray>sucht einen Gegner\n<gray>Einsatz <yellow>"
                     + CasinoText.chips(m.stake) + "</yellow> · <white>Klick zum Annehmen";
         } else {
             Pool8 g = m.g;
             String a = side(m, 0), b = side(m, 1);
-            text = "<#7FE08A><b>BILLARD</b></#7FE08A> <gray>um <yellow>" + CasinoText.chips(m.stake) + "</yellow>\n" + a + " <dark_gray>gegen</dark_gray> " + b
+            text = "<#7FE08A><b>BILLARD</b></#7FE08A> " + (m.stake <= 0 ? "<gray>Übung" : "<gray>um <yellow>" + CasinoText.chips(m.stake) + "</yellow>")
+                    + "\n" + a + " <dark_gray>gegen</dark_gray> " + b
                     + (m.state == State.OVER ? "\n<gold>" + Msg.escape(m.name[Math.max(0, g.winner)]) + " gewinnt!"
                     : "\n<gray>Am Zug: <white>" + Msg.escape(m.name[g.turn]));
         }
@@ -680,7 +790,7 @@ public final class BilliardService implements Placeable, Listener {
         String status;
         if (m == null) {
             mode = 0;
-            status = "8-Ball · 1 gegen 1 um Chips";
+            status = "8-Ball · 1 gegen 1 oder solo gegen die KI";
         } else if (m.state == State.WAIT) {
             mode = m.seat(me) == 0 ? 2 : 1;
             status = mode == 2 ? "Du wartest auf einen Gegner" : Msg.escape(m.name[0]) + " sucht einen Gegner";
@@ -701,8 +811,10 @@ public final class BilliardService implements Placeable, Listener {
             turn = m.state == State.PLAY ? m.g.turn : -1;
         }
         long stake = m == null ? 0 : m.stake;
+        boolean solo = m != null && m.solo;
         CasinoScreens.BillardView view = new CasinoScreens.BillardView(plugin.casino().chips(me), status, mode, STAKES, stake,
-                stake > 0 ? prize(stake) : 0, Math.round(rake() * 100), names, groups, left, turn);
+                stake > 0 ? (solo ? soloPrize(stake) : prize(stake)) : 0, Math.round(rake() * 100), names, groups, left, turn,
+                solo, soloQuote(), AI);
         String id = t.t.id();
         UiDialog.show(p, CasinoScreens.billard(view, new CasinoScreens.BillardActions() {
             public Consumer<Player> stake(int i) {
@@ -719,6 +831,10 @@ public final class BilliardService implements Placeable, Listener {
 
             public Consumer<Player> resign() {
                 return pl -> done(pl, BilliardService.this.resign(pl, id));
+            }
+
+            public Consumer<Player> solo(int i) {
+                return pl -> done(pl, BilliardService.this.solo(pl, id, i < 0 ? 0 : STAKES[i]));
             }
         }));
     }
@@ -846,8 +962,26 @@ public final class BilliardService implements Placeable, Listener {
         if (t == null) return;
         Pool8 g = new Pool8(new java.util.Random(5));
         g.place(Pool8.HEAD_X, 0.02);
+        // drei Kugeln aus der hinteren Reihe liegen schon in der Ablage an der Kopfseite (Kamera billard_ende)
+        List<Pool8.Ball> back = new ArrayList<>(java.util.Arrays.asList(g.balls).subList(1, 16));
+        back.sort((u, v) -> Double.compare(v.x, u.x));
+        for (int i = 0; i < 3; i++) {
+            back.get(i).in = true;
+            back.get(i).pocket = 0;
+        }
         t.t.balls(g);
         t.t.cue(g, 1, -0.01, 0.4);
+    }
+
+    /** Für den Selbsttest: ein KI-Stoß für den Sitz am Zug (Weiße legen, stoßen). Rückgabe: Fehler oder null. */
+    public static String aiShot(Pool8 g, java.util.Random r, double err) {
+        BilliardAi.Plan p = BilliardAi.plan(g, g.turn, r, err);
+        if (g.ballInHand) {
+            if (!Double.isNaN(p.px()) && !g.place(p.px(), p.py())) return "Platz für die Weiße ungültig (" + p.px() + ", " + p.py() + ")";
+        }
+        if (!Double.isFinite(p.dx()) || !Double.isFinite(p.dy()) || !Double.isFinite(p.power())) return "Plan ungültig " + p;
+        g.shoot(p.dx(), p.dy(), p.power());
+        return null;
     }
 
     public Location tableCenter(String id) {
@@ -899,7 +1033,7 @@ public final class BilliardService implements Placeable, Listener {
             Table t = nearest(p, 10);
             if (t == null) {
                 Msg.send(p, CasinoText.PREFIX + "<gray>Billard findest du im Casino: Klick auf einen freien Tisch, Einsatz wählen und auf einen"
-                        + " Gegner warten. Aufgeben: <white>/casino billard aufgeben");
+                        + " Gegner warten, oder solo gegen " + AI + " spielen. Aufgeben: <white>/casino billard aufgeben");
                 return;
             }
             String blocked = plugin.casino().checkMode(p);
@@ -939,7 +1073,8 @@ public final class BilliardService implements Placeable, Listener {
             }
             default -> Msg.send(p, "<gray>" + raw.size() + " Billardtische, " + running() + " Partien. Aufbauen: vor die Stelle stellen und"
                     + " <white>/casino billard tisch</white> (Tisch erscheint 1,6 Blöcke vor dir, gut 4 x 2,5 Blöcke)."
-                    + " Weiter: entfernen, aufgeben. Einstellungen: casino.billard.rake, casino.billard.zug-sekunden.");
+                    + " Weiter: entfernen, aufgeben. Einstellungen: casino.billard.rake, casino.billard.zug-sekunden,"
+                    + " casino.billard.solo-quote, casino.billard.ki-streuung.");
         }
     }
 }

@@ -5,8 +5,11 @@ Stufen, 1-px-Kontur fast schwarz und leicht getönt, Glanzpunkt.
 
 Schreibt in das Pack (Ordner assets/kuby):
   * bb_0 .. bb_15  Kugeln 16 x 16 (0 weiß, 1-7 Volle, 8 schwarz, 9-15 Halbe mit weißen Kappen)
-  * m_hd_pool_felt     Filz (tiefes Grün, leichtes Gewebe-Flimmern)
-  * m_hd_pool_cushion  Bande (dunkleres Grün)
+  * m_hd_pool_felt     Filz (Smaragd, leichtes Gewebe-Flimmern; 08.12. nach dem Bild des Besitzers)
+  * m_hd_pool_cushion  Bande (dunkleres Smaragd)
+  * m_hd_pool_cab      Korpus: lackiertes Mahagoni, Maserung längs, Lacklicht oben
+  * m_hd_pool_rail     Rahmen und Sockel: dunkler Lack (Ebenholz-Braun)
+  * m_hd_pool_leg      Beine: schwarzer Lack mit Lichtkante links
   * m_hd_pool_hole     Tasche (fast schwarz mit Lederrand)
   * m_hd_pool_cue      Queue-Schaft (helles Ahorn), m_hd_pool_butt Griff (Ebenholz mit rotem Ring)
 
@@ -101,8 +104,11 @@ def mat(fn, seed=1):
     return img
 
 
-FELT = ramp("0A3A22", "0E4A2A", "125834", "18663C")
-CUSH = ramp("062A18", "0A341E", "0E3E24", "124A2A")
+FELT = ramp("0A4636", "0E5644", "136652", "1A765E")
+CUSH = ramp("06322A", "0A3C32", "0E483C", "145446")
+MAHOG = ramp("2A0C08", "3C140E", "521E14", "6A2A1C", "8A4430")
+LACQ = ramp("100808", "1A0E0C", "261612", "342018", "4A3024")
+BLACK = ramp("0C0A0E", "16141A", "221E28", "302A38", "4A4456")
 HOLE = ramp("050407", "0C0A0E", "1A1410", "3A2414")
 MAPLE = ramp("9A6A34", "BC8A4C", "D8AA6A", "EECA8E")
 EBONY = ramp("0E0A0C", "1A1216", "2A1E22", "3C2C30")
@@ -148,7 +154,50 @@ def butt(x, y, rnd):
     return EBONY[i]
 
 
+def cab(x, y, rnd):
+    # Lack: oben eine Lichtlinie, darunter Maserung in Längsrichtung (Zeilen), unten dunkler (Schatten)
+    if y == 0:
+        return MAHOG[4] if x % 5 else MAHOG[3]
+    if y == 1:
+        return MAHOG[3]
+    if y >= 14:
+        return MAHOG[0]
+    if y == 13:
+        return MAHOG[1]
+    band = (y * 7 + 3) % 5
+    i = 2 if band in (0, 2) else 1
+    if band == 0 and (x + y) % 6 == 0:
+        i = 3
+    if rnd.random() < 0.08:
+        i = max(1, i - 1)
+    return MAHOG[i]
+
+
+def rail(x, y, rnd):
+    if y == 0:
+        return LACQ[4]
+    if y == 1:
+        return LACQ[3]
+    if y >= 14:
+        return LACQ[0]
+    i = 2 if (y * 5 + 1) % 4 == 0 else 1
+    if rnd.random() < 0.06:
+        i = 2
+    return LACQ[i]
+
+
+def leg(x, y, rnd):
+    # schwarzer Lack, senkrechte Lichtkante links, rechts dunkel
+    i = 1 if x < 2 else 4 if x < 4 else 3 if x < 6 else 2 if x < 10 else 1 if x < 14 else 0
+    if i == 4 and y % 7 == 3:
+        i = 3
+    return BLACK[i]
+
+
 MATERIALS = {
+    "hd_pool_cab": lambda: mat(cab, 16),
+    "hd_pool_rail": lambda: mat(rail, 17),
+    "hd_pool_leg": lambda: mat(leg, 18),
     "hd_pool_felt": lambda: mat(felt, 11),
     "hd_pool_cushion": lambda: mat(cushion, 12),
     "hd_pool_hole": lambda: mat(hole, 13),

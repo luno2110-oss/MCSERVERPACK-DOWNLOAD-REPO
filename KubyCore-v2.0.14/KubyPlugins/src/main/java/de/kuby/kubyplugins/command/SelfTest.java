@@ -169,17 +169,21 @@ final class SelfTest {
             public Consumer<Player> accept() { return NO; }
             public Consumer<Player> withdraw() { return NO; }
             public Consumer<Player> resign() { return NO; }
+            public Consumer<Player> solo(int i) { return NO; }
         };
         long[] bst = de.kuby.kubyplugins.casino.BilliardService.STAKES;
         String[] bn = {"Wwwwwwwwwwwwwwww", "Spieler_Zwei"};
         canvas.accept("Billard frei", () -> CasinoScreens.billard(new CasinoScreens.BillardView(12_345_678, "8-Ball · 1 gegen 1 um Chips", 0, bst,
-                0, 0, 5, new String[2], new String[2], new int[2], -1), bla));
+                0, 0, 5, new String[2], new String[2], new int[2], -1, false, 1.8, "Bruno (KI)"), bla));
         canvas.accept("Billard annehmen", () -> CasinoScreens.billard(new CasinoScreens.BillardView(900, bn[0] + " sucht einen Gegner", 1, bst,
-                50_000, 95_000, 5, bn, new String[2], new int[2], -1), bla));
+                50_000, 95_000, 5, bn, new String[2], new int[2], -1, false, 1.8, "Bruno (KI)"), bla));
         canvas.accept("Billard wartet", () -> CasinoScreens.billard(new CasinoScreens.BillardView(900, "Du wartest auf einen Gegner", 2, bst,
-                1_000, 1_900, 5, bn, new String[2], new int[2], -1), bla));
+                1_000, 1_900, 5, bn, new String[2], new int[2], -1, false, 1.8, "Bruno (KI)"), bla));
         canvas.accept("Billard Partie", () -> CasinoScreens.billard(new CasinoScreens.BillardView(900, "Am Zug: " + bn[1], 4, bst,
-                10_000, 19_000, 5, bn, new String[]{"Volle (1–7)", "Halbe (9–15)"}, new int[]{0, 5}, 1), bla));
+                10_000, 19_000, 5, bn, new String[]{"Volle (1–7)", "Halbe (9–15)"}, new int[]{0, 5}, 1, false, 1.8, "Bruno (KI)"), bla));
+        canvas.accept("Billard Solo", () -> CasinoScreens.billard(new CasinoScreens.BillardView(900, "Am Zug: Bruno (KI)", 4, bst,
+                5_000, 9_000, 5, new String[]{bn[0], "Bruno (KI)"}, new String[]{"Halbe (9–15)", "Volle (1–7)"}, new int[]{3, 2}, 1, true, 1.8,
+                "Bruno (KI)"), bla));
         {
             java.util.Random r = new java.util.Random(7);
             de.kuby.kubyplugins.casino.Pool8 g = new de.kuby.kubyplugins.casino.Pool8(r);
@@ -206,6 +210,31 @@ final class SelfTest {
             if (!sh.foul() || f.turn != 1 || !f.ballInHand || f.cue().in) {
                 fails.add("Billard: versenkte Weiße ist kein Foul mit Wechsel und Kugel in der Hand (Foul " + sh.foul() + ", am Zug " + f.turn + ")");
             }
+            // Solo-KI (08.12.): KI gegen KI über viele Stöße – keine Fehler, Kugeln fallen, die Partie kommt voran
+            int potted = 0, shots = 0, over = 0;
+            for (int game = 0; game < 4; game++) {
+                java.util.Random ar = new java.util.Random(11 + game);
+                de.kuby.kubyplugins.casino.Pool8 a = new de.kuby.kubyplugins.casino.Pool8(ar);
+                for (int k = 0; k < 120 && a.phase != de.kuby.kubyplugins.casino.Pool8.Phase.OVER; k++) {
+                    String err = de.kuby.kubyplugins.casino.BilliardService.aiShot(a, ar, 1.2);
+                    if (err != null) {
+                        fails.add("Billard-KI: " + err);
+                        break;
+                    }
+                    shots++;
+                    t = 0;
+                    while (a.tick() && t < 2400) t++;
+                    if (t >= 2400) {
+                        fails.add("Billard-KI: Kugeln kommen nicht zur Ruhe");
+                        break;
+                    }
+                    potted += a.finish().potted().size();
+                }
+                if (a.phase == de.kuby.kubyplugins.casino.Pool8.Phase.OVER) over++;
+            }
+            if (potted < 12) fails.add("Billard-KI: in " + shots + " Stößen nur " + potted + " Kugeln versenkt (zu schwach)");
+            if (over < 2) fails.add("Billard-KI: nur " + over + " von 4 Partien KI gegen KI beendet");
+            plugin.getLogger().info("[Billard-KI] 4 Partien KI gegen KI: " + shots + " Stöße, " + potted + " Kugeln versenkt, " + over + " beendet");
         }
         FriendsScreen.Actions fa = new FriendsScreen.Actions() {
             public Consumer<Player> tab(FriendsScreen.Tab t, boolean sent) { return NO; }

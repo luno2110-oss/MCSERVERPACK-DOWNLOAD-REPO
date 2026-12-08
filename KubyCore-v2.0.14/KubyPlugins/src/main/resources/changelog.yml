@@ -13,6 +13,27 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-08a"
+    datum: "08.12.2026"
+    titel: "Billard: neuer Tisch und Solo"
+    abschnitte:
+      - name: "Neuer Billardtisch"
+        farbe: gold
+        punkte:
+          - "Geschlossener Korpus aus lackiertem Mahagoni mit goldenen Ecken und Taschenkappen"
+          - "Smaragd-Filz, dicke schwarze Beine mit Goldringen, Fenster mit Goldrahmen"
+          - "Versenkte Kugeln rollen sichtbar in die Ablage an der Stirnseite"
+      - name: "Solo gegen die KI"
+        farbe: gruen
+        punkte:
+          - "Spiel allein gegen Bruno (KI): Tisch anklicken, Solo-Einsatz wählen"
+          - "Ein Sieg zahlt das 1,8-Fache deines Einsatzes"
+          - "Übungspartie ohne Chips zum Lernen"
+      - name: "Admin"
+        farbe: rot
+        admin: true
+        punkte:
+          - "config.yml: casino.billard.solo-quote (1.8) und casino.billard.ki-streuung (Zielfehler der KI in Grad, 1.2)"
   - id: "2026-12-07e"
     datum: "07.12.2026"
     titel: "Neu im Casino: Billard"

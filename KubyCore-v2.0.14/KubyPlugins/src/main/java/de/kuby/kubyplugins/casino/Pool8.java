@@ -24,8 +24,8 @@ public final class Pool8 {
     public static final double L = 3.2, W = 1.6, R = 0.05;
     public static final double CORNER_JAW = 0.13, SIDE_JAW = 0.085, CORNER_R = 0.105, SIDE_R = 0.085;
     private static final double OUTER = 0.02;
-    private static final double ROLL = 0.24, DRAG = 0.16, STOP = 0.02;
-    private static final double BALL_E = 0.95, CUSHION_E = 0.78;
+    static final double ROLL = 0.24, DRAG = 0.16, STOP = 0.02;
+    static final double BALL_E = 0.95, CUSHION_E = 0.78;
     public static final double MAX_SPEED = 8.5;
     public static final double HEAD_X = -L / 4, FOOT_X = L / 4;
     /** Taschen: Mitte (x, y) und Fangradius. */

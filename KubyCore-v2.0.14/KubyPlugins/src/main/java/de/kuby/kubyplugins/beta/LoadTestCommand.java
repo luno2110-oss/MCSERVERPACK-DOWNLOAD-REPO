@@ -473,10 +473,16 @@ public final class LoadTestCommand implements CommandExecutor {
                 to = camPlinko.clone().add(0.1, -1.55, 0);
             }
             case "billard" -> {
-                // Billardtisch (07.12.) schräg von vorn oben: Rahmen, Taschen, Kugeln im Dreieck, Queue an der Weißen
+                // Billardtisch (neu 08.12.) schräg von vorn oben: Rahmen, Goldkappen, Kugeln im Dreieck, Queue an der Weißen
                 if (camBillard == null) return;
                 from = camBillard.clone().add(1.6, 2.3, 3.1);
                 to = camBillard.clone().add(0.2, 0.8, 0);
+            }
+            case "billard_ende" -> {
+                // Kopfseite tief: Korpus wird nach unten schmaler, Eckkappen, Beine, Kugelablage mit drei Kugeln
+                if (camBillard == null) return;
+                from = camBillard.clone().add(-3.5, 1.15, 1.7);
+                to = camBillard.clone().add(-1.5, 0.45, 0);
             }
             case "slots_pult" -> {
                 // Vulkan auf einem Pult aus Deepslate, schräg von der Seite: Unterbau deckt die Blöcke ab
