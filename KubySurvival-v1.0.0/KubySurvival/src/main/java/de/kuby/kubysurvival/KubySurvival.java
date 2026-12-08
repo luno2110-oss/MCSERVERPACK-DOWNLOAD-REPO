@@ -191,17 +191,28 @@ public final class KubySurvival extends JavaPlugin {
         for (int tab = 0; tab < 2; tab++) {
             int t = tab;
             core.registerSelfTestCanvas("Angel-Shop " + tab + " leer", () -> de.kuby.kubysurvival.angeln.AngelScreens.shop(
-                    new de.kuby.kubysurvival.angeln.AngelScreens.ShopView(t, none, none, null, 999_999_999, 999_999, "rod:void"), an));
+                    new de.kuby.kubysurvival.angeln.AngelScreens.ShopView(t, none, none, null, 999_999_999, 999_999, "rod:void", false, 0,
+                            new de.kuby.kubysurvival.angeln.AngelScreens.Featured(t == 1 ? "rod:goettlich" : "rod:netherite", "-30 %", 30, 0)), an));
             core.registerSelfTestCanvas("Angel-Shop " + tab + " voll", () -> de.kuby.kubysurvival.angeln.AngelScreens.shop(
                     new de.kuby.kubysurvival.angeln.AngelScreens.ShopView(t, all, all, de.kuby.kubysurvival.angeln.Rod.GOETTLICH, 0, 0, null), an));
         }
         // Rute & Upgrades: nichts gekauft (scharfe Knöpfe) und alles gekauft mit laufendem Boost
         core.registerSelfTestCanvas("Angel-Rute leer", () -> de.kuby.kubysurvival.angeln.AngelScreens.rod(
                 new de.kuby.kubysurvival.angeln.AngelScreens.RodView(999.9, 99, 99.9, new int[4], false, 99_999, "boost", 999_999_999,
-                        999_999, false, false, 99_999, 999_999_999, 0, 99_999, 99, true), an));
+                        999_999, false, false, 99_999, 999_999_999, 0, 99_999, 99, true, false, true, 5_000_000, 350,
+                        new de.kuby.kubysurvival.angeln.AngelScreens.Featured("autoangel", "+500 XP gratis", 0, 0)), an));
         core.registerSelfTestCanvas("Angel-Rute voll", () -> de.kuby.kubysurvival.angeln.AngelScreens.rod(
                 new de.kuby.kubysurvival.angeln.AngelScreens.RodView(999.9, 99, 99.9, new int[] {99, 99, 99, 99}, true, 150, null, 0,
-                        0, true, true, 250, 0, 86_399, 450, 5, false), an));
+                        0, true, true, 250, 0, 86_399, 450, 5, false, true, false, 5_000_000, 350, de.kuby.kubysurvival.angeln.AngelScreens.Featured.NONE), an));
+        core.registerSelfTestCanvas("Angel-Rute Autoangel an", () -> de.kuby.kubysurvival.angeln.AngelScreens.rod(
+                new de.kuby.kubysurvival.angeln.AngelScreens.RodView(12, 20, 1.7, new int[] {2, 1, 0, 3}, true, 150, "autoangel:c", 4_000_000,
+                        120, false, false, 250, 999, 0, 450, 5, false, true, true, 5_000_000, 350,
+                        new de.kuby.kubysurvival.angeln.AngelScreens.Featured("up:GROSSFANG", null, 0, 0)), an));
+        core.registerSelfTestCanvas("Angel-Köder Angebot", () -> de.kuby.kubysurvival.angeln.AngelScreens.baits(
+                new de.kuby.kubysurvival.angeln.AngelScreens.BaitView(new int[de.kuby.kubysurvival.angeln.Bait.values().length],
+                        de.kuby.kubysurvival.angeln.Bait.values()[0], new boolean[de.kuby.kubysurvival.angeln.Bait.values().length],
+                        new String[de.kuby.kubysurvival.angeln.Bait.values().length], null, true,
+                        new de.kuby.kubysurvival.angeln.AngelScreens.Featured("bait:" + de.kuby.kubysurvival.angeln.AngelService.featuredBait().name(), "+30 % mehr", 0, 30)), an));
         // Angelpass: ohne Pass (scharfer Kauf-Knopf), mit Pass auf jeder Seite, alles abgeholt
         for (int pg = 0; pg < 5; pg++) {
             int page = pg;

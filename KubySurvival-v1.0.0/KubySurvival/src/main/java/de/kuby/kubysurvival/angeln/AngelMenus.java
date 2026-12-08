@@ -124,7 +124,15 @@ public final class AngelMenus implements AngelScreens.Nav {
                 4.0 * a.upgrade(Upgrade.SCHNELLSPULE), 1.2 + 0.5 * a.upgrade(Upgrade.SCHATZSINN), levels, a.autoSell,
                 service.autoSellPrice(), armedFor(p), core.economy().balance(id), addon.jobs().worker(id).tokens, a.autoSellAll,
                 a.autoSellAllOn, service.autoSellAllPrice(), core.jewels().balance(id), service.boostLeft(id), service.boostPrice(),
-                service.boostMinutes(), service.passOwner(id)), this));
+                service.boostMinutes(), service.passOwner(id), a.autoAngel, a.autoAngelOn, service.autoAngelCoins(),
+                service.autoAngelJewels(), rodFeatured(a)), this));
+    }
+
+    /** Neon und Angebot unter Rute & Upgrades: Autoangel, sonst das Upgrade mit dem höchsten nächsten Preis. */
+    private AngelScreens.Featured rodFeatured(AngelProfile a) {
+        String key = AngelService.featuredRodKey(a);
+        if (key.isEmpty()) return AngelScreens.Featured.NONE;
+        return AngelScreens.Featured.of(key, service.deal("upgrades", key.startsWith("up:") ? key.substring(3) : key));
     }
 
     public void openBaits(Player p) {
@@ -138,7 +146,11 @@ public final class AngelMenus implements AngelScreens.Nav {
             missing[b.ordinal()] = service.missing(p, b);
             can[b.ordinal()] = missing[b.ordinal()] == null;
         }
-        show(p, AngelScreens.baits(new AngelScreens.BaitView(counts, a.active, can, missing, armedFor(p), service.passOwner(p.getUniqueId())), this));
+        Bait top = AngelService.featuredBait();
+        AngelScreens.Featured feat = AngelScreens.Featured.of("bait:" + top.name(),
+                service.deal("koeder", top.name().toLowerCase(java.util.Locale.ROOT)));
+        show(p, AngelScreens.baits(new AngelScreens.BaitView(counts, a.active, can, missing, armedFor(p), service.passOwner(p.getUniqueId()),
+                feat), this));
     }
 
     public void openDealer(Player p, String lastSale) {
@@ -178,7 +190,14 @@ public final class AngelMenus implements AngelScreens.Nav {
             if (r != null) carried[r.ordinal()] = true;
         }
         show(p, AngelScreens.shop(new AngelScreens.ShopView(tab, owned, carried, AngelService.rodOf(p), core.economy().balance(id),
-                core.jewels().balance(id), armedFor(p), service.passOwner(id), page), this));
+                core.jewels().balance(id), armedFor(p), service.passOwner(id), page, shopFeatured(a, tab == 1)), this));
+    }
+
+    /** Neon und Angebot im Angel-Shop: die teuerste Angel des Reiters, die der Spieler noch nicht hat. */
+    private AngelScreens.Featured shopFeatured(AngelProfile a, boolean jewels) {
+        Rod top = AngelService.featuredRod(jewels, a.rods::contains);
+        if (top == null) return AngelScreens.Featured.NONE;
+        return AngelScreens.Featured.of("rod:" + top.id, service.deal(jewels ? "premium" : "rods", top.id));
     }
 
     public void openHelp(Player p) {
@@ -522,6 +541,36 @@ public final class AngelMenus implements AngelScreens.Nav {
             boolean on = service.toggleAutoSellAll(p.getUniqueId());
             Sfx.play(core, p, Sfx.Kind.CLICK);
             Msg.send(p, "<aqua><b>ANGELN</b> <dark_gray>▶ <gray>Auto-Verkauf Plus " + (on ? "<green>an" : "<red>aus") + "<gray>.");
+            openRod(p);
+        };
+    }
+
+    @Override
+    public Consumer<Player> buyAutoAngel(boolean jewels) {
+        return p -> {
+            if (!confirm(p, jewels ? "autoangel:j" : "autoangel:c")) {
+                openRod(p);
+                return;
+            }
+            String e = service.buyAutoAngel(p, jewels);
+            if (e != null) {
+                err(p, e);
+            } else {
+                Sfx.play(core, p, Sfx.Kind.SUCCESS_BIG);
+                Msg.send(p, "<aqua><b>ANGELN</b> <dark_gray>▶ <gold><b>Goldene Autoangel</b> <green>freigeschaltet: <white>beim Biss holt "
+                        + "deine Angel selbst ein und wirft neu aus. <gray>Bleib in der Nähe stehen; Minispiele spielst du selbst. "
+                        + "Ausschalten unter Rute & Upgrades.");
+            }
+            openRod(p);
+        };
+    }
+
+    @Override
+    public Consumer<Player> toggleAutoAngel() {
+        return p -> {
+            boolean on = service.toggleAutoAngel(p.getUniqueId());
+            Sfx.play(core, p, Sfx.Kind.CLICK);
+            Msg.send(p, "<aqua><b>ANGELN</b> <dark_gray>▶ <gray>Goldene Autoangel " + (on ? "<green>an" : "<red>aus") + "<gray>.");
             openRod(p);
         };
     }

@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-08b"
+    datum: "08.12.2026"
+    titel: "Angeln: Goldene Autoangel"
+    abschnitte:
+      - name: "Goldene Autoangel"
+        farbe: gold
+        punkte:
+          - "Neues Upgrade unter Rute & Upgrades: 5 Mio Coins oder 350 Juwelen"
+          - "Beim Biss holt deine Angel selbst ein und wirft gleich neu aus"
+          - "Bleib in der Nähe stehen; Minispiele spielst du weiter selbst"
+          - "Jederzeit an- und ausschaltbar"
+      - name: "Angebote beim Angeln"
+        farbe: lila
+        punkte:
+          - "Neon-Rahmen auf dem Top-Stück im Angel-Shop, bei Upgrades und Ködern"
+          - "Laufende Angebote (Rabatt, mehr Köder, Extras) gelten jetzt auch hier"
   - id: "2026-12-08a"
     datum: "08.12.2026"
     titel: "Billard: neuer Tisch und Solo"

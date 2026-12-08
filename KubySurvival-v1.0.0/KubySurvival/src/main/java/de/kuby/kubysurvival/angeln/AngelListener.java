@@ -5,6 +5,7 @@ import de.kuby.kubyplugins.util.Msg;
 import de.kuby.kubysurvival.KubySurvival;
 import de.kuby.kubysurvival.jobs.Job;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.Animals;
 import org.bukkit.entity.Axolotl;
 import org.bukkit.entity.Dolphin;
@@ -25,6 +26,11 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Angeln in Survival: Wartezeit (Upgrades, Köder, Zone), Biss-Hinweis, Fang durch eigene Fische ersetzen.
@@ -72,24 +78,13 @@ public final class AngelListener implements Listener {
         FishHook hook = e.getHook();
         switch (e.getState()) {
             case FISHING -> {
-                // Angelwelt: auf der Insel eines Gewässers nur mit passender Angel, Köder und Level
-                AngelWorld world = service.world();
-                AngelWorld.Spot spot = world == null ? null : world.islandAt(p.getLocation());
-                if (spot != null && !allowed(e, p, world, spot)) return;
-                boolean zone = service.zoneAt(hook.getLocation()) != null || service.zoneAt(p.getLocation()) != null;
-                Rod rod = AngelService.rodOf(p);
-                boolean rain = !hook.getWorld().isClearWeather();
-                double f = Math.max(0.15, 1.0 - (service.faster(p.getUniqueId(), zone, rod, rain)
-                        + (spot == null ? 0 : spot.faster)) / 100.0);
-                // Angelpass: doppelt so schnell
-                if (service.passOwner(p.getUniqueId())) f *= 0.5;
-                int min = Math.max(1, (int) (hook.getMinWaitTime() * f));
-                int max = Math.max(min, (int) (hook.getMaxWaitTime() * f));
-                hook.setMinWaitTime(min);
-                hook.setMaxWaitTime(max);
-                fx.cast(p, hook);
+                // selbst ausgeworfen: hier wirft die Goldene Autoangel später neu aus
+                if (cast(p, hook, e)) anchor.put(p.getUniqueId(), p.getLocation());
             }
-            case BITE -> fx.bite(p);
+            case BITE -> {
+                fx.bite(p);
+                autoReel(p, hook);
+            }
             case CAUGHT_FISH -> {
                 if (!(e.getCaught() instanceof Item item)) return;
                 Location at = hook.getLocation();
@@ -100,6 +95,7 @@ public final class AngelListener implements Listener {
                     item.remove();
                     return;
                 }
+                autoRecast(p);
                 // wirklich seltene Fänge: Würfel-Animation und Minispiel statt sofort
                 AngelService.Roll roll = service.roll(p, at);
                 int tier = service.tier(roll);
@@ -128,11 +124,112 @@ public final class AngelListener implements Listener {
         }
     }
 
+    /**
+     * Auswurf vorbereiten (Wartezeit aus Upgrades, Angel, Zone, Wetter, Angelpass; Effekte). e ist null beim Neu-Auswurf
+     * der Goldenen Autoangel. false, wenn das Gewässer gesperrt ist.
+     */
+    private boolean cast(Player p, FishHook hook, PlayerFishEvent e) {
+        // Angelwelt: auf der Insel eines Gewässers nur mit passender Angel, Köder und Level
+        AngelWorld world = service.world();
+        AngelWorld.Spot spot = world == null ? null : world.islandAt(p.getLocation());
+        if (spot != null && !allowed(e, p, world, spot)) return false;
+        boolean zone = service.zoneAt(hook.getLocation()) != null || service.zoneAt(p.getLocation()) != null;
+        Rod rod = AngelService.rodOf(p);
+        boolean rain = !hook.getWorld().isClearWeather();
+        double f = Math.max(0.15, 1.0 - (service.faster(p.getUniqueId(), zone, rod, rain)
+                + (spot == null ? 0 : spot.faster)) / 100.0);
+        // Angelpass: doppelt so schnell
+        if (service.passOwner(p.getUniqueId())) f *= 0.5;
+        int min = Math.max(1, (int) (hook.getMinWaitTime() * f));
+        int max = Math.max(min, (int) (hook.getMaxWaitTime() * f));
+        hook.setMinWaitTime(min);
+        hook.setMaxWaitTime(max);
+        fx.cast(p, hook);
+        return true;
+    }
+
+    // ---------- Goldene Autoangel ----------
+
+    /** Standort beim letzten eigenen Auswurf: neu ausgeworfen wird nur, solange der Spieler dort steht. */
+    private final Map<UUID, Location> anchor = new ConcurrentHashMap<>();
+    /** Spieler, für die gerade ein Neu-Auswurf wartet. */
+    private final Set<UUID> recasting = ConcurrentHashMap.newKeySet();
+
+    private static EquipmentSlot rodHand(Player p) {
+        if (p.getInventory().getItemInMainHand().getType() == Material.FISHING_ROD) return EquipmentSlot.HAND;
+        if (p.getInventory().getItemInOffHand().getType() == Material.FISHING_ROD) return EquipmentSlot.OFF_HAND;
+        return null;
+    }
+
+    /** Beim Biss nach kurzer Reaktionszeit selbst einholen (der Fang läuft wie ein normaler über CAUGHT_FISH). */
+    private void autoReel(Player p, FishHook hook) {
+        if (!service.autoAngelActive(p.getUniqueId()) || (game != null && game.active(p))) return;
+        int delay = 6 + java.util.concurrent.ThreadLocalRandom.current().nextInt(5);
+        addon.getServer().getScheduler().runTaskLater(addon, () -> {
+            if (!p.isOnline() || !hook.isValid() || p.getFishHook() != hook || hook.getHookedEntity() != null) return;
+            EquipmentSlot hand = rodHand(p);
+            if (hand == null) return;
+            try {
+                hook.retrieve(hand);
+            } catch (RuntimeException ex) {
+                // Angel inzwischen weggelegt oder Haken schon weg: nichts tun
+            }
+        }, delay);
+    }
+
+    /**
+     * Nach dem Fang wieder auswerfen: wartet ein laufendes Minispiel ab und hört auf, sobald der Spieler weggeht (mehr als
+     * 1,5 Blöcke), die Angel weglegt, selbst wirft oder die Autoangel ausschaltet.
+     */
+    private void autoRecast(Player p) {
+        UUID id = p.getUniqueId();
+        Location from = anchor.get(id);
+        if (from == null || !service.autoAngelActive(id) || !recasting.add(id)) return;
+        new org.bukkit.scheduler.BukkitRunnable() {
+            private int waited;
+
+            @Override
+            public void run() {
+                waited += 10;
+                if (!p.isOnline() || p.isDead() || !service.autoAngelActive(id) || p.getFishHook() != null || waited > 20 * 180
+                        || !SURVIVAL.equals(core.modes().modeOf(id))) {
+                    stop();
+                    return;
+                }
+                if (game != null && game.active(p)) return;
+                if (waited < 20) return;
+                Location now = p.getLocation();
+                if (now.getWorld() != from.getWorld() || now.distanceSquared(from) > 2.25
+                        || p.getInventory().getItemInMainHand().getType() != Material.FISHING_ROD) {
+                    stop();
+                    return;
+                }
+                stop();
+                try {
+                    FishHook h = p.launchProjectile(FishHook.class);
+                    if (!cast(p, h, null)) {
+                        h.remove();
+                        return;
+                    }
+                    p.getWorld().playSound(p.getLocation(), org.bukkit.Sound.ENTITY_FISHING_BOBBER_THROW, 0.5f,
+                            0.4f / (java.util.concurrent.ThreadLocalRandom.current().nextFloat() * 0.4f + 0.8f));
+                } catch (RuntimeException ex) {
+                    anchor.remove(id);
+                }
+            }
+
+            private void stop() {
+                recasting.remove(id);
+                cancel();
+            }
+        }.runTaskTimer(addon, 10, 10);
+    }
+
     /** Prüft die Voraussetzungen eines Gewässers; false (und Abbruch mit Hinweis), wenn etwas fehlt. */
     private boolean allowed(PlayerFishEvent e, Player p, AngelWorld world, AngelWorld.Spot spot) {
         String miss = world.missing(p, spot);
         if (miss == null) return true;
-        e.setCancelled(true);
+        if (e != null) e.setCancelled(true);
         Msg.send(p, "<aqua><b>ANGELN</b> <dark_gray>▶ <gray>Am <white>" + Msg.escape(spot.name) + " <gray>fehlt dir noch: <red>"
                 + Msg.escape(miss) + "<gray>. Alle Gewässer: <white>/angeln gewaesser");
         p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.6f);
@@ -194,6 +291,7 @@ public final class AngelListener implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         fx.stop(e.getPlayer());
+        anchor.remove(e.getPlayer().getUniqueId());
     }
 
     // ---------- Händler ----------

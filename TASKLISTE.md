@@ -238,6 +238,19 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [x] **CI Client-Bilder rot seit 8b2e115** („Aufstehen: hocker FALSCH“): Die neue Pult-Wand für die Kamera `slots_pult`
     stand genau auf der Teststelle des Aufsteh-Tests, das Plugin wich darum korrekt auf eine freie Stelle aus. Teststelle
     4 Blöcke nach Osten verlegt (zwischen Pult- und Plinko-Wand). Billard war nicht beteiligt.
+  - [x] **Goldene Autoangel** (08.12.: „Goldene autoangeln bei den Upgrade bei Angeln … für 5 mio Coins oder 350
+    Juwelen“, „der Button soll Gold sein“): breite Gold-Karte oben unter Rute & Upgrades, zwei goldene Kauf-Knöpfe (Coins
+    mit Angelpass halbiert wie alle Coin-Preise beim Angeln, Juwelen), danach goldener An/Aus-Schalter. Wirkung: beim Biss
+    holt die Angel nach 6–10 Ticks selbst ein (normaler Fang mit allen Boni), dann wird nach 1 s neu ausgeworfen, solange
+    der Spieler höchstens 1,5 Blöcke vom eigenen Auswurf steht, die Angel in der Haupthand hält und in Survival ist.
+    Minispiele spielt er selbst, danach geht es weiter. Preise in `angeln.auto-angel.coins/juwelen`. Raster der Karten
+    enger (54 statt 56 px), damit 9 Felder ohne Scrollen passen. **Im Spiel noch ungetestet.**
+  - [x] **Neon und Angebote auch beim Angeln** (08.12.: „unser prinzip mit den Neon Rand und Angebot auch bei angeln“):
+    je Bereich nur das eine Top-Stück mit Neon und Schild (`★ BESTER WERT`/`★ TOP` oder das Angebot): Angel-Shop die
+    teuerste Angel, die man noch nicht hat (je Reiter), Rute & Upgrades die Autoangel, danach das Upgrade mit dem höchsten
+    nächsten Preis, Köder der teuerste. Angebote aus `angebote.liste` (Shop `angeln` oder `*`, Ziele rods, premium,
+    upgrades, koeder): Rabatt wird angezeigt und abgebucht, Extras nach dem Kauf, „mehr“ nur bei Ködern (z. B. 13 statt 10)
+    - [ ] Besitzer testet Autoangel und Neon im Spiel
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
     - `/dungeon` öffnet die Lobby: Gruppe bis 4 (Anführer, „+ Spieler einladen“), Klasse wählen oder „Zufällige Klasse“,

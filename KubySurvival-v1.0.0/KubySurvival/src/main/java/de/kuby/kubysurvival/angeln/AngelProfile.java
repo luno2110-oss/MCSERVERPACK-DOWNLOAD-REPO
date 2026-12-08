@@ -52,6 +52,8 @@ public final class AngelProfile {
     public boolean autoSell;
     /** Auto-Verkauf Plus (Juwelen): verkauft alle Fische außer Varianten und Minispiel-Fängen; an/aus. */
     public boolean autoSellAll, autoSellAllOn = true;
+    /** Goldene Autoangel (5 Mio Coins oder 350 Juwelen): holt beim Biss selbst ein und wirft neu aus; an/aus. */
+    public boolean autoAngel, autoAngelOn = true;
     /** Angelboost (Tokens): Glück +400 % bis zu diesem Zeitpunkt. */
     public long boostUntil;
     public int doubleCatch;

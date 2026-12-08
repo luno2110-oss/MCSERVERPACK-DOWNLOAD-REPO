@@ -26,7 +26,7 @@ import java.util.function.BiConsumer;
  *   Neujahr erlaubt), {@code monat:6,7,8}, {@code quartal:4}, {@code wochentag:SA,SO}, {@code spieler:20} (ab so
  *   vielen online), {@code ostern:-2..1} (Tage um Ostersonntag), {@code blackfriday} (Freitag nach dem vierten
  *   Donnerstag im November bis Montag)</li>
- *   <li>Shops: {@code juwelen}, {@code xp}, {@code token} (mehrere mit Komma) oder {@code *}</li>
+ *   <li>Shops: {@code juwelen}, {@code xp}, {@code token}, {@code angeln} (mehrere mit Komma) oder {@code *}</li>
  *   <li>Art und Wert: {@code mehr;25} (25 % mehr Menge zum selben Preis: Geld, Juwelen, Keys),
  *   {@code rabatt;20} (20 % billiger), {@code extra;xp:500} (dazu geschenkt: xp, cash oder tokens)</li>
  *   <li>Ziel: {@code *} oder Kategorien, Arten oder Angebots-IDs mit Komma (z. B. {@code geld,juwelen,booster},

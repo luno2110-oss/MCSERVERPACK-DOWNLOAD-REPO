@@ -100,11 +100,12 @@ xp:
 # Regel: "id;Name|Name EN;Bedingung;Shops;Art;Wert;Ziel"
 #   Bedingung (mehrere mit &): immer, datum:MM-TT..MM-TT (auch über Neujahr), monat:6,7,8, quartal:4, wochentag:SA,SO,
 #     spieler:20 (ab so vielen online), ostern:-2..1 (Tage um Ostersonntag), blackfriday (Fr bis Mo nach Thanksgiving)
-#   Shops: juwelen, xp, token (mit Komma) oder *
+#   Shops: juwelen, xp, token, angeln (mit Komma) oder *
 #   Art;Wert: mehr;25 (25 % mehr Geld/Juwelen/Keys zum selben Preis), rabatt;20 (20 % billiger),
 #     extra;xp:500 | extra;cash:5000 | extra;tokens:20 (beim Kauf geschenkt)
 #   Ziel: * oder Kategorien, Arten, IDs mit Komma: XP-Shop geld, juwelen, keys, booster … bzw. COINS, JEWELS, KEY, BOOSTER;
-#     Juwelenshop ranks, crates, packs, pass; Token-Shop die Bereiche (Claim-Blöcke, Booster, Rucksack …)
+#     Juwelenshop ranks, crates, packs, pass; Token-Shop die Bereiche (Claim-Blöcke, Booster, Rucksack …);
+#     Angeln rods (Coin-Angeln), premium (Juwelen-Angeln), upgrades (Autoangel, Upgrades), koeder ("mehr" nur bei Ködern)
 # Gelten mehrere Regeln für dieselbe Ware, zählt die erste (spezielle Feiertage also vor die allgemeinen stellen).
 angebote:
   aktiv: true
@@ -2049,6 +2050,11 @@ angeln:
   auto-sell-tokens: 150
   # Auto-Verkauf Plus (alle Fische außer Silber/Gold/Diamant und Minispiel-Fängen), einmalig, an/aus schaltbar
   auto-sell-alles-juwelen: 250
+  # Goldene Autoangel (Upgrade): holt beim Biss selbst ein und wirft neu aus, solange der Spieler stehen bleibt.
+  # Kauf mit Coins (mit Angelpass halbiert) oder Juwelen, einmalig, an/aus schaltbar
+  auto-angel:
+    coins: 5000000
+    juwelen: 350
   # Angelboost: Glück + glueck Prozent für minuten Minuten, nochmal kaufen verlängert
   boost:
     tokens: 450

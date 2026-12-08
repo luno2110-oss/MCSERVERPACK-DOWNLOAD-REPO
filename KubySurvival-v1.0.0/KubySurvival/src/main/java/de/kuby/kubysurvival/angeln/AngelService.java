@@ -804,10 +804,12 @@ public final class AngelService {
         AngelProfile a = profile(p.getUniqueId());
         int level = a.upgrade(u);
         if (level >= u.max) return u.label + " ist schon auf der höchsten Stufe.";
-        long price = cost(p.getUniqueId(), u.price(level));
+        de.kuby.kubyplugins.service.ShopOffers.Deal d = featuredRodKey(a).equals("up:" + u.name()) ? deal("upgrades", u.name()) : null;
+        long price = off(cost(p.getUniqueId(), u.price(level)), d);
         if (!core.economy().withdraw(p.getUniqueId(), price)) return "Dafür fehlen dir Coins (" + AngelText.money(price) + ").";
         a.upgrades.put(u, level + 1);
         dirty = true;
+        giveExtra(p, d);
         return null;
     }
 
@@ -818,14 +820,18 @@ public final class AngelService {
         AngelProfile a = profile(p.getUniqueId());
         if (a.rods.contains(r)) return "Die " + r.label + " hast du schon. Mit „Holen“ bekommst du sie wieder.";
         if (r.pass()) return "Die " + r.label + " gibt es nur im Angelpass.";
+        de.kuby.kubyplugins.service.ShopOffers.Deal d = featuredRod(r.jewels, a.rods::contains) == r
+                ? deal(r.jewels ? "premium" : "rods", r.id) : null;
+        long price = off(r.jewels ? r.price : cost(p.getUniqueId(), r.price), d);
         if (r.jewels) {
-            if (!core.jewels().take(p.getUniqueId(), r.price)) return "Dafür fehlen dir Juwelen (" + AngelText.num(r.price) + ").";
-        } else if (!core.economy().withdraw(p.getUniqueId(), cost(p.getUniqueId(), r.price))) {
-            return "Dafür fehlen dir Coins (" + AngelText.money(cost(p.getUniqueId(), r.price)) + ").";
+            if (!core.jewels().take(p.getUniqueId(), price)) return "Dafür fehlen dir Juwelen (" + AngelText.num(price) + ").";
+        } else if (!core.economy().withdraw(p.getUniqueId(), price)) {
+            return "Dafür fehlen dir Coins (" + AngelText.money(price) + ").";
         }
         a.rods.add(r);
         dirty = true;
         giveRod(p, r);
+        giveExtra(p, d);
         return null;
     }
 
@@ -885,6 +891,115 @@ public final class AngelService {
         return a.autoSellAllOn;
     }
 
+    // ---------------------------------------------------------------------------------------------------------------
+    // Goldene Autoangel
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /** Grundpreis der Goldenen Autoangel in Coins (mit Angelpass halbiert, wie alle Coin-Preise beim Angeln). */
+    public long autoAngelCoins() {
+        return cfg("auto-angel.coins", 5_000_000);
+    }
+
+    public long autoAngelJewels() {
+        return cfg("auto-angel.juwelen", 350);
+    }
+
+    /** Hat der Spieler die Goldene Autoangel und ist sie an? */
+    public boolean autoAngelActive(UUID id) {
+        AngelProfile a = profiles.get(id);
+        return a != null && a.autoAngel && a.autoAngelOn;
+    }
+
+    /** Goldene Autoangel kaufen, mit Coins oder Juwelen (Angebot, falls sie das hervorgehobene Stück ist). */
+    public synchronized String buyAutoAngel(Player p, boolean jewels) {
+        String err = survivalOnly(p);
+        if (err != null) return err;
+        UUID id = p.getUniqueId();
+        AngelProfile a = profile(id);
+        if (a.autoAngel) return "Die Goldene Autoangel hast du schon.";
+        de.kuby.kubyplugins.service.ShopOffers.Deal d = featuredRodKey(a).equals(AUTO_ANGEL) ? deal("upgrades", AUTO_ANGEL) : null;
+        if (jewels) {
+            long price = off(autoAngelJewels(), d);
+            if (!core.jewels().take(id, price)) return "Dafür fehlen dir Juwelen (" + AngelText.num(price) + ").";
+        } else {
+            long price = off(cost(id, autoAngelCoins()), d);
+            if (!core.economy().withdraw(id, price)) return "Dafür fehlen dir Coins (" + AngelText.money(price) + ").";
+        }
+        a.autoAngel = true;
+        a.autoAngelOn = true;
+        dirty = true;
+        giveExtra(p, d);
+        return null;
+    }
+
+    public synchronized boolean toggleAutoAngel(UUID id) {
+        AngelProfile a = profile(id);
+        a.autoAngelOn = !a.autoAngelOn;
+        dirty = true;
+        return a.autoAngelOn;
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
+    // Angebote und Neon (wie Juwelen-, XP- und Token-Shop): je Bereich nur das eine hervorgehobene Stück
+    // ---------------------------------------------------------------------------------------------------------------
+
+    public static final String AUTO_ANGEL = "autoangel";
+
+    /**
+     * Laufendes Angebot (config angebote.liste, Shop "angeln" oder "*") für eine Kategorie (rods, premium, upgrades,
+     * koeder) und ein Stück. „Mehr zum selben Preis“ gilt nur, wo es eine Menge gibt (Köder).
+     */
+    public de.kuby.kubyplugins.service.ShopOffers.Deal deal(String category, String key) {
+        de.kuby.kubyplugins.service.ShopOffers so = core.shopOffers();
+        if (so == null) return null;
+        de.kuby.kubyplugins.service.ShopOffers.Deal d = so.deal("angeln", category, key);
+        if (d == null || (d.type() == de.kuby.kubyplugins.service.ShopOffers.Type.MORE && !"koeder".equals(category))) return null;
+        return d;
+    }
+
+    /** Preis mit Rabatt (ohne Angebot unverändert). */
+    public static long off(long price, de.kuby.kubyplugins.service.ShopOffers.Deal d) {
+        return d == null ? price : d.price(price);
+    }
+
+    private void giveExtra(Player p, de.kuby.kubyplugins.service.ShopOffers.Deal d) {
+        de.kuby.kubyplugins.service.ShopOffers so = core.shopOffers();
+        if (so != null && d != null) so.giveExtra(p, d);
+    }
+
+    /** Hervorgehobene Angel im Shop: die teuerste, die der Spieler noch nicht hat (je Reiter), sonst null. */
+    public static Rod featuredRod(boolean jewels, java.util.function.Predicate<Rod> owned) {
+        Rod best = null;
+        for (Rod r : Rod.values()) {
+            if (r.jewels != jewels || r.pass() || owned.test(r)) continue;
+            if (best == null || r.price > best.price) best = r;
+        }
+        return best;
+    }
+
+    /** Hervorgehobenes Stück unter Rute & Upgrades: die Autoangel, sonst das Upgrade mit dem höchsten nächsten Preis. */
+    public static String featuredRodKey(AngelProfile a) {
+        if (!a.autoAngel) return AUTO_ANGEL;
+        Upgrade best = null;
+        long bp = -1;
+        for (Upgrade u : Upgrade.values()) {
+            int lv = a.upgrade(u);
+            if (lv >= u.max) continue;
+            if (u.price(lv) > bp) {
+                bp = u.price(lv);
+                best = u;
+            }
+        }
+        return best == null ? "" : "up:" + best.name();
+    }
+
+    /** Hervorgehobener Köder: der teuerste. */
+    public static Bait featuredBait() {
+        Bait best = null;
+        for (Bait b : Bait.values()) if (best == null || b.price10 > best.price10) best = b;
+        return best;
+    }
+
     public long boostPrice() {
         return cfg("boost.tokens", 450);
     }
@@ -933,10 +1048,12 @@ public final class AngelService {
     public synchronized String buyBait(Player p, Bait b) {
         String err = survivalOnly(p);
         if (err != null) return err;
-        long bc = cost(p.getUniqueId(), b.price10);
+        de.kuby.kubyplugins.service.ShopOffers.Deal d = b == featuredBait() ? deal("koeder", b.name().toLowerCase(Locale.ROOT)) : null;
+        long bc = off(cost(p.getUniqueId(), b.price10), d);
         if (!core.economy().withdraw(p.getUniqueId(), bc)) return "Dafür fehlen dir Coins (" + AngelText.money(bc) + ").";
-        profile(p.getUniqueId()).baits.merge(b, 10, Integer::sum);
+        profile(p.getUniqueId()).baits.merge(b, (int) (d == null ? 10 : d.amount(10)), Integer::sum);
         dirty = true;
+        giveExtra(p, d);
         return null;
     }
 
@@ -1279,6 +1396,8 @@ public final class AngelService {
                     a.autoSell = s.getBoolean("auto-sell");
                     a.autoSellAll = s.getBoolean("auto-sell-all");
                     a.autoSellAllOn = s.getBoolean("auto-sell-all-on", true);
+                    a.autoAngel = s.getBoolean("auto-angel");
+                    a.autoAngelOn = s.getBoolean("auto-angel-on", true);
                     a.boostUntil = s.getLong("boost-until");
                     a.doubleCatch = s.getInt("double-catch");
                     for (String r : s.getStringList("rods")) {
@@ -1426,6 +1545,10 @@ public final class AngelService {
             for (Map.Entry<String, Integer> c : a.variants.entrySet()) out.set(base + "variants." + c.getKey(), c.getValue());
             out.set(base + "auto-sell-all", a.autoSellAll);
             out.set(base + "auto-sell-all-on", a.autoSellAllOn);
+            if (a.autoAngel) {
+                out.set(base + "auto-angel", true);
+                out.set(base + "auto-angel-on", a.autoAngelOn);
+            }
             if (a.boostUntil > System.currentTimeMillis()) out.set(base + "boost-until", a.boostUntil);
             for (Map.Entry<String, Double> b : a.best.entrySet()) out.set(base + "best." + b.getKey(), b.getValue());
         }

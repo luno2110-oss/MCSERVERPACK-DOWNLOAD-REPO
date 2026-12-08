@@ -73,6 +73,11 @@ public final class AngelScreens {
 
         Consumer<Player> toggleAutoSellAll();
 
+        /** Goldene Autoangel kaufen: mit Juwelen (true) oder Coins (false). */
+        Consumer<Player> buyAutoAngel(boolean jewels);
+
+        Consumer<Player> toggleAutoAngel();
+
         Consumer<Player> buyBoost();
 
         Consumer<Player> pass();
@@ -445,11 +450,66 @@ public final class AngelScreens {
 
     public record RodView(double luck, double faster, double treasure, int[] levels, boolean autoSell,
                           long autoSellTokens, String armed, long coins, long tokens, boolean autoSellAll, boolean autoSellAllOn,
-                          long autoSellAllJewels, long jewels, long boostLeft, long boostTokens, long boostMinutes, boolean half) {
+                          long autoSellAllJewels, long jewels, long boostLeft, long boostTokens, long boostMinutes, boolean half,
+                          boolean autoAngel, boolean autoAngelOn, long autoAngelCoins, long autoAngelJewels, Featured feat) {
+        public RodView(double luck, double faster, double treasure, int[] levels, boolean autoSell, long autoSellTokens, String armed,
+                       long coins, long tokens, boolean autoSellAll, boolean autoSellAllOn, long autoSellAllJewels, long jewels,
+                       long boostLeft, long boostTokens, long boostMinutes, boolean half) {
+            this(luck, faster, treasure, levels, autoSell, autoSellTokens, armed, coins, tokens, autoSellAll, autoSellAllOn,
+                    autoSellAllJewels, jewels, boostLeft, boostTokens, boostMinutes, half, false, true, 5_000_000, 350, Featured.NONE);
+        }
+
         public RodView(double luck, double faster, double treasure, int[] levels, boolean autoSell, long autoSellTokens, String armed,
                        long coins, long tokens) {
             this(luck, faster, treasure, levels, autoSell, autoSellTokens, armed, coins, tokens, false, false, 250, 0, 0, 450, 5, false);
         }
+    }
+
+    /**
+     * Neon und Angebot wie im Juwelen-, XP- und Token-Shop: je Bereich nur das eine hervorgehobene Stück (key, z. B.
+     * "rod:void", "up:GROSSFANG", "autoangel", "bait:GOLD"). badge: Angebots-Schild oder null, off: Rabatt in %, more:
+     * „mehr zum selben Preis“ in % (nur Köder).
+     */
+    public record Featured(String key, String badge, int off, int more) {
+        public static final Featured NONE = new Featured(null, null, 0, 0);
+
+        public static Featured of(String key, de.kuby.kubyplugins.service.ShopOffers.Deal d) {
+            if (d == null) return new Featured(key, null, 0, 0);
+            var t = d.type();
+            return new Featured(key, d.badge(false), t == de.kuby.kubyplugins.service.ShopOffers.Type.DISCOUNT ? d.percent() : 0,
+                    t == de.kuby.kubyplugins.service.ShopOffers.Type.MORE ? d.percent() : 0);
+        }
+
+        boolean is(String k) {
+            return key != null && key.equals(k);
+        }
+
+        /** Preis des Stücks k, mit Rabatt, wenn es das hervorgehobene ist (wie ShopOffers.Deal.price). */
+        long price(String k, long p) {
+            return is(k) && off > 0 && p > 0 ? Math.max(1, Math.round(p * (100 - off) / 100.0)) : p;
+        }
+
+        long amount(String k, long n) {
+            return is(k) && more > 0 ? n + Math.round(n * more / 100.0) : n;
+        }
+
+        /** Schild: lang für große Karten, kurz für kleine. */
+        String tag(boolean small) {
+            return badge != null ? "★ " + badge : small ? "★ TOP" : "★ BESTER WERT";
+        }
+    }
+
+    static final TextColor TAG = TextColor.color(0xFFE27A), ON_GOLD = TextColor.color(0x1C1400);
+
+    /** „5 Mio“, „2,5 Mio“, sonst „125.000$“. */
+    static String shortMoney(long v) {
+        return v >= 1_000_000 ? AngelText.dec(Math.floor(v / 100_000.0) / 10.0) + " Mio" : AngelText.money(v);
+    }
+
+    /** Schild rechtsbündig in einer Zeile; gibt die Breite zurück, die der Text links davon frei lassen muss. */
+    private static int tagRight(Canvas c, int right, int y, String tag) {
+        c.textRight(right, y, tag, TAG, false);
+        return Canvas.width(tag, false) + 6;
     }
 
     /** Angelpass: Coin- und Token-Preise beim Angeln halbiert (Juwelen nicht). */
@@ -466,17 +526,26 @@ public final class AngelScreens {
         c.text(tx, 25, List.of(Span.of("Glück ", GRAY), Span.bold("+" + AngelText.dec(Math.round(v.luck)) + " %", WHITE),
                 Span.of("  Wartezeit ", GRAY), Span.bold("-" + AngelText.dec(Math.round(v.faster)) + " %", WHITE),
                 Span.of("  Schatz ", GRAY), Span.bold(AngelText.dec(v.treasure) + " %", WHITE)));
-        c.text(tx, 37, Canvas.fit("Angel-Zone: +10 % Glück, -10 % Wartezeit · gilt für jede Angel", false, W - tx - 12), LIGHT, false);
+        c.text(tx, 35, Canvas.fit("Angel-Zone: +10 % Glück, -10 % Wartezeit · gilt für jede Angel", false, W - tx - 12), LIGHT, false);
 
+        // oben die Goldene Autoangel über die ganze Breite, darunter 4 Reihen zu 2 Karten (passt ohne Scrollen)
+        autoAngelCard(c, 46, v, nav);
         int i = 0;
         for (Upgrade u : Upgrade.values()) {
             int lv = v.levels[u.ordinal()];
-            int x = (i % 2) * 198, y = 56 + (i / 2) * 56;
+            int x = (i % 2) * 198, y = ROD_Y + (i / 2) * ROD_ROW;
             i++;
-            card(c, x, y, u.icon, u.label, CYAN, lv + "/" + u.max, "Jetzt: " + u.effect(lv));
+            String key = "up:" + u.name();
+            boolean feat = v.feat.is(key) && lv < u.max;
+            card(c, x, y, u.icon, u.label, CYAN, lv + "/" + u.max, feat ? null : "Jetzt: " + u.effect(lv));
+            if (feat) {
+                c.highlight(x, y, 192, 52, Canvas.Highlight.NEON_LEGEND);
+                int tw = tagRight(c, x + 184, y + 17, v.feat.tag(true));
+                c.text(x + 28, y + 17, Canvas.fit("Jetzt: " + u.effect(lv), false, 156 - tw), LIGHT, false);
+            }
             if (lv < u.max) {
-                boolean armed = ("up:" + u.name()).equals(v.armed);
-                String label = armed ? "Nochmal!" : "Kaufen · " + AngelText.money(cost(u.price(lv), v.half));
+                boolean armed = key.equals(v.armed);
+                String label = armed ? "Nochmal!" : "Kaufen · " + AngelText.money(v.feat.price(key, cost(u.price(lv), v.half)));
                 int bw = textButtonRight(c, x + 186, y + 27, KitData.Button.GREEN, label, ON_GREEN, true, nav.buyUpgrade(u),
                         "Nächste Stufe: " + u.effect(lv + 1) + " · Zweimal klicken zum Kaufen");
                 c.text(x + 8, y + 34, Canvas.fit("→ " + u.effect(lv + 1), false, 192 - 8 - bw - 14), GREEN, false);
@@ -485,7 +554,7 @@ public final class AngelScreens {
             }
         }
         // Auto-Verkauf
-        int x = (i % 2) * 198, y = 56 + (i / 2) * 56;
+        int x = (i % 2) * 198, y = ROD_Y + (i / 2) * ROD_ROW;
         i++;
         card(c, x, y, KitData.Icon.HOPPER, "Auto-Verkauf", CYAN, null, "Fische bis Ungewöhnlich sofort verkauft");
         if (v.autoSell) {
@@ -497,7 +566,7 @@ public final class AngelScreens {
         }
         // Auto-Verkauf Plus (Juwelen): alle Fische
         x = (i % 2) * 198;
-        y = 56 + (i / 2) * 56;
+        y = ROD_Y + (i / 2) * ROD_ROW;
         i++;
         card(c, x, y, KitData.Icon.HOPPER, "Auto-Verkauf Plus", TextColor.color(0x5FE3A0), null, "Alle Fische außer Silber, Gold, Diamant");
         if (v.autoSellAll) {
@@ -511,7 +580,7 @@ public final class AngelScreens {
         }
         // Angelboost (Tokens): +400 % Glück
         x = (i % 2) * 198;
-        y = 56 + (i / 2) * 56;
+        y = ROD_Y + (i / 2) * ROD_ROW;
         i++;
         card(c, x, y, KitData.Icon.EXPERIENCE, "Angelboost", GOLD_T, null,
                 v.boostLeft > 0 ? "Aktiv: noch " + AngelText.duration(v.boostLeft) : "+400 % Glück für " + v.boostMinutes + " Minuten");
@@ -521,20 +590,48 @@ public final class AngelScreens {
                         + " · Du hast " + v.tokens + " Tokens");
         // letzte Zelle: Doppelfang im Token-Shop
         x = (i % 2) * 198;
-        y = 56 + (i / 2) * 56;
+        y = ROD_Y + (i / 2) * ROD_ROW;
         card(c, x, y, KitData.Icon.COD, "Doppelfang", TextColor.color(0xD6A4FF), null, "Chance auf zwei Fische auf einmal");
         textButtonRight(c, x + 186, y + 27, KitData.Button.PURPLE_LINE, "Im Token-Shop ›", TextColor.color(0xD6A4FF), false,
                 nav.tokenShop(), "Doppelfang gibt es im Token-Shop");
         return c;
     }
 
-    /** Karte 192 x 52 für Rute & Upgrades: Icon, Titel, rechts oben die Stufe, darunter eine Zeile. */
+    /** Rute & Upgrades: erste Reihe der Karten und Abstand der Reihen (Autoangel-Karte darüber). */
+    static final int ROD_Y = 100, ROD_ROW = 54;
+
+    /** Goldene Autoangel: breite Gold-Karte mit Gold-Knöpfen (Coins oder Juwelen), danach An/Aus. */
+    private static void autoAngelCard(Canvas c, int y, RodView v, Nav nav) {
+        String key = AngelService.AUTO_ANGEL;
+        c.box(0, y, W, 52, KitData.Box.GOLD);
+        boolean feat = v.feat.is(key) && !v.autoAngel;
+        if (feat) c.highlight(0, y, W, 52, Canvas.Highlight.NEON_LEGEND);
+        c.icon(10, y + 10, KitData.Icon.ANGEL_GOLD, true);
+        int tw = c.text(50, y + 6, "Goldene Autoangel", GOLD_T, true);
+        if (feat) c.text(50 + tw + 6, y + 6, v.feat.tag(false), TAG, false);
+        c.text(50, y + 17, Canvas.fit("Holt beim Biss selbst ein und wirft neu aus · bleib in der Nähe stehen", false, W - 62), LIGHT, false);
+        if (v.autoAngel) {
+            c.text(50, y + 34, "Freigeschaltet ✓", GREEN, true);
+            textButtonRight(c, 380, y + 27, v.autoAngelOn ? KitData.Button.GOLD : KitData.Button.GOLD_LINE, v.autoAngelOn ? "An ✓" : "Aus",
+                    v.autoAngelOn ? ON_GOLD : GOLD_T, true, nav.toggleAutoAngel(), "Klick: an- oder ausschalten");
+            return;
+        }
+        long jw = v.feat.price(key, v.autoAngelJewels), co = v.feat.price(key, cost(v.autoAngelCoins, v.half));
+        boolean aj = "autoangel:j".equals(v.armed), ac = "autoangel:c".equals(v.armed);
+        int bw = textButtonRight(c, 380, y + 27, KitData.Button.GOLD, aj ? "Nochmal!" : AngelText.num(jw) + " Juwelen", ON_GOLD, true,
+                nav.buyAutoAngel(true), "Zweimal klicken zum Kaufen · Du hast " + AngelText.num(v.jewels) + " Juwelen");
+        int cw = textButtonRight(c, 380 - bw - 4, y + 27, KitData.Button.GOLD, ac ? "Nochmal!" : shortMoney(co) + " Coins", ON_GOLD, true,
+                nav.buyAutoAngel(false), "Zweimal klicken zum Kaufen (" + AngelText.money(co) + ") · Du hast " + AngelText.money(v.coins));
+        c.textRight(380 - bw - cw - 12, y + 34, "Kaufen:", GRAY, false);
+    }
+
+    /** Karte 192 x 52 für Rute & Upgrades: Icon, Titel, rechts oben die Stufe, darunter eine Zeile (null: keine). */
     private static void card(Canvas c, int x, int y, KitData.Icon icon, String title, TextColor color, String level, String line) {
         c.box(x, y, 192, 52, KitData.Box.NAVY);
         c.icon(x + 8, y + 5, icon, false);
         c.text(x + 28, y + 6, Canvas.fit(title, true, level == null ? 156 : 126), color, true);
         if (level != null) c.textRight(x + 184, y + 6, level, GRAY, false);
-        c.text(x + 28, y + 17, Canvas.fit(line, false, 156), LIGHT, false);
+        if (line != null) c.text(x + 28, y + 17, Canvas.fit(line, false, 156), LIGHT, false);
     }
 
     // =================================================================================================================
@@ -547,7 +644,12 @@ public final class AngelScreens {
      * @param inHand  Shop-Angel in der Hand oder null
      */
     public record ShopView(int tab, boolean[] owned, boolean[] carried, Rod inHand, long coins, long jewels, String armed, boolean half,
-                           int page) {
+                           int page, Featured feat) {
+        public ShopView(int tab, boolean[] owned, boolean[] carried, Rod inHand, long coins, long jewels, String armed, boolean half,
+                        int page) {
+            this(tab, owned, carried, inHand, coins, jewels, armed, half, page, Featured.NONE);
+        }
+
         public ShopView(int tab, boolean[] owned, boolean[] carried, Rod inHand, long coins, long jewels, String armed, boolean half) {
             this(tab, owned, carried, inHand, coins, jewels, armed, half, 0);
         }
@@ -602,16 +704,21 @@ public final class AngelScreens {
         KitData.Box box = hand ? KitData.Box.GREEN : owned ? KitData.Box.TEAL : KitData.Box.NAVY;
         c.box(x, y, 192, 50, box);
         c.icon(x + 8, y + 17, r.icon(), false);
-        boolean armed = ("rod:" + r.id).equals(v.armed);
-        String status = armed ? "Nochmal!" : hand ? "in der Hand" : carried ? "dabei ✓" : owned ? "Holen ›" : AngelText.money(cost(r.price, v.half));
+        String key = "rod:" + r.id;
+        boolean armed = key.equals(v.armed);
+        boolean feat = v.feat.is(key) && !owned;
+        long price = v.feat.price(key, cost(r.price, v.half));
+        if (feat) c.highlight(x, y, 192, 50, Canvas.Highlight.NEON_LEGEND);
+        String status = armed ? "Nochmal!" : hand ? "in der Hand" : carried ? "dabei ✓" : owned ? "Holen ›" : AngelText.money(price);
         TextColor sc = armed ? GOLD_T : hand || carried ? GREEN : owned ? AQUA : GOLD_T;
         int sw = Canvas.width(status, true);
         c.text(x + 30, y + 7, Canvas.fit(r.label, true, 150 - sw), r.textColor(), true);
         c.textRight(x + 184, y + 7, status, sc, true);
         c.text(x + 30, y + 19, Canvas.fit(r.stats(), false, 154), GRAY, false);
-        c.text(x + 30, y + 31, Canvas.fit(r.shortPerk(), false, 154), LIGHT, false);
+        int tw = feat ? tagRight(c, x + 184, y + 31, v.feat.tag(true)) : 0;
+        c.text(x + 30, y + 31, Canvas.fit(r.shortPerk(), false, 154 - tw), LIGHT, false);
         String hover = r.label + ": " + r.stats() + ". " + r.perk + (owned ? (carried ? "" : " Klick: wieder ins Inventar.")
-                : " Zweimal klicken zum Kaufen (" + AngelText.money(cost(r.price, v.half)) + ").");
+                : " Zweimal klicken zum Kaufen (" + AngelText.money(price) + ").");
         if (!carried || !owned) c.action(x, y, 192, 50, nav.rodAction(r, owned ? "take" : "buy"), hover);
         else c.action(x, y, 192, 50, null, hover);
     }
@@ -620,8 +727,13 @@ public final class AngelScreens {
         boolean owned = v.owned[r.ordinal()], carried = v.carried[r.ordinal()];
         KitData.Box box = r == Rod.GOETTLICH ? KitData.Box.GOLD : KitData.Box.PURPLE;
         c.box(0, y, W, 106, box);
+        String key = "rod:" + r.id;
+        boolean feat = v.feat.is(key) && !owned;
+        long price = v.feat.price(key, r.price);
+        if (feat) c.highlight(0, y, W, 106, box == KitData.Box.GOLD ? Canvas.Highlight.NEON_LEGEND : Canvas.Highlight.NEON_VIOLET);
         c.icon(12, y + 14, r.icon(), true);
-        c.text(54, y + 10, r.label, r.textColor(), true);
+        int lw = c.text(54, y + 10, r.label, r.textColor(), true);
+        if (feat) c.text(54 + lw + 6, y + 10, v.feat.tag(false), TAG, false);
         List<String> lines = new ArrayList<>(Canvas.wrap("Glück +" + AngelText.dec(r.luck) + " % · Wartezeit -" + AngelText.dec(r.faster) + " %"
                 + (r.treasure > 0 ? " · Schatz +" + AngelText.dec(r.treasure) + " %" : ""), W - 66));
         List<String> extra = new ArrayList<>();
@@ -634,8 +746,8 @@ public final class AngelScreens {
         for (int i = 0; i < lines.size() && i < 5; i++) c.text(54, y + 24 + 11 * i, lines.get(i), i == 0 ? WHITE : LIGHT, false);
         int by = y + 80;
         if (!owned) {
-            boolean armed = ("rod:" + r.id).equals(v.armed);
-            textButtonRight(c, 380, by, KitData.Button.PURPLE, armed ? "Nochmal klicken zum Kaufen!" : "Kaufen · " + AngelText.num(r.price) + " Juwelen",
+            boolean armed = key.equals(v.armed);
+            textButtonRight(c, 380, by, KitData.Button.PURPLE, armed ? "Nochmal klicken zum Kaufen!" : "Kaufen · " + AngelText.num(price) + " Juwelen",
                     ON_PURPLE, true, nav.rodAction(r, "buy"), "Zweimal klicken zum Kaufen · Du hast " + AngelText.num(v.jewels) + " Juwelen");
         } else if (!carried) {
             textButtonRight(c, 380, by, KitData.Button.TEAL, "Holen", ON_TEAL, true, nav.rodAction(r, "take"), "Wieder ins Inventar");
@@ -648,7 +760,11 @@ public final class AngelScreens {
     // Köder
     // =================================================================================================================
 
-    public record BaitView(int[] counts, Bait active, boolean[] canCraft, String[] missing, String armed, boolean half) {
+    public record BaitView(int[] counts, Bait active, boolean[] canCraft, String[] missing, String armed, boolean half, Featured feat) {
+        public BaitView(int[] counts, Bait active, boolean[] canCraft, String[] missing, String armed, boolean half) {
+            this(counts, active, canCraft, missing, armed, half, Featured.NONE);
+        }
+
         public BaitView(int[] counts, Bait active, boolean[] canCraft, String[] missing, String armed) {
             this(counts, active, canCraft, missing, armed, false);
         }
@@ -662,9 +778,13 @@ public final class AngelScreens {
             boolean on = v.active == b;
             int n = v.counts[b.ordinal()];
             c.box(0, y, W, 61, on ? KitData.Box.TEAL : KitData.Box.NAVY);
+            String key = "bait:" + b.name();
+            boolean feat = v.feat.is(key);
+            if (feat) c.highlight(0, y, W, 61, Canvas.Highlight.NEON_LEGEND);
             c.icon(11, y + 10, b.icon, false);
             int tw = c.text(34, y + 8, b.label, CYAN, true);
-            if (on) c.text(34 + tw + 4, y + 8, "aktiv", AQUA, false);
+            if (on) tw += 4 + c.text(34 + tw + 4, y + 8, "aktiv", AQUA, false);
+            if (feat) c.text(34 + tw + 6, y + 8, v.feat.tag(false), TAG, false);
             c.text(34, y + 19, effect(b.effect));
             c.textRight(380, y + 8, "Im Beutel: " + n, GRAY, false);
             int bx = 35;
@@ -676,7 +796,8 @@ public final class AngelScreens {
                         "Diesen Köder an die Angel") + 4;
             }
             boolean armed = ("buy:" + b.name()).equals(v.armed);
-            bx += textButton(c, bx, y + 33, KitData.Button.GOLD_LINE, armed ? "Nochmal klicken!" : "10x kaufen · " + AngelText.money(cost(b.price10, v.half)),
+            bx += textButton(c, bx, y + 33, KitData.Button.GOLD_LINE, armed ? "Nochmal klicken!" : v.feat.amount(key, 10) + "x kaufen · "
+                            + AngelText.money(v.feat.price(key, cost(b.price10, v.half))),
                     TextColor.color(0xF6CB4C), false, nav.bait(b, "buy"), "Zweimal klicken zum Kaufen") + 4;
             String craftHover = v.missing[b.ordinal()] == null ? "Basteln aus: " + recipe(b) : "Dir fehlt: " + v.missing[b.ordinal()];
             textButton(c, bx, y + 33, KitData.Button.BROWN_LINE, b.craftAmount + "x basteln", TextColor.color(0xE8A060),
