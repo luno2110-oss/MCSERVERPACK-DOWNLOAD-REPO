@@ -524,7 +524,8 @@ public final class BilliardService implements Placeable, Listener {
                     + (g.phase == Pool8.Phase.BREAK ? " (hinter der Linie)" : "") + " · <white>Leertaste</white> legt sie hin · " + clockCol + clock));
         } else {
             t.t.cue(g, m.aim[0], m.aim[1], pw * 0.3);
-            if (near && m.turnTicks % 2 == 0) t.t.aimHelp(cur, g, m.aim[0], m.aim[1]);
+            if (near) t.t.guide(plugin, cur, g, m.aim[0], m.aim[1]);
+            else t.t.hideGuide();
             cur.sendActionBar(Msg.parse(away != null ? away : "<white>A/D</white> <gray>zielen · <white>W/S</white> <gray>Kraft " + bar(pw)
                     + " <white>" + Math.round(pw * 100) + " %</white> <gray>· <white>Leertaste</white> <gray>Stoß · " + clockCol + clock
                     + " <dark_gray>| <gray>" + groupText(m, g.turn)));

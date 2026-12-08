@@ -167,8 +167,14 @@ public final class People implements Placeable, Listener {
         return n.slim ? "gast_w" : "gast_m";
     }
 
+    /** Beta-Modus (Besitzer 08.12.): keine Sprachaufnahmen der Figuren, die Sprechblasen bleiben. */
+    private boolean muted() {
+        return plugin.casino() != null && plugin.casino().betaMode();
+    }
+
     /** Satz hörbar machen, wenn es eine Aufnahme gibt; Tonhöhe je Person leicht verschieden (klingt nach mehr Stimmen). */
     private void speak(Npc n, Mannequin m, String text) {
+        if (muted()) return;
         String t = text.replace("‹Funk› ", "").trim();
         Map<String, String> by = voice.get(t);
         if (by == null) return;
@@ -183,6 +189,7 @@ public final class People implements Placeable, Listener {
 
     /** Aufnahme an einem Ort abspielen (z. B. Croupier am Roulette-Tisch: „Rien ne va plus.“). */
     public void speakAt(Location at, String voiceName, String text) {
+        if (muted()) return;
         Map<String, String> by = voice.get(text);
         String key = by == null ? null : by.get(voiceName);
         if (key != null && at.getWorld() != null) {

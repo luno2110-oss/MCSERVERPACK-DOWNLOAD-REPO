@@ -13,6 +13,20 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-08d"
+    datum: "08.12.2026"
+    titel: "Billard: klare Ziellinie"
+    abschnitte:
+      - name: "Billard"
+        farbe: gruen
+        punkte:
+          - "Die Ziellinie ist jetzt eine klare, leuchtende Linie auf dem Filz statt flimmernder Partikel"
+          - "Ein weißer Ring zeigt, wo die Weiße die Kugel trifft, die gelbe Linie, wohin die Kugel läuft"
+      - name: "Beta-Modus"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Im Beta-Modus sprechen die Casino-Figuren nicht mehr hörbar (die Sprechblasen bleiben)"
   - id: "2026-12-08c"
     datum: "08.12.2026"
     titel: "Billard: Steuerung mit WASD, schönerer Tisch"

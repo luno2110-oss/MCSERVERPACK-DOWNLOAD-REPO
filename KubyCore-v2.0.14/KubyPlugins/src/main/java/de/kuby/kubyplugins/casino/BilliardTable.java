@@ -5,7 +5,7 @@ import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
-import org.bukkit.Particle;
+import org.bukkit.entity.BlockDisplay;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Interaction;
@@ -14,6 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.TextDisplay;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
@@ -62,6 +63,13 @@ public final class BilliardTable {
 
     private int trayNext;
     private ItemDisplay shaft, butt;
+    /** Ziellinie (08.12.: „klarere Linie statt der Partikel“): Linie, Laufrichtung der getroffenen Kugel, Ring der Geisterkugel. */
+    private final List<BlockDisplay> guide = new ArrayList<>();
+    private java.util.UUID guideFor;
+    private double[] guideKey;
+    private static final int RING = 16;
+    /** Linie liegt flach auf dem Filz, knapp über den Taschenscheiben (TOP + 0,004). */
+    private static final double GUIDE_H = TOP + 0.006;
     private TextDisplay holo;
 
     public BilliardTable(String id, Location center, float yaw, NamespacedKey tag, NamespacedKey click) {
@@ -344,6 +352,9 @@ public final class BilliardTable {
         for (Entity e : parts()) e.remove();
         holo = null;
         shaft = butt = null;
+        guide.clear();
+        guideFor = null;
+        guideKey = null;
         java.util.Arrays.fill(balls, null);
         java.util.Arrays.fill(sunk, false);
         java.util.Arrays.fill(tray, -1);
@@ -490,32 +501,92 @@ public final class BilliardTable {
     }
 
     public void hideCue() {
+        hideGuide();
         if (shaft != null) shaft.remove();
         if (butt != null) butt.remove();
         shaft = butt = null;
     }
 
-    /** Zielhilfe nur für den Schützen: Linie zur Geisterkugel, Kreis, Laufrichtung der getroffenen Kugel. */
-    public void aimHelp(Player p, Pool8 g, double dx, double dy) {
+    /**
+     * Zielhilfe nur für den Schützen: weiße Linie von der Weißen bis zur Geisterkugel, ein Ring dort, wo die Weiße die
+     * Kugel trifft, und eine gelbe Linie, wohin die getroffene Kugel läuft. Dünne leuchtende Block-Displays flach auf dem
+     * Filz (vorher Staubpartikel, die flimmerten). Alle hängen an der Tischmitte, nur ihre Transformation ändert sich,
+     * und nur wenn sich Ziel oder Weiße bewegen. Andere Spieler sehen sie nicht.
+     */
+    public void guide(Plugin plugin, Player p, Pool8 g, double dx, double dy) {
         Pool8.Ball c = g.cue();
-        if (c.in) return;
+        if (c.in || Math.hypot(dx, dy) < 1e-6) {
+            hideGuide();
+            return;
+        }
+        if (!p.getUniqueId().equals(guideFor) || guide.isEmpty() || !guide.get(0).isValid()) {
+            hideGuide();
+            guideFor = p.getUniqueId();
+            Location at = at(0, 0, GUIDE_H);
+            for (int i = 0; i < 2 + RING; i++) {
+                Material mat = i == 1 ? Material.YELLOW_CONCRETE : Material.WHITE_CONCRETE;
+                BlockDisplay d = center.getWorld().spawn(at, BlockDisplay.class, e -> {
+                    e.setBlock(mat.createBlockData());
+                    e.setBrightness(new Display.Brightness(15, 15));
+                    e.setVisibleByDefault(false);
+                    e.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(), new Quaternionf()));
+                    mark(e, "guide");
+                });
+                p.showEntity(plugin, d);
+                guide.add(d);
+            }
+        }
         double[] a = g.aim(dx, dy);
-        double h = TOP + Pool8.R;
+        double[] key = {c.x, c.y, a[0], a[1], a[2], a.length > 4 ? a[3] : 0, a.length > 4 ? a[4] : 0};
+        if (java.util.Arrays.equals(key, guideKey)) return;
+        guideKey = key;
         double lx = a[0] - c.x, ly = a[1] - c.y, len = Math.hypot(lx, ly);
-        Particle.DustOptions white = new Particle.DustOptions(Color.fromRGB(240, 240, 230), 0.4f);
-        for (double t = 0.08; t < len; t += 0.08) {
-            p.spawnParticle(Particle.DUST, at(c.x + lx * t / len, c.y + ly * t / len, h), 1, 0, 0, 0, 0, white);
+        boolean hit = a[2] >= 0;
+        if (len < 2 * Pool8.R) {
+            seg(guide.get(0), 0, 0, 0, 0, 0);
+        } else {
+            double ux = lx / len, uy = ly / len, end = hit ? Pool8.R : 0;
+            seg(guide.get(0), c.x + ux * Pool8.R, c.y + uy * Pool8.R, a[0] - ux * end, a[1] - uy * end, 0.008f);
         }
-        if (a[2] < 0) return;
-        for (int i = 0; i < 10; i++) {
-            double w = i * Math.PI / 5;
-            p.spawnParticle(Particle.DUST, at(a[0] + Math.cos(w) * Pool8.R, a[1] + Math.sin(w) * Pool8.R, h), 1, 0, 0, 0, 0, white);
+        if (hit) {
+            Pool8.Ball o = g.balls[(int) a[2]];
+            seg(guide.get(1), o.x + a[3] * Pool8.R, o.y + a[4] * Pool8.R, o.x + a[3] * 0.5, o.y + a[4] * 0.5, 0.008f);
+            for (int i = 0; i < RING; i++) {
+                double w0 = 2 * Math.PI * i / RING, w1 = 2 * Math.PI * (i + 1.08) / RING;
+                seg(guide.get(2 + i), a[0] + Math.cos(w0) * Pool8.R, a[1] + Math.sin(w0) * Pool8.R,
+                        a[0] + Math.cos(w1) * Pool8.R, a[1] + Math.sin(w1) * Pool8.R, 0.006f);
+            }
+        } else {
+            for (int i = 1; i < guide.size(); i++) seg(guide.get(i), 0, 0, 0, 0, 0);
         }
-        Pool8.Ball o = g.balls[(int) a[2]];
-        Particle.DustOptions gold = new Particle.DustOptions(Color.fromRGB(250, 210, 90), 0.4f);
-        for (double t = 0.08; t < 0.45; t += 0.07) {
-            p.spawnParticle(Particle.DUST, at(o.x + a[3] * t, o.y + a[4] * t, h), 1, 0, 0, 0, 0, gold);
+    }
+
+    public void hideGuide() {
+        for (BlockDisplay d : guide) d.remove();
+        guide.clear();
+        guideFor = null;
+        guideKey = null;
+    }
+
+    /** Flacher Streifen auf dem Filz von (x1, y1) nach (x2, y2), Breite w (0 = ausblenden). */
+    private void seg(BlockDisplay d, double x1, double y1, double x2, double y2, float w) {
+        double dx = x2 - x1, dy = y2 - y1, len = Math.hypot(dx, dy);
+        Transformation tr;
+        if (w <= 0 || len < 1e-4) {
+            tr = new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(), new Quaternionf());
+        } else {
+            Quaternionf q = turn().rotateY((float) Math.atan2(-dy, dx));
+            Vector3f sc = new Vector3f((float) len, 0.002f, w);
+            // Block-Displays beginnen an der Ecke (0, 0, 0): erst zentrieren, dann zur Mitte des Streifens schieben
+            Vector3f t = new Vector3f(-sc.x / 2, -sc.y / 2, -sc.z / 2).rotate(q);
+            Vector3f r = right(), n = front();
+            double mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+            t.add((float) (r.x * mx + n.x * my), 0, (float) (r.z * mx + n.z * my));
+            tr = new Transformation(t, q, sc, new Quaternionf());
         }
+        d.setInterpolationDelay(0);
+        d.setInterpolationDuration(1);
+        d.setTransformation(tr);
     }
 
     /** Weltort einer Kugel (für Klänge). */

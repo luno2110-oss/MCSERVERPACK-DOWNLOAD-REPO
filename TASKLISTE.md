@@ -260,6 +260,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
       - SELFTEST „Billard-Steuerung“: A dreht für 32 Blick-/Zielrichtungen nach links, Startziel = nächste erlaubte
         Kugel, Weiße aus der Tasche wird gültig hingelegt
       - **Im Spiel noch ungetestet** (Sitz-Höhe, Gefühl der Drehgeschwindigkeit)
+    - [x] **Klare Ziellinie** (08.12.: „könntest du vielleicht eine klarere Linie einbauen statt die Partikel?“): statt
+      Staubpartikeln dünne, voll leuchtende Block-Displays flach auf dem Filz (8 mm breit): weiße Linie von der Weißen
+      bis zur Geisterkugel, weißer Ring (16 Stücke) an der Trefferstelle, gelbe Linie für die Laufrichtung der
+      getroffenen Kugel (50 cm). Nur der Schütze sieht sie (`setVisibleByDefault(false)` + `showEntity`). Alle Streifen
+      hängen an der Tischmitte, bei Zieländerung ändert sich nur ihre Transformation (1 Tick weich). Weg beim Stoß,
+      bei Weiße in der Hand und wenn der Schütze nicht am Tisch ist. Drehrichtung mit JOML nachgerechnet
     - [x] **Solo gegen eine einfache KI** (08.12.): „Bruno (KI)“ sucht je erlaubter Kugel und Tasche einen geraden Stoß
       (Wege frei, Schnitt nicht zu dünn), Kraft aus Reibung und Weg, kleiner Zielfehler (`casino.billard.ki-streuung`,
       1,2°), ab und zu der zweitbeste Stoß, sonst Sicherheitsstoß; mit Kugel in der Hand probiert sie ein Raster von
@@ -333,6 +339,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   dorthin, Musik, Casino-Scoreboard und Goldene Zeit laufen dort, Homes gesperrt, Pass-Fliegen erlaubt; Rundgang erst
   mit dem fertigen Gebäude. Aus: umgekehrt (Test-Casino zu). Einrichten mit `/casino test` (Stand), `/casino test
   region`, `/casino test spawn`, Anleitung in BETA.md
+  - [x] Im Beta-Modus keine Voicelines der Figuren (Besitzer 08.12.: „könntest du im Beta-Modus auch die Voicelines der
+    NPCs deaktivieren“): `People.speak` und `speakAt` (Croupier „Rien ne va plus“ usw.) spielen nichts ab, solange
+    `beta.modus` an ist. Die Sprechblasen bleiben; der Rundgang ist im Beta-Modus ohnehin aus
 - [~] Crates für alle Spielmodi (v2.07, Inhalt fertig, Modelle bringt der Besitzer): je Modus 7 Kisten mit Stufen
   (häufig ab 15 %, selten 5 bis 15 %, episch 1,5 bis 5 %, unter 1,5 % wird allen angesagt). Survival: Vote, Keyall,
   Selten, Episch, Legendär, Farm, Kosmetik. SMP: Vote, Keyall, Selten, Episch, Legendär, neu Kampf-Kiste (verzauberte
