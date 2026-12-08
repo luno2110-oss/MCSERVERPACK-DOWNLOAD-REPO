@@ -802,7 +802,7 @@ public final class AngelScreens {
             String craftHover = v.missing[b.ordinal()] == null ? "Basteln aus: " + recipe(b) : "Dir fehlt: " + v.missing[b.ordinal()];
             textButton(c, bx, y + 33, KitData.Button.BROWN_LINE, b.craftAmount + "x basteln", TextColor.color(0xE8A060),
                     false, nav.bait(b, "craft"), craftHover);
-            y += 72;
+            y += 66;      // 4 Reihen passen ohne Scrollen (vorher 72: 324 von 318 px)
         }
         return c;
     }

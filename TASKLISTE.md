@@ -250,6 +250,7 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     teuerste Angel, die man noch nicht hat (je Reiter), Rute & Upgrades die Autoangel, danach das Upgrade mit dem höchsten
     nächsten Preis, Köder der teuerste. Angebote aus `angebote.liste` (Shop `angeln` oder `*`, Ziele rods, premium,
     upgrades, koeder): Rabatt wird angezeigt und abgebucht, Extras nach dem Kauf, „mehr“ nur bei Ködern (z. B. 13 statt 10)
+    - [x] Köder-Fenster musste scrollen (324 von 318 px, fiel erst mit der neuen SELFTEST-Ansicht auf): Reihen 66 statt 72 px
     - [ ] Besitzer testet Autoangel und Neon im Spiel
   - [ ] **Dungeons für Survival** (nur auf der Liste, Referenz-Bilder vom 07.12.: Lobby „Schattendungeon“ und
     Hilfe-Seite „Dungeons – Kämpf dich bis zu Big Pig“). Geplanter Umfang:
