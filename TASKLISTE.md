@@ -231,6 +231,10 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
         16-Eck): jetzt ein Quadrat mit runder Textur und durchsichtigen Ecken, Rand eine Stufe heller
       - [x] Filz und Banden im selben Grün wie Blackjack, Poker und Roulette (08.12.: „die grüne Textur … farblich wie bei
         den anderen Tischen“, Rampe aus `build_casino_px.FELT`); Taschen-Scheibe ohne Seitenflächen (gestrichelter Rand weg)
+      - [x] Screenshot 08.12.: „Glatter, das ist noch viel zu viel Noise und die goldenen Eck-Texturen flackern“. Filz jetzt eine
+        Farbe (#215C3A wie Roulette; 16-px-Textur über 2 m gestreckt machte aus jedem Flimmer-Pixel einen 15-cm-Fleck), Banden
+        glatt mit heller Oberkante. Eckkappen: beide Schenkel hatten deckungsgleiche Ober- und Außenflächen (Z-Fighting),
+        zweiter Schenkel jetzt 4 mm flacher und 2 mm schmaler
     - [x] **Solo gegen eine einfache KI** (08.12.): „Bruno (KI)“ sucht je erlaubter Kugel und Tasche einen geraden Stoß
       (Wege frei, Schnitt nicht zu dünn), Kraft aus Reibung und Weg, kleiner Zielfehler (`casino.billard.ki-streuung`,
       1,2°), ab und zu der zweitbeste Stoß, sonst Sicherheitsstoß; mit Kugel in der Hand probiert sie ein Raster von

@@ -288,14 +288,16 @@ public final class BilliardTable {
             }
             for (int k = -1; k <= 1; k++) box(s * ox, k * W / 4, TOP + 0.052, 0.034, 0.006, 0.034, 45, "hd_pool_brass");
         }
-        // Taschen: goldene Eckkappen (L-förmig um die Ecke) und Mittelkappen, darauf das Loch
+        // Taschen: goldene Eckkappen (L-förmig um die Ecke) und Mittelkappen, darauf das Loch. Der zweite Schenkel ist
+        // 4 mm flacher und 2 mm schmaler: vorher lagen Ober- und Außenflächen beider Schenkel genau aufeinander und
+        // flackerten (Z-Fighting, Besitzer 08.12.)
         double capH = TOP + 0.06, capT = 0.03;
         for (int sx = -1; sx <= 1; sx += 2) {
             for (int sy = -1; sy <= 1; sy += 2) {
                 double a0 = hl - 0.07, a1 = hoL + 0.006, b0 = hw + CUSH, b1 = hoW + 0.006;
                 box(sx * (a0 + a1) / 2, sy * (b0 + b1) / 2, capH, a1 - a0, capT, b1 - b0, 0, "hd_pool_brass");
-                double c0 = hw - 0.07, c1 = hoW + 0.006, d0 = hl + CUSH, d1 = hoL + 0.006;
-                box(sx * (d0 + d1) / 2, sy * (c0 + c1) / 2, capH, d1 - d0, capT, c1 - c0, 0, "hd_pool_brass");
+                double c0 = hw - 0.07, c1 = hoW + 0.004, d0 = hl + CUSH, d1 = hoL + 0.004;
+                box(sx * (d0 + d1) / 2, sy * (c0 + c1) / 2, capH - 0.002, d1 - d0, capT - 0.004, c1 - c0, 0, "hd_pool_brass");
             }
         }
         for (int sy = -1; sy <= 1; sy += 2) {

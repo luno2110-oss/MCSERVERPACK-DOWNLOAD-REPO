@@ -121,17 +121,14 @@ RING = ramp("6A0A14", "9A1420", "C8202A", "E84A44")
 
 
 def felt(x, y, rnd):
-    # Gewebe: leichtes Flimmern, kein Schachbrett; eine Stufe heller in jeder 4. Reihe (Strich des Filzes)
-    i = 1 + (1 if rnd.random() < 0.22 else 0) - (1 if rnd.random() < 0.12 else 0)
-    if y % 4 == 1 and rnd.random() < 0.4:
-        i = min(3, i + 1)
-    return FELT[max(0, min(3, i))]
+    # glatt wie der Roulette-Filz (Besitzer 08.12.: „Glatter, viel zu viel Noise“): die Textur wird über 2 m gestreckt,
+    # jedes Pixel-Flimmern wird dort zu einem 15-cm-Fleck. Darum eine einzige Farbe.
+    return FELT[1]
 
 
 def cushion(x, y, rnd):
-    # Kante oben heller (Licht), unten dunkler
-    i = 3 if y < 2 else 0 if y > 13 else (2 if rnd.random() < 0.2 else 1)
-    return CUSH[i]
+    # glatt: Kante oben eine Stufe heller (Licht), sonst eine Farbe ohne Flimmern
+    return CUSH[2] if y < 2 else CUSH[1]
 
 
 def hole(x, y, rnd):

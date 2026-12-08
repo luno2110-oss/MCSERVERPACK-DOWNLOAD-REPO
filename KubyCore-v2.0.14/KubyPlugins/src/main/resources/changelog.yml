@@ -20,8 +20,8 @@ versionen:
       - name: "Billardtisch"
         farbe: gruen
         punkte:
-          - "Filz und Banden im selben Grün wie Blackjack, Poker und Roulette"
-          - "Die Taschen sind jetzt rund"
+          - "Filz und Banden glatt im selben Grün wie Blackjack, Poker und Roulette"
+          - "Die Taschen sind jetzt rund, die goldenen Ecken flackern nicht mehr"
   - id: "2026-12-08b"
     datum: "08.12.2026"
     titel: "Angeln: Goldene Autoangel"
