@@ -5,8 +5,8 @@ Stufen, 1-px-Kontur fast schwarz und leicht getönt, Glanzpunkt.
 
 Schreibt in das Pack (Ordner assets/kuby):
   * bb_0 .. bb_15  Kugeln 16 x 16 (0 weiß, 1-7 Volle, 8 schwarz, 9-15 Halbe mit weißen Kappen)
-  * m_hd_pool_felt     Filz (Smaragd, leichtes Gewebe-Flimmern; 08.12. nach dem Bild des Besitzers)
-  * m_hd_pool_cushion  Bande (dunkleres Smaragd)
+  * m_hd_pool_felt     Filz (Casino-Grün wie Blackjack, Poker, Roulette; leichtes Gewebe-Flimmern)
+  * m_hd_pool_cushion  Bande (dunkleres Casino-Grün)
   * m_hd_pool_cab      Korpus: lackiertes Mahagoni, Maserung längs, Lacklicht oben
   * m_hd_pool_rail     Rahmen und Sockel: dunkler Lack (Ebenholz-Braun)
   * m_hd_pool_leg      Beine: schwarzer Lack mit Lichtkante links
@@ -106,8 +106,9 @@ def mat(fn, seed=1):
     return img
 
 
-FELT = ramp("0A4636", "0E5644", "136652", "1A765E")
-CUSH = ramp("06322A", "0A3C32", "0E483C", "145446")
+# Filz und Banden im selben Grün wie Blackjack, Poker und Roulette (build_casino_px.FELT, Wunsch des Besitzers 08.12.)
+FELT = ramp("1B4D31", "215C3A", "2A6B44", "347A50")
+CUSH = ramp("123520", "163F27", "1B4D31", "215C3A")
 MAHOG = ramp("2A0C08", "3C140E", "521E14", "6A2A1C", "8A4430")
 LACQ = ramp("100808", "1A0E0C", "261612", "342018", "4A3024")
 BLACK = ramp("0C0A0E", "16141A", "221E28", "302A38", "4A4456")
@@ -309,7 +310,9 @@ def write(out):
     n = 0
     for name, fn in MATERIALS.items():
         fn().save(os.path.join(tex, name + ".png"))
-        faces = {d: {"texture": "#all", "uv": [0, 0, 16, 16]} for d in ("north", "south", "east", "west", "up", "down")}
+        # Taschenloch nur oben und unten: die Seiten der dünnen Scheibe zeigten den Rand als gestrichelte Linie
+        sides = ("up", "down") if name == "hd_pool_pocket" else ("north", "south", "east", "west", "up", "down")
+        faces = {d: {"texture": "#all", "uv": [0, 0, 16, 16]} for d in sides}
         item("m_" + name, {"textures": {"all": B + name, "particle": B + name},
                            "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
         n += 1
