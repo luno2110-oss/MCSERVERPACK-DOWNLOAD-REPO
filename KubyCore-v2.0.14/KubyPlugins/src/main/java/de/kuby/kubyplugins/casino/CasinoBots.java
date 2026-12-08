@@ -538,7 +538,7 @@ public final class CasinoBots implements Listener {
 
     private boolean playerNear(Location c, double r) {
         for (Player p : c.getWorld().getPlayers()) {
-            if (p.getGameMode() == GameMode.SPECTATOR) continue;
+            if (p.getGameMode() == GameMode.SPECTATOR && !boost) continue;     // Testserver: die Kamera ist Zuschauer
             if (p.getLocation().distanceSquared(c) <= r * r) return true;
         }
         return false;
@@ -563,6 +563,7 @@ public final class CasinoBots implements Listener {
     private void spawn(Desk d, int slot) {
         People.Variant v = pickVariant(d);
         if (v == null) return;
+        if (boost) plugin.getLogger().info("[Gäste-Test] " + d.label() + ": " + v.name() + " kommt an Platz " + slot);
         Bot b = new Bot(v);
         b.desk = d;
         b.slot = slot;
@@ -596,6 +597,7 @@ public final class CasinoBots implements Listener {
         }
         if (d.sits()) {
             if (!d.seat(b)) {
+                if (boost) plugin.getLogger().info("[Gäste-Test] " + d.label() + ": " + b.name + " kann sich nicht setzen (Platz " + b.slot + ")");
                 leave(b);
                 return;
             }
@@ -860,6 +862,32 @@ public final class CasinoBots implements Listener {
             d.nextSpawnAt = 0;
             d.lastNear = System.currentTimeMillis();
         }
+        for (long delay : new long[]{100L, 400L}) {
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+                for (Desk d : desks()) plugin.getLogger().info("[Gäste-Test] " + d.label() + ": " + why(d));
+            }, delay);
+        }
+    }
+
+    /** Warum an einem Tisch (keine) Gäste sitzen – für /casino gaeste status und den Testserver. */
+    private String why(Desk d) {
+        int n = d.count();
+        String head = n + " Gäste (Ziel " + d.target + ")";
+        if (!enabled()) return head + ", Gäste aus";
+        Location c;
+        try {
+            if (!d.ready()) return head + ", Tisch nicht bereit";
+            c = d.center();
+        } catch (RuntimeException e) {
+            return head + ", Tisch-Fehler " + e;
+        }
+        if (c == null || c.getWorld() == null) return head + ", kein Ort";
+        String closed = plugin.casino() == null ? "kein Casino" : plugin.casino().closedMessage(c);
+        if (closed != null) return head + ", zu: " + closed;
+        if (!playerNear(c, range())) return head + ", niemand in " + (int) range() + " Blöcken";
+        if (plugin.people() == null || plugin.people().group("gast").isEmpty()) return head + ", keine Gast-Figuren";
+        if (n < d.target && d.freeSlots().isEmpty()) return head + ", kein freier Platz";
+        return head + ", ok";
     }
 
     private boolean boost;
@@ -1179,9 +1207,8 @@ public final class CasinoBots implements Listener {
             default -> {
                 Msg.send(p, "<gold>Casino-Gäste: " + (enabled() ? "<green>an" : "<red>aus") + " <gray>· je Tisch 1 bis " + maxPerTable()
                         + " · gerade " + bots.size() + " Gäste · " + routes.size() + " Routen");
-                for (Desk d : desks.values()) {
-                    int n = d.count();
-                    if (n > 0) Msg.send(p, "<gray>· " + d.label() + ": <white>" + n);
+                for (Desk d : desks()) {
+                    Msg.send(p, "<gray>· " + d.label() + ": <white>" + why(d));
                 }
                 Msg.send(p, "<gray>/casino gaeste an | aus | weg | anzahl <1-5> · Routen: /casino route");
             }

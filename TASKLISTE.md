@@ -303,6 +303,10 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
       Datei `casino-routen.yml`. Gäste nehmen eine Route, deren Punkt 1 höchstens 20 Blöcke vom Tisch liegt, kommen sie
       rückwärts und gehen sie vorwärts, am Ende verschwinden sie. Ohne Route erscheinen sie am Platz
     - `/casino gaeste an|aus|weg|anzahl <1-5>`. Auf dem Testserver nur mit `/kubytest gaeste`; Client-Bilder `17_gaeste_*`
+    - Client-Bilder 7c4da56: keine Gäste zu sehen. Ursache: die CI-Kamera ist Zuschauer, Zuschauer zählten nicht als
+      „Spieler in der Nähe“. Im Testlauf zählen sie jetzt; `/casino gaeste` zeigt je Tisch, warum (keine) Gäste da sind
+      (aus, Tisch nicht bereit, zu, niemand in der Nähe, kein freier Platz), der Testserver schreibt das ins Log
+      (`[Gäste-Test]`)
     - [ ] Besitzer: Routen setzen und im Spiel ansehen (Laufgeschwindigkeit, Abstand zum Hocker)
   - [x] **CI Client-Bilder rot seit 8b2e115** („Aufstehen: hocker FALSCH“): Die neue Pult-Wand für die Kamera `slots_pult`
     stand genau auf der Teststelle des Aufsteh-Tests, das Plugin wich darum korrekt auf eine freie Stelle aus. Teststelle
