@@ -224,7 +224,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
       Goldfuß, je zwei Fenster mit Goldrahmen an den langen Seiten, Chip-Einwurf an der Fußseite, Kugelablage an der
       Kopfseite (versenkte Kugeln rollen nach dem Fallen sichtbar hinein), dunkler Lackrahmen mit Goldlinie und
       Goldband, goldene L-Kappen an den Ecktaschen und Mittelkappen, Smaragd-Filz. Neue Materialien `m_hd_pool_cab`,
-      `m_hd_pool_rail`, `m_hd_pool_leg`. Zweite Kamera `billard_ende` (Kopfseite tief) im Bildertest
+      `m_hd_pool_rail`, `m_hd_pool_leg`. Zweite Kamera `billard_ende` (Kopfseite tief) im Bildertest. Nach den ersten
+      Client-Bildern: eigenes poliertes Messing (`m_hd_pool_brass`) statt dem flachen Gold, runde Taschenlöcher (16-Eck,
+      `m_hd_pool_pocket`) statt der gezackten, Testtisch auf eigener Fläche (Figuren der Leute-Ecke standen im Tisch)
     - [x] **Solo gegen eine einfache KI** (08.12.): „Bruno (KI)“ sucht je erlaubter Kugel und Tasche einen geraden Stoß
       (Wege frei, Schnitt nicht zu dünn), Kraft aus Reibung und Weg, kleiner Zielfehler (`casino.billard.ki-streuung`,
       1,2°), ab und zu der zweitbeste Stoß, sonst Sicherheitsstoß; mit Kugel in der Hand probiert sie ein Raster von

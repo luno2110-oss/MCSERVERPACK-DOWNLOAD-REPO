@@ -481,8 +481,8 @@ public final class LoadTestCommand implements CommandExecutor {
             case "billard_ende" -> {
                 // Kopfseite tief: Korpus wird nach unten schmaler, Eckkappen, Beine, Kugelablage mit drei Kugeln
                 if (camBillard == null) return;
-                from = camBillard.clone().add(-3.5, 1.15, 1.7);
-                to = camBillard.clone().add(-1.5, 0.45, 0);
+                from = camBillard.clone().add(-3.2, 0.8, 1.5);
+                to = camBillard.clone().add(-1.6, 0.42, 0.1);
             }
             case "slots_pult" -> {
                 // Vulkan auf einem Pult aus Deepslate, schräg von der Seite: Unterbau deckt die Blöcke ab
@@ -797,9 +797,10 @@ public final class LoadTestCommand implements CommandExecutor {
                 camSlotsPult = slotF;
             }
             plugin.plinko().testBoard("kplinko", camPlinko, 0f, 0.8);
-            // Billard (07.12.): eigene Fläche westlich hinter der Rennwand, Längsseite zur Kamera (+z)
-            flatten(w, gx - 31, gx - 17, gz - 6, gz + 7, (int) gy);
-            camBillard = new Location(w, gx - 23.5, gy, gz + 0.5);
+            // Billard (07.12.): eigene Fläche südlich der Leute-Ecke (dort standen sonst Figuren im Tisch), Längsseite zur
+            // Kamera (+z)
+            flatten(w, gx - 32, gx - 16, gz + 19, gz + 32, (int) gy);
+            camBillard = new Location(w, gx - 23.5, gy, gz + 25.5);
             plugin.billard().testTable("kbillard", camBillard, 0f);
             plugin.race().testBoard(camRennen, -90f, 0.7);
             plugin.wheel().testBoard("krad", camRad, 90f, 0.9);

@@ -10,6 +10,8 @@ Schreibt in das Pack (Ordner assets/kuby):
   * m_hd_pool_cab      Korpus: lackiertes Mahagoni, Maserung längs, Lacklicht oben
   * m_hd_pool_rail     Rahmen und Sockel: dunkler Lack (Ebenholz-Braun)
   * m_hd_pool_leg      Beine: schwarzer Lack mit Lichtkante links
+  * m_hd_pool_brass    poliertes Messing-Gold für Kappen, Linien, Rahmen (tiefer als hd_gold, mit Glanzstreifen)
+  * m_hd_pool_pocket   Taschenloch: gleichmäßig fast schwarz (rund gelegt aus vier gedrehten Quadraten)
   * m_hd_pool_hole     Tasche (fast schwarz mit Lederrand)
   * m_hd_pool_cue      Queue-Schaft (helles Ahorn), m_hd_pool_butt Griff (Ebenholz mit rotem Ring)
 
@@ -109,6 +111,8 @@ CUSH = ramp("06322A", "0A3C32", "0E483C", "145446")
 MAHOG = ramp("2A0C08", "3C140E", "521E14", "6A2A1C", "8A4430")
 LACQ = ramp("100808", "1A0E0C", "261612", "342018", "4A3024")
 BLACK = ramp("0C0A0E", "16141A", "221E28", "302A38", "4A4456")
+BRASS = ramp("4A2E08", "7A5212", "A87A22", "D0A440", "EED27A", "FCF0C0")
+POCKET = ramp("030204", "07060A", "0C0A10")
 HOLE = ramp("050407", "0C0A0E", "1A1410", "3A2414")
 MAPLE = ramp("9A6A34", "BC8A4C", "D8AA6A", "EECA8E")
 EBONY = ramp("0E0A0C", "1A1216", "2A1E22", "3C2C30")
@@ -194,7 +198,31 @@ def leg(x, y, rnd):
     return BLACK[i]
 
 
+def brass(x, y, rnd):
+    # Licht oben links, Glanzstreifen schräg, unten dunkler; ein Funkelpunkt im Streifen
+    if y <= 1:
+        i = 4
+    elif y >= 14:
+        i = 1
+    elif y >= 11:
+        i = 2
+    else:
+        i = 3 if x < 11 else 2
+    d = x + y
+    if 9 <= d <= 11 and 2 <= y <= 12:
+        i = 4
+    if (x, y) == (5, 5):
+        i = 5
+    return BRASS[i]
+
+
+def pocket(x, y, rnd):
+    return POCKET[0] if rnd.random() < 0.75 else POCKET[1] if rnd.random() < 0.8 else POCKET[2]
+
+
 MATERIALS = {
+    "hd_pool_brass": lambda: mat(brass, 19),
+    "hd_pool_pocket": lambda: mat(pocket, 20),
     "hd_pool_cab": lambda: mat(cab, 16),
     "hd_pool_rail": lambda: mat(rail, 17),
     "hd_pool_leg": lambda: mat(leg, 18),

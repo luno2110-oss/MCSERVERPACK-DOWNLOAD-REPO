@@ -205,9 +205,9 @@ public final class BilliardTable {
             for (int sy = -1; sy <= 1; sy += 2) {
                 double x = sx * (hoL - 0.42), y = sy * (hoW - 0.36);
                 box(x, y, 0.02, 0.27, 0.04, 0.27, 0, "hd_pool_rail");
-                box(x, y, 0.06, 0.25, 0.04, 0.25, 0, "hd_gold");
+                box(x, y, 0.06, 0.25, 0.04, 0.25, 0, "hd_pool_brass");
                 box(x, y, (0.08 + CAB_LO) / 2, 0.21, CAB_LO - 0.08, 0.21, 0, "hd_pool_leg");
-                box(x, y, CAB_LO - 0.035, 0.235, 0.03, 0.235, 0, "hd_gold");
+                box(x, y, CAB_LO - 0.035, 0.235, 0.03, 0.235, 0, "hd_pool_brass");
             }
         }
         // Kern (füllt den Korpus, damit an den Fugen nichts durchscheint) und Boden
@@ -221,8 +221,8 @@ public final class BilliardTable {
             lean(s * ox, 0, mid, WALL, slant, ww, s * tilt, 0, "hd_pool_cab");
             // Goldene Zierlinie oben um den ganzen Korpus
             double hz = CAB_HI - 0.05;
-            lean(0, s * (cabEdge(hoW, hz) + 0.003), hz, wl - 0.06, 0.012, 0.006, 0, s * tilt, "hd_gold");
-            lean(s * (cabEdge(hoL, hz) + 0.003), 0, hz, 0.006, 0.012, ww - 0.06, s * tilt, 0, "hd_gold");
+            lean(0, s * (cabEdge(hoW, hz) + 0.003), hz, wl - 0.06, 0.012, 0.006, 0, s * tilt, "hd_pool_brass");
+            lean(s * (cabEdge(hoL, hz) + 0.003), 0, hz, 0.006, 0.012, ww - 0.06, s * tilt, 0, "hd_pool_brass");
             // Unten eine dunkle Sockelleiste mit Goldkante
             double hs = CAB_LO + 0.02;
             lean(0, s * (cabEdge(hoW, hs) - 0.005), hs, wl - 0.1, 0.04, 0.03, 0, s * tilt, "hd_pool_rail");
@@ -232,32 +232,32 @@ public final class BilliardTable {
         for (int sx = -1; sx <= 1; sx += 2) {
             for (int sy = -1; sy <= 1; sy += 2) {
                 double x = sx * (cabEdge(hoL, mid) - 0.046), y = sy * (cabEdge(hoW, mid) - 0.046);
-                lean(x, y, mid, 0.1, cabH / Math.cos(Math.atan(tilt * Math.sqrt(2))), 0.1, sx * tilt, sy * tilt, "hd_gold");
+                lean(x, y, mid, 0.1, cabH / Math.cos(Math.atan(tilt * Math.sqrt(2))), 0.1, sx * tilt, sy * tilt, "hd_pool_brass");
             }
         }
         // Lange Seiten: je zwei dunkle Fenster mit Goldrahmen (wie die Schlitze im Bild)
         for (int s = -1; s <= 1; s += 2) {
             for (int k = -1; k <= 1; k += 2) {
                 double hwin = mid - 0.01, oy = cabEdge(hoW, hwin);
-                lean(k * 0.95, s * (oy + 0.004), hwin, 0.62, 0.13, 0.008, 0, s * tilt, "hd_gold");
+                lean(k * 0.95, s * (oy + 0.004), hwin, 0.62, 0.13, 0.008, 0, s * tilt, "hd_pool_brass");
                 lean(k * 0.95, s * (oy + 0.009), hwin, 0.56, 0.08, 0.008, 0, s * tilt, "hd_pool_hole");
             }
         }
         // Kopfseite: Kugelablage (dunkle Öffnung, goldene Leiste, auf der die versenkten Kugeln liegen)
         {
             double ho = TRAY_H + 0.03, ox = -cabEdge(hoL, ho);
-            lean(ox - 0.004, 0, ho, 0.008, 0.17, 1.22, -tilt, 0, "hd_gold");
+            lean(ox - 0.004, 0, ho, 0.008, 0.17, 1.22, -tilt, 0, "hd_pool_brass");
             lean(ox - 0.009, 0, ho + 0.005, 0.008, 0.12, 1.14, -tilt, 0, "hd_pool_hole");
             double hl2 = CAB_LO + 0.07, lx = -cabEdge(hoL, hl2) - 0.045;
-            box(lx, 0, hl2, 0.1, 0.025, 1.22, 0, "hd_gold");
-            box(lx - 0.048, 0, hl2 + 0.022, 0.012, 0.02, 1.22, 0, "hd_gold");
+            box(lx, 0, hl2, 0.1, 0.025, 1.22, 0, "hd_pool_brass");
+            box(lx - 0.048, 0, hl2 + 0.022, 0.012, 0.02, 1.22, 0, "hd_pool_brass");
         }
         // Fußseite: Chip-Einwurf (Goldplatte, dunkles Feld, drei Schieber)
         {
             double hc = mid + 0.02, ox = cabEdge(hoL, hc);
-            lean(ox + 0.004, 0, hc, 0.008, 0.22, 0.42, tilt, 0, "hd_gold");
+            lean(ox + 0.004, 0, hc, 0.008, 0.22, 0.42, tilt, 0, "hd_pool_brass");
             lean(ox + 0.009, 0, hc, 0.008, 0.17, 0.37, tilt, 0, "hd_pool_hole");
-            for (int k = -1; k <= 1; k++) lean(ox + 0.016, k * 0.11, hc, 0.012, 0.11, 0.05, tilt, 0, "hd_gold");
+            for (int k = -1; k <= 1; k++) lean(ox + 0.016, k * 0.11, hc, 0.012, 0.11, 0.05, tilt, 0, "hd_pool_brass");
         }
         // Filz (Schieferplatte)
         box(0, 0, TOP - 0.035, L, 0.07, W, 0, "hd_pool_felt");
@@ -274,39 +274,39 @@ public final class BilliardTable {
         for (int s = -1; s <= 1; s += 2) {
             box(0, s * oy, rh, OUT_L, rt, RAIL, 0, "hd_pool_rail");
             box(s * ox, 0, rh, RAIL, rt, W + 2 * CUSH, 0, "hd_pool_rail");
-            box(0, s * (hoW - 0.012), TOP + 0.052, OUT_L - 0.02, 0.006, 0.018, 0, "hd_gold");
-            box(s * (hoL - 0.012), 0, TOP + 0.052, 0.018, 0.006, OUT_W - 0.02, 0, "hd_gold");
-            box(0, s * (hoW + 0.004), TOP + 0.022, OUT_L, 0.026, 0.008, 0, "hd_gold");
-            box(s * (hoL + 0.004), 0, TOP + 0.022, 0.008, 0.026, OUT_W, 0, "hd_gold");
+            box(0, s * (hoW - 0.012), TOP + 0.052, OUT_L - 0.02, 0.006, 0.018, 0, "hd_pool_brass");
+            box(s * (hoL - 0.012), 0, TOP + 0.052, 0.018, 0.006, OUT_W - 0.02, 0, "hd_pool_brass");
+            box(0, s * (hoW + 0.004), TOP + 0.022, OUT_L, 0.026, 0.008, 0, "hd_pool_brass");
+            box(s * (hoL + 0.004), 0, TOP + 0.022, 0.008, 0.026, OUT_W, 0, "hd_pool_brass");
         }
         // Rauten: je Hälfte der langen Bande drei, an den kurzen drei
         for (int s = -1; s <= 1; s += 2) {
             for (int k = 1; k <= 3; k++) {
                 double x = hl * k / 4;
-                box(-x, s * oy, TOP + 0.052, 0.034, 0.006, 0.034, 45, "hd_gold");
-                box(x, s * oy, TOP + 0.052, 0.034, 0.006, 0.034, 45, "hd_gold");
+                box(-x, s * oy, TOP + 0.052, 0.034, 0.006, 0.034, 45, "hd_pool_brass");
+                box(x, s * oy, TOP + 0.052, 0.034, 0.006, 0.034, 45, "hd_pool_brass");
             }
-            for (int k = -1; k <= 1; k++) box(s * ox, k * W / 4, TOP + 0.052, 0.034, 0.006, 0.034, 45, "hd_gold");
+            for (int k = -1; k <= 1; k++) box(s * ox, k * W / 4, TOP + 0.052, 0.034, 0.006, 0.034, 45, "hd_pool_brass");
         }
         // Taschen: goldene Eckkappen (L-förmig um die Ecke) und Mittelkappen, darauf das Loch
         double capH = TOP + 0.06, capT = 0.03;
         for (int sx = -1; sx <= 1; sx += 2) {
             for (int sy = -1; sy <= 1; sy += 2) {
                 double a0 = hl - 0.07, a1 = hoL + 0.006, b0 = hw + CUSH, b1 = hoW + 0.006;
-                box(sx * (a0 + a1) / 2, sy * (b0 + b1) / 2, capH, a1 - a0, capT, b1 - b0, 0, "hd_gold");
+                box(sx * (a0 + a1) / 2, sy * (b0 + b1) / 2, capH, a1 - a0, capT, b1 - b0, 0, "hd_pool_brass");
                 double c0 = hw - 0.07, c1 = hoW + 0.006, d0 = hl + CUSH, d1 = hoL + 0.006;
-                box(sx * (d0 + d1) / 2, sy * (c0 + c1) / 2, capH, d1 - d0, capT, c1 - c0, 0, "hd_gold");
+                box(sx * (d0 + d1) / 2, sy * (c0 + c1) / 2, capH, d1 - d0, capT, c1 - c0, 0, "hd_pool_brass");
             }
         }
         for (int sy = -1; sy <= 1; sy += 2) {
             double b0 = hw + CUSH, b1 = hoW + 0.006;
-            box(0, sy * (b0 + b1) / 2, capH, 0.34, capT, b1 - b0, 0, "hd_gold");
+            box(0, sy * (b0 + b1) / 2, capH, 0.34, capT, b1 - b0, 0, "hd_pool_brass");
         }
+        // Taschenloch rund: vier gedrehte Quadrate (16-Eck), gleichmäßig schwarz, auf dem Filz und auf der Kappe
         for (double[] pk : Pool8.POCKETS) {
-            double r = pk[2] * 1.05;
+            double d = 2 * pk[2] * 0.95 * 0.92;
             for (double hh : new double[]{TOP + 0.002, capH + capT / 2 + 0.002}) {
-                box(pk[0], pk[1], hh, 2 * r * 0.83, 0.004, 2 * r * 0.83, 0, "hd_pool_hole");
-                box(pk[0], pk[1], hh, 2 * r * 0.83, 0.004, 2 * r * 0.83, 45, "hd_pool_hole");
+                for (double spin : new double[]{0, 22.5, 45, 67.5}) box(pk[0], pk[1], hh, d, 0.004, d, spin, "hd_pool_pocket");
             }
         }
         // Schild über dem Tisch
