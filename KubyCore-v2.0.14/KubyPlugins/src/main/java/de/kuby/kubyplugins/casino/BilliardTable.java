@@ -259,8 +259,8 @@ public final class BilliardTable {
             lean(ox + 0.009, 0, hc, 0.008, 0.17, 0.37, tilt, 0, "hd_pool_hole");
             for (int k = -1; k <= 1; k++) lean(ox + 0.016, k * 0.11, hc, 0.012, 0.11, 0.05, tilt, 0, "hd_pool_brass");
         }
-        // Filz (Schieferplatte)
-        box(0, 0, TOP - 0.035, L, 0.07, W, 0, "hd_pool_felt");
+        // Filz (Schieferplatte) bis unter die Banden: an den Taschen-Ecken zwischen Bandenende und Rahmen lag sonst kein Stoff
+        box(0, 0, TOP - 0.035, L + 2 * CUSH, 0.07, W + 2 * CUSH, 0, "hd_pool_felt");
         // Banden zwischen den Taschen
         double cj = Pool8.CORNER_JAW, sj = Pool8.SIDE_JAW, ch = TOP + 0.015;
         for (int sy = -1; sy <= 1; sy += 2) {
@@ -304,12 +304,15 @@ public final class BilliardTable {
             double b0 = hw + CUSH, b1 = hoW + 0.006;
             box(0, sy * (b0 + b1) / 2, capH, 0.34, capT, b1 - b0, 0, "hd_pool_brass");
         }
-        // Taschenloch: eine runde Scheibe (Textur mit durchsichtigen Ecken), auf dem Filz und auf der Kappe
+        // Taschenloch: runde Scheibe auf dem Filz (Rahmen und Kappe decken den äußeren Teil ab) und auf der Kappe nur der
+        // Teil, unter dem die Kappe liegt. Die Textur zeigt mit (+u, +v) nach außen; ItemDisplays drehen Modelle um 180°,
+        // darum zeigt sie ohne Drehung zur Ecke (-x, -y).
         for (double[] pk : Pool8.POCKETS) {
             double d = 2 * pk[2] * 0.95 * 0.92;
-            for (double hh : new double[]{TOP + 0.002, capH + capT / 2 + 0.002}) {
-                box(pk[0], pk[1], hh, d, 0.004, d, 0, "hd_pool_pocket");   // runde Textur, Ecken durchsichtig
-            }
+            box(pk[0], pk[1], TOP + 0.002, d, 0.004, d, 0, "hd_pool_pocket");
+            boolean corner = pk[0] != 0;
+            double spin = corner ? (pk[0] < 0 ? (pk[1] < 0 ? 0 : 90) : (pk[1] > 0 ? 180 : -90)) : (pk[1] < 0 ? 0 : 180);
+            box(pk[0], pk[1], capH + capT / 2 + 0.002, d, 0.004, d, spin, corner ? "hd_pool_pocket_corner" : "hd_pool_pocket_side");
         }
         // Schild über dem Tisch
         holo = center.getWorld().spawn(at(0, 0, TOP + 1.45), TextDisplay.class, e -> {

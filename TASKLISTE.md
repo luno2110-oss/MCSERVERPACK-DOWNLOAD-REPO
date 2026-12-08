@@ -235,6 +235,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
         Farbe (#215C3A wie Roulette; 16-px-Textur über 2 m gestreckt machte aus jedem Flimmer-Pixel einen 15-cm-Fleck), Banden
         glatt mit heller Oberkante. Eckkappen: beide Schenkel hatten deckungsgleiche Ober- und Außenflächen (Z-Fighting),
         zweiter Schenkel jetzt 4 mm flacher und 2 mm schmaler
+      - [x] Screenshots 08.12.: „Das sind noch Lücken ohne Stoff und die Löcher schweben nochmal über den eigentlich
+        Löchern“, dann „das mit dem Tischfehler ist auch bei den Löchern in der Mitte“. Der Filz endete an der Bandenkante,
+        in den Taschen-Mündungen (Ecken und Mitte) sah man darum unter den Stoff: Filzplatte jetzt bis unter die Banden.
+        Die zweite Lochscheibe lag ganz auf Kappenhöhe und schwebte 6 cm über dem Filz: jetzt eigene Texturen
+        `hd_pool_pocket_corner`/`_side`, die nur den Teil zeigen, unter dem wirklich die Messingkappe liegt (Ecke ab 5 cm,
+        Mitte ab 3 cm hinter der Taschenmitte, zur Außenseite gedreht)
     - [x] **Solo gegen eine einfache KI** (08.12.): „Bruno (KI)“ sucht je erlaubter Kugel und Tasche einen geraden Stoß
       (Wege frei, Schnitt nicht zu dünn), Kraft aus Reibung und Weg, kleiner Zielfehler (`casino.billard.ki-streuung`,
       1,2°), ab und zu der zweitbeste Stoß, sonst Sicherheitsstoß; mit Kugel in der Hand probiert sie ein Raster von

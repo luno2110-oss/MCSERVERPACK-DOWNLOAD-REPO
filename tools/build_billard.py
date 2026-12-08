@@ -224,9 +224,23 @@ def pocket(x, y, rnd):
     return POCKET[0] if rnd.random() < 0.8 else POCKET[1]
 
 
+def pocket_cut(cu, cv):
+    """Taschenloch auf der Kappe: nur der Teil der Scheibe, unter dem die Kappe liegt (Pixel mit u >= cu oder v >= cv,
+    Seite zum Rand). Der Rest des Lochs liegt unten auf Filzhöhe; vorher schwebte die ganze Scheibe über dem Filz."""
+    def fn(x, y, rnd):
+        c = pocket(x, y, rnd)
+        if c[3] == 0 or (x >= cu or y >= cv):
+            return c
+        return (0, 0, 0, 0)
+    return fn
+
+
 MATERIALS = {
     "hd_pool_brass": lambda: mat(brass, 19),
     "hd_pool_pocket": lambda: mat(pocket, 20),
+    # Eckloch: Kappe ab 4,4 px vor dem Rand der Scheibe (5 cm hinter der Mitte), Mittelloch: nur zum Rand hin (3 cm)
+    "hd_pool_pocket_corner": lambda: mat(pocket_cut(12, 12), 20),
+    "hd_pool_pocket_side": lambda: mat(pocket_cut(99, 11), 20),
     "hd_pool_cab": lambda: mat(cab, 16),
     "hd_pool_rail": lambda: mat(rail, 17),
     "hd_pool_leg": lambda: mat(leg, 18),
@@ -308,7 +322,7 @@ def write(out):
     for name, fn in MATERIALS.items():
         fn().save(os.path.join(tex, name + ".png"))
         # Taschenloch nur oben und unten: die Seiten der dünnen Scheibe zeigten den Rand als gestrichelte Linie
-        sides = ("up", "down") if name == "hd_pool_pocket" else ("north", "south", "east", "west", "up", "down")
+        sides = ("up", "down") if name.startswith("hd_pool_pocket") else ("north", "south", "east", "west", "up", "down")
         faces = {d: {"texture": "#all", "uv": [0, 0, 16, 16]} for d in sides}
         item("m_" + name, {"textures": {"all": B + name, "particle": B + name},
                            "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}]})
