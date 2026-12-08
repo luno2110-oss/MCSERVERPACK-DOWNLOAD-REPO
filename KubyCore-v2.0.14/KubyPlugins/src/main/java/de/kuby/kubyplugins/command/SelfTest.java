@@ -234,6 +234,8 @@ final class SelfTest {
             }
             if (potted < 12) fails.add("Billard-KI: in " + shots + " Stößen nur " + potted + " Kugeln versenkt (zu schwach)");
             if (over < 2) fails.add("Billard-KI: nur " + over + " von 4 Partien KI gegen KI beendet");
+            String ctl = de.kuby.kubyplugins.casino.BilliardService.controlsTest();
+            if (ctl != null) fails.add("Billard-Steuerung: " + ctl);
             plugin.getLogger().info("[Billard-KI] 4 Partien KI gegen KI: " + shots + " Stöße, " + potted + " Kugeln versenkt, " + over + " beendet");
         }
         FriendsScreen.Actions fa = new FriendsScreen.Actions() {

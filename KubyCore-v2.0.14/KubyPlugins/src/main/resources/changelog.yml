@@ -15,8 +15,16 @@
 versionen:
   - id: "2026-12-08c"
     datum: "08.12.2026"
-    titel: "Billard: Filz wie an den anderen Tischen"
+    titel: "Billard: Steuerung mit WASD, schönerer Tisch"
     abschnitte:
+      - name: "Neue Billard-Steuerung"
+        farbe: blau
+        punkte:
+          - "A und D drehen den Queue, gedrückt halten wird schneller"
+          - "W und S stellen die Kraft in 5-%-Schritten ein, die Leertaste stößt"
+          - "In deinem Zug sitzt du am Tisch. Shift steht auf, ein Klick auf den Tisch setzt dich wieder hin"
+          - "Zum Zugbeginn zielt der Queue auf die nächste erlaubte Kugel"
+          - "Weiße in der Hand: mit WASD schieben, Leertaste legt sie hin"
       - name: "Billardtisch"
         farbe: gruen
         punkte:

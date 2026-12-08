@@ -241,6 +241,25 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
         Die zweite Lochscheibe lag ganz auf Kappenhöhe und schwebte 6 cm über dem Filz: jetzt eigene Texturen
         `hd_pool_pocket_corner`/`_side`, die nur den Teil zeigen, unter dem wirklich die Messingkappe liegt (Ecke ab 5 cm,
         Mitte ab 3 cm hinter der Taschenmitte, zur Außenseite gedreht)
+    - [x] **Steuerung mit WASD** (08.12.: „das System zum Zielen wirkt noch sehr unintuitiv – würdest du es so machen?
+      Links/Rechts A/D, mehr/weniger Kraft W/S“, Vorschlag bestätigt mit „KLAR“). Vorher: auf den Filz schauen und
+      Schleichen halten (Kraft pendelte). Jetzt:
+      - Der Schütze sitzt während seines Zugs auf einem unsichtbaren Sitz am Tisch (wo er steht, aus dem Tisch heraus,
+        höchstens 0,8 m vom Rahmen; Augen etwa auf Stehhöhe). WASD läuft dann nicht, die Kamera bleibt frei. Der Sitz
+        bleibt, solange die Kugeln rollen, und wird geräumt, wenn der Zug wechselt oder die Partie endet
+      - A/D drehen den Queue um die Weiße: tippen 0,5°, halten ab 5 Ticks immer schneller (bis 3° je Tick). Links und
+        rechts so, wie man auf den Tisch schaut (von hinten oder von vorn auf den Queue)
+      - W/S: Kraft in 5-%-Schritten (5 bis 100 %), halten wiederholt; Balken und Prozent in der Aktionsleiste, der
+        Queue steht je nach Kraft etwas weiter zurück. Die Kraft bleibt je Spieler für den nächsten Stoß stehen
+      - Leertaste: der Queue holt sichtbar aus (0,5 s) und stößt
+      - Shift: aufstehen, der Zug bleibt offen; Klick auf den Tisch setzt wieder hin
+      - Zum Zugbeginn zeigt der Queue auf die nächste erlaubte Kugel
+      - Weiße in der Hand: WASD schiebt sie (relativ zum Blick), Leertaste oder Rechtsklick legt sie hin; liegt sie
+        noch in der Tasche, kommt sie auf einen freien Platz (beim Anstoß hinter der Linie)
+      - Die Ziellinie bleibt. Tastenkanten aus `PlayerInputEvent`, Halten aus `Player#getCurrentInput()`
+      - SELFTEST „Billard-Steuerung“: A dreht für 32 Blick-/Zielrichtungen nach links, Startziel = nächste erlaubte
+        Kugel, Weiße aus der Tasche wird gültig hingelegt
+      - **Im Spiel noch ungetestet** (Sitz-Höhe, Gefühl der Drehgeschwindigkeit)
     - [x] **Solo gegen eine einfache KI** (08.12.): „Bruno (KI)“ sucht je erlaubter Kugel und Tasche einen geraden Stoß
       (Wege frei, Schnitt nicht zu dünn), Kraft aus Reibung und Weg, kleiner Zielfehler (`casino.billard.ki-streuung`,
       1,2°), ab und zu der zweitbeste Stoß, sonst Sicherheitsstoß; mit Kugel in der Hand probiert sie ein Raster von

@@ -6,6 +6,7 @@ import de.kuby.kubyplugins.ui.UiDialog;
 import de.kuby.kubyplugins.util.Msg;
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.Input;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
@@ -13,13 +14,16 @@ import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityDismountEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerInputEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.world.ChunkLoadEvent;
@@ -42,9 +46,11 @@ import java.util.function.Consumer;
 /**
  * Billard (8-Ball, Besitzer 07.12.: „normales 1 gegen 1 um Chips“). Ablauf: Klick auf einen freien Tisch, Einsatz wählen –
  * die Chips liegen dann beim Tisch (escrow, übersteht keinen Absturz: beim nächsten Start zurück). Ein zweiter Spieler
- * klickt und nimmt an, der Anstoß wird ausgelost. Zielen: auf den Filz schauen, der Queue zeigt dorthin; Schleichen
- * halten lädt die Kraft (pendelt), Loslassen stößt. Weiße in der Hand: sie folgt dem Blick, Schleichen oder Rechtsklick
- * legt sie hin. Je Zug 45 s, Zeit um: Foul; zweimal: verloren. Wer geht oder aufgibt, verliert. Der Gewinner bekommt beide
+ * klickt und nimmt an, der Anstoß wird ausgelost. Steuerung (Besitzer 08.12.: WASD): der Schütze sitzt während seines Zugs
+ * auf einem unsichtbaren Sitz am Tisch (Laufen aus, Kamera frei). A/D drehen den Queue um die Weiße (tippen 0,5°, halten
+ * immer schneller, links/rechts so, wie man auf den Tisch schaut), W/S Kraft in 5-%-Schritten, Leertaste holt aus und
+ * stößt, Shift steht auf (der Zug bleibt offen, Klick auf den Tisch setzt wieder hin). Zum Zugbeginn zeigt der Queue auf
+ * die nächste erlaubte Kugel. Weiße in der Hand: WASD schiebt sie, Leertaste oder Rechtsklick legt sie hin. Je Zug 45 s, Zeit um: Foul; zweimal: verloren. Wer geht oder aufgibt, verliert. Der Gewinner bekommt beide
  * Einsätze minus Hausanteil (casino.billard.rake, 5 %).
  *
  * <p>Solo (08.12.): gegen die Haus-KI {@link #AI} ({@link BilliardAi}), mit Einsatz (Sieg zahlt casino.billard.solo-quote,
@@ -54,7 +60,9 @@ public final class BilliardService implements Placeable, Listener {
 
     public static final long[] STAKES = {100, 500, 1_000, 5_000, 10_000, 50_000};
     private static final String GAME = "Billard";
-    private static final int WAIT_TICKS = 20 * 180, CHARGE = 30;
+    private static final int WAIT_TICKS = 20 * 180, WINDUP = 10, REPEAT = 5;
+    /** Sitzhöhe über dem Boden: so liegen die Augen des Sitzenden etwa so hoch wie im Stehen. */
+    private static final double SEAT_H = 0.6;
     private static final double NEAR = 4.4;
     /** Name der Haus-KI im Solo-Spiel. */
     public static final String AI = "Bruno (KI)";
@@ -67,11 +75,21 @@ public final class BilliardService implements Placeable, Listener {
         final long stake;
         State state = State.WAIT;
         Pool8 g;
-        int age, turnTicks, overTicks, charge = -1;
+        int age, turnTicks, overTicks;
         final int[] timeouts = new int[2];
-        boolean placing, lastSneak;
-        double power;
+        boolean placing;
+        /** Kraft je Sitz (bleibt für den nächsten Stoß stehen). */
+        final double[] pow = {0.5, 0.5};
         double[] aim = {1, 0};
+        /** Sitz des Schützen, aufgestanden (Shift), Sitz wird gerade vom Plugin geräumt, Ausholen läuft (Ticks, -1 = nein). */
+        ArmorStand seat;
+        boolean stood, unseating;
+        int windup = -1;
+        /** Tasten A, D, W, S: gedrückt und wie lange gehalten; Drehsinn von A (beim Drücken festgelegt); Leertaste. */
+        final boolean[] down = new boolean[4];
+        final int[] hold = new int[4];
+        int turnSign = -1;
+        boolean jump;
         /** Solo gegen die KI (Sitz 1, ohne Spieler). */
         boolean solo;
         BilliardAi.Plan plan;
@@ -79,8 +97,8 @@ public final class BilliardService implements Placeable, Listener {
         double aiFrom;
 
         Match(Player host, long stake) {
-            p[0] = host.getUniqueId();
-            name[0] = host.getName();
+            p[0] = host == null ? null : host.getUniqueId();
+            name[0] = host == null ? "Test" : host.getName();
             this.stake = stake;
         }
 
@@ -319,7 +337,7 @@ public final class BilliardService implements Placeable, Listener {
             Msg.send(q, CasinoText.PREFIX + "<#7FE08A><b>Billard</b></#7FE08A> <white>" + Msg.escape(m.name[0]) + "</white> <gray>gegen</gray> <white>"
                     + Msg.escape(m.name[1]) + "</white> <gray>um <yellow>" + CasinoText.chips(m.stake) + "</yellow> je Spieler. Anstoß: <white>"
                     + Msg.escape(breaker) + "</white>.");
-            Msg.send(q, "<dark_gray> • <gray>Auf den Filz schauen = zielen · <white>Schleichen halten</white> = Kraft · loslassen = Stoß");
+            Msg.send(q, "<dark_gray> • <white>A/D</white> <gray>Queue drehen · <white>W/S</white> <gray>Kraft · <white>Leertaste</white> <gray>Stoß · <white>Shift</white> <gray>aufstehen (Klick auf den Tisch: wieder hinsetzen)");
         }
         return null;
     }
@@ -353,7 +371,7 @@ public final class BilliardService implements Placeable, Listener {
         Msg.send(p, CasinoText.PREFIX + "<#7FE08A><b>Billard solo</b></#7FE08A> <gray>gegen <white>" + AI + "</white> "
                 + (stake > 0 ? "um <yellow>" + CasinoText.chips(stake) + "</yellow> · Sieg zahlt <gold>" + CasinoText.chips(soloPrize(stake)) + "</gold>"
                 : "· Übungspartie ohne Chips") + ". <gray>Anstoß: <white>" + (m.g.turn == 0 ? Msg.escape(p.getName()) : AI) + "</white>.");
-        Msg.send(p, "<dark_gray> • <gray>Auf den Filz schauen = zielen · <white>Schleichen halten</white> = Kraft · loslassen = Stoß");
+        Msg.send(p, "<dark_gray> • <white>A/D</white> <gray>Queue drehen · <white>W/S</white> <gray>Kraft · <white>Leertaste</white> <gray>Stoß · <white>Shift</white> <gray>aufstehen (Klick auf den Tisch: wieder hinsetzen)");
         return null;
     }
 
@@ -389,6 +407,7 @@ public final class BilliardService implements Placeable, Listener {
             Player q = Bukkit.getPlayer(m.p[i]);
             if (q != null) Msg.send(q, CasinoText.PREFIX + "<gray>" + why);
         }
+        unseat(m);
         t.t.hideCue();
         t.t.balls(null);
         t.m = null;
@@ -443,6 +462,11 @@ public final class BilliardService implements Placeable, Listener {
     private void play(Table t, Match m) {
         Pool8 g = m.g;
         if (!t.t.ready()) return;
+        // Der Sitz gehört nur dem, der am Zug ist; während die Kugeln rollen bleibt er sitzen
+        if (m.seat != null && !g.shooting()) {
+            Player sp = m.p[g.turn] == null ? null : Bukkit.getPlayer(m.p[g.turn]);
+            if (sp == null || !seated(m, sp)) unseat(m);
+        }
         if (g.shooting()) {
             boolean moving = g.tick();
             t.t.balls(g);
@@ -469,56 +493,42 @@ public final class BilliardService implements Placeable, Listener {
         }
         String clock = (left / 20) / 60 + ":" + String.format(Locale.ROOT, "%02d", (left / 20) % 60);
         String clockCol = left < 200 ? "<red>" : "<gray>";
-        boolean near = cur.getWorld().equals(t.t.center().getWorld()) && horiz(cur.getLocation(), t.t.center()) < NEAR;
-        boolean sneak = cur.isSneaking();
-        if (m.placing) {
-            double[] lp = near ? t.t.lookPoint(cur) : null;
-            if (lp != null) {
-                double x = clamp(lp[0], Pool8.L / 2 - Pool8.R - 0.001), y = clamp(lp[1], Pool8.W / 2 - Pool8.R - 0.001);
-                if (g.phase == Pool8.Phase.BREAK) x = Math.min(x, Pool8.HEAD_X);
-                if (g.canPlace(x, y)) g.place(x, y);
+        boolean seated = seated(m, cur);
+        boolean near = seated || cur.getWorld().equals(t.t.center().getWorld()) && horiz(cur.getLocation(), t.t.center()) < NEAR;
+        if (!seated && near && !m.stood && !cur.isInsideVehicle()) seated = sit(t, m, cur);
+        if (m.placing && g.cue().in) handStart(g);
+        double pw = m.pow[g.turn];
+        if (m.windup >= 0) {
+            // Ausholen: Queue zieht zurück (weiter, je mehr Kraft), schnellt vor, dann der Stoß
+            int k = m.windup++;
+            if (k < WINDUP) {
+                double f = (k + 1) / (double) WINDUP;
+                t.t.cue(g, m.aim[0], m.aim[1], pw * (0.3 + 0.7 * f * f * (3 - 2 * f)));
+            } else if (k == WINDUP) {
+                t.t.cue(g, m.aim[0], m.aim[1], 0);
+            } else {
+                m.windup = -1;
+                shoot(t, m, pw);
+                return;
             }
-            t.t.hideCue();
-            t.t.balls(g);
-            if (sneak && !m.lastSneak && near) confirm(cur, t, m);
-            else cur.sendActionBar(Msg.parse(!near ? "<yellow>Geh an den Billardtisch – du bist dran " + clockCol + clock
-                    : "<white>Weiße in der Hand</white> <gray>· auf den Filz schauen" + (g.phase == Pool8.Phase.BREAK ? " (hinter der Linie)" : "")
-                    + " · <white>Schleichen</white> legt sie hin · " + clockCol + clock));
-        } else {
-            double[] lp = t.t.lookPoint(cur);
-            Pool8.Ball c = g.cue();
-            if (lp != null && Math.hypot(lp[0] - c.x, lp[1] - c.y) > 0.04) {
-                m.aim = new double[]{lp[0] - c.x, lp[1] - c.y};
-            } else if (lp == null) {
-                org.bukkit.util.Vector d = cur.getEyeLocation().getDirection();
-                if (Math.hypot(d.getX(), d.getZ()) > 0.1) m.aim = t.t.localDir(d.getX(), d.getZ());
-            }
-            if (sneak && near) {
-                if (m.charge < 0 && !m.lastSneak) m.charge = 0;
-                else if (m.charge >= 0) m.charge++;
-            }
-            if (m.charge >= 0) {
-                double ph = (m.charge % (2 * CHARGE)) / (double) CHARGE;
-                m.power = ph <= 1 ? ph : 2 - ph;
-            }
-            if (!sneak && m.charge >= 0) {
-                boolean go = m.charge >= 3 && near;
-                m.charge = -1;
-                if (go) {
-                    shoot(t, m, cur);
-                    m.lastSneak = false;
-                    return;
-                }
-            }
-            t.t.cue(g, m.aim[0], m.aim[1], m.charge >= 0 ? m.power : 0);
-            if (near && m.turnTicks % 2 == 0) t.t.aimHelp(cur, g, m.aim[0], m.aim[1]);
-            if (!near) cur.sendActionBar(Msg.parse("<yellow>Geh an den Billardtisch – du bist dran " + clockCol + clock));
-            else if (m.charge >= 0) cur.sendActionBar(Msg.parse("<gray>Kraft " + bar(m.power) + " <white>" + Math.round(m.power * 100)
-                    + " %</white> · loslassen: Stoß"));
-            else cur.sendActionBar(Msg.parse("<gray>Zielen: auf den Filz schauen · <white>Schleichen halten</white>: Kraft · " + clockCol + clock
-                    + " <dark_gray>| " + groupText(m, g.turn)));
+            cur.sendActionBar(Msg.parse("<gray>Stoß · Kraft <white>" + Math.round(pw * 100) + " %"));
+            return;
         }
-        m.lastSneak = sneak;
+        if (seated) keys(t, m, cur);
+        pw = m.pow[g.turn];
+        String away = !near ? "<yellow>Geh an den Billardtisch – du bist dran " + clockCol + clock
+                : !seated ? "<gray>Aufgestanden · <white>Klick auf den Tisch</white>: wieder hinsetzen · " + clockCol + clock : null;
+        if (m.placing) {
+            t.t.hideCue();
+            cur.sendActionBar(Msg.parse(away != null ? away : "<white>Weiße in der Hand</white> <gray>· <white>WASD</white> verschieben"
+                    + (g.phase == Pool8.Phase.BREAK ? " (hinter der Linie)" : "") + " · <white>Leertaste</white> legt sie hin · " + clockCol + clock));
+        } else {
+            t.t.cue(g, m.aim[0], m.aim[1], pw * 0.3);
+            if (near && m.turnTicks % 2 == 0) t.t.aimHelp(cur, g, m.aim[0], m.aim[1]);
+            cur.sendActionBar(Msg.parse(away != null ? away : "<white>A/D</white> <gray>zielen · <white>W/S</white> <gray>Kraft " + bar(pw)
+                    + " <white>" + Math.round(pw * 100) + " %</white> <gray>· <white>Leertaste</white> <gray>Stoß · " + clockCol + clock
+                    + " <dark_gray>| <gray>" + groupText(m, g.turn)));
+        }
         if (other != null && m.turnTicks % 20 == 1) {
             other.sendActionBar(Msg.parse("<gray>" + Msg.escape(m.name[g.turn]) + " ist dran · " + clockCol + clock
                     + " <dark_gray>| <gray>" + groupText(m, 1 - g.turn)));
@@ -559,9 +569,9 @@ public final class BilliardService implements Placeable, Listener {
             t.t.cue(g, m.aim[0], m.aim[1], (k - 24) / 16.0 * m.plan.power());
         } else {
             m.aim = new double[]{Math.cos(to), Math.sin(to)};
-            m.power = m.plan.power();
+            double pw = m.plan.power();
             m.plan = null;
-            shoot(t, m, null);
+            shoot(t, m, pw);
         }
     }
 
@@ -595,20 +605,19 @@ public final class BilliardService implements Placeable, Listener {
             return;
         }
         m.placing = false;
-        m.charge = -1;
+        aimNearest(m);
         Location at = t.t.spot(c.x, c.y);
         at.getWorld().playSound(at, Sound.BLOCK_CALCITE_PLACE, 0.6f, 1.6f);
     }
 
-    private void shoot(Table t, Match m, Player p) {
-        m.g.shoot(m.aim[0], m.aim[1], m.power);
+    private void shoot(Table t, Match m, double power) {
+        m.g.shoot(m.aim[0], m.aim[1], power);
         t.t.hideCue();
         Pool8.Ball c = m.g.cue();
         Location at = t.t.spot(c.x, c.y);
-        float vol = (float) (0.5 + 0.5 * m.power);
+        float vol = (float) (0.5 + 0.5 * power);
         at.getWorld().playSound(at, Sound.BLOCK_BAMBOO_WOOD_HIT, vol, 1.7f);
         at.getWorld().playSound(at, Sound.BLOCK_NOTE_BLOCK_HAT, vol * 0.6f, 1.9f);
-        m.power = 0;
     }
 
     private void sounds(Table t, List<double[]> clicks) {
@@ -661,9 +670,10 @@ public final class BilliardService implements Placeable, Listener {
         }
         m.turnTicks = 0;
         m.placing = g.ballInHand;
-        m.charge = -1;
-        m.lastSneak = true;
+        m.stood = false;
+        m.windup = -1;
         m.plan = null;
+        if (!m.placing) aimNearest(m);
         refresh(t);
     }
 
@@ -683,8 +693,8 @@ public final class BilliardService implements Placeable, Listener {
         }
         m.turnTicks = 0;
         m.placing = true;
-        m.charge = -1;
-        m.lastSneak = true;
+        m.stood = false;
+        m.windup = -1;
         refresh(t);
     }
 
@@ -694,6 +704,7 @@ public final class BilliardService implements Placeable, Listener {
         if (m == null || m.state == State.OVER) return;
         m.state = State.OVER;
         m.overTicks = 0;
+        unseat(m);
         t.t.hideCue();
         // Solo: Sitz 1 ist die KI (kein Spieler, keine Chips)
         UUID w = m.p[winnerSeat], l = m.p[1 - winnerSeat];
@@ -766,13 +777,16 @@ public final class BilliardService implements Placeable, Listener {
         Table t = load(id);
         if (t == null) return;
         Match m = t.m;
-        if (m != null && m.state == State.PLAY && m.placing && m.seat(p.getUniqueId()) == m.g.turn) {
-            confirm(p, t, m);
-            return;
-        }
-        if (m != null && m.state == State.PLAY && !m.placing && m.seat(p.getUniqueId()) == m.g.turn) {
-            // Schütze klickt (z. B. um zu stoßen): kein Fenster mitten im Zielen, nur der Hinweis
-            p.sendActionBar(Msg.parse("<white>Schleichen halten</white> <gray>lädt die Kraft, <white>loslassen</white> <gray>stößt · Aufgeben: /casino billard aufgeben"));
+        if (m != null && m.state == State.PLAY && m.seat(p.getUniqueId()) == m.g.turn) {
+            // Schütze klickt: aufgestanden -> wieder hinsetzen, Weiße in der Hand -> hinlegen, sonst nur der Hinweis
+            if (!seated(m, p)) {
+                m.stood = false;
+                if (!p.isInsideVehicle()) sit(t, m, p);
+            } else if (m.placing) {
+                confirm(p, t, m);
+            } else {
+                p.sendActionBar(Msg.parse("<white>A/D</white> <gray>zielen · <white>W/S</white> <gray>Kraft · <white>Leertaste</white> <gray>stößt · Aufgeben: /casino billard aufgeben"));
+            }
             return;
         }
         String blocked = plugin.casino().checkMode(p);
@@ -876,6 +890,201 @@ public final class BilliardService implements Placeable, Listener {
         confirm(e.getPlayer(), t, t.m);
     }
 
+    /** Tasten des sitzenden Schützen (A/D, W/S, Leertaste); Shift steigt ab, das regelt {@link #onDismount}. */
+    @EventHandler
+    public void onInput(PlayerInputEvent e) {
+        Player p = e.getPlayer();
+        if (!p.isInsideVehicle()) return;
+        Table t = matchOf(p.getUniqueId());
+        if (t == null || t.m.state != State.PLAY || t.m.seat(p.getUniqueId()) != t.m.g.turn || !seated(t.m, p)) return;
+        press(t, t.m, p, e.getInput());
+    }
+
+    /** Shift (oder Tod, Teleport): aufstehen, der Zug bleibt offen. */
+    @EventHandler
+    public void onDismount(EntityDismountEvent e) {
+        if (!(e.getEntity() instanceof Player p)) return;
+        Table t = matchOf(p.getUniqueId());
+        if (t == null || t.m.seat == null || t.m.unseating || !e.getDismounted().equals(t.m.seat)) return;
+        Match m = t.m;
+        ArmorStand a = m.seat;
+        m.seat = null;
+        m.stood = true;
+        m.windup = -1;
+        Bukkit.getScheduler().runTask(plugin, a::remove);
+        if (m.state == State.PLAY) {
+            p.sendActionBar(Msg.parse("<gray>Aufgestanden – dein Zug bleibt offen. <white>Klick auf den Tisch</white>: wieder hinsetzen"));
+        }
+    }
+
+    // =================================================================================================================
+    // Sitz und Tasten (08.12.)
+    // =================================================================================================================
+
+    private static boolean seated(Match m, Player p) {
+        return m.seat != null && m.seat.isValid() && m.seat.getPassengers().contains(p);
+    }
+
+    /**
+     * Schützen an den Tisch setzen: unsichtbarer Sitz dort, wo er steht (aus dem Tisch heraus, höchstens 0,8 m vom
+     * Rahmen). WASD bewegt ihn dann nicht mehr, die Kamera bleibt frei.
+     */
+    private boolean sit(Table t, Match m, Player p) {
+        if (m.seat != null) unseat(m);
+        Location pl = p.getLocation();
+        if (!pl.getWorld().equals(t.t.center().getWorld())) return false;
+        double[] lp = t.t.local(pl.getX(), pl.getZ());
+        double fx = BilliardTable.OUT_L / 2 + 0.8, fy = BilliardTable.OUT_W / 2 + 0.8;
+        double x = Math.max(-fx, Math.min(fx, lp[0])), y = Math.max(-fy, Math.min(fy, lp[1]));
+        double hx = BilliardTable.OUT_L / 2 + 0.35, hy = BilliardTable.OUT_W / 2 + 0.35;
+        if (Math.abs(x) < hx && Math.abs(y) < hy) {
+            if (hx - Math.abs(x) < hy - Math.abs(y)) x = Math.copySign(hx, x == 0 ? 1 : x);
+            else y = Math.copySign(hy, y == 0 ? 1 : y);
+        }
+        Location at = t.t.at(x, y, SEAT_H);
+        Pool8.Ball c = m.g.cue();
+        Location ball = t.t.spot(c.x, c.y);
+        at.setYaw((float) Math.toDegrees(Math.atan2(-(ball.getX() - at.getX()), ball.getZ() - at.getZ())));
+        at.setPitch(0);
+        ArmorStand a = at.getWorld().spawn(at, ArmorStand.class, s -> {
+            s.setMarker(true);
+            s.setInvisible(true);
+            s.setGravity(false);
+            s.setInvulnerable(true);
+            s.setSilent(true);
+            s.setPersistent(false);
+        });
+        if (!a.addPassenger(p)) {
+            a.remove();
+            return false;
+        }
+        m.seat = a;
+        m.stood = false;
+        java.util.Arrays.fill(m.down, false);
+        m.jump = false;
+        return true;
+    }
+
+    private static void unseat(Match m) {
+        if (m.seat == null) return;
+        ArmorStand a = m.seat;
+        m.unseating = true;
+        try {
+            a.eject();
+        } finally {
+            m.unseating = false;
+        }
+        a.remove();
+        m.seat = null;
+        m.windup = -1;
+    }
+
+    private static boolean[] held(Input in) {
+        return new boolean[]{in.isLeft(), in.isRight(), in.isForward(), in.isBackward()};
+    }
+
+    /** Druckkanten: Tippen wirkt sofort einmal, Leertaste stößt (oder legt die Weiße hin). */
+    private void press(Table t, Match m, Player p, Input in) {
+        boolean[] h = held(in);
+        for (int k = 0; k < 4; k++) {
+            if (h[k] && !m.down[k]) {
+                m.hold[k] = 0;
+                if (k < 2) m.turnSign = leftSign(t, m, p);
+                key(t, m, p, k, 0);
+            }
+            m.down[k] = h[k];
+        }
+        if (in.isJump() && !m.jump && !m.g.shooting() && m.windup < 0) {
+            if (m.placing) confirm(p, t, m);
+            else m.windup = 0;
+        }
+        m.jump = in.isJump();
+    }
+
+    /** Je Tick: gehaltene Tasten wiederholen (nach {@link #REPEAT} Ticks, immer schneller); verpasste Kanten nachholen. */
+    private void keys(Table t, Match m, Player p) {
+        Input in = p.getCurrentInput();
+        press(t, m, p, in);
+        boolean[] h = held(in);
+        for (int k = 0; k < 4; k++) if (h[k] && ++m.hold[k] > REPEAT) key(t, m, p, k, m.hold[k]);
+    }
+
+    /** Blickrichtung des Spielers auf dem Tisch (waagerecht, Länge 1). */
+    private static double[] view(Table t, Player p) {
+        double yaw = Math.toRadians(p.getLocation().getYaw());
+        double[] v = t.t.localDir(-Math.sin(yaw), Math.cos(yaw));
+        double n = Math.max(1e-9, Math.hypot(v[0], v[1]));
+        return new double[]{v[0] / n, v[1] / n};
+    }
+
+    /**
+     * Drehsinn für A: der Queue soll auf dem Bildschirm nach links wandern. Schaut man in Stoßrichtung, ist das gegen den
+     * Uhrzeigersinn von oben gesehen kleinerer Winkel, schaut man von vorn auf den Queue, umgekehrt.
+     */
+    private static int leftSign(Table t, Match m, Player p) {
+        return leftSign(m.aim, view(t, p));
+    }
+
+    static int leftSign(double[] aim, double[] view) {
+        return aim[0] * view[0] + aim[1] * view[1] >= 0 ? -1 : 1;
+    }
+
+    /** Eine Taste wirkt: k = 0 A, 1 D, 2 W, 3 S; hold = 0 beim Tippen, sonst Ticks gehalten. */
+    private void key(Table t, Match m, Player p, int k, int hold) {
+        Pool8 g = m.g;
+        if (g.shooting() || m.windup >= 0) return;
+        int over = hold - REPEAT;
+        if (m.placing) {
+            // Weiße schieben: W weg vom Spieler, S zu ihm, A/D seitlich (wie man auf den Tisch schaut)
+            double[] v = view(t, p);
+            double step = hold == 0 ? 0.01 : Math.min(0.004 + 0.0015 * over, 0.03);
+            double dx = k == 0 ? v[1] : k == 1 ? -v[1] : k == 2 ? v[0] : -v[0];
+            double dy = k == 0 ? -v[0] : k == 1 ? v[0] : k == 2 ? v[1] : -v[1];
+            Pool8.Ball c = g.cue();
+            double x = clamp(c.x + dx * step, Pool8.L / 2 - Pool8.R - 0.001), y = clamp(c.y + dy * step, Pool8.W / 2 - Pool8.R - 0.001);
+            if (g.phase == Pool8.Phase.BREAK) x = Math.min(x, Pool8.HEAD_X);
+            if (g.place(x, y)) t.t.balls(g);
+            return;
+        }
+        if (k < 2) {
+            double deg = hold == 0 ? 0.5 : Math.min(0.3 + 0.08 * over, 3.0);
+            double a = Math.atan2(m.aim[1], m.aim[0]) + Math.toRadians(deg) * (k == 0 ? m.turnSign : -m.turnSign);
+            m.aim = new double[]{Math.cos(a), Math.sin(a)};
+            return;
+        }
+        if (hold != 0 && over % 2 != 0) return;
+        double old = m.pow[g.turn];
+        double np = Math.max(0.05, Math.min(1, Math.round((old + (k == 2 ? 0.05 : -0.05)) * 20) / 20.0));
+        if (np != old) {
+            m.pow[g.turn] = np;
+            p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.3f, (float) (0.7 + np));
+        }
+    }
+
+    /** Zum Zugbeginn zeigt der Queue auf die nächste erlaubte Kugel. */
+    private static void aimNearest(Match m) {
+        Pool8 g = m.g;
+        Pool8.Ball c = g.cue();
+        double best = Double.MAX_VALUE;
+        for (int n : BilliardAi.targets(g, g.turn)) {
+            Pool8.Ball b = g.balls[n];
+            double d = Math.hypot(b.x - c.x, b.y - c.y);
+            if (d > 1e-6 && d < best) {
+                best = d;
+                m.aim = new double[]{(b.x - c.x) / d, (b.y - c.y) / d};
+            }
+        }
+    }
+
+    /** Weiße in der Hand, aber noch in der Tasche: auf einen freien Platz legen (beim Anstoß hinter der Linie). */
+    private static void handStart(Pool8 g) {
+        for (double x : new double[]{Pool8.HEAD_X, Pool8.HEAD_X - 0.25, -1.3, -0.3, 0.3, 1.0}) {
+            for (double y : new double[]{0, 0.15, -0.15, 0.3, -0.3, 0.45, -0.45, 0.6, -0.6}) {
+                if (g.place(x, y)) return;
+            }
+        }
+    }
+
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         UUID id = e.getPlayer().getUniqueId();
@@ -971,6 +1180,47 @@ public final class BilliardService implements Placeable, Listener {
         }
         t.t.balls(g);
         t.t.cue(g, 1, -0.01, 0.4);
+    }
+
+    /**
+     * Für den Selbsttest (WASD, 08.12.): A dreht den Queue aus Sicht des Spielers nach links (von hinten und von vorn
+     * geschaut), der Queue zeigt zum Zugbeginn auf die nächste erlaubte Kugel, eine Weiße in der Tasche wird gültig
+     * hingelegt. Rückgabe: Fehler oder null.
+     */
+    public static String controlsTest() {
+        for (int i = 0; i < 16; i++) {
+            double a = i * Math.PI / 8, la = a + 0.3 * Math.sin(i);
+            double[] aim = {Math.cos(a), Math.sin(a)};
+            for (double[] v : new double[][]{{Math.cos(la), Math.sin(la)}, {-Math.cos(la), -Math.sin(la)}}) {
+                double b = a + Math.toRadians(5) * leftSign(aim, v);
+                // Spitze des Queues (Zielpunkt vor der Weißen) muss auf dem Bildschirm nach links wandern: links = (v.y, -v.x)
+                double moved = (Math.cos(b) - aim[0]) * v[1] + (Math.sin(b) - aim[1]) * -v[0];
+                if (moved <= 0) return "A dreht nach rechts (Ziel " + Math.round(Math.toDegrees(a)) + "°, Blick " + Math.round(Math.toDegrees(Math.atan2(v[1], v[0]))) + "°)";
+            }
+        }
+        Match m = new Match(null, 0);
+        m.g = new Pool8(new java.util.Random(5));
+        m.g.place(Pool8.HEAD_X, 0.1);
+        aimNearest(m);
+        Pool8.Ball c = m.g.cue();
+        double best = Double.MAX_VALUE;
+        int want = -1;
+        for (int n : BilliardAi.targets(m.g, m.g.turn)) {
+            double d = Math.hypot(m.g.balls[n].x - c.x, m.g.balls[n].y - c.y);
+            if (d < best) {
+                best = d;
+                want = n;
+            }
+        }
+        Pool8.Ball w = m.g.balls[want];
+        double dot = (m.aim[0] * (w.x - c.x) + m.aim[1] * (w.y - c.y)) / best;
+        if (Math.abs(Math.hypot(m.aim[0], m.aim[1]) - 1) > 1e-9 || dot < 0.9999) return "Queue zeigt zum Zugbeginn nicht auf die nächste Kugel " + want;
+        c.in = true;
+        c.x = Pool8.POCKETS[0][0];
+        c.y = Pool8.POCKETS[0][1];
+        handStart(m.g);
+        if (c.in || !m.g.canPlace(c.x, c.y)) return "Weiße aus der Tasche wird nicht gültig hingelegt";
+        return null;
     }
 
     /** Für den Selbsttest: ein KI-Stoß für den Sitz am Zug (Weiße legen, stoßen). Rückgabe: Fehler oder null. */
