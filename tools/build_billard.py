@@ -11,7 +11,7 @@ Schreibt in das Pack (Ordner assets/kuby):
   * m_hd_pool_rail     Rahmen und Sockel: dunkler Lack (Ebenholz-Braun)
   * m_hd_pool_leg      Beine: schwarzer Lack mit Lichtkante links
   * m_hd_pool_brass    poliertes Messing-Gold für Kappen, Linien, Rahmen (tiefer als hd_gold, mit Glanzstreifen)
-  * m_hd_pool_pocket   Taschenloch: gleichmäßig fast schwarz (rund gelegt aus vier gedrehten Quadraten)
+  * m_hd_pool_pocket   Taschenloch: runde, fast schwarze Scheibe mit durchsichtigen Ecken
   * m_hd_pool_hole     Tasche (fast schwarz mit Lederrand)
   * m_hd_pool_cue      Queue-Schaft (helles Ahorn), m_hd_pool_butt Griff (Ebenholz mit rotem Ring)
 
@@ -217,7 +217,13 @@ def brass(x, y, rnd):
 
 
 def pocket(x, y, rnd):
-    return POCKET[0] if rnd.random() < 0.75 else POCKET[1] if rnd.random() < 0.8 else POCKET[2]
+    # runde Scheibe mit durchsichtigen Ecken (ein Quadrat genügt; vier gedrehte Quadrate ergaben einen Zackenstern)
+    d = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+    if d > 7.9:
+        return (0, 0, 0, 0)
+    if d > 6.9:
+        return POCKET[2]          # Rand des Lochs: eine Stufe heller, damit es rund wirkt
+    return POCKET[0] if rnd.random() < 0.8 else POCKET[1]
 
 
 MATERIALS = {

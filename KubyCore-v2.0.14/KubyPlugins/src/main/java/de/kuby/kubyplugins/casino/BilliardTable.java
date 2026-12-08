@@ -302,11 +302,11 @@ public final class BilliardTable {
             double b0 = hw + CUSH, b1 = hoW + 0.006;
             box(0, sy * (b0 + b1) / 2, capH, 0.34, capT, b1 - b0, 0, "hd_pool_brass");
         }
-        // Taschenloch rund: vier gedrehte Quadrate (16-Eck), gleichmäßig schwarz, auf dem Filz und auf der Kappe
+        // Taschenloch: eine runde Scheibe (Textur mit durchsichtigen Ecken), auf dem Filz und auf der Kappe
         for (double[] pk : Pool8.POCKETS) {
             double d = 2 * pk[2] * 0.95 * 0.92;
             for (double hh : new double[]{TOP + 0.002, capH + capT / 2 + 0.002}) {
-                for (double spin : new double[]{0, 22.5, 45, 67.5}) box(pk[0], pk[1], hh, d, 0.004, d, spin, "hd_pool_pocket");
+                box(pk[0], pk[1], hh, d, 0.004, d, 0, "hd_pool_pocket");   // runde Textur, Ecken durchsichtig
             }
         }
         // Schild über dem Tisch
