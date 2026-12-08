@@ -160,6 +160,7 @@ public final class KubyPlugins extends JavaPlugin {
     private CasinoMusic casinoMusic;
     private de.kuby.kubyplugins.casino.CasinoNpc casinoNpc;
     private de.kuby.kubyplugins.casino.People people;
+    private de.kuby.kubyplugins.casino.CasinoBots casinoBots;
     private de.kuby.kubyplugins.casino.CasinoDecor decor;
     private de.kuby.kubyplugins.casino.TechnoBunker techno;
     private PokerService poker;
@@ -246,6 +247,7 @@ public final class KubyPlugins extends JavaPlugin {
         casinoMusic = new CasinoMusic(this);
         casinoNpc = new de.kuby.kubyplugins.casino.CasinoNpc(this);
         people = new de.kuby.kubyplugins.casino.People(this);
+        casinoBots = new de.kuby.kubyplugins.casino.CasinoBots(this);
         decor = new de.kuby.kubyplugins.casino.CasinoDecor(this);
         techno = new de.kuby.kubyplugins.casino.TechnoBunker(this);
         techno.start();
@@ -608,6 +610,8 @@ public final class KubyPlugins extends JavaPlugin {
         getServer().getPluginManager().registerEvents(stale, this);
         stale.sweep();
         people.start();
+        getServer().getPluginManager().registerEvents(casinoBots, this);
+        casinoBots.start();
         getServer().getPluginManager().registerEvents(roulette, this);
         getServer().getPluginManager().registerEvents(rouletteHr, this);
         getServer().getPluginManager().registerEvents(rouletteVio, this);
@@ -686,6 +690,7 @@ public final class KubyPlugins extends JavaPlugin {
         if (modeNpcs != null) modeNpcs.shutdown();
         if (cinema != null) cinema.shutdown();
         if (displaySettings != null) displaySettings.shutdown();
+        if (casinoBots != null) casinoBots.shutdown();
         blackjack.shutdown();
         roulette.shutdown();
         if (casinoMusic != null) casinoMusic.shutdown();
@@ -1202,6 +1207,7 @@ public final class KubyPlugins extends JavaPlugin {
     public CasinoMusic casinoMusic() { return casinoMusic; }
     public de.kuby.kubyplugins.casino.CasinoNpc casinoNpc() { return casinoNpc; }
     public de.kuby.kubyplugins.casino.People people() { return people; }
+    public de.kuby.kubyplugins.casino.CasinoBots casinoBots() { return casinoBots; }
     public de.kuby.kubyplugins.casino.CasinoDecor decor() { return decor; }
     public de.kuby.kubyplugins.casino.TechnoBunker techno() { return techno; }
     public PokerService poker() { return poker; }

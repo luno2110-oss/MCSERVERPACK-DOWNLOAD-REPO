@@ -206,6 +206,15 @@ jobs:
           echo "kubytest kamera roulette_tableau Kamera" >&3
           for k in 1 2 3 4 5 6; do sleep 2; shot "15_roulette_tableau_$k"; done
           sleep 4
+          # KI-Gäste (v2.07): kommen an Blackjack, Poker und Roulette und spielen mit (ohne Route: erscheinen am Platz)
+          echo "kubytest gaeste" >&3
+          sleep 25
+          for v in bj_oben bj_seite poker roulette; do
+            echo "kubytest kamera $v Kamera" >&3
+            sleep 9
+            shot "17_gaeste_$v"
+          done
+          grep -c "Casino-Gäste" server.log || true
           # Leisten oben (Geld, Juwelen, Quests) vor und nach zwei Kino-Szenen: dürfen sich nicht verdoppeln
           echo "kubytest kamera bj_oben Kamera" >&3
           sleep 4

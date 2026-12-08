@@ -334,7 +334,7 @@ public final class People implements Placeable, Listener {
         });
     }
 
-    private static io.papermc.paper.datacomponent.item.ResolvableProfile profile(String name, String skin, boolean slim) {
+    static io.papermc.paper.datacomponent.item.ResolvableProfile profile(String name, String skin, boolean slim) {
         return io.papermc.paper.datacomponent.item.ResolvableProfile.resolvableProfile()
                 .name(name.replaceAll("[^A-Za-z0-9_]", ""))
                 .skinPatch(sp -> sp.body(Key.key("kuby", skin)).model(slim ? PlayerTextures.SkinModel.SLIM : PlayerTextures.SkinModel.CLASSIC))

@@ -164,7 +164,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
             for (String key : escrow.getKeys(false)) {
                 try {
                     long amount = escrow.getLong(key);
-                    if (amount > 0) plugin.casino().giveChips(UUID.fromString(key), amount);
+                    if (amount > 0 && !de.kuby.kubyplugins.casino.CasinoBots.isBot(UUID.fromString(key))) plugin.casino().giveChips(UUID.fromString(key), amount);
                 } catch (IllegalArgumentException ignored) {
                 }
             }
@@ -324,7 +324,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         long stack = s.stack;
         s.stack = 0;
         s.leaving = true;
-        if (stack > 0) plugin.casino().giveChips(id, stack);
+        if (stack > 0 && !de.kuby.kubyplugins.casino.CasinoBots.isBot(id)) plugin.casino().giveChips(id, stack);
         Player p = Bukkit.getPlayer(id);
         if (p != null) Msg.send(p, "<green>Du stehst auf und nimmst " + stack + " Chips mit.");
         if (desk != null) {
@@ -356,7 +356,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
     public synchronized void shutdown() {
         for (Seat s : seats) {
             long back = s.stack + (s.inHand ? s.committed : 0);
-            if (back > 0) plugin.casino().giveChips(s.id, back);
+            if (back > 0 && !de.kuby.kubyplugins.casino.CasinoBots.isBot(s.id)) plugin.casino().giveChips(s.id, back);
         }
         for (Seat s : seats) if (desk != null) desk.removeVehicle(s.pos);
         seats.clear();
@@ -388,6 +388,11 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
             default -> {
             }
         }
+        return actCore(s, p, action, amount);
+    }
+
+    /** Aktion am Zug; p == null für KI-Gäste. */
+    private String actCore(Seat s, Player p, String action, long amount) {
         if (phase == Phase.WAITING || turn < 0 || seats.get(turn) != s) return "Du bist gerade nicht dran.";
         long toCall = currentBet - s.bet;
         long minTo = Math.min(currentBet + minRaise, s.bet + s.stack);
@@ -409,7 +414,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
                     default -> currentBet + toCall + pot() + toCall;
                 };
                 s.raiseTo = Math.max(minTo, Math.min(maxTo, v));
-                p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_STONE_BUTTON_CLICK_ON, 0.5f, 1.6f);
+                if (p != null) p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_STONE_BUTTON_CLICK_ON, 0.5f, 1.6f);
                 showButtons(s);
                 return null;
             }
@@ -516,7 +521,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         // Weggegangene oder ausgeloggte Spieler stehen auf.
         Location t = table();
         for (Seat s : new ArrayList<>(seats)) {
-            if (s.leaving) continue;
+            if (s.leaving || de.kuby.kubyplugins.casino.CasinoBots.isBot(s.id)) continue;
             Player p = Bukkit.getPlayer(s.id);
             if (p == null || t == null || !near(p, t) || !SURVIVAL.equals(plugin.modes().modeOf(s.id))) {
                 stand(s.id);
@@ -565,6 +570,8 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
     }
 
     private void startHand() {
+        // KI-Gäste haben unendlich Chips: unter 40 Big Blinds wird ihr Stack wieder aufgefüllt
+        for (Seat s : seats) if (de.kuby.kubyplugins.casino.CasinoBots.isBot(s.id) && !s.leaving && s.stack < bigBlind() * 40) s.stack = botBuyIn();
         for (Seat s : seats) {
             s.mayShow = false;
             s.raising = false;
@@ -754,7 +761,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         Map<Seat, Long> won = new HashMap<>();
         if (winner != null) {
             if (winner.leaving) {
-                plugin.casino().giveChips(winner.id, pot);
+                if (!de.kuby.kubyplugins.casino.CasinoBots.isBot(winner.id)) plugin.casino().giveChips(winner.id, pot);
             } else {
                 winner.stack += pot;
             }
@@ -842,7 +849,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
             Seat w = winners.get(i);
             long amount = share + (i == 0 ? remainder : 0);
             if (w.leaving) {
-                plugin.casino().giveChips(w.id, amount);
+                if (!de.kuby.kubyplugins.casino.CasinoBots.isBot(w.id)) plugin.casino().giveChips(w.id, amount);
             } else {
                 w.stack += amount;
             }
@@ -883,9 +890,15 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         for (Seat s : seats) {
             if (!s.inHand) continue;
             long paid = won.getOrDefault(s, 0L);
-            plugin.casinoLog().record("Poker", s.id, s.committed, paid);
             long net = paid - s.committed;
-            CasinoFx.show(plugin, s.id, fxAt, net > 0 ? CasinoFx.Result.WIN : net == 0 ? CasinoFx.Result.PUSH : CasinoFx.Result.LOSE, net);
+            if (de.kuby.kubyplugins.casino.CasinoBots.isBot(s.id)) {
+                UUID bid = s.id;
+                boolean w = net > 0;
+                if (plugin.casinoBots() != null) plugin.getServer().getScheduler().runTaskLater(plugin, () -> plugin.casinoBots().react(bid, w), 30L);
+            } else {
+                plugin.casinoLog().record("Poker", s.id, s.committed, paid);
+                CasinoFx.show(plugin, s.id, fxAt, net > 0 ? CasinoFx.Result.WIN : net == 0 ? CasinoFx.Result.PUSH : CasinoFx.Result.LOSE, net);
+            }
             s.inHand = false;
             s.committed = 0;
             s.bet = 0;
@@ -893,6 +906,8 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         for (Seat s : new ArrayList<>(seats)) {
             if (s.leaving) {
                 seats.remove(s);
+            } else if (s.stack <= 0 && de.kuby.kubyplugins.casino.CasinoBots.isBot(s.id)) {
+                s.stack = botBuyIn();
             } else if (s.stack <= 0) {
                 seats.remove(s);
                 Player p = Bukkit.getPlayer(s.id);
@@ -923,6 +938,11 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
 
     private void prompt(Seat s) {
         Player p = Bukkit.getPlayer(s.id);
+        if (p == null && de.kuby.kubyplugins.casino.CasinoBots.isBot(s.id)) {
+            if (desk != null) desk.dealerText(Msg.parse("<gray>" + nameOf(s.id) + " ist dran"));
+            botTurn(s);
+            return;
+        }
         if (p == null) return;
         long toCall = currentBet - s.bet;
         long minTo = Math.min(currentBet + minRaise, s.bet + s.stack);
@@ -1143,6 +1163,141 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         plugin.getLogger().info("[Casino-Test] poker " + p.getName() + " (" + phase + "): " + s.last + (err != null ? " – " + err : ""));
     }
 
+    // ---------- KI-Gäste (v2.07): spielen echt um den Pot, Stack wird nachgefüllt ----------
+
+    private long botBuyIn() {
+        return Math.max(minBuyIn(), Math.min(bigBlind() * 100, tier.maxBet(plugin)));
+    }
+
+    private boolean realSeated() {
+        for (Seat s : seats) if (!de.kuby.kubyplugins.casino.CasinoBots.isBot(s.id)) return true;
+        return false;
+    }
+
+    public synchronized boolean deskReady() {
+        de.kuby.kubyplugins.casino.PokerTable d = desk();
+        return d != null && d.ready();
+    }
+
+    public synchronized java.util.List<Integer> freePositions() {
+        java.util.List<Integer> out = new ArrayList<>();
+        for (int i = 0; i < de.kuby.kubyplugins.casino.PokerTable.SEATS; i++) if (free(i)) out.add(i);
+        return out;
+    }
+
+    public synchronized Location seatFloor(int pos) {
+        de.kuby.kubyplugins.casino.PokerTable d = desk();
+        return d == null ? null : d.seatLocation(pos);
+    }
+
+    private UUID occupant(int pos) {
+        for (Seat s : seats) if (s.pos == pos && !s.leaving) return s.id;
+        return null;
+    }
+
+    private UUID botNear(Location l) {
+        de.kuby.kubyplugins.casino.PokerTable d = desk();
+        UUID best = null;
+        double bd = Double.MAX_VALUE;
+        for (Seat s : seats) {
+            if (s.leaving || !de.kuby.kubyplugins.casino.CasinoBots.isBot(s.id) || d == null) continue;
+            double dist = d.seatLocation(s.pos).distanceSquared(l);
+            if (dist < bd) {
+                bd = dist;
+                best = s.id;
+            }
+        }
+        return best;
+    }
+
+    public synchronized boolean botSit(UUID id, int pos, org.bukkit.entity.Entity body) {
+        if (table() == null || !free(pos) || seat(id) != null || activeSeats() >= MAX_SEATS) return false;
+        Seat ns = new Seat(id, botBuyIn());
+        ns.pos = pos;
+        seats.add(ns);
+        seats.sort(java.util.Comparator.comparingInt(x -> x.pos));
+        de.kuby.kubyplugins.casino.PokerTable d = desk();
+        if (d != null && d.ready()) d.vehicle(pos).addPassenger(body);
+        if (phase == Phase.WAITING) nextHandAt = Math.max(nextHandAt, System.currentTimeMillis() + 3000);
+        announce("<gold>Poker: <white>" + nameOf(id) + " <gray>setzt sich an den Tisch.");
+        render();
+        return true;
+    }
+
+    public synchronized void botStand(UUID id) {
+        if (seat(id) != null) stand(id);
+    }
+
+    /** Spielt der Gast noch in der laufenden Hand (dann steht er erst danach auf)? */
+    public synchronized boolean botBusy(UUID id) {
+        Seat s = seat(id);
+        return s != null && phase != Phase.WAITING && s.inHand && !s.folded;
+    }
+
+    /** Buy-in-Auswahl für einen freien Platz (Klick auf den Hocker oder nachdem ein Gast Platz gemacht hat). */
+    public synchronized void offerSeat(Player p, int pos) {
+        if (seat(p.getUniqueId()) != null || !free(pos)) return;
+        long bb = bigBlind();
+        long min = minBuyIn();
+        long max = maxBuyIn(p.getUniqueId());
+        StringBuilder sb = new StringBuilder("<gold>Poker: <gray>Mit wie vielen Chips setzt du dich? ");
+        for (long amt : new long[]{min, bb * 100, max}) {
+            sb.append("<click:run_command:'/poker sitzen ").append(amt).append(" ").append(pos).append("'><hover:show_text:'")
+                    .append(amt).append(" Chips'><green>[").append(amt).append("]</green></hover></click> ");
+        }
+        Msg.send(p, sb.toString());
+    }
+
+    /** KI-Gast am Zug: kurz überlegen (1,2 bis 3,5 s), dann nach Handstärke handeln. */
+    private void botTurn(Seat s) {
+        long started = turnStarted;
+        long delay = 25 + (long) (Math.random() * 45);
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            synchronized (this) {
+                if (phase == Phase.WAITING || turn < 0 || turn >= seats.size() || seats.get(turn) != s || turnStarted != started) return;
+                botDecide(s);
+            }
+        }, delay);
+    }
+
+    private void botDecide(Seat s) {
+        double strength;
+        if (board.isEmpty() || s.hole.size() < 2) {
+            strength = s.hole.size() < 2 ? 0.3 : de.kuby.kubyplugins.casino.CasinoBots.preflop(s.hole.get(0).rank(), s.hole.get(1).rank(), s.hole.get(0).suit() == s.hole.get(1).suit());
+        } else {
+            List<Card> all = new ArrayList<>(s.hole);
+            all.addAll(board);
+            strength = de.kuby.kubyplugins.casino.CasinoBots.postflop((int) (best(all) >> 20), boardCategory());
+        }
+        long toCall = currentBet - s.bet;
+        boolean canRaise = !s.acted && s.stack > toCall;
+        String c = de.kuby.kubyplugins.casino.CasinoBots.pokerChoice(strength, toCall, pot(), bigBlind(), canRaise, Math.random());
+        String err;
+        if (c.startsWith("raise:")) {
+            double f = Double.parseDouble(c.substring(6));
+            long bb = bigBlind();
+            long to = currentBet + Math.max(minRaise, Math.round(pot() * f / bb) * bb);
+            err = actCore(s, null, "raise", to);
+            if (err != null) err = actCore(s, null, toCall > 0 ? "call" : "check", 0);
+        } else {
+            err = actCore(s, null, c, 0);
+        }
+        if (err != null) actCore(s, null, toCall > 0 ? "fold" : "check", 0);
+    }
+
+    /** Kategorie des Boards allein (für „spielt nur das Board“). */
+    private int boardCategory() {
+        if (board.size() >= 5) return (int) (best(board) >> 20);
+        int[] count = new int[15];
+        for (Card c : board) count[c.rank()]++;
+        int pairs = 0, trips = 0;
+        for (int v : count) {
+            if (v >= 3) trips++;
+            else if (v == 2) pairs++;
+        }
+        return trips > 0 ? 3 : pairs >= 2 ? 2 : pairs == 1 ? 1 : 0;
+    }
+
     public synchronized int handsPlayed() {
         return handsPlayed;
     }
@@ -1176,17 +1331,12 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
                 if (cur != null) return;
                 int pos = Integer.parseInt(parts[2]);
                 if (!free(pos)) {
+                    // KI-Gast (v2.07): der Platz ist nicht belegt – der Gast macht Platz (nach der laufenden Hand)
+                    UUID occ = occupant(pos);
+                    if (occ != null && de.kuby.kubyplugins.casino.CasinoBots.isBot(occ) && plugin.casinoBots() != null && plugin.casinoBots().request(p, occ)) return;
                     err = "Der Platz ist besetzt.";
                 } else {
-                    long bb = bigBlind();
-                    long min = minBuyIn();
-                    long max = maxBuyIn(p.getUniqueId());
-                    StringBuilder sb = new StringBuilder("<gold>Poker: <gray>Mit wie vielen Chips setzt du dich? ");
-                    for (long amt : new long[]{min, bb * 100, max}) {
-                        sb.append("<click:run_command:'/poker sitzen ").append(amt).append(" ").append(pos).append("'><hover:show_text:'")
-                                .append(amt).append(" Chips'><green>[").append(amt).append("]</green></hover></click> ");
-                    }
-                    Msg.send(p, sb.toString());
+                    offerSeat(p, pos);
                 }
             }
             case "act" -> {
@@ -1196,8 +1346,10 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
             case "dealer" -> {
                 if (seat(p.getUniqueId()) == null) {
                     int pos = nearestFree(p.getLocation());
-                    if (pos < 0) err = "Alle Plätze sind besetzt.";
-                    else err = sit(p, bigBlind() * 100, pos);
+                    if (pos < 0) {
+                        UUID bot = botNear(p.getLocation());
+                        if (bot == null || plugin.casinoBots() == null || !plugin.casinoBots().request(p, bot)) err = "Alle Plätze sind besetzt.";
+                    } else err = sit(p, bigBlind() * 100, pos);
                 }
             }
             default -> {
@@ -1457,6 +1609,10 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
     }
 
     private String nameOf(UUID id) {
+        if (de.kuby.kubyplugins.casino.CasinoBots.isBot(id)) {
+            String n = plugin.casinoBots() == null ? null : plugin.casinoBots().name(id);
+            return n == null ? "Gast" : n;
+        }
         String name = Bukkit.getOfflinePlayer(id).getName();
         return name == null ? "?" : name;
     }
@@ -1514,7 +1670,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         if (tisch != null) out.set("tisch", tisch);
         for (Seat s : seats) {
             long held = s.stack + (s.inHand ? s.committed : 0);
-            if (held > 0) out.set("escrow." + s.id, held);
+            if (held > 0 && !de.kuby.kubyplugins.casino.CasinoBots.isBot(s.id)) out.set("escrow." + s.id, held);
         }
         try {
             plugin.getDataFolder().mkdirs();
@@ -1545,7 +1701,8 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
     public synchronized String move(String id, double dx, double dy, double dz, float dyaw) {
         Location t = table();
         if (t == null) return "Kein Pokertisch aufgestellt.";
-        if (!seats.isEmpty()) return "Am Tisch sitzen Spieler – erst wenn er leer ist.";
+        if (realSeated()) return "Am Tisch sitzen Spieler – erst wenn er leer ist.";
+        if (!seats.isEmpty() && plugin.casinoBots() != null) plugin.casinoBots().vanishAt(this);
         Location n = t.clone().add(dx, dy, dz);
         placeExact(n, de.kuby.kubyplugins.casino.Placeable.norm(storedYaw() + dyaw), storedSize());
         return null;
@@ -1555,7 +1712,8 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
     public synchronized String resize(String id, double delta) {
         Location t = table();
         if (t == null) return "Kein Pokertisch aufgestellt.";
-        if (!seats.isEmpty()) return "Am Tisch sitzen Spieler – erst wenn er leer ist.";
+        if (realSeated()) return "Am Tisch sitzen Spieler – erst wenn er leer ist.";
+        if (!seats.isEmpty() && plugin.casinoBots() != null) plugin.casinoBots().vanishAt(this);
         double v = Math.round((storedSize() + delta) * 10) / 10.0;
         if (v < 0.7 - 1e-9 || v > 1.6 + 1e-9) return "Größe geht von 0,7 bis 1,6.";
         placeExact(t, storedYaw(), v);
@@ -1570,7 +1728,8 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
     @Override
     public synchronized String remove(String id) {
         if (tisch == null) return "Kein Pokertisch aufgestellt.";
-        if (!seats.isEmpty()) return "Am Tisch sitzen Spieler – erst wenn er leer ist.";
+        if (realSeated()) return "Am Tisch sitzen Spieler – erst wenn er leer ist.";
+        if (!seats.isEmpty() && plugin.casinoBots() != null) plugin.casinoBots().vanishAt(this);
         if (desk != null) desk.removeAll();
         if (display != null) display.remove();
         display = null;

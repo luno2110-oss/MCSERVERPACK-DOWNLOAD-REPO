@@ -394,6 +394,10 @@ casino:
     turn-seconds: 30
   poker-violett:                # weitere Werte für den violetten Pokertisch
     turn-seconds: 40
+  gaeste:                       # KI-Gäste an Blackjack, Roulette, Poker (v2.07); Routen: /casino route
+    aktiv: true
+    max: 3                      # je Tisch zufällig 1 bis max Gäste
+    reichweite: 28              # nur solange ein Spieler so nah am Tisch ist
   blackjack:
     bet-seconds: 8              # Countdown nach dem ersten Einsatz
     turn-seconds: 15            # Zeit pro Zug, danach wird gehalten

@@ -193,8 +193,12 @@ public final class BlackjackService implements Placeable, Listener {
                     return;
                 }
                 int free = g.freeSeatNear(p.getLocation());
-                if (free < 0) CasinoText.error(p, "Alle Plätze sind besetzt.");
-                else g.sit(p, free);
+                if (free >= 0) g.sit(p, free);
+                else {
+                    // alles voll, aber ein KI-Gast sitzt da: er macht Platz
+                    UUID bot = g.botNear(p.getLocation());
+                    if (bot == null || plugin.casinoBots() == null || !plugin.casinoBots().request(p, bot)) CasinoText.error(p, "Alle Plätze sind besetzt.");
+                }
             }
             default -> {
             }

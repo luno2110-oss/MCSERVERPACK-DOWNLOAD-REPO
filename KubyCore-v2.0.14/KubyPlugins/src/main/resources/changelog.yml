@@ -13,15 +13,29 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
-  - id: "2026-12-08e"
+  - id: "2026-12-08f"
     datum: "08.12.2026"
-    titel: "Billard: feiner zielen"
+    titel: "Gäste an den Casino-Tischen"
     abschnitte:
+      - name: "Casino-Gäste"
+        farbe: gold
+        punkte:
+          - "An Blackjack, Roulette und Poker spielen jetzt Gäste mit – mal einer, mal drei"
+          - "Ihr Platz ist nicht belegt: Gast anklicken, und er macht dir Platz"
+          - "Läuft gerade eine Runde, spielt er sie zu Ende und steht danach für dich auf"
+          - "Am Poker spielen die Gäste echt um den Pot – du kannst gegen sie gewinnen"
       - name: "Billard"
         farbe: gruen
         punkte:
           - "Einmal A oder D tippen dreht den Queue jetzt nur ein winziges Stück (0,1°)"
           - "Gedrückt halten startet ganz fein und wird dann immer schneller"
+      - name: "Gäste und Routen"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/casino route neu <Name>: Routen-Stab, Punkt 1 am Tisch, letzter Punkt = Ausgang"
+          - "Gäste kommen die Route rückwärts und gehen sie vorwärts, am Ende verschwinden sie"
+          - "/casino gaeste an | aus | weg | anzahl <1-5> · Blackjack und Roulette ohne Geld"
   - id: "2026-12-08d"
     datum: "08.12.2026"
     titel: "Billard: klare Ziellinie"

@@ -284,7 +284,7 @@ public final class RouletteGame implements Placeable, org.bukkit.event.Listener 
     }
 
     private void refundAll() {
-        for (Bet b : bets) plugin.casinoPlay().refund(b.player(), game, b.amount());
+        for (Bet b : bets) if (!CasinoBots.isBot(b.player())) plugin.casinoPlay().refund(b.player(), game, b.amount());
         bets.clear();
         save();
     }
@@ -572,7 +572,9 @@ public final class RouletteGame implements Placeable, org.bukkit.event.Listener 
             top = e.getValue();
             thrower = e.getKey();
         }
-        for (Player p : nearby(15)) {
+        // nur mit echten Einsätzen: Runden der KI-Gäste allein sollen Vorbeigehende nicht mit Titeln überdecken
+        boolean real = bets.stream().anyMatch(b -> !CasinoBots.isBot(b.player()));
+        for (Player p : real ? nearby(15) : bettors()) {
             p.showTitle(Title.title(Msg.parse("<gold><b>Nichts geht mehr!</b>"),
                     Msg.parse("<#FFE070>⚡ " + blitzLine), Title.Times.times(
                             java.time.Duration.ofMillis(100), java.time.Duration.ofMillis(1500), java.time.Duration.ofMillis(300))));
@@ -658,6 +660,16 @@ public final class RouletteGame implements Placeable, org.bukkit.event.Listener 
         String colorTag = result == 0 ? "#3FD55C" : RouletteTable.red(result) ? "#FF5A5A" : "#D8D8D8";
         for (Map.Entry<UUID, long[]> e : sum.entrySet()) {
             long staked = e.getValue()[0];
+            if (CasinoBots.isBot(e.getKey())) {
+                // KI-Gast: kein Geld, keine Statistik – nur Anzeige und eine kleine Reaktion
+                long paid = e.getValue()[1];
+                paidTotal += paid;
+                if (paid > 0) winners++;
+                UUID bid = e.getKey();
+                boolean won = paid > staked;
+                if (plugin.casinoBots() != null) later(30, () -> plugin.casinoBots().react(bid, won));
+                continue;
+            }
             de.kuby.kubyplugins.service.CasinoPlay.Outcome o = plugin.casinoPlay().settle(e.getKey(), game, staked, e.getValue()[1]);
             long paid = o.payout();
             long net = paid - staked;
@@ -1157,6 +1169,54 @@ public final class RouletteGame implements Placeable, org.bukkit.event.Listener 
     // =================================================================================================================
 
     /** Nimmt der Tisch gerade Einsätze an (keine Kugel unterwegs, kein Ergebnis auf dem Tisch)? */
+    // =================================================================================================================
+    // KI-Gäste (v2.07)
+    // =================================================================================================================
+
+    /** Gast setzt ohne Abbuchung auf 1 bis 2 Felder (Farben, Dutzende, manchmal eine Zahl). */
+    public void botBet(UUID id, String botName) {
+        if (!acceptsBets() || !table.ready()) return;
+        int n = RNG.nextInt(4) == 0 ? 2 : 1;
+        for (int i = 0; i < n; i++) {
+            int r = RNG.nextInt(100);
+            Kind kind;
+            int param = 0;
+            if (r < 40) kind = RNG.nextBoolean() ? Kind.ROT : Kind.SCHWARZ;
+            else if (r < 55) kind = new Kind[]{Kind.GERADE, Kind.UNGERADE, Kind.NIEDRIG, Kind.HOCH}[RNG.nextInt(4)];
+            else if (r < 75) {
+                kind = RNG.nextBoolean() ? Kind.DUTZEND : Kind.KOLONNE;
+                param = 1 + RNG.nextInt(3);
+            } else {
+                kind = Kind.ZAHL;
+                param = RNG.nextInt(37);
+            }
+            long amount = minBet() * new int[]{1, 1, 2, 2, 3, 5}[RNG.nextInt(6)];
+            if (kind == Kind.ZAHL) amount = minBet();
+            Bet bet = new Bet(id, botName, kind, param, amount);
+            int same = -1;
+            for (int k = 0; k < bets.size(); k++) if (bets.get(k).player().equals(id) && bets.get(k).same(bet)) same = k;
+            if (same >= 0) bets.set(same, new Bet(id, botName, kind, param, bets.get(same).amount() + amount));
+            else bets.add(bet);
+            table.chip(spotOf(bet), chipColor(id));
+        }
+        Location at = table.layoutCenter();
+        if (at != null) at.getWorld().playSound(at, "kuby:casino.chip", org.bukkit.SoundCategory.PLAYERS, 0.7f, 0.95f + RNG.nextFloat() * 0.1f);
+        if (phase == Phase.IDLE) {
+            phase = Phase.BETTING;
+            countdown = (int) plugin.getConfig().getLong("casino.roulette.wait-seconds", 20);
+        }
+        updateTable();
+    }
+
+    public boolean botHasBet(UUID id) {
+        return placed(id) > 0;
+    }
+
+    /** Läuft die Runde des Gasts noch (Einsatz liegt, Kugel rollt, Ergebnis wird gezeigt)? */
+    public boolean botBusy(UUID id) {
+        return placed(id) > 0 || phase == Phase.SPINNING || phase == Phase.RESULT;
+    }
+
     public boolean acceptsBets() {
         return phase == Phase.IDLE || (phase == Phase.BETTING && throwWait <= 0 && !wheelBusy);
     }
@@ -1205,7 +1265,7 @@ public final class RouletteGame implements Placeable, org.bukkit.event.Listener 
         }
         out.set("verlauf", history);
         List<String> open = new ArrayList<>();
-        for (Bet b : bets) open.add(b.player() + ";" + b.amount());
+        for (Bet b : bets) if (!CasinoBots.isBot(b.player())) open.add(b.player() + ";" + b.amount());
         out.set("offen", open);
         try {
             plugin.getDataFolder().mkdirs();

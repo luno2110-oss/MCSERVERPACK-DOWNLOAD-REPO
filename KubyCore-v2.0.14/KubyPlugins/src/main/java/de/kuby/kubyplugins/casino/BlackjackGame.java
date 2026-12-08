@@ -107,6 +107,8 @@ public final class BlackjackGame {
 
     public void sit(Player p, int seat) {
         if (!free(seat)) {
+            // KI-Gast (v2.07): der Platz ist nicht belegt – der Gast macht Platz (nach der laufenden Runde)
+            if (CasinoBots.isBot(seats[seat].player) && plugin.casinoBots() != null && plugin.casinoBots().request(p, seats[seat].player)) return;
             CasinoText.error(p, "Der Platz ist besetzt.");
             return;
         }
@@ -139,7 +141,7 @@ public final class BlackjackGame {
         if (seat < 0) return;
         Seat s = seats[seat];
         if (phase == Phase.IDLE || phase == Phase.BETTING) {
-            if (s.bet > 0) plugin.casinoPlay().refund(id, GAME, s.bet);
+            if (s.bet > 0 && !CasinoBots.isBot(id)) plugin.casinoPlay().refund(id, GAME, s.bet);
             s.bet = 0;
             s.stack.clear();
             table.bet(seat, s.stack, 0);
@@ -337,7 +339,7 @@ public final class BlackjackGame {
                 order.add(i);
             } else if (s.bet > 0 && s.player != null) {
                 // zu wenig gesetzt: zurück
-                plugin.casinoPlay().refund(s.player, GAME, s.bet);
+                if (!CasinoBots.isBot(s.player)) plugin.casinoPlay().refund(s.player, GAME, s.bet);
                 s.bet = 0;
                 s.stack.clear();
                 table.bet(i, s.stack, 0);
@@ -429,6 +431,10 @@ public final class BlackjackGame {
         Seat s = seats[seat];
         Hand h = s.hands.get(s.active);
         Player p = s.player == null ? null : Bukkit.getPlayer(s.player);
+        if (p == null && CasinoBots.isBot(s.player)) {
+            botTurn(seat, h);
+            return;
+        }
         if (p == null) {
             h.done = true;
             next();
@@ -450,9 +456,40 @@ public final class BlackjackGame {
                 + dealer.get(0).value() + "</white> <dark_gray>· <gray>Tipp: <#9AE6B4>" + hint(h, canDouble, canSplit)));
     }
 
+    /** KI-Gast ist dran: entscheidet nach der Grundstrategie, nach kurzem Überlegen (1 bis 2,5 s). */
+    private void botTurn(int seat, Hand h) {
+        Seat s = seats[seat];
+        UUID who = s.player;
+        boolean two = h.cards.size() == 2;
+        boolean canSplit = two && s.hands.size() == 1 && h.cards.get(0).value() == h.cards.get(1).value();
+        boolean canDouble = two && !(h.split && h.cards.get(0).rank() == 1);
+        turnMax = (int) plugin.getConfig().getLong("casino.blackjack.turn-seconds", 15);
+        turnTime = turnMax;
+        table.dealerText(Component.text().append(Component.text("Karte für ", NamedTextColor.GRAY))
+                .append(Component.text(s.name, NamedTextColor.WHITE)).append(Component.text("?", NamedTextColor.GRAY)).build());
+        table.dealer().prompt(table.cardsAt(seat));
+        int a = switch (hint(h, canDouble, canSplit)) {
+            case "Halten" -> 1;
+            case "Doppeln" -> 2;
+            case "Teilen" -> 3;
+            default -> 0;
+        };
+        later(20 + (long) (Math.random() * 30), () -> {
+            if (phase != Phase.PLAYING || turn != seat || !who.equals(seats[seat].player)) return;
+            Seat cur = seats[seat];
+            if (cur.hands.isEmpty() || cur.active >= cur.hands.size() || cur.hands.get(cur.active) != h || h.done) return;
+            apply(null, seat, a);
+        });
+    }
+
     /** Aktionsfeld angeklickt: 0 Karte, 1 Halten, 2 Doppeln, 3 Teilen. */
     public void action(Player p, int seat, int action) {
         if (phase != Phase.PLAYING || turn != seat || !p.getUniqueId().equals(seats[seat].player)) return;
+        apply(p, seat, action);
+    }
+
+    /** Aktion ausführen; p == null für KI-Gäste (ohne Geld, ohne Töne an einen Spieler). */
+    private void apply(Player p, int seat, int action) {
         Seat s = seats[seat];
         Hand h = s.hands.get(s.active);
         switch (action) {
@@ -463,18 +500,19 @@ public final class BlackjackGame {
                     h.done = true;
                     later(12, () -> {
                         table.bust(seat);
+                        if (p == null) return;
                         p.playSound(p.getLocation(), Sound.ENTITY_ITEM_BREAK, 0.6f, 0.7f);
                         p.sendActionBar(Msg.parse("<#FF6B6B><b>Überkauft!</b> <gray>" + t));
                     });
                 } else if (t == 21) {
                     h.done = true;
-                    later(12, () -> p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.6f));
+                    if (p != null) later(12, () -> p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_CHIME, 0.7f, 1.6f));
                 }
             }
             case 1 -> h.done = true;
             case 2 -> {
                 if (h.cards.size() != 2) return;
-                String err = plugin.casinoPlay().take(p, GAME, h.bet);
+                String err = p == null ? null : plugin.casinoPlay().take(p, GAME, h.bet);
                 if (err != null) {
                     CasinoText.error(p, err);
                     return;
@@ -490,7 +528,7 @@ public final class BlackjackGame {
             }
             case 3 -> {
                 if (h.cards.size() != 2 || s.hands.size() != 1 || h.cards.get(0).value() != h.cards.get(1).value()) return;
-                String err = plugin.casinoPlay().take(p, GAME, h.bet);
+                String err = p == null ? null : plugin.casinoPlay().take(p, GAME, h.bet);
                 if (err != null) {
                     CasinoText.error(p, err);
                     return;
@@ -521,7 +559,7 @@ public final class BlackjackGame {
                 return;
             }
         }
-        p.playSound(p.getLocation(), Sound.UI_BUTTON_CLICK, 0.5f, 1.3f);
+        if (p != null) p.playSound(p.getLocation(), Sound.UI_BUTTON_CLICK, 0.5f, 1.3f);
         save();
         table.clearActions(seat);
         if (h.done) {
@@ -650,9 +688,11 @@ public final class BlackjackGame {
             }
             UUID id = s.player != null ? s.player : null;
             UUID owner = id != null ? id : lastOwner(i);
-            de.kuby.kubyplugins.service.CasinoPlay.Outcome o = owner == null ? null : plugin.casinoPlay().settle(owner, GAME, staked, paid);
+            boolean bot = CasinoBots.isBot(owner);
+            de.kuby.kubyplugins.service.CasinoPlay.Outcome o = owner == null || bot ? null : plugin.casinoPlay().settle(owner, GAME, staked, paid);
             long payout = o == null ? paid : o.payout();
             long net = payout - staked;
+            if (bot && plugin.casinoBots() != null) later(24, () -> plugin.casinoBots().react(owner, net > 0));
             String unit = s.jewels ? " ◆" : "";
             TextColor col = net > 0 ? TextColor.color(0x4BE0C8) : net == 0 ? NamedTextColor.GRAY : TextColor.color(0xFF5A5A);
             String head = best.equals("Blackjack!") ? "BLACKJACK!" : best.equals("Gewonnen") ? "GEWONNEN" : best.equals("Unentschieden")
@@ -739,7 +779,7 @@ public final class BlackjackGame {
             table.result(i, Component.empty());
             table.clearChips(i);
             clearSeat(i);
-            if (!free(i)) {
+            if (!free(i) && !CasinoBots.isBot(seats[i].player)) {
                 showRack(i);
                 int st = plugin.casinoPlay().streak(seats[i].player);
                 table.streak(i, st >= 1 ? Msg.parse("<#FF8A3D>🔥 Serie " + st + " <gray>· nächster Sieg <white>x"
@@ -811,7 +851,7 @@ public final class BlackjackGame {
             Seat s = seats[i];
             UUID id = s.player != null ? s.player : owners[i];
             if (id != null) owners[i] = id;
-            if (phase != Phase.SETTLE && s.bet > 0 && id != null) out.add(id + ";" + s.bet);
+            if (phase != Phase.SETTLE && s.bet > 0 && id != null && !CasinoBots.isBot(id)) out.add(id + ";" + s.bet);
         }
         return out;
     }
@@ -821,7 +861,7 @@ public final class BlackjackGame {
         for (int i = 0; i < seats.length; i++) {
             Seat s = seats[i];
             UUID id = s.player != null ? s.player : owners[i];
-            if (phase != Phase.SETTLE && s.bet > 0 && id != null) plugin.casinoPlay().refund(id, GAME, s.bet);
+            if (phase != Phase.SETTLE && s.bet > 0 && id != null && !CasinoBots.isBot(id)) plugin.casinoPlay().refund(id, GAME, s.bet);
             s.bet = 0;
             if (s.player != null) table.removeVehicle(i);
         }
@@ -843,7 +883,7 @@ public final class BlackjackGame {
 
     private void showRack(int seat) {
         Seat s = seats[seat];
-        if (s.player == null) return;
+        if (s.player == null || CasinoBots.isBot(s.player)) return;
         s.jewels = plugin.casinoPlay().cur(s.player, GAME) == de.kuby.kubyplugins.service.CasinoPlay.Cur.JEWELS;
         s.rackValues = plugin.casinoPlay().rack(s.player, GAME, table.tier().rack);
         table.rack(seat, s.rackValues, s.jewels);
@@ -955,6 +995,99 @@ public final class BlackjackGame {
                     + dealer.get(0).value() + " -> " + hint);
             action(p, turn, a);
         }
+    }
+
+    // =================================================================================================================
+    // KI-Gäste (v2.07): spielen ohne Geld, nur damit der Tisch belebt ist
+    // =================================================================================================================
+
+    /** Platz frei für einen Gast (niemand sitzt, nichts wird mehr abgerechnet). */
+    public boolean botCanSit(int seat) {
+        return usable(seat);
+    }
+
+    public boolean botSit(UUID id, String botName, org.bukkit.entity.Entity body, int seat) {
+        if (!usable(seat) || seatOf(id) >= 0) return false;
+        Seat s = seats[seat];
+        s.player = id;
+        s.name = botName;
+        table.owner(seat, id);
+        table.seatVehicle(seat).addPassenger(body);
+        table.seatText(seat, Component.empty());
+        table.streak(seat, Component.empty());
+        return true;
+    }
+
+    /** Spielt der Gast gerade eine Hand (dann steht er erst nach der Runde auf)? */
+    public boolean botBusy(UUID id) {
+        int i = seatOf(id);
+        return i >= 0 && seats[i].playing;
+    }
+
+    public boolean botWantsBet(UUID id) {
+        int i = seatOf(id);
+        return i >= 0 && (phase == Phase.IDLE || (phase == Phase.BETTING && countdown > 1)) && seats[i].bet == 0 && !seats[i].playing;
+    }
+
+    /** Gast setzt 1 bis 5 Mindesteinsätze in Chips des Tischs (ohne Abbuchung, Gewinne gehen nirgendwohin). */
+    public void botBet(UUID id) {
+        int seat = seatOf(id);
+        if (seat < 0 || (phase != Phase.IDLE && phase != Phase.BETTING)) return;
+        Seat s = seats[seat];
+        if (s.bet > 0 || s.playing) return;
+        long[] rack = table.tier().rack;
+        s.rackValues = rack;
+        s.jewels = false;
+        long want = Math.min(maxBet(), minBet() * new int[]{1, 1, 1, 2, 2, 3, 4, 5}[(int) (Math.random() * 8)]);
+        List<Integer> idx = new ArrayList<>();
+        long left = want;
+        for (int k = rack.length - 1; k >= 0 && idx.size() < 6; k--) {
+            while (rack[k] <= left && idx.size() < 6) {
+                idx.add(k);
+                left -= rack[k];
+            }
+        }
+        if (idx.isEmpty() || want - left < minBet()) {
+            idx.clear();
+            int k = 0;
+            while (k < rack.length - 1 && rack[k] < minBet()) k++;
+            idx.add(k);
+        }
+        for (int n = 0; n < idx.size(); n++) {
+            int k = idx.get(n);
+            long v = rack[k];
+            s.bet += v;
+            s.stack.add(v);
+            later(n * 5L, () -> {
+                if (id.equals(seats[seat].player)) table.flyChip(seat, k, rack.length, v, false);
+            });
+        }
+        later(idx.size() * 5L + 5, () -> {
+            if (id.equals(seats[seat].player)) table.bet(seat, s.stack, s.bet, false);
+        });
+        chipSound(table.field(seat), s.stack.size());
+        if (phase == Phase.IDLE) {
+            phase = Phase.BETTING;
+            table.hideBetLabels(false);
+            countdown = (int) plugin.getConfig().getLong("casino.blackjack.bet-seconds", 8);
+        } else if (countdown < 3) {
+            countdown = 3;
+        }
+    }
+
+    /** Nächster Platz mit einem Gast (für den Dealer-Klick, wenn sonst alles voll ist), oder null. */
+    public UUID botNear(Location l) {
+        UUID best = null;
+        double bd = Double.MAX_VALUE;
+        for (int i = 0; i < seats.length; i++) {
+            if (!CasinoBots.isBot(seats[i].player)) continue;
+            double d = table.seatLocation(i).distanceSquared(l);
+            if (d < bd) {
+                bd = d;
+                best = seats[i].player;
+            }
+        }
+        return best;
     }
 
     public int seated() {

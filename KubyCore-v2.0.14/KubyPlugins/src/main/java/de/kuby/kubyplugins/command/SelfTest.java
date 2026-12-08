@@ -440,6 +440,8 @@ final class SelfTest {
         // Sprache (12.7): Vorlagen geladen, Stichproben (Werte, Großschrift, Klick-Befehle bleiben unverändert)
         // Leute im Casino (v2.07): Figuren-Liste und Pools je Tätigkeit
         if (plugin.people() != null) for (String t : plugin.people().selfTest()) fails.add("Leute: " + t);
+        // KI-Gäste (v2.07): Kennungen, Poker-Entscheidungen
+        for (String t : de.kuby.kubyplugins.casino.CasinoBots.selfTest()) fails.add("Casino-Gäste: " + t);
         if (plugin.decor() != null) for (String t : plugin.decor().selfTest()) fails.add("Casino-Möbel: " + t);
         if (plugin.techno() != null) for (String t : plugin.techno().selfTest()) fails.add("Technobunker: " + t);
         if (plugin.luckPerms() != null) for (String t : plugin.luckPerms().selfTest()) fails.add("LuckPerms: " + t);

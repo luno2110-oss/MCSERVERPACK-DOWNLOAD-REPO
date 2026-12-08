@@ -111,6 +111,8 @@ public final class CasinoCommand implements CommandExecutor, org.bukkit.command.
             }
             case "npc" -> plugin.casinoNpc().command(p, args);
             case "leute", "figur", "figuren" -> plugin.people().command(p, args);
+            case "route", "routen" -> plugin.casinoBots().routeCommand(p, args);
+            case "gaeste", "gäste", "gast" -> plugin.casinoBots().guestCommand(p, args);
             case "moebel", "möbel", "deko" -> plugin.decor().command(p, args);
             case "einrichten", "setup" -> plugin.casinoSetup().command(p, args);
             case "wechseln", "chips" -> {
@@ -354,9 +356,13 @@ public final class CasinoCommand implements CommandExecutor, org.bukkit.command.
             opts.addAll(java.util.List.of("status", "kaufen", "verkaufen", "waehrung", "serie", "jackpot", "regeln", "stats", "rundgang", "test",
                     "cashout", "hilfe", "plinko", "billard", "rennen", "gluecksrad", "shop"));
             if (admin) opts.addAll(java.util.List.of("blackjack", "poker-tisch", "roulette-tisch", "automat", "slots", "crash", "npc",
-                    "leute", "moebel", "holo", "kasse", "barkeeper", "admin", "einrichten"));
+                    "leute", "moebel", "holo", "kasse", "barkeeper", "admin", "einrichten", "route", "gaeste"));
         } else if (admin && args.length >= 2 && args.length <= 3 && args[0].equalsIgnoreCase("moebel")) {
             opts.addAll(plugin.decor().tab(args));
+        } else if (admin && args.length >= 2 && args.length <= 3 && args[0].equalsIgnoreCase("route")) {
+            opts.addAll(plugin.casinoBots().tab(args));
+        } else if (admin && args.length == 2 && args[0].equalsIgnoreCase("gaeste")) {
+            opts.addAll(java.util.List.of("an", "aus", "weg", "anzahl"));
         } else if (admin && args.length >= 2 && args[0].equalsIgnoreCase("leute")) {
             opts.addAll(plugin.people().tab(args));
         } else if (admin && args.length >= 2 && args.length <= 3 && args[0].equalsIgnoreCase("npc")) {

@@ -289,6 +289,12 @@ public final class LoadTestCommand implements CommandExecutor {
                 Player wp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;
                 if (wp != null) plugin.wheel().open(wp);
             }
+            case "gaeste" -> {
+                // /kubytest gaeste: KI-Gäste (v2.07) auch auf dem Testserver, je Tisch 3, schnell nacheinander
+                plugin.getConfig().set("casino.gaeste.test", true);
+                if (plugin.casinoBots() != null) plugin.casinoBots().testBoost();
+                sender.sendMessage("KI-Gäste an (Test).");
+            }
             case "roulette" -> {
                 // /kubytest roulette <Spieler>: Spieler setzt (Rot + eine Zahl), Countdown springt auf 1 – ein ganzer Wurf
                 Player rp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;

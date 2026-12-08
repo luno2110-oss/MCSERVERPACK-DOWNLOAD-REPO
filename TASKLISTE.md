@@ -279,6 +279,31 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
       Ende, rund 44 Stöße je Partie, etwa jede dritte angespielte Kugel fällt
     - [ ] Besitzer testet Tisch-Optik und Solo (Stärke der KI passend? sonst ki-streuung anpassen)
     - [ ] Später: Turniere, Zuschauer-Wetten, eigener Queue im Chip-Shop
+  - [x] **KI-Gäste an Blackjack, Roulette und Poker** (08.12.: „eine KI, die Blackjack, Roulette und Poker mitspielt,
+    random, manchmal nur einer, manchmal 3 … unendlich Chips … Der Platz ist damit nicht belegt“), **im Spiel noch
+    ungetestet**. Neu `casino/CasinoBots.java`:
+    - Je Tisch zufällig 1 bis 3 Gäste (`casino.gaeste.max`), neu ausgelost alle 4 bis 9 Minuten, nacheinander alle 8 bis
+      25 s. Nur solange ein Spieler höchstens 28 Blöcke entfernt ist (`casino.gaeste.reichweite`), nach 30 s ohne
+      Spieler sind sie weg. Casino zu oder Beta-Sperre: keine Gäste. Figuren aus dem Baukasten (Gast-Varianten ohne die
+      Pechvögel), blinzeln, schauen auf Tisch, Mitspieler und Spieler in der Nähe, Hand hoch bei Gewinn, Blick nach
+      unten bei Verlust. Nicht dauerhaft (nach Neustart weg), feste Kennung „KUBYBT“ in der UUID (`CasinoBots.isBot`)
+    - Blackjack und Roulette: setzen 1 bis 5 Mindesteinsätze ohne Abbuchung, Ergebnis geht nirgendwohin. Blackjack
+      spielt nach der Grundstrategie (Tipp-Funktion), überlegt 1 bis 2,5 s. Roulette: Farben, Dutzende, manchmal eine
+      Zahl. „Nichts geht mehr“-Titel nur, wenn ein echter Spieler gesetzt hat
+    - Poker echt (Besitzer: „Echt mitspielen“): Buy-in 100 Big Blinds, unter 40 BB wird nachgefüllt. Entscheidung nach
+      Handstärke (Startkarten, danach Kategorie, „spielt nur das Board“ zählt schwach), Pot-Odds, ab und zu Bluff
+    - Nie Geld, Sicherung oder Statistik für Gäste: Rückgaben, Sicherung (offen/escrow), Abrechnung, Casino-Log,
+      Serien, Rack übersprungen
+    - Platz freigeben: Klick auf den Gast, seinen Hocker oder den Dealer (wenn sonst alles voll). Keine Runde: Gast
+      steht auf, Spieler setzt sich (Poker: Buy-in-Auswahl). Runde läuft: „spielt noch diese Runde, warte bis zum Ende“,
+      danach macht er Platz und der Spieler wird gesetzt
+    - Routen-Werkzeug (Besitzer: „ein kleines Tool, um ihnen eine Route zu geben“): `/casino route neu <Name>` gibt den
+      Routen-Stab (Klick auf Block = Punkt, Schleichen + Klick = letzten weg), Punkt 1 am Tisch, letzter = Ausgang,
+      `fertig`, `liste`, `zeigen` (Partikel grün/gelb/rot), `test` (Gast läuft sie ab), `bearbeiten`, `entfernen`.
+      Datei `casino-routen.yml`. Gäste nehmen eine Route, deren Punkt 1 höchstens 20 Blöcke vom Tisch liegt, kommen sie
+      rückwärts und gehen sie vorwärts, am Ende verschwinden sie. Ohne Route erscheinen sie am Platz
+    - `/casino gaeste an|aus|weg|anzahl <1-5>`. Auf dem Testserver nur mit `/kubytest gaeste`; Client-Bilder `17_gaeste_*`
+    - [ ] Besitzer: Routen setzen und im Spiel ansehen (Laufgeschwindigkeit, Abstand zum Hocker)
   - [x] **CI Client-Bilder rot seit 8b2e115** („Aufstehen: hocker FALSCH“): Die neue Pult-Wand für die Kamera `slots_pult`
     stand genau auf der Teststelle des Aufsteh-Tests, das Plugin wich darum korrekt auf eine freie Stelle aus. Teststelle
     4 Blöcke nach Osten verlegt (zwischen Pult- und Plinko-Wand). Billard war nicht beteiligt.
