@@ -13,6 +13,15 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-08e"
+    datum: "08.12.2026"
+    titel: "Billard: feiner zielen"
+    abschnitte:
+      - name: "Billard"
+        farbe: gruen
+        punkte:
+          - "Einmal A oder D tippen dreht den Queue jetzt nur ein winziges Stück (0,1°)"
+          - "Gedrückt halten startet ganz fein und wird dann immer schneller"
   - id: "2026-12-08d"
     datum: "08.12.2026"
     titel: "Billard: klare Ziellinie"

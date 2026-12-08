@@ -47,7 +47,7 @@ import java.util.function.Consumer;
  * Billard (8-Ball, Besitzer 07.12.: „normales 1 gegen 1 um Chips“). Ablauf: Klick auf einen freien Tisch, Einsatz wählen –
  * die Chips liegen dann beim Tisch (escrow, übersteht keinen Absturz: beim nächsten Start zurück). Ein zweiter Spieler
  * klickt und nimmt an, der Anstoß wird ausgelost. Steuerung (Besitzer 08.12.: WASD): der Schütze sitzt während seines Zugs
- * auf einem unsichtbaren Sitz am Tisch (Laufen aus, Kamera frei). A/D drehen den Queue um die Weiße (tippen 0,5°, halten
+ * auf einem unsichtbaren Sitz am Tisch (Laufen aus, Kamera frei). A/D drehen den Queue um die Weiße (tippen 0,1°, halten
  * immer schneller, links/rechts so, wie man auf den Tisch schaut), W/S Kraft in 5-%-Schritten, Leertaste holt aus und
  * stößt, Shift steht auf (der Zug bleibt offen, Klick auf den Tisch setzt wieder hin). Zum Zugbeginn zeigt der Queue auf
  * die nächste erlaubte Kugel. Weiße in der Hand: WASD schiebt sie, Leertaste oder Rechtsklick legt sie hin. Je Zug 45 s, Zeit um: Foul; zweimal: verloren. Wer geht oder aufgibt, verliert. Der Gewinner bekommt beide
@@ -1038,7 +1038,7 @@ public final class BilliardService implements Placeable, Listener {
         if (m.placing) {
             // Weiße schieben: W weg vom Spieler, S zu ihm, A/D seitlich (wie man auf den Tisch schaut)
             double[] v = view(t, p);
-            double step = hold == 0 ? 0.01 : Math.min(0.004 + 0.0015 * over, 0.03);
+            double step = hold == 0 ? 0.004 : Math.min(0.001 + 0.0002 * over * over, 0.03);
             double dx = k == 0 ? v[1] : k == 1 ? -v[1] : k == 2 ? v[0] : -v[0];
             double dy = k == 0 ? -v[0] : k == 1 ? v[0] : k == 2 ? v[1] : -v[1];
             Pool8.Ball c = g.cue();
@@ -1048,7 +1048,7 @@ public final class BilliardService implements Placeable, Listener {
             return;
         }
         if (k < 2) {
-            double deg = hold == 0 ? 0.5 : Math.min(0.3 + 0.08 * over, 3.0);
+            double deg = turnStep(hold);
             double a = Math.atan2(m.aim[1], m.aim[0]) + Math.toRadians(deg) * (k == 0 ? m.turnSign : -m.turnSign);
             m.aim = new double[]{Math.cos(a), Math.sin(a)};
             return;
@@ -1060,6 +1060,17 @@ public final class BilliardService implements Placeable, Listener {
             m.pow[g.turn] = np;
             p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_HAT, 0.3f, (float) (0.7 + np));
         }
+    }
+
+    /**
+     * Drehung je Tastendruck bzw. Tick (Besitzer 08.12.: „noch kleinere Bewegungen, wenn man einzeln drückt; hält man
+     * gedrückt, beschleunigt es sich in einer Aufwärtskurve“): Tippen 0,1°. Gehalten nach {@link #REPEAT} Ticks
+     * quadratisch steigend, erst fein (0,05° je Tick), nach 1 s knapp 1°, ab knapp 1,7 s höchstens 3° je Tick.
+     */
+    static double turnStep(int hold) {
+        if (hold == 0) return 0.1;
+        int over = Math.max(1, hold - REPEAT);
+        return Math.min(0.05 + 0.004 * over * over, 3.0);
     }
 
     /** Zum Zugbeginn zeigt der Queue auf die nächste erlaubte Kugel. */
@@ -1198,6 +1209,16 @@ public final class BilliardService implements Placeable, Listener {
                 double moved = (Math.cos(b) - aim[0]) * v[1] + (Math.sin(b) - aim[1]) * -v[0];
                 if (moved <= 0) return "A dreht nach rechts (Ziel " + Math.round(Math.toDegrees(a)) + "°, Blick " + Math.round(Math.toDegrees(Math.atan2(v[1], v[0]))) + "°)";
             }
+        }
+        // Tippen fein, Halten steigt immer steiler an (konvex) bis zur Obergrenze
+        if (turnStep(0) > 0.15) return "Tippen dreht zu grob (" + turnStep(0) + "°)";
+        double prevStep = 0, prevGain = 0;
+        for (int h = REPEAT + 1; turnStep(h) < 3.0; h++) {
+            double st = turnStep(h), gain = st - prevStep;
+            if (st <= prevStep || h > REPEAT + 1 && gain < prevGain - 1e-9) return "Halten beschleunigt nicht aufwärts gekrümmt (Tick " + h + ")";
+            if (h > 200) return "Halten erreicht nie die Höchstgeschwindigkeit";
+            prevGain = h == REPEAT + 1 ? 0 : gain;
+            prevStep = st;
         }
         Match m = new Match(null, 0);
         m.g = new Pool8(new java.util.Random(5));

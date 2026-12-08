@@ -266,6 +266,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
       getroffenen Kugel (50 cm). Nur der Schütze sieht sie (`setVisibleByDefault(false)` + `showEntity`). Alle Streifen
       hängen an der Tischmitte, bei Zieländerung ändert sich nur ihre Transformation (1 Tick weich). Weg beim Stoß,
       bei Weiße in der Hand und wenn der Schütze nicht am Tisch ist. Drehrichtung mit JOML nachgerechnet
+    - [x] **Feiner zielen** (08.12.: „es soll möglich sein, noch kleinere Bewegungen auszuführen, wenn man einzeln drückt.
+      Hält man gedrückt, beschleunigt es sich in einer Aufwärtskurve“): Tippen A/D 0,1° (vorher 0,5°). Halten nach
+      5 Ticks quadratisch steigend: 0,05° je Tick am Anfang, nach 1 s knapp 1°, ab etwa 1,7 s höchstens 3° je Tick
+      (vorher linear ab 0,3°). Weiße in der Hand genauso: Tippen 4 mm, Halten quadratisch bis 3 cm je Tick.
+      SELFTEST prüft: Tippen fein, Halten steigt jeden Tick und immer steiler, erreicht die Obergrenze
     - [x] **Solo gegen eine einfache KI** (08.12.): „Bruno (KI)“ sucht je erlaubter Kugel und Tasche einen geraden Stoß
       (Wege frei, Schnitt nicht zu dünn), Kraft aus Reibung und Weg, kleiner Zielfehler (`casino.billard.ki-streuung`,
       1,2°), ab und zu der zweitbeste Stoß, sonst Sicherheitsstoß; mit Kugel in der Hand probiert sie ein Raster von
