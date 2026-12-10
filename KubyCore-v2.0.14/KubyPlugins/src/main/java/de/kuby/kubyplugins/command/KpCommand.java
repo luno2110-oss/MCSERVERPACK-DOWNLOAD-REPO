@@ -48,9 +48,21 @@ public final class KpCommand implements CommandExecutor {
                 String mode = modeArg(args, 1);
                 if (mode == null) { Msg.send(p, "<red>Nutzung: /kp setspawn <hub|smp|survival>"); return true; }
                 plugin.getConfig().set("modes." + mode + ".spawn", Locs.serialize(p.getLocation()));
-                // Der Spawn bestimmt, wo der Modus gespielt wird: Welt mitziehen (sonst z. B. "Claims nur in der Survival-Welt")
                 String before = plugin.modes().worldOf(mode);
                 String now = p.getWorld().getName();
+                var ws = plugin.worlds();
+                boolean playLoaded = org.bukkit.Bukkit.getWorld(before) != null && !ws.isSpawnWorld(before);
+                if (!now.equals(before) && !mode.equals(ModeService.HUB) && !mode.equals(ModeService.SKYBLOCK) && playLoaded
+                        && (ws.isSpawnWorld(now) || !ws.isPlayWorld(now))) {
+                    // eigene Spawnwelt (v2.08): gespielt wird weiter in der Welt mit Gelände, die Spawnwelt wird geschützt
+                    ws.markSpawnWorld(now);
+                    plugin.saveConfig();
+                    Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
+                    Msg.send(p, "<green>Spawn von " + ModeService.label(mode) + " gesetzt <gray>(Spawnwelt <white>" + now
+                            + "<gray>, gespielt wird in <white>" + before + "<gray>).");
+                    return true;
+                }
+                // sonst bestimmt der Spawn, wo der Modus gespielt wird: Welt mitziehen (sonst z. B. "Claims nur in der Survival-Welt")
                 plugin.getConfig().set("modes." + mode + ".world", now);
                 plugin.saveConfig();
                 Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
@@ -63,10 +75,15 @@ public final class KpCommand implements CommandExecutor {
                 String mode = modeArg(args, 1);
                 if (mode == null || args.length < 3) { Msg.send(p, "<red>Nutzung: /kp setworld <hub|smp|survival> <welt>"); return true; }
                 plugin.getConfig().set("modes." + mode + ".world", args[2]);
-                plugin.getConfig().set("modes." + mode + ".spawn", null);
+                // ein Spawn in einer eigenen Spawnwelt bleibt (v2.08), ein Spawn in der alten Spielwelt wird gelöscht
+                String sw = plugin.modes().spawnWorldOf(mode);
+                boolean keep = sw != null && plugin.worlds().isSpawnWorld(sw);
+                if (!keep) plugin.getConfig().set("modes." + mode + ".spawn", null);
                 plugin.saveConfig();
                 Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
-                Msg.send(p, "<green>Welt von " + ModeService.label(mode) + " ist jetzt <white>" + args[2] + "<green>.");
+                Msg.send(p, "<green>Welt von " + ModeService.label(mode) + " ist jetzt <white>" + args[2] + "<green>."
+                        + (keep ? " <gray>Der Spawn bleibt in der Spawnwelt " + sw + "." : ""));
+                if (org.bukkit.Bukkit.getWorld(args[2]) == null) Msg.send(p, "<yellow>Die Welt " + args[2] + " ist nicht geladen. Anlegen: /kp welt neu " + args[2] + " normal");
             }
             case "mode" -> {
                 String mode = modeArg(args, 1);
@@ -76,6 +93,7 @@ public final class KpCommand implements CommandExecutor {
             }
             case "xp" -> xp(p, args);
             case "create" -> create(p, args);
+            case "welt", "welten", "world", "worlds" -> worldCmd(p, args);
             case "item" -> item(p, args);
             case "model" -> model(p, args);
             case "editor" -> plugin.editorScreen().command(p, args);
@@ -184,6 +202,7 @@ public final class KpCommand implements CommandExecutor {
         Msg.send(p, "<gray>/kp setworld <hub|smp|survival> <welt> <dark_gray>- <gray>Welt eines Modus festlegen");
         Msg.send(p, "<gray>/kp mode <hub|smp|survival> <dark_gray>- <gray>Modus direkt wechseln");
         Msg.send(p, "<gray>/kp create <hub|smp|survival> <dark_gray>- <gray>Void-Welt mit Glasplattform erstellen");
+        Msg.send(p, "<gray>/kp welt [einrichten|neu|tp|spawnwelt] <dark_gray>- <gray>Spawnwelten (leer) und Spielwelten je Modus");
         Msg.send(p, "<gray>/kp border scan <dark_gray>- <gray>Rand der Worldborder prüfen");
         Msg.send(p, "<gray>/kp module list <dark_gray>- <gray>Installierte Module");
         Msg.send(p, "<gray>/kp module store download <id> <quelle> <dark_gray>- <gray>Modul laden");
@@ -307,6 +326,56 @@ public final class KpCommand implements CommandExecutor {
         }
         Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
         Msg.send(p, "<green>Homebonus " + args[2] + " für " + args[1] + " vergeben.");
+    }
+
+    /** /kp welt: Spawnwelten (leer, geschützt) und Spielwelten (mit Gelände) je Modus, ohne Multiverse (v2.08). */
+    private void worldCmd(Player p, String[] args) {
+        var ws = plugin.worlds();
+        String sub = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "liste";
+        switch (sub) {
+            case "einrichten" -> {
+                Msg.send(p, "<gold>Welten einrichten …");
+                for (String line : ws.setupModeWorlds()) Msg.send(p, line);
+                Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
+                Msg.send(p, "<gray>Hinkommen: /kp welt tp spawn_survival · Spawn setzen: /kp setspawn <modus>");
+            }
+            case "neu", "new", "create" -> {
+                if (args.length < 3) { Msg.send(p, "<red>Nutzung: /kp welt neu <name> leer|normal"); return; }
+                String name = args[2].toLowerCase(Locale.ROOT);
+                boolean empty = args.length < 4 || !args[3].toLowerCase(Locale.ROOT).startsWith("norm");
+                String err = ws.createNamed(name, empty);
+                if (err != null) { Sfx.play(plugin, p, Sfx.Kind.ERROR); Msg.send(p, "<red>" + err); return; }
+                Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
+                Msg.send(p, "<green>Welt <white>" + name + "<green> angelegt (" + (empty ? "leer, Plattform bei 0 64 0" : "mit Gelände") + ").");
+                Msg.send(p, "<gray>Hinkommen: /kp welt tp " + name);
+            }
+            case "tp" -> {
+                if (args.length < 3) { Msg.send(p, "<red>Nutzung: /kp welt tp <name>"); return; }
+                org.bukkit.World w = org.bukkit.Bukkit.getWorld(args[2]);
+                if (w == null) { Msg.send(p, "<red>Welt " + args[2] + " ist nicht geladen."); return; }
+                p.teleport(w.getSpawnLocation().add(0.5, 0, 0.5));
+            }
+            case "spawnwelt" -> {
+                if (args.length < 3) { Msg.send(p, "<red>Nutzung: /kp welt spawnwelt <name>"); return; }
+                if (ws.isPlayWorld(args[2])) { Msg.send(p, "<red>" + args[2] + " ist die Spielwelt eines Modus und kann keine Spawnwelt sein."); return; }
+                ws.markSpawnWorld(args[2]);
+                Msg.send(p, "<green>" + args[2] + " ist jetzt eine Spawnwelt (geschützt, keine Mobs, kein Wetter).");
+            }
+            default -> {
+                Msg.send(p, "<gold>Welten je Modus");
+                for (String m : java.util.List.of(ModeService.HUB, ModeService.SMP, ModeService.SURVIVAL, ModeService.SKYBLOCK)) {
+                    String play = plugin.modes().worldOf(m), sp = plugin.modes().spawnWorldOf(m);
+                    String spawn = sp == null ? "<red>kein Spawn" : sp.equals(play) ? "<gray>in der Spielwelt"
+                            : "<white>" + sp + (ws.isSpawnWorld(sp) ? " <dark_gray>(Spawnwelt)" : "");
+                    Msg.send(p, "<gray>· " + ModeService.label(m) + ": Spielwelt " + (org.bukkit.Bukkit.getWorld(play) != null ? "<white>" : "<red>")
+                            + play + "<gray> · Spawn " + spawn);
+                }
+                StringBuilder all = new StringBuilder();
+                for (org.bukkit.World w : org.bukkit.Bukkit.getWorlds()) all.append(all.length() == 0 ? "" : ", ").append(w.getName());
+                Msg.send(p, "<gray>Geladen: <white>" + all);
+                Msg.send(p, "<gray>/kp welt einrichten | neu <name> leer|normal | tp <name> | spawnwelt <name>");
+            }
+        }
     }
 
     private void create(Player p, String[] args) {

@@ -37,11 +37,159 @@ public final class WorldService {
         java.util.Set<String> names = new java.util.LinkedHashSet<>();
         for (String m : List.of(ModeService.HUB, ModeService.SMP, ModeService.SURVIVAL, ModeService.SKYBLOCK)) names.add(plugin.modes().worldOf(m));
         names.addAll(plugin.getConfig().getStringList("worldbuilder.created"));
+        names.addAll(plugin.getConfig().getStringList(SPAWN_LIST));
+        names.addAll(plugin.getConfig().getStringList(NORMAL_LIST));
+        for (String m : List.of(ModeService.HUB, ModeService.SMP, ModeService.SURVIVAL, ModeService.SKYBLOCK)) {
+            String sp = plugin.modes().spawnWorldOf(m);
+            if (sp != null) names.add(sp);
+        }
         for (String n : names) {
             if (Bukkit.getWorld(n) != null || !new File(new File(Bukkit.getWorldContainer(), n), "level.dat").exists()) continue;
             World w = load(n);
             plugin.getLogger().info(w != null ? "Welt " + n + " geladen" + (isVoid(n) ? " (leer)" : "") + "." : "Welt " + n + " ließ sich nicht laden.");
         }
+        for (String n : plugin.getConfig().getStringList(SPAWN_LIST)) {
+            World w = Bukkit.getWorld(n);
+            if (w != null) calmSpawnWorld(w);
+        }
+    }
+
+    // ---------- Spawnwelten (v2.08) ----------
+    // Je Modus eine leere, geschützte Spawnwelt (dort steht der Spawn) und eine Welt mit Gelände, in der gespielt wird
+    // (modes.<modus>.world: /rtp, /bauwelt, Claims, Läden, Warps). Spieler bleiben in der Spawnwelt in ihrem Modus.
+
+    public static final String SPAWN_LIST = "worldbuilder.spawn";
+    public static final String NORMAL_LIST = "worldbuilder.normal";
+
+    public boolean isSpawnWorld(String name) {
+        return name != null && plugin.getConfig().getStringList(SPAWN_LIST).contains(name);
+    }
+
+    public boolean isSpawnWorld(World w) {
+        return w != null && isSpawnWorld(w.getName());
+    }
+
+    /** Welt als Spawnwelt führen (geschützt, ohne Mobs und Wetter). */
+    public void markSpawnWorld(String name) {
+        List<String> l = new ArrayList<>(plugin.getConfig().getStringList(SPAWN_LIST));
+        if (!l.contains(name)) l.add(name);
+        plugin.getConfig().set(SPAWN_LIST, l);
+        plugin.saveConfig();
+        World w = Bukkit.getWorld(name);
+        if (w != null) calmSpawnWorld(w);
+    }
+
+    /** Ist die Welt die Spielwelt irgendeines Modus? Solche Welten werden nie zur Spawnwelt. */
+    public boolean isPlayWorld(String name) {
+        for (String m : List.of(ModeService.HUB, ModeService.SMP, ModeService.SURVIVAL, ModeService.SKYBLOCK)) {
+            if (plugin.modes().worldOf(m).equals(name)) return true;
+        }
+        return false;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static <T> void rule(World w, String name, T value) {
+        org.bukkit.GameRule<T> r = (org.bukkit.GameRule<T>) org.bukkit.GameRule.getByName(name);
+        if (r != null) w.setGameRule(r, value);
+    }
+
+    private void calmSpawnWorld(World w) {
+        rule(w, "doMobSpawning", false);
+        rule(w, "doWeatherCycle", false);
+        rule(w, "doFireTick", false);
+        rule(w, "mobGriefing", false);
+        rule(w, "doDaylightCycle", false);
+        w.setStorm(false);
+        w.setThundering(false);
+        if (plugin.getConfig().getBoolean("welten.spawn-tag", true)) w.setTime(6000);
+    }
+
+    /**
+     * Neue Welt anlegen: leer (Plattform aus Stein und Glas bei 0 64 0, für Spawns) oder mit normalem Gelände.
+     * Gibt null bei Erfolg zurück, sonst eine Fehlermeldung.
+     */
+    public String createNamed(String name, boolean empty) {
+        if (!name.matches("[a-z0-9_\\-]{1,32}")) return "Weltname nur mit a-z, 0-9, _ und - (höchstens 32 Zeichen).";
+        if (Bukkit.getWorld(name) != null) return "Die Welt " + name + " ist schon geladen.";
+        if (new File(Bukkit.getWorldContainer(), name).exists()) {
+            World w = load(name);
+            return w == null ? "Ein Ordner " + name + " liegt schon da, ließ sich aber nicht laden." : null;
+        }
+        WorldCreator c = new WorldCreator(name).environment(World.Environment.NORMAL);
+        if (empty) c.generator(new VoidGenerator()).generateStructures(false);
+        World w;
+        try {
+            w = c.createWorld();
+        } catch (RuntimeException e) {
+            return "Die Welt konnte nicht erstellt werden: " + e.getMessage();
+        }
+        if (w == null) return "Die Welt konnte nicht erstellt werden.";
+        String list = empty ? "worldbuilder.created" : NORMAL_LIST;
+        List<String> l = new ArrayList<>(plugin.getConfig().getStringList(list));
+        if (!l.contains(name)) l.add(name);
+        plugin.getConfig().set(list, l);
+        if (empty) {
+            for (int dx = -3; dx <= 3; dx++) {
+                for (int dz = -3; dz <= 3; dz++) {
+                    boolean edge = Math.abs(dx) == 3 || Math.abs(dz) == 3;
+                    w.getBlockAt(dx, 63, dz).setType(edge ? Material.GLASS : Material.SMOOTH_STONE, false);
+                }
+            }
+            w.setSpawnLocation(0, 64, 0);
+        }
+        plugin.saveConfig();
+        return null;
+    }
+
+    /**
+     * /kp welt einrichten: für SMP und Survival je eine leere Spawnwelt (spawn_smp, spawn_survival) und eine Welt mit
+     * Gelände. Vorhandenes bleibt: eine geladene Spielwelt wird nicht ersetzt, ein schon gesetzter Spawn nicht verlegt.
+     */
+    public List<String> setupModeWorlds() {
+        List<String> out = new ArrayList<>();
+        for (String m : List.of(ModeService.SMP, ModeService.SURVIVAL)) {
+            String label = ModeService.label(m);
+            // Spielwelt mit Gelände
+            String play = plugin.modes().worldOf(m);
+            if (isSpawnWorld(play) || plugin.getConfig().getStringList("worldbuilder.created").contains(play)) {
+                String def = m.equals(ModeService.SMP) ? Bukkit.getWorlds().get(0).getName() : m;
+                plugin.getConfig().set("modes." + m + ".world", def);
+                out.add("<yellow>" + label + ": Spielwelt war die leere Welt " + play + ", jetzt " + def);
+                play = def;
+            }
+            if (Bukkit.getWorld(play) == null) {
+                String err = createNamed(play, false);
+                out.add(err == null ? "<green>" + label + ": Welt mit Gelände " + play + " angelegt" : "<red>" + label + ": " + err);
+            } else {
+                out.add("<gray>" + label + ": Spielwelt " + play + " (vorhanden)");
+            }
+            // leere Spawnwelt
+            String spawnName = "spawn_" + m;
+            if (Bukkit.getWorld(spawnName) == null) {
+                String err = createNamed(spawnName, true);
+                if (err != null) {
+                    out.add("<red>" + label + ": " + err);
+                    continue;
+                }
+                out.add("<green>" + label + ": leere Spawnwelt " + spawnName + " angelegt");
+            } else {
+                out.add("<gray>" + label + ": Spawnwelt " + spawnName + " (vorhanden)");
+            }
+            markSpawnWorld(spawnName);
+            String sp = plugin.modes().spawnWorldOf(m);
+            if (sp == null || Bukkit.getWorld(sp) == null) {
+                World sw = Bukkit.getWorld(spawnName);
+                plugin.getConfig().set("modes." + m + ".spawn", sw.getName() + ";0.5;64;0.5;0;0");
+                out.add("<green>" + label + ": Spawn auf die Plattform in " + spawnName + " gesetzt");
+            } else if (!isSpawnWorld(sp)) {
+                out.add("<yellow>" + label + ": Spawn liegt noch in " + sp + ". Bau den Spawn in " + spawnName
+                        + " und setz ihn dort mit /kp setspawn " + m);
+            } else {
+                out.add("<gray>" + label + ": Spawn in " + sp + " bleibt");
+            }
+        }
+        plugin.saveConfig();
+        return out;
     }
 
     /** Welt eines Modus laden, wenn sie auf der Platte liegt, aber nicht geladen ist; sonst die geladene oder null. */
@@ -56,6 +204,7 @@ public final class WorldService {
     /** Leere Welt (ohne Gelände nachladen)? Von uns angelegt, mit wachsender Grenze oder Skyblock. */
     private boolean isVoid(String name) {
         return plugin.getConfig().getStringList("worldbuilder.created").contains(name)
+                || plugin.getConfig().getStringList(SPAWN_LIST).contains(name)
                 || plugin.getConfig().getStringList("worldbuilder.auto-border").contains(name)
                 || name.equals(plugin.modes().worldOf(ModeService.SKYBLOCK));
     }

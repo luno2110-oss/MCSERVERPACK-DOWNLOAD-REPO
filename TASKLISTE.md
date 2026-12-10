@@ -438,6 +438,16 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Spawnwelten ohne Multiverse** (10.12.: „immer eine leere Welt für den Spawn von jedem Modus und eine volle
+  Welt mit Terrain für den Modus selbst“). `/kp welt einrichten` legt für SMP und Survival `spawn_smp`/`spawn_survival`
+  (leer, Plattform bei 0 64 0, Spawn darauf, falls noch keiner gesetzt) und die Welt mit Gelände an (SMP: Hauptwelt,
+  Survival: `survival`); Vorhandenes bleibt. `/kp setspawn` in einer Spawnwelt lässt die Spielwelt stehen,
+  `/kp setworld` lässt einen Spawn in der Spawnwelt stehen. Spawnwelten (`worldbuilder.spawn`) sind geschützt (Bauen
+  nur Team, kein Schaden/Hunger, keine Mobs, kein Wetter, Sturz ins Leere → Spawn) und zählen nicht als Spielwelt
+  (keine Claims, Läden, Warps). `/rtp` und `/bauwelt` führen in die Spielwelt. Außerdem `/kp welt` (Übersicht),
+  `neu <name> leer|normal`, `tp <name>`, `spawnwelt <name>`. Kuby lädt alle diese Welten nach jedem Neustart
+  - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
+
 **A. Muss vor dem Start erledigt sein (Server, macht der Besitzer, ich helfe)**
 - [ ] Neueste KubyPlugins.zip + KubyUI-Pack.zip aufspielen (Pack-Prüfsumme passt automatisch zum Plugin, 9.8)
 - [ ] LuckPerms installieren, Server starten, nach 15 s `/kp luckperms`: alle 15 Gruppen grün? Team eintragen: `/lp user <Name> parent add admin|moderator|supporter`, Tester: `parent add beta`

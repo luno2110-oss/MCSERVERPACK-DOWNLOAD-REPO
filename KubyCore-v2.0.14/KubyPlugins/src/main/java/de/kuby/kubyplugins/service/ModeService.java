@@ -72,7 +72,13 @@ public final class ModeService {
     public boolean isWorldOf(String mode, World w) {
         if (w == null) return false;
         String n = w.getName();
-        return n.equals(worldOf(mode)) || n.equals(spawnWorldOf(mode));
+        // eine eigene Spawnwelt (v2.08, leer und geschützt) ist nicht die Spielwelt: dort keine Claims, Läden, Warps
+        return n.equals(worldOf(mode)) || (n.equals(spawnWorldOf(mode)) && !isSpawnWorld(n));
+    }
+
+    /** Leere Spawnwelt eines Modus (Liste worldbuilder.spawn, siehe WorldService)? */
+    public boolean isSpawnWorld(String name) {
+        return name != null && plugin.getConfig().getStringList(WorldService.SPAWN_LIST).contains(name);
     }
 
     /**
@@ -84,7 +90,7 @@ public final class ModeService {
         for (String mode : List.of(HUB, SMP, SURVIVAL, SKYBLOCK)) {
             String set = worldOf(mode);
             String sp = spawnWorldOf(mode);
-            if (sp == null || sp.equals(set) || Bukkit.getWorld(set) != null || Bukkit.getWorld(sp) == null) continue;
+            if (sp == null || sp.equals(set) || isSpawnWorld(sp) || Bukkit.getWorld(set) != null || Bukkit.getWorld(sp) == null) continue;
             plugin.getConfig().set("modes." + mode + ".world", sp);
             plugin.getLogger().info("Welt von " + label(mode) + " war auf \"" + set + "\" gestellt (nicht geladen), der Spawn liegt in \""
                     + sp + "\": modes." + mode + ".world ist jetzt " + sp + ".");

@@ -13,6 +13,17 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-10a"
+    datum: "10.12.2026"
+    titel: "Spawnwelten"
+    abschnitte:
+      - name: "Welten"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/kp welt einrichten: je Modus leere Spawnwelt + Welt mit Gelände"
+          - "Spawnwelten geschützt: kein Bauen, kein Schaden, keine Mobs"
+          - "/kp welt neu | tp | spawnwelt, /kp welt zeigt die Übersicht"
   - id: "2026-12-08f"
     datum: "08.12.2026"
     titel: "Gäste an den Casino-Tischen"

@@ -600,6 +600,7 @@ public final class KubyPlugins extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.PvpModeListener(this), this);
         getServer().getPluginManager().registerEvents(new EditListener(this), this);
         getServer().getPluginManager().registerEvents(new RegionListener(this), this);
+        getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.SpawnWorldListener(this), this);
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.casino.CasinoBetaGate(this), this);
         getServer().getPluginManager().registerEvents(new BlackjackListener(this), this);
         getServer().getPluginManager().registerEvents(casinoNpc, this);
