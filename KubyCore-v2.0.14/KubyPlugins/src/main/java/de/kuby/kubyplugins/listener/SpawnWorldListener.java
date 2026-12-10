@@ -19,6 +19,12 @@ import org.bukkit.event.hanging.HangingBreakByEntityEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerBucketFillEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.block.BlockFadeEvent;
+import org.bukkit.event.block.LeavesDecayEvent;
+import org.bukkit.event.entity.EntityInteractEvent;
+import org.bukkit.Material;
 
 /**
  * Schutz der leeren Spawnwelten (v2.08, Liste worldbuilder.spawn): nichts abbauen oder bauen (Team mit kuby.admin
@@ -115,6 +121,37 @@ public final class SpawnWorldListener implements Listener {
     @EventHandler
     public void onExplode(BlockExplodeEvent e) {
         if (spawn(e.getBlock().getWorld())) e.blockList().clear();
+    }
+
+    // ---------- Deko bleibt (Besitzer 10.12.: „Crops, Blätter nicht despawnen“) ----------
+    // In Spawnwelten, im Hub und in Kuby-Regionen: Blätter zerfallen nicht, Ackerboden trocknet nicht aus und wird nicht
+    // zertrampelt (sonst fallen die Pflanzen darauf ab), Eis, Schnee und Korallen bleiben.
+
+    private boolean decor(Location l) {
+        if (l == null || l.getWorld() == null) return false;
+        if (spawn(l.getWorld()) || plugin.modes().isHub(l.getWorld())) return true;
+        return plugin.regions() != null && plugin.regions().protectedAt(l);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onLeaves(LeavesDecayEvent e) {
+        if (decor(e.getBlock().getLocation())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onFade(BlockFadeEvent e) {
+        if (decor(e.getBlock().getLocation())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTrample(PlayerInteractEvent e) {
+        if (e.getAction() == Action.PHYSICAL && e.getClickedBlock() != null && e.getClickedBlock().getType() == Material.FARMLAND
+                && decor(e.getClickedBlock().getLocation())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onTrample(EntityInteractEvent e) {
+        if (e.getBlock().getType() == Material.FARMLAND && decor(e.getBlock().getLocation())) e.setCancelled(true);
     }
 
     @EventHandler(ignoreCancelled = true)

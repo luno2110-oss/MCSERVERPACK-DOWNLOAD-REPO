@@ -446,6 +446,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   nur Team, kein Schaden/Hunger, keine Mobs, kein Wetter, Sturz ins Leere → Spawn) und zählen nicht als Spielwelt
   (keine Claims, Läden, Warps). `/rtp` und `/bauwelt` führen in die Spielwelt. Außerdem `/kp welt` (Übersicht),
   `neu <name> leer|normal`, `tp <name>`, `spawnwelt <name>`. Kuby lädt alle diese Welten nach jedem Neustart
+  - Deko bleibt (10.12.: „Crops, Blätter nicht despawnen“): in Spawnwelten, im Hub und in Kuby-Regionen kein
+    Blätterzerfall, Ackerboden trocknet nicht aus und wird nicht zertrampelt (Pflanzen fallen nicht ab), Eis, Schnee und
+    Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
 **A. Muss vor dem Start erledigt sein (Server, macht der Besitzer, ich helfe)**
