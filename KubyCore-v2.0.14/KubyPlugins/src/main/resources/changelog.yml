@@ -13,6 +13,21 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-11a"
+    datum: "11.12.2026"
+    titel: "Neue Kisten"
+    abschnitte:
+      - name: "Kisten"
+        farbe: lila
+        punkte:
+          - "Neue Kisten-Modelle: Feuer (Legendär), Wasser (Episch), Wind (Selten)"
+          - "Die Modus-Kisten Farm, Kampf und Insel kommen als Erd-Kiste"
+      - name: "Kisten-Modelle"
+        farbe: grau
+        admin: true
+        punkte:
+          - "crates.<modus>.<id>.modell: feuer|wasser|wind|erde|aus"
+          - "crates.modell-drehung und crates.modell-groesse zum Anpassen"
   - id: "2026-12-10a"
     datum: "10.12.2026"
     titel: "Spawnwelten"

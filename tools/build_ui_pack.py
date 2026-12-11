@@ -189,6 +189,10 @@ build_buttons.write(OUT)
 import build_scroller  # noqa: E402
 
 build_scroller.write(OUT)
+# Elemental-Kisten und Schlüssel (Modelle aus dem Pack des Besitzers, 11.12.)
+import build_crate_models  # noqa: E402
+
+print("ok Kisten-Modelle:", build_crate_models.write(OUT))
 
 # PBR-Karten für Shader (LabPBR): Casino-Gold glänzt als Metall, eingeschaltete Lämpchen und Neon leuchten selbst
 import build_pbr  # noqa: E402

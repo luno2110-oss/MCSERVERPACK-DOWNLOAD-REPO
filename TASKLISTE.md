@@ -451,6 +451,17 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Elemental-Kisten** (11.12., Modell-Pack des Besitzers): Erde, Feuer, Wasser, Wind samt Schlüsseln als Item-Modelle
+  im Pack (`tools/build_crate_models.py`, Quelle `tools/assets/crates_elemental`, Aufruf in build_ui_pack;
+  `kuby:crate/<element>_block|_key`). Die Kiste wird zur Barriere (anklickbar, unsichtbar), darüber das Modell als
+  ItemDisplay in Blickrichtung beim Setzen (`crates.yml` → `ausrichtung`). Zuordnung: Legendär Feuer, Episch Wasser,
+  Selten Wind, Farm/Kampf/Insel Erde, Vote/Keyall/Kosmetik ohne Modell; änderbar mit `crates.<modus>.<id>.modell`,
+  alles aus mit `crates.modelle: false`, Feinjustierung `crates.modell-drehung` (Grad) und `crates.modell-groesse`.
+  Die PhoenixCrates-YMLs im Ordner „crates“ enthalten keine Modelle (verweisen auf ein fehlendes Pack), nicht übernommen
+  - [ ] Besitzer prüft im Spiel: Größe, Blickrichtung, Höhe des Schilds
+  - [ ] Später: Animationen aus den .bbmodel-Dateien (wackeln, öffnen, 360°) selbst abspielen; Schlüssel-Modelle nutzen;
+    Bedrock (unsichtbare Barriere + Modell fehlt dort)
+
 **A. Muss vor dem Start erledigt sein (Server, macht der Besitzer, ich helfe)**
 - [ ] Neueste KubyPlugins.zip + KubyUI-Pack.zip aufspielen (Pack-Prüfsumme passt automatisch zum Plugin, 9.8)
 - [ ] LuckPerms installieren, Server starten, nach 15 s `/kp luckperms`: alle 15 Gruppen grün? Team eintragen: `/lp user <Name> parent add admin|moderator|supporter`, Tester: `parent add beta`

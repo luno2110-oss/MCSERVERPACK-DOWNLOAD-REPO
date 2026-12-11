@@ -72,6 +72,9 @@ public final class CrateService implements Listener {
     /** Block "welt;x;y;z" -> modus:id. */
     private final Map<String, String> places = new LinkedHashMap<>();
     private final Map<String, TextDisplay> labels = new HashMap<>();
+    /** Elemental-Modelle über den Kisten (v2.08): Ort -> Anzeige, Ort -> Blickrichtung (Grad). */
+    private final Map<String, ItemDisplay> models = new HashMap<>();
+    private final Map<String, Float> facing = new HashMap<>();
     private final Set<String> busy = new HashSet<>();
     private final Set<UUID> opening = new HashSet<>();
     /** Wer gerade wo eine Vorschau offen hat (für "Öffnen" aus der Vorschau). */
@@ -85,6 +88,13 @@ public final class CrateService implements Listener {
         for (String line : y.getStringList("orte")) {
             int cut = line.lastIndexOf(';');
             if (cut > 0) places.put(line.substring(0, cut), line.substring(cut + 1));
+        }
+        for (String line : y.getStringList("ausrichtung")) {
+            int cut = line.lastIndexOf(';');
+            try {
+                if (cut > 0) facing.put(line.substring(0, cut), Float.parseFloat(line.substring(cut + 1)));
+            } catch (NumberFormatException ignored) {
+            }
         }
         Bukkit.getScheduler().runTaskLater(plugin, this::spawnLabels, 40L);
     }
@@ -332,6 +342,9 @@ public final class CrateService implements Listener {
         if (places.remove(k) == null) return false;
         TextDisplay t = labels.remove(k);
         if (t != null) t.remove();
+        ItemDisplay md = models.remove(k);
+        if (md != null) md.remove();
+        facing.remove(k);
         save();
         return true;
     }
@@ -374,7 +387,8 @@ public final class CrateService implements Listener {
         if (c == null || cr == null) return;
         KeyService.KeyType t = plugin.keys().type(cr.key());
         String color = t == null ? "#F8D35A" : t.color();
-        TextDisplay d = c.getWorld().spawn(c.clone().add(0, 1.55, 0), TextDisplay.class, e -> {
+        boolean big = model(k, c, cr);
+        TextDisplay d = c.getWorld().spawn(c.clone().add(0, big ? 2.15 : 1.55, 0), TextDisplay.class, e -> {
             e.text(Msg.parse("<" + color + "><b>" + Msg.escape(cr.name()) + "</b></" + color + ">\n<gray>Rechtsklick: öffnen\n"
                     + "<gray>Linksklick: Inhalt"));
             e.setBillboard(Display.Billboard.CENTER);
@@ -388,6 +402,78 @@ public final class CrateService implements Listener {
     public void removeLabels() {
         labels.values().forEach(org.bukkit.entity.Entity::remove);
         labels.clear();
+        models.values().forEach(org.bukkit.entity.Entity::remove);
+        models.clear();
+    }
+
+    /**
+     * Modell der Kiste (v2.08, Elemental-Pack des Besitzers): crates.&lt;modus&gt;.&lt;id&gt;.modell = feuer|wasser|wind|erde|aus.
+     * Ohne Eintrag: Legendär Feuer, Episch Wasser, Selten Wind, Modus-Kiste (Farm, Kampf, Insel) Erde, sonst keins.
+     */
+    public String modelOf(Crate c) {
+        String v = plugin.getConfig().getString("crates." + c.mode() + "." + c.id() + ".modell");
+        if (v == null) v = switch (c.id()) {
+            case "legendaer" -> "feuer";
+            case "episch" -> "wasser";
+            case "selten" -> "wind";
+            case "farm", "kampf", "insel" -> "erde";
+            default -> "aus";
+        };
+        return switch (v.toLowerCase(Locale.ROOT)) {
+            case "feuer", "fire" -> "fire";
+            case "wasser", "water" -> "water";
+            case "wind" -> "wind";
+            case "erde", "earth" -> "earth";
+            default -> null;
+        };
+    }
+
+    /** Modell über die Kiste stellen; der Block wird unsichtbar (Barriere, bleibt anklickbar). True, wenn ein Modell steht. */
+    private boolean model(String k, Location c, Crate cr) {
+        ItemDisplay old = models.remove(k);
+        if (old != null) old.remove();
+        String el = plugin.getConfig().getBoolean("crates.modelle", true) ? modelOf(cr) : null;
+        Block b = c.getBlock();
+        if (el == null) {
+            if (b.getType() == org.bukkit.Material.BARRIER) b.setBlockData(blockOf(cr).createBlockData(), false);
+            return false;
+        }
+        if (!facing.containsKey(k)) {
+            float yaw = 0;
+            if (b.getBlockData() instanceof org.bukkit.block.data.Directional dir) yaw = yawOf(dir.getFacing());
+            facing.put(k, yaw);
+            save();
+        }
+        if (b.getType() != org.bukkit.Material.BARRIER) b.setType(org.bukkit.Material.BARRIER, false);
+        float yaw = facing.getOrDefault(k, 0f) + (float) plugin.getConfig().getDouble("crates.modell-drehung", 0);
+        float scale = (float) plugin.getConfig().getDouble("crates.modell-groesse", 1.0);
+        ItemStack it = new ItemStack(org.bukkit.Material.PAPER);
+        it.setData(io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL, net.kyori.adventure.key.Key.key("kuby", "crate/" + el + "_block"));
+        Location at = c.clone().add(0, 0.5, 0);
+        at.setYaw(yaw);
+        ItemDisplay d = c.getWorld().spawn(at, ItemDisplay.class, e -> {
+            e.setItemStack(it);
+            e.setItemDisplayTransform(ItemDisplay.ItemDisplayTransform.NONE);
+            e.setPersistent(false);
+            e.setRotation(yaw, 0);
+            e.setViewRange(1.5f);
+            if (Math.abs(scale - 1f) > 1e-3) {
+                e.setTransformation(new org.bukkit.util.Transformation(new org.joml.Vector3f(0, (scale - 1f) * 0.5f, 0),
+                        new org.joml.Quaternionf(), new org.joml.Vector3f(scale, scale, scale), new org.joml.Quaternionf()));
+            }
+        });
+        models.put(k, d);
+        return true;
+    }
+
+    private static float yawOf(org.bukkit.block.BlockFace f) {
+        return switch (f) {
+            case SOUTH -> 0f;
+            case WEST -> 90f;
+            case NORTH -> 180f;
+            case EAST -> -90f;
+            default -> 0f;
+        };
     }
 
     // =================================================================================================================
@@ -452,6 +538,7 @@ public final class CrateService implements Listener {
             dir.setFacing(p.getFacing().getOppositeFace());
         }
         at.setBlockData(d, false);
+        facing.put(key(at), yawOf(p.getFacing().getOppositeFace()));
         String err = set(at, c.mode(), c.id());
         if (err != null) {
             at.setType(org.bukkit.Material.AIR);
@@ -701,6 +788,9 @@ public final class CrateService implements Listener {
         List<String> lines = new ArrayList<>();
         places.forEach((k, v) -> lines.add(k + ";" + v));
         y.set("orte", lines);
+        List<String> dirs = new ArrayList<>();
+        facing.forEach((k, v) -> { if (places.containsKey(k)) dirs.add(k + ";" + v); });
+        y.set("ausrichtung", dirs);
         try {
             plugin.getDataFolder().mkdirs();
             y.save(file);
