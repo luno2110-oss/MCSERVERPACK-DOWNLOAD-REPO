@@ -8,7 +8,7 @@ def remaining_corrections(completed: int) -> int:
     """Return remaining attempts (0..3), rejecting negative counts."""
     if completed < 0:
         raise ValueError("Invalid count")
-    return max(0, 3 - completed + 1)
+    return max(0, 3 - completed)
 
 
 class TestBudget(unittest.TestCase):
