@@ -34,6 +34,9 @@ class Freigabe(unittest.TestCase):
     def test_fork_ignorieren(self):
         self.assertEqual(hc.entscheide(pr(head_repo="x/y"), CFG)["entscheidung"], "IGNORIEREN")
 
+    def test_repo_name_schreibweise_egal(self):
+        self.assertEqual(hc.entscheide(pr(head_repo=CFG["repo"].upper()), CFG)["entscheidung"], "WARTEN")
+
     def test_falscher_branch_ignorieren(self):
         self.assertEqual(hc.entscheide(pr(head_ref="main"), CFG)["entscheidung"], "IGNORIEREN")
 

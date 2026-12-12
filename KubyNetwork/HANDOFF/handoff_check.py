@@ -48,7 +48,7 @@ def freigabe_pruefen(pr, cfg):
         return "Autor '%s' nicht freigegeben" % pr.get("author")
     if not str(pr.get("head_ref", "")).startswith(cfg["branch_praefix"]):
         return "Branch nicht '%s…'" % cfg["branch_praefix"]
-    if pr.get("head_repo") != cfg["repo"]:
+    if str(pr.get("head_repo", "")).lower() != cfg["repo"].lower():  # GitHub liefert den aktuellen Repo-Namen, Schreibweise egal
         return "PR aus fremdem Repo/Fork"
     if not TASK_IM_TITEL.search(pr.get("title", "")):
         return "Titel ohne Aufgaben-ID [T-n]"

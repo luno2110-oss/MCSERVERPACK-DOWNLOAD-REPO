@@ -8,7 +8,7 @@ ohne neue Workflows.
 |---|---|
 | `config.json` | Freigabe-Label, erlaubte PR-Autoren, Branch-Präfix, verifizierter Review-Bot, Korrektur-Limit |
 | `handoff_check.py` | deterministische Entscheidung aus einem PR-Schnappschuss (nur Standardbibliothek, kein Netz) |
-| `tests/` | 22 Unit-Tests + Beispieldateien: `python3 -m unittest discover -s tests -v` |
+| `tests/` | 23 Unit-Tests + Beispieldateien: `python3 -m unittest discover -s tests -v` |
 | `ROUTINE_CLAUDE.md` | Prompt für die geplante Claude-Cloud-Routine |
 | `REVIEW_RULES_CODEX.md` | Regeln und feste Antwortmarke für Codex-Reviews |
 
