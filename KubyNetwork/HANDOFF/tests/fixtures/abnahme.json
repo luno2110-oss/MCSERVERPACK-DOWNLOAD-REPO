@@ -1,0 +1,22 @@
+{
+ "state": "open",
+ "merged": false,
+ "labels": [
+  "kuby-handoff"
+ ],
+ "author": "luno2110-oss",
+ "head_ref": "claude/t2-kisten",
+ "head_repo": "luno2110-oss/mcserverpack-download-repo",
+ "title": "[T-2] Kisten-Review",
+ "head_sha": "0123456789abcdef0123456789abcdef01234567",
+ "reviews": [
+  {
+   "id": 101,
+   "author": "chatgpt-codex-connector[bot]",
+   "author_type": "Bot",
+   "commit_id": "0123456789abcdef0123456789abcdef01234567",
+   "submitted_at": "2026-12-13T10:00:00Z",
+   "body": "Befunde siehe unten.\nKUBY-REVIEW: APPROVE TASK=T-2 SHA=0123456"
+  }
+ ]
+}
