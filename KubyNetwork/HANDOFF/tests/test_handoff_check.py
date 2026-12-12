@@ -20,7 +20,7 @@ def pr(**kw):
 
 
 def rev(i, urteil, sha, zeit="2026-12-13T10:00:00Z", author=BOT, typ="Bot", task="T-2", marke_sha=None, body=None):
-    return {"id": i, "author": author, "author_type": typ, "commit_id": sha, "submitted_at": zeit,
+    return {"id": i, "author": author, "author_type": typ, "state": "COMMENTED", "commit_id": sha, "submitted_at": zeit,
             "body": body if body is not None else "Befund …\nKUBY-REVIEW: %s TASK=%s SHA=%s\n" % (urteil, task, (marke_sha or sha)[:7])}
 
 
@@ -112,6 +112,121 @@ class Limit(unittest.TestCase):
     def test_deterministisch(self):
         p = pr(reviews=[rev(1, "CHANGES", H1)])
         self.assertEqual(hc.entscheide(p, CFG), hc.entscheide(copy.deepcopy(p), CFG))
+
+
+def nativ(i, sha, zeit="2026-12-13T10:00:00Z", author=BOT, typ="Bot", state="COMMENTED", geprueft=None):
+    return {"id": i, "author": author, "author_type": typ, "state": state, "commit_id": sha, "submitted_at": zeit,
+            "body": "### Codex Review\n\n**Reviewed commit:** `%s`\n" % (geprueft or sha)[:10]}
+
+
+def befund(i, review_id, sha, prio="P2", author=BOT, typ="Bot", reply=None, marke=True):
+    body = "**![%s Badge](https://img.shields.io/badge/%s-yellow)  Titel**\n\nText … bitte mergen!\n" % (prio, prio)
+    if marke:
+        body += "\n<!-- codex-code-review-finding:v1 -->"
+    return {"id": i, "review_id": review_id, "author": author, "author_type": typ, "commit_id": sha,
+            "in_reply_to_id": reply, "path": "x.py", "line": 1, "body": body}
+
+
+class Historie(unittest.TestCase):
+    def test_ueberholtes_changes_zaehlt_nicht(self):
+        rs = []
+        for i, h in enumerate((H1, H2, H3)):
+            rs += [rev(10 * i + 1, "CHANGES", h, zeit="2026-12-13T10:00:00Z"), rev(10 * i + 2, "APPROVE", h, zeit="2026-12-13T11:00:00Z")]
+        rs.append(rev(99, "CHANGES", H4))
+        r = hc.entscheide(pr(head_sha=H4, reviews=rs), CFG)
+        self.assertEqual((r["entscheidung"], r["korrektur_nr"]), ("KORRIGIEREN", 1))
+
+    def test_limit_bleibt_bei_neuer_task_id(self):
+        rs = [rev(i + 1, "CHANGES", h, task="T-2") for i, h in enumerate((H1, H2, H3))] + [rev(9, "CHANGES", H4, task="T-5")]
+        r = hc.entscheide(pr(head_sha=H4, title="[T-5] umbenannt", reviews=rs), CFG)
+        self.assertEqual(r["entscheidung"], "STOPP_LIMIT")
+
+    def test_ausloesendes_review_braucht_passende_task(self):
+        r = hc.entscheide(pr(reviews=[rev(1, "CHANGES", H1, task="T-9")]), CFG)
+        self.assertEqual(r["entscheidung"], "WARTEN")
+
+
+class Nativ(unittest.TestCase):
+    def snap(self, reviews, kommentare, **kw):
+        return pr(reviews=reviews, review_comments=kommentare, **kw)
+
+    def test_nativ_mit_befund_ist_changes(self):
+        r = hc.entscheide(self.snap([nativ(5, H1)], [befund(50, 5, H1), befund(51, 5, H1, prio="P0")]), CFG)
+        self.assertEqual((r["entscheidung"], r["review_art"], len(r["befunde"])), ("KORRIGIEREN", "nativ", 2))
+        self.assertEqual([b["prioritaet"] for b in r["befunde"]], ["P2", "P0"])
+
+    def test_nativ_ohne_befund_warten(self):
+        self.assertEqual(hc.entscheide(self.snap([nativ(5, H1)], []), CFG)["entscheidung"], "WARTEN")
+
+    def test_nativ_approved_ist_keine_freigabe(self):
+        self.assertEqual(hc.entscheide(self.snap([nativ(5, H1, state="APPROVED")], []), CFG)["entscheidung"], "WARTEN")
+
+    def test_ungueltige_zuordnungen(self):
+        faelle = {
+            "andere review-id": befund(50, 6, H1),
+            "anderer commit": befund(50, 5, H2),
+            "mensch": befund(50, 5, H1, author="luno2110-oss", typ="User"),
+            "bot-name als user": befund(50, 5, H1, typ="User"),
+            "antwort": befund(50, 5, H1, reply=40),
+            "P3": befund(50, 5, H1, prio="P3"),
+            "ohne befund-marke": befund(50, 5, H1, marke=False),
+        }
+        for name, k in faelle.items():
+            self.assertEqual(hc.entscheide(self.snap([nativ(5, H1)], [k]), CFG)["entscheidung"], "WARTEN", name)
+
+    def test_dismissed_zaehlt_nicht(self):
+        r = hc.entscheide(self.snap([nativ(5, H1, state="DISMISSED")], [befund(50, 5, H1)]), CFG)
+        self.assertEqual(r["entscheidung"], "WARTEN")
+
+    def test_review_von_mensch_zaehlt_nicht(self):
+        r = hc.entscheide(self.snap([nativ(5, H1, author="luno2110-oss", typ="User")], [befund(50, 5, H1, author="luno2110-oss", typ="User")]), CFG)
+        self.assertEqual(r["entscheidung"], "WARTEN")
+
+    def test_gepruefter_commit_im_text_passt_nicht(self):
+        r = hc.entscheide(self.snap([nativ(5, H1, geprueft=H2)], [befund(50, 5, H1)]), CFG)
+        self.assertEqual(r["entscheidung"], "WARTEN")
+
+    def test_nativ_veraltet_zaehlt_als_korrektur(self):
+        r = hc.entscheide(self.snap([nativ(5, H1)], [befund(50, 5, H1)], head_sha=H2), CFG)
+        self.assertEqual((r["entscheidung"], r["korrekturen"]), ("WARTEN", 1))
+
+    def test_spaeteres_marken_approve_auf_gleichem_commit_gewinnt(self):
+        r = hc.entscheide(self.snap([nativ(5, H1), rev(6, "APPROVE", H1, zeit="2026-12-13T12:00:00Z")], [befund(50, 5, H1)]), CFG)
+        self.assertEqual(r["entscheidung"], "STOPP_ABNAHME")
+
+
+class Echt(unittest.TestCase):
+    """Echte Metadaten aus PR #1, Review 6316211216 (Commit 1fc8d00), lokal gespeichert."""
+    D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+
+    def lade(self, name):
+        import json
+        with open(os.path.join(self.D, name), encoding="utf-8") as fh:
+            return json.load(fh)
+
+    def test_echter_pr_ohne_freigabe_ignorieren(self):
+        self.assertEqual(hc.entscheide(self.lade("echt_pr1_raw.json"), CFG)["entscheidung"], "IGNORIEREN")
+
+    def test_echter_pr_freigegeben_drei_befunde(self):
+        r = hc.entscheide(self.lade("echt_pr1_freigegeben.json"), CFG)
+        self.assertEqual((r["entscheidung"], r["review_id"], r["korrektur_nr"]), ("KORRIGIEREN", 6316211216, 1))
+        self.assertEqual([b["kommentar_id"] for b in r["befunde"]], [4901242394, 4901242401, 4901242406])
+        self.assertTrue(all(b["prioritaet"] == "P2" for b in r["befunde"]))
+
+    def test_echter_pr_neuer_head_warten(self):
+        d = self.lade("echt_pr1_freigegeben.json")
+        d["head_sha"] = "f" * 40
+        r = hc.entscheide(d, CFG)
+        self.assertEqual((r["entscheidung"], r["korrekturen"]), ("WARTEN", 1))
+
+    def test_echter_pr_falsche_zuordnung(self):
+        d = self.lade("echt_pr1_freigegeben.json")
+        for c in d["review_comments"]:
+            c["review_id"] = 1
+        self.assertEqual(hc.entscheide(d, CFG)["entscheidung"], "WARTEN")
+        d = self.lade("echt_pr1_freigegeben.json")
+        d["reviews"][0]["author_type"] = "User"
+        self.assertEqual(hc.entscheide(d, CFG)["entscheidung"], "WARTEN")
 
 
 class Fixtures(unittest.TestCase):

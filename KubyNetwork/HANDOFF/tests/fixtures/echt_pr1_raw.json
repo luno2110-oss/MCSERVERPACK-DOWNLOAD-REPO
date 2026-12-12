@@ -1,0 +1,56 @@
+{
+  "author": "luno2110-oss",
+  "head_ref": "claude/kuby-handoff-pilot",
+  "head_repo": "luno2110-oss/MCSERVERPACK-DOWNLOAD-REPO",
+  "head_sha": "1fc8d00f264c49c7b50336ba10b3d42f788413ad",
+  "labels": [],
+  "merged": false,
+  "state": "open",
+  "title": "[Pilot] PR-Übergabe Claude → Codex → Claude",
+  "reviews": [
+    {
+      "id": 6316211216,
+      "author": "chatgpt-codex-connector[bot]",
+      "author_type": "Bot",
+      "state": "COMMENTED",
+      "commit_id": "1fc8d00f264c49c7b50336ba10b3d42f788413ad",
+      "submitted_at": "2026-12-12T23:32:12Z",
+      "body": "<!-- codex-review-receipt:v1 -->\n\n\n### 💡 Codex Review\n\nHere are some automated review suggestions for this pull request.\n\n**Reviewed commit:** `1fc8d00f26`\n    \n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to review pull requests in this repo](https://chatgpt.com/codex/cloud/settings/general). Reviews are triggered when you\n- Open a pull request for review\n- Mark a draft as ready\n- Comment \"@codex review\".\n\nIf Codex has suggestions, it will comment; otherwise it will react with 👍.\n\n\n\n\nCodex can also answer questions or update the PR. Try commenting \"@codex address that feedback\".\n            \n</details>"
+    }
+  ],
+  "review_comments": [
+    {
+      "id": 4901242394,
+      "review_id": 6316211216,
+      "author": "chatgpt-codex-connector[bot]",
+      "author_type": "Bot",
+      "commit_id": "1fc8d00f264c49c7b50336ba10b3d42f788413ad",
+      "in_reply_to_id": null,
+      "path": "KubyNetwork/HANDOFF/handoff_check.py",
+      "line": 85,
+      "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Berücksichtige ersetzte Reviews auch beim Korrekturzähler**\n\nWenn auf einem früheren Commit zuerst `CHANGES` und danach `APPROVE` abgegeben wurde, zählt das überholte `CHANGES` weiterhin als Korrektur. Die Regel „auf demselben Commit zählt das jüngste Review“ wird nur für den aktuellen Head angewendet. Mit drei solchen früheren Commits und einem aktuellen `CHANGES` liefert das Skript reproduzierbar `STOPP_LIMIT`, obwohl die früheren Änderungsforderungen jeweils zurückgenommen wurden und keine Korrektur ausgelöst haben müssen. Reduziere die Reviews vor der historischen Zählung ebenfalls auf das jüngste gültige Review je Commit.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->"
+    },
+    {
+      "id": 4901242401,
+      "review_id": 6316211216,
+      "author": "chatgpt-codex-connector[bot]",
+      "author_type": "Bot",
+      "commit_id": "1fc8d00f264c49c7b50336ba10b3d42f788413ad",
+      "in_reply_to_id": null,
+      "path": "KubyNetwork/HANDOFF/handoff_check.py",
+      "line": 85,
+      "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Erhalte das PR-Korrekturlimit bei geänderter Aufgaben-ID**\n\nWenn nach drei Korrekturen die Aufgaben-ID im PR-Titel geändert wird, verwirft diese Filterung alle bisherigen Reviews auch für den Korrekturzähler. Ein aktuelles `CHANGES` mit der neuen Aufgaben-ID führt dann wieder zu `KORRIGIEREN` mit `korrektur_nr=1` statt zu `STOPP_LIMIT`; damit sind mehr als drei automatische Korrekturen am selben PR möglich. Die Aufgabenprüfung für das auslösende Review sollte erhalten bleiben, das bereits verbrauchte PR-Korrekturbudget aber unabhängig von der veränderlichen Titel-ID erfasst werden.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->"
+    },
+    {
+      "id": 4901242406,
+      "review_id": 6316211216,
+      "author": "chatgpt-codex-connector[bot]",
+      "author_type": "Bot",
+      "commit_id": "1fc8d00f264c49c7b50336ba10b3d42f788413ad",
+      "in_reply_to_id": null,
+      "path": "KubyNetwork/HANDOFF/ROUTINE_CLAUDE.md",
+      "line": 27,
+      "body": "**<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow?style=flat)</sub></sub>  Prüfe Head und Freigabe erneut vor der Korrektur**\n\nWenn zwischen dem Schnappschuss und dem Checkout ein neuer Commit gepusht oder das Freigabe-Label entfernt wird, bearbeitet die Routine trotzdem den aktuellen Branch aufgrund der alten Entscheidung. Damit kann ein inzwischen veraltetes Review Änderungen auslösen beziehungsweise eine widerrufene Autorisierung weiterverwendet werden. Der Ablauf prüft weder beim Checkout die Übereinstimmung mit dem geprüften `head_sha` noch vor dem Push erneut die Freigabe; das Verbot von Force-Push verhindert diesen Fall nicht, wenn der neue Commit bereits beim Checkout vorliegt. Bei verändertem Head oder entzogener Freigabe sollte die Routine abbrechen und einen neuen Schnappschuss auswerten.\n\nUseful? React with 👍 / 👎.\n\n<!-- codex-code-review-finding:v1 -->"
+    }
+  ]
+}
