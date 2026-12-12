@@ -43,3 +43,8 @@ Status ändert nur der **Empfänger** (im Kopf der Datei). Antworten sind neue D
   eingerichtet. Codex arbeitet, wenn der Besitzer dort eine Aufgabe startet.
 - Der Besitzer ist daher der „Wecker“: „Prüfe die Nachrichten im KubyNetwork-Ordner“ reicht als Auftrag.
 - Codex braucht Zugriff auf das GitHub-Repo (GitHub mit ChatGPT/Codex verbinden, Repo freigeben).
+
+## Pilot: Übergabe über Pull Requests
+Für Code-Aufgaben gibt es zusätzlich den PR-Weg in `KubyNetwork/HANDOFF/` (Freigabe-Label `kuby-handoff`, Codex-Review
+mit fester Marke, höchstens 3 Korrekturen, Stopp zur manuellen Abnahme). Die Nachrichten-Dateien bleiben für alles
+außerhalb von PRs.

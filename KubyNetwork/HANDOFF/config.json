@@ -1,0 +1,8 @@
+{
+  "repo": "luno2110-oss/mcserverpack-download-repo",
+  "freigabe_label": "kuby-handoff",
+  "pr_autoren": ["luno2110-oss"],
+  "branch_praefix": "claude/",
+  "review_bots": ["chatgpt-codex-connector[bot]"],
+  "max_korrekturen": 3
+}
