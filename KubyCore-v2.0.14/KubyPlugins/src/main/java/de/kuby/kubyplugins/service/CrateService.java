@@ -407,8 +407,9 @@ public final class CrateService implements Listener {
     }
 
     /**
-     * Modell der Kiste (v2.08, Elemental-Pack des Besitzers): crates.&lt;modus&gt;.&lt;id&gt;.modell = feuer|wasser|wind|erde|aus.
-     * Ohne Eintrag: Legendär Feuer, Episch Wasser, Selten Wind, Modus-Kiste (Farm, Kampf, Insel) Erde, sonst keins.
+     * Modell der Kiste (v2.08, Elemental-Pack des Besitzers): crates.&lt;modus&gt;.&lt;id&gt;.modell = feuer|wasser|wind|erde|gruen|rot|lila|aus.
+     * Ohne Eintrag: Legendär Feuer, Episch Wasser, Selten Wind, Modus-Kiste (Farm, Kampf, Insel) Erde, Vote Grün,
+     * Keyall Rot-Gold, Kosmetik Lila, sonst keins.
      */
     public String modelOf(Crate c) {
         String v = plugin.getConfig().getString("crates." + c.mode() + "." + c.id() + ".modell");
@@ -417,6 +418,9 @@ public final class CrateService implements Listener {
             case "episch" -> "wasser";
             case "selten" -> "wind";
             case "farm", "kampf", "insel" -> "erde";
+            case "vote" -> "gruen";
+            case "keyall" -> "rot";
+            case "kosmetik" -> "lila";
             default -> "aus";
         };
         return switch (v.toLowerCase(Locale.ROOT)) {
@@ -424,6 +428,9 @@ public final class CrateService implements Listener {
             case "wasser", "water" -> "water";
             case "wind" -> "wind";
             case "erde", "earth" -> "earth";
+            case "gruen", "grün", "pink", "pink_green" -> "pink_green";
+            case "rot", "gold", "red_golden" -> "red_golden";
+            case "lila", "purple", "purple_light_purple" -> "purple_light_purple";
             default -> null;
         };
     }

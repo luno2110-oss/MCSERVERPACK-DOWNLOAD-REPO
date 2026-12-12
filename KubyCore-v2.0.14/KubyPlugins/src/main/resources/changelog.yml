@@ -22,6 +22,7 @@ versionen:
         punkte:
           - "Neue Kisten-Modelle: Feuer (Legendär), Wasser (Episch), Wind (Selten)"
           - "Die Modus-Kisten Farm, Kampf und Insel kommen als Erd-Kiste"
+          - "Vote-Kiste grün, Keyall-Kiste rot-gold, Kosmetik-Kiste lila"
       - name: "Kisten-Modelle"
         farbe: grau
         admin: true

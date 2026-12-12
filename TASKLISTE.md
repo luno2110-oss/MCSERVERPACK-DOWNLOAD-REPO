@@ -451,6 +451,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Zweite Kisten-Reihe** (12.12., Zip des Besitzers): grün (Vote), rot-gold (Keyall), lila (Kosmetik) samt
+  Schlüsseln, aus .bbmodel umgewandelt (`tools/bbmodel_to_java.py`, Quellen in `tools/assets/crates_series`). Damit hat
+  jede Kiste ein Modell. Anders mit `crates.<modus>.<id>.modell: gruen|rot|lila`. Offen: im Spiel Größe prüfen.
 - [x] **Elemental-Kisten** (11.12., Modell-Pack des Besitzers): Erde, Feuer, Wasser, Wind samt Schlüsseln als Item-Modelle
   im Pack (`tools/build_crate_models.py`, Quelle `tools/assets/crates_elemental`, Aufruf in build_ui_pack;
   `kuby:crate/<element>_block|_key`). Die Kiste wird zur Barriere (anklickbar, unsichtbar), darüber das Modell als

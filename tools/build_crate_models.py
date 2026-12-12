@@ -14,6 +14,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "assets", "crates_elemental")
 ELEMENTS = ("earth", "fire", "water", "wind")
+# Zweite Reihe (Besitzer 12.12., aus .bbmodel umgewandelt mit tools/bbmodel_to_java.py, fertig in crates_series):
+# Vote grün, Keyall rot-gold, Kosmetik lila
+SERIES_SRC = os.path.join(HERE, "assets", "crates_series")
+SERIES = ("pink_green", "red_golden", "purple_light_purple")
 
 
 def write(out):
@@ -37,6 +41,14 @@ def write(out):
             shutil.copyfile(os.path.join(SRC, "textures", src + ".png"), os.path.join(tdir, src + ".png"))
             with open(os.path.join(idir, "%s_%s.json" % (el, part)), "w", encoding="utf-8") as fh:
                 json.dump({"model": {"type": "minecraft:model", "model": "kuby:crate/%s_%s" % (el, part)}}, fh)
+            n += 1
+    for name in SERIES:
+        for part in ("block", "key"):
+            base = "%s_%s" % (name, part)
+            shutil.copyfile(os.path.join(SERIES_SRC, base + ".json"), os.path.join(mdir, base + ".json"))
+            shutil.copyfile(os.path.join(SERIES_SRC, base + ".png"), os.path.join(tdir, base + ".png"))
+            with open(os.path.join(idir, base + ".json"), "w", encoding="utf-8") as fh:
+                json.dump({"model": {"type": "minecraft:model", "model": "kuby:crate/" + base}}, fh)
             n += 1
     return n
 
