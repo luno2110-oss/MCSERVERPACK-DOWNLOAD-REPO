@@ -12,7 +12,8 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
   Entscheidung Luca: 18 Uhr.** Taskliste angepasst. Die „19 Uhr“ im Hauptmenü gehören zum Tagespot (eigenes Feature).
 - ~~Glücksrad: Luca wollte „alle 6 h“, config steht auf 24 h. Gewollt?~~ **Geklärt 13.12.2026, Entscheidung Luca:
   alle 6 Stunden**, auch nach dem Hinweis auf seinen früheren Wunsch „krassere Preise, dafür 24 h“. Die Gewinne bleiben.
-  Umgestellt in config und Code, alte Server-Configs werden einmal umgestellt.
+  Umgestellt in config und Code, alte Server-Configs werden einmal umgestellt. Nach einem widersprüchlichen „24 h
+  lassen“ über den MASTER AGENT hat Luca hier im Chat noch einmal bestätigt: „6H bleibt und selbe Gewinne“.
 - ~~KubySkyblock: Ordner im Repo 1.2.0, Taskliste nennt Etappe 4 mit 1.3.0 – Versionsstand prüfen.~~ **Geklärt
   13.12.2026, Entscheidung Luca: 1.3.0** (steht so in `plugin.yml`). Der Ordnername `KubySkyblock-v1.2.0` bleibt
   vorerst, denn `build.yml` und `tools/i18n_extract.py` hängen daran. Umbenennen nur nach Absprache.
@@ -25,6 +26,9 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 - Kits-Inhalte, Möbel-/Pet-Listen und Casino-Tischlimits je Farbe stehen nur in der config (nicht abgeschrieben).
 
 ## Lektionen
+- 13.12.2026 – Weitergeleitete Antworten (MASTER AGENT) können veraltet sein oder Lucas direkter Antwort im Chat
+  widersprechen (Glücksrad: erst „6 Stunden“ hier, dann „24 h lassen“ weitergeleitet). Bei Widerspruch nichts
+  zurückbauen, sondern Luca direkt fragen. Seine Antwort im Chat gilt.
 - 13.12.2026 – Lücken-Fragen an Luca vollständig stellen: Die Glücksrad-Frage nannte nur den alten Wunsch „alle 6 h“,
   nicht den späteren „krassere Preise, dafür 24 h“. Vor dem Umsetzen einer Antwort die Taskliste auf spätere Wünsche
   zum selben Punkt prüfen.

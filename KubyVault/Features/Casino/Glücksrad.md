@@ -9,7 +9,7 @@ Zurück: [[Casino]]
 - VIP-Rechte: `group.legend`, `kuby.rank.legend`, `kuby.gluecksrad.vip`.
 - Grafik: `tools/build_wheel.py`. Fehler behoben: Stern in der Nabe (Textur-Regel 1.21.11).
 - Wünsche Luca: erst „ein Glücksrad alle 6 h“, in v2.07 dann „krassere Preise, dafür 24 h“. **Am 13.12.2026 entschieden:
-  alle 6 Stunden, Gewinne bleiben** (auf Rückfrage bestätigt). `stunden: 6` in allen drei Rädern. Bestehende
+  alle 6 Stunden, Gewinne bleiben** (auf Rückfrage bestätigt, nochmals: „6H bleibt und selbe Gewinne“). `stunden: 6` in allen drei Rädern. Bestehende
   Server-Configs stellt `WheelService.migrateHours` beim Start einmal von 24 auf 6 um (`gluecksrad.zeit-stand: 2`).
   Texte lesen den Wert aus der config, nur der Eintrag in `/hilfe` nennt „6 h“ fest.
 - Stand: Test im Spiel offen.
