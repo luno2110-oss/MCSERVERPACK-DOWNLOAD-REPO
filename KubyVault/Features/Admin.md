@@ -1,0 +1,18 @@
+# Admin (Kadmin, /kp, Team-Bereich)
+Zurück: [[🏠 Start]]
+
+- **`/kadmin`** (`kuby.admin`): Admin-Panel als Dialog (ohne Pack Truhe): Speichern, Config neu laden, Ankündigung,
+  Quiz, Universal-Schlüssel, Einstellungen, Shop, Preisliste, Kits, Beta-Feedback/Bugs (`/kadmin bugs`, `feedback`),
+  Warnungen, Wirtschafts-Protokoll, Spielerwerkzeuge, Sicherheit (Backups, Zweitkonto-Erkennung).
+- **`/kp`** (operativ): `welt`, `setspawn`, `setworld`, `create`, `edit` (Bearbeitungsmodus), `beta …`, `angel …`,
+  `event …`, `skyblock …`, `shop editor`, `modusnpc`, `deko`, `einfuehrung`, `heiraten`, `bank`, `backup
+  [liste|jetzt]`, `luckperms`, `bedrock`, `selftest`, `editor` (Config-Editor, v1.63), `befehle`.
+- **`/adminmodus`**: ADMIN über dem Namen, Fliegen, Godmode. **`/kubytest`**: Belastungstest (Klicks, Events).
+- **Team-Bereich** `/tb` (`/teambereich`, `/staff`): Kanäle (#allgemein, #moderation, #admin, #ankündigungen),
+  Meldungen aus `/report`, Tickets aus `/support`, Spieler-Akten, Kadmin-Reiter. Rollen über Rechte (siehe
+  [[Ränge und Kits]]). `/sc` Team-Chat.
+- **Casino-Admin** `/casino admin` siehe [[Casino]].
+- Backups: stündlich ZIP, 48 Stück + 1/Tag für 14 Tage.
+- Regel: neue Befehle müssen in `/befehle` stehen (HelpCommand-Prüfung).
+
+Verwandt: [[Befehle und Rechte]] · [[Server und Deploy]] · [[Beta]]

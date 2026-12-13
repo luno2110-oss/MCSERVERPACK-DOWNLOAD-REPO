@@ -4,6 +4,19 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+## Bekannte Lücken (13.12.2026, Vault-Ausbau – beim nächsten Mal klären)
+- Casino-Jackpot: config `draw-time: "18:00"`, Taskliste nennt teils 19 Uhr („entschieden: Jackpot um 19 Uhr“). Was gilt?
+- Glücksrad: Luca wollte „alle 6 h“, config steht auf 24 h. Gewollt?
+- KubySkyblock: Ordner im Repo 1.2.0, Taskliste nennt Etappe 4 mit 1.3.0 – Versionsstand prüfen.
+- Angelpass/Angelboost: ob noch aktiv, nicht geprüft.
+- Rang-Pets vollständig? DJ/DJ+-Rang (Technobunker): LuckPerms-Gruppe nicht in `luckperms.gruppen`.
+- Liste der Truhen-Menüs ohne eigene UI (Sell-Multiplikator, Wochenmeta …) fehlt noch.
+- Referenz-Clips (Angeln.Casino.zip) – in welchem Release sie liegen, nicht geprüft.
+- Lucas Chat-Wünsche nur aus der Taskliste übernommen; die alte Sitzung wurde nur am Ende gelesen (sparsam).
+- Kits-Inhalte, Möbel-/Pet-Listen und Casino-Tischlimits je Farbe stehen nur in der config (nicht abgeschrieben).
+
+## Lektionen
+- 13.12.2026 – Vault: Wünsche des Besitzers stehen in TASKLISTE.md direkt am Punkt („Wunsch des Besitzers“ + Zitat) – das ist die günstigste Quelle, nicht der Chat. Werte immer gegen config.yml prüfen, die Taskliste ist manchmal älter.
 - 13.12.2026 – Repo bleibt öffentlich: Spieler laden das Grafik-Pack von GitHub-Releases; privat würde das Pack brechen
   und Actions-Minuten begrenzen. Privates nur in gitignorierten Ordnern, vor Commits `tools/check_public.py`.
 - 13.12.2026 – Codex liefert Reviews als native GitHub-Reviews mit Inline-Befunden (P0–P2), nicht mit eigener Marke.

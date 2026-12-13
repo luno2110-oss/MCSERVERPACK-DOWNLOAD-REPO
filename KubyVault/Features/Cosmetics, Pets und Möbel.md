@@ -1,0 +1,27 @@
+# Cosmetics, Pets und Möbel
+Zurück: [[🏠 Start]]
+
+## Cosmetics
+- `/cosmetics`: Dialog mit Reitern Hüte, Trails, Teleport, im SMP Kill-Effekte; „Haustiere ›“. Daten je Modus.
+- config `cosmetics` (Format `id;TYP;modell;Name;SELTENHEIT;WÄHRUNG;Preis;…`): **45 Hüte, 27 Trails, 10 Teleport-
+  Effekte, 8 Kill-Effekte**. Preise Juwelen 30 (Common) / 60 (Rare) / 100 (Epic), manche nur aus Kisten (CRATE),
+  Beta-Abzeichen Währung BETA. Dazu `cosmetics-casino`, `cosmetics-modes`.
+- Event-Hüte: Rentiergeweih, Hasenohren, Herz-Haarreif, Kleeblatt-Haarreif.
+- Grafik: `tools/build_hats.py`, `build_trail_icons.py`, `tools/assets/trails`. Neue Hüte brauchen den vollen
+  Pack-Build für das Menü-Icon (sonst Stern).
+- Luca: „Cosmetics überarbeiten“ – wartet auf Blender-Skill (offen).
+
+## Pets
+- `/pet` (nur Survival): 49 Haustiere in 5 Seltenheiten (Juwelenshop), Bild im Spiel zum Betrachter gedreht, folgen
+  dem Besitzer, unverwundbar. Rang-Pets (Ozelot, Eisbär … ungeprüft vollständig), Farmpass-Monats-Pets.
+- Grafik `tools/build_pets.py`. Daten `pets.yml` (KubySurvival).
+
+## Möbel
+- 168 Möbel in 7 Reitern als 3D-Modelle aus Vanilla-Texturen (`tools/build_furniture.py`, Modelle
+  `tools/furniture_models.py`, Vergleich `--sheet`), Kauf im Survival-Juwelenshop, `/moebel`, Sitzen auf Stühlen.
+  Casino-Möbel frei platzierbar (190 Stück).
+
+## Stand
+- In der Beta **gesperrt** (Cosmetics, Möbel, Pets). Test im Spiel offen.
+
+Verwandt: [[Shops und Währungen]] · [[Beta]] · [[Grafik-Stil]]

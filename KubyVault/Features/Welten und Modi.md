@@ -1,7 +1,27 @@
 # Welten und Modi
-Zurück: [[🏠 Start]]
+Zurück: [[🏠 Start]] · Modi: [[SMP]] · [[Survival]] · [[Skyblock]]
 
-- Modi Hub, Survival, SMP, Skyblock; Inventar, Geld, Homes, Fortschritt je Modus getrennt.
-- Je Modus eine **leere Spawnwelt** (geschützt, ruhig) und eine **volle Terrain-Welt** zum Spielen (`/kp welt …`).
-- Deko-Schutz: Blätter verfallen nicht, Felder werden nicht zertrampelt (Spawnwelten, Hub, Regionen).
-- 12.12.: alle Welten ohne Backup zurückgesetzt (Wunsch Luca). Skyblock-Welt neu einrichten: `/kp skyblock einrichten`.
+## Mechanik
+- Modi **Hub (Lobby), SMP, Survival, Skyblock**. Getrennt je Modus: Inventar, Enderchest, Geld, XP, Homes, Abholbox,
+  Battlepass, Kosmetik, Kits, Tags, Teams, Freunde, Markt, Orders, Kopfgelder, Quests.
+- Grundsatz: **SMP = viel Geld, PvP · Survival = wenig Geld, ruhig, Farmen** (Ordnergruppe 6).
+- PvP nur in SMP und Skyblock (`pvp.modi`; Skyblock außer am Spawn), Survival und Lobby ohne Spielerschaden.
+- Befehle nur im passenden Modus (`modus-befehle`, z. B. `/battlepass` nur SMP, `/marry` und `/pet` nur Survival).
+- Je Modus eine **leere Spawnwelt** (`spawn_smp`, `spawn_survival`, geschützt, keine Mobs/Wetter/Hunger) und eine
+  **volle Terrain-Welt**. Kein Multiverse nötig. Weitere Welten: `farmwelt` (wöchentlich neu), `angelwelt`, Skyblock-
+  Welten (`skyblock_nether`, `skyblock_end`), Bauwelt.
+- **Deko bleibt**: kein Blätterzerfall, Ackerboden trocknet nicht aus (Spawnwelten, Hub, Kuby-Regionen;
+  `SpawnWorldListener`).
+- Hub: Kompass öffnet Modus-Wahl (Dialog mit 3 Karten), Sichtbarkeits-Farbstoff, Lobby-Items gesperrt, Modus-NPCs,
+  Hub-Editor (Border, Zeit, Wetter, Musik), Bearbeitungsmodus nur mit `kuby.hub.edit`.
+
+## Befehle
+- Spieler: `/modus [smp|survival|skyblock]`, `/hub`, `/smp`, `/survival`, `/spawn`, `/rtp`.
+- Admin: `/kp welt [einrichten|neu <name> leer|normal|tp|spawnwelt]`, `/kp setspawn`, `/kp setworld`, `/kp create`,
+  `/kp modusnpc setzen <modus> [skin] [Name]`, `/kp skyblock einrichten`, `/kp edit`.
+
+## Stand
+- 12.12.: alle Welten ohne Backup zurückgesetzt (Wunsch Luca). Offen: `/kp welt einrichten`, Spawns bauen,
+  Skyblock-Welt neu einrichten.
+
+Verwandt: [[Scoreboard und Info-Leiste]] · [[NPCs und Personal]] · [[Admin]]
