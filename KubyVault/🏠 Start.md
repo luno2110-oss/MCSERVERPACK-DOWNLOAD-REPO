@@ -15,6 +15,10 @@ Obsidian-Vault zum Projekt. Für Claude und Codex: **zuerst [[Offene Wünsche]] 
 - [[Entscheidungen]] – was festgelegt ist und warum
 - [[Arbeitsregeln]] – wie gearbeitet wird
 
+## Lernen
+- [[Lektionen]] – was gelernt wurde (nach jeder Aufgabe ergänzen)
+- [[Vorlieben]] – wie Luca arbeitet und was ihm gefällt
+
 ## Stil
 - [[Grafik-Stil]] · [[Referenzen]]
 

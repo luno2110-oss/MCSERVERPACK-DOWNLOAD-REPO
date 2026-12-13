@@ -1,0 +1,13 @@
+# Vorlieben von Luca
+Zurück: [[🏠 Start]]
+
+Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffällt** (auch aus Korrekturen).
+
+- Hasst Unfertiges: lieber etwas abschalten als halb fertig zeigen; auch rein technische Fenster sollen poliert sein.
+- Qualität vor Tempo, aber vor der Beta: Stabilität zuerst.
+- Liebt den Stil der Skyblock-Generator-Grafiken; Menüs sollen nicht alle gleich aussehen – variieren.
+- Manche Menüs lieber als „normale“ Truhen-UI mit eigener Icon-Leiste ([[Referenzen#Normale Menüs]]).
+- Will vor Uploads gefragt werden; Upload „machen wir separat“.
+- Achtet auf Kontingent: keine unnötigen Bilder/Übersichten, sparsam arbeiten.
+- Antworten auf Deutsch, verständlich, ohne Fachchinesisch.
+- Fragt nach, wenn etwas unklar ist – Aussagen klar begründen (Beispiel 13.12.: „die Kisten sehen die Tester sofort“).

@@ -37,6 +37,9 @@ Stil-Regeln (vom Besitzer, dazu die Messwerte in STYLE.md):
 
 ## Arbeitsablauf
 
+- **Vault pflegen (Besitzer: „mit der Zeit mit ihm lernen“):** vor einer Aufgabe die passenden Vault-Notizen lesen; danach
+  die betroffene Feature-Notiz aktualisieren und Neues in `KubyVault/Lernen/Lektionen.md` bzw. `Vorlieben.md` eintragen
+  (auch Korrekturen von Luca). Lücken, die beim Arbeiten auffallen, gleich schließen.
 - Wissensbasis: Obsidian-Vault `KubyVault/` (Start: `KubyVault/🏠 Start.md`, offene Wünsche: `KubyVault/Wünsche/Offene Wünsche.md`).
 - Repo ist öffentlich: vor jedem Commit `python3 tools/check_public.py`; Privates nur in gitignorierten Ordnern
   (`KubyVault/Privat/`, `Sitzungsverlauf/`), nie Zugangsdaten in Dateien.
