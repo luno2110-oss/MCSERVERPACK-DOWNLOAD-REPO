@@ -4,6 +4,9 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 13.12.2026 – Cloud-Sitzungen kommen nicht an Lucas PC (Remote Control bietet Cloud-Sitzungen dort keine Ordner an).
+  Arbeit direkt auf dem PC macht eine **lokale** Sitzung in der Desktop-App; dort koordiniert ein „MASTER AGENT“
+  Lucas Projekte. Vault auf dem PC: Repo per GitHub Desktop klonen, `KubyVault` als Vault öffnen, Obsidian-Git-Plugin.
 ## Bekannte Lücken (13.12.2026, Vault-Ausbau – beim nächsten Mal klären)
 - Casino-Jackpot: config `draw-time: "18:00"`, Taskliste nennt teils 19 Uhr („entschieden: Jackpot um 19 Uhr“). Was gilt?
 - Glücksrad: Luca wollte „alle 6 h“, config steht auf 24 h. Gewollt?
