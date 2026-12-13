@@ -12,4 +12,8 @@ Zurück: [[Casino]]
   alle 6 Stunden, Gewinne bleiben** (auf Rückfrage bestätigt, nochmals: „6H bleibt und selbe Gewinne“). `stunden: 6` in allen drei Rädern. Bestehende
   Server-Configs stellt `WheelService.migrateHours` beim Start einmal von 24 auf 6 um (`gluecksrad.zeit-stand: 2`).
   Texte lesen den Wert aus der config, nur der Eintrag in `/hilfe` nennt „6 h“ fest.
+- **Gold-Dreh** (jeder 7. Dreh der Serie oder für 200 Juwelen): `Wheel.doubled` verdoppelt Beträge, Schlüssel und
+  Booster-Minuten; Kosmetik/Titel nur den Ersatz-Betrag. Fix 13.12.2026 (Luca: „Gewinne werden gar nicht verdoppelt“):
+  Die Anzeige nannte überall den einfachen Feldnamen, jetzt `Wheel.goldLabel` („20.000 Chips (x2)“). Felder mit `+`
+  werden jetzt auch verdoppelt.
 - Stand: Test im Spiel offen.

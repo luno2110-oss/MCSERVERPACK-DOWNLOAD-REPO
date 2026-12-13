@@ -161,8 +161,84 @@ public final class Wheel {
 
     // ---------- Gold-Dreh und Ersatz ----------
 
-    /** Gewinn verdoppelt (Gold-Dreh): Beträge, Schlüssel-Anzahl, Booster-Minuten; Titel/Kosmetik: Ersatz-Betrag doppelt. */
+    /**
+     * Gewinn verdoppelt (Gold-Dreh): Beträge, Schlüssel-Anzahl, Booster-Minuten; Titel/Kosmetik: Ersatz-Betrag doppelt.
+     * Mehrere Gewinne mit + (z. B. booster:xp:2:60+sell:2:60) werden einzeln verdoppelt; ein Teil ohne eigene Art
+     * gehört zur Art davor (wie beim Auszahlen). Fix 13.12.2026: vorher blieben solche Felder unverdoppelt.
+     */
     public static String doubled(String prize) {
+        if (!prize.contains("+")) return doubledPart(prize);
+        StringBuilder out = new StringBuilder();
+        String kind = "";
+        for (String part : prize.split("\\+")) {
+            String t = part.trim();
+            String head = t.split(":")[0];
+            boolean own = isKind(head);
+            String d = doubledPart(own || kind.isEmpty() ? t : kind + ":" + t);
+            if (!own && !kind.isEmpty() && d.startsWith(kind + ":")) d = d.substring(kind.length() + 1);
+            if (own) kind = head;
+            if (out.length() > 0) out.append('+');
+            out.append(d);
+        }
+        return out.toString();
+    }
+
+    private static boolean isKind(String k) {
+        return switch (k) {
+            case "chips", "coins", "xp", "jewels", "key", "booster", "tag", "cosmetic" -> true;
+            default -> false;
+        };
+    }
+
+    /**
+     * Anzeige für einen Gold-Dreh (Fix 13.12.2026, Besitzer: „Gewinne werden gar nicht verdoppelt“): vorher stand überall
+     * der einfache Feldname („10.000 Chips“), obwohl das Doppelte ausgezahlt wurde. Jetzt der verdoppelte Betrag.
+     */
+    public static String goldLabel(Field f) {
+        String[] p = f.prize().split(":");
+        String top = f.name().toUpperCase(java.util.Locale.ROOT).startsWith("HAUPTGEWINN") ? "HAUPTGEWINN " : "";
+        try {
+            if (!f.prize().contains("+") && p.length >= 2) {
+                switch (p[0]) {
+                    case "chips" -> {
+                        return top + num(Long.parseLong(p[1].trim()) * 2) + " Chips (x2)";
+                    }
+                    case "coins" -> {
+                        return top + num(Long.parseLong(p[1].trim()) * 2) + " $ (x2)";
+                    }
+                    case "jewels" -> {
+                        return top + num(Long.parseLong(p[1].trim()) * 2) + " Juwelen (x2)";
+                    }
+                    case "xp" -> {
+                        return top + num(Long.parseLong(p[1].trim()) * 2) + " XP (x2)";
+                    }
+                    case "key" -> {
+                        int n = p.length > 2 ? Integer.parseInt(p[2].trim()) : 1;
+                        String name = f.name();
+                        if (name.startsWith(n + " ")) return (n * 2) + name.substring(String.valueOf(n).length()) + " (x2)";
+                        return "2x " + name;
+                    }
+                    case "booster" -> {
+                        return f.name() + ", doppelt so lange";
+                    }
+                    case "cosmetic", "tag" -> {
+                        return f.name();
+                    }
+                    default -> {
+                    }
+                }
+            }
+        } catch (RuntimeException ignored) {
+            // falsch eingetragen: Feldname wie bisher
+        }
+        return f.name() + " (x2)";
+    }
+
+    private static String num(long v) {
+        return String.format(java.util.Locale.GERMANY, "%,d", v);
+    }
+
+    private static String doubledPart(String prize) {
         String[] p = prize.split(":");
         try {
             switch (p[0]) {

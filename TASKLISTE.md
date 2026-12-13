@@ -451,6 +451,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Glücksrad: Gold-Dreh doppelt** (13.12., Besitzer: „Gewinne werden gar nicht verdoppelt“, ungetestet im Spiel):
+  Ausgezahlt wurde schon das Doppelte (`Wheel.doubled`), aber Chat, Titel, Fenster, Bühne, Ansage und Gewinnerliste
+  zeigten den einfachen Feldnamen („GOLD-DREH: 10.000 Chips“). Jetzt `Wheel.goldLabel`: „20.000 Chips (x2)“,
+  „6 Selten-Keys (x2)“, „2x Legendär-Key“, Booster „doppelt so lange“. Dazu: Felder mit mehreren Gewinnen (`a+b`)
+  wurden gar nicht verdoppelt, jetzt jeder Teil. SELFTEST prüft beides
 - [x] **Glücksrad alle 6 h** (13.12., Besitzer: „Glücksrad alle 6 Stunden“, ungetestet im Spiel): `gluecksrad.<rad>.stunden`
   6 statt 24 für Casino, SMP und Skyblock, auch als Standard im Code und im Casino-Admin. Bestehende Server-Configs
   stellt `WheelService` beim Start einmal von 24 auf 6 um (`gluecksrad.zeit-stand: 2`, eigene Werte bleiben). Hilfe und

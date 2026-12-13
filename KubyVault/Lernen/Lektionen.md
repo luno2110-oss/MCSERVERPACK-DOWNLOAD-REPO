@@ -26,6 +26,9 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 - Kits-Inhalte, Möbel-/Pet-Listen und Casino-Tischlimits je Farbe stehen nur in der config (nicht abgeschrieben).
 
 ## Lektionen
+- 13.12.2026 – „Gewinn wird nicht verdoppelt“ kann auch heißen: Die Anzeige zeigt den einfachen Wert. Beim Glücksrad
+  wurde das Doppelte gezahlt, aber überall der Feldname angezeigt. Bei Bonus-Gewinnen immer auch prüfen, was der
+  Spieler sieht. Auf dem PC gibt es Java 25 und Maven: Reine Rechenklassen lassen sich mit kleinem Stub lokal testen.
 - 13.12.2026 – Weitergeleitete Antworten (MASTER AGENT) können veraltet sein oder Lucas direkter Antwort im Chat
   widersprechen (Glücksrad: erst „6 Stunden“ hier, dann „24 h lassen“ weitergeleitet). Bei Widerspruch nichts
   zurückbauen, sondern Luca direkt fragen. Seine Antwort im Chat gilt.

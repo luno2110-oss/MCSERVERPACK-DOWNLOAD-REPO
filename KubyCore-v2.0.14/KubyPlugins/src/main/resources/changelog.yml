@@ -22,6 +22,7 @@ versionen:
         punkte:
           - "Gratis-Dreh jetzt alle 6 statt alle 24 Stunden, in Casino, SMP und Skyblock"
           - "Legend: 3 Gratis-Drehs alle 6 Stunden"
+          - "Gold-Dreh zeigt jetzt den doppelten Gewinn an, z. B. 20.000 statt 10.000 Chips"
       - name: "Glücksrad"
         farbe: grau
         admin: true

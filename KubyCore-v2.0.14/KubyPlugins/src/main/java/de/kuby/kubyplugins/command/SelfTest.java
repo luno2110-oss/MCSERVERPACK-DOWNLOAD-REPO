@@ -1269,8 +1269,18 @@ final class SelfTest {
             }
             if (!"chips:20000".equals(de.kuby.kubyplugins.casino.Wheel.doubled("chips:10000"))
                     || !"key:selten:6".equals(de.kuby.kubyplugins.casino.Wheel.doubled("key:selten:3"))
-                    || !"booster:xp:2:120".equals(de.kuby.kubyplugins.casino.Wheel.doubled("booster:xp:2:60")))
+                    || !"booster:xp:2:120".equals(de.kuby.kubyplugins.casino.Wheel.doubled("booster:xp:2:60"))
+                    || !"booster:xp:2:120+sell:2:120".equals(de.kuby.kubyplugins.casino.Wheel.doubled("booster:xp:2:60+sell:2:60"))
+                    || !"chips:20000+key:selten:2".equals(de.kuby.kubyplugins.casino.Wheel.doubled("chips:10000+key:selten:1")))
                 we.add("Gold-Dreh verdoppelt falsch");
+            // Gold-Dreh zeigt den verdoppelten Gewinn an (Fix 13.12.2026), nicht den einfachen Feldnamen
+            if (!"20.000 Chips (x2)".equals(de.kuby.kubyplugins.casino.Wheel.goldLabel(
+                    new de.kuby.kubyplugins.casino.Wheel.Field(1, "chips:10000", "10.000 Chips")))
+                    || !"6 Selten-Keys (x2)".equals(de.kuby.kubyplugins.casino.Wheel.goldLabel(
+                    new de.kuby.kubyplugins.casino.Wheel.Field(1, "key:selten:3", "3 Selten-Keys")))
+                    || !"HAUPTGEWINN 2.000.000 Chips (x2)".equals(de.kuby.kubyplugins.casino.Wheel.goldLabel(
+                    new de.kuby.kubyplugins.casino.Wheel.Field(1, "chips:1000000", "HAUPTGEWINN 1.000.000 Chips"))))
+                we.add("Gold-Dreh zeigt den Gewinn nicht verdoppelt an");
             if (we.isEmpty()) ok[0]++;
             for (String e : we) fails.add("Glücksrad: " + e);
             plugin.getLogger().info("[Glücksrad] " + (we.isEmpty() ? "ok" : we.size() + " Fehler") + ", " + info);

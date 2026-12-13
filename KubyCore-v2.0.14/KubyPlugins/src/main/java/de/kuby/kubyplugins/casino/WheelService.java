@@ -1208,13 +1208,14 @@ public final class WheelService implements Placeable, Listener {
         int landed = Wheel.pointerField(end);
         String[] res = give(s.player, s.wheel, s.prize);
         String err = res[0];
-        String shown = (s.gold ? "GOLD-DREH: " : "") + (res[1] != null ? res[1] : s.field.name());
+        String label = res[1] != null ? res[1] : s.gold ? Wheel.goldLabel(s.field) : s.field.name();
+        String shown = (s.gold ? "GOLD-DREH: " : "") + label;
         testLast = s.target + ";" + landed + ";" + s.prize + ";" + (err == null ? "ok" : err);
         long value = Wheel.value(s.prize);
         boolean big = s.jackpot || value >= cfg().getLong("gluecksrad." + s.wheel + ".ansage-ab", 100_000);
         synchronized (this) {
             List<String> wl = winners.computeIfAbsent(s.wheel, k -> new ArrayList<>());
-            wl.add(0, s.name + ";" + (s.gold ? "★ " : "") + (res[1] != null ? res[1] : s.field.name()) + ";" + System.currentTimeMillis()
+            wl.add(0, s.name + ";" + (s.gold ? "★ " : "") + label + ";" + System.currentTimeMillis()
                     + ";" + (s.gold ? 1 : 0) + ";" + (s.jackpot ? 1 : 0));
             while (wl.size() > WINNERS) wl.remove(wl.size() - 1);
         }
@@ -1243,7 +1244,7 @@ public final class WheelService implements Placeable, Listener {
             boolean title = big || s.gold;
             if (title) {
                 p.showTitle(Title.title(Component.text(s.jackpot ? "HAUPTGEWINN!" : s.gold ? "GOLD-DREH!" : "GROSSER GEWINN!", TextColor.color(0xFFE870), TextDecoration.BOLD),
-                        Component.text(res[1] != null ? res[1] : s.field.name(), NamedTextColor.WHITE),
+                        Component.text(label, NamedTextColor.WHITE),
                         Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(2500), Duration.ofMillis(600))));
             }
             if (s.jackpot) Sfx.play(plugin, p, Sfx.Kind.JACKPOT);
