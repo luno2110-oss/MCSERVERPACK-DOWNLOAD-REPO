@@ -21,6 +21,7 @@ versionen:
         farbe: blau
         punkte:
           - "Der Wumpus an der Discord-Statue bewegt sich jetzt: er wippt, wackelt mit den Ohren und winkt"
+          - "Die Blätter über seinem Kopf sind jetzt auch von unten zu sehen"
   - id: "2026-12-13c"
     datum: "13.12.2026"
     titel: "Neues Bug-Fenster"

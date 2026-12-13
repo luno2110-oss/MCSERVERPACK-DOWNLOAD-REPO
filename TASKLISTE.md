@@ -458,6 +458,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   bewegt sie alle 2 Ticks nach der Animation (Blockbench-Regeln, Catmull-Rom, Schleife mit weichem Übergang, nur
   bei Spielern im Umkreis von 64 Blöcken). Bestehende Statuen werden beim Laden umgestellt. SELFTEST rechnet die
   Matrizen gegen die Kontrollwerte aus dem Python-Skript nach. Changelog 2026-12-13d
+  - [x] Blätter über dem Kopf von unten texturiert (Besitzer: „nur von oben Textured“): Die Unterseiten zeigten im
+    Modell auf leere Stellen der Textur, jetzt auf dasselbe Blatt (gespiegelt), in `wumpus.bbmodel` selbst behoben
 - [x] **Bug-Fenster poliert** (13.12., Besitzer: „ich hasse unfertige Dinge“; im Spiel prüft der Besitzer selbst):
   `/bug` mit gleichem Kopf auf jeder Seite (Käfer, Titel, deine Juwelen) und vier Reitern. **Melden**: kurzer Kopf,
   damit es mit den Eingaben ohne Scrollen passt (vorher scrollte es). **Meine Bugs**: Karten mit Farbstreifen,
