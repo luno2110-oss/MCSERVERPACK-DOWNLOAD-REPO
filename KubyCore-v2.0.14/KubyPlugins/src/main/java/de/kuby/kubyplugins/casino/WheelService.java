@@ -55,7 +55,7 @@ import java.util.UUID;
 /**
  * Glücksräder (v2.07, Wunsch des Besitzers: „ein stehendes großes Rad mit Lichteffekten und SFX, die Nadel bewegt sich
  * mit, alles interaktiv, damit man wiederkommen möchte“, Gewinne größer, dafür alle 24 h; dazu ein Rad für SMP als
- * Fenster).
+ * Fenster). Seit 13.12.2026 (Besitzer): Gratis-Dreh alle 6 h.
  *
  * <ul>
  *   <li><b>casino</b>: das große Rad auf der Bühne im Casino (WheelStage, Rechtsklick) und dasselbe Rad als Fenster
@@ -181,6 +181,7 @@ public final class WheelService implements Placeable, Listener {
 
     public WheelService(KubyPlugins plugin) {
         this.plugin = plugin;
+        migrateHours();
         this.file = new File(plugin.getDataFolder(), "gluecksrad.yml");
         this.tag = new NamespacedKey(plugin, "gluecksrad");
         this.click = new NamespacedKey(plugin, "gluecksrad_click");
@@ -311,8 +312,23 @@ public final class WheelService implements Placeable, Listener {
         return Wheel.fields(cfg(), wheel);
     }
 
+    /**
+     * Besitzer 13.12.2026: Gratis-Dreh alle 6 statt 24 Stunden. Bestehende Server-Configs stehen noch auf 24; einmal
+     * umstellen (nur Räder, die noch den alten Standard 24 haben, eigene Werte bleiben), danach zeit-stand 2.
+     */
+    private void migrateHours() {
+        FileConfiguration c = cfg();
+        if (c.getInt("gluecksrad.zeit-stand", 1) >= 2) return;
+        for (String w : List.of(Wheel.CASINO, Wheel.SMP, Wheel.SKYBLOCK)) {
+            String key = "gluecksrad." + w + ".stunden";
+            if (c.isSet(key) && c.getLong(key, 6) == 24) c.set(key, 6);
+        }
+        c.set("gluecksrad.zeit-stand", 2);
+        plugin.saveConfig();
+    }
+
     public long hours(String wheel) {
-        return Math.max(1, cfg().getLong("gluecksrad." + wheel + ".stunden", 24));
+        return Math.max(1, cfg().getLong("gluecksrad." + wheel + ".stunden", 6));
     }
 
     public long cooldownMs(String wheel) {

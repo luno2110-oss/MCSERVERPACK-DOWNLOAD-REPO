@@ -234,7 +234,7 @@ public final class MainScreen {
         // Glücksrad (v2.07): Survival (Casino-Rad) und SMP; in eine Reihe mit freiem Platz, damit das Menü nicht wächst
         if (plugin.wheel() != null && plugin.wheel().wheelFor(p) != null) {
             String wn = plugin.wheel().wheelFor(p);
-            Tile wheel = new Tile("Glücksrad", "Alle 24 h gratis drehen, Serie bis zum Gold-Dreh", KitData.Icon.ROULETTE_WHEEL,
+            Tile wheel = new Tile("Glücksrad", "Alle " + plugin.wheel().hours(wn) + " h gratis drehen, Serie bis zum Gold-Dreh", KitData.Icon.ROULETTE_WHEEL,
                     art("Glücksrad"), go(pl -> plugin.wheel().open(pl)), plugin.wheel().left(wn, p.getUniqueId()) == 0);
             if (smp || daily.size() % 4 != 0) daily.add(wheel);
             else if (mine.size() % 4 != 0) mine.add(wheel);

@@ -566,8 +566,9 @@ tags:
 gluecksrad:
   # Rechte für mehrere Gratis-Drehs (vip-drehs); ohne Liste gelten die Casino-VIP-Rechte (casino.vip.rank-permissions)
   vip-rechte: [group.legend, kuby.rank.legend, kuby.gluecksrad.vip]
+  zeit-stand: 2                 # intern: 2 = alte Server-Configs mit 24 h wurden einmal auf 6 h gestellt
   casino:
-    stunden: 24
+    stunden: 6                  # Gratis-Dreh alle so viele Stunden (Besitzer 13.12.2026: alle 6 h)
     serie-stunden: 48
     gold-dreh: 7
     vip-drehs: 3                # VIP/Legend (gluecksrad.vip-rechte): so viele Gratis-Drehs je Zeitraum
@@ -589,7 +590,7 @@ gluecksrad:
       - "3;key:legendaer:1;Legendär-Key"
       - "1;chips:1000000;HAUPTGEWINN 1.000.000 Chips"
   smp:
-    stunden: 24
+    stunden: 6                  # Gratis-Dreh alle so viele Stunden (Besitzer 13.12.2026: alle 6 h)
     serie-stunden: 48
     gold-dreh: 7
     vip-drehs: 3                # VIP/Legend (gluecksrad.vip-rechte): so viele Gratis-Drehs je Zeitraum
@@ -612,7 +613,7 @@ gluecksrad:
       - "1;coins:500000;HAUPTGEWINN 500.000 $"
   # Skyblock (v2.07): nur als Fenster (/gluecksrad in Skyblock), Gewinne gelten in Skyblock
   skyblock:
-    stunden: 24
+    stunden: 6                  # Gratis-Dreh alle so viele Stunden (Besitzer 13.12.2026: alle 6 h)
     serie-stunden: 48
     gold-dreh: 7
     vip-drehs: 3

@@ -451,6 +451,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Glücksrad alle 6 h** (13.12., Besitzer: „Glücksrad alle 6 Stunden“, ungetestet im Spiel): `gluecksrad.<rad>.stunden`
+  6 statt 24 für Casino, SMP und Skyblock, auch als Standard im Code und im Casino-Admin. Bestehende Server-Configs
+  stellt `WheelService` beim Start einmal von 24 auf 6 um (`gluecksrad.zeit-stand: 2`, eigene Werte bleiben). Hilfe und
+  Hauptmenü-Kachel nennen jetzt 6 h (Kachel liest den Wert aus der config). Serie (48 h), Gold-Dreh (jeder 7.) und
+  Gewinne unverändert; Legend 3 Drehs je 6 h. Changelog 2026-12-13b
 - [x] **Bug-Jäger-Bestenliste** (13.12.): Top 10 nach Juwelen im /bug-Fenster (Knopf „Bestenliste“) und als Hologramm
   (`/kp beta bestenliste hier|aus`, `beta.bestenliste-ort`). Beim offiziellen Start werden die Top 3 festgehalten und
   bekommen Titel „Epic Tester“, LuckPerms-Gruppe epic_tester und `beta.epic-tester-geld` (150.000) im aktuellen Modus.

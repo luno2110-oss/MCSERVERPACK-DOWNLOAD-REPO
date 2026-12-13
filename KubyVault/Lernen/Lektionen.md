@@ -10,8 +10,9 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 ## Bekannte Lücken (13.12.2026, Vault-Ausbau – beim nächsten Mal klären)
 - ~~Casino-Jackpot: config `draw-time: "18:00"`, Taskliste nennt teils 19 Uhr. Was gilt?~~ **Geklärt 13.12.2026,
   Entscheidung Luca: 18 Uhr.** Taskliste angepasst. Die „19 Uhr“ im Hauptmenü gehören zum Tagespot (eigenes Feature).
-- Glücksrad: Luca sagte am 13.12.2026 „alle 6 Stunden“. **Rückfrage offen:** Laut Taskliste (v2.07) wollte er später
-  „krassere Preise, dafür 24 h“, und die Gewinne sind auf 24 h ausgelegt. Erst nach seiner Antwort umstellen.
+- ~~Glücksrad: Luca wollte „alle 6 h“, config steht auf 24 h. Gewollt?~~ **Geklärt 13.12.2026, Entscheidung Luca:
+  alle 6 Stunden**, auch nach dem Hinweis auf seinen früheren Wunsch „krassere Preise, dafür 24 h“. Die Gewinne bleiben.
+  Umgestellt in config und Code, alte Server-Configs werden einmal umgestellt.
 - ~~KubySkyblock: Ordner im Repo 1.2.0, Taskliste nennt Etappe 4 mit 1.3.0 – Versionsstand prüfen.~~ **Geklärt
   13.12.2026, Entscheidung Luca: 1.3.0** (steht so in `plugin.yml`). Der Ordnername `KubySkyblock-v1.2.0` bleibt
   vorerst, denn `build.yml` und `tools/i18n_extract.py` hängen daran. Umbenennen nur nach Absprache.

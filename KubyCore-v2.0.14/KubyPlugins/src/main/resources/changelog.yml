@@ -13,6 +13,20 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13b"
+    datum: "13.12.2026"
+    titel: "Glücksrad öfter"
+    abschnitte:
+      - name: "Glücksrad"
+        farbe: gold
+        punkte:
+          - "Gratis-Dreh jetzt alle 6 statt alle 24 Stunden, in Casino, SMP und Skyblock"
+          - "Legend: 3 Gratis-Drehs alle 6 Stunden"
+      - name: "Glücksrad"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Server-Config wird beim Start einmal von 24 auf 6 h gestellt; eigene Werte bleiben"
   - id: "2026-12-13a"
     datum: "13.12.2026"
     titel: "Bug-Jäger"

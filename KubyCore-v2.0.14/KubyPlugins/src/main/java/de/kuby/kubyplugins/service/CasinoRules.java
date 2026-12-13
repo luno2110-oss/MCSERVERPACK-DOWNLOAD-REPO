@@ -94,7 +94,7 @@ public final class CasinoRules {
                         + " einmal gespielt hat, ist dabei, und einer gewinnt den ganzen Topf in Chips.",
                 "Im Casino läuft Musik. Bei DJ Mia oder mit /music suchst du dir Songs aus oder schaltest sie aus.",
                 "An der Losbude gibt es Rubbellose für Chips: aufdecken, drei gleiche Symbole gewinnen.",
-                "Am großen Glücksrad auf der Bühne drehst du alle " + plugin.getConfig().getLong("gluecksrad.casino.stunden", 24) + " Stunden einmal gratis:"
+                "Am großen Glücksrad auf der Bühne drehst du alle " + plugin.getConfig().getLong("gluecksrad.casino.stunden", 6) + " Stunden einmal gratis:"
                         + " Chips, Juwelen, Kisten-Schlüssel, Booster, ein Casino-Hut oder der Hauptgewinn. Jeder "
                         + plugin.getConfig().getInt("gluecksrad.casino.gold-dreh", 7) + ". Dreh in Folge ist ein Gold-Dreh (doppelt). /gluecksrad öffnet das Rad als Fenster.",
                 "Im Chip-Shop (an der Kasse oder /casino shop) gibt es für Chips Casino-Hüte, Effekte, Booster, Ränge und"
@@ -235,7 +235,7 @@ public final class CasinoRules {
                 subtitle = "Das große Rad auf der Bühne";
                 icon = de.kuby.kubyplugins.ui.KitData.Icon.CHIP_GOLD;
                 how = List.of(
-                        "Alle " + c.getLong("gluecksrad.casino.stunden", 24) + " Stunden drehst du einmal gratis, mit dem Legend-Rang "
+                        "Alle " + c.getLong("gluecksrad.casino.stunden", 6) + " Stunden drehst du einmal gratis, mit dem Legend-Rang "
                                 + c.getInt("gluecksrad.casino.vip-drehs", 3) + "-mal. Rechtsklick auf das Rad oder /gluecksrad.",
                         "Zu gewinnen: Chips, Juwelen, Kisten-Schlüssel, Booster, ein Casino-Hut oder der Hauptgewinn.",
                         "Serie: drehst du innerhalb von " + c.getLong("gluecksrad.casino.serie-stunden", 48) + " Stunden wieder, wächst sie. Jeder "
