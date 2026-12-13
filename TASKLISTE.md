@@ -451,6 +451,15 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Kisten-Modelle repariert** (13.12., Besitzer: „aktuelle Crate Models werden nicht angezeigt, welche die
+  angezeigt werden sind komplett fehlerhaft“): (1) Modelle und Schilder sind nicht gespeichert und wurden nur beim Start
+  gesetzt; entlud Minecraft den Bereich, waren sie weg und der Kisten-Block blieb eine unsichtbare Barriere. Jetzt setzt
+  `CrateService.restoreMissing` alle 2 s Fehlendes in geladenen Chunks neu. (2) Rot-gold (Keyall) und Lila (Kosmetik)
+  stammen aus Blockbench-Format „free“ (Mitte 0 statt 8) und hatten den Hitbox-Würfel im Modell: einen halben Block
+  versetzt und mit Streifen. `tools/bbmodel_to_java.py` verschiebt „free“-Modelle und lässt die Gruppe „hitbox“ weg;
+  beide Kisten und Schlüssel neu umgewandelt, im Blender-Render wie die Vorlage. Changelog 2026-12-13f
+  - [ ] Neue Kisten V5 (Sakura, Dragon, Royal, Chronos) mit Animationen (Kuby-V5.zip, Besitzer 13.12.)
+
 - [x] **Feinsteuerung für Größe und Position** (13.12., Besitzer: „Das ich die Größe und Position Präziser im Menü
   anpassen kann“, „Es gibt doch schon ein Menü beim Editor, ich würde sagen erweitere es einfach“): Neuer Baustein
   `ui/FineTune.java` (Schritt 0,01/0,05/0,1/0,5/1/5 Blöcke, Drehschritt 1°/5°/15°/90°, Größe „fein“ = ein Zehntel,

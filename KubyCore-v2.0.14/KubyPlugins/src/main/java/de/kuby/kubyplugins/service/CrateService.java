@@ -97,6 +97,31 @@ public final class CrateService implements Listener {
             }
         }
         Bukkit.getScheduler().runTaskLater(plugin, this::spawnLabels, 40L);
+        // Modelle und Schilder werden nicht gespeichert: Entlädt Minecraft den Bereich (niemand in der Nähe), sind sie
+        // weg und der Kisten-Block ist eine unsichtbare Barriere (Besitzer 13.12.: „Crate Models werden nicht
+        // angezeigt“). Alle 2 Sekunden neu setzen, was in geladenen Bereichen fehlt.
+        Bukkit.getScheduler().runTaskTimer(plugin, this::restoreMissing, 100L, 40L);
+    }
+
+    /** Fehlende Modelle und Schilder in geladenen Chunks neu setzen (nicht während einer Öffnung). */
+    private void restoreMissing() {
+        for (String k : new ArrayList<>(places.keySet())) {
+            if (busy.contains(k)) continue;
+            Location c = centerOf(k);
+            if (c == null || !c.getWorld().isChunkLoaded(c.getBlockX() >> 4, c.getBlockZ() >> 4)) continue;
+            TextDisplay t = labels.get(k);
+            ItemDisplay m = models.get(k);
+            boolean wantModel = plugin.getConfig().getBoolean("crates.modelle", true) && modelOfKey(k) != null;
+            if (t == null || !t.isValid() || (wantModel && (m == null || !m.isValid()))) label(k);
+        }
+    }
+
+    private String modelOfKey(String k) {
+        String v = places.get(k);
+        if (v == null) return null;
+        String[] p = v.split(":", 2);
+        Crate cr = p.length < 2 ? null : crate(p[0], p[1]);
+        return cr == null ? null : modelOf(cr);
     }
 
     /**

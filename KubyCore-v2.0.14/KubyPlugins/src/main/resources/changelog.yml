@@ -13,6 +13,15 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13f"
+    datum: "13.12.2026"
+    titel: "Kisten repariert"
+    abschnitte:
+      - name: "Kisten"
+        farbe: gold
+        punkte:
+          - "Die Kisten am Spawn verschwinden nicht mehr, wenn eine Weile niemand in der Nähe war"
+          - "Keyall-Kiste (rot-gold) und Kosmetik-Kiste (lila) sehen wieder richtig aus und stehen mittig auf ihrem Platz"
   - id: "2026-12-13e"
     datum: "13.12.2026"
     titel: "Feiner verschieben"

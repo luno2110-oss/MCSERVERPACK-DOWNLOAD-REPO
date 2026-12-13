@@ -28,5 +28,12 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Kisten-Menü]]
 
 ## Stand
 - Inhalt fertig; **im Spiel prüfen**: Größe/Ausrichtung der Modelle. Offen: Admin-Kisten-Menü (siehe Wunsch).
+- 13.12.2026 repariert: Modelle verschwanden, wenn der Bereich entladen wurde (nicht gespeichert, nur beim Start
+  gesetzt) → `restoreMissing` setzt sie alle 2 s neu. Rot-gold und Lila waren aus Blockbench-„free“ (Mitte 0) und mit
+  Hitbox-Würfel umgewandelt → `bbmodel_to_java.py` verschiebt jetzt und lässt „hitbox“ weg.
+- Prüfen ohne Spiel: `blender -b --python tools/preview3d/blender_render.py -- <modell> <textur|-> <bild.png>` zeigt
+  Fehler wie Streifen oder Versatz sofort.
+- **Neu (13.12.):** vier Kisten V5 von Luca (Kuby-V5.zip: Sakura, Dragon, Royal, Chronos), je ~600–700 Würfel, frei
+  gedreht (geht ab 1.21.11), sechs Animationen (shake, open, open_shaking, full, 360, idle). Noch nicht eingebaut.
 
 Verwandt: [[Shops und Währungen]] · [[Battlepass und Skypass]] · [[Kino-Engine]] · [[Cosmetics, Pets und Möbel]]

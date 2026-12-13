@@ -24,10 +24,28 @@ def convert(src, out_dir, name, display_from=None):
         fh.write(base64.b64decode(raw))
     els = []
     lo, hi = 99.0, -99.0
+    # Format „free“ (Besitzer 13.12.: rot-goldene und lila Kiste „komplett fehlerhaft“): Blockbench legt die Mitte auf
+    # 0, Java auf 8. Ohne Verschiebung stand die Kiste einen halben Block versetzt auf der Block-Ecke. Dazu den
+    # unsichtbaren Würfel der Gruppe „hitbox“ weglassen (gab im Spiel Streifen).
+    off = (8.0, 0.0, 8.0) if d.get("meta", {}).get("model_format") == "free" else (0.0, 0.0, 0.0)
+    skip = set()
+
+    def collect(node, inside):
+        if isinstance(node, str):
+            if inside:
+                skip.add(node)
+            return
+        hb = inside or node.get("name", "").lower() == "hitbox"
+        for ch in node.get("children", []):
+            collect(ch, hb)
+
+    for n in d.get("outliner", []):
+        collect(n, False)
     for e in d["elements"]:
-        if e.get("type", "cube") != "cube" or e.get("visibility") is False:
+        if e.get("type", "cube") != "cube" or e.get("visibility") is False or e.get("uuid") in skip:
             continue
-        frm, to = [round(v, 4) for v in e["from"]], [round(v, 4) for v in e["to"]]
+        frm = [round(v + off[i], 4) for i, v in enumerate(e["from"])]
+        to = [round(v + off[i], 4) for i, v in enumerate(e["to"])]
         lo, hi = min(lo, *frm, *to), max(hi, *frm, *to)
         el = {"from": frm, "to": to, "faces": {}}
         rot = e.get("rotation", [0, 0, 0])
@@ -36,7 +54,7 @@ def convert(src, out_dir, name, display_from=None):
             raise ValueError("%s: Würfel %s dreht um mehr als eine Achse" % (src, e.get("name")))
         if nz:
             i, a = nz[0]
-            el["rotation"] = {"angle": a, "axis": AXES[i], "origin": [round(v, 4) for v in e.get("origin", [8, 8, 8])]}
+            el["rotation"] = {"angle": a, "axis": AXES[i], "origin": [round(v + off[j], 4) for j, v in enumerate(e.get("origin", [0, 8, 0] if any(off) else [8, 8, 8]))]}
         for face, f in e.get("faces", {}).items():
             if f.get("texture") is None:
                 continue
