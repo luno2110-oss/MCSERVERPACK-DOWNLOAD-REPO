@@ -9,3 +9,16 @@ KubyCore-v2.0.14/KubyPlugins/src/main/resources/ui-pack.properties
 build/
 # Local secrets written by `elevenlabs onboard`
 /.env.local
+
+# Privates bleibt lokal (Besitzer 13.12.2026): nie ins öffentliche Repo
+KubyVault/Privat/
+KubyVault/Sitzungsverlauf/
+**/Sitzungsverlauf/
+*.privat.md
+*.private.*
+.env
+.env.*
+*secret*
+*credentials*
+*.key
+*.pem

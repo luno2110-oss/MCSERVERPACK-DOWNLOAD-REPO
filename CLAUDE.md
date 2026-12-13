@@ -37,6 +37,10 @@ Stil-Regeln (vom Besitzer, dazu die Messwerte in STYLE.md):
 
 ## Arbeitsablauf
 
+- Wissensbasis: Obsidian-Vault `KubyVault/` (Start: `KubyVault/🏠 Start.md`, offene Wünsche: `KubyVault/Wünsche/Offene Wünsche.md`).
+- Repo ist öffentlich: vor jedem Commit `python3 tools/check_public.py`; Privates nur in gitignorierten Ordnern
+  (`KubyVault/Privat/`, `Sitzungsverlauf/`), nie Zugangsdaten in Dateien.
+
 - Bei jedem Update für die Spieler: oben in `KubyCore-v2.0.14/KubyPlugins/src/main/resources/changelog.yml` eine neue
   Version mit den neuen Features eintragen (id größer als die vorige), sie erscheint dann beim Betreten. Nur
   Relevantes für Spieler; Admin-Themen (Befehle, Einrichtung, Casino-Admin) in einen Abschnitt mit `admin: true`, den
