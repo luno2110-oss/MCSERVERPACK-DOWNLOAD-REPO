@@ -6,9 +6,10 @@ Reihenfolge nach Absprache; vor jedem Punkt kurz mit Luca abstimmen.
 ## Beta-Vorbereitung
 Was für den Start noch fehlt, klärt Luca. Upload separat und nur mit Okay ([[Server und Deploy]]).
 
-## Wumpus-NPC: Animation fehlt (13.12.2026)
-Luca: „Die animation vom Wumpus NPC fehlt“. Prüfen, ob das Modell (`tools/assets/kuby_models/wumpus.bbmodel`) eine
-Animation hat und warum sie nicht läuft. Danach beheben oder melden, was fehlt. Kommt nach dem Bug-Fenster.
+## ~~Wumpus-NPC: Animation fehlt~~ (umgesetzt 13.12.2026, Luca prüft im Spiel)
+Luca: „Die animation vom Wumpus NPC fehlt“. Ursache: Das Modell hat eine Animation (3,3 s), die Statue war aber ein
+einziges starres Item-Modell. Jetzt besteht der Wumpus aus 13 Teilen, die der Server nach der Animation bewegt
+(Schleife mit weichem Übergang). Siehe [[NPCs und Personal]].
 
 ## Größe und Position präziser einstellen (13.12.2026)
 Luca: „Das ich die Größe und Position Präziser im Menü anpassen kann“. Vermutlich das NPC-Menü (z. B. Wumpus):

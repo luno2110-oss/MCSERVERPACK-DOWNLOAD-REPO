@@ -1288,6 +1288,19 @@ final class SelfTest {
             fails.add("Glücksrad: " + t);
         }
 
+        // Wumpus-Animation (13.12.2026): Java rechnet dieselben Teil-Matrizen wie build_wumpus.py, Schleife ohne Sprung
+        try (java.io.InputStream in = plugin.getResource(de.kuby.kubyplugins.service.WumpusRig.RESOURCE_PATH)) {
+            List<String> wu = new ArrayList<>();
+            if (in == null) wu.add("deco/wumpus_rig.json fehlt");
+            else wu.addAll(de.kuby.kubyplugins.service.WumpusRig.verify(de.kuby.kubyplugins.service.WumpusRig.load(in)));
+            if (plugin.discordStatue() != null && !plugin.discordStatue().animated()) wu.add("Animation nicht gestartet");
+            if (wu.isEmpty()) ok[0]++;
+            for (String e : wu) fails.add("Wumpus-Animation: " + e);
+            plugin.getLogger().info("[Wumpus] " + (wu.isEmpty() ? "ok" : wu.size() + " Fehler"));
+        } catch (Throwable t) {
+            fails.add("Wumpus-Animation: " + t);
+        }
+
         // Chip-Racks (v2.07): Gewinne werden in Rack-Chips zerlegt (größte zuerst, höchstens 10 Chips fürs Bild)
         try {
             long[] vals = {10, 50, 100, 500, 1_000, 5_000};

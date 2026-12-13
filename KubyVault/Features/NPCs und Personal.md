@@ -14,6 +14,11 @@ Zurück: [[🏠 Start]]
   (`/kp bank bankier`), **Nebenquest-Figuren** (Fischer Fritz, Bäuerin Berta, Schmied Bruno, Wächterin Wanda,
   Holzfäller Hans … 9 gesamt).
 - **Deko**: Discord-Statue Wumpus (`/kp deko discord`, `tools/build_wumpus.py`), Schwert im Stein.
+  - Wumpus bewegt sich seit 13.12.2026 nach Lucas Blockbench-Animation (`tools/assets/kuby_models/wumpus.bbmodel`):
+    Die gespeicherte Figur zeigt den Körper, 12 weitere Teile (Kopf, Arme, Beine, Ohren, Augen, Nase, Deko) entstehen
+    beim Laden und werden nicht gespeichert (`service/WumpusRig.java`, Daten `resources/deco/wumpus_rig.json`).
+    Bewegt wird nur, wenn ein Spieler im Umkreis von 64 Blöcken ist. Neue Animation in Blockbench → `build_wumpus.py`
+    neu laufen lassen (baut Teile und JSON).
 
 ## Dateien
 - `casino/CasinoNpc.java`, `DealerAnim.java`, `People.java`, `service/ModeNpcService.java`,

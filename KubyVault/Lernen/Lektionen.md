@@ -37,6 +37,13 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
   zum selben Punkt prüfen.
 - 13.12.2026 – Auf Lucas PC ist kein Python installiert. `tools/check_public.py` lässt sich lokal nicht starten.
   Nachgebildet wird es mit denselben Mustern in PowerShell, oder Luca installiert Python.
+  Für einzelne Pack-Skripte gibt es das Python aus Blender 5.3
+  (`C:\Program Files\Blender Foundation\Blender 5.3\5.3\python\bin\python.exe`, mit numpy, ohne Pillow). Skripte, die
+  keine Bilder schreiben, laufen damit, wenn ein kleiner PIL-Platzhalter vorn im Suchpfad liegt.
+- 13.12.2026 – Blockbench-Animationen: Die Keyframe-Drehung wird zur Ruhe-Drehung des Knochens addiert (Euler ZYX,
+  ohne Vorzeichenwechsel). Geprüft am Wumpus: Mit Vorzeichenwechsel überschlägt sich das Bein um bis zu 119°, ohne
+  tritt es 14–27° aus. Item-Modelle können sich nicht bewegen: Animierte Modelle als Teile je Knochen bauen und vom
+  Server mit Matrizen bewegen (`service/WumpusRig.java`, `tools/build_wumpus.py`).
 - 13.12.2026 – Vault: Wünsche des Besitzers stehen in TASKLISTE.md direkt am Punkt („Wunsch des Besitzers“ + Zitat) – das ist die günstigste Quelle, nicht der Chat. Werte immer gegen config.yml prüfen, die Taskliste ist manchmal älter.
 - 13.12.2026 – Repo bleibt öffentlich: Spieler laden das Grafik-Pack von GitHub-Releases; privat würde das Pack brechen
   und Actions-Minuten begrenzen. Privates nur in gitignorierten Ordnern, vor Commits `tools/check_public.py`.

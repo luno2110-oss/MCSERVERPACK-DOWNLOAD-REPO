@@ -691,6 +691,7 @@ public final class KubyPlugins extends JavaPlugin {
         if (betaBoard != null) betaBoard.shutdown();
         if (bugBounty != null) bugBounty.shutdown();
         if (modeNpcs != null) modeNpcs.shutdown();
+        if (discordStatue != null) discordStatue.shutdown();
         if (cinema != null) cinema.shutdown();
         if (displaySettings != null) displaySettings.shutdown();
         if (casinoBots != null) casinoBots.shutdown();

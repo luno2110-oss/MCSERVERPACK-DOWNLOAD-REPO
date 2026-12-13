@@ -49,10 +49,13 @@ public final class DiscordStatue implements Listener {
     private final KubyPlugins plugin;
     private final NamespacedKey key;
     private final Map<UUID, Long> lastClick = new HashMap<>();
+    /** Bewegt die Figur nach der Blockbench-Animation (Teile je Knochen, 13.12.2026). */
+    private final WumpusRig rig;
 
     public DiscordStatue(KubyPlugins plugin) {
         this.plugin = plugin;
         this.key = new NamespacedKey(plugin, "statue");
+        this.rig = new WumpusRig(plugin, key);
     }
 
     /** Stellt die Statue auf den Block, in dem feet liegt (Mitte); die Vorderseite zeigt nach yaw. */
@@ -85,12 +88,23 @@ public final class DiscordStatue implements Listener {
             prepare(e, group);
         });
         for (Entity e : List.of(figure, sign, hit)) plugin.displaySettings().markDeco(e);
+        rig.consider(figure);
     }
 
     private void prepare(Entity e, String group) {
         e.setPersistent(true);
         e.setSilent(true);
         e.getPersistentDataContainer().set(key, PersistentDataType.STRING, group);
+    }
+
+    /** Server aus: bewegte Teile entfernen (sie werden nicht gespeichert). */
+    public void shutdown() {
+        rig.shutdown();
+    }
+
+    /** Animation läuft (Daten geladen)? */
+    public boolean animated() {
+        return rig.active();
     }
 
     /** Entfernt die nächste Statue im Umkreis (alle drei Teile). False, wenn keine da ist. */

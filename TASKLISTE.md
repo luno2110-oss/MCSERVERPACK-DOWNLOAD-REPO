@@ -451,6 +451,13 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Wumpus-Animation** (13.12., Besitzer: „Die animation vom Wumpus NPC fehlt“): Das Blockbench-Modell hatte
+  eine Animation (3,3 s), die Statue war aber ein starres Item-Modell. `tools/build_wumpus.py` zerlegt den Wumpus
+  jetzt in 13 Teile (`kuby:deco/wumpus_<teil>`, je bewegtem Knochen eins) und schreibt Knochen und Keyframes nach
+  `resources/deco/wumpus_rig.json`. `service/WumpusRig.java` setzt die Teile an jede Statue (nicht gespeichert) und
+  bewegt sie alle 2 Ticks nach der Animation (Blockbench-Regeln, Catmull-Rom, Schleife mit weichem Übergang, nur
+  bei Spielern im Umkreis von 64 Blöcken). Bestehende Statuen werden beim Laden umgestellt. SELFTEST rechnet die
+  Matrizen gegen die Kontrollwerte aus dem Python-Skript nach. Changelog 2026-12-13d
 - [x] **Bug-Fenster poliert** (13.12., Besitzer: „ich hasse unfertige Dinge“; im Spiel prüft der Besitzer selbst):
   `/bug` mit gleichem Kopf auf jeder Seite (Käfer, Titel, deine Juwelen) und vier Reitern. **Melden**: kurzer Kopf,
   damit es mit den Eingaben ohne Scrollen passt (vorher scrollte es). **Meine Bugs**: Karten mit Farbstreifen,
