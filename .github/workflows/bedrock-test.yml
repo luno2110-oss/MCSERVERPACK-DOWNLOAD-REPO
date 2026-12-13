@@ -24,6 +24,8 @@ jobs:
           sparse-checkout: |
             tools/bedrocktest
             resourcepack/KubyUI/assets/kuby/items
+            resourcepack/KubyUI/assets/kuby/models/crate
+            resourcepack/KubyUI/assets/kuby/models/item/deco
 
       - uses: actions/setup-java@v4
         with:
