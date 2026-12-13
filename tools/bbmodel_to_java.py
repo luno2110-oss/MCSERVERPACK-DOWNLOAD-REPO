@@ -43,7 +43,10 @@ def _angles(r):
     return [round(math.degrees(v), 4) for v in (a, b, c)]
 
 
-def convert(src, out_dir, name, display_from=None):
+def convert(src, out_dir, name, display_from=None, keep=None, k_fixed=None, tex_name=None):
+    """keep: nur diese Würfel (UUIDs, für bewegliche Teile, tools/build_crate_rigs.py); k_fixed: Verkleinerung des
+    ganzen Modells (alle Teile gleich); tex_name: gemeinsame Textur der Teile."""
+    tex_name = tex_name or name
     with open(src, encoding="utf-8") as fh:
         d = json.load(fh)
     res = d.get("resolution", {"width": 16, "height": 16})
@@ -51,7 +54,7 @@ def convert(src, out_dir, name, display_from=None):
     tex = d["textures"][0]
     os.makedirs(out_dir, exist_ok=True)
     raw = tex["source"].split(",", 1)[1]
-    with open(os.path.join(out_dir, name + ".png"), "wb") as fh:
+    with open(os.path.join(out_dir, tex_name + ".png"), "wb") as fh:
         fh.write(base64.b64decode(raw))
     els = []
     lo, hi = 99.0, -99.0
@@ -113,10 +116,15 @@ def convert(src, out_dir, name, display_from=None):
                 if abs(r) > lim:
                     k = min(k, lim / abs(r))
 
+    if k_fixed is not None:
+        k = k_fixed
+
     def sc(v):
         return [round((x + off[i] - (0 if i == 1 else 8)) * k + (0 if i == 1 else 8), 4) for i, x in enumerate(v)]
     for e in d["elements"]:
         if e.get("type", "cube") != "cube" or e.get("visibility") is False or e.get("uuid") in skip:
+            continue
+        if keep is not None and e.get("uuid") not in keep:
             continue
         bf, bt, bo, rot = baked[e.get("uuid")]
         frm = sc(bf)
@@ -144,13 +152,13 @@ def convert(src, out_dir, name, display_from=None):
             els.append(el)
     if lo < -16 or hi > 32:
         raise ValueError("%s: Würfel außerhalb -16..32 (%.1f..%.1f), Java lehnt das Modell ab" % (src, lo, hi))
-    model = {"texture_size": [tw, th], "textures": {"0": "kuby:item/crate/" + name, "particle": "kuby:item/crate/" + name},
+    model = {"texture_size": [tw, th], "textures": {"0": "kuby:item/crate/" + tex_name, "particle": "kuby:item/crate/" + tex_name},
              "elements": els}
-    disp = d.get("display")
+    disp = d.get("display") if keep is None else None
     if not disp and display_from:
         with open(display_from, encoding="utf-8") as fh:
             disp = json.load(fh).get("display")
-    if disp:
+    if disp and keep is None:
         model["display"] = {k: {kk: vv for kk, vv in v.items() if kk in ("rotation", "translation", "scale")} for k, v in disp.items()}
     with open(os.path.join(out_dir, name + ".json"), "w", encoding="utf-8") as fh:
         json.dump(model, fh, separators=(",", ":"))

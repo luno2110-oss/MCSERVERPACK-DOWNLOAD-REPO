@@ -32,7 +32,10 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Kisten-Menü]]
 - Einstellungen: `crates.<modus>.<id>.modell`, `crates.modelle`, `crates.modell-groesse`, `crates.modell-drehung`.
 - Dateien: `tools/build_crate_models.py`, `tools/bbmodel_to_java.py`, Quellen `tools/assets/crates_elemental`,
   `tools/assets/crates_series`; Pack `kuby:crate/<element>_block|_key`.
-- Animationen (shake/open/jump) liegen in den .bbmodel, **noch nicht eingebaut**.
+- **Animationen (seit 13.12.2026):** alle 11 Modelle bewegen sich (`tools/build_crate_rigs.py` → Teile im Pack +
+  `resources/crates/rig_<modell>.json`, Plugin `service/CrateRigs.java` mit `RigData`). Ruhe: `idle` (nur V5),
+  Wackeln (`shake`) bei Spieler mit passendem Schlüssel in 5 Blöcken, `open` beim Öffnen. Aus mit
+  `crates.animationen: false`. Prüfen: `tools/preview3d/rig_preview.py` + `blender_render.py` (Teile-Liste).
 
 ## Kino-Szene
 - Für Juwelen-Schlüssel (episch, legendär, kosmetik) – **zur Beta aus** (`crates.cutscene.aktiv: false`), unfertig.

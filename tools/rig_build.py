@@ -146,16 +146,19 @@ def bone_matrices(bones, anim=None, t=None):
     return out
 
 
-def part_matrix(bones, offset, bone, anim, t):
+def part_matrix(bones, offset, bone, anim, t, k=1.0):
+    """k: Verkleinerung des Modells um (8, 0, 8) wie in bbmodel_to_java (Kisten über 32 hoch)."""
     if bone < 0:
         return np.eye(4)
-    s = np.diag([1 / 16, 1 / 16, 1 / 16, 1.0]) @ _m4(t=np.array(offset, dtype=float) - 8)
+    c = np.array([8.0, 0.0, 8.0])
+    s = (np.diag([1 / 16, 1 / 16, 1 / 16, 1.0]) @ _m4(t=c - 8) @ np.diag([k, k, k, 1.0])
+         @ _m4(t=np.array(offset, dtype=float) - c))
     a = bone_matrices(bones, anim, t)[bone]
     r = bone_matrices(bones)[bone]
     return s @ a @ np.linalg.inv(r) @ np.linalg.inv(s)
 
 
-def write_json(path, source, offset, bones, anims, parts, extra=None):
+def write_json(path, source, offset, bones, anims, parts, extra=None, k=1.0):
     """Rig-JSON fürs Plugin; Kontroll-Matrizen für drei Zeitpunkte jeder Animation (der Selbsttest rechnet nach)."""
     check = []
     for a in anims:
@@ -164,10 +167,10 @@ def write_json(path, source, offset, bones, anims, parts, extra=None):
             for p in parts:
                 if p["bone"] < 0:
                     continue
-                m = part_matrix(bones, offset, p["bone"], a, t)
+                m = part_matrix(bones, offset, p["bone"], a, t, k)
                 check.append({"anim": a["name"], "t": t, "part": p["name"],
                               "m": [round(float(x), 5) for x in m[:3, :].flatten()]})
-    out = {"source": source, "offset": list(offset), "bones": bones, "anims": anims, "parts": parts, "check": check}
+    out = {"source": source, "offset": list(offset), "k": k, "bones": bones, "anims": anims, "parts": parts, "check": check}
     out.update(extra or {})
     with open(path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

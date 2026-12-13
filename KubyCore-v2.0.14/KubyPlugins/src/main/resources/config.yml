@@ -1582,6 +1582,7 @@ crates:
   # beim Start die Kisten des Plugins (eigene, zusätzliche Kisten bleiben). Wer die Gewinne selbst ändert, lässt die
   # Zahl stehen.
   inhalt-version: 3
+  animationen: true          # Kisten bewegen sich (idle, Wackeln bei Schlüssel in der Nähe, Öffnen; Besitzer 13.12.2026)
   # Stand 3 (Besitzer 13.12.2026): SMP 10 Kisten, Survival 5, Skyblock 3. Diese Kisten des Plugins gibt es nicht mehr;
   # beim Übernehmen werden sie aus der config.yml gelöscht und ihre Plätze am Spawn geräumt.
   entfernt: [survival.farm, survival.kosmetik, skyblock.keyall, skyblock.selten, skyblock.episch, skyblock.kosmetik]

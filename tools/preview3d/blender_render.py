@@ -135,7 +135,13 @@ if is_bb:
         if isinstance(n, dict) and n.get("name") == "hitbox": continue
         walk(n, Matrix.Translation(Vector((8, 0, 8))))
 else:
-    for e in data["elements"]:
+    # Teile eines beweglichen Modells (tools/rig_preview.py): [{"model": Pfad, "m": 16 Zahlen in Modell-Einheiten}]
+    if isinstance(data, list):
+        pieces = [(json.load(open(p["model"], encoding="utf-8")), Matrix([p["m"][i * 4:i * 4 + 4] for i in range(4)])) for p in data]
+    else:
+        pieces = [(data, Matrix.Identity(4))]
+    for mdl, base in pieces:
+      for e in mdl.get("elements", []):
         m = Matrix.Identity(4)
         r = e.get("rotation")
         if r:
@@ -145,7 +151,7 @@ else:
             else:
                 eu = [r.get("x", 0), r.get("y", 0), r.get("z", 0)]
             m = rot_matrix(r["origin"], eu)
-        add_cube(e["from"], e["to"], e.get("faces", {}), m, (16, 16))
+        add_cube(e["from"], e["to"], e.get("faces", {}), base @ m, (16, 16))
 
 me = bpy.data.meshes.new("m")
 # Minecraft (x, y hoch, z) -> Blender (x, -z, y)

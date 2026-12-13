@@ -42,6 +42,8 @@ public final class RigData {
     record Check(String anim, double t, String part, double[] m) {}
 
     public final double[] offset;
+    /** Verkleinerung um (8, 0, 8) wie in tools/bbmodel_to_java.py (Kisten über 32 hoch), sonst 1. */
+    public final double k;
     public final List<Bone> bones = new ArrayList<>();
     public final List<Anim> anims = new ArrayList<>();
     public final List<Part> parts = new ArrayList<>();
@@ -51,6 +53,7 @@ public final class RigData {
 
     private RigData(JsonObject o) {
         offset = vec(o.getAsJsonArray("offset"));
+        k = o.has("k") ? o.get("k").getAsDouble() : 1.0;
         for (JsonElement el : o.getAsJsonArray("bones")) {
             JsonObject b = el.getAsJsonObject();
             bones.add(new Bone(b.get("name").getAsString(), b.get("parent").getAsInt(), vec(b.getAsJsonArray("origin")),
@@ -180,7 +183,8 @@ public final class RigData {
     /** Matrix eines Teils im Anzeige-Raum (Block, Mitte der Anzeige = Modell-Punkt 8, 8, 8). */
     public Matrix4d part(Matrix4d[] bones, int bone) {
         if (bone < 0) return new Matrix4d();
-        Matrix4d s = new Matrix4d().scale(1 / 16.0).translate(offset[0] - 8, offset[1] - 8, offset[2] - 8);
+        Matrix4d s = new Matrix4d().scale(1 / 16.0).translate(0, -8, 0).scale(k)
+                .translate(offset[0] - 8, offset[1], offset[2] - 8);
         return new Matrix4d(s).mul(bones[bone]).mul(new Matrix4d(rest[bone]).invert()).mul(new Matrix4d(s).invert());
     }
 
@@ -262,14 +266,13 @@ public final class RigData {
             return current;
         }
 
-        /** Animation starten; loop-Animationen laufen times-mal (0 = ohne Ende), andere einmal. */
+        /** Animation starten (null = Ruhe-Haltung); loop-Animationen laufen times-mal (0 = ohne Ende), andere einmal. */
         public void play(Anim a, double now, int times) {
-            if (a == null) return;
             from = sample(now);
             blendFrom = now;
             current = a;
             start = now;
-            until = a.loop() && times > 0 ? now + a.length() * times : a.loop() ? Double.MAX_VALUE : now + a.length();
+            until = a == null ? Double.MAX_VALUE : a.loop() && times > 0 ? now + a.length() * times : a.loop() ? Double.MAX_VALUE : now + a.length();
         }
 
         /** True, wenn die laufende Animation fertig ist (einmalige am Ende, Schleifen nach ihren Durchläufen). */

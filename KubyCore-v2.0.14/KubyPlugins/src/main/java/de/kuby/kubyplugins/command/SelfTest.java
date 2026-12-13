@@ -1312,6 +1312,23 @@ final class SelfTest {
             fails.add("Wumpus-Animation: " + t);
         }
 
+        // Kisten-Animationen (13.12.2026): alle 11 Rigs geladen, Rechnung wie tools/build_crate_rigs.py, Öffnen vorhanden
+        try {
+            List<String> cr = new ArrayList<>();
+            var all = plugin.crates().rigs().all();
+            if (all.size() != 11) cr.add(all.size() + " statt 11 Rigs geladen");
+            for (var e : all.entrySet()) {
+                for (String f : e.getValue().verify()) cr.add(e.getKey() + ": " + f);
+                if (e.getValue().anim("open") == null) cr.add(e.getKey() + ": keine Animation open");
+                if (e.getValue().body() == null) cr.add(e.getKey() + ": kein Körper-Teil");
+            }
+            if (cr.isEmpty()) ok[0]++;
+            for (String e : cr) fails.add("Kisten-Animation: " + e);
+            plugin.getLogger().info("[Kisten-Animation] " + (cr.isEmpty() ? "ok, " + all.size() + " Kisten" : cr.size() + " Fehler"));
+        } catch (Throwable t) {
+            fails.add("Kisten-Animation: " + t);
+        }
+
         // Feinsteuerung (13.12.2026): Zahlen mit Komma oder Punkt, Anzeige mit zwei Nachkommastellen, Schritt-Grenzen
         try {
             List<String> fe = new ArrayList<>();

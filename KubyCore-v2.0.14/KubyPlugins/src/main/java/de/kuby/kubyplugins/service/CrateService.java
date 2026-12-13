@@ -74,6 +74,8 @@ public final class CrateService implements Listener {
     private final Map<String, TextDisplay> labels = new HashMap<>();
     /** Elemental-Modelle über den Kisten (v2.08): Ort -> Anzeige, Ort -> Blickrichtung (Grad). */
     private final Map<String, ItemDisplay> models = new HashMap<>();
+    /** Bewegliche Kisten-Modelle (13.12.2026: Animationen der Elemental-, Serien- und V5-Kisten). */
+    private final CrateRigs rigs;
     private final Map<String, Float> facing = new HashMap<>();
     private final Set<String> busy = new HashSet<>();
     private final Set<UUID> opening = new HashSet<>();
@@ -83,6 +85,7 @@ public final class CrateService implements Listener {
     public CrateService(KubyPlugins plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "crates.yml");
+        this.rigs = new CrateRigs(plugin);
         upgradeContent();
         YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
         for (String line : y.getStringList("orte")) {
@@ -407,6 +410,7 @@ public final class CrateService implements Listener {
         if (t != null) t.remove();
         ItemDisplay md = models.remove(k);
         if (md != null) md.remove();
+        rigs.detach(k);
         facing.remove(k);
         save();
         return true;
@@ -480,7 +484,12 @@ public final class CrateService implements Listener {
         labels.values().forEach(org.bukkit.entity.Entity::remove);
         labels.clear();
         models.values().forEach(org.bukkit.entity.Entity::remove);
+        for (String k : models.keySet()) rigs.detach(k);
         models.clear();
+    }
+
+    public CrateRigs rigs() {
+        return rigs;
     }
 
     /**
@@ -528,6 +537,7 @@ public final class CrateService implements Listener {
     private boolean model(String k, Location c, Crate cr) {
         ItemDisplay old = models.remove(k);
         if (old != null) old.remove();
+        rigs.detach(k);
         String el = plugin.getConfig().getBoolean("crates.modelle", true) ? modelOf(cr) : null;
         Block b = c.getBlock();
         if (el == null) {
@@ -544,7 +554,10 @@ public final class CrateService implements Listener {
         float yaw = facing.getOrDefault(k, 0f) + (float) plugin.getConfig().getDouble("crates.modell-drehung", 0);
         float scale = (float) plugin.getConfig().getDouble("crates.modell-groesse", 1.0);
         ItemStack it = new ItemStack(org.bukkit.Material.PAPER);
-        it.setData(io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL, net.kyori.adventure.key.Key.key("kuby", "crate/" + el + "_block"));
+        boolean animated = rigs.has(el) && rigs.bodyModel(el) != null;
+        it.setData(io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL, animated
+                ? net.kyori.adventure.key.Key.key(rigs.bodyModel(el))
+                : net.kyori.adventure.key.Key.key("kuby", "crate/" + el + "_block"));
         Location at = c.clone().add(0, 0.5, 0);
         at.setYaw(yaw);
         ItemDisplay d = c.getWorld().spawn(at, ItemDisplay.class, e -> {
@@ -559,6 +572,7 @@ public final class CrateService implements Listener {
             }
         });
         models.put(k, d);
+        if (animated) rigs.attach(k, d, el, cr.mode(), cr.key(), scale);
         return true;
     }
 
@@ -676,6 +690,7 @@ public final class CrateService implements Listener {
         give(p, c, win);
         plugin.battlepass().count(id, "CRATE", 1, c.key().toUpperCase(java.util.Locale.ROOT));
         String k = key(block);
+        rigs.open(k);
         if (skip || busy.contains(k)) {
             announce(p, c, win);
             return;

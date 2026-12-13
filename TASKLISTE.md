@@ -467,7 +467,13 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [ ] Eigenes Modell je Kiste (18 verschiedene, Besitzer: „es ist wichtig das jede Crate ihr eigenes Model hat“):
     11 stehen, 7 Farbvarianten warten auf Lucas Freigabe (`tools/assets/crates_varianten`: SMP Vote, Keyall, Selten,
     Episch, Spawner, Skyblock Vote, Legendär); bis dahin zeigen diese das Grundmodell
-  - [ ] Animationen der V5-Kisten (idle, open) als Rig wie der Wumpus
+  - [x] **Kisten-Animationen** (13.12., Besitzer: „Alles Crates die es gibt elementials und die neuen haben
+    Animationen das auch intigrieren!“): alle 11 Modelle (4 Elemental, 3 Serie, 4 V5) als bewegliche Teile.
+    `tools/build_crate_rigs.py` baut Teile und `resources/crates/rig_<modell>.json`, `service/CrateRigs.java` spielt:
+    idle (V5) in Schleife, shake bei Spieler mit passendem Schlüssel in 5 Blöcken, open beim Öffnen. Schalter
+    `crates.animationen`. Geprüft: Teile in Pose gerendert = Blockbench-Vorlage; SELFTEST rechnet alle Rigs nach.
+    Prüfwerkzeug `tools/preview3d/rig_preview.py`. Changelog 2026-12-13j. Offen: Farbvarianten nutzen das Rig noch
+    nicht (kommen mit der Freigabe)
 
 - [x] **Kisten-Modelle repariert** (13.12., Besitzer: „aktuelle Crate Models werden nicht angezeigt, welche die
   angezeigt werden sind komplett fehlerhaft“): (1) Modelle und Schilder sind nicht gespeichert und wurden nur beim Start

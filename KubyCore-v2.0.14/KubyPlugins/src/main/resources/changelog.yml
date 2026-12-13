@@ -13,6 +13,17 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13j"
+    datum: "13.12.2026"
+    titel: "Kisten bewegen sich"
+    abschnitte:
+      - name: "Kisten"
+        farbe: gold
+        punkte:
+          - "Alle Kisten am Spawn sind jetzt animiert"
+          - "Hast du einen passenden Schlüssel und stehst davor, wackelt die Kiste"
+          - "Beim Öffnen springt der Deckel auf"
+          - "Drache, Royal, Chronos und Sakura bewegen sich auch im Stehen"
   - id: "2026-12-13i"
     datum: "13.12.2026"
     titel: "Neuer Wumpus"
