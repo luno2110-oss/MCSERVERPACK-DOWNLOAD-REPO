@@ -13,6 +13,15 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13k"
+    datum: "13.12.2026"
+    titel: "Lobby repariert"
+    abschnitte:
+      - name: "Lobby"
+        farbe: gruen
+        punkte:
+          - "Nach einem Neustart stirbt niemand mehr an der Weltgrenze der Lobby"
+          - "Wer außerhalb der Grenze steht, kommt automatisch zum Spawn"
   - id: "2026-12-13j"
     datum: "13.12.2026"
     titel: "Kisten bewegen sich"

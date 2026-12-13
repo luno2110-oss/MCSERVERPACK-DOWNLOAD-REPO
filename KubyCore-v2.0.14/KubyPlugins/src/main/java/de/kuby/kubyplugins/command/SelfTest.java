@@ -1312,6 +1312,27 @@ final class SelfTest {
             fails.add("Wumpus-Animation: " + t);
         }
 
+        // Hub-Weltgrenze (13.12.2026, Spieler starben nach Neustart an der Grenze): Spawn innen, kein Schaden, Grenze
+        // schrumpft nicht beim erneuten Anwenden
+        try {
+            org.bukkit.World hw = plugin.hubSettings().world();
+            if (hw != null) {
+                List<String> hb = new ArrayList<>();
+                double before = hw.getWorldBorder().getSize();
+                plugin.hubSettings().applyAll();
+                org.bukkit.WorldBorder wb = hw.getWorldBorder();
+                org.bukkit.Location sp = plugin.modes().spawnOf(de.kuby.kubyplugins.service.ModeService.HUB);
+                if (sp != null && sp.getWorld() != null && sp.getWorld().equals(hw) && !wb.isInside(sp)) hb.add("Spawn liegt außerhalb der Grenze");
+                if (wb.getDamageAmount() > 0) hb.add("Grenze macht Schaden");
+                if (before < 5.9e7 && wb.getSize() + 1e-6 < before) hb.add("Grenze geschrumpft: " + before + " → " + wb.getSize());
+                if (hb.isEmpty()) ok[0]++;
+                for (String e : hb) fails.add("Hub-Weltgrenze: " + e);
+                plugin.getLogger().info("[Hub-Grenze] " + (hb.isEmpty() ? "ok, " + (int) wb.getSize() : hb.size() + " Fehler"));
+            }
+        } catch (Throwable t) {
+            fails.add("Hub-Weltgrenze: " + t);
+        }
+
         // Kisten-Animationen (13.12.2026): alle 11 Rigs geladen, Rechnung wie tools/build_crate_rigs.py, Öffnen vorhanden
         try {
             List<String> cr = new ArrayList<>();

@@ -27,6 +27,7 @@ public final class HubEditorMenu extends GuiMenu {
             double next = h.border() + (e.isRightClick() ? -10 : 10);
             next = Math.max(20, Math.min(next, plugin.getConfig().getDouble("worldbuilder.max-size", 1000)));
             h.set("border-size", next);
+            if (h.world() != null) h.applyBorder(h.world(), true);
             h.applyAll();
             tick(p);
         });

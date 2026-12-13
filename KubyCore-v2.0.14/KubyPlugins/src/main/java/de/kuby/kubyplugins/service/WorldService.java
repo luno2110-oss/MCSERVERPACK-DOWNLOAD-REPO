@@ -305,6 +305,11 @@ public final class WorldService {
         if (size >= max) return false;
         double step = plugin.getConfig().getDouble("worldbuilder.step", 16);
         b.setSize(Math.min(max, size + 2 * step));
+        // Hub: gewachsene Grenze merken, damit sie nach einem Neustart bleibt (Besitzer 13.12.2026)
+        if (plugin.modes().isHub(w)) {
+            plugin.getConfig().set("hub-settings.border-size", b.getSize());
+            plugin.saveConfig();
+        }
         return true;
     }
 

@@ -23,5 +23,10 @@ Zurück: [[🏠 Start]] · Modi: [[SMP]] · [[Survival]] · [[Skyblock]]
 ## Stand
 - 12.12.: alle Welten ohne Backup zurückgesetzt (Wunsch Luca). Offen: `/kp welt einrichten`, Spawns bauen,
   Skyblock-Welt neu einrichten.
+- **13.12.2026 Hub-Weltgrenze repariert** (Luca: „nach einem Server Neustart wird die Worldboarder zurückgesetzt
+  Spieler Spawnen dort und sterben sofort“): `HubSettingsService.applyAll` setzte bei jedem Start die Größe auf
+  `hub-settings.border-size` (60) und ließ die Mitte bei 0/0. Jetzt `applyBorder`: nie kleiner als die aktuelle Grenze
+  (Wachsen beim Bauen wird in `hub-settings.border-size` gespeichert), Spawn immer innen (sonst Mitte auf den Spawn),
+  kein Grenz-Schaden im Hub, wer draußen steht, kommt alle 2 s zum Spawn. Nur der Hub-Editor setzt die Größe genau.
 
 Verwandt: [[Scoreboard und Info-Leiste]] · [[NPCs und Personal]] · [[Admin]]

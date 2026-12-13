@@ -40,16 +40,58 @@ public final class HubSettingsService {
         return Bukkit.getWorld(plugin.modes().worldOf(ModeService.HUB));
     }
 
-    /** Wendet alle Einstellungen auf die Hub-Welt an. */
+    /** Wendet alle Einstellungen auf die Hub-Welt an (die Weltgrenze wird dabei nicht verkleinert). */
     public void applyAll() {
         World w = world();
         if (w == null) return;
-        WorldBorder b = w.getWorldBorder();
-        b.setSize(border());
+        applyBorder(w, false);
         w.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, !timeLock());
         w.setGameRule(GameRule.DO_WEATHER_CYCLE, !weatherLock());
         w.setTime(time());
         applyWeather(w);
+    }
+
+    /**
+     * Weltgrenze des Hubs (Besitzer 13.12.2026: „nach einem Server Neustart wird die Worldboarder zurückgesetzt Spieler
+     * Spawnen dort und sterben sofort“). Früher setzte jeder Start die Größe auf hub-settings.border-size (60) und
+     * ließ die Mitte bei 0/0: eine beim Bauen gewachsene Grenze schrumpfte, und lag der Spawn außerhalb, starben die
+     * Spieler an der Grenze. Jetzt: Größe = die größere von Einstellung und aktueller Grenze (exact = genau die
+     * Einstellung, nur aus dem Hub-Editor), der Spawn liegt immer innen (sonst Mitte auf den Spawn), die Grenze
+     * macht im Hub keinen Schaden, und wer draußen steht, kommt zum Spawn ({@link #rescue}).
+     */
+    public void applyBorder(World w, boolean exact) {
+        WorldBorder b = w.getWorldBorder();
+        double size = exact ? border() : Math.max(border(), b.getSize() >= 5.9e7 ? 0 : b.getSize());
+        if (size < 20) size = 20;
+        org.bukkit.Location s = plugin.modes().spawnOf(ModeService.HUB);
+        if (s != null && s.getWorld() != null && s.getWorld().equals(w)) {
+            double half = size / 2.0 - 4;
+            org.bukkit.Location c = b.getCenter();
+            if (Math.abs(s.getX() - c.getX()) > half || Math.abs(s.getZ() - c.getZ()) > half) b.setCenter(s.getX(), s.getZ());
+        }
+        if (Math.abs(b.getSize() - size) > 1e-6) b.setSize(size);
+        if (!exact && size > border()) set("border-size", size);
+        b.setDamageAmount(0);
+        b.setDamageBuffer(0);
+        startRescue();
+    }
+
+    private org.bukkit.scheduler.BukkitTask rescueTask;
+
+    private void startRescue() {
+        if (rescueTask != null) return;
+        rescueTask = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            World w = world();
+            if (w != null) for (Player p : w.getPlayers()) rescue(p);
+        }, 40L, 40L);
+    }
+
+    /** Spieler außerhalb der Hub-Grenze zum Hub-Spawn bringen. */
+    public void rescue(Player p) {
+        World w = world();
+        if (w == null || !p.getWorld().equals(w) || w.getWorldBorder().isInside(p.getLocation())) return;
+        org.bukkit.Location s = plugin.modes().spawnOf(ModeService.HUB);
+        if (s != null && w.getWorldBorder().isInside(s)) p.teleport(s);
     }
 
     private void applyWeather(World w) {
