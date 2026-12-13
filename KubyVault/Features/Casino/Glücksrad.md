@@ -8,5 +8,7 @@ Zurück: [[Casino]]
   Goldener Zylinder, **Hauptgewinn 1.000.000 Chips** (Gewicht 1).
 - VIP-Rechte: `group.legend`, `kuby.rank.legend`, `kuby.gluecksrad.vip`.
 - Grafik: `tools/build_wheel.py`. Fehler behoben: Stern in der Nabe (Textur-Regel 1.21.11).
-- Wunsch Luca: „ein Glücksrad alle 6 h“ (später 24 h in config – ungeprüft, welcher Wert gewollt ist).
+- Wünsche Luca (Taskliste v2.07): erst „ein Glücksrad alle 6 h“, später „krassere Preise, dafür 24 h“. Die config
+  steht auf `stunden: 24` (Casino, SMP, Skyblock). Am 13.12.2026 sagte Luca „alle 6 Stunden“. **Rückfrage offen**, ob
+  das trotz der auf 24 h ausgelegten Gewinne gilt (siehe [[Lektionen]]). Der Code liest den Wert aus der config.
 - Stand: Test im Spiel offen.

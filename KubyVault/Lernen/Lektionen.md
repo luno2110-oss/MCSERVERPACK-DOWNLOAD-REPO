@@ -8,8 +8,10 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
   Arbeit direkt auf dem PC macht eine **lokale** Sitzung in der Desktop-App; dort koordiniert ein „MASTER AGENT“
   Lucas Projekte. Vault auf dem PC: Repo per GitHub Desktop klonen, `KubyVault` als Vault öffnen, Obsidian-Git-Plugin.
 ## Bekannte Lücken (13.12.2026, Vault-Ausbau – beim nächsten Mal klären)
-- Casino-Jackpot: config `draw-time: "18:00"`, Taskliste nennt teils 19 Uhr („entschieden: Jackpot um 19 Uhr“). Was gilt?
-- Glücksrad: Luca wollte „alle 6 h“, config steht auf 24 h. Gewollt?
+- ~~Casino-Jackpot: config `draw-time: "18:00"`, Taskliste nennt teils 19 Uhr. Was gilt?~~ **Geklärt 13.12.2026,
+  Entscheidung Luca: 18 Uhr.** Taskliste angepasst. Die „19 Uhr“ im Hauptmenü gehören zum Tagespot (eigenes Feature).
+- Glücksrad: Luca sagte am 13.12.2026 „alle 6 Stunden“. **Rückfrage offen:** Laut Taskliste (v2.07) wollte er später
+  „krassere Preise, dafür 24 h“, und die Gewinne sind auf 24 h ausgelegt. Erst nach seiner Antwort umstellen.
 - KubySkyblock: Ordner im Repo 1.2.0, Taskliste nennt Etappe 4 mit 1.3.0 – Versionsstand prüfen.
 - Angelpass/Angelboost: ob noch aktiv, nicht geprüft.
 - Rang-Pets vollständig? DJ/DJ+-Rang (Technobunker): LuckPerms-Gruppe nicht in `luckperms.gruppen`.
@@ -19,6 +21,11 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 - Kits-Inhalte, Möbel-/Pet-Listen und Casino-Tischlimits je Farbe stehen nur in der config (nicht abgeschrieben).
 
 ## Lektionen
+- 13.12.2026 – Lücken-Fragen an Luca vollständig stellen: Die Glücksrad-Frage nannte nur den alten Wunsch „alle 6 h“,
+  nicht den späteren „krassere Preise, dafür 24 h“. Vor dem Umsetzen einer Antwort die Taskliste auf spätere Wünsche
+  zum selben Punkt prüfen.
+- 13.12.2026 – Auf Lucas PC ist kein Python installiert. `tools/check_public.py` lässt sich lokal nicht starten.
+  Nachgebildet wird es mit denselben Mustern in PowerShell, oder Luca installiert Python.
 - 13.12.2026 – Vault: Wünsche des Besitzers stehen in TASKLISTE.md direkt am Punkt („Wunsch des Besitzers“ + Zitat) – das ist die günstigste Quelle, nicht der Chat. Werte immer gegen config.yml prüfen, die Taskliste ist manchmal älter.
 - 13.12.2026 – Repo bleibt öffentlich: Spieler laden das Grafik-Pack von GitHub-Releases; privat würde das Pack brechen
   und Actions-Minuten begrenzen. Privates nur in gitignorierten Ordnern, vor Commits `tools/check_public.py`.

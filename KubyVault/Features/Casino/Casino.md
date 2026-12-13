@@ -10,7 +10,8 @@ Zurück: [[🏠 Start]] · Spiele: [[Roulette]] · [[Blackjack]] · [[Slots]] ·
 - Währung **Chips**, **1 Chip = 1 Coin**, Auszahlsteuer 5 % (`cashout-tax-percent`, Farmpass: keine).
 - **Jackpot**: Start 10.000, 1 % jedes Einsatzes (`jackpot-share: 0.01`), Ziehung Samstag (`draw-day: SATURDAY`,
   `draw-time: "18:00"`) unter allen, die seit der letzten Ziehung gespielt haben. Ticker-Hologramm zählt hoch.
-  ⚠ Taskliste nennt teils 19 Uhr – maßgeblich ist die config (siehe [[Lektionen]]).
+  **18 Uhr gilt** (Entscheidung Luca, 13.12.2026). Nicht verwechseln: Der **Tagespot** (SMP, `dailypot.draw-hour: 19`)
+  zieht täglich um 19 Uhr. Das ist ein eigenes Feature.
 - **Boni**: Serie +0,2x je Sieg (max 2,5x), High Roller +0,5x (max 8x), Cashback 3 % grün / 3,5 % rot / 3,75 % violett,
   Comeback ab 3 Niederlagen +25 %, **Goldene Zeit** 17–22 Uhr x2 (max 250.000 Bonus/Tag).
 - **Tischfarben**: Grün (Standard), Rot (High Roller), Violett (Elite) – höhere Limits, mehr Booster-Felder.

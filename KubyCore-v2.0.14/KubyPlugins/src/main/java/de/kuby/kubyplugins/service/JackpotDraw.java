@@ -114,7 +114,7 @@ public final class JackpotDraw {
         return m + " Min.";
     }
 
-    /** Nächste Ziehung, z. B. "Sa 19:00". */
+    /** Nächste Ziehung, z. B. "Sa 18:00". */
     public String nextDrawLabel() {
         ZonedDateTime next = nextDraw(ZonedDateTime.now(ZONE));
         return next.getDayOfWeek().getDisplayName(TextStyle.SHORT, Locale.GERMAN).replace(".", "")
