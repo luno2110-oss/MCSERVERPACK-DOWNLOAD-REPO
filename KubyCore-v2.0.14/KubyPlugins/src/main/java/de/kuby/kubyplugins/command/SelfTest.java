@@ -1299,11 +1299,11 @@ final class SelfTest {
             fails.add("Glücksrad: " + t);
         }
 
-        // Wumpus-Animation (13.12.2026): Java rechnet dieselben Teil-Matrizen wie build_wumpus.py, Schleife ohne Sprung
+        // Wumpus-Animation (13.12.2026, sechs Animationen): Java rechnet dieselben Teil-Matrizen wie rig_build.py
         try (java.io.InputStream in = plugin.getResource(de.kuby.kubyplugins.service.WumpusRig.RESOURCE_PATH)) {
             List<String> wu = new ArrayList<>();
             if (in == null) wu.add("deco/wumpus_rig.json fehlt");
-            else wu.addAll(de.kuby.kubyplugins.service.WumpusRig.verify(de.kuby.kubyplugins.service.WumpusRig.load(in)));
+            else wu.addAll(de.kuby.kubyplugins.service.RigData.load(in).verify());
             if (plugin.discordStatue() != null && !plugin.discordStatue().animated()) wu.add("Animation nicht gestartet");
             if (wu.isEmpty()) ok[0]++;
             for (String e : wu) fails.add("Wumpus-Animation: " + e);

@@ -161,163 +161,46 @@ def model_bb():
 
 
 # =====================================================================================================================
-# Animation (13.12.2026, Besitzer: „Die animation vom Wumpus NPC fehlt“). Das Blockbench-Modell hat eine Animation
-# (Arme, Beine, Kopf, Ohren, Augen, Nase, Deko über dem Kopf). Item-Modelle können sich nicht bewegen, darum wird der
-# Wumpus in Teile zerlegt: je Knochen mit Keyframes ein eigenes Item-Modell (kuby:deco/wumpus_<teil>), unbewegte
-# Knochen hängen am nächsten bewegten Vorfahren, der Rest bildet den Körper. Die Teile behalten die Lage aus dem
-# Gesamtmodell (gleiche Koordinaten), das Plugin dreht und verschiebt jedes Teil mit einer Matrix
-# (service/WumpusRig.java). Knochen und Keyframes landen als JSON in den Plugin-Ressourcen (deco/wumpus_rig.json).
-#
-# Regeln wie in Blockbench (an Wumpus geprüft: so tritt das linke Bein 14 bis 27 Grad aus, statt sich zu überschlagen):
-#   Knochen-Drehung = Euler ZYX aus (Ruhe-Drehung + Keyframe), nicht vorzeichen-gedreht
-#   Knochen-Matrix  = Eltern · T(Ursprung + Verschiebung) · R · T(-Ursprung)
-#   Teil-Matrix     = S · Knochen(t) · Knochen(Ruhe)^-1 · S^-1,  S(p) = (p + OFFSET - 8) / 16  (Anzeige-Raum)
-# Zur Kontrolle stehen Teil-Matrizen für drei Zeitpunkte im JSON („check“); der Selbsttest rechnet sie in Java nach.
+# Animation (13.12.2026, Besitzer: „Ersetzte das Alte Wumpus Model mit diesem hier inklusive animationen“). Das
+# Blockbench-Modell (tools/assets/kuby_models/wumpus.bbmodel) hat sechs Animationen: idle (Schleife), animation,
+# look_around, cheer, dance, bow. Item-Modelle können sich nicht bewegen, darum wird der Wumpus in Teile zerlegt: je
+# Knochen mit Keyframes ein Item-Modell (kuby:deco/wumpus_<teil>), der Rest ist der Körper. Rechnung und JSON-Format:
+# tools/rig_build.py, abgespielt von service/WumpusRig.java mit service/RigData.java.
 # =====================================================================================================================
 OFFSET = (8, 0, 7.3)
 RIG_OUT = os.path.join(os.path.dirname(HERE), "KubyCore-v2.0.14", "KubyPlugins", "src", "main", "resources", "deco",
                        "wumpus_rig.json")
-CHECK_TIMES = (0.6, 1.5, 2.9)
-
-
-def _slug(name):
-    s = "".join(ch if ch.isalnum() else "_" for ch in name.lower()).strip("_")
-    return s or "teil"
-
-
-def rig_bones(bb):
-    """Knochen in Outliner-Reihenfolge (Eltern vor Kindern) und Teil je Element-UUID (Index des nächsten bewegten
-    Knochens, -1 = Körper). Keyframes: [Zeit, x, y, z, Interpolation], nach Zeit sortiert."""
-    gdata = {g["uuid"]: g for g in bb.get("groups", []) if isinstance(g, dict)}
-    anims = bb.get("animations") or []
-    animators = anims[0].get("animators", {}) if anims else {}
-
-    def keys(uuid, channel):
-        out = []
-        for k in (animators.get(uuid) or {}).get("keyframes", []):
-            if k.get("channel") != channel:
-                continue
-            dp = (k.get("data_points") or [{}])[0]
-            v = []
-            for a in "xyz":
-                try:
-                    v.append(round(float(dp.get(a, 0) or 0), 5))
-                except (TypeError, ValueError):   # Molang-Ausdrücke kann das Plugin nicht: 0
-                    v.append(0.0)
-            out.append([round(float(k.get("time", 0)), 5)] + v + [k.get("interpolation", "linear")])
-        out.sort(key=lambda r: r[0])
-        return out
-
-    bones, owner = [], {}
-
-    def walk(node, parent, part):
-        if isinstance(node, str):
-            owner[node] = part
-            return
-        g = dict(gdata.get(node.get("uuid"), {}))
-        for k in ("name", "origin", "rotation"):
-            if k in node and k not in g:
-                g[k] = node[k]
-        i = len(bones)
-        rot, pos = keys(node.get("uuid"), "rotation"), keys(node.get("uuid"), "position")
-        bones.append({"name": g.get("name", "?"), "parent": parent,
-                      "origin": [float(x) for x in g.get("origin", [0, 0, 0])],
-                      "rotation": [float(x) for x in g.get("rotation", [0, 0, 0])], "rot": rot, "pos": pos})
-        mine = i if (rot or pos) else part
-        for c in node.get("children", []):
-            walk(c, i, mine)
-
-    for n in bb.get("outliner", []):
-        walk(n, -1, -1)
-    return bones, owner
-
-
-def _value(keys, t):
-    """Wert eines Kanals zur Zeit t (linear oder Catmull-Rom wie in Blockbench, vor dem ersten/nach dem letzten
-    Keyframe gehalten)."""
-    if not keys:
-        return [0.0, 0.0, 0.0]
-    if t <= keys[0][0]:
-        return list(keys[0][1:4])
-    if t >= keys[-1][0]:
-        return list(keys[-1][1:4])
-    i = 0
-    while i < len(keys) - 2 and t > keys[i + 1][0]:
-        i += 1
-    a, b = keys[i], keys[i + 1]
-    w = (t - a[0]) / (b[0] - a[0]) if b[0] > a[0] else 0.0
-    if a[4] == "step":
-        return list(a[1:4])
-    if a[4] == "catmullrom" or b[4] == "catmullrom":
-        p0 = keys[i - 1] if i > 0 else a
-        p3 = keys[i + 2] if i + 2 < len(keys) else b
-        out = []
-        for j in (1, 2, 3):
-            v0, v1 = (b[j] - p0[j]) * 0.5, (p3[j] - a[j]) * 0.5
-            w2, w3 = w * w, w * w * w
-            out.append((2 * a[j] - 2 * b[j] + v0 + v1) * w3 + (-3 * a[j] + 3 * b[j] - 2 * v0 - v1) * w2 + v0 * w + a[j])
-        return out
-    return [a[j] + (b[j] - a[j]) * w for j in (1, 2, 3)]
-
-
-def _m4(r=None, t=(0, 0, 0)):
-    m = np.eye(4)
-    if r is not None:
-        m[:3, :3] = r
-    m[:3, 3] = t
-    return m
-
-
-def bone_matrices(bones, t=None):
-    """Absolute Matrix je Knochen in Blockbench-Koordinaten; t=None: Ruhe-Haltung."""
-    import bbmodel_import as bi
-    out = []
-    for b in bones:
-        o = np.array(b["origin"], dtype=float)
-        rot = np.array(b["rotation"], dtype=float)
-        pos = np.zeros(3)
-        if t is not None:
-            rot = rot + np.array(_value(b["rot"], t))
-            pos = np.array(_value(b["pos"], t))
-        m = _m4(t=o + pos) @ _m4(bi.euler_zyx(rot)) @ _m4(t=-o)
-        out.append(m if b["parent"] < 0 else out[b["parent"]] @ m)
-    return out
-
-
-def part_matrix(bones, bone, t):
-    """Matrix eines Teils im Anzeige-Raum (Einheit Block, Mitte der Anzeige = Modell-Punkt 8, 8, 8)."""
-    if bone < 0:
-        return np.eye(4)
-    s = np.diag([1 / 16, 1 / 16, 1 / 16, 1.0]) @ _m4(t=np.array(OFFSET, dtype=float) - 8)
-    a = bone_matrices(bones, t)[bone]
-    r = bone_matrices(bones, None)[bone]
-    return s @ a @ np.linalg.inv(r) @ np.linalg.inv(s)
 
 
 def write_rig(out, rig_out=RIG_OUT):
-    """Teil-Modelle in den Pack, Knochen und Keyframes als JSON in die Plugin-Ressourcen."""
+    """Teil-Modelle in den Pack, Knochen und alle Animationen als JSON in die Plugin-Ressourcen."""
     sys.path.insert(0, HERE)
     import bbmodel_import as bi
+    import rig_build as rb
     bb = bi.load(BBMODEL)
-    bones, owner = rig_bones(bb)
-    anims = bb.get("animations") or []
+    bones, anims, owner = rb.rig(bb)
     if not anims:
         return
     mdir = os.path.join(out, "assets/kuby/models/item/deco")
     idir = os.path.join(out, "assets/kuby/items/deco")
+    for old in os.listdir(mdir):          # Teile eines älteren Wumpus wegräumen
+        if old.startswith("wumpus_") and old.endswith(".json"):
+            os.remove(os.path.join(mdir, old))
+            if os.path.isfile(os.path.join(idir, old)):
+                os.remove(os.path.join(idir, old))
     order = []
     for el in bb.get("elements", []):
-        o = owner.get(el.get("uuid"), -1)
-        if o not in order:
+        o = owner.get(el.get("uuid"), -2)
+        if o != -2 and o not in order:
             order.append(o)
     parts, used = [], set()
     for p in order:
         sub = dict(bb)
-        sub["elements"] = [el for el in bb.get("elements", []) if owner.get(el.get("uuid"), -1) == p]
+        sub["elements"] = [el for el in bb.get("elements", []) if owner.get(el.get("uuid"), -2) == p]
         els, _err = bi.elements(sub, offset=OFFSET, tex_keys=["#t"], max_err=0.5)
         if not els:
             continue
-        slug = "koerper" if p < 0 else _slug(bones[p]["name"])
+        slug = "koerper" if p < 0 else rb.slug(bones[p]["name"])
         while slug in used:
             slug += "_2"
         used.add(slug)
@@ -329,18 +212,16 @@ def write_rig(out, rig_out=RIG_OUT):
         with open(os.path.join(idir, name + ".json"), "w", encoding="utf-8") as f:
             json.dump({"model": {"type": "minecraft:model", "model": "kuby:item/deco/" + name}}, f)
         parts.append({"name": slug, "model": "kuby:deco/" + name, "bone": p})
-    check = []
-    for t in CHECK_TIMES:
-        for part in parts:
-            m = part_matrix(bones, part["bone"], t)
-            check.append({"t": t, "part": part["name"], "m": [round(float(x), 5) for x in m[:3, :].flatten()]})
-    rig = {"source": "tools/assets/kuby_models/wumpus.bbmodel (gebaut von tools/build_wumpus.py)",
-           "offset": list(OFFSET), "length": round(float(anims[0].get("length", 0)), 5),
-           "bones": bones, "parts": parts, "check": check}
+    if not any(p["bone"] < 0 for p in parts):
+        # Alles bewegt sich (neuer Wumpus: auch der Rumpf): die Statue selbst zeigt ein leeres Modell und trägt die Teile
+        with open(os.path.join(mdir, "wumpus_koerper.json"), "w", encoding="utf-8") as f:
+            json.dump({"textures": {"particle": "kuby:item/deco/wumpus"}, "elements": []}, f, separators=(",", ":"))
+        with open(os.path.join(idir, "wumpus_koerper.json"), "w", encoding="utf-8") as f:
+            json.dump({"model": {"type": "minecraft:model", "model": "kuby:item/deco/wumpus_koerper"}}, f)
+        parts.insert(0, {"name": "koerper", "model": "kuby:deco/wumpus_koerper", "bone": -1})
     os.makedirs(os.path.dirname(rig_out), exist_ok=True)
-    with open(rig_out, "w", encoding="utf-8") as f:
-        json.dump(rig, f, ensure_ascii=False, separators=(",", ":"))
-        f.write("\n")
+    rb.write_json(rig_out, "tools/assets/kuby_models/wumpus.bbmodel (gebaut von tools/build_wumpus.py)", OFFSET,
+                  bones, anims, parts, {"idle": "idle"})
 
 
 def write(out):

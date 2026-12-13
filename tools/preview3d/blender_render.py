@@ -90,11 +90,14 @@ if is_bb:
         anim_name, anim_t = opts["anim"].split("@"); anim_t = float(anim_t)
     anim = next((a for a in data.get("animations", []) if a["name"] == anim_name), None)
 
-    def kf_value(bone, channel):
+    # Blockbench 5: Name, Ursprung und Drehung der Gruppen stehen in "groups", der Outliner hat nur die UUID
+    gdata = {g["uuid"]: g for g in data.get("groups", []) if isinstance(g, dict)}
+
+    def kf_value(bone, channel, uuid=None):
         if not anim: return Vector((0, 0, 0))
         an = anim.get("animators", {})
         for k, a in an.items():
-            if a.get("name") == bone:
+            if k == uuid or (bone is not None and a.get("name") == bone):
                 kfs = sorted([k for k in a.get("keyframes", []) if k["channel"] == channel], key=lambda k: k["time"])
                 if not kfs: return Vector((0, 0, 0))
                 def val(k):
@@ -119,10 +122,11 @@ if is_bb:
             frm = [a - infl for a in e["from"]]; to = [b + infl for b in e["to"]]
             add_cube(frm, to, e["faces"], m, (UW, UH))
             return
+        node = {**gdata.get(node.get("uuid"), {}), **node}
         if node.get("visibility") is False: return
-        name = node.get("name")
-        rot = Vector(node.get("rotation", [0, 0, 0])) + kf_value(name, "rotation")
-        pos = kf_value(name, "position")
+        name, uid = node.get("name"), node.get("uuid")
+        rot = Vector(node.get("rotation", [0, 0, 0])) + kf_value(name, "rotation", uid)
+        pos = kf_value(name, "position", uid)
         o = Vector(node.get("origin", [0, 0, 0]))
         m = parent @ Matrix.Translation(o + pos) @ Euler([math.radians(a) for a in rot], "ZYX").to_matrix().to_4x4() @ Matrix.Translation(-o)
         for c in node.get("children", []): walk(c, m)

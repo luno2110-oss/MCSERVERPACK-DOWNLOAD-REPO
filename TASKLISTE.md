@@ -488,6 +488,13 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [ ] **Casino auch im SMP** (13.12., später): Chip-Konten je Modus getrennt (Survival/SMP), sonst alles gemeinsam
 - [ ] **Am Spawn keine Items droppen** (13.12., später): für normale Spieler gesperrt
 
+- [x] **Neues Wumpus-Modell mit sechs Animationen** (13.12., Besitzer: „Ersetzte das Alte Wumpus Model mit diesem
+  hier inklusive animationen“): wumpus_npc.bbmodel übernommen. Ruhe-Animation `idle` in Schleife, alle 12–30 s
+  Umschauen, Jubeln, Tanzen, Verbeugen oder die alte Animation, weich übergeblendet (auch Größe als Kanal). Neue
+  gemeinsame Technik `tools/rig_build.py` + `service/RigData.java` (Abspieler mit Übergängen), WumpusRig nutzt sie;
+  SELFTEST rechnet alle Animationen gegen die Python-Kontrollwerte nach. Render-Skript kennt Blockbench 5.
+  Changelog 2026-12-13i
+
 - [x] **Wumpus-Animation** (13.12., Besitzer: „Die animation vom Wumpus NPC fehlt“): Das Blockbench-Modell hatte
   eine Animation (3,3 s), die Statue war aber ein starres Item-Modell. `tools/build_wumpus.py` zerlegt den Wumpus
   jetzt in 13 Teile (`kuby:deco/wumpus_<teil>`, je bewegtem Knochen eins) und schreibt Knochen und Keyframes nach

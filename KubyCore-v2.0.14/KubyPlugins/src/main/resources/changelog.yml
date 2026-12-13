@@ -13,6 +13,15 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13i"
+    datum: "13.12.2026"
+    titel: "Neuer Wumpus"
+    abschnitte:
+      - name: "Discord-Statue"
+        farbe: blau
+        punkte:
+          - "Der Wumpus hat ein neues Modell und sechs Animationen"
+          - "Er wippt im Stehen und schaut sich ab und zu um, jubelt, tanzt oder verbeugt sich"
   - id: "2026-12-13h"
     datum: "13.12.2026"
     titel: "Vier neue Kisten-Modelle"
