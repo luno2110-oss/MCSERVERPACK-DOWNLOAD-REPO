@@ -2,6 +2,10 @@
 
 Obsidian-Vault zum Projekt. Für Claude und Codex: **zuerst [[Offene Wünsche]] und [[Arbeitsregeln]] lesen.**
 
+## Graph-Ansicht
+In Obsidian: Strg/Cmd + G. Farben: 🟡 Start · 🔵 Features · 🩵 Menüs · 🟠 Wünsche · 🟢 Lernen · 🟣 Entscheidungen ·
+🔷 Projekt · 🩷 Stil.
+
 ## Projekt
 - [[Technik]] – Versionen, Plugins, Architektur, Daten, Pack, Werkzeuge
 - [[Server und Deploy]] – exaroton, Upload, Neustart

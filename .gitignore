@@ -22,3 +22,7 @@ KubyVault/Sitzungsverlauf/
 *credentials*
 *.key
 *.pem
+# Obsidian: nur Graph- und App-Einstellungen teilen, lokale Fensteranordnung nicht
+KubyVault/.obsidian/*
+!KubyVault/.obsidian/graph.json
+!KubyVault/.obsidian/app.json
