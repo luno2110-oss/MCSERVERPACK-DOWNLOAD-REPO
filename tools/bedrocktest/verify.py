@@ -176,7 +176,16 @@ def main():
             ns = rel.split(os.sep)[0]
             if ns != "minecraft":
                 java.add(ns + ":" + rel.split(os.sep, 2)[2][:-5].replace(os.sep, "/"))
-        absent = sorted(m for m in java - mapped if m not in ("kuby:cine/empty",))
+        def empty(m):
+            # Absichtlich unsichtbare Träger beweglicher Modelle (Kisten- und Wumpus-Körper ohne Würfel, 13.12.2026)
+            ns, path = m.split(":", 1)
+            try:
+                ref = json.load(open(os.path.join(root, ns, "items", path + ".json"), encoding="utf-8"))["model"]["model"]
+                mns, mpath = ref.split(":", 1)
+                return json.load(open(os.path.join(root, mns, "models", mpath + ".json"), encoding="utf-8")).get("elements") == []
+            except (OSError, KeyError, ValueError):
+                return False
+        absent = sorted(m for m in java - mapped if m not in ("kuby:cine/empty",) and not empty(m))
         out.append("- Eigene Java-Modelle: %d, davon mit Bedrock-Mapping: %d" % (len(java), len(java) - len(absent)))
         if not java:
             probs.append("Mapping-Abgleich: keine Java-Item-Dateien gefunden (%s)" % root)
