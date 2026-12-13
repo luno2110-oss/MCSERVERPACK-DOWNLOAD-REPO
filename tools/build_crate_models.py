@@ -22,6 +22,10 @@ SERIES = ("pink_green", "red_golden", "purple_light_purple")
 # das die Gruppen-Drehungen einrechnet und freie Winkel nutzt (geht erst ab Minecraft 1.21.11).
 V5_SRC = os.path.join(HERE, "assets", "crates_v5")
 V5 = ("sakura", "dragon", "royal", "chronos")
+# Kisten VII von Luca (13.12., Kuby-Seven.zip, „Hier sind die 7 Crates“) für die sieben Kisten ohne eigenes Modell
+# (SMP Vote, Keyall, Selten, Episch, Spawner; Skyblock Vote, Legendär). Umgewandelt wie V5.
+V7_SRC = os.path.join(HERE, "assets", "crates_v7")
+V7 = ("kitsune", "abyss", "honey", "phantom", "grove", "phoenix", "yule")
 
 
 def write(out):
@@ -54,10 +58,10 @@ def write(out):
             with open(os.path.join(idir, base + ".json"), "w", encoding="utf-8") as fh:
                 json.dump({"model": {"type": "minecraft:model", "model": "kuby:crate/" + base}}, fh)
             n += 1
-    for name in V5:
+    for src_dir, name in [(V5_SRC, x) for x in V5] + [(V7_SRC, x) for x in V7]:
         base = name + "_block"
-        shutil.copyfile(os.path.join(V5_SRC, base + ".json"), os.path.join(mdir, base + ".json"))
-        shutil.copyfile(os.path.join(V5_SRC, base + ".png"), os.path.join(tdir, base + ".png"))
+        shutil.copyfile(os.path.join(src_dir, base + ".json"), os.path.join(mdir, base + ".json"))
+        shutil.copyfile(os.path.join(src_dir, base + ".png"), os.path.join(tdir, base + ".png"))
         with open(os.path.join(idir, base + ".json"), "w", encoding="utf-8") as fh:
             json.dump({"model": {"type": "minecraft:model", "model": "kuby:crate/" + base}}, fh)
         n += 1

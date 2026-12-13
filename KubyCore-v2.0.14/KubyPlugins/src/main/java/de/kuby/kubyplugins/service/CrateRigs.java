@@ -64,7 +64,7 @@ public final class CrateRigs {
     CrateRigs(KubyPlugins plugin) {
         this.plugin = plugin;
         for (String m : List.of("earth", "fire", "water", "wind", "pink_green", "red_golden", "purple_light_purple", "sakura",
-                "dragon", "royal", "chronos")) {
+                "dragon", "royal", "chronos", "kitsune", "abyss", "honey", "phantom", "grove", "phoenix", "yule")) {
             try (InputStream in = plugin.getResource("crates/rig_" + m + ".json")) {
                 if (in != null) rigs.put(m, RigData.load(in));
             } catch (Exception ex) {

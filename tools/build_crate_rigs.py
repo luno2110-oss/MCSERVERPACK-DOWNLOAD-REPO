@@ -34,6 +34,9 @@ CRATES = {
     "royal": os.path.join(A, "crates_v5", "bbmodel", "royal.bbmodel"),
     "chronos": os.path.join(A, "crates_v5", "bbmodel", "chronos.bbmodel"),
 }
+# Kisten VII (13.12., Kuby-Seven.zip): idle 6 s, shake, open, open_shaking, full, 360
+for _n in ("kitsune", "abyss", "honey", "phantom", "grove", "phoenix", "yule"):
+    CRATES[_n] = os.path.join(A, "crates_v7", "bbmodel", _n + ".bbmodel")
 RES = os.path.join(os.path.dirname(HERE), "KubyCore-v2.0.14", "KubyPlugins", "src", "main", "resources", "crates")
 
 

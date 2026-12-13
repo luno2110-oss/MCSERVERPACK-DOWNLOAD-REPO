@@ -506,6 +506,14 @@ public final class CrateService implements Listener {
             case "smp:mythisch" -> "royal";
             case "smp:astro" -> "chronos";
             case "skyblock:insel" -> "sakura";
+            // Kisten VII (Luca 13.12.2026, „Hier sind die 7 Crates“): je Kiste ohne eigenes Modell eins
+            case "smp:vote" -> "grove";
+            case "smp:keyall" -> "honey";
+            case "smp:selten" -> "abyss";
+            case "smp:episch" -> "phantom";
+            case "smp:spawner" -> "kitsune";
+            case "skyblock:vote" -> "yule";
+            case "skyblock:legendaer" -> "phoenix";
             default -> switch (c.id()) {
                 case "legendaer", "mythisch" -> "feuer";
                 case "episch", "astro" -> "wasser";
@@ -522,6 +530,13 @@ public final class CrateService implements Listener {
             case "drache", "dragon" -> "dragon";
             case "royal", "koenig", "könig" -> "royal";
             case "chronos", "uhr" -> "chronos";
+            case "kitsune", "fuchs" -> "kitsune";
+            case "abyss", "tiefsee" -> "abyss";
+            case "honey", "honig", "biene" -> "honey";
+            case "phantom", "geist" -> "phantom";
+            case "grove", "hain", "wald" -> "grove";
+            case "phoenix", "phönix", "phoenix_" -> "phoenix";
+            case "yule", "weihnacht", "weihnachten" -> "yule";
             case "feuer", "fire" -> "fire";
             case "wasser", "water" -> "water";
             case "wind" -> "wind";

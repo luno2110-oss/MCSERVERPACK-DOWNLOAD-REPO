@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13l"
+    datum: "13.12.2026"
+    titel: "Sieben neue Kisten"
+    abschnitte:
+      - name: "Kisten"
+        farbe: gold
+        punkte:
+          - "SMP: Vote ist jetzt der Zauberhain, Keyall der Honigkorb, Selten die Tiefsee, Episch das Phantom und Spawner der Kitsune"
+          - "Skyblock: Vote im Winterkleid, Legendär als Phönix"
+          - "Alle bewegen sich, wackeln bei passendem Schlüssel und springen beim Öffnen auf"
   - id: "2026-12-13k"
     datum: "13.12.2026"
     titel: "Lobby repariert"

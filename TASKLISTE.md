@@ -464,16 +464,19 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [x] Kisten V5 als Modelle im Pack: SMP Legendär Drache, Mythisch Royal, Astro Chronos, Skyblock Insel Sakura
     (`tools/bbmodel_to_java.py` rechnet jetzt Gruppen-Drehungen ein, nutzt freie Winkel und mehrere Achsen ab 1.21.11
     und verkleinert, was über 32 hinausragt; Render gleicht der Blockbench-Vorlage pixelgenau). Changelog 2026-12-13h
-  - [ ] Eigenes Modell je Kiste (18 verschiedene, Besitzer: „es ist wichtig das jede Crate ihr eigenes Model hat“):
-    11 stehen, 7 Farbvarianten warten auf Lucas Freigabe (`tools/assets/crates_varianten`: SMP Vote, Keyall, Selten,
-    Episch, Spawner, Skyblock Vote, Legendär); bis dahin zeigen diese das Grundmodell
+  - [x] Eigenes Modell je Kiste (18 verschiedene, Besitzer: „es ist wichtig das jede Crate ihr eigenes Model hat“):
+    Luca schickte statt der Farbvarianten 7 neue Kisten (13.12., Kuby-Seven.zip, „Hier sind die 7 Crates“), jetzt in
+    `tools/assets/crates_v7`: SMP Vote **Grove**, Keyall **Honey**, Selten **Abyss**, Episch **Phantom**, Spawner
+    **Kitsune**, Skyblock Vote **Yule**, Legendär **Phoenix** (änderbar mit `crates.<modus>.<id>.modell`). Alle mit
+    idle, shake, open. SELFTEST prüft je Modus eigene Modelle. Die Farbvarianten (`tools/assets/crates_varianten`)
+    werden nicht mehr gebraucht. Changelog 2026-12-13l. Offen (Idee aus Seven-FX.json): Partikel je Kiste (Funken,
+    Blasen, Pollen, Irrlichter, Blätter, Glut, Schnee)
   - [x] **Kisten-Animationen** (13.12., Besitzer: „Alles Crates die es gibt elementials und die neuen haben
     Animationen das auch intigrieren!“): alle 11 Modelle (4 Elemental, 3 Serie, 4 V5) als bewegliche Teile.
     `tools/build_crate_rigs.py` baut Teile und `resources/crates/rig_<modell>.json`, `service/CrateRigs.java` spielt:
     idle (V5) in Schleife, shake bei Spieler mit passendem Schlüssel in 5 Blöcken, open beim Öffnen. Schalter
     `crates.animationen`. Geprüft: Teile in Pose gerendert = Blockbench-Vorlage; SELFTEST rechnet alle Rigs nach.
-    Prüfwerkzeug `tools/preview3d/rig_preview.py`. Changelog 2026-12-13j. Offen: Farbvarianten nutzen das Rig noch
-    nicht (kommen mit der Freigabe)
+    Prüfwerkzeug `tools/preview3d/rig_preview.py`. Changelog 2026-12-13j. Seit 2026-12-13l alle 18 Modelle
 
 - [x] **Kisten-Modelle repariert** (13.12., Besitzer: „aktuelle Crate Models werden nicht angezeigt, welche die
   angezeigt werden sind komplett fehlerhaft“): (1) Modelle und Schilder sind nicht gespeichert und wurden nur beim Start

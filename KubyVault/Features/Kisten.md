@@ -20,20 +20,22 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Kisten-Menü]]
   prüft: jede Key-Art kostenlos erreichbar und (außer Vote) kaufbar.
 - **Keyall-Timer** (Scoreboard-Anzeige, `keyall`).
 
-## 3D-Modelle (11 + 7 Varianten zur Freigabe)
+## 3D-Modelle (18, je Kiste eins)
 - Zuordnung (13.12.2026, „jede Crate ihr eigenes Model“): Survival Vote grün, Keyall rot-gold, Selten Wind, Episch
   Wasser, Legendär Feuer · SMP Kampf Erde, Kosmetik lila, Legendär **Drache**, Mythisch **Royal**, Astro **Chronos**
-  (Kisten V5) · Skyblock Insel **Sakura**. SMP Vote/Keyall/Selten/Episch/Spawner und Skyblock Vote/Legendär bekommen
-  Farbvarianten (`tools/assets/crates_varianten`, `tools/preview3d/recolor.py`: blau, silber, grün, lila, eisen,
-  grün-lila, gold), **warten auf Lucas Freigabe**, bis dahin Grundmodell.
+  (Kisten V5) · Skyblock Insel **Sakura**. Kisten VII (Luca 13.12., Kuby-Seven.zip, `tools/assets/crates_v7`): SMP Vote
+  **Grove**, Keyall **Honey**, Selten **Abyss**, Episch **Phantom**, Spawner **Kitsune**, Skyblock Vote **Yule**,
+  Legendär **Phoenix** (Zuordnung von Claude gewählt, Luca kann sie mit `modell` ändern). Die früheren Farbvarianten
+  (`tools/assets/crates_varianten`) sind damit überholt. Seven-FX.json schlägt Partikel je Kiste vor (noch nicht
+  eingebaut), Emissions-Masken gehen in Java-Modellen nicht.
 - Elemental: Feuer (Legendär), Wasser (Episch), Wind (Selten), Erde (Farm/Kampf/Insel); zweite Reihe grün (Vote),
   rot-gold (Keyall), lila (Kosmetik). Block wird Barriere, Modell als ItemDisplay darüber (`crates.yml` →
   `ausrichtung`).
 - Einstellungen: `crates.<modus>.<id>.modell`, `crates.modelle`, `crates.modell-groesse`, `crates.modell-drehung`.
 - Dateien: `tools/build_crate_models.py`, `tools/bbmodel_to_java.py`, Quellen `tools/assets/crates_elemental`,
   `tools/assets/crates_series`; Pack `kuby:crate/<element>_block|_key`.
-- **Animationen (seit 13.12.2026):** alle 11 Modelle bewegen sich (`tools/build_crate_rigs.py` → Teile im Pack +
-  `resources/crates/rig_<modell>.json`, Plugin `service/CrateRigs.java` mit `RigData`). Ruhe: `idle` (nur V5),
+- **Animationen (seit 13.12.2026):** alle 18 Modelle bewegen sich (`tools/build_crate_rigs.py` → Teile im Pack +
+  `resources/crates/rig_<modell>.json`, Plugin `service/CrateRigs.java` mit `RigData`). Ruhe: `idle` (V5 und VII),
   Wackeln (`shake`) bei Spieler mit passendem Schlüssel in 5 Blöcken, `open` beim Öffnen. Aus mit
   `crates.animationen: false`. Prüfen: `tools/preview3d/rig_preview.py` + `blender_render.py` (Teile-Liste).
 

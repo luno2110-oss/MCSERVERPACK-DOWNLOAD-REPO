@@ -1333,11 +1333,22 @@ final class SelfTest {
             fails.add("Hub-Weltgrenze: " + t);
         }
 
-        // Kisten-Animationen (13.12.2026): alle 11 Rigs geladen, Rechnung wie tools/build_crate_rigs.py, Öffnen vorhanden
+        // Kisten-Animationen (13.12.2026): alle 18 Rigs geladen, Rechnung wie tools/build_crate_rigs.py, Öffnen vorhanden
         try {
             List<String> cr = new ArrayList<>();
             var all = plugin.crates().rigs().all();
-            if (all.size() != 11) cr.add(all.size() + " statt 11 Rigs geladen");
+            if (all.size() != 18) cr.add(all.size() + " statt 18 Rigs geladen");
+            // Kisten VII: jede Kiste je Modus mit eigenem Modell (Luca 13.12.2026)
+            for (String mode : List.of("survival", "smp", "skyblock")) {
+                java.util.Map<String, String> seen = new java.util.HashMap<>();
+                for (var c : plugin.crates().crates(mode)) {
+                    String m = plugin.crates().modelOf(c);
+                    String before = m == null ? null : seen.put(m, c.id());
+                    if (m == null) cr.add(mode + ":" + c.id() + " ohne Modell");
+                    else if (before != null) cr.add(mode + ": " + before + " und " + c.id() + " gleiches Modell " + m);
+                    else if (!all.containsKey(m)) cr.add(mode + ":" + c.id() + " Modell " + m + " ohne Animation");
+                }
+            }
             for (var e : all.entrySet()) {
                 for (String f : e.getValue().verify()) cr.add(e.getKey() + ": " + f);
                 if (e.getValue().anim("open") == null) cr.add(e.getKey() + ": keine Animation open");
