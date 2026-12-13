@@ -231,13 +231,26 @@ public final class BetaCommand implements CommandExecutor {
                     Msg.send(p, "<green>Offizieller Start: Gutschriften werden jetzt ausgezahlt.");
                 }
             }
+            case "bestenliste", "board" -> {
+                String v = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
+                if (v.equals("hier") || v.equals("set")) {
+                    plugin.betaBoard().set(p.getLocation().add(0, 2.2, 0));
+                    Msg.send(p, "<green>Bug-Jäger-Bestenliste steht jetzt hier (Top 10, aktualisiert alle 30 s).");
+                } else if (v.equals("aus") || v.equals("off")) {
+                    plugin.betaBoard().set(null);
+                    Msg.send(p, "<gray>Bug-Jäger-Bestenliste entfernt.");
+                } else {
+                    plugin.bugScreen().openBoard(p);
+                    Msg.send(p, "<gray>Hologramm: <gold>/kp beta bestenliste hier|aus");
+                }
+            }
             case "zurueck" -> {
                 plugin.bugBounty().stop();
                 Msg.send(p, "<gray>Wieder in der Beta (nur zum Testen; schon Ausgezahltes bleibt ausgezahlt).");
             }
             default -> Msg.send(p, "<gold>/kp beta add|remove <Spieler> <gray>· <gold>rolle <Spieler> <Bereiche> <gray>· <gold>liste <gray>· <gold>alle <gray>(alle Spieler als Tester an/aus) "
                     + "<gray>· <gold>export <gray>(CSV) · <gold>bewerten <Nr> <Stufe> <gray>· <gold>behoben <Nr> <gray>· <gold>gutschrift <Spieler> <Juwelen> "
-                    + "<gray>· <gold>belohnungen <gray>· <gold>start <gray>· Auswertung: <yellow>/kadmin feedback");
+                    + "<gray>· <gold>belohnungen <gray>· <gold>bestenliste [hier|aus] <gray>· <gold>start <gray>· Auswertung: <yellow>/kadmin feedback");
         }
     }
 }

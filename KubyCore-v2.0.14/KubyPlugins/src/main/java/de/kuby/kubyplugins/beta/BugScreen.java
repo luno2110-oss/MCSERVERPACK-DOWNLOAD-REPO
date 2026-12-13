@@ -86,10 +86,63 @@ public final class BugScreen {
         DialogAction close = DialogAction.customClick((response, audience) -> {
             if (audience instanceof Player pl) UiDialog.close(pl);
         }, ONCE);
+        DialogAction board = DialogAction.customClick((response, audience) -> {
+            if (audience instanceof Player pl) openBoard(pl);
+        }, ONCE);
         List<ActionButton> buttons = List.of(
-                ActionButton.create(Msg.parse("<#6CE86E><b>Melden ✔</b>"), Msg.parse("<gray>Bug abschicken (Ort und Modus kommen automatisch mit)"), 150, send),
-                ActionButton.create(Msg.parse("<#ACA48E>Schließen"), null, 150, close));
-        UiDialog.open(p, UiDialog.dialog(p, head(v), inputs(draft, cat, area), buttons, 2));
+                ActionButton.create(Msg.parse("<#6CE86E><b>Melden ✔</b>"), Msg.parse("<gray>Bug abschicken (Ort und Modus kommen automatisch mit)"), 120, send),
+                ActionButton.create(Msg.parse("<#F8D35A>Bestenliste</#F8D35A>"), Msg.parse("<gray>Top 10 der Bug-Jäger"), 120, board),
+                ActionButton.create(Msg.parse("<#ACA48E>Schließen"), null, 120, close));
+        UiDialog.open(p, UiDialog.dialog(p, head(v), inputs(draft, cat, area), buttons, 3));
+    }
+
+    /** Eintrag der Bestenliste: Name, Juwelen gesamt, bestätigte Bugs. */
+    public record Row(String name, long jewels, long bugs) {}
+
+    public void openBoard(Player p) {
+        List<Row> rows = new ArrayList<>();
+        for (java.util.Map.Entry<java.util.UUID, long[]> e : bounty.top(10)) {
+            long[] t = e.getValue();
+            rows.add(new Row(bounty.nameOf(e.getKey()), t[0] + t[1], t[2]));
+        }
+        long money = plugin.getConfig().getLong("beta.epic-tester-geld", 150_000L);
+        UiDialog.open(p, UiDialog.dialog(p, board(rows, bounty.live(), money), 0));
+    }
+
+    static final TextColor SILVER = TextColor.color(0xD8DDE6), BRONZE = TextColor.color(0xE0985A);
+
+    /** Bestenliste der Bug-Jäger (öffentlich für den Selbsttest): Top 10 nach Juwelen, Top 3 hervorgehoben. */
+    public static Canvas board(List<Row> rows, boolean live, long money) {
+        int n = Math.min(10, rows.size());
+        int listH = 22 + Math.max(1, n) * 12 + 4;
+        Canvas c = new Canvas(W).heading("Bug-Jäger", GOLD);
+        int y0 = GLOW;
+        c.box(0, y0, W, 46, KitData.Box.NAVY);
+        c.glow(0, y0, W, 46, Canvas.Fx.RING_CYAN);
+        c.fx(10, y0 + 7, 32, 32, Canvas.Fx.ICON_BUG);
+        c.headline(50, y0 + 8, "Bug-Jäger", GOLD);
+        c.textRight(380, y0 + 10, "Top 10 nach Juwelen", GRAY, false);
+        c.text(50, y0 + 30, Canvas.fit((live ? "Die Top 3 zum Start: " : "Zum Start bekommen die Top 3: ")
+                + "Titel Epic Tester und " + num(money) + " $", false, 330), CYAN, false);
+        int y = y0 + 46 + 2 * GLOW;
+        c.box(0, y, W, listH, KitData.Box.PURPLE);
+        c.glow(0, y, W, listH, Canvas.Fx.RING_VIOLET);
+        c.text(10, y + 7, Canvas.caps("Rang"), VIOLET, true);
+        c.text(48, y + 7, Canvas.caps("Name"), VIOLET, true);
+        c.textRight(300, y + 7, Canvas.caps("Juwelen"), VIOLET, true);
+        c.textRight(378, y + 7, Canvas.caps("Bugs"), VIOLET, true);
+        if (n == 0) c.text(12, y + 21, "Noch keine bewerteten Bugs. Der erste Platz ist frei!", GRAY, false);
+        for (int i = 0; i < n; i++) {
+            Row r = rows.get(i);
+            int ry = y + 21 + 12 * i;
+            TextColor col = i == 0 ? GOLD : i == 1 ? SILVER : i == 2 ? BRONZE : LIGHT;
+            c.text(12, ry, (i + 1) + ".", col, i < 3);
+            c.text(48, ry, Canvas.fit(r.name(), i < 3, 190), col, i < 3);
+            c.textRight(300, ry, num(r.jewels()), PINK, false);
+            c.textRight(378, ry, String.valueOf(r.bugs()), GRAY, false);
+        }
+        c.text(0, y + listH + GLOW - 8, " ", DIM, false);
+        return c;
     }
 
     /** Eingaben: Art des Bugs, Bereich (vorgewählt: wo der Spieler gerade ist) und Beschreibung (öffentlich für den Selbsttest). */
@@ -217,5 +270,9 @@ public final class BugScreen {
         reg.accept("Bug melden leer", () -> head(new View(0, 0, false, "zum offiziellen Start", rw, 10, 300, none, 0, List.of())));
         reg.accept("Bug melden voll", () -> head(new View(1_234_567, 0, false, "zum Start am 12.12.2026", rw, 10, 300, two, 0, mine)));
         reg.accept("Bug melden nach Start", () -> head(new View(0, 99_999, true, "ausgezahlt", rw, 10, 300, two, 50_000, mine.subList(0, 3))));
+        List<Row> top = new ArrayList<>();
+        for (int i = 0; i < 10; i++) top.add(new Row(i == 0 ? "Ein_sehr_langer_Name" : "Tester" + i, 12_000L - i * 1_100L, 12 - i));
+        reg.accept("Bug-Jäger leer", () -> board(List.of(), false, 150_000));
+        reg.accept("Bug-Jäger voll", () -> board(top, true, 150_000));
     }
 }

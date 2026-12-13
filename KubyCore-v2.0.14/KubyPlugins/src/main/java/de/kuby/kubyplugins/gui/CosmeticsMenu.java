@@ -87,6 +87,8 @@ public final class CosmeticsMenu extends GuiMenu {
             lore.add("<light_purple>Nur aus Kisten");
         } else if (it.currency() == CosmeticService.Currency.CASINO) {
             lore.add("<gold>Nur im Chip-Shop des Casinos");
+        } else if (it.currency() == CosmeticService.Currency.BETA) {
+            lore.add("<aqua>Nur für Beta-Tester");
         } else if (it.currency() == CosmeticService.Currency.EVENT) {
             lore.add("<light_purple>Nur im Event-Shop");
         } else {

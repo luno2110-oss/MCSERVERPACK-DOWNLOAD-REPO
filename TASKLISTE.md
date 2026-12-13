@@ -451,6 +451,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Bug-Jäger-Bestenliste** (13.12.): Top 10 nach Juwelen im /bug-Fenster (Knopf „Bestenliste“) und als Hologramm
+  (`/kp beta bestenliste hier|aus`, `beta.bestenliste-ort`). Beim offiziellen Start werden die Top 3 festgehalten und
+  bekommen Titel „Epic Tester“, LuckPerms-Gruppe epic_tester und `beta.epic-tester-geld` (150.000) im aktuellen Modus.
+- [x] **Beta-Tester-Abzeichen** (13.12.): zum Start für alle, die mitgemacht haben (Tester oder ≥ 1 Bug): Titel
+  „Beta-Tester“, Hut „Beta-Kappe“ (neues Modell, Icon im Menü vorerst Stern), Spur „Beta-Funken“ (End-Rod). Nicht
+  käuflich (Währung BETA), je Spieler einmal (Datenbank-Meta). Offen: im Spiel ansehen, eigenes Menü-Icon für die Kappe.
 - [x] **Kisten-Kinoszene zur Beta aus** (13.12.): `crates.cutscene.aktiv: false` (Standard und Live-Server), weil die
   Öffnungsanimation der höheren Kisten noch unfertig ist. Offen nach der Beta: fertigstellen, dann wieder einschalten.
 - [x] **Zweite Kisten-Reihe** (12.12., Zip des Besitzers): grün (Vote), rot-gold (Keyall), lila (Kosmetik) samt

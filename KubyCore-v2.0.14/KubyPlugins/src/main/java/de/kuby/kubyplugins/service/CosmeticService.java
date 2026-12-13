@@ -43,11 +43,12 @@ public final class CosmeticService implements ModeData {
     }
 
     public enum Currency {
-        MONEY, XP, JEWELS, NONE, CRATE, EVENT, CASINO;
+        MONEY, XP, JEWELS, NONE, CRATE, EVENT, CASINO, BETA;
 
-        /** Nicht kaufbar: nur aus Kisten (CRATE), aus dem Event-Shop (EVENT) oder aus dem Chip-Shop im Casino (CASINO). */
+        /** Nicht kaufbar: nur aus Kisten (CRATE), aus dem Event-Shop (EVENT), aus dem Chip-Shop im Casino (CASINO) oder
+         *  als Beta-Abzeichen zum Start (BETA, gibt es danach nie wieder). */
         public boolean special() {
-            return this == CRATE || this == EVENT || this == CASINO;
+            return this == CRATE || this == EVENT || this == CASINO || this == BETA;
         }
     }
 
@@ -125,8 +126,15 @@ public final class CosmeticService implements ModeData {
 
     /** Casino-Kosmetik (v2.07): nur aus dem Chip-Shop, in jedem Modus sichtbar und gültig (cosmetics-casino). */
     public List<Item> casino() {
-        return parse(plugin.getConfig().getStringList("cosmetics-casino"));
+        List<Item> l = new ArrayList<>(parse(plugin.getConfig().getStringList("cosmetics-casino")));
+        l.addAll(parse(BETA));
+        return l;
     }
+
+    /** Beta-Abzeichen (13.12.2026): bekommt zum offiziellen Start jeder, der in der Beta mitgemacht hat; in allen Modi. */
+    public static final List<String> BETA = List.of(
+            "beta_kappe;HAT;beta_kappe;Beta-Kappe;LEGENDARY;BETA;0;0",
+            "beta_funken;TRAIL;end_rod;Beta-Funken;LEGENDARY;BETA;0;0");
 
     /** Alle Kosmetiken aller Modi (für Effekte, die nur die ID kennen). */
     public List<Item> catalogue() {
@@ -207,6 +215,7 @@ public final class CosmeticService implements ModeData {
         if (it.currency() == Currency.CRATE) return "Das gibt es nur aus Kisten.";
         if (it.currency() == Currency.EVENT) return "Das gibt es nur im Event-Shop.";
         if (it.currency() == Currency.CASINO) return "Das gibt es nur im Chip-Shop des Casinos.";
+        if (it.currency() == Currency.BETA) return "Das gab es nur für Beta-Tester.";
         if (plugin.battlepass().level(id) < it.bpLevel()) return "Benötigt Battlepass-Stufe " + it.bpLevel() + ".";
         if (it.price() > 0) {
             switch (it.currency()) {

@@ -515,6 +515,26 @@ public final class BugBounty implements Listener {
         return out;
     }
 
+    /** Bestenliste: die besten n nach Juwelen (offen + ausgezahlt), nur wer schon etwas bekommen hat. */
+    public List<Map.Entry<UUID, long[]>> top(int n) {
+        List<Map.Entry<UUID, long[]>> out = new ArrayList<>();
+        for (Map.Entry<UUID, long[]> e : totals()) {
+            if (e.getValue()[0] + e.getValue()[1] <= 0) continue;
+            out.add(e);
+            if (out.size() >= n) break;
+        }
+        return out;
+    }
+
+    public String meta(String key) {
+        return meta.get(key);
+    }
+
+    public void setMeta(String key, String value) {
+        meta.put(key, value);
+        io.execute(() -> run(() -> store.setMeta(key, value)));
+    }
+
     public synchronized String nameOf(UUID id) {
         for (BountyStore.Credit c : credits) if (c.player.equals(id) && !c.name.isEmpty()) return c.name;
         for (BountyStore.Bug b : bugs.values()) if (b.player.equals(id)) return b.name;
@@ -716,6 +736,10 @@ public final class BugBounty implements Listener {
         }));
         plugin.getLogger().info("Bug-Belohnungen: offizieller Start (" + by + "), Gutschriften werden ausgezahlt.");
         webhook("🚀 Offizieller Start: Beta-Belohnungen werden jetzt ausgezahlt.");
+        // Top 3 der Bug-Jäger zum Start festhalten (bekommen Epic Tester + Geld, siehe BetaAwards)
+        StringBuilder top = new StringBuilder();
+        for (Map.Entry<UUID, long[]> e : top(3)) top.append(top.length() == 0 ? "" : ",").append(e.getKey());
+        setMeta("top3", top.toString());
         for (Player p : Bukkit.getOnlinePlayers()) payIfLive(p);
     }
 
@@ -727,6 +751,7 @@ public final class BugBounty implements Listener {
 
     /** Nach dem Start: offene Gutschriften des Spielers auszahlen (Datenbank markiert sie zuerst als bezahlt). */
     public void payIfLive(Player p) {
+        if (live()) BetaAwards.grant(plugin, this, p);
         if (!live() || !paying.add(p.getUniqueId())) return;
         UUID id = p.getUniqueId();
         io.execute(() -> {

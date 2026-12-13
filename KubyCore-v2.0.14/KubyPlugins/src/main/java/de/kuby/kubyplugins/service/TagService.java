@@ -26,6 +26,11 @@ public final class TagService implements ModeData {
     private final Map<UUID, Set<String>> unlocked = new HashMap<>();
     private final Map<UUID, String> active = new HashMap<>();
 
+    /** Beta-Titel (13.12.2026): nur zum offiziellen Start vergeben, nie käuflich. */
+    public static final List<Tag> BETA_TAGS = List.of(
+            new Tag("beta_tester", "<gradient:#7CF5FF:#B98CFF>Beta-Tester</gradient>"),
+            new Tag("epic_tester", "<gradient:#FFD25A:#FF8A3D><b>Epic Tester</b></gradient>"));
+
     public TagService(KubyPlugins plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "tags.yml");
@@ -47,6 +52,7 @@ public final class TagService implements ModeData {
             }
         }
         list.addAll(LEAGUE_TAGS);
+        list.addAll(BETA_TAGS);
         return list;
     }
 

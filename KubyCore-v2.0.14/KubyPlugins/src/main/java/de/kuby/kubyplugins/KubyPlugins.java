@@ -557,6 +557,7 @@ public final class KubyPlugins extends JavaPlugin {
         bugBounty = new de.kuby.kubyplugins.beta.BugBounty(this);
         bugBounty.importOld(beta.bugs());
         bugScreen = new de.kuby.kubyplugins.beta.BugScreen(this, bugBounty);
+        betaBoard = new de.kuby.kubyplugins.beta.BetaBoard(this);
         getServer().getPluginManager().registerEvents(bugBounty, this);
         var betaCmd = new de.kuby.kubyplugins.beta.BetaCommand(this);
         setAll(betaCmd, "feedback", "bug");
@@ -687,6 +688,7 @@ public final class KubyPlugins extends JavaPlugin {
     @Override
     public void onDisable() {
         if (adminMode != null) adminMode.shutdown();
+        if (betaBoard != null) betaBoard.shutdown();
         if (bugBounty != null) bugBounty.shutdown();
         if (modeNpcs != null) modeNpcs.shutdown();
         if (cinema != null) cinema.shutdown();
@@ -799,6 +801,8 @@ public final class KubyPlugins extends JavaPlugin {
     private de.kuby.kubyplugins.beta.BugScreen bugScreen;
 
     public de.kuby.kubyplugins.beta.BugBounty bugBounty() { return bugBounty; }
+    private de.kuby.kubyplugins.beta.BetaBoard betaBoard;
+    public de.kuby.kubyplugins.beta.BetaBoard betaBoard() { return betaBoard; }
 
     private de.kuby.kubyplugins.service.LuckPermsSetup luckPerms;
 

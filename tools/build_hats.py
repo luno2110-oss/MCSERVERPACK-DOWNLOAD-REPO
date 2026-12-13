@@ -365,6 +365,19 @@ def hats():
     h.box(7.6, 7.2, 2.95, 8.4, 8.0, 3.1, "chipwhite")
     out.append(h)
 
+    # Beta-Kappe (13.12.2026, nur für Beta-Tester zum Start): Navy-Kappe mit leuchtend cyanem Band, violettem Schirm
+    # und goldenem Käfer-Abzeichen vorne
+    h = Hat("beta_kappe", "Beta-Kappe", {"navy": "#1B2442", "navytop": "#24305A", "cyan": "#38D4E8", "violet": "#7A4CC8",
+                                         "violetdark": "#5A3398", "gold": "#F2C230", "golddark": "#B8861A"}, seed=79)
+    h.box(3.6, 6.4, 3.6, 12.4, 10.2, 12.4, "navy", top="navytop")
+    h.box(4.4, 10.2, 4.4, 11.6, 11.0, 11.6, "navy", top="navytop")
+    h.box(3.45, 6.4, 3.45, 12.55, 7.3, 12.55, "cyan", faces=("north", "south", "east", "west"))
+    h.box(3.6, 6.6, -0.2, 12.4, 7.3, 3.6, "violetdark", top="violet", rot=("x", 22.5, (8, 7.3, 3.5)))
+    h.box(7.0, 7.8, 3.3, 9.0, 9.8, 3.55, "gold")
+    h.box(7.4, 8.2, 3.2, 8.6, 9.4, 3.35, "golddark")
+    h.box(7.85, 11.0, 7.85, 8.15, 11.3, 8.15, "cyan")
+    out.append(h)
+
     # Goldener Zylinder: wie der Zylinder, aber in Gold mit schwarzem Band und rotem Edelstein
     h = Hat("goldzylinder", "Goldener Zylinder", {"goldfelt": "#E2B22E", "goldbrim": "#C9971C", "goldtop": "#F2CC52",
                                                    "band": "#1C1C22", "gemred": "#E0303C"}, seed=79)

@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13a"
+    datum: "13.12.2026"
+    titel: "Bug-Jäger"
+    abschnitte:
+      - name: "Beta"
+        farbe: tuerkis
+        punkte:
+          - "Bug-Jäger-Bestenliste: Top 10 nach Juwelen in /bug und am Spawn"
+          - "Top 3 zum Start: Titel Epic Tester und 150.000 $"
+          - "Für alle Tester zum Start: Titel, Beta-Kappe und Beta-Funken, gibt es nie wieder"
+      - name: "Beta-Belohnungen"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Hologramm setzen: /kp beta bestenliste hier (entfernen: aus)"
+          - "Geld für die Top 3: beta.epic-tester-geld; Kisten-Kinoszene vorerst aus"
   - id: "2026-12-11a"
     datum: "11.12.2026"
     titel: "Neue Kisten"

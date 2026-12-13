@@ -89,6 +89,7 @@ public final class CosmeticsScreen {
         if (it.currency() == Currency.CRATE) return "nur aus Kisten";
         if (it.currency() == Currency.EVENT) return "nur im Event-Shop";
         if (it.currency() == Currency.CASINO) return "nur im Chip-Shop";
+        if (it.currency() == Currency.BETA) return "nur Beta-Tester";
         if (it.price() <= 0 || it.currency() == Currency.NONE) return it.bpLevel() > 0 ? "Battlepass Stufe " + it.bpLevel() : "gratis";
         return switch (it.currency()) {
             case MONEY -> Msg.coins(it.price()) + " Coins";
@@ -171,6 +172,11 @@ public final class CosmeticsScreen {
         }
         if (it.currency() == Currency.EVENT) {
             Msg.send(p, "<gray>" + it.label() + " gibt es nur im Event-Shop. <white>/quests");
+            Sfx.play(plugin, p, Sfx.Kind.ERROR);
+            return;
+        }
+        if (it.currency() == Currency.BETA) {
+            Msg.send(p, "<gray>" + it.label() + " gab es nur für die Beta-Tester zum Start.");
             Sfx.play(plugin, p, Sfx.Kind.ERROR);
             return;
         }
