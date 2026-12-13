@@ -19,7 +19,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.scheduler.BukkitTask;
 import org.bukkit.util.Transformation;
 import org.joml.Matrix4d;
-import org.joml.Matrix4f;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -226,7 +225,7 @@ public final class WumpusRig implements Listener {
                 e.setInterpolationDelay(0);
                 e.setInterpolationDuration(STEP);
             }
-            e.setTransformationMatrix(new Matrix4f(m));
+            e.setTransformation(RigData.transform(m));
             Location l = e.getLocation();
             if (l.distanceSquared(at) > 1e-6 || l.getYaw() != at.getYaw() || l.getPitch() != at.getPitch()) e.teleport(at);
         }

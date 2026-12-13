@@ -36,7 +36,9 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Kisten-Menü]]
   `tools/assets/crates_series`; Pack `kuby:crate/<element>_block|_key`.
 - **Animationen (seit 13.12.2026):** alle 18 Modelle bewegen sich (`tools/build_crate_rigs.py` → Teile im Pack +
   `resources/crates/rig_<modell>.json`, Plugin `service/CrateRigs.java` mit `RigData`). Ruhe: `idle` (V5 und VII),
-  Wackeln (`shake`) bei Spieler mit passendem Schlüssel in 5 Blöcken, `open` beim Öffnen. Aus mit
+  Wackeln (`shake`, einmal alle 5–9 s) bei Spieler mit passendem Schlüssel in 5 Blöcken, `open` beim Öffnen (Deckel
+  bleibt offen, solange die Belohnung läuft, schließt langsam). Matrizen über `RigData.transform`, nie
+  `setTransformationMatrix` (taumelte, Luca 13.12.: „komplett Kaputt“). Aus mit
   `crates.animationen: false`. Prüfen: `tools/preview3d/rig_preview.py` + `blender_render.py` (Teile-Liste).
 
 ## Kino-Szene

@@ -1353,6 +1353,23 @@ final class SelfTest {
                 for (String f : e.getValue().verify()) cr.add(e.getKey() + ": " + f);
                 if (e.getValue().anim("open") == null) cr.add(e.getKey() + ": keine Animation open");
                 if (e.getValue().body() == null) cr.add(e.getKey() + ": kein Körper-Teil");
+                // Eigene Zerlegung (statt Minecrafts SVD, die beim Blenden taumeln ließ) gibt jede Teil-Matrix zurück
+                var rd = e.getValue();
+                var op = rd.anim("open");
+                for (int s = 0; op != null && s <= 8; s++) {
+                    org.joml.Matrix4d[] bs = rd.bones(rd.pose(op, op.length() * s / 8.0));
+                    for (var pt : rd.parts) {
+                        if (pt.bone() < 0) continue;
+                        org.joml.Matrix4d m = rd.part(bs, pt.bone());
+                        var tf = de.kuby.kubyplugins.service.RigData.transform(m);
+                        org.joml.Matrix4d back = new org.joml.Matrix4d().translate(tf.getTranslation().x, tf.getTranslation().y,
+                                tf.getTranslation().z).rotate(new org.joml.Quaterniond(tf.getLeftRotation()))
+                                .scale(tf.getScale().x, tf.getScale().y, tf.getScale().z);
+                        double dev = 0;
+                        for (int c = 0; c < 4; c++) for (int r = 0; r < 4; r++) dev = Math.max(dev, Math.abs(back.get(c, r) - m.get(c, r)));
+                        if (dev > 1e-4) { cr.add(e.getKey() + ": Zerlegung weicht ab (" + pt.name() + ")"); s = 99; break; }
+                    }
+                }
             }
             if (cr.isEmpty()) ok[0]++;
             for (String e : cr) fails.add("Kisten-Animation: " + e);

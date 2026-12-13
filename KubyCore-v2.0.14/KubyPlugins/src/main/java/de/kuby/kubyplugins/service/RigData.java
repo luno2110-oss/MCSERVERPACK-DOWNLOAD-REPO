@@ -29,6 +29,29 @@ public final class RigData {
     /** Übergang zwischen zwei Animationen und vom Ende einer Schleife zum Anfang, Sekunden. */
     public static final double BLEND = 0.35;
 
+    /**
+     * Matrix eines Teils als Display-Transformation, ohne Minecrafts eigene Zerlegung (Besitzer 13.12.2026: „die
+     * Animation vom Öffnen ist komplett Kaputt bei allen“). setTransformationMatrix zerlegt per SVD in Drehung links,
+     * Größe, Drehung rechts; bei gleichmäßiger Größe ist das nicht eindeutig und springt von Bild zu Bild, der Client
+     * blendet dann zwischen verschiedenen Zerlegungen und die Teile taumeln. Hier: ganze Drehung links (aus den
+     * normierten Spalten), Größe = Spaltenlängen, rechts keine Drehung; so blendet der Client sauber.
+     */
+    public static org.bukkit.util.Transformation transform(Matrix4d m) {
+        org.joml.Vector3d t = m.getTranslation(new org.joml.Vector3d());
+        org.joml.Matrix3d l = m.get3x3(new org.joml.Matrix3d());
+        double sx = l.getColumn(0, new org.joml.Vector3d()).length();
+        double sy = l.getColumn(1, new org.joml.Vector3d()).length();
+        double sz = l.getColumn(2, new org.joml.Vector3d()).length();
+        if (l.determinant() < 0) sx = -sx;
+        org.joml.Quaternionf q = new org.joml.Quaternionf();
+        if (Math.abs(sx) > 1e-9 && sy > 1e-9 && sz > 1e-9) {
+            org.joml.Matrix3d r = new org.joml.Matrix3d(l).scale(1 / sx, 1 / sy, 1 / sz);
+            q.set(r.getNormalizedRotation(new org.joml.Quaterniond()));
+        }
+        return new org.bukkit.util.Transformation(new org.joml.Vector3f((float) t.x, (float) t.y, (float) t.z), q,
+                new org.joml.Vector3f((float) sx, (float) sy, (float) sz), new org.joml.Quaternionf());
+    }
+
     record Key(double t, double x, double y, double z, String interp) {}
 
     public record Bone(String name, int parent, double[] origin, double[] rest) {}
@@ -252,7 +275,7 @@ public final class RigData {
     public static final class Player {
         private final RigData rig;
         private Anim current;
-        private double start, until, blendFrom = -1;
+        private double start, until, blendFrom = -1, blendLen = BLEND;
         private double[][] from;
 
         public Player(RigData rig, Anim first, double now) {
@@ -268,7 +291,13 @@ public final class RigData {
 
         /** Animation starten (null = Ruhe-Haltung); loop-Animationen laufen times-mal (0 = ohne Ende), andere einmal. */
         public void play(Anim a, double now, int times) {
+            play(a, now, times, BLEND);
+        }
+
+        /** Wie play, mit eigener Überblend-Zeit (Kisten schließen langsamer). */
+        public void play(Anim a, double now, int times, double blend) {
             from = sample(now);
+            blendLen = Math.max(0.05, blend);
             blendFrom = now;
             current = a;
             start = now;
@@ -284,8 +313,8 @@ public final class RigData {
             double t = now - start;
             double[][] p = current == null ? rig.pose(null, 0)
                     : current.loop() ? rig.loopPose(current, t) : rig.pose(current, Math.min(t, current.length()));
-            if (from != null && now - blendFrom < BLEND) {
-                double x = (now - blendFrom) / BLEND;
+            if (from != null && now - blendFrom < blendLen) {
+                double x = (now - blendFrom) / blendLen;
                 p = mix(from, p, x * x * (3 - 2 * x));
             }
             return p;

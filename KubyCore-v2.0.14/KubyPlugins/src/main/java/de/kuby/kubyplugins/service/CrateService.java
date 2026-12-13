@@ -705,12 +705,16 @@ public final class CrateService implements Listener {
         give(p, c, win);
         plugin.battlepass().count(id, "CRATE", 1, c.key().toUpperCase(java.util.Locale.ROOT));
         String k = key(block);
-        rigs.open(k);
         if (skip || busy.contains(k)) {
+            rigs.open(k, 2.0);
             announce(p, c, win);
             return;
         }
-        if (cinematic(p, c, win, block)) return;
+        if (cinematic(p, c, win, block)) {
+            rigs.open(k, 3.0);
+            return;
+        }
+        rigs.open(k, 5.6);                     // so lange läuft animate (Drehen, Anzeige, Ausblenden)
         animate(p, c, win, block, k);
     }
 

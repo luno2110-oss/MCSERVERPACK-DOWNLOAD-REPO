@@ -8,7 +8,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.scheduler.BukkitTask;
 import org.joml.Matrix4d;
-import org.joml.Matrix4f;
 
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -24,8 +23,10 @@ import java.util.Map;
  *
  * <ul>
  *   <li>Ruhe: {@code idle} in Schleife (Kisten V5), sonst still.</li>
- *   <li>Steht ein Spieler mit passendem Schlüssel in {@value #KEY_RANGE} Blöcken, wackelt die Kiste ({@code shake}).</li>
- *   <li>Beim Öffnen: {@code open}, danach weich zurück.</li>
+ *   <li>Steht ein Spieler mit passendem Schlüssel in {@value #KEY_RANGE} Blöcken, wackelt die Kiste ab und zu einmal
+ *       ({@code shake}, alle 5 bis 9 s; vorher ohne Pause, Besitzer 13.12.2026: „animationen Gespamt“).</li>
+ *   <li>Beim Öffnen: {@code open}, der Deckel bleibt offen, bis die Belohnung gezeigt ist, dann schließt er langsam.
+ *       Erneutes Öffnen währenddessen verlängert nur, statt die Animation neu zu starten.</li>
  *   <li>Nur mit Spielern in {@value #RANGE} Blöcken wird bewegt. Teile werden nicht gespeichert und mit der Kiste
  *       entfernt (CrateService ruft {@link #detach}).</li>
  * </ul>
@@ -33,7 +34,7 @@ import java.util.Map;
 public final class CrateRigs {
 
     static final int STEP = 2;
-    static final double RANGE = 48, KEY_RANGE = 5;
+    static final double RANGE = 48, KEY_RANGE = 5, CLOSE_BLEND = 0.7;
 
     private final KubyPlugins plugin;
     private final Map<String, RigData> rigs = new HashMap<>();
@@ -50,6 +51,7 @@ public final class CrateRigs {
         final RigData.Player player;
         final Matrix4d base;
         boolean opening;
+        double openUntil, nextShake;
 
         Live(ItemDisplay anchor, RigData rig, String mode, String key, RigData.Player player, Matrix4d base) {
             this.anchor = anchor;
@@ -71,7 +73,7 @@ public final class CrateRigs {
                 plugin.getLogger().warning("Kisten-Animation " + m + " nicht geladen: " + ex);
             }
         }
-        task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 5L, STEP);
+        task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 5L, 1L);
     }
 
     /** Alle geladenen Rigs (für den Selbsttest). */
@@ -102,10 +104,11 @@ public final class CrateRigs {
         // Mitte unten (Kisten-Boden bleibt, wo er ist)
         double s = scale / rig.k;
         Matrix4d base = new Matrix4d().translate(0, (s - 1) * 0.5, 0).scale(s);
-        anchor.setTransformationMatrix(new Matrix4f(base));
+        anchor.setTransformation(RigData.transform(base));
         RigData.Anim idle = rig.anim(rig.idle);
         double phase = (anchor.getUniqueId().getLeastSignificantBits() & 0xFFFF) / 65535.0 * (idle == null ? 1 : idle.length());
         Live l = new Live(anchor, rig, mode, key, new RigData.Player(rig, idle, now() - phase), base);
+        l.nextShake = now() + phase % 4;          // nicht alle Kisten im selben Moment
         Location at = anchor.getLocation();
         for (RigData.Part p : rig.parts) {
             if (p.bone() < 0) continue;
@@ -133,15 +136,17 @@ public final class CrateRigs {
         if (l != null) for (ItemDisplay e : l.parts) if (e.isValid()) e.remove();
     }
 
-    /** Öffnen: Animation „open“ (Kisten der Serie: auch „open“), danach zurück. */
-    void open(String place) {
+    /** Öffnen: Animation „open“, der Deckel bleibt mindestens hold Sekunden offen (so lange läuft die Belohnung). */
+    void open(String place, double hold) {
         Live l = live.get(place);
         if (l == null) return;
         RigData.Anim a = l.rig.anim("open");
         if (a == null) a = l.rig.anim("full");
         if (a == null) return;
-        l.player.play(a, now(), 1);
+        double now = now();
+        if (!l.opening) l.player.play(a, now, 1);
         l.opening = true;
+        l.openUntil = Math.max(l.openUntil, now + Math.max(a.length(), hold));
     }
 
     public void shutdown() {
@@ -151,8 +156,8 @@ public final class CrateRigs {
     }
 
     private void tick() {
-        ticks += STEP;
-        boolean check = ticks % 20 == 0;
+        ticks++;
+        boolean even = ticks % STEP == 0, check = ticks % 20 == 0;
         for (var it = live.entrySet().iterator(); it.hasNext(); ) {
             Live l = it.next().getValue();
             if (!l.anchor.isValid()) {
@@ -160,6 +165,8 @@ public final class CrateRigs {
                 it.remove();
                 continue;
             }
+            // Beim Öffnen jeden Tick (schnelle Deckel-Drehung bleibt rund), sonst jeden zweiten
+            if (!even && !l.opening) continue;
             Location at = l.anchor.getLocation();
             boolean watched = false, keyNear = false;
             for (Player p : at.getWorld().getPlayers()) {
@@ -169,7 +176,7 @@ public final class CrateRigs {
             }
             if (!watched) continue;
             schedule(l, check, keyNear);
-            pose(l, true);
+            pose(l, true, l.opening ? 1 : STEP);
         }
     }
 
@@ -177,18 +184,25 @@ public final class CrateRigs {
         double now = now();
         RigData.Anim idle = l.rig.anim(l.rig.idle), shake = l.rig.anim("shake");
         if (l.opening) {
-            if (l.player.done(now)) {
+            if (now >= l.openUntil) {
                 l.opening = false;
-                l.player.play(idle, now, 0);
+                l.openUntil = 0;
+                l.nextShake = now + 4;
+                l.player.play(idle, now, 0, CLOSE_BLEND);
             }
             return;
         }
-        if (!check || shake == null) return;
-        if (keyNear && l.player.current() != shake) l.player.play(shake, now, 0);
-        else if (!keyNear && l.player.current() == shake) l.player.play(idle, now, 0);
+        if (shake != null && l.player.current() == shake && l.player.done(now)) l.player.play(idle, now, 0);
+        if (!check || shake == null || !keyNear || now < l.nextShake || l.player.current() == shake) return;
+        l.player.play(shake, now, 1);
+        l.nextShake = now + shake.length() + 5 + java.util.concurrent.ThreadLocalRandom.current().nextDouble(4);
     }
 
     private void pose(Live l, boolean smooth) {
+        pose(l, smooth, STEP);
+    }
+
+    private void pose(Live l, boolean smooth, int dur) {
         Matrix4d[] bones = l.rig.bones(l.player.sample(now()));
         Location at = l.anchor.getLocation();
         for (int i = 0; i < l.parts.size(); i++) {
@@ -197,11 +211,11 @@ public final class CrateRigs {
             Matrix4d m = new Matrix4d(l.base).mul(l.rig.part(bones, l.of.get(i).bone()));
             if (smooth) {
                 e.setInterpolationDelay(0);
-                e.setInterpolationDuration(STEP);
+                e.setInterpolationDuration(dur);
             }
-            e.setTransformationMatrix(new Matrix4f(m));
+            e.setTransformation(RigData.transform(m));
             Location pl = e.getLocation();
-            if (pl.distanceSquared(at) > 1e-6 || pl.getYaw() != at.getYaw()) e.teleport(at);
+            if (pl.distanceSquared(at) > 1e-6 || Math.abs(Location.normalizeYaw(pl.getYaw() - at.getYaw())) > 0.01f) e.teleport(at);
         }
     }
 }

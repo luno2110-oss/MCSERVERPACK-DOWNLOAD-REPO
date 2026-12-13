@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13m"
+    datum: "13.12.2026"
+    titel: "Kisten-Animationen repariert"
+    abschnitte:
+      - name: "Kisten"
+        farbe: gold
+        punkte:
+          - "Das Öffnen läuft jetzt sauber: der Deckel springt auf, bleibt offen, bis du deinen Gewinn siehst, und schließt dann langsam"
+          - "Mit passendem Schlüssel wackelt die Kiste nur noch ab und zu, statt ununterbrochen"
+          - "Bewegliche Teile zittern und taumeln nicht mehr"
   - id: "2026-12-13l"
     datum: "13.12.2026"
     titel: "Sieben neue Kisten"

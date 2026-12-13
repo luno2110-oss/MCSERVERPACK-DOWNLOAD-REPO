@@ -497,6 +497,14 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [ ] **Casino auch im SMP** (13.12., später): Chip-Konten je Modus getrennt (Survival/SMP), sonst alles gemeinsam
 - [ ] **Am Spawn keine Items droppen** (13.12., später): für normale Spieler gesperrt
 
+- [x] **Kisten-Animationen repariert** (13.12., Besitzer: „Bei den Crates die aktuell Drinne sind werden animationen
+  Gespamt und die Animation vom Öffnen ist komplett Kaputt bei allen.“): Teile bekamen ihre Matrix über
+  `setTransformationMatrix`; Minecraft zerlegt sie per SVD in zwei Drehungen, bei gleichmäßiger Größe nicht eindeutig,
+  der Client blendete zwischen verschiedenen Zerlegungen (Teile taumelten). Jetzt `RigData.transform`: ganze Drehung
+  links, rechts keine (auch Wumpus). Wackeln einmal alle 5–9 s statt Dauerschleife, Deckel bleibt offen, solange die
+  Belohnung läuft (5,6 s), schließt in 0,7 s, Öffnen wird jeden Tick gestellt. SELFTEST prüft die Zerlegung.
+  Changelog 2026-12-13m
+
 - [x] **Hub-Weltgrenze nach Neustart** (13.12., Besitzer: „nach einem Server Neustart wird die Worldboarder
   zurückgesetzt Spieler Spawnen dort und sterben sofort“): Start setzte die Grenze auf 60 um 0/0 zurück. Jetzt bleibt
   die Grenze (Wachstum gespeichert), der Hub-Spawn liegt immer innen, kein Grenz-Schaden im Hub, Spieler außerhalb
