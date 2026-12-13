@@ -179,7 +179,7 @@ public final class FarmWorldService implements Listener {
             if (w != null) {
                 for (Player p : w.getPlayers()) {
                     Location spawn = core.modes().spawnOf(ModeService.SURVIVAL);
-                    if (spawn != null) p.teleport(spawn);
+                    if (spawn != null) de.kuby.kubyplugins.util.Teleports.free(p).teleport(spawn);
                     Msg.send(p, "<gold>Die Farmwelt wird neu erstellt. <gray>Du bist jetzt am Spawn.");
                 }
                 // Gräber in der Farmwelt: Sachen vorher in die Abholbox der Besitzer
@@ -293,7 +293,7 @@ public final class FarmWorldService implements Listener {
             if (spawn == null) return;
             addon.getServer().getScheduler().runTask(addon, () -> {
                 if (!p.isOnline()) return;
-                p.teleport(spawn);
+                de.kuby.kubyplugins.util.Teleports.free(p).teleport(spawn);
                 Msg.send(p, "<gold>Die Farmwelt wurde inzwischen neu erstellt. <gray>Du bist jetzt am Spawn.");
             });
         }

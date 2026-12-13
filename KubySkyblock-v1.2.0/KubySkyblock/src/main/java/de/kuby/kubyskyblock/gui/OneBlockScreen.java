@@ -75,7 +75,7 @@ public final class OneBlockScreen {
             feedback(p, "Die Skyblock-Welt ist nicht geladen.");
             return;
         }
-        p.teleportAsync(l);
+        de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(l);
         Msg.send(p, "<#9AD8FF>Willkommen am " + pf.name() + ".");
     }
 

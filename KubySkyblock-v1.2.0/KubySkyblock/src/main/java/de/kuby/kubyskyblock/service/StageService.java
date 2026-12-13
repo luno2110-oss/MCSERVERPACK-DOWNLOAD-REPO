@@ -236,7 +236,7 @@ public final class StageService {
         if (p.isInsideVehicle()) p.leaveVehicle();
         p.setFallDistance(0);
         p.setPortalCooldown(Math.max(p.getPortalCooldown(), 60));
-        p.teleportAsync(center(i, s).add(0.5, 0, 0.5)).thenAccept(ok -> {
+        de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(center(i, s).add(0.5, 0, 0.5)).thenAccept(ok -> {
             if (!ok) Bukkit.getScheduler().runTask(addon, () -> Msg.send(p, "<red>Die Reise zur " + s.label + "-Insel hat nicht geklappt. Versuch es gleich nochmal."));
         });
         return null;
@@ -246,12 +246,12 @@ public final class StageService {
     public void rescue(Player p, Stage s) {
         Island i = addon.islands().islandOf(p.getUniqueId());
         if (i != null && unlocked(i, s)) {
-            p.teleportAsync(center(i, s).add(0.5, 0, 0.5));
+            de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(center(i, s).add(0.5, 0, 0.5));
         } else if (i != null) {
             addon.islands().home(p, i);
         } else {
             Location sp = core.modes().spawnOf(ModeService.SKYBLOCK);
-            if (sp != null) p.teleportAsync(sp);
+            if (sp != null) de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(sp);
         }
     }
 

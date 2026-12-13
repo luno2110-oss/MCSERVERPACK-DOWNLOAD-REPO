@@ -343,7 +343,7 @@ public final class IslandService {
             i.trusted.remove(target);
             i.banned.add(target);
             if (t != null && islandAt(t.getLocation()) == i) {
-                t.teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
+                de.kuby.kubyplugins.util.Teleports.free(t).teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
                 Msg.send(t, "<red>Du bist auf der Insel " + Msg.escape(i.name) + " gesperrt.");
             }
         } else {
@@ -361,7 +361,7 @@ public final class IslandService {
         Player t = Bukkit.getPlayer(target);
         if (t == null || islandAt(t.getLocation()) != i) return "Der Spieler ist gerade nicht auf deiner Insel.";
         if (t.hasPermission("kuby.admin")) return "Admins kannst du nicht rauswerfen.";
-        t.teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
+        de.kuby.kubyplugins.util.Teleports.free(t).teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
         Msg.send(t, "<red>Du wurdest von der Insel " + Msg.escape(i.name) + " geworfen.");
         return null;
     }
@@ -513,7 +513,7 @@ public final class IslandService {
             l = center(i).add(0.5, 0, 0.5);
         }
         p.setFallDistance(0);
-        p.teleportAsync(l);
+        de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(l);
     }
 
     public String setHome(Player p) {
@@ -574,7 +574,7 @@ public final class IslandService {
         if (!i.open) {
             for (Player v : world().getPlayers()) {
                 if (role(i, v.getUniqueId()) == Role.BESUCHER && islandAt(v.getLocation()) == i && !v.hasPermission("kuby.admin")) {
-                    v.teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
+                    de.kuby.kubyplugins.util.Teleports.free(v).teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
                     Msg.send(v, "<gray>Die Insel wurde für Besucher geschlossen.");
                 }
             }
@@ -659,7 +659,7 @@ public final class IslandService {
         Player t = Bukkit.getPlayer(target);
         if (t != null) {
             Msg.send(t, "<red>Du wurdest von der Insel " + Msg.escape(i.name) + " entfernt.");
-            if (islandAt(t.getLocation()) == i) t.teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
+            if (islandAt(t.getLocation()) == i) de.kuby.kubyplugins.util.Teleports.free(t).teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
         }
         return null;
     }
@@ -671,7 +671,7 @@ public final class IslandService {
         i.members.remove(p.getUniqueId());
         byPlayer.remove(p.getUniqueId());
         dirty = true;
-        if (islandAt(p.getLocation()) == i) p.teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
+        if (islandAt(p.getLocation()) == i) de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
         Msg.send(p, "<gray>Du hast die Insel verlassen. Mit <white>/insel</white> startest du eine neue.");
         return null;
     }
@@ -690,7 +690,7 @@ public final class IslandService {
             dirty = true;
             Player h = Bukkit.getPlayer(heir);
             if (h != null) Msg.send(h, "<gold>Du bist jetzt Besitzer von " + Msg.escape(i.name) + ".");
-            if (islandAt(p.getLocation()) == i) p.teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
+            if (islandAt(p.getLocation()) == i) de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
             return null;
         }
         unregister(i);
@@ -698,7 +698,7 @@ public final class IslandService {
         if (addon.generators() != null) addon.generators().forget(i.slot);
         dirty = true;
         busy.add(i.slot);
-        if (ModeService.SKYBLOCK.equals(core.modes().modeOf(p.getUniqueId()))) p.teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
+        if (ModeService.SKYBLOCK.equals(core.modes().modeOf(p.getUniqueId()))) de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(core.modes().spawnOf(ModeService.SKYBLOCK));
         Msg.send(p, "<gray>Deine Insel ist aufgegeben. Mit <white>/insel</white> startest du eine neue.");
         clear(i, () -> busy.remove(i.slot));
         save();
@@ -736,7 +736,7 @@ public final class IslandService {
         busy.add(i.slot);
         dirty = true;
         Location spawn = core.modes().spawnOf(ModeService.SKYBLOCK);
-        for (Player o : world().getPlayers()) if (islandAt(o.getLocation()) == i) o.teleportAsync(spawn);
+        for (Player o : world().getPlayers()) if (islandAt(o.getLocation()) == i) de.kuby.kubyplugins.util.Teleports.free(o).teleportAsync(spawn);
         Msg.send(p, "<gray>Deine Insel wird geleert und neu gebaut ...");
         clear(i, () -> {
             busy.remove(i.slot);

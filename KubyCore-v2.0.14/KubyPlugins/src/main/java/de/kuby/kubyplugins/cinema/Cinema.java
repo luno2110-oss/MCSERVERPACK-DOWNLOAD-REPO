@@ -220,7 +220,7 @@ public final class Cinema implements Listener {
         for (BossBar b : r.hiddenBars) p.hideBossBar(b);
         if (!r.bedrock) p.showBossBar(r.top);
         p.setGameMode(GameMode.SPECTATOR);
-        p.teleport(cl);
+        de.kuby.kubyplugins.util.Teleports.free(p).teleport(cl);
         return true;
     }
 
@@ -244,7 +244,7 @@ public final class Cinema implements Listener {
             p.setSpectatorTarget(null);
             p.setGameMode(r.mode);
             Location end = res == Result.DONE && r.o.endAt != null ? r.o.endAt : r.back;
-            p.teleport(end);
+            de.kuby.kubyplugins.util.Teleports.free(p).teleport(end);
             p.setAllowFlight(r.allowFlight);
             if (r.allowFlight) p.setFlying(r.flying);
             p.resetPlayerTime();
@@ -861,7 +861,7 @@ public final class Cinema implements Listener {
             World w = Bukkit.getWorld(a[0]);
             GameMode m = GameMode.valueOf(a[6]);
             p.setGameMode(m);
-            if (w != null) p.teleport(new Location(w, Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]),
+            if (w != null) de.kuby.kubyplugins.util.Teleports.free(p).teleport(new Location(w, Double.parseDouble(a[1]), Double.parseDouble(a[2]), Double.parseDouble(a[3]),
                     Float.parseFloat(a[4]), Float.parseFloat(a[5])));
             p.setAllowFlight(Boolean.parseBoolean(a[7]) || m == GameMode.CREATIVE);
         } catch (RuntimeException ex) {

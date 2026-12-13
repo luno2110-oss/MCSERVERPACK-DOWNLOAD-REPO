@@ -13,6 +13,15 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13o"
+    datum: "13.12.2026"
+    titel: "Teleports gehen wieder"
+    abschnitte:
+      - name: "Teleport"
+        farbe: blau
+        punkte:
+          - "Mit Hut, Team-Marker oder Admin-Schild klappen /spawn, /home, /tpa und Moduswechsel wieder"
+          - "Klappt ein Teleport einmal nicht, steht das jetzt im Chat statt „Teleportiert!“"
   - id: "2026-12-13n"
     datum: "13.12.2026"
     titel: "Kisten öffnen sich richtig"

@@ -162,6 +162,6 @@ public final class SpawnWorldListener implements Listener {
         Location back = plugin.modes().spawnOf(plugin.modes().modeOf(p.getUniqueId()));
         if (back == null || back.getWorld() == null || !back.getWorld().equals(p.getWorld())) back = p.getWorld().getSpawnLocation().add(0.5, 0, 0.5);
         p.setFallDistance(0);
-        p.teleport(back);
+        de.kuby.kubyplugins.util.Teleports.free(p).teleport(back);
     }
 }

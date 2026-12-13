@@ -56,7 +56,7 @@ public final class CasinoBetaGate implements Listener {
             e.setCancelled(true);                       // an der Grenze stehen bleiben
         } else {
             Location t = plugin.casino().testSpawn();  // schon drin (z. B. eingeloggt): hinaus ins Test-Casino
-            if (t != null) p.teleport(t);
+            if (t != null) de.kuby.kubyplugins.util.Teleports.free(p).teleport(t);
         }
         tell(p);
     }

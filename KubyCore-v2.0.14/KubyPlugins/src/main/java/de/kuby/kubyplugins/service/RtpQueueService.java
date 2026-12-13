@@ -117,8 +117,8 @@ public final class RtpQueueService {
         pairs.put(b, a);
         plugin.pvp().tagCombat(a);
         plugin.pvp().tagCombat(b);
-        pa.teleportAsync(spot);
-        pb.teleportAsync(spot.clone().add(4, 0, 0));
+        de.kuby.kubyplugins.util.Teleports.free(pa).teleportAsync(spot);
+        de.kuby.kubyplugins.util.Teleports.free(pb).teleportAsync(spot.clone().add(4, 0, 0));
         Msg.send(pa, "<red>Duo-Kampf gegen <white>" + pb.getName() + "<red>! Viel Glück.");
         Msg.send(pb, "<red>Duo-Kampf gegen <white>" + pa.getName() + "<red>! Viel Glück.");
         Sfx.play(plugin, pa, Sfx.Kind.DUEL_START);

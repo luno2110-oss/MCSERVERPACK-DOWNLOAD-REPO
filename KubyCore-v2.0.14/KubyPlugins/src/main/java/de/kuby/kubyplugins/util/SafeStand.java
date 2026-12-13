@@ -48,7 +48,7 @@ public final class SafeStand {
         to.setYaw(p.getLocation().getYaw());
         to.setPitch(p.getLocation().getPitch());
         p.setFallDistance(0);
-        return p.teleport(to);
+        return de.kuby.kubyplugins.util.Teleports.free(p).teleport(to);
     }
 
     /** Freie Stelle zum Stehen nahe dem Sitz oder null. */

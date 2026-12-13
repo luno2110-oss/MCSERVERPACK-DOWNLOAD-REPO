@@ -216,7 +216,7 @@ public final class BiomeIslandService {
         if (i != null && !addon.islands().mayEnter(p, i)) return i.banned.contains(p.getUniqueId()) ? "Du bist auf dieser Insel gesperrt." : "Diese Biom-Insel ist für Besucher geschlossen.";
         int y = w.getHighestBlockYAt(b.x, b.z);
         p.setFallDistance(0);
-        p.teleportAsync(new Location(w, b.x + 0.5, Math.max(y, b.y) + 1, b.z + 0.5, p.getLocation().getYaw(), 0));
+        de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(new Location(w, b.x + 0.5, Math.max(y, b.y) + 1, b.z + 0.5, p.getLocation().getYaw(), 0));
         Msg.send(p, "<gray>Du bist auf der Biom-Insel <white>" + label(b.biome) + " #" + b.id + "<gray>.");
         return null;
     }

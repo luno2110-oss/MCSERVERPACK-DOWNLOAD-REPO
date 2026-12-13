@@ -164,7 +164,7 @@ public final class AngelCommand implements CommandExecutor, TabCompleter {
                 } else if (action.equals("tp")) {
                     org.bukkit.Location to = w.spawn();
                     if (to == null) Msg.send(p, "<red>Die Angelwelt gibt es noch nicht: /kp angel welt bauen");
-                    else p.teleportAsync(to);
+                    else de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(to);
                 } else {
                     Msg.send(p, "<white>/kp angel welt bauen <gray>Welt anlegen und Spawn-Insel und Gewässer (neu) bauen");
                     Msg.send(p, "<white>/kp angel welt tp <gray>Zum Spawn der Angelwelt");

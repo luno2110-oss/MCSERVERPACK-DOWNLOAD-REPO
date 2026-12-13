@@ -981,7 +981,7 @@ public final class CasinoAdmin {
         Location to = pc.at().clone().add(-Math.sin(r) * 3, 0.1, Math.cos(r) * 3);
         to.setYaw(Placeable.norm(pc.yaw() + 180f));
         to.setPitch(15);
-        p.teleport(to);
+        de.kuby.kubyplugins.util.Teleports.free(p).teleport(to);
         piece(plugin, p);
     }
 

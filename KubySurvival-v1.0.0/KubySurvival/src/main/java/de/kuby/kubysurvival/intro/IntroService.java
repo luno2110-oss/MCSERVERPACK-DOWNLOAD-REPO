@@ -136,7 +136,7 @@ public final class IntroService implements Listener {
             return;
         }
         Station s = list.get(i);
-        p.teleport(s.loc());
+        de.kuby.kubyplugins.util.Teleports.free(p).teleport(s.loc());
         p.showTitle(Title.title(Msg.parse("<gold><b>" + Msg.escape(s.title())), Msg.parse("<gray>Station " + (i + 1) + " von " + list.size()),
                 Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(3), Duration.ofMillis(500))));
         p.playSound(p.getLocation(), Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.6f, 1.2f);

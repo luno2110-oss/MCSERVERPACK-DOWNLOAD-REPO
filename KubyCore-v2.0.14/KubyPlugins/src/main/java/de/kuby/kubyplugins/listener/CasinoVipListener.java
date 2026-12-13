@@ -74,7 +74,7 @@ public final class CasinoVipListener implements Listener {
             // Bedrock-Spieler, die im Casino ausgeloggt hatten: hinaus zum Survival-Spawn (Casino vorerst nur Java)
             if (plugin.casino().bedrockBlocked(p) && plugin.casinoMusic().inCasino(p.getLocation())) {
                 Location out = plugin.modes().spawnOf("survival");
-                if (out != null) p.teleport(out);
+                if (out != null) de.kuby.kubyplugins.util.Teleports.free(p).teleport(out);
                 plugin.casino().bedrockNotice(p);
                 return;
             }

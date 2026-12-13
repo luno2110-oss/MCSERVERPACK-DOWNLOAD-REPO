@@ -234,7 +234,7 @@ public final class IslandListener implements Listener {
         if (i != null) addon.islands().home(p, i);
         else {
             Location s = core.modes().spawnOf(ModeService.SKYBLOCK);
-            if (s != null) p.teleportAsync(s);
+            if (s != null) de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(s);
         }
         Msg.send(p, "<gray>Du bist ins Leere gefallen und wieder zu Hause.");
     }

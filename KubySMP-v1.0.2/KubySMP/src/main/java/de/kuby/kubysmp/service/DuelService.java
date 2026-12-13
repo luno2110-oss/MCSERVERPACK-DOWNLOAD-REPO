@@ -362,7 +362,7 @@ public final class DuelService {
         var max = p.getAttribute(Attribute.MAX_HEALTH);
         if (max != null) p.setHealth(max.getValue());
         p.setFoodLevel(20);
-        p.teleportAsync(loc);
+        de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(loc);
     }
 
     private void restore(Player p, Snapshot s) {
@@ -371,7 +371,7 @@ public final class DuelService {
         dropBackup(p.getUniqueId());
         var max = p.getAttribute(Attribute.MAX_HEALTH);
         if (max != null) p.setHealth(max.getValue());
-        p.teleportAsync(s.loc());
+        de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(s.loc());
     }
 
     private void giveKit(Player p) {

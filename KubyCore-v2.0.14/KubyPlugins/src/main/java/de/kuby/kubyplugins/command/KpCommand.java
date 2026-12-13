@@ -353,7 +353,7 @@ public final class KpCommand implements CommandExecutor {
                 if (args.length < 3) { Msg.send(p, "<red>Nutzung: /kp welt tp <name>"); return; }
                 org.bukkit.World w = org.bukkit.Bukkit.getWorld(args[2]);
                 if (w == null) { Msg.send(p, "<red>Welt " + args[2] + " ist nicht geladen."); return; }
-                p.teleport(w.getSpawnLocation().add(0.5, 0, 0.5));
+                de.kuby.kubyplugins.util.Teleports.free(p).teleport(w.getSpawnLocation().add(0.5, 0, 0.5));
             }
             case "spawnwelt" -> {
                 if (args.length < 3) { Msg.send(p, "<red>Nutzung: /kp welt spawnwelt <name>"); return; }

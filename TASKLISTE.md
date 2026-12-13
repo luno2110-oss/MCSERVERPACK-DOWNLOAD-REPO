@@ -506,6 +506,7 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Flügelspitzen x ±15 statt ±1. Öffnen: normal `full`, seltener Gewinn (unter 5 %) Wackeln + `open_shaking` /
   `open_jumping`, Schleichen/Kino `open`, im Stehen ab und zu `360`. SELFTEST-Wache: Drachen-Deckel und Flügel.
   Changelog 2026-12-13n. Offen: im Spiel abnehmen (Drache 2 Idle-Zyklen, Phantom, Kosmetik, Honey)
+- [x] Teleports repariert (Luca 13.12.: „Home gesetzt, jegliche Teleportfunktion geht nicht mehr“, Chat zeigte „Teleportiert!“, man blieb stehen): Paper 1.21.11 teleportiert Spieler mit Mitfahrern nicht in eine andere Welt und meldet keinen Fehler. Hut (/cosmetics), Team-Marker und Admin-Schild reiten als Anzeige auf dem Spieler. Neu `Teleports.free(p)` setzt diese Anzeigen vor jedem Teleport ab (44 Stellen in Core, SMP, Survival, Skyblock), die Dienste setzen sie im nächsten Tick wieder auf. Wartezeit-Teleport prüft das Ergebnis und meldet einen Fehlschlag statt „Teleportiert!“. Changelog 2026-12-13o
 
 - [x] **Kisten-Animationen repariert** (13.12., Besitzer: „Bei den Crates die aktuell Drinne sind werden animationen
   Gespamt und die Animation vom Öffnen ist komplett Kaputt bei allen.“): Teile bekamen ihre Matrix über

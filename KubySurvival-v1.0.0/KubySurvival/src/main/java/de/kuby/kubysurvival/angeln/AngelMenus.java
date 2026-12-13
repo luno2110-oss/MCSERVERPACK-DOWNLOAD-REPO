@@ -329,7 +329,7 @@ public final class AngelMenus implements AngelScreens.Nav {
                 return;
             }
             de.kuby.kubyplugins.ui.UiDialog.close(p);
-            p.teleportAsync(to).thenAccept(ok -> {
+            de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(to).thenAccept(ok -> {
                 if (ok) {
                     Sfx.play(core, p, Sfx.Kind.TELEPORT);
                     Msg.send(p, "<aqua><b>ANGELN</b> <dark_gray>▶ <white>Willkommen in der <aqua>Angel-Zone<white>! "

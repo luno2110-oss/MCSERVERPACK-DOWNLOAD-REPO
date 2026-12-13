@@ -48,11 +48,28 @@ public final class Teleports {
             Location target = where.get();
             if (target == null) return;
             Location before = player.getLocation();
-            player.teleportAsync(target);
-            plugin.teleportFx().play(player, before);
-            plugin.teleportFx().play(player, target);
-            Msg.send(player, "<green>Teleportiert!");
+            free(player).teleportAsync(target).thenAccept(ok -> {
+                if (!ok) {
+                    Msg.send(player, "<red>Teleport hat nicht geklappt, versuch es gleich nochmal.");
+                    return;
+                }
+                plugin.teleportFx().play(player, before);
+                plugin.teleportFx().play(player, target);
+                Msg.send(player, "<green>Teleportiert!");
+            });
         }, delay * 20L);
+    }
+
+    /**
+     * Setzt Anzeigen ab, die auf dem Spieler reiten (Hut, Team-Marker, Admin-Schild). Paper teleportiert Spieler mit
+     * Mitfahrern nicht in eine andere Welt: der Teleport schlägt dann still fehl. Die Dienste setzen ihre Anzeige im
+     * nächsten Tick wieder auf. Gibt den Spieler zurück, damit es vor jeden Teleport passt: free(p).teleport(ziel).
+     */
+    public static Player free(Player p) {
+        for (org.bukkit.entity.Entity e : p.getPassengers()) {
+            if (e instanceof org.bukkit.entity.Display) p.removePassenger(e);
+        }
+        return p;
     }
 
     public static void spawn(KubyPlugins plugin, Player player) {

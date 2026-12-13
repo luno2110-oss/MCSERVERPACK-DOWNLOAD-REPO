@@ -259,7 +259,7 @@ public final class KadminScreens {
                     err(pl, "Welt nicht gefunden.");
                     return;
                 }
-                pl.teleport(new org.bukkit.Location(world, Integer.parseInt(w[1]) + 0.5, Integer.parseInt(w[2]), Integer.parseInt(w[3]) + 0.5));
+                de.kuby.kubyplugins.util.Teleports.free(pl).teleport(new org.bukkit.Location(world, Integer.parseInt(w[1]) + 0.5, Integer.parseInt(w[2]), Integer.parseInt(w[3]) + 0.5));
             }, bug.where));
             btns.add(new Btn(bug.status.equals("offen") ? "Bewerten" : "Ändern", bug.status.equals("offen"), pl -> rateBug(pl, bug.id, filter, pg),
                     "Stufe wählen: Juwelen für " + bug.name));

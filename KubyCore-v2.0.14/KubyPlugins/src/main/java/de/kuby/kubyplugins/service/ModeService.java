@@ -151,7 +151,7 @@ public final class ModeService {
         apply(p, target);
         if (HUB.equals(from)) plugin.visibility().clear(p);
         Location before = p.getLocation();
-        p.teleportAsync(loc);
+        de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(loc);
         plugin.teleportFx().play(p, before);
         plugin.teleportFx().play(p, loc);
         if (HUB.equals(target)) plugin.hubSettings().welcome(p);
@@ -337,7 +337,7 @@ public final class ModeService {
         }
         apply(p, mode);
         Location loc = spawnOf(mode);
-        if (loc != null) p.teleportAsync(loc);
+        if (loc != null) de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(loc);
         if (HUB.equals(mode)) plugin.hubSettings().welcome(p);
         fireEnter(mode, p);
     }

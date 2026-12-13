@@ -149,7 +149,7 @@ public final class StaffMenus implements CommandExecutor, TabCompleter, Listener
                 if (w == null) err(p, "Diese Welt gibt es nicht mehr.");
                 else {
                     UiDialog.close(p);
-                    p.teleportAsync(new Location(w, r.x + 0.5, r.y, r.z + 0.5, p.getLocation().getYaw(), p.getLocation().getPitch()));
+                    de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(new Location(w, r.x + 0.5, r.y, r.z + 0.5, p.getLocation().getYaw(), p.getLocation().getPitch()));
                     Sfx.play(plugin, p, Sfx.Kind.CHIME);
                 }
             }
@@ -501,12 +501,12 @@ public final class StaffMenus implements CommandExecutor, TabCompleter, Listener
                     return;
                 }
                 UiDialog.close(p);
-                p.teleportAsync(t.getLocation());
+                de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(t.getLocation());
                 Sfx.play(plugin, p, Sfx.Kind.CHIME);
             }
             case "her" -> {
                 if (!mod || t == null) return;
-                t.teleportAsync(p.getLocation());
+                de.kuby.kubyplugins.util.Teleports.free(t).teleportAsync(p.getLocation());
                 ok(p, Msg.escape(name) + " ist auf dem Weg zu dir.");
                 akte(p, id);
             }

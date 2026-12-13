@@ -91,7 +91,7 @@ public final class HubSettingsService {
         World w = world();
         if (w == null || !p.getWorld().equals(w) || w.getWorldBorder().isInside(p.getLocation())) return;
         org.bukkit.Location s = plugin.modes().spawnOf(ModeService.HUB);
-        if (s != null && w.getWorldBorder().isInside(s)) p.teleport(s);
+        if (s != null && w.getWorldBorder().isInside(s)) de.kuby.kubyplugins.util.Teleports.free(p).teleport(s);
     }
 
     private void applyWeather(World w) {

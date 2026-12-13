@@ -558,7 +558,7 @@ public final class AngelWorld implements Listener {
         }
         Location to = s == null ? spawn() : travelPoint(s);
         if (to == null) return "Die Angelwelt ist noch nicht eingerichtet.";
-        p.teleportAsync(to);
+        de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(to);
         return null;
     }
 
@@ -568,7 +568,7 @@ public final class AngelWorld implements Listener {
         for (Player p : w.getPlayers()) {
             if (p.getLocation().getY() < Y - 24) {
                 p.setFallDistance(0);
-                p.teleportAsync(spawn());
+                de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(spawn());
             }
         }
     }

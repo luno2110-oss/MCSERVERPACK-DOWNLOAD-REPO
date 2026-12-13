@@ -6,6 +6,7 @@ Zurück: [[🏠 Start]]
 - config `cosmetics` (Format `id;TYP;modell;Name;SELTENHEIT;WÄHRUNG;Preis;…`): **45 Hüte, 27 Trails, 10 Teleport-
   Effekte, 8 Kill-Effekte**. Preise Juwelen 30 (Common) / 60 (Rare) / 100 (Epic), manche nur aus Kisten (CRATE),
   Beta-Abzeichen Währung BETA. Dazu `cosmetics-casino`, `cosmetics-modes`.
+- Hüte (wie Team-Marker und Admin-Schild) reiten als Anzeige auf dem Spieler. Paper lässt solche Spieler nicht in andere Welten teleportieren, daher setzt `Teleports.free(p)` sie vor jedem Teleport ab (13.12.2026, Bug „Teleport geht nicht“).
 - Event-Hüte: Rentiergeweih, Hasenohren, Herz-Haarreif, Kleeblatt-Haarreif.
 - Grafik: `tools/build_hats.py`, `build_trail_icons.py`, `tools/assets/trails`. Neue Hüte brauchen den vollen
   Pack-Build für das Menü-Icon (sonst Stern).
