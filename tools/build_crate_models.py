@@ -18,6 +18,10 @@ ELEMENTS = ("earth", "fire", "water", "wind")
 # Vote grün, Keyall rot-gold, Kosmetik lila
 SERIES_SRC = os.path.join(HERE, "assets", "crates_series")
 SERIES = ("pink_green", "red_golden", "purple_light_purple")
+# Kisten V5 von Luca (13.12., Kuby-V5.zip), nur die Kiste (kein Schlüssel). Umgewandelt mit tools/bbmodel_to_java.py,
+# das die Gruppen-Drehungen einrechnet und freie Winkel nutzt (geht erst ab Minecraft 1.21.11).
+V5_SRC = os.path.join(HERE, "assets", "crates_v5")
+V5 = ("sakura", "dragon", "royal", "chronos")
 
 
 def write(out):
@@ -50,6 +54,13 @@ def write(out):
             with open(os.path.join(idir, base + ".json"), "w", encoding="utf-8") as fh:
                 json.dump({"model": {"type": "minecraft:model", "model": "kuby:crate/" + base}}, fh)
             n += 1
+    for name in V5:
+        base = name + "_block"
+        shutil.copyfile(os.path.join(V5_SRC, base + ".json"), os.path.join(mdir, base + ".json"))
+        shutil.copyfile(os.path.join(V5_SRC, base + ".png"), os.path.join(tdir, base + ".png"))
+        with open(os.path.join(idir, base + ".json"), "w", encoding="utf-8") as fh:
+            json.dump({"model": {"type": "minecraft:model", "model": "kuby:crate/" + base}}, fh)
+        n += 1
     return n
 
 

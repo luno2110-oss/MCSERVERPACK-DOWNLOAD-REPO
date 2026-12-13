@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13h"
+    datum: "13.12.2026"
+    titel: "Vier neue Kisten-Modelle"
+    abschnitte:
+      - name: "Kisten"
+        farbe: gold
+        punkte:
+          - "SMP: die Legendäre Kiste ist jetzt ein Drache, die Mythische eine königliche Truhe"
+          - "SMP: die Astro-Kiste ist ein Uhrwerk mit Zahnrädern"
+          - "Skyblock: die Insel-Kiste ist ein Kirschblüten-Haus"
   - id: "2026-12-13g"
     datum: "13.12.2026"
     titel: "Neue Kisten-Aufteilung"

@@ -484,23 +484,35 @@ public final class CrateService implements Listener {
     }
 
     /**
-     * Modell der Kiste (v2.08, Elemental-Pack des Besitzers): crates.&lt;modus&gt;.&lt;id&gt;.modell = feuer|wasser|wind|erde|gruen|rot|lila|aus.
-     * Ohne Eintrag: Legendär Feuer, Episch Wasser, Selten Wind, Modus-Kiste (Farm, Kampf, Insel) Erde, Vote Grün,
-     * Keyall Rot-Gold, Kosmetik Lila, sonst keins.
+     * Modell der Kiste: crates.&lt;modus&gt;.&lt;id&gt;.modell = feuer|wasser|wind|erde|gruen|rot|lila|sakura|drache|royal|
+     * chronos|aus. Ohne Eintrag (Besitzer 13.12.2026: „jede Crate ihr eigenes Model“): Survival wie bisher (Vote Grün,
+     * Keyall Rot-Gold, Selten Wind, Episch Wasser, Legendär Feuer), SMP Kampf Erde, Kosmetik Lila und die Kisten V5
+     * Legendär Drache, Mythisch Royal, Astro Chronos, Skyblock Insel Sakura. Die übrigen sieben bekommen eigene
+     * Farbvarianten, sobald Luca sie freigibt; bis dahin das Grundmodell.
      */
     public String modelOf(Crate c) {
         String v = plugin.getConfig().getString("crates." + c.mode() + "." + c.id() + ".modell");
-        if (v == null) v = switch (c.id()) {
-            case "legendaer" -> "feuer";
-            case "episch" -> "wasser";
-            case "selten" -> "wind";
-            case "farm", "kampf", "insel" -> "erde";
-            case "vote" -> "gruen";
-            case "keyall" -> "rot";
-            case "kosmetik" -> "lila";
-            default -> "aus";
+        if (v == null) v = switch (c.mode() + ":" + c.id()) {
+            case "smp:legendaer" -> "drache";
+            case "smp:mythisch" -> "royal";
+            case "smp:astro" -> "chronos";
+            case "skyblock:insel" -> "sakura";
+            default -> switch (c.id()) {
+                case "legendaer", "mythisch" -> "feuer";
+                case "episch", "astro" -> "wasser";
+                case "selten" -> "wind";
+                case "farm", "kampf", "insel", "spawner" -> "erde";
+                case "vote" -> "gruen";
+                case "keyall" -> "rot";
+                case "kosmetik" -> "lila";
+                default -> "aus";
+            };
         };
         return switch (v.toLowerCase(Locale.ROOT)) {
+            case "sakura", "kirsch" -> "sakura";
+            case "drache", "dragon" -> "dragon";
+            case "royal", "koenig", "könig" -> "royal";
+            case "chronos", "uhr" -> "chronos";
             case "feuer", "fire" -> "fire";
             case "wasser", "water" -> "water";
             case "wind" -> "wind";

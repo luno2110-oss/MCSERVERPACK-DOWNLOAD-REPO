@@ -20,7 +20,12 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Kisten-Menü]]
   prüft: jede Key-Art kostenlos erreichbar und (außer Vote) kaufbar.
 - **Keyall-Timer** (Scoreboard-Anzeige, `keyall`).
 
-## 3D-Modelle (7)
+## 3D-Modelle (11 + 7 Varianten zur Freigabe)
+- Zuordnung (13.12.2026, „jede Crate ihr eigenes Model“): Survival Vote grün, Keyall rot-gold, Selten Wind, Episch
+  Wasser, Legendär Feuer · SMP Kampf Erde, Kosmetik lila, Legendär **Drache**, Mythisch **Royal**, Astro **Chronos**
+  (Kisten V5) · Skyblock Insel **Sakura**. SMP Vote/Keyall/Selten/Episch/Spawner und Skyblock Vote/Legendär bekommen
+  Farbvarianten (`tools/assets/crates_varianten`, `tools/preview3d/recolor.py`: blau, silber, grün, lila, eisen,
+  grün-lila, gold), **warten auf Lucas Freigabe**, bis dahin Grundmodell.
 - Elemental: Feuer (Legendär), Wasser (Episch), Wind (Selten), Erde (Farm/Kampf/Insel); zweite Reihe grün (Vote),
   rot-gold (Keyall), lila (Kosmetik). Block wird Barriere, Modell als ItemDisplay darüber (`crates.yml` →
   `ausrichtung`).

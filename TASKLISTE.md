@@ -461,7 +461,13 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Juwelenshops, Survival-Juwelen-Dialog mit Selten- und Keyall-Paket) kommen neu aus dem Plugin, alte Kisten-Plätze am
   Spawn werden geräumt. Quests in Survival und Skyblock angepasst, Skypass-Schlüssel nur noch Vote/Insel/Legendär.
   SELFTEST: Anzahl Kisten je Modus und jeder vergebene Schlüssel öffnet eine Kiste. Changelog 2026-12-13g
-  - [ ] Eigenes Modell je Kiste (18 verschiedene, Besitzer: „es ist wichtig das jede Crate ihr eigenes Model hat“)
+  - [x] Kisten V5 als Modelle im Pack: SMP Legendär Drache, Mythisch Royal, Astro Chronos, Skyblock Insel Sakura
+    (`tools/bbmodel_to_java.py` rechnet jetzt Gruppen-Drehungen ein, nutzt freie Winkel und mehrere Achsen ab 1.21.11
+    und verkleinert, was über 32 hinausragt; Render gleicht der Blockbench-Vorlage pixelgenau). Changelog 2026-12-13h
+  - [ ] Eigenes Modell je Kiste (18 verschiedene, Besitzer: „es ist wichtig das jede Crate ihr eigenes Model hat“):
+    11 stehen, 7 Farbvarianten warten auf Lucas Freigabe (`tools/assets/crates_varianten`: SMP Vote, Keyall, Selten,
+    Episch, Spawner, Skyblock Vote, Legendär); bis dahin zeigen diese das Grundmodell
+  - [ ] Animationen der V5-Kisten (idle, open) als Rig wie der Wumpus
 
 - [x] **Kisten-Modelle repariert** (13.12., Besitzer: „aktuelle Crate Models werden nicht angezeigt, welche die
   angezeigt werden sind komplett fehlerhaft“): (1) Modelle und Schilder sind nicht gespeichert und wurden nur beim Start
