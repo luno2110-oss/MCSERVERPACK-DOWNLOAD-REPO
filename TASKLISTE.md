@@ -451,6 +451,16 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Feinsteuerung für Größe und Position** (13.12., Besitzer: „Das ich die Größe und Position Präziser im Menü
+  anpassen kann“, „Es gibt doch schon ein Menü beim Editor, ich würde sagen erweitere es einfach“): Neuer Baustein
+  `ui/FineTune.java` (Schritt 0,01/0,05/0,1/0,5/1/5 Blöcke, Drehschritt 1°/5°/15°/90°, Größe „fein“ = ein Zehntel,
+  „Eintippen“: X, Y, Z, Blick und Größe als Zahlen, vorbefüllt). Eingebaut im „Bewegen“-Menü des Casino-Admins (Ort
+  und Blick jetzt mit zwei Nachkommastellen), im Editor unter Welt → „Casino-Teile verschieben“. SELFTEST prüft das
+  Zahlenlesen und ein Beispiel-Menü mit kleinstem Schritt. Changelog 2026-12-13e (nur Admins)
+  - [ ] Derselbe Baustein ins Kisten-Menü (nächster Punkt)
+- [ ] **Casino auch im SMP** (13.12., später): Chip-Konten je Modus getrennt (Survival/SMP), sonst alles gemeinsam
+- [ ] **Am Spawn keine Items droppen** (13.12., später): für normale Spieler gesperrt
+
 - [x] **Wumpus-Animation** (13.12., Besitzer: „Die animation vom Wumpus NPC fehlt“): Das Blockbench-Modell hatte
   eine Animation (3,3 s), die Statue war aber ein starres Item-Modell. `tools/build_wumpus.py` zerlegt den Wumpus
   jetzt in 13 Teile (`kuby:deco/wumpus_<teil>`, je bewegtem Knochen eins) und schreibt Knochen und Keyframes nach

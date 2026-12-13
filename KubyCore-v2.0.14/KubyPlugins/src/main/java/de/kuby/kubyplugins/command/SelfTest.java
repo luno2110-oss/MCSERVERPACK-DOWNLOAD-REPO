@@ -1301,6 +1301,21 @@ final class SelfTest {
             fails.add("Wumpus-Animation: " + t);
         }
 
+        // Feinsteuerung (13.12.2026): Zahlen mit Komma oder Punkt, Anzeige mit zwei Nachkommastellen, Schritt-Grenzen
+        try {
+            List<String> fe = new ArrayList<>();
+            Double a = de.kuby.kubyplugins.ui.FineTune.parse(" 12,35 "), b = de.kuby.kubyplugins.ui.FineTune.parse("-3.05");
+            if (a == null || Math.abs(a - 12.35) > 1e-9 || b == null || Math.abs(b + 3.05) > 1e-9) fe.add("Komma/Punkt falsch gelesen");
+            if (de.kuby.kubyplugins.ui.FineTune.parse("abc") != null || de.kuby.kubyplugins.ui.FineTune.parse("") != null) fe.add("Unsinn als Zahl gelesen");
+            if (!"0,01".equals(de.kuby.kubyplugins.ui.FineTune.label(0.01)) || !"12,5".equals(de.kuby.kubyplugins.ui.FineTune.label(12.5))
+                    || !"3".equals(de.kuby.kubyplugins.ui.FineTune.label(3.0))) fe.add("Anzeige falsch");
+            if (de.kuby.kubyplugins.ui.FineTune.clampStep(0.001) != 0.01 || de.kuby.kubyplugins.ui.FineTune.clampStep(9) != 5) fe.add("Schritt-Grenzen falsch");
+            if (fe.isEmpty()) ok[0]++;
+            for (String e : fe) fails.add("Feinsteuerung: " + e);
+        } catch (Throwable t) {
+            fails.add("Feinsteuerung: " + t);
+        }
+
         // Chip-Racks (v2.07): Gewinne werden in Rack-Chips zerlegt (größte zuerst, höchstens 10 Chips fürs Bild)
         try {
             long[] vals = {10, 50, 100, 500, 1_000, 5_000};

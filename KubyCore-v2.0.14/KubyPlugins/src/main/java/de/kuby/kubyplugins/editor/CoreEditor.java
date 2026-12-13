@@ -89,6 +89,9 @@ public final class CoreEditor {
             }
             out.add(EditorService.Tool.of("discord", "Discord-Statue setzen", "Wumpus mit Schild und Link an deiner Position",
                     Material.LIGHT_BLUE_CONCRETE, p -> p.performCommand("kp deko discord")));
+            // Feinsteuerung (13.12.2026): Casino-Teile Schritt 0,01 bis 5, Drehen 1° bis 90°, Werte genau eintippen
+            out.add(EditorService.Tool.open("casino-teile", "Casino-Teile verschieben", "Tische, Automaten, Figuren: fein verschieben, drehen, Größe",
+                    Material.GOLD_NUGGET, p -> de.kuby.kubyplugins.service.CasinoAdmin.open(plugin, p)));
             out.add(EditorService.Tool.of("deko-weg", "Deko in der Nähe entfernen", "Deko-Figur oder Statue im Umkreis von 4 Blöcken",
                     Material.BARRIER, p -> p.performCommand("kp deko remove")));
             out.add(EditorService.Tool.of("bearbeiten", "Bearbeitungsmodus", "Bauen und Abbauen in geschützten Bereichen",

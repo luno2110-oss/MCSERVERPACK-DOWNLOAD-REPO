@@ -13,6 +13,19 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13e"
+    datum: "13.12.2026"
+    titel: "Feiner verschieben"
+    abschnitte:
+      - name: "Casino-Admin"
+        farbe: gold
+        admin: true
+        punkte:
+          - "Bewegen in ganz kleinen Schritten: 0,01 und 0,05 Blöcke neu"
+          - "Drehen in 1°, 5°, 15° oder 90° Schritten"
+          - "Größe mit „fein“ in Zehntel-Schritten ändern"
+          - "„Eintippen“: X, Y, Z, Blick und Größe genau als Zahl eingeben"
+          - "Auch im Editor unter Welt → „Casino-Teile verschieben“"
   - id: "2026-12-13d"
     datum: "13.12.2026"
     titel: "Der Wumpus tanzt"

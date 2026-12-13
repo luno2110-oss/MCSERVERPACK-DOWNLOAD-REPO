@@ -82,8 +82,14 @@ public final class CasinoAdmin {
     public record Cat(KitData.Icon icon, String name, String desc, List<Btn> place, List<Row> rows, int page, int pages, String catKey,
                       String empty) {}
 
+    /** Teil-Seite; turn = Drehschritt in Grad, fine = Größe in feinen Schritten (Feinsteuerung, 13.12.2026). */
     public record PieceView(KitData.Icon icon, String name, String sub, double step, boolean blocks, String size, TableTier tier,
-                            boolean fetch, boolean armed, String catKey, String hint, String variant) {
+                            boolean fetch, boolean armed, String catKey, String hint, String variant, int turn, boolean fine) {
+        public PieceView(KitData.Icon icon, String name, String sub, double step, boolean blocks, String size, TableTier tier,
+                         boolean fetch, boolean armed, String catKey, String hint, String variant) {
+            this(icon, name, sub, step, blocks, size, tier, fetch, armed, catKey, hint, variant, 15, false);
+        }
+
         public PieceView(KitData.Icon icon, String name, String sub, double step, boolean blocks, String size, TableTier tier,
                          boolean fetch, boolean armed, String catKey, String hint) {
             this(icon, name, sub, step, blocks, size, tier, fetch, armed, catKey, hint, null);
@@ -327,48 +333,27 @@ public final class CasinoAdmin {
         return c;
     }
 
-    private static final String[][] STEPS = {{"0,1", "0.1"}, {"0,5", "0.5"}, {"1", "1"}, {"5", "5"}};
+    /** Feinsteuerung im Casino-Stil (violette Knöpfe, gewählter Schritt golden). */
+    static final de.kuby.kubyplugins.ui.FineTune.Style FINE = new de.kuby.kubyplugins.ui.FineTune.Style(KitData.Small.VIOLET,
+            KitData.Small.GOLD_ON, KitData.Small.GOLD, LIGHT, ON_GOLD, GOLD_SOFT, GRAY);
 
     public static Canvas piece(PieceView v, Nav nav) {
         Canvas c = base();
         head(c, v.icon(), v.name(), v.sub(), nav, "kat:" + v.catKey(), null);
         int y = 55;
-        // Verschieben
+        // Verschieben (Feinsteuerung 13.12.2026: Schritte 0,01 bis 5, Drehschritt 1° bis 90°, feine Größe)
         int h = v.size() != null || v.tier() != null ? 104 : 84;
         card(c, y, h, "Verschieben");
         c.textRight(380, y + 8, v.blocks() ? "ganze Blöcke · 90°" : "x = Ost · y = hoch · z = Süd", DIM, false);
-        int x = 10, ry = y + 20;
-        c.text(x, ry + 4, "Schritt", GRAY, false);
-        x += Canvas.width("Schritt", false) + 6;
-        for (String[] s : STEPS) {
-            boolean on = Math.abs(Double.parseDouble(s[1]) - v.step()) < 1e-9;
-            int w = bw(s[0]) + 6;
-            c.smallButton(x, ry, w, on ? KitData.Small.GOLD_ON : KitData.Small.VIOLET, s[0], on ? ON_GOLD : LIGHT, true);
-            if (!on) c.action(x, ry, w, 16, nav.go("step:" + s[1]), "Schrittweite " + s[0] + " Blöcke");
-            x += w + 3;
-        }
+        int ry = y + 20;
+        de.kuby.kubyplugins.ui.FineTune.steps(c, 10, ry, v.step(), FINE, nav::go);
         ry += 20;
-        String[][] axes = {{"X −", "mv:x-", "Richtung Westen"}, {"X +", "mv:x+", "Richtung Osten"}, {"Y −", "mv:y-", "Nach unten"},
-                {"Y +", "mv:y+", "Nach oben"}, {"Z −", "mv:z-", "Richtung Norden"}, {"Z +", "mv:z+", "Richtung Süden"}};
-        int aw = (W - 20 - 5 * 4) / 6;
-        for (int i = 0; i < axes.length; i++) {
-            button(c, 10 + i * (aw + 4), ry, aw, axes[i][0], KitData.Small.GOLD, GOLD_SOFT, nav.go(axes[i][1]), axes[i][2]);
-        }
+        de.kuby.kubyplugins.ui.FineTune.axes(c, 10, ry, W - 20, v.step(), FINE, nav::go);
         ry += 20;
-        String[][] turn = v.blocks() ? new String[][]{{"‹ 90°", "rot:-90", "90° nach links"}, {"90° ›", "rot:90", "90° nach rechts"}}
-                : new String[][]{{"‹ 15°", "rot:-15", "15° nach links"}, {"15° ›", "rot:15", "15° nach rechts"},
-                {"‹ 90°", "rot:-90", "90° nach links"}, {"90° ›", "rot:90", "90° nach rechts"}};
-        c.text(10, ry + 4, "Drehen", GRAY, false);
-        x = 10 + Canvas.width("Drehen", false) + 6;
-        for (String[] t : turn) x += button(c, x, ry, 0, t[0], KitData.Small.VIOLET, LIGHT, nav.go(t[1]), "Drehen: " + t[2]) + 3;
+        de.kuby.kubyplugins.ui.FineTune.turn(c, 10, ry, v.turn(), v.blocks(), FINE, nav::go);
         if (v.size() != null) {
             ry += 20;
-            c.text(10, ry + 4, "Größe", GRAY, false);
-            x = 10 + Canvas.width("Größe", false) + 6;
-            x += button(c, x, ry, 24, "−", KitData.Small.VIOLET, LIGHT, nav.go("size:-"), "Kleiner") + 4;
-            c.text(x, ry + 4, v.size(), LIGHT, true);
-            x += Canvas.width(v.size(), true) + 4;
-            button(c, x, ry, 24, "+", KitData.Small.VIOLET, LIGHT, nav.go("size:+"), "Größer");
+            de.kuby.kubyplugins.ui.FineTune.size(c, 10, ry, v.size(), v.fine(), FINE, nav::go);
         }
         if (v.tier() != null) {
             int tx = v.size() != null ? 200 : 10;
@@ -396,9 +381,11 @@ public final class CasinoAdmin {
         }
         // Aktionen
         card(c, y, 42, "Aktionen");
-        x = 10;
+        int x = 10;
         x += button(c, x, y + 20, 0, "Zu mir holen", KitData.Small.GOLD, GOLD_SOFT, v.fetch() ? nav.go("fetch") : null,
                 v.fetch() ? "Auf deinen Standplatz (Blickrichtung bleibt)" : "Hängt an einer Wand: dort neu aufstellen") + 4;
+        x += button(c, x, y + 20, 0, "Eintippen", KitData.Small.GOLD, GOLD_SOFT, nav.go("exact"),
+                "X, Y, Z, Blick" + (v.size() != null ? " und Größe" : "") + " genau als Zahlen eintippen") + 4;
         x += button(c, x, y + 20, 0, "Hinfliegen", KitData.Small.VIOLET, LIGHT, nav.go("goto"), "Zu diesem Teil teleportieren") + 4;
         button(c, x, y + 20, 0, v.armed() ? "Sicher? Entfernen!" : "Entfernen", v.armed() ? KitData.Small.GOLD : KitData.Small.DARK, RED,
                 nav.go(v.armed() ? "del!" : "del"), v.armed() ? "Jetzt wirklich entfernen" : "Entfernen (danach noch einmal bestätigen)");
@@ -505,6 +492,10 @@ public final class CasinoAdmin {
                 0.5, false, null, null, true, true, "leute", "Variante › wechselt die Person.", "Croupière (3/3) " + "W".repeat(12)), nav));
         reg.accept("Casino-Admin Teil Poker", () -> piece(new PieceView(KitData.Icon.CHIP_RED, "Pokertisch Elite", "1 64 2", 1, true, null, null,
                 false, false, "poker", null), nav));
+        // Feinsteuerung (13.12.2026): kleinster Schritt, 1°, feine Größe mit langem Wert, Farbe daneben
+        reg.accept("Casino-Admin Teil fein", () -> piece(new PieceView(KitData.Icon.CHIP_GREEN, "Blackjack-Tisch 3",
+                "-12345,67 64,05 -9876,55 · Blick -179,5° · frei", 0.01, false, "4,55", TableTier.VIOLETT, true, false, "blackjack",
+                null, null, 1, true), nav));
         List<SetRow> set = new ArrayList<>();
         for (int i = 0; i < SET_PER; i++) {
             set.add(i % 3 == 0 ? new SetRow("k" + i, "Schalter " + "W".repeat(30), "", true, i % 2 == 0, null)
@@ -774,6 +765,9 @@ public final class CasinoAdmin {
 
     private static final class Session {
         double step = 0.5;
+        /** Drehschritt in Grad und feine Größe (Feinsteuerung). */
+        int turn = 15;
+        boolean fine;
         String cat;
         int src;
         String piece;
@@ -872,19 +866,30 @@ public final class CasinoAdmin {
                 else piece(plugin, p);
             }
             case "step" -> {
-                s.step = Math.max(0.1, Math.min(5, Double.parseDouble(arg)));
+                s.step = de.kuby.kubyplugins.ui.FineTune.clampStep(Double.parseDouble(arg));
                 piece(plugin, p);
             }
+            case "turn" -> {
+                s.turn = Math.max(1, Math.min(90, parseInt(arg)));
+                piece(plugin, p);
+            }
+            case "fine" -> {
+                s.fine = !s.fine;
+                piece(plugin, p);
+            }
+            case "exact" -> exact(plugin, p);
             case "mv" -> {
                 double d = arg.endsWith("-") ? -s.step : s.step;
                 double dx = arg.startsWith("x") ? d : 0, dy = arg.startsWith("y") ? d : 0, dz = arg.startsWith("z") ? d : 0;
                 act(plugin, p, src -> src.p().move(s.piece, dx2(src, dx), dx2(src, dy), dx2(src, dz), 0));
             }
             case "rot" -> {
-                float r = Float.parseFloat(arg);
+                // „rot:-“ / „rot:+“ um den gewählten Drehschritt, sonst Gradzahl
+                int t = s.turn;
+                float r = arg.equals("-") ? -t : arg.equals("+") ? t : Float.parseFloat(arg);
                 act(plugin, p, src -> src.p().move(s.piece, 0, 0, 0, r));
             }
-            case "size" -> act(plugin, p, src -> src.p().resize(s.piece, (arg.equals("-") ? -1 : 1) * src.p().sizeStep()));
+            case "size" -> act(plugin, p, src -> src.p().resize(s.piece, (arg.equals("-") ? -1 : 1) * src.p().sizeStep() * (s.fine ? 0.1 : 1)));
             case "var" -> act(plugin, p, src -> src.p().variant(s.piece, arg.equals("-") ? -1 : 1));
             case "tier" -> {
                 TableTier t = TableTier.parse(arg);
@@ -1062,13 +1067,73 @@ public final class CasinoAdmin {
             return;
         }
         TableTier tier = src.p() instanceof de.kuby.kubyplugins.casino.BlackjackService bj ? bj.tierOf(pc.id()) : null;
-        String size = src.p().sizeStep() > 0 && !Double.isNaN(pc.size()) ? Placeable.short1(pc.size()) : null;
-        String sub = Placeable.where(pc.at()) + " · Blick " + Math.round(pc.yaw()) + "°" + (pc.info() == null || pc.info().isEmpty() ? "" : " · " + pc.info());
+        String size = src.p().sizeStep() > 0 && !Double.isNaN(pc.size()) ? de.kuby.kubyplugins.ui.FineTune.label(pc.size()) : null;
+        // Ort und Blick genau (zwei Nachkommastellen), damit auch 0,01-Schritte sichtbar sind
+        String sub = de.kuby.kubyplugins.ui.FineTune.where(pc.at()) + " · Blick " + de.kuby.kubyplugins.ui.FineTune.label(pc.yaw()) + "°"
+                + (pc.info() == null || pc.info().isEmpty() ? "" : " · " + pc.info());
         String hint = pc.busy() ? "Gerade in Benutzung: Verschieben geht erst danach." : k.hint();
         String name = pc.name() + (src.tier() != null && !pc.name().contains("High") && !pc.name().contains("Elite") && !src.tier().equals("Grün")
                 ? " · " + src.tier() : "");
         show(p, piece(new PieceView(k.icon(), name, sub, s.step, false, size, tier, src.floor(), s.armed,
-                s.cat, hint, src.p().variantName(pc.id())), nav(plugin)));
+                s.cat, hint, src.p().variantName(pc.id()), s.turn, s.fine), nav(plugin)));
+    }
+
+    /**
+     * „Genau eingeben“ (Feinsteuerung 13.12.2026): X, Y, Z, Blick und Größe als Zahlen, vorbefüllt mit den jetzigen
+     * Werten. Übernommen wird der Unterschied zum jetzigen Stand (verschieben, drehen, Größe), danach die Teil-Seite.
+     */
+    private static void exact(KubyPlugins plugin, Player p) {
+        Session s = session(p);
+        Source src = source(plugin, s);
+        Placeable.Piece pc = src == null ? null : find(src, s.piece);
+        if (pc == null || pc.at() == null) {
+            Msg.send(p, "<red>Nicht gefunden.");
+            piece(plugin, p);
+            return;
+        }
+        boolean sized = src.p().sizeStep() > 0 && !Double.isNaN(pc.size());
+        Canvas head = base();
+        head.box(0, 0, W, 40, KitData.Box.CV_HEAD);
+        head.icon(10, 4, KitData.Icon.COMPASS, true);
+        head.text(47, 9, Canvas.fit("Genau eingeben: " + pc.name(), true, W - 57), GOLD, true);
+        head.text(47, 22, Canvas.fit("Blöcke mit Komma oder Punkt · Blick in Grad" + (sized ? " · Größe als Zahl" : ""), false, W - 57), GRAY, false);
+        String id = s.piece;
+        ClickCallback.Options once = ClickCallback.Options.builder().uses(1).build();
+        DialogAction ok = DialogAction.customClick((response, audience) -> {
+            if (!(audience instanceof Player pl) || !pl.hasPermission("kuby.admin")) return;
+            String[] err = new String[1];
+            de.kuby.kubyplugins.ui.FineTune.Values v = de.kuby.kubyplugins.ui.FineTune.read(response, sized, err);
+            Session ss = session(pl);
+            Source now = source(plugin, ss);
+            Placeable.Piece cur = now == null || !id.equals(ss.piece) ? null : find(now, id);
+            if (v == null || cur == null || cur.at() == null) {
+                Sfx.play(plugin, pl, Sfx.Kind.ERROR);
+                Msg.send(pl, "<red>" + (v == null ? Msg.escape(err[0]) : "Teil nicht mehr gefunden."));
+                piece(plugin, pl);
+                return;
+            }
+            double dx = v.x() - cur.at().getX(), dy = v.y() - cur.at().getY(), dz = v.z() - cur.at().getZ();
+            float dyaw = Placeable.norm(v.yaw() - cur.yaw());
+            String fail = null;
+            if (Math.abs(dx) > 1e-6 || Math.abs(dy) > 1e-6 || Math.abs(dz) > 1e-6 || Math.abs(dyaw) > 1e-4) {
+                fail = now.p().move(id, dx, dy, dz, dyaw);
+            }
+            if (fail == null && v.size() != null && Math.abs(v.size() - cur.size()) > 1e-6) fail = now.p().resize(id, v.size() - cur.size());
+            if (fail != null) {
+                Sfx.play(plugin, pl, Sfx.Kind.ERROR);
+                Msg.send(pl, "<red>" + fail);
+            } else {
+                Sfx.play(plugin, pl, Sfx.Kind.SUCCESS);
+            }
+            piece(plugin, pl);
+        }, once);
+        DialogAction cancel = DialogAction.customClick((response, audience) -> {
+            if (audience instanceof Player pl) piece(plugin, pl);
+        }, once);
+        ActionButton yes = ActionButton.create(Msg.parse("<#F4D46A><b>Übernehmen</b>"), null, 150, ok);
+        ActionButton no = ActionButton.create(Msg.parse("<#B0A6BE>‹ Zurück"), null, 150, cancel);
+        UiDialog.open(p, UiDialog.dialog(p, head, de.kuby.kubyplugins.ui.FineTune.inputs(pc.at(), pc.yaw(), sized ? pc.size() : Double.NaN),
+                List.of(yes, no), 2));
     }
 
     // ---------- Einstellungen ----------

@@ -58,3 +58,5 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 - Java-Item-Modelle: Würfel nur −16..32, Drehung nur eine Achse in 22,5°-Schritten.
 - Schriftzellen > 256 px zeigen Kästchen → höchstens 128 px je Zeichen.
 - Nie den kompletten Pack-Build im Container starten (Absturz), nur Einzel-Skripte.
+- 13.12.2026 – Zeilenenden: Taskliste, Vault-Notizen und Java-Dateien sind teils CRLF, teils LF. Nicht mit `sed -i` auf CRLF-Dateien schreiben (Luca sah „2.118 Zeilen gelöscht“, obwohl nur Zeilenenden wechselten); nach jeder Änderung `git diff --stat` prüfen und die alten Zeilenenden wiederherstellen.
+- 13.12.2026 – „Menü beim Editor“ für Größe/Position meinte das „Bewegen“-Menü (Casino-Admin, Teile mit x/y/z-Knöpfen). Feinsteuerung ist ein Baustein (`ui/FineTune`), damit sie in jedes Admin-Menü passt.

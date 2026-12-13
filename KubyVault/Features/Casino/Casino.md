@@ -26,8 +26,9 @@ Zurück: [[🏠 Start]] · Spiele: [[Roulette]] · [[Blackjack]] · [[Slots]] ·
 ## Befehle und Rechte
 - Spieler: `/casino` (Hilfe/Reise), `/casino regeln [spiel]`, `/casino stats`, `/roulette`, `/poker`, `/cashout`,
   `/music`, `/gluecksrad`.
-- Admin: `/casino admin` (Casino-Admin violett-gold: Reiter Aufbau, Teil bewegen 0,1–5 Blöcke, Einstellungen je
-  Kategorie), `/casino npc <rolle> [variante]`, `/casino holo eingang|ranking`, `/casino test [region|spawn]`.
+- Admin: `/casino admin` (Casino-Admin violett-gold: Reiter Aufbau, Teil bewegen 0,01–5 Blöcke, Drehschritt 1°–90°,
+  Größe „fein“, „Eintippen“ für genaue Werte (Feinsteuerung 13.12., `ui/FineTune`, auch im Editor unter Welt),
+  Einstellungen je Kategorie), `/casino npc <rolle> [variante]`, `/casino holo eingang|ranking`, `/casino test [region|spawn]`.
 - Bau im gesperrten Gebäude: `kuby.admin` oder `kuby.casino.bau` (Gruppe builder).
 
 ## Grafik und Dateien

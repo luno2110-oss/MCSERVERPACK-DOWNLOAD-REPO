@@ -11,10 +11,20 @@ Luca: „Die animation vom Wumpus NPC fehlt“. Ursache: Das Modell hat eine Ani
 einziges starres Item-Modell. Jetzt besteht der Wumpus aus 13 Teilen, die der Server nach der Animation bewegt
 (Schleife mit weichem Übergang). Siehe [[NPCs und Personal]].
 
-## Größe und Position präziser einstellen (13.12.2026)
-Luca: „Das ich die Größe und Position Präziser im Menü anpassen kann“. Vermutlich das NPC-Menü (z. B. Wumpus):
-feinere Schritte, eventuell exakte Werte eingeben. Welches Menü gemeint ist, notfalls kurz nachfragen. Derselbe
-Baustein soll ins Kisten-Menü (siehe unten).
+## ~~Größe und Position präziser einstellen~~ (umgesetzt 13.12.2026, Luca prüft im Spiel)
+Luca: „Das ich die Größe und Position Präziser im Menü anpassen kann“, auf Nachfrage: „Es gibt doch schon ein Menü
+beim Editor, ich würde sagen erweitere es einfach“. Umgesetzt im „Bewegen“-Menü des Casino-Admins (auch im Editor
+unter Welt → „Casino-Teile verschieben“): Schritt 0,01 bis 5, Drehschritt 1°/5°/15°/90°, Größe „fein“ (ein Zehntel),
+„Eintippen“ für genaue Werte. Baustein `ui/FineTune.java`, kommt als Nächstes ins Kisten-Menü. Siehe [[Casino]].
+
+## Casino auch im SMP (13.12.2026, später)
+Luca: „das Casino soll es auch in SMP geben. Es soll kein Survival Only ding bleiben die Konten von Survival und SMP
+teilen sich nicht. aber nur konten.“ Also: Casino im SMP spielbar, **Chip-Konten je Modus getrennt** (Survival und SMP
+teilen sich kein Konto), alles andere (Tische, Regeln, Einstellungen) gemeinsam. Siehe [[Casino]].
+
+## Am Spawn keine Items droppen (13.12.2026, später)
+Luca: „ich möchte nicht das man als normaler spieler Items am Spawn Dropen kann. aber das soll etwas für später
+sein“. Normale Spieler dürfen am Spawn nichts fallen lassen (Team schon).
 
 ## Kisten-Menü
 Ein **komplettes Admin-Menü für jede Kiste**, in dem sich *alles* anpassen lässt:
