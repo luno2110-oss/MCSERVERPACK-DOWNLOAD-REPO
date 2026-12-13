@@ -12,8 +12,11 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
   Entscheidung Luca: 18 Uhr.** Taskliste angepasst. Die „19 Uhr“ im Hauptmenü gehören zum Tagespot (eigenes Feature).
 - Glücksrad: Luca sagte am 13.12.2026 „alle 6 Stunden“. **Rückfrage offen:** Laut Taskliste (v2.07) wollte er später
   „krassere Preise, dafür 24 h“, und die Gewinne sind auf 24 h ausgelegt. Erst nach seiner Antwort umstellen.
-- KubySkyblock: Ordner im Repo 1.2.0, Taskliste nennt Etappe 4 mit 1.3.0 – Versionsstand prüfen.
-- Angelpass/Angelboost: ob noch aktiv, nicht geprüft.
+- ~~KubySkyblock: Ordner im Repo 1.2.0, Taskliste nennt Etappe 4 mit 1.3.0 – Versionsstand prüfen.~~ **Geklärt
+  13.12.2026, Entscheidung Luca: 1.3.0** (steht so in `plugin.yml`). Der Ordnername `KubySkyblock-v1.2.0` bleibt
+  vorerst, denn `build.yml` und `tools/i18n_extract.py` hängen daran. Umbenennen nur nach Absprache.
+- ~~Angelpass/Angelboost: ob noch aktiv, nicht geprüft.~~ **Geklärt 13.12.2026, Entscheidung Luca: beide aktiv.** Im
+  Code geprüft: beide sind eingebaut und haben keinen Abschalter.
 - Rang-Pets vollständig? DJ/DJ+-Rang (Technobunker): LuckPerms-Gruppe nicht in `luckperms.gruppen`.
 - Liste der Truhen-Menüs ohne eigene UI (Sell-Multiplikator, Wochenmeta …) fehlt noch.
 - Referenz-Clips (Angeln.Casino.zip) – in welchem Release sie liegen, nicht geprüft.

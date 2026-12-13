@@ -1601,6 +1601,7 @@ Entscheidungen: Einstellungen in allen Modi (für Survival angepasst), Juwelensh
 - [x] Juwelen-Angeln deutlich stärker: Göttliche Angel (2.000 Juwelen) +60 % Glück, -45 % Wartezeit, 30 % Doppelfang, 35 % Stern mehr, +50 % Punkte, +40 % Fischwert sofort, +3 Gewichtswürfe, +5 % Schatz; Void +40 % Glück, -35 %, 15 % Doppelfang, +4 % Schatz; Rainbow +30 % Glück, -30 %, 30 % Stern mehr, +30 % Punkte
 - [x] Auto-Verkauf Plus für 250 Juwelen: verkauft alle Fische sofort (außer Silber, Gold, Diamant), unter Rute & Upgrades an- und ausschaltbar
 - [x] Angelboost für 450 Tokens: +400 % Glück für 5 Minuten, nochmal kaufen verlängert (`angeln.boost`)
+- [x] Angelpass und Angelboost sind aktiv (Besitzer 13.12.2026, im Code geprüft, kein Abschalter)
 
 ## Jackpot-Ticker und Event-Hüte (v1.52, Test im Spiel offen)
 - [x] Jackpot-Ticker am Jackpot-Hologramm im Casino: die Zahl zählt sichtbar hoch wie ein Automaten-Zähler (statt einmal je Sekunde zu springen), blinkt dabei gold-weiß, darüber steigt „+N Chips“ in Grün auf und verblasst (höchstens einmal je Sekunde, kleine Zuwächse werden gesammelt), leiser Münzklang in der Nähe (höchstens alle 2 Sekunden). Nach einer Auszahlung springt die Zahl sofort auf den neuen Wert. Abschaltbar: `casino.jackpot-ticker.aktiv` und `.ton`
@@ -1693,6 +1694,7 @@ Entscheidungen: Einstellungen in allen Modi (für Survival angepasst), Juwelensh
 - [x] Etappe 2 (v1.1.0): Insel-Editor mit Werkzeug und zwei Ecken, Loot-Inseln (6 Stufen, nutzlos bis gott), drei One-Block-Plattformen mit Zufallsblock
 - [x] Etappe 3 (KubySkyblock 1.2.0, KubyCore 2.0.14): Checkliste aller Items (aufheben, herstellen, Loot), Erfolge, Meilensteine (10/25/50/75/100%) mit Loot-Belohnung, /skyblock-Menü
 - [x] Etappe 4 Insel-Kern (KubySkyblock 1.3.0): `/insel` (auch `/is`, `/island`) als Dialog im Himmels-Look (ohne Pack Truhe): Kopf mit Name, Level, Punkten und Platz; Nach Hause, Home hier, Besucher an/aus, Top-Inseln; Upgrades Größe (31 bis 141 Blöcke), Mitglieder (2 bis 10) und Erz-Generator (6 Stufen bis Antiker Schrott) mit Preis; Mitglieder mit Einladen (Textfeld), Annehmen per Klick, Entfernen, Verlassen; Level zählen, Checkliste, Neu starten (mit Vorlagen-Wahl, 24 h Abklingzeit), Aufgeben (geht an ein Mitglied oder wird geleert); Top-Inseln mit Medaillen
+  - Version 1.3.0 gilt (Besitzer 13.12.2026), wie in `plugin.yml`. Der Ordner heißt weiter `KubySkyblock-v1.2.0`, weil Build und i18n-Skript daran hängen
   - [x] Inseln liegen jetzt in einer Spirale um den Spawn (Abstand 200), vorher lagen sie ab Insel 250 außerhalb der Weltgrenze; alte Inseln behalten ihre Lage
   - [x] Schutz: Bauen, Abbauen, Kisten, Türen, Schalter, Eimer, Tiere, Rahmen, Rüstungsständer nur für Mitglieder; außerhalb der Inseln nur Admins; kein PvP (`insel.pvp`); wer ins Leere fällt, landet zu Hause
   - [x] Insel-Level aus den Punkten aller Blöcke (`level.werte`), beim Bauen mitgezählt, `/insel level` zählt neu (im Hintergrund)

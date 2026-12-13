@@ -1,7 +1,9 @@
 # Skyblock
 Zurück: [[Welten und Modi]]
 
-- Addon **KubySkyblock** (1.2.0 im Repo; Taskliste nennt Etappe 4 mit 1.3.0 – Versionsstand ungeprüft).
+- Addon **KubySkyblock**, Version **1.3.0** (Entscheidung Luca 13.12.2026; `plugin.yml` sagt 1.3.0). Der Ordner heißt
+  aus Altgründen noch `KubySkyblock-v1.2.0` (Build und i18n-Skript hängen daran), `pom.xml` steht auf 1.0.0. Beides
+  ist ohne Wirkung, die CI benennt das Jar in `KubySkyblock.jar` um.
 - Insel je Spieler, Welt mit 50.000er Grenze, eigene Nether-/End-Welt (`skyblock_nether`, `skyblock_end`).
 - **`/insel`** (auch `/is`): Dialog im Himmels-Look: Nach Hause, Mitglieder, Rollen (Besitzer, Co-Besitzer, Mitglied,
   Gast, Besucher; 7 Rechte), Upgrades, Level, Top-Inseln.

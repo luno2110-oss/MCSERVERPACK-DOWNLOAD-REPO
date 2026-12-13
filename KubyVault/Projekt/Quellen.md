@@ -4,7 +4,7 @@ Zurück: [[🏠 Start]]
 Wo das Wissen steht (beim Ergänzen von Notizen zuerst hier nachsehen):
 
 - **Code**: `KubyCore-v2.0.14/KubyPlugins/src/main/java/de/kuby/kubyplugins/` (gui, service, casino, beta, cinema,
-  bedrock, staff, ui, intro, editor …), Addons `KubySMP-v1.0.2`, `KubySurvival-v1.0.0`, `KubySkyblock-v1.2.0`,
+  bedrock, staff, ui, intro, editor …), Addons `KubySMP-v1.0.2`, `KubySurvival-v1.0.0`, `KubySkyblock-v1.2.0` (Plugin ist 1.3.0, nur der Ordnername ist alt),
   `KubyScoreboard-v1.0.2`, `KubyJR-Addon-1.0.2`.
 - **Werte**: `…/resources/config.yml` (~3.400 Zeilen, Abschnitte je Feature), `regeln.yml`, `changelog.yml`,
   `people.txt`, `quiz_questions.txt`; Addon-Dateien (quests*.yml, sidequests.yml, pets.yml, events/).

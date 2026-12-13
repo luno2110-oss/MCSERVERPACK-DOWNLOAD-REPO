@@ -15,7 +15,10 @@ Zurück: [[🏠 Start]] · Modus: [[Survival]]
 - **Köder**: Regenwurm, Glitzer-, Nacht-, Goldköder (kaufen 10er oder basteln).
 - **Fischhändler** (`/angeln haendler`, NPC `/kp angel haendler`), Fische des Tages +50 %, Kleinfisch-Budget 150.000.
 - **Tagesaufträge** (3/Tag, Bonus 1 Token + 3 Köder), Bestenliste, Turnier (`/kp angel turnier start <Min>`).
-- **Angelpass** (eigener Pass, v1.54) und Angelboost (ungeprüft, ob noch aktiv).
+- **Angelpass** (eigener Pass, v1.54, `/angeln pass`, nur Survival, Werte `angeln.angelpass`) und **Angelboost**
+  (450 Tokens, +400 % Glück für 5 Min., Werte `angeln.boost`): **beide aktiv** (Entscheidung Luca 13.12.2026, im Code
+  geprüft, kein Abschalter). Code: `KubySurvival-v1.0.0/…/angeln/` (AngelPass, AngelPassScreen, AngelMenus).
+  Hinweis: Die Kauf-Nachricht des Boosts nennt fest „+400 %“. Ändert man `angeln.boost.glueck`, stimmt der Text nicht mehr.
 - **Angelwelt** `angelwelt` (Unter-Modus): Dorfteich, Klarer Bergsee (ab Steinangel, Lv 5), Mangroven-Sumpf (Kupfer,
   Lv 8), Korallen-Lagune … Werte `angeln.welt.gewaesser.<id>`; geschützt, kein Fallschaden.
 - **Angel-Zonen** in Survival: `/kp angel pos1|pos2`, `/kp angel zone erstellen <id>`, `/kp angel holo`.
