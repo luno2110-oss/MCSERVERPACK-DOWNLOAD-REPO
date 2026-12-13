@@ -7,8 +7,11 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Bug-Fenster polieren]]
 - Tester-Rolle `/kp beta add <Spieler>`, Aufgabenbereich `/kp beta rolle <Spieler> survival,skyblock` oder
   `kuby.beta.bereich.<bereich>`; Gruppe `beta` (`kuby.beta`).
 - **`/feedback`**: Formular 7 Seiten, 42 Sterne-Fragen + 9 Textfragen; erstes Formular 50 Juwelen.
-- **`/bug`**: Fenster (Art, Beschreibung, eigene Meldungen, Juwelen), Diagnose automatisch (Ort, Modus, TPS, Ping,
-  Plattform, Item, letzte 5 Befehle). Grenzen 15/Tag, 30 s, mind. 10 Zeichen.
+- **`/bug`**: Fenster mit vier Reitern (seit 13.12.2026, `beta/BugScreen.java`): **Melden** (Art, Bereich,
+  Beschreibung, ohne Scrollen), **Meine Bugs** (Karten mit Status-Symbol und Juwelen, 5 je Seite), **Bug-Jäger**
+  (Podest Top 3, Plätze 4–10, eigener Platz), **Belohnungen** (Stufen, Boni, Abzeichen). Gleicher Kopf mit Käfer und
+  deinen Juwelen. Diagnose automatisch (Ort, Modus, TPS, Ping, Plattform, Item, letzte 5 Befehle). Grenzen 15/Tag,
+  30 s, mind. 10 Zeichen.
 - **Bug-Belohnung** (Juwelen, Auszahlung zum offiziellen Start): Normal 100, Schädlich 300, Gefährlich 550,
   Deep Exploit 1.000, Besonders 2.000, Doppelt 10, Kein Bug 0; **+300** im eigenen Aufgabenbereich; kein Deckel.
   Datenbank SQLite `plugins/KubyCore/beta-belohnungen.db` (übersteht Welt-Reset).
@@ -20,6 +23,7 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Bug-Fenster polieren]]
   `beta.gesperrt: [cosmetics, moebel, pets]` (Team kommt hinein).
 
 ## Stand
-- Läuft. Offen: Menü-Icon der Beta-Kappe (zeigt Stern), Bug-Fenster polieren, Probeabend mit 3–5 Spielern.
+- Läuft. Bug-Fenster poliert (13.12.2026), Luca prüft es nach dem Upload im Spiel. Offen: Menü-Icon der Beta-Kappe
+  (zeigt Stern, braucht vollen Pack-Build), Probeabend mit 3–5 Spielern.
 
 Verwandt: [[Admin]] · [[Casino]] · [[Cosmetics, Pets und Möbel]]

@@ -42,7 +42,8 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
   und Actions-Minuten begrenzen. Privates nur in gitignorierten Ordnern, vor Commits `tools/check_public.py`.
 - 13.12.2026 – Codex liefert Reviews als native GitHub-Reviews mit Inline-Befunden (P0–P2), nicht mit eigener Marke.
 - 13.12.2026 – Der Plugin-Ordner auf dem Server heißt `plugins/KubyCore/`, nicht `plugins/KubyPlugins/`.
-- 13.12.2026 – Der exaroton-Agent lädt auf „Apfelsaft“ hoch; vor dem Upload klären, welcher Server gemeint ist.
+- 13.12.2026 – Der exaroton-Agent lädt auf „Apfelsaft“ hoch. **Geklärt (Luca, 13.12.2026): Apfelsaft ist der
+  aktuelle Beta-Server.**
 - 13.12.2026 – Neue Hut-Modelle brauchen für das Menü-Icon den vollen Pack-Build (Schrift-Sprites); ohne ihn zeigt das
   Menü einen Stern.
 - 12.12.2026 – Lange Sitzungen: das sichere Schlüssel-Fenster scheitert, wenn die Sitzung zu lang ist → neue Sitzung.

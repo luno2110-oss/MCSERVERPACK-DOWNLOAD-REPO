@@ -13,6 +13,17 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13c"
+    datum: "13.12.2026"
+    titel: "Neues Bug-Fenster"
+    abschnitte:
+      - name: "Beta"
+        farbe: tuerkis
+        punkte:
+          - "/bug hat jetzt Reiter: Melden, Meine Bugs, Bug-Jäger und Belohnungen"
+          - "Meine Bugs: jede Meldung als Karte mit Status und Juwelen"
+          - "Bug-Jäger: Podest für die Top 3 und dein eigener Platz"
+          - "Belohnungen: Juwelen je Stufe und die Abzeichen für alle Tester"
   - id: "2026-12-13b"
     datum: "13.12.2026"
     titel: "Glücksrad öfter"

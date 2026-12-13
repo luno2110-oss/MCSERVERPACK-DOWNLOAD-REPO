@@ -451,6 +451,14 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Bug-Fenster poliert** (13.12., Besitzer: „ich hasse unfertige Dinge“; im Spiel prüft der Besitzer selbst):
+  `/bug` mit gleichem Kopf auf jeder Seite (Käfer, Titel, deine Juwelen) und vier Reitern. **Melden**: kurzer Kopf,
+  damit es mit den Eingaben ohne Scrollen passt (vorher scrollte es). **Meine Bugs**: Karten mit Farbstreifen,
+  Status-Symbol (Uhr = wird geprüft, Diamant = bestätigt, Schmiedetisch = behoben, Papier = doppelt, Barriere = kein
+  Bug), Art, Bereich, Juwelen; 5 je Seite mit Blättern. **Bug-Jäger**: Podest 2 | 1 | 3, Plätze 4–10, eigener Platz.
+  **Belohnungen**: Stufen als Kacheln, Boni, Abzeichen für alle Tester, Preis der Top 3. `/kubytest bug <Spieler>
+  meine|jaeger|belohnung` öffnet einen Reiter (Client-Bilder `12_bug_*`). SELFTEST: 12 Beispiele, 0 Layout-Fehler.
+  Changelog 2026-12-13c
 - [x] **Glücksrad: Gold-Dreh doppelt** (13.12., Besitzer: „Gewinne werden gar nicht verdoppelt“, ungetestet im Spiel):
   Ausgezahlt wurde schon das Doppelte (`Wheel.doubled`), aber Chat, Titel, Fenster, Bühne, Ansage und Gewinnerliste
   zeigten den einfachen Feldnamen („GOLD-DREH: 10.000 Chips“). Jetzt `Wheel.goldLabel`: „20.000 Chips (x2)“,
