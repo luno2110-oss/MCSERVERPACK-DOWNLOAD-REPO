@@ -1573,9 +1573,10 @@ crates:
   # Zahl stehen.
   inhalt-version: 2
   duplicate-jewels: 10
-  # Kino-Szene beim Öffnen (mit Grafik-Pack, mit Schleichen überspringbar) für diese Schlüssel (Juwelen-Kisten)
+  # Kino-Szene beim Öffnen (mit Grafik-Pack, mit Schleichen überspringbar) für diese Schlüssel (Juwelen-Kisten).
+  # Zur Beta aus (13.12., noch unfertig); einschalten mit aktiv: true.
   cutscene:
-    aktiv: true
+    aktiv: false
     schluessel: [episch, legendaer, kosmetik]
 
   # ---------------------------------------------------------------------------------------------------------------

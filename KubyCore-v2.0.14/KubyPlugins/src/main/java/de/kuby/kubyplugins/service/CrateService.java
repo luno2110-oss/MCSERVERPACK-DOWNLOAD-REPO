@@ -600,7 +600,7 @@ public final class CrateService implements Listener {
      * schon vergeben; am Ende kommt die Meldung im Chat. false = normale Animation.
      */
     private boolean cinematic(Player p, Crate c, Reward win, Block block) {
-        if (!plugin.getConfig().getBoolean("crates.cutscene.aktiv", true)) return false;
+        if (!plugin.getConfig().getBoolean("crates.cutscene.aktiv", false)) return false;
         List<String> keys = plugin.getConfig().getStringList("crates.cutscene.schluessel");
         if (keys.isEmpty()) keys = List.of("episch", "legendaer", "kosmetik");
         if (!keys.contains(c.key()) || plugin.cinema() == null || !plugin.uiPack().javaPack(p) || plugin.cinema().active(p)) return false;

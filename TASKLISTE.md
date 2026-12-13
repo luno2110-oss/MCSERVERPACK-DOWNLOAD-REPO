@@ -451,6 +451,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Kisten-Kinoszene zur Beta aus** (13.12.): `crates.cutscene.aktiv: false` (Standard und Live-Server), weil die
+  Öffnungsanimation der höheren Kisten noch unfertig ist. Offen nach der Beta: fertigstellen, dann wieder einschalten.
 - [x] **Zweite Kisten-Reihe** (12.12., Zip des Besitzers): grün (Vote), rot-gold (Keyall), lila (Kosmetik) samt
   Schlüsseln, aus .bbmodel umgewandelt (`tools/bbmodel_to_java.py`, Quellen in `tools/assets/crates_series`). Damit hat
   jede Kiste ein Modell. Anders mit `crates.<modus>.<id>.modell: gruen|rot|lila`. Offen: im Spiel Größe prüfen.
