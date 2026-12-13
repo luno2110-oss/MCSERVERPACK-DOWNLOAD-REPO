@@ -172,6 +172,9 @@ xp-shop:
         - "key_legendaer;Legendär-Key|Legendary key;KEY;legendaer;12000;TRIPWIRE_HOOK;Legendäre Kiste: Elytra, Leuchtfeuer|Legendary crate: elytra, beacon"
         - "key_kampf;Kampf-Key|Combat key;KEY;kampf;3000;TRIPWIRE_HOOK;Kampf-Kiste: Waffen, Rüstung, Totems|Combat crate: weapons, armor, totems"
         - "key_kosmetik;Kosmetik-Key|Cosmetic key;KEY;kosmetik;2500;TRIPWIRE_HOOK;Hüte, Spuren und Effekte|Hats, trails and effects"
+        - "key_spawner;Spawner-Key|Spawner key;KEY;spawner;6000;TRIPWIRE_HOOK;Spawner-Kiste: Tier- und Monster-Spawner|Spawner crate: animal and monster spawners"
+        - "key_astro;Astro-Key|Astro key;KEY;astro;8000;TRIPWIRE_HOOK;Astro-Kiste: End-Schätze, Elytren, Sterne|Astro crate: End loot, elytra, stars"
+        - "key_mythisch;Mythisch-Key|Mythic key;KEY;mythisch;30000;TRIPWIRE_HOOK;Mythische Kiste: Netherit, Leuchtfeuer, Streitkolben|Mythic crate: netherite, beacons, mace"
       booster:
         - "xp2_30;XP-Booster x2;BOOSTER;xp:2:30;1500;EXPERIENCE_BOTTLE;30 Minuten doppelte XP|30 minutes double XP"
         - "xp2_60;XP-Booster x2 (1 h);BOOSTER;xp:2:60;2800;EXPERIENCE_BOTTLE;60 Minuten doppelte XP|60 minutes double XP"
@@ -234,12 +237,8 @@ xp-shop:
         - "juwelen_150;150 Juwelen|150 jewels;JEWELS;150;4000;EMERALD_BLOCK;12 % mehr als einzeln|12 % more than single"
       keys:
         - "key_vote;Vote-Key;KEY;vote;300;TRIPWIRE_HOOK;Insel-Vote-Kiste: Setzlinge, Knochenmehl|Island vote crate: saplings, bone meal"
-        - "key_keyall;Keyall-Key;KEY;keyall;800;TRIPWIRE_HOOK;Keyall-Kiste: Goldäpfel, Totem|Keyall crate: golden apples, totem"
-        - "key_selten;Selten-Key|Rare key;KEY;selten;1500;TRIPWIRE_HOOK;Seltene Insel-Kiste: Lava, Eisen|Rare island crate: lava, iron"
-        - "key_episch;Episch-Key|Epic key;KEY;episch;4500;TRIPWIRE_HOOK;Epische Insel-Kiste: Diamanten, Spawn-Eier|Epic island crate: diamonds, spawn eggs"
         - "key_legendaer;Legendär-Key|Legendary key;KEY;legendaer;12000;TRIPWIRE_HOOK;Legendäre Insel-Kiste: Elytra, Netherit|Legendary island crate: elytra, netherite"
         - "key_insel;Insel-Key|Island key;KEY;insel;2500;TRIPWIRE_HOOK;Insel-Kiste: Lava, Wasser, Farmen, Tiere|Island crate: lava, water, farms, animals"
-        - "key_kosmetik;Kosmetik-Key|Cosmetic key;KEY;kosmetik;2500;TRIPWIRE_HOOK;Hüte, Spuren und Effekte|Hats, trails and effects"
       booster:
         - "xp2_30;XP-Booster x2;BOOSTER;xp:2:30;1500;EXPERIENCE_BOTTLE;30 Minuten doppelte XP|30 minutes double XP"
         - "xp2_60;XP-Booster x2 (1 h);BOOSTER;xp:2:60;2800;EXPERIENCE_BOTTLE;60 Minuten doppelte XP|60 minutes double XP"
@@ -553,6 +552,8 @@ tags:
   - "kistenkoenig;<#FFC94A><b>Kistenkönig</b>"  # Kisten (Legendäre Kiste)
   - "gladiator;<#FF5A4A>Gladiator"          # Kisten (SMP, Kampf-Kiste)
   - "inselfuerst;<#4FD6C8>Inselfürst"       # Kisten (Skyblock, Insel-Kiste)
+  - "mythos;<gradient:#FF4FD8:#9B5CFF><b>Mythos</b></gradient>"  # Kisten (SMP, Mythische Kiste)
+  - "astronaut;<#7AA8FF>Astronaut"          # Kisten (SMP, Astro-Kiste)
 
 # Glücksräder (v2.07): jeder Spieler darf alle N Stunden einmal gratis drehen.
 #   casino: großes Rad auf der Bühne im Casino (/casino gluecksrad aufstellen) und als Fenster (/gluecksrad in Survival)
@@ -583,7 +584,7 @@ gluecksrad:
       - "10;key:selten:3;3 Selten-Keys"
       - "9;chips:50000;50.000 Chips"
       - "8;booster:cashback:3:60;Cashback-Booster x3 (1 h)"
-      - "18;key:farm:2;2 Farm-Keys"
+      - "18;key:keyall:2;2 Keyall-Keys"
       - "6;key:episch:2;2 Episch-Keys"
       - "5;chips:100000;100.000 Chips"
       - "2;cosmetic:c_goldzylinder:150000;Goldener Zylinder"
@@ -629,10 +630,10 @@ gluecksrad:
       - "10;jewels:25;25 Juwelen"
       - "8;booster:sell:2:60;Verkaufs-Booster x2 (1 h)"
       - "18;key:insel:1;Insel-Key"
-      - "6;key:selten:2;2 Selten-Keys"
+      - "6;key:insel:2;2 Insel-Keys"
       - "5;coins:50000;50.000 $"
-      - "5;key:kosmetik:1;Kosmetik-Key"
-      - "3;key:episch:2;2 Episch-Keys"
+      - "5;key:vote:5;5 Vote-Keys"
+      - "3;key:legendaer:1;Legendär-Key"
       - "1;coins:500000;HAUPTGEWINN 500.000 $"
 
 # Casino-Titel (v2.07): nur aus dem Chip-Shop, gelten in allen Modi
@@ -1016,7 +1017,7 @@ farmpass:
       - "GOLDEN_CARROT;32"
       - "EXPERIENCE_BOTTLE;16"
       - "DIAMOND;3"
-    keys: "key:farm:1,key:selten:1"   # v2.07: Keys in Survival (leer = keine)
+    keys: "key:keyall:1,key:selten:1"   # v2.07: Keys in Survival (leer = keine)
   pets: [fuchs, axolotl, panda, papagei]              # 4 Haustiere nur für den Pass
   monthly-pets: [katze, hund, hase, schildkroete, biene, frosch, ziege, guerteltier]   # pro bezahltem Monat eins zum Behalten
 
@@ -1523,14 +1524,14 @@ playtime:
       - "679;Champion;blau;coins:6600,tokens:17,key:vote:4"
       - "716;Großmeister;blau;coins:6900,tokens:17,key:vote:4"
       - "755;Titan;blau;coins:7200,tokens:33,key:vote:4,key:episch:1"
-      - "794;Koloss;pink;coins:7600,tokens:19,key:kosmetik:1"
-      - "835;Unsterblicher;pink;coins:8000,tokens:20,key:kosmetik:1"
-      - "876;Legendär;pink;coins:8400,tokens:21,key:kosmetik:1"
-      - "918;Mythisch;pink;coins:8800,tokens:22,key:kosmetik:1"
-      - "961;Erhabener;pink;coins:9200,tokens:23,key:kosmetik:1"
-      - "1005;Herrscher;pink;coins:9600,tokens:24,key:kosmetik:1"
-      - "1050;Souverän;pink;coins:10000,tokens:25,key:kosmetik:1"
-      - "1096;Imperator;pink;coins:10500,tokens:46,key:kosmetik:1,key:episch:1"
+      - "794;Koloss;pink;coins:7600,tokens:19,key:episch:1"
+      - "835;Unsterblicher;pink;coins:8000,tokens:20,key:episch:1"
+      - "876;Legendär;pink;coins:8400,tokens:21,key:episch:1"
+      - "918;Mythisch;pink;coins:8800,tokens:22,key:episch:1"
+      - "961;Erhabener;pink;coins:9200,tokens:23,key:episch:1"
+      - "1005;Herrscher;pink;coins:9600,tokens:24,key:episch:1"
+      - "1050;Souverän;pink;coins:10000,tokens:25,key:episch:1"
+      - "1096;Imperator;pink;coins:10500,tokens:46,key:episch:2"
       - "1143;Ewiger;lila;coins:11000,tokens:33,key:vote:5"
       - "1191;Urgestein;lila;coins:11500,tokens:34,key:vote:5"
       - "1240;Monument;lila;coins:12000,tokens:35,key:vote:5"
@@ -1538,7 +1539,7 @@ playtime:
       - "1342;Ikone;lila;coins:13000,tokens:38,key:vote:5"
       - "1394;Mythos;lila;coins:13500,tokens:39,key:vote:5"
       - "1448;Unvergessen;lila;coins:14000,tokens:40,key:vote:5"
-      - "1500;Legende der Spielzeit;rot;coins:15000,tokens:98,key:episch:2,key:kosmetik:1"
+      - "1500;Legende der Spielzeit;rot;coins:15000,tokens:98,key:episch:3"
     smp:
       - "1;xp:500"
       - "2;coins:3000"
@@ -1548,22 +1549,25 @@ playtime:
       - "15;key:keyall:1"
       - "20;tag:hobbylos"
       - "40;tag:sweater"
+      - "50;key:spawner:1"
       - "60;key:kampf:1"
       - "80;key:kosmetik:1"
+      - "100;key:astro:1"
       - "120;key:episch:1"
+      - "200;key:mythisch:1"
     # Skyblock (v2.07): Keys für Insel-Kisten
     skyblock:
       - "1;xp:500,key:vote:1"
       - "2;coins:3000"
       - "3;key:insel:1"
       - "5;jewels:5,key:vote:2"
-      - "10;key:selten:1"
-      - "15;key:keyall:1"
+      - "10;key:insel:1"
+      - "15;key:vote:3"
       - "25;key:insel:2"
-      - "40;key:episch:1"
-      - "60;key:kosmetik:1"
-      - "80;key:insel:2,key:selten:2"
-      - "120;key:legendaer:1"
+      - "40;key:insel:3"
+      - "60;key:legendaer:1"
+      - "80;key:insel:4"
+      - "120;key:legendaer:2"
 
 # Kisten am Spawn (/keys, Aufstellen: /keys kiste set <id> [modus] mit Blick auf einen Block).
 # Je Modus und Kiste: name, key (Schlüsselart aus keys.types), rewards "Gewicht;Belohnung;Anzeige (optional)".
@@ -1577,16 +1581,20 @@ crates:
   # Inhalt-Stand: steigt, wenn das Plugin neue Kisten-Inhalte mitbringt. Ältere config.yml mit kleinerer Zahl bekommen
   # beim Start die Kisten des Plugins (eigene, zusätzliche Kisten bleiben). Wer die Gewinne selbst ändert, lässt die
   # Zahl stehen.
-  inhalt-version: 2
+  inhalt-version: 3
+  # Stand 3 (Besitzer 13.12.2026): SMP 10 Kisten, Survival 5, Skyblock 3. Diese Kisten des Plugins gibt es nicht mehr;
+  # beim Übernehmen werden sie aus der config.yml gelöscht und ihre Plätze am Spawn geräumt.
+  entfernt: [survival.farm, survival.kosmetik, skyblock.keyall, skyblock.selten, skyblock.episch, skyblock.kosmetik]
   duplicate-jewels: 10
   # Kino-Szene beim Öffnen (mit Grafik-Pack, mit Schleichen überspringbar) für diese Schlüssel (Juwelen-Kisten).
   # Zur Beta aus (13.12., noch unfertig); einschalten mit aktiv: true.
   cutscene:
     aktiv: false
-    schluessel: [episch, legendaer, kosmetik]
+    schluessel: [episch, legendaer, kosmetik, mythisch]
 
   # ---------------------------------------------------------------------------------------------------------------
-  # SURVIVAL: Coins, Tokens, Juwelen, Möbel, Haustiere. Schlüssel: Vote, Keyall-Timer, Spielzeit, Juwelenshop.
+  # SURVIVAL (5 Kisten, Besitzer 13.12.2026): Coins, Tokens, Juwelen, Möbel, Haustiere. Schlüssel: Vote, Keyall-Timer,
+  # Spielzeit, Juwelenshop.
   # ---------------------------------------------------------------------------------------------------------------
   survival:
     vote:
@@ -1603,7 +1611,7 @@ crates:
         - "4;booster:sell:1.5:15"
         - "3;jewels:3"
         - "2;key:selten:1"
-        - "1;key:kosmetik:1"
+        - "1;key:episch:1"
         - "1;cosmetic:s_herz"
     keyall:
       name: "Keyall-Kiste"
@@ -1616,8 +1624,7 @@ crates:
         - "8;jewels:1"
         - "6;booster:sell:1.5:10"
         - "6;key:vote:1"
-        - "4;key:farm:1"
-        - "2;key:selten:1"
+        - "6;key:selten:1"
     selten:
       name: "Seltene Kiste"
       key: selten
@@ -1673,56 +1680,9 @@ crates:
         - "3;item:ELYTRA:1;Elytren"
         - "2;tag:kistenkoenig"
         - "2;key:legendaer:2"
-    # Farm-Keys aus dem Juwelenshop: Saatgut, Holz, Stein und Werkzeug
-    farm:
-      name: "Farm-Kiste"
-      key: farm
-      rewards:
-        - "12;item:WHEAT_SEEDS:32;32 Weizenkörner"
-        - "8;item:CARROT:16;16 Karotten"
-        - "8;item:POTATO:16;16 Kartoffeln"
-        - "6;item:BEETROOT_SEEDS:16;16 Rote-Bete-Samen"
-        - "5;item:PUMPKIN_SEEDS:8;8 Kürbiskerne"
-        - "5;item:MELON_SEEDS:8;8 Melonenkerne"
-        - "4;item:SUGAR_CANE:8;8 Zuckerrohr"
-        - "10;item:OAK_LOG:32;32 Eichenstämme"
-        - "6;item:SPRUCE_LOG:32;32 Fichtenstämme"
-        - "6;item:BIRCH_LOG:32;32 Birkenstämme"
-        - "10;item:STONE:64;64 Stein"
-        - "6;item:COBBLESTONE:64;64 Bruchstein"
-        - "4;item:IRON_HOE:1:efficiency=2,unbreaking=2;Eisenhacke (Effizienz II, Haltbarkeit II)"
-        - "4;item:IRON_AXE:1:efficiency=2,unbreaking=2;Eisenaxt (Effizienz II, Haltbarkeit II)"
-        - "4;item:IRON_PICKAXE:1:efficiency=2,unbreaking=2;Eisenspitzhacke (Effizienz II, Haltbarkeit II)"
-        - "3;item:IRON_SHOVEL:1:efficiency=2,unbreaking=2;Eisenschaufel (Effizienz II, Haltbarkeit II)"
-        - "3;item:BONE_MEAL:32;32 Knochenmehl"
-    # Kosmetik-Keys aus der Spielzeit (Stufen 42 bis 49 und 57): nur Hüte, Spuren und Teleport-Effekte
-    kosmetik:
-      name: "Kosmetik-Kiste"
-      key: kosmetik
-      rewards:
-        - "9;cosmetic:hut_bommelmuetze"
-        - "9;cosmetic:hut_strohhut"
-        - "8;cosmetic:hut_kochmuetze"
-        - "8;cosmetic:hut_partyhut"
-        - "8;cosmetic:s_herz"
-        - "8;cosmetic:s_funken"
-        - "6;cosmetic:hut_cowboyhut"
-        - "6;cosmetic:hut_katzenohren"
-        - "6;cosmetic:s_schnee"
-        - "5;cosmetic:s_flamme"
-        - "5;cosmetic:s_tp_portal"
-        - "4;cosmetic:hut_piratenhut"
-        - "4;cosmetic:hut_wikinger"
-        - "3;cosmetic:s_glanz"
-        - "3;cosmetic:s_sterne"
-        - "2;cosmetic:s_hexe"
-        - "2;cosmetic:s_tp_funken"
-        - "2;cosmetic:hut_teufelshoerner"
-        - "1;cosmetic:s_seele"
-        - "1;cosmetic:hut_krone"
-
   # ---------------------------------------------------------------------------------------------------------------
-  # SMP: Coins, XP, Juwelen, PvP-Ausrüstung. Schlüssel: Vote, Keyall-Timer, Spielzeit, XP-Shop, Juwelenshop.
+  # SMP (10 Kisten, Besitzer 13.12.2026): Coins, XP, Juwelen, PvP-Ausrüstung, dazu Mythisch, Astro und Spawner.
+  # Schlüssel: Vote, Keyall-Timer, Spielzeit, XP-Shop, Juwelenshop.
   # ---------------------------------------------------------------------------------------------------------------
   smp:
     vote:
@@ -1752,6 +1712,7 @@ crates:
         - "6;item:DIAMOND:3;3 Diamanten"
         - "4;item:TOTEM_OF_UNDYING:1;Totem der Unsterblichkeit"
         - "2;key:selten:1"
+        - "2;key:spawner:1"
         - "1;key:kampf:1"
         - "1;item:ENCHANTED_GOLDEN_APPLE:1;Verzauberter Goldapfel"
     selten:
@@ -1786,6 +1747,7 @@ crates:
         - "4;cosmetic:k_kill_seele"
         - "4;booster:xp:2:60"
         - "3;key:legendaer:1"
+        - "2;key:astro:1"
         - "1;cosmetic:hut_teufelshoerner"
     legendaer:
       name: "Legendäre Kiste"
@@ -1804,6 +1766,7 @@ crates:
         - "3;cosmetic:hut_heiligenschein"
         - "2;item:MACE:1:density=5,wind_burst=1,unbreaking=3;Streitkolben (Dichte V, Windstoß I)"
         - "2;tag:kistenkoenig"
+        - "1;key:mythisch:1"
     # Kampf-Keys (XP-Shop, Vote- und Keyall-Kiste, Spielzeit): verzauberte Waffen, Rüstung, Totems und Perlen
     kampf:
       name: "Kampf-Kiste"
@@ -1846,9 +1809,64 @@ crates:
         - "2;cosmetic:k_hexe"
         - "1;cosmetic:hut_teufelshoerner"
         - "1;cosmetic:hut_krone"
+    # Neu (Besitzer 13.12.2026, SMP hat 10 Kisten): Mythisch über Legendär, Astro (End und Sterne), Spawner
+    mythisch:
+      name: "Mythische Kiste"
+      key: mythisch
+      rewards:
+        - "16;coins:75000"
+        - "14;jewels:60"
+        - "10;item:NETHERITE_INGOT:4;4 Netheritbarren"
+        - "9;item:ENCHANTED_GOLDEN_APPLE:5;5 Verzauberte Goldäpfel"
+        - "8;item:NETHERITE_SWORD:1:sharpness=5,unbreaking=3,mending=1,looting=3;Netheritschwert (Schärfe V, Plünderung III, Reparatur)"
+        - "8;item:NETHERITE_CHESTPLATE:1:protection=4,unbreaking=3,mending=1;Netheritharnisch (Schutz IV, Reparatur)"
+        - "7;item:BEACON:2;2 Leuchtfeuer"
+        - "6;item:ELYTRA:1:unbreaking=3,mending=1;Elytren (Haltbarkeit III, Reparatur)"
+        - "5;cosmetic:hut_heiligenschein"
+        - "5;cosmetic:k_kill_blitz"
+        - "4;item:HEAVY_CORE:1;Schwerer Kern"
+        - "3;item:MACE:1:density=5,wind_burst=3,unbreaking=3,mending=1;Streitkolben (Dichte V, Windstoß III, Reparatur)"
+        - "3;key:legendaer:3"
+        - "2;tag:mythos"
+    astro:
+      name: "Astro-Kiste"
+      key: astro
+      rewards:
+        - "16;item:ENDER_PEARL:16;16 Enderperlen"
+        - "12;item:SHULKER_SHELL:4;4 Shulkerschalen"
+        - "11;item:CHORUS_FRUIT:32;32 Chorusfrüchte"
+        - "10;item:END_CRYSTAL:2;2 Endkristalle"
+        - "9;xp:2500"
+        - "8;item:DRAGON_BREATH:8;8 Drachenatem"
+        - "8;jewels:10"
+        - "6;item:FIREWORK_ROCKET:64;64 Feuerwerksraketen"
+        - "5;cosmetic:end"
+        - "5;cosmetic:tp_portal"
+        - "4;cosmetic:tp_dragon"
+        - "3;item:SHULKER_BOX:1;Shulkerkiste"
+        - "3;item:ELYTRA:1;Elytren"
+        - "2;item:DRAGON_HEAD:1;Drachenkopf"
+        - "2;tag:astronaut"
+        - "1;item:DRAGON_EGG:1;Drachenei"
+    spawner:
+      name: "Spawner-Kiste"
+      key: spawner
+      rewards:
+        - "16;item:SPAWNER:1:mob=pig;Schweine-Spawner"
+        - "16;item:SPAWNER:1:mob=cow;Kuh-Spawner"
+        - "14;item:SPAWNER:1:mob=chicken;Hühner-Spawner"
+        - "12;item:SPAWNER:1:mob=sheep;Schaf-Spawner"
+        - "10;item:SPAWNER:1:mob=zombie;Zombie-Spawner"
+        - "10;item:SPAWNER:1:mob=skeleton;Skelett-Spawner"
+        - "8;item:SPAWNER:1:mob=spider;Spinnen-Spawner"
+        - "6;item:SPAWNER:1:mob=cave_spider;Höhlenspinnen-Spawner"
+        - "4;item:SPAWNER:1:mob=creeper;Creeper-Spawner"
+        - "3;item:SPAWNER:1:mob=blaze;Lohen-Spawner"
+        - "2;item:SPAWNER:1:mob=magma_cube;Magmawürfel-Spawner"
+        - "1;item:SPAWNER:1:mob=iron_golem;Eisengolem-Spawner"
 
   # ---------------------------------------------------------------------------------------------------------------
-  # SKYBLOCK: Coins, XP, Juwelen, alles für die Insel. Schlüssel: Vote, Keyall-Timer, XP-Shop.
+  # SKYBLOCK (3 Kisten, Besitzer 13.12.2026): Vote, Insel, Legendär. Schlüssel: Vote, XP-Shop, Spielzeit, Quests.
   # ---------------------------------------------------------------------------------------------------------------
   skyblock:
     vote:
@@ -1864,55 +1882,7 @@ crates:
         - "7;jewels:2"
         - "5;item:COBBLESTONE:64;64 Bruchstein"
         - "3;booster:sell:1.5:15"
-        - "2;key:keyall:1"
-        - "1;key:insel:1"
-    keyall:
-      name: "Keyall-Inselkiste"
-      key: keyall
-      rewards:
-        - "24;coins:1500"
-        - "16;item:BONE_MEAL:64;64 Knochenmehl"
-        - "14;xp:300"
-        - "12;item:IRON_INGOT:8;8 Eisenbarren"
-        - "10;item:LAVA_BUCKET:1;Lavaeimer"
-        - "8;jewels:2"
-        - "6;item:DIAMOND:3;3 Diamanten"
-        - "4;booster:sell:1.5:20"
-        - "3;key:selten:1"
-        - "2;key:insel:1"
-        - "1;item:COW_SPAWN_EGG:1;Kuh-Spawn-Ei"
-    selten:
-      name: "Seltene Insel-Kiste"
-      key: selten
-      rewards:
-        - "20;coins:3000"
-        - "12;item:LAVA_BUCKET:1;Lavaeimer"
-        - "12;item:IRON_INGOT:16;16 Eisenbarren"
-        - "10;xp:500"
-        - "9;item:CACTUS:8;8 Kakteen"
-        - "8;item:NETHER_WART:8;8 Netherwarzen"
-        - "8;jewels:5"
-        - "6;item:CHICKEN_SPAWN_EGG:2;2 Huhn-Spawn-Eier"
-        - "5;booster:sell:2:30"
-        - "4;cosmetic:k_kirsch"
-        - "3;key:episch:1"
-        - "3;tag:glueckspilz"
-    episch:
-      name: "Epische Insel-Kiste"
-      key: episch
-      rewards:
-        - "18;coins:10000"
-        - "14;jewels:15"
-        - "12;item:DIAMOND:8;8 Diamanten"
-        - "10;item:COW_SPAWN_EGG:2;2 Kuh-Spawn-Eier"
-        - "10;item:SHEEP_SPAWN_EGG:2;2 Schaf-Spawn-Eier"
-        - "8;item:DIAMOND_BLOCK:1;Diamantblock"
-        - "7;xp:2000"
-        - "6;cosmetic:hut_zylinder"
-        - "5;item:DIAMOND_PICKAXE:1:efficiency=5,unbreaking=3,area=3;3×3-Diamanthacke (Effizienz V)"
-        - "4;cosmetic:k_hexe"
-        - "4;booster:sell:2:60"
-        - "2;key:legendaer:1"
+        - "3;key:insel:1"
     legendaer:
       name: "Legendäre Insel-Kiste"
       key: legendaer
@@ -1949,30 +1919,12 @@ crates:
         - "4;item:SAND:32;32 Sand"
         - "3;item:IRON_PICKAXE:1:efficiency=3,unbreaking=3,area=3;3×3-Eisenhacke (Effizienz III)"
         - "2;item:MYCELIUM:8;8 Myzel"
-        - "2;tag:inselfuerst"
-        - "1;item:VILLAGER_SPAWN_EGG:1;Dorfbewohner-Spawn-Ei"
-    kosmetik:
-      name: "Kosmetik-Kiste"
-      key: kosmetik
-      rewards:
-        - "10;cosmetic:hut_bommelmuetze"
-        - "10;cosmetic:hut_strohhut"
-        - "10;cosmetic:hut_kochmuetze"
-        - "8;cosmetic:hut_partyhut"
-        - "8;cosmetic:happy"
-        - "8;cosmetic:flame"
-        - "6;cosmetic:hut_cowboyhut"
-        - "6;cosmetic:hut_katzenohren"
-        - "6;cosmetic:snow"
-        - "5;cosmetic:tp_flash"
-        - "5;cosmetic:tp_portal"
-        - "4;cosmetic:hut_piratenhut"
-        - "4;cosmetic:hut_wikinger"
+        - "5;jewels:5"
+        - "4;item:DIAMOND:4;4 Diamanten"
         - "3;cosmetic:k_kirsch"
-        - "3;cosmetic:k_glanz"
-        - "2;cosmetic:k_hexe"
-        - "1;cosmetic:hut_teufelshoerner"
-        - "1;cosmetic:hut_krone"
+        - "2;tag:inselfuerst"
+        - "2;key:legendaer:1"
+        - "1;item:VILLAGER_SPAWN_EGG:1;Dorfbewohner-Spawn-Ei"
 
 # Kisten-Schlüssel (virtuell, /keys): "id;Name;#Farbe". Der Name ist der der Kiste, angezeigt als "<Name>-Schlüssel".
 # Vergabe: /keys give <Spieler> <id> [Anzahl] (Konsole/Admins, z. B. aus dem Juwelenshop oder von Votes).
@@ -1987,6 +1939,15 @@ keys:
     - "kosmetik;Kosmetik;#FC99DA"
     - "kampf;Kampf;#FF5A4A;Kampf-Key"
     - "insel;Insel;#4FD6C8;Insel-Key"
+    - "mythisch;Mythisch;#FF4FD8;Mythisch-Key"
+    - "astro;Astro;#7AA8FF;Astro-Key"
+    - "spawner;Spawner;#B8C2CC;Spawner-Key"
+  # Ersatz (Besitzer 13.12.2026: Survival 5, Skyblock 3 Kisten): Schlüssel für eine Kiste, die es im Modus nicht gibt
+  # (Tagesbelohnung, Keyall-Timer, alte Einträge), werden beim Vergeben durch diese ersetzt: "alt=neu".
+  ersatz:
+    survival: [farm=selten, kosmetik=episch, kampf=selten, insel=selten, mythisch=legendaer, astro=episch, spawner=selten]
+    smp: [farm=kampf, insel=kampf]
+    skyblock: [keyall=vote, selten=insel, episch=insel, kosmetik=legendaer, farm=insel, kampf=insel, mythisch=legendaer, astro=insel, spawner=insel]
 
 xp-sources:
   # Keine XP für selbst gesetzte Erze (auch nach Neustart und Kolben) und für Mobs aus Spawnern/Spawn-Eiern.
@@ -2134,8 +2095,6 @@ jewelshop:
         - "episch;Episch-Schlüssel;TRIPWIRE_HOOK;90;keys give %player% episch 1;Öffnet die Epische Kiste am Spawn"
         - "legendaer;Legendär-Schlüssel;TRIPWIRE_HOOK;200;keys give %player% legendaer 1;Öffnet die Legendäre Kiste am Spawn"
         - "keyall;Keyall-Schlüssel;TRIPWIRE_HOOK;50;keys give %player% keyall 1;Öffnet die Keyall-Kiste am Spawn"
-        - "farm;Farm-Schlüssel;TRIPWIRE_HOOK;60;keys give %player% farm 1;Öffnet die Farm-Kiste am Spawn"
-        - "kosmetik;Kosmetik-Schlüssel;TRIPWIRE_HOOK;120;keys give %player% kosmetik 1;Öffnet die Kosmetik-Kiste am Spawn"
   smp:
     categories:
       - "ranks;Ränge;NAME_TAG;ITEMS;true"
@@ -2156,6 +2115,9 @@ jewelshop:
         - "legendaer;Legendär-Schlüssel;TRIPWIRE_HOOK;200;keys give %player% legendaer 1 smp;Öffnet die Legendäre Kiste am Spawn"
         - "kampf;Kampf-Schlüssel;TRIPWIRE_HOOK;70;keys give %player% kampf 1 smp;Öffnet die Kampf-Kiste am Spawn"
         - "kosmetik;Kosmetik-Schlüssel;TRIPWIRE_HOOK;120;keys give %player% kosmetik 1 smp;Öffnet die Kosmetik-Kiste am Spawn"
+        - "spawner;Spawner-Schlüssel;SPAWNER;150;keys give %player% spawner 1 smp;Öffnet die Spawner-Kiste am Spawn"
+        - "astro;Astro-Schlüssel;END_CRYSTAL;180;keys give %player% astro 1 smp;Öffnet die Astro-Kiste am Spawn"
+        - "mythisch;Mythisch-Schlüssel;NETHER_STAR;500;keys give %player% mythisch 1 smp;Öffnet die Mythische Kiste am Spawn"
   # Skyblock (v2.07): eigener Shop statt dem aus Survival; Keys landen in Skyblock
   skyblock:
     categories:
@@ -2169,13 +2131,9 @@ jewelshop:
         - "warrior;Warrior;NAME_TAG;1500;lp user %player% parent add warrior;Mehr Homes und Vorteile"
         - "legend;Legend;NAME_TAG;3000;lp user %player% parent add legend;Die höchste Stufe"
       keys:
-        - "selten;Selten-Schlüssel;TRIPWIRE_HOOK;40;keys give %player% selten 1 skyblock;Öffnet die Seltene Kiste am Spawn"
-        - "episch;Episch-Schlüssel;TRIPWIRE_HOOK;90;keys give %player% episch 1 skyblock;Öffnet die Epische Kiste am Spawn"
         - "legendaer;Legendär-Schlüssel;TRIPWIRE_HOOK;200;keys give %player% legendaer 1 skyblock;Öffnet die Legendäre Kiste am Spawn"
         - "insel;Insel-Schlüssel;TRIPWIRE_HOOK;70;keys give %player% insel 1 skyblock;Öffnet die Insel-Kiste am Spawn"
-        - "kosmetik;Kosmetik-Schlüssel;TRIPWIRE_HOOK;120;keys give %player% kosmetik 1 skyblock;Öffnet die Kosmetik-Kiste am Spawn"
-        - "keyall;Keyall-Schlüssel;TRIPWIRE_HOOK;50;keys give %player% keyall 1 skyblock;Öffnet die Keyall-Kiste am Spawn"
-        - "paket;Insel-Paket (5 Insel + 2 Episch);CHEST;450;keys give %player% insel 5 skyblock|keys give %player% episch 2 skyblock;Spart 10 %"
+        - "paket;Insel-Paket (5 Insel + 1 Legendär);CHEST;450;keys give %player% insel 5 skyblock|keys give %player% legendaer 1 skyblock;Spart 12 %"
 
 # Juwelenshop im SMP (/juwelenshop, Dialog wie in der Referenz). Survival und Skyblock nutzen weiter jewelshop oben.
 # style: Kasten-Farbe (gold, blue, red, violet, green, store, vip, platin, devil, legend, pass, legendary, cyborg)
@@ -2380,14 +2338,14 @@ jewelshop-survival:
       key: episch
       count: 5
       amounts: [1, 5, 10]
-    farm5:
-      name: "Farm Crate-Key"
-      style: r_farm
-      icon: key_farm
-      color: "#54FC54"
-      line: "Saatgut, Holz, Stein und Werkzeug"
-      price: 250
-      key: farm
+    selten5:
+      name: "Selten Crate-Key"
+      style: js_blue
+      icon: js_key_cyborg
+      color: "#64C0FF"
+      line: "5 Schlüssel: Diamanten, Möbel, Booster"
+      price: 180
+      key: selten
       count: 5
       amounts: [1, 5, 10]
     legendaer1:
@@ -2400,16 +2358,16 @@ jewelshop-survival:
       key: legendaer
       count: 1
       amounts: [1, 3, 5]
-    kosmetik1:
-      name: "Kosmetik Crate-Key"
-      style: js_violet
-      icon: js_chest
-      color: "#D08CFF"
-      line: "Hüte, Partikel und Spuren"
-      price: 300
-      key: kosmetik
-      count: 1
-      amounts: [1, 3, 5]
+    keyall5:
+      name: "Keyall Crate-Key"
+      style: js_gold
+      icon: js_crate
+      color: "#F8D35A"
+      line: "5 Schlüssel: Coins, Tokens, Vote-Keys"
+      price: 200
+      key: keyall
+      count: 5
+      amounts: [1, 5, 10]
   packages:
     starter:
       name: "Starter"
@@ -2417,21 +2375,21 @@ jewelshop-survival:
       icon: js_pack_starter
       color: "#FCD45D"
       price: 900
-      contents: ["episch;2;Epic Crate-Key;#B25BFC", "farm;5;Farm Crate-Key;#54FC54"]
+      contents: ["episch;2;Epic Crate-Key;#B25BFC", "selten;3;Selten Crate-Key;#64C0FF"]
     profi:
       name: "Profi"
       style: js_blue
       icon: js_pack_profi
       color: "#62CAFC"
       price: 2000
-      contents: ["episch;5;Epic Crate-Key;#B25BFC", "farm;10;Farm Crate-Key;#54FC54"]
+      contents: ["episch;5;Epic Crate-Key;#B25BFC", "selten;6;Selten Crate-Key;#64C0FF"]
     ultimate:
       name: "Ultimate"
       style: js_red
       icon: js_pack_ultimate
       color: "#FC7986"
       price: 4500
-      contents: ["episch;12;Epic Crate-Key;#B25BFC", "farm;25;Farm Crate-Key;#54FC54"]
+      contents: ["episch;12;Epic Crate-Key;#B25BFC", "selten;15;Selten Crate-Key;#64C0FF"]
   tokens:
     t25:
       tokens: 25

@@ -152,6 +152,32 @@ public final class CrateService implements Listener {
                 crates++;
             }
         }
+        // Stand 3 (13.12.2026: SMP 10, Survival 5, Skyblock 3 Kisten): weggefallene Kisten löschen und die Listen, die
+        // Schlüssel vergeben oder verkaufen, auf den Stand des Plugins setzen (sonst gäbe es Schlüssel ohne Kiste)
+        int removed = 0, reset = 0;
+        for (String gone : def.getStringList("crates.entfernt")) {
+            String path = "crates." + gone.trim();
+            if (cfg.isSet(path)) {
+                cfg.set(path, null);
+                removed++;
+            }
+        }
+        if (have < 3) {
+            for (String list : List.of("playtime.stages.survival", "playtime.stages.smp", "playtime.stages.skyblock", "gluecksrad.casino.felder",
+                    "gluecksrad.skyblock.felder", "farmpass.weekly-chest.keys", "xp-shop.angebote.smp.keys", "xp-shop.angebote.skyblock.keys",
+                    "jewelshop.survival.items.keys", "jewelshop.smp.items.keys", "jewelshop.skyblock.items.keys", "jewelshop-survival.crates",
+                    "jewelshop-survival.packages", "crates.cutscene.schluessel", "keys.ersatz")) {
+                if (!def.isSet(list)) continue;
+                cfg.set(list, null);
+                Object v = def.get(list);
+                if (v instanceof ConfigurationSection sec) {
+                    for (String key : sec.getKeys(true)) if (!sec.isConfigurationSection(key)) cfg.set(list + "." + key, sec.get(key));
+                } else {
+                    cfg.set(list, v);
+                }
+                reset++;
+            }
+        }
         cfg.set("crates.inhalt-version", want);
         int added = 0;
         for (String list : List.of("keys.types", "tags", "cosmetics", "cosmetics-modes.survival", "xp-shop.angebote.smp.keys",
@@ -159,8 +185,8 @@ public final class CrateService implements Listener {
             added += mergeById(cfg, def, list);
         }
         plugin.saveConfig();
-        plugin.getLogger().info("Kisten: neuer Inhalt (Stand " + want + ") übernommen, " + crates + " Kisten, " + added
-                + " neue Einträge in Schlüsseln, Titeln, Kosmetik, XP-Shop und Spielzeit.");
+        plugin.getLogger().info("Kisten: neuer Inhalt (Stand " + want + ") übernommen, " + crates + " Kisten, " + removed + " entfernt, "
+                + reset + " Listen neu, " + added + " neue Einträge in Schlüsseln, Titeln, Kosmetik, XP-Shop und Spielzeit.");
     }
 
     /** Einträge der Plugin-Liste ergänzen, deren ID (Text vor dem ersten ;) in der eigenen Liste fehlt. */
@@ -271,6 +297,18 @@ public final class CrateService implements Listener {
         for (String part : r.value().substring(i + 1).split(",")) {
             String[] kv = part.split("=");
             if (kv.length != 2) continue;
+            if (kv[0].trim().equalsIgnoreCase("mob")) {
+                // Spawner-Kiste (13.12.2026): item:SPAWNER:1:mob=zombie setzt das Tier im Spawner
+                org.bukkit.entity.EntityType type = org.bukkit.Registry.ENTITY_TYPE.get(NamespacedKey.minecraft(kv[1].trim().toLowerCase(Locale.ROOT)));
+                if (type != null && it.getItemMeta() instanceof org.bukkit.inventory.meta.BlockStateMeta bsm
+                        && bsm.getBlockState() instanceof org.bukkit.block.CreatureSpawner cs) {
+                    cs.setSpawnedType(type);
+                    bsm.setBlockState(cs);
+                    if (r.name() != null) bsm.displayName(Msg.parse("<!italic><yellow>" + Msg.escape(r.name())));
+                    it.setItemMeta(bsm);
+                }
+                continue;
+            }
             if (kv[0].trim().equalsIgnoreCase("area")) {
                 // Flächen-Werkzeug wie im XP-Shop: baut 3 × 3 bzw. 5 × 5 Blöcke ab (Schutz gilt je Block)
                 int area = "5".equals(kv[1].trim()) ? 5 : 3;
@@ -400,6 +438,20 @@ public final class CrateService implements Listener {
     }
 
     private void spawnLabels() {
+        // Plätze von Kisten, die es nicht mehr gibt (13.12.2026: SMP 10, Survival 5, Skyblock 3), räumen: die
+        // unsichtbare Barriere wird Luft
+        boolean changed = false;
+        for (String k : new ArrayList<>(places.keySet())) {
+            String[] p = places.get(k).split(":", 2);
+            if (p.length == 2 && crate(p[0], p[1]) != null) continue;
+            Location c = centerOf(k);
+            if (c != null && c.getBlock().getType() == org.bukkit.Material.BARRIER) c.getBlock().setType(org.bukkit.Material.AIR, false);
+            plugin.getLogger().info("Kisten: Platz " + k + " geräumt, die Kiste " + places.get(k) + " gibt es nicht mehr.");
+            places.remove(k);
+            facing.remove(k);
+            changed = true;
+        }
+        if (changed) save();
         for (String k : places.keySet()) label(k);
     }
 

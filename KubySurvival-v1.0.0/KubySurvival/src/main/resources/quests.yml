@@ -20,7 +20,7 @@ weekly-count: 3
 # Set-Bonus: wer alle Tages- bzw. Wochenaufträge abholt, bekommt einmal extra "Coins;Tokens" (leer = kein Bonus).
 set-bonus:
   daily: "300;2;key:vote:1"
-  weekly: "1000;5;key:farm:1"
+  weekly: "1000;5;key:selten:1"
 
 # Serie: wer an aufeinanderfolgenden Tagen mindestens eine Tages-Quest abholt, baut eine Serie auf.
 streak:
@@ -28,9 +28,9 @@ streak:
   rewards:                        # Serie;Tokens[;Keys]
     - "3;1;key:vote:1"
     - "7;3;key:selten:1"
-    - "14;5;key:farm:1"
+    - "14;5;key:selten:1"
     - "30;10;key:episch:1"
-    - "60;15;key:kosmetik:1"
+    - "60;15;key:episch:1"
     - "100;25;key:legendaer:1"
 
 daily:
@@ -71,13 +71,13 @@ story:
   - "s3;Holz fürs Haus;Fälle 64 Baumstämme;break:logs;64;500;0;250;key:selten:1"
   - "s4;Erste Mahlzeit;Iss 10 Mahlzeiten;eat:*;10;300;0;150"
   - "s5;In die Tiefe;Baue 40 Erze ab;break:ores;40;800;1;400"
-  - "s6;Am See;Fange 15 Fische;fish;15;600;0;300;key:farm:1"
+  - "s6;Am See;Fange 15 Fische;fish;15;600;0;300;key:selten:1"
   - "s7;Die erste Nacht;Besiege 30 Monster;kill:monster;30;800;1;400"
   - "s8;Eigene Farm;Ernte 150 reife Pflanzen;break:crops;150;800;1;400"
   - "s9;Handwerk;Schmelze 64 Gegenstände;smelt:*;64;700;0;350;key:episch:1"
   - "s10;Feierabend;Sammle 3.000 Job-XP;jobxp;3000;1200;2;600"
   - "s11;Handel und Wandel;Handle 15-mal mit Dorfbewohnern;trade;15;1000;1;500"
-  - "s12;Magie;Verzaubere 5 Gegenstände;enchant;5;1200;2;600;key:kosmetik:1"
+  - "s12;Magie;Verzaubere 5 Gegenstände;enchant;5;1200;2;600;key:episch:1"
   - "s13;Diamanten;Baue 10 Diamanterze ab;break:ores_diamond;10;2000;2;800"
   - "s14;Aufstieg;Erreiche Level 10;stat:player_level;10;2500;3;0"
   - "s15;Ein echter Kuby;Spiele 20 Stunden auf Kuby;stat:playtime;1200;5000;5;0;key:legendaer:1"

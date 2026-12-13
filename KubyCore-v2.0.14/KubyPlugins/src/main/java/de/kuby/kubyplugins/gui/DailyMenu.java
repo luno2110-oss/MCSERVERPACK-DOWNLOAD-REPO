@@ -20,6 +20,20 @@ public final class DailyMenu extends GuiMenu {
         super(plugin, Msg.parse("<dark_gray>" + SmallCaps.of("Tageskalender")), 6);
     }
 
+    /** „key:selten:1,key:vote:1“ als „1× Selten-Key, 1× Vote-Key“, mit dem Ersatz des Modus (Skyblock: Insel statt Selten). */
+    private String keyNames(Player p, String keys) {
+        String mode = plugin.modes().modeOf(p.getUniqueId());
+        if (de.kuby.kubyplugins.service.ModeService.HUB.equals(mode)) mode = de.kuby.kubyplugins.service.ModeService.SURVIVAL;
+        StringBuilder out = new StringBuilder();
+        for (String part : keys.split(",")) {
+            String[] kv = part.trim().replaceFirst("^key:", "").split(":");
+            var t = plugin.keys().type(plugin.keys().resolve(mode, kv[0].trim()));
+            if (out.length() > 0) out.append(", ");
+            out.append(kv.length > 1 ? kv[1].trim() : "1").append("× ").append(t != null ? t.label() : kv[0].trim());
+        }
+        return out.toString();
+    }
+
     @Override
     protected void build(Player p) {
         DailyService daily = plugin.daily();
@@ -46,7 +60,7 @@ public final class DailyMenu extends GuiMenu {
 
             set(slot, Items.make(mat, color + SmallCaps.of("Tag") + " " + day, List.of(
                     "<gray>Belohnung: <gold>" + Msg.coins(daily.rewardFor(day)) + "$",
-                    daily.keysFor(day) != null ? "<gray>+ <yellow>" + daily.keysFor(day).replace("key:", "").replace(",", ", ") : "")), null);
+                    daily.keysFor(day) != null ? "<gray>+ <yellow>" + keyNames(p, daily.keysFor(day)) : "")), null);
         }
 
         set(PROGRESS_SLOT, Items.make(Material.BOOK, "<aqua>" + SmallCaps.of("Dein Fortschritt"), List.of(
@@ -93,7 +107,7 @@ public final class DailyMenu extends GuiMenu {
                     String[] kv = part.trim().replaceFirst("^key:", "").split(":");
                     int n = kv.length > 1 ? Integer.parseInt(kv[1].trim()) : 1;
                     if (plugin.keys().give(p.getUniqueId(), mode, kv[0].trim(), n)) {
-                        var t = plugin.keys().type(kv[0].trim());
+                        var t = plugin.keys().type(plugin.keys().resolve(mode, kv[0].trim()));
                         Msg.send(p, "<gold>Serien-Bonus: +" + n + " " + (t != null ? t.colored() : kv[0]) + " <gray>("
                                 + de.kuby.kubyplugins.service.ModeService.label(mode) + ", /crate)");
                     }

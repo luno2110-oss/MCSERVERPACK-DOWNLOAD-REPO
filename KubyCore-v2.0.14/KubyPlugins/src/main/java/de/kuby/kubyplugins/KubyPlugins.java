@@ -592,6 +592,7 @@ public final class KubyPlugins extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new XpSourceListener(this), this);
         // XP-Shop: 3x3- und 5x5-Werkzeuge (v2.05)
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.AreaToolListener(this), this);
+        getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.SpawnerItemListener(this), this);
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.BattlepassListener(this), this);
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.LanguageListener(this), this);
         battlepass.start();

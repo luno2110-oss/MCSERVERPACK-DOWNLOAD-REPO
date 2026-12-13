@@ -542,8 +542,9 @@ public final class BattlepassService implements ModeData {
         String[] specials = sky ? SKY_SPECIALS : SPECIALS;
         // v2.07: Keys direkt (Art KEY, im Modus des Passes), abwechselnd statt immer Keyall
         String theme = sky ? "insel" : "kampf";
-        String[] freeKeys = {"vote", "selten", theme, "keyall"};
-        String[] premKeys = {"selten", theme, "episch", "kosmetik"};
+        // Skyblock hat seit 13.12.2026 nur Vote, Insel und Legendär
+        String[] freeKeys = sky ? new String[]{"vote", "insel", "vote", "insel"} : new String[]{"vote", "selten", theme, "keyall"};
+        String[] premKeys = sky ? new String[]{"insel", "insel", "legendaer", "insel"} : new String[]{"selten", theme, "episch", "kosmetik"};
         int prem = 0;
         List<Reward> list = new ArrayList<>();
         for (int lvl = 1; lvl <= MAX_LEVEL; lvl++) {

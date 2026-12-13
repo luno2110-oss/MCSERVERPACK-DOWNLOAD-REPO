@@ -4,11 +4,17 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Kisten-Menü]]
 ## Zweck und Mechanik
 - Eigene Kisten statt Phoenix Crates. **Virtuelle Schlüssel** je Modus (`/keys`, `/crate`), Kisten am Spawn
   (`/keys kiste set <id> [modus]`, `remove`, `list`), Vorschau mit Chancen.
-- **Je Modus 7 Kisten** (21 gesamt): Survival Vote, Keyall, Selten, Episch, Legendär, Farm, Kosmetik · SMP … Kampf statt
-  Farm · Skyblock … Insel statt Farm. Stufen: häufig ≥ 15 %, selten 5–15 %, episch 1,5–5 %, < 1,5 % → Ansage an alle.
-- **Schlüsselarten** (`keys.types`): keyall, vote, selten, episch, legendaer, farm, kosmetik, kampf, insel (mit Farbe).
+- **18 Kisten** (Luca 13.12.2026: „SMP soll 10 Crates besitzten Survival soll nur 5 Besitzten Skyblock soll nur 3
+  haben“): Survival Vote, Keyall, Selten, Episch, Legendär · SMP Vote, Keyall, Selten, Episch, Legendär, Kampf,
+  Kosmetik, Mythisch, Astro, Spawner · Skyblock Vote, Insel, Legendär. SELFTEST prüft die Anzahl. Stufen: häufig ≥ 15 %, selten 5–15 %, episch 1,5–5 %, < 1,5 % → Ansage an alle.
+- **Schlüsselarten** (`keys.types`): keyall, vote, selten, episch, legendaer, farm, kosmetik, kampf, insel, mythisch,
+  astro, spawner (farm/kosmetik bleiben für alte Bestände). **`keys.ersatz.<modus>`** („alt=neu“) tauscht Schlüssel für
+  Kisten, die es im Modus nicht gibt (`KeyService.resolve`, z. B. Skyblock selten → insel).
+- **Weggefallene Kisten:** `crates.entfernt` + `crates.inhalt-version` 3 löschen sie aus der Server-Config, setzen die
+  Schlüssel-Listen neu und räumen alte Plätze am Spawn (Barriere → Luft).
 - Gewinnarten: `coins`, `tokens`, `item`, `xp:N`, `booster:xp|sell|cashback:Faktor:Min`, `tag:<Titel>` (doppelt =
-  10 Juwelen), Flächen-Werkzeuge `area=3|5`, Kosmetik.
+  10 Juwelen), Flächen-Werkzeuge `area=3|5`, Kosmetik, Spawner `item:SPAWNER:1:mob=zombie` (`SpawnerItemListener`:
+  Tier beim Setzen, mit Behutsamkeit abbaubar).
 - **Schlüssel kostenlos erspielbar** (Wunsch Luca: „viele Wege kostenlos, dazu gegen Juwelen“): Quests, Tagesbelohnung
   (Tag 3/7/14/21/30), Battlepass/Skypass, Farmpass-Wochenkiste, Spielzeit, Glücksrad, XP-Shop, Juwelenshop. SELFTEST
   prüft: jede Key-Art kostenlos erreichbar und (außer Vote) kaufbar.

@@ -13,6 +13,29 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13g"
+    datum: "13.12.2026"
+    titel: "Neue Kisten-Aufteilung"
+    abschnitte:
+      - name: "SMP: 10 Kisten"
+        farbe: lila
+        punkte:
+          - "Neu: Mythische Kiste mit Netherit, Leuchtfeuern und einem Streitkolben"
+          - "Neu: Astro-Kiste mit End-Schätzen, Elytren und dem Drachen-Teleport"
+          - "Neu: Spawner-Kiste mit Tier- und Monster-Spawnern (mit Behutsamkeit wieder abbaubar)"
+          - "Die neuen Schlüssel gibt es im XP-Shop, Juwelenshop, aus Kisten und für Spielzeit"
+      - name: "Survival und Skyblock"
+        farbe: gruen
+        punkte:
+          - "Survival hat jetzt 5 Kisten: Vote, Keyall, Selten, Episch und Legendär"
+          - "Skyblock hat jetzt 3 Kisten: Vote, Insel und Legendär"
+          - "Schlüssel für weggefallene Kisten werden automatisch zu passenden Schlüsseln"
+      - name: "Kisten"
+        farbe: gold
+        admin: true
+        punkte:
+          - "Weggefallene Kisten werden beim Start aus der Config und vom Spawn geräumt"
+          - "keys.ersatz legt fest, welcher Schlüssel statt einer fehlenden Kiste kommt"
   - id: "2026-12-13f"
     datum: "13.12.2026"
     titel: "Kisten repariert"

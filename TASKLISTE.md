@@ -451,6 +451,18 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     Korallen bleiben (`SpawnWorldListener`)
   - [ ] Besitzer: `/kp welt einrichten`, Spawns bauen, Hinweise prüfen
 
+- [x] **Kisten neu aufgeteilt: SMP 10, Survival 5, Skyblock 3** (13.12., Besitzer: „SMP soll 10 Crates besitzten
+  Survival soll nur 5 Besitzten Skyblock soll nur 3 haben“). Survival: Vote, Keyall, Selten, Episch, Legendär (Farm und
+  Kosmetik weg). Skyblock: Vote, Insel, Legendär (Keyall, Selten, Episch, Kosmetik weg). SMP: die 7 bisherigen plus
+  Mythisch, Astro, Spawner (neue Schlüsselarten, Titel „Mythos“ und „Astronaut“, Spawner-Belohnung `item:SPAWNER:1:mob=…`
+  mit `SpawnerItemListener`: Tier wird beim Setzen übernommen, mit Behutsamkeit abbaubar). `keys.ersatz.<modus>` tauscht
+  Schlüssel für fehlende Kisten (`KeyService.resolve`, auch Tagesbelohnung und Keyall-Timer). Inhalt-Stand 3:
+  `crates.entfernt` löscht weggefallene Kisten, die Schlüssel-Listen (Spielzeit, Glücksrad, Farmpass, XP-Shop,
+  Juwelenshops, Survival-Juwelen-Dialog mit Selten- und Keyall-Paket) kommen neu aus dem Plugin, alte Kisten-Plätze am
+  Spawn werden geräumt. Quests in Survival und Skyblock angepasst, Skypass-Schlüssel nur noch Vote/Insel/Legendär.
+  SELFTEST: Anzahl Kisten je Modus und jeder vergebene Schlüssel öffnet eine Kiste. Changelog 2026-12-13g
+  - [ ] Eigenes Modell je Kiste (18 verschiedene, Besitzer: „es ist wichtig das jede Crate ihr eigenes Model hat“)
+
 - [x] **Kisten-Modelle repariert** (13.12., Besitzer: „aktuelle Crate Models werden nicht angezeigt, welche die
   angezeigt werden sind komplett fehlerhaft“): (1) Modelle und Schilder sind nicht gespeichert und wurden nur beim Start
   gesetzt; entlud Minecraft den Bereich, waren sie weg und der Kisten-Block blieb eine unsichtbare Barriere. Jetzt setzt

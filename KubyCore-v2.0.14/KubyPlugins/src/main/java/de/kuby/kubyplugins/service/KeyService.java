@@ -12,6 +12,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -85,8 +86,26 @@ public final class KeyService {
         return new LinkedHashMap<>(keys.getOrDefault(k(mode, id), Map.of()));
     }
 
+    /**
+     * Schlüssel für eine Kiste, die es im Modus nicht gibt, durch den Ersatz aus keys.ersatz.&lt;modus&gt; („alt=neu“)
+     * ersetzen (13.12.2026: SMP 10, Survival 5, Skyblock 3 Kisten). Gibt es die Kiste oder keinen Ersatz: unverändert.
+     */
+    public String resolve(String mode, String key) {
+        if (key == null || mode == null) return key;
+        String k = key.toLowerCase(Locale.ROOT);
+        List<de.kuby.kubyplugins.service.CrateService.Crate> list = plugin.crates() == null ? List.of() : plugin.crates().crates(mode);
+        if (list.isEmpty()) return k;
+        for (var c : list) if (c.key().equals(k)) return k;
+        for (String e : plugin.getConfig().getStringList("keys.ersatz." + mode)) {
+            String[] p = e.split("=", 2);
+            if (p.length == 2 && p[0].trim().equalsIgnoreCase(k)) return p[1].trim().toLowerCase(Locale.ROOT);
+        }
+        return k;
+    }
+
     /** Schlüssel gutschreiben; ist der Spieler gerade in diesem Modus, bekommt er eine Nachricht. */
     public synchronized boolean give(UUID id, String mode, String key, int amount) {
+        key = resolve(mode, key);
         KeyType t = type(key);
         if (t == null || amount <= 0) return false;
         keys.computeIfAbsent(k(mode, id), x -> new LinkedHashMap<>()).merge(t.id(), amount, Integer::sum);

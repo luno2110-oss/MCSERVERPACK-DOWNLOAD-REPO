@@ -681,6 +681,17 @@ final class SelfTest {
                     if (jp != null) for (String id : jp.getKeys(false))
                         for (String ct : jp.getStringList(id + ".contents")) buy.accept(ct.split(";")[0].trim(), "Paket");
                 }
+                // 13.12.2026 (SMP 10, Survival 5, Skyblock 3 Kisten): jeder vergebene oder verkaufte Schlüssel öffnet im Modus
+                // eine Kiste (direkt oder über keys.ersatz)
+                java.util.Set<String> crateKeys = new java.util.TreeSet<>();
+                for (var c : plugin.crates().crates(mode)) crateKeys.add(c.key());
+                java.util.Set<String> handed = new java.util.TreeSet<>(free.keySet());
+                handed.addAll(paid.keySet());
+                for (String art : handed) {
+                    if (!crateKeys.contains(plugin.keys().resolve(mode, art))) kbad.add(mode + "/" + art + " öffnet keine Kiste " + free.getOrDefault(art, paid.get(art)));
+                }
+                int want = de.kuby.kubyplugins.service.ModeService.SMP.equals(mode) ? 10 : de.kuby.kubyplugins.service.ModeService.SURVIVAL.equals(mode) ? 5 : 3;
+                if (crateKeys.size() != want) kbad.add(mode + ": " + crateKeys.size() + " statt " + want + " Kisten");
                 kinfo.append(de.kuby.kubyplugins.service.ModeService.label(mode)).append(":");
                 java.util.Set<String> seen = new java.util.TreeSet<>();
                 for (var c : plugin.crates().crates(mode)) {
