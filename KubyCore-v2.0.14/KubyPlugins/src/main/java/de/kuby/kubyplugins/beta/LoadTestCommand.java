@@ -195,7 +195,15 @@ public final class LoadTestCommand implements CommandExecutor {
             case "bug" -> {
                 // /kubytest bug <Spieler>: ein Test-Bug melden und das /bug-Fenster öffnen (Neon-Leuchten, Glanz, Käfer-Icon)
                 Player bp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;
-                if (bp != null && plugin.bugBounty() != null && plugin.bugScreen() != null) {
+                // /kubytest bug <Spieler> meine|jaeger|belohnung: diesen Reiter öffnen (Bilder je Reiter, 13.12.2026)
+                String tab = args.length > 2 ? args[2].toLowerCase(java.util.Locale.ROOT) : "";
+                if (bp != null && plugin.bugScreen() != null && !tab.isEmpty()) {
+                    switch (tab) {
+                        case "meine" -> plugin.bugScreen().openMine(bp, 0);
+                        case "jaeger" -> plugin.bugScreen().openBoard(bp);
+                        default -> plugin.bugScreen().openRewards(bp);
+                    }
+                } else if (bp != null && plugin.bugBounty() != null && plugin.bugScreen() != null) {
                     String err = plugin.bugBounty().report(bp, BugBounty.Category.ASSET, "survival",
                             "Kamera-Test: Textur am Casino-Eingang fehlt (lila-schwarzes Karomuster)", saved -> {
                                 if (bp.isOnline()) plugin.bugScreen().open(bp);
