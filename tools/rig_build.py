@@ -2,7 +2,10 @@
 """Bewegliche Modelle aus Blockbench (Wumpus, Kisten): Knochen, alle Animationen und Kontroll-Matrizen als JSON für
 das Plugin (service/RigData.java), dazu die Aufteilung der Würfel auf Teile (je bewegtem Knochen ein Item-Modell).
 
-Regeln wie in Blockbench (am Wumpus geprüft):
+Regeln wie in Blockbench (BoneAnimator.displayRotation/displayPosition):
+  Keyframe-Werte gelten gespiegelt: Drehung (-x, -y, +z), Verschiebung (-x, +y, +z). Das wird beim Einlesen
+  umgerechnet (_keys), JSON und Plugin rechnen danach nur noch „Ruhe + Wert“. Fehlte bis 13.12.2026: der Deckel
+  klappte nach vorne durch die Kiste (Lucas Analyse: uppercase −107,5° um (0, 11.2, 8.7) muss nach oben/hinten).
   Knochen-Drehung = Euler ZYX aus (Ruhe-Drehung + Keyframe)
   Knochen-Matrix  = Eltern · T(Ursprung + Verschiebung) · R · S · T(-Ursprung)   (S = Größe aus dem Kanal „scale“)
   Teil-Matrix     = A · Knochen(t) · Knochen(Ruhe)^-1 · A^-1,  A(p) = (p + OFFSET - 8) / 16  (Anzeige-Raum)
@@ -41,6 +44,10 @@ def _keys(animator, channel):
                 v.append(round(float(str(dp.get(a, 0) or 0).strip() or 0), 5))
             except (TypeError, ValueError):   # Molang-Ausdrücke kann das Plugin nicht
                 v.append(1.0 if channel == "scale" else 0.0)
+        if channel == "rotation":             # Blockbench: bone.rotation[x|y] -= Wert, [z] += Wert
+            v[0], v[1] = -v[0] + 0.0, -v[1] + 0.0
+        elif channel == "position":           # Blockbench: bone.position.x -= Wert
+            v[0] = -v[0] + 0.0
         out.append([round(float(k.get("time", 0)), 5)] + v + [k.get("interpolation", "linear")])
     out.sort(key=lambda r: r[0])
     return out

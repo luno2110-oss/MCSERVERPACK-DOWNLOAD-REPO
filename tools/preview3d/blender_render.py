@@ -125,8 +125,10 @@ if is_bb:
         node = {**gdata.get(node.get("uuid"), {}), **node}
         if node.get("visibility") is False: return
         name, uid = node.get("name"), node.get("uuid")
-        rot = Vector(node.get("rotation", [0, 0, 0])) + kf_value(name, "rotation", uid)
-        pos = kf_value(name, "position", uid)
+        # Blockbench spiegelt Keyframes: Drehung (-x, -y, +z), Verschiebung (-x, +y, +z) (13.12.2026)
+        kr, kp = kf_value(name, "rotation", uid), kf_value(name, "position", uid)
+        rot = Vector(node.get("rotation", [0, 0, 0])) + Vector((-kr.x, -kr.y, kr.z))
+        pos = Vector((-kp.x, kp.y, kp.z))
         o = Vector(node.get("origin", [0, 0, 0]))
         m = parent @ Matrix.Translation(o + pos) @ Euler([math.radians(a) for a in rot], "ZYX").to_matrix().to_4x4() @ Matrix.Translation(-o)
         for c in node.get("children", []): walk(c, m)

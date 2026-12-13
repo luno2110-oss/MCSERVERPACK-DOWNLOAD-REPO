@@ -25,8 +25,12 @@ import java.util.Map;
  *   <li>Ruhe: {@code idle} in Schleife (Kisten V5), sonst still.</li>
  *   <li>Steht ein Spieler mit passendem Schlüssel in {@value #KEY_RANGE} Blöcken, wackelt die Kiste ab und zu einmal
  *       ({@code shake}, alle 5 bis 9 s; vorher ohne Pause, Besitzer 13.12.2026: „animationen Gespamt“).</li>
- *   <li>Beim Öffnen: {@code open}, der Deckel bleibt offen, bis die Belohnung gezeigt ist, dann schließt er langsam.
- *       Erneutes Öffnen währenddessen verlängert nur, statt die Animation neu zu starten.</li>
+ *   <li>Ab und zu (alle 25 bis 45 s, wenn sonst nichts läuft) dreht sich die Kiste einmal ({@code 360}).</li>
+ *   <li>Beim Öffnen (Besitzer 13.12.2026: „es gibt verschiedene Animationen nicht vergessen!“): normal {@code full}
+ *       (Anlauf, der Deckel springt mit dem Gewinn auf), seltener Gewinn: Wackeln während des Drehens, dann
+ *       {@code open_shaking} bzw. {@code open_jumping}; schnelles Öffnen (Schleichen) und Kino: {@code open}. Der
+ *       Deckel bleibt offen, bis die Belohnung gezeigt ist, dann schließt er langsam. Erneutes Öffnen währenddessen
+ *       verlängert nur, statt die Animation neu zu starten.</li>
  *   <li>Nur mit Spielern in {@value #RANGE} Blöcken wird bewegt. Teile werden nicht gespeichert und mit der Kiste
  *       entfernt (CrateService ruft {@link #detach}).</li>
  * </ul>
@@ -51,7 +55,8 @@ public final class CrateRigs {
         final RigData.Player player;
         final Matrix4d base;
         boolean opening;
-        double openUntil, nextShake;
+        double openUntil, nextShake, nextSpin, pendingAt;
+        RigData.Anim pending;
 
         Live(ItemDisplay anchor, RigData rig, String mode, String key, RigData.Player player, Matrix4d base) {
             this.anchor = anchor;
@@ -136,17 +141,50 @@ public final class CrateRigs {
         if (l != null) for (ItemDisplay e : l.parts) if (e.isValid()) e.remove();
     }
 
-    /** Öffnen: Animation „open“, der Deckel bleibt mindestens hold Sekunden offen (so lange läuft die Belohnung). */
-    void open(String place, double hold) {
+    /** Art des Öffnens: schnell (Schleichen, Kino), normal (mit Anlauf), selten (großer Gewinn). */
+    enum Style { QUICK, NORMAL, RARE }
+
+    /** Zeitpunkt (s nach dem Klick), zu dem die Belohnung stehen bleibt (CrateService.animate). */
+    static final double REVEAL = 3.0;
+
+    private RigData.Anim first(RigData rig, String... names) {
+        for (String n : names) {
+            RigData.Anim a = rig.anim(n);
+            if (a != null) return a;
+        }
+        return null;
+    }
+
+    /** Öffnen; der Deckel bleibt mindestens hold Sekunden offen (so lange läuft die Belohnung). */
+    void open(String place, double hold, Style style) {
         Live l = live.get(place);
         if (l == null) return;
-        RigData.Anim a = l.rig.anim("open");
-        if (a == null) a = l.rig.anim("full");
-        if (a == null) return;
         double now = now();
-        if (!l.opening) l.player.play(a, now, 1);
+        if (l.opening) {                                  // läuft schon: nur länger offen halten
+            l.openUntil = Math.max(l.openUntil, now + hold);
+            return;
+        }
+        RigData.Anim quick = first(l.rig, "open", "full");
+        RigData.Anim a = switch (style) {
+            case QUICK -> quick;
+            case NORMAL -> first(l.rig, "full", "open");
+            case RARE -> first(l.rig, "open_shaking", "open_jumping", "open");
+        };
+        if (a == null) return;
+        double delay = 0;
+        if (style == Style.RARE && a != quick) {
+            // Während des Drehens wackeln, dann zum Gewinn wild aufspringen (Deckel öffnet ab 0,5 s im Clip)
+            RigData.Anim shake = l.rig.anim("shake");
+            delay = Math.max(0, REVEAL - 0.5);
+            l.player.play(shake, now, 0);
+            l.pending = a;
+            l.pendingAt = now + delay;
+        } else {
+            l.player.play(a, now, 1);
+            l.pending = null;
+        }
         l.opening = true;
-        l.openUntil = Math.max(l.openUntil, now + Math.max(a.length(), hold));
+        l.openUntil = now + Math.max(delay + a.length(), hold);
     }
 
     public void shutdown() {
@@ -182,20 +220,35 @@ public final class CrateRigs {
 
     private void schedule(Live l, boolean check, boolean keyNear) {
         double now = now();
-        RigData.Anim idle = l.rig.anim(l.rig.idle), shake = l.rig.anim("shake");
+        RigData.Anim idle = l.rig.anim(l.rig.idle), shake = l.rig.anim("shake"), spin = l.rig.anim("360");
+        var rnd = java.util.concurrent.ThreadLocalRandom.current();
         if (l.opening) {
+            if (l.pending != null && now >= l.pendingAt) {
+                l.player.play(l.pending, now, 1, 0.15);
+                l.pending = null;
+            }
             if (now >= l.openUntil) {
                 l.opening = false;
                 l.openUntil = 0;
                 l.nextShake = now + 4;
+                l.nextSpin = Math.max(l.nextSpin, now + 20);
                 l.player.play(idle, now, 0, CLOSE_BLEND);
             }
             return;
         }
-        if (shake != null && l.player.current() == shake && l.player.done(now)) l.player.play(idle, now, 0);
-        if (!check || shake == null || !keyNear || now < l.nextShake || l.player.current() == shake) return;
-        l.player.play(shake, now, 1);
-        l.nextShake = now + shake.length() + 5 + java.util.concurrent.ThreadLocalRandom.current().nextDouble(4);
+        RigData.Anim cur = l.player.current();
+        if (cur != null && cur != idle && l.player.done(now)) {   // Wackeln oder Drehen vorbei
+            l.player.play(idle, now, 0);
+            cur = idle;
+        }
+        if (!check || (cur != null && cur != idle)) return;
+        if (shake != null && keyNear && now >= l.nextShake) {
+            l.player.play(shake, now, 1);
+            l.nextShake = now + shake.length() + 5 + rnd.nextDouble(4);
+        } else if (spin != null && now >= l.nextSpin) {
+            if (l.nextSpin > 0) l.player.play(spin, now, 1);
+            l.nextSpin = now + 25 + rnd.nextDouble(20);
+        }
     }
 
     private void pose(Live l, boolean smooth) {

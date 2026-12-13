@@ -38,7 +38,9 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Kisten-Menü]]
   `resources/crates/rig_<modell>.json`, Plugin `service/CrateRigs.java` mit `RigData`). Ruhe: `idle` (V5 und VII),
   Wackeln (`shake`, einmal alle 5–9 s) bei Spieler mit passendem Schlüssel in 5 Blöcken, `open` beim Öffnen (Deckel
   bleibt offen, solange die Belohnung läuft, schließt langsam). Matrizen über `RigData.transform`, nie
-  `setTransformationMatrix` (taumelte, Luca 13.12.: „komplett Kaputt“). Aus mit
+  `setTransformationMatrix` (taumelte, Luca 13.12.: „komplett Kaputt“). Keyframes gespiegelt einlesen wie
+  Blockbench (Drehung −x/−y, Verschiebung −x; sonst Deckel durch den Korpus, Lucas Analyse 13.12.). Öffnen: normal
+  `full`, seltener Gewinn Wackeln + `open_shaking`/`open_jumping`, Schleichen/Kino `open`; im Stehen ab und zu `360`. Aus mit
   `crates.animationen: false`. Prüfen: `tools/preview3d/rig_preview.py` + `blender_render.py` (Teile-Liste).
 
 ## Kino-Szene

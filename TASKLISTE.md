@@ -497,6 +497,16 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [ ] **Casino auch im SMP** (13.12., später): Chip-Konten je Modus getrennt (Survival/SMP), sonst alles gemeinsam
 - [ ] **Am Spawn keine Items droppen** (13.12., später): für normale Spieler gesperrt
 
+- [x] **Kisten öffnen sich richtig, alle Animationen genutzt** (13.12., Lucas Analyse `Claude-Animationsanalyse.md`
+  aus PROBLEME.mp4: „Deckel läuft durch den Korpus“, Flügel mit Luft zur Halterung; „es gibt verschiedene Animationen
+  nicht vergessen!“). Erster falscher Schritt: Blockbench spiegelt Keyframes (Drehung −x/−y, Verschiebung −x,
+  `BoneAnimator.displayRotation`), `tools/rig_build.py` las sie ungespiegelt; der eigene Prüf-Renderer hatte denselben
+  Fehler, darum schien die Prüfung zu stimmen. Behoben in `_keys` und `blender_render.py`, Kisten und Wumpus neu
+  gebaut. Nachgerechnet: Scharnier bleibt stehen (0 px), Vorderkante Drache z −9,6 → +25,3 (hinter dem Scharnier),
+  Flügelspitzen x ±15 statt ±1. Öffnen: normal `full`, seltener Gewinn (unter 5 %) Wackeln + `open_shaking` /
+  `open_jumping`, Schleichen/Kino `open`, im Stehen ab und zu `360`. SELFTEST-Wache: Drachen-Deckel und Flügel.
+  Changelog 2026-12-13n. Offen: im Spiel abnehmen (Drache 2 Idle-Zyklen, Phantom, Kosmetik, Honey)
+
 - [x] **Kisten-Animationen repariert** (13.12., Besitzer: „Bei den Crates die aktuell Drinne sind werden animationen
   Gespamt und die Animation vom Öffnen ist komplett Kaputt bei allen.“): Teile bekamen ihre Matrix über
   `setTransformationMatrix`; Minecraft zerlegt sie per SVD in zwei Drehungen, bei gleichmäßiger Größe nicht eindeutig,

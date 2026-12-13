@@ -706,15 +706,16 @@ public final class CrateService implements Listener {
         plugin.battlepass().count(id, "CRATE", 1, c.key().toUpperCase(java.util.Locale.ROOT));
         String k = key(block);
         if (skip || busy.contains(k)) {
-            rigs.open(k, 2.0);
+            rigs.open(k, 2.0, CrateRigs.Style.QUICK);
             announce(p, c, win);
             return;
         }
         if (cinematic(p, c, win, block)) {
-            rigs.open(k, 3.0);
+            rigs.open(k, 3.0, CrateRigs.Style.QUICK);
             return;
         }
-        rigs.open(k, 5.6);                     // so lange läuft animate (Drehen, Anzeige, Ausblenden)
+        // so lange läuft animate (Drehen, Anzeige, Ausblenden); seltene Gewinne (unter 5 %) springen wild auf
+        rigs.open(k, 5.6, c.chance(win) < 5 ? CrateRigs.Style.RARE : CrateRigs.Style.NORMAL);
         animate(p, c, win, block, k);
     }
 

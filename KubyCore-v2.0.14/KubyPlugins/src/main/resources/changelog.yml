@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-13n"
+    datum: "13.12.2026"
+    titel: "Kisten öffnen sich richtig"
+    abschnitte:
+      - name: "Kisten"
+        farbe: gold
+        punkte:
+          - "Der Deckel klappt jetzt nach oben und hinten auf, statt durch die Kiste zu fallen"
+          - "Die Drachenflügel bleiben an ihren Halterungen und klappen nach vorne"
+          - "Beim Öffnen nimmt die Kiste Anlauf und springt mit deinem Gewinn auf"
+          - "Bei seltenen Gewinnen wackelt sie während des Drehens und springt wild auf"
+          - "Ab und zu dreht sich eine Kiste einmal um sich selbst"
+      - name: "Wumpus"
+        farbe: aqua
+        punkte:
+          - "Der Wumpus bewegt sich jetzt in die richtige Richtung (Verbeugen, Umschauen, Tanzen)"
   - id: "2026-12-13m"
     datum: "13.12.2026"
     titel: "Kisten-Animationen repariert"

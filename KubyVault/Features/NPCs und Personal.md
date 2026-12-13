@@ -16,7 +16,8 @@ Zurück: [[🏠 Start]]
 - **Deko**: Discord-Statue Wumpus (`/kp deko discord`, `tools/build_wumpus.py`), Schwert im Stein.
   - Wumpus bewegt sich seit 13.12.2026 nach Lucas Blockbench-Animation (`tools/assets/kuby_models/wumpus.bbmodel`):
     Die gespeicherte Figur trägt die Teile (Kopf, Rumpf, Arme, Beine, Ohren, Augen, Deko), die beim Laden entstehen
-    und nicht gespeichert werden (`service/WumpusRig.java`, Daten `resources/deco/wumpus_rig.json`).
+    und nicht gespeichert werden (`service/WumpusRig.java`, Daten `resources/deco/wumpus_rig.json`). Seit 13.12. abends mit
+    gespiegelten Keyframes wie in Blockbench (vorher liefen Drehungen um X/Y verkehrt herum).
     Bewegt wird nur, wenn ein Spieler im Umkreis von 64 Blöcken ist. Neue Animation in Blockbench → `build_wumpus.py`
     neu laufen lassen (baut Teile und JSON, braucht Pillow).
   - **Neues Modell 13.12.2026** (Luca: „Ersetzte das Alte Wumpus Model mit diesem hier inklusive animationen“,

@@ -1371,6 +1371,30 @@ final class SelfTest {
                     }
                 }
             }
+            // Wache gegen Lucas Fehlerbild (13.12.2026, „Deckel läuft durch den Korpus“, Flügel klappen nach innen):
+            // Blockbench spiegelt Keyframes (Drehung -x/-y, Verschiebung -x). Drache am Ende von open: Deckel-
+            // Vorderkante hinter dem Scharnier (z 8.7) und oben, Flügelspitzen außen neben der Kiste.
+            var dr = all.get("dragon");
+            if (dr != null && dr.anim("open") != null) {
+                var op = dr.anim("open");
+                org.joml.Matrix4d[] end = dr.bones(dr.pose(op, op.length())), rest = dr.bones(null);
+                int lid = -1, wl = -1, wr = -1;
+                for (int i = 0; i < dr.bones.size(); i++) {
+                    String n = dr.bones.get(i).name();
+                    if (n.equals("uppercase")) lid = i;
+                    if (n.equals("wing-1")) wl = i;
+                    if (n.equals("wing1")) wr = i;
+                }
+                if (lid < 0 || wl < 0 || wr < 0) cr.add("dragon: Deckel/Flügel-Knochen fehlen");
+                else {
+                    org.joml.Vector3d f = new org.joml.Matrix4d(end[lid]).mul(new org.joml.Matrix4d(rest[lid]).invert())
+                            .transformPosition(new org.joml.Vector3d(0, 21.5, -9.6));
+                    if (f.z < 8.7 || f.y < 15) cr.add(String.format(java.util.Locale.ROOT, "dragon: Deckel offen falsch (Vorderkante y %.1f z %.1f)", f.y, f.z));
+                    double xl = end[wl].transformPosition(new org.joml.Vector3d(-17, 20, -2)).x;
+                    double xr = end[wr].transformPosition(new org.joml.Vector3d(17, 20, -2)).x;
+                    if (xl > -9 || xr < 9) cr.add(String.format(java.util.Locale.ROOT, "dragon: Flügel klappen nach innen (x %.1f / %.1f)", xl, xr));
+                }
+            }
             if (cr.isEmpty()) ok[0]++;
             for (String e : cr) fails.add("Kisten-Animation: " + e);
             plugin.getLogger().info("[Kisten-Animation] " + (cr.isEmpty() ? "ok, " + all.size() + " Kisten" : cr.size() + " Fehler"));
