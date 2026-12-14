@@ -42,6 +42,7 @@ public final class KubySMP extends JavaPlugin {
     private TrophyService trophies;
     private TournamentService tournaments;
     private RaidInsuranceService insurance;
+    private de.kuby.kubysmp.service.SkillService skills;
 
     public static KubySMP get() { return instance; }
 
@@ -51,6 +52,7 @@ public final class KubySMP extends JavaPlugin {
     public TrophyService trophies() { return trophies; }
     public TournamentService tournaments() { return tournaments; }
     public RaidInsuranceService insurance() { return insurance; }
+    public de.kuby.kubysmp.service.SkillService skills() { return skills; }
 
     @Override
     public void onEnable() {
@@ -68,6 +70,7 @@ public final class KubySMP extends JavaPlugin {
         trophies = new TrophyService(core);
         tournaments = new TournamentService(core);
         insurance = new RaidInsuranceService(core);
+        skills = new de.kuby.kubysmp.service.SkillService(core, this);
         // Werte für SMP-Quests (stat:...) und Erfolge
         core.registerStat("trophies", id -> (long) core.stats().get(id).trophies);
         core.registerStat("smp_xp", id -> core.stats().get(id).xp);
@@ -87,10 +90,15 @@ public final class KubySMP extends JavaPlugin {
         command("trophaeen", new TrophyCommand(core));
         command("turnier", new TurnierCommand(core));
         command("versichern", new VersichernCommand(core));
+        command("skills", (sender, cmd, label, args) -> {
+            if (sender instanceof Player pl) new de.kuby.kubysmp.gui.SkillScreen(core).open(pl);
+            return true;
+        });
 
         getServer().getPluginManager().registerEvents(new CombatListener(core), this);
         getServer().getPluginManager().registerEvents(new InsuranceListener(core), this);
         getServer().getPluginManager().registerEvents(new de.kuby.kubysmp.listener.DuelGuard(core), this);
+        getServer().getPluginManager().registerEvents(new de.kuby.kubysmp.listener.SkillListener(skills), this);
         // vor jedem Backup mitspeichern
         // Belastungstest: Turnier reihum öffnen, starten, abbrechen
         core.registerTestEvent("SMP: Turnier", () -> {
@@ -107,11 +115,15 @@ public final class KubySMP extends JavaPlugin {
         core.registerSaver(() -> {
             if (bounties != null) bounties.save();
             if (insurance != null) insurance.save();
+            if (skills != null) skills.save();
         });
         // nach einem Neuladen: Sachen aus unterbrochenen Duellen zurück, Kit-Items weg
         for (org.bukkit.entity.Player online : getServer().getOnlinePlayers()) duels.onJoin(online);
 
         de.kuby.kubysmp.gui.SmpScreens.samples(core::registerSelfTestCanvas);
+        de.kuby.kubysmp.gui.SkillScreen.samples(core::registerSelfTestCanvas);
+        core.registerMainEntry(de.kuby.kubyplugins.service.ModeService.SMP, new KubyPlugins.MainEntry(Material.EXPERIENCE_BOTTLE, "Stats", "Stärke, Leben, Tempo mit XP steigern",
+                p -> new de.kuby.kubysmp.gui.SkillScreen(core).open(p)));
         core.registerMainEntry(de.kuby.kubyplugins.service.ModeService.SMP, new KubyPlugins.MainEntry(Material.IRON_SWORD, "Duelle", "Duelle starten oder annehmen",
                 p -> new de.kuby.kubysmp.gui.SmpScreens(core).duels(p)));
         core.registerMainEntry(de.kuby.kubyplugins.service.ModeService.SMP, new KubyPlugins.MainEntry(Material.TOTEM_OF_UNDYING, "Turnier", "K.O.-Turnier anmelden",
@@ -139,5 +151,9 @@ public final class KubySMP extends JavaPlugin {
         if (duels != null) duels.shutdown();
         if (bounties != null) bounties.save();
         if (insurance != null) insurance.save();
+        if (skills != null) {
+            skills.save();
+            for (Player online : getServer().getOnlinePlayers()) skills.clear(online);
+        }
     }
 }

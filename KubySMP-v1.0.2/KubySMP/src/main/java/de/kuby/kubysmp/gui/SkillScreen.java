@@ -1,0 +1,196 @@
+package de.kuby.kubysmp.gui;
+
+import de.kuby.kubyplugins.KubyPlugins;
+import de.kuby.kubyplugins.gui.GuiMenu;
+import de.kuby.kubyplugins.ui.Canvas;
+import de.kuby.kubyplugins.ui.KitData;
+import de.kuby.kubyplugins.ui.UiDialog;
+import de.kuby.kubyplugins.util.Items;
+import de.kuby.kubyplugins.util.Msg;
+import de.kuby.kubyplugins.util.Sfx;
+import de.kuby.kubyplugins.util.SmallCaps;
+import de.kuby.kubysmp.KubySMP;
+import de.kuby.kubysmp.service.SkillService;
+import de.kuby.kubysmp.service.SkillService.Skill;
+import net.kyori.adventure.text.format.TextColor;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+/**
+ * Stats (nur SMP) als Trainingsraum: acht Karten in zwei Spalten mit Stufe, Wirkung, Balken und Knopf
+ * „Steigern“ (Preis in XP). Ohne Grafik-Pack: Truhe mit denselben Werten.
+ */
+public final class SkillScreen {
+
+    static final int W = 390, CARD_W = 192, CARD_H = 62;
+    static final TextColor SUB = TextColor.color(0x9FA1A7), DESC = TextColor.color(0xD1D2D5),
+            LIME = TextColor.color(0xB5EC3C), WHITE = TextColor.color(0xF4F4F4), DIM = TextColor.color(0x6A7A88),
+            GOLD = TextColor.color(0xF8D35A), GREEN = TextColor.color(0x7FE08A);
+
+    /** Ein Stat für die Ansicht: Klick null = ausgebaut. */
+    public record Row(Skill skill, int level, String effect, String next, long cost, boolean affordable, boolean armed,
+                      Consumer<Player> upgrade) {}
+
+    /** Erster Klick fragt nach („Sicher?“), der zweite innerhalb von 8 Sekunden kauft. */
+    private static final java.util.Map<java.util.UUID, Skill> ARMED = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, Long> ARMED_AT = new java.util.HashMap<>();
+
+    public record View(long xp, boolean inSmp, int reserve, int reserveMax, List<Row> rows) {}
+
+    private final KubyPlugins plugin;
+
+    public SkillScreen(KubyPlugins plugin) {
+        this.plugin = plugin;
+    }
+
+    private SkillService skills() {
+        return KubySMP.get().skills();
+    }
+
+    public void open(Player p) {
+        if (!plugin.uiPack().active(p)) {
+            new Chest(plugin, this).open(p);
+            return;
+        }
+        UiDialog.show(p, canvas(view(p)), 300);
+    }
+
+    View view(Player p) {
+        SkillService s = skills();
+        long xp = plugin.stats().get(p.getUniqueId()).xp;
+        boolean smp = s.inSmp(p);
+        List<Row> rows = new ArrayList<>();
+        for (Skill k : Skill.values()) {
+            int lv = s.level(p.getUniqueId(), k);
+            long cost = k.cost(lv);
+            rows.add(new Row(k, lv, k.effect(lv), cost < 0 ? null : k.effect(lv + 1), cost, smp && cost >= 0 && xp >= cost,
+                    armed(p, k), cost < 0 ? null : pl -> click(pl, k)));
+        }
+        return new View(xp, smp, s.reserve(p.getUniqueId()), s.reserveMax(p.getUniqueId()), rows);
+    }
+
+    private static boolean armed(Player p, Skill k) {
+        Long at = ARMED_AT.get(p.getUniqueId());
+        return k == ARMED.get(p.getUniqueId()) && at != null && System.currentTimeMillis() - at < 8000;
+    }
+
+    void click(Player p, Skill k) {
+        if (armed(p, k)) {
+            ARMED.remove(p.getUniqueId());
+            buy(p, k, true);
+            return;
+        }
+        ARMED.put(p.getUniqueId(), k);
+        ARMED_AT.put(p.getUniqueId(), System.currentTimeMillis());
+        Sfx.play(plugin, p, Sfx.Kind.CLICK);
+        open(p);
+    }
+
+    void buy(Player p, Skill k, boolean screen) {
+        String err = skills().upgrade(p, k);
+        if (err != null) {
+            Sfx.play(plugin, p, Sfx.Kind.ERROR);
+            Msg.send(p, "<red>" + err);
+        } else {
+            Sfx.play(plugin, p, Sfx.Kind.LEVEL_UP);
+            Msg.send(p, "<green>" + k.label + " ist jetzt auf Stufe <white>" + skills().level(p.getUniqueId(), k)
+                    + "<green>: <white>" + k.effect(skills().level(p.getUniqueId(), k)));
+        }
+        if (screen) open(p);
+    }
+
+    public static Canvas canvas(View v) {
+        Canvas c = new Canvas(W).heading("Stats", LIME);
+        c.box(0, 0, W, 54, KitData.Box.STEEL);
+        c.icon(10, 11, KitData.Icon.EXPERIENCE, true);
+        c.headline(50, 12, "Stats", LIME);
+        c.text(50, 36, v.inSmp() ? "Steigere deine Werte mit XP" : "Stats wirken nur im SMP", v.inSmp() ? SUB : GOLD, false);
+        c.textRight(378, 10, Msg.coins(v.xp()), LIME, true);
+        c.textRight(378, 21, Canvas.caps("XP"), SUB, false);
+        if (v.reserveMax() > 0) c.textRight(378, 36, "Hunger-Vorrat " + v.reserve() + "/" + v.reserveMax(), DESC, false);
+        int y0 = 60;
+        for (int i = 0; i < v.rows().size(); i++) {
+            Row r = v.rows().get(i);
+            int x = (i % 2) * (CARD_W + 6), y = y0 + (i / 2) * (CARD_H + 4);
+            boolean max = r.upgrade() == null;
+            c.box(x, y, CARD_W, CARD_H, max ? KitData.Box.GOLD : KitData.Box.STEEL_CARD);
+            c.icon(x + 8, y + 7, r.skill().icon, false);
+            c.text(x + 30, y + 5, Canvas.fit(r.skill().label, true, 100), r.skill().color, true);
+            c.textRight(x + CARD_W - 8, y + 5, max ? "MAX" : "Stufe " + r.level() + "/" + r.skill().max(), max ? GOLD : SUB, max);
+            c.text(x + 30, y + 17, Canvas.fit(r.level() > 0 ? r.effect() : r.skill().line, false, CARD_W - 38),
+                    r.level() > 0 ? WHITE : DIM, false);
+            c.bar(x + 8, y + 30, CARD_W - 16, r.level() / (double) r.skill().max(), max ? KitData.Fill.GOLD : KitData.Fill.GREEN);
+            if (max) {
+                c.text(x + 8, y + 44, "Ausgebaut!", GOLD, true);
+            } else {
+                c.text(x + 8, y + 40, Canvas.fit("Nächste:", false, 80), SUB, false);
+                c.text(x + 8, y + 50, Canvas.fit(r.next(), false, 92), DESC, false);
+                if (r.armed()) c.smallButton(x + 102, y + 42, 82, KitData.Small.GOLD, "Sicher?", WHITE, true);
+                else c.smallButton(x + 102, y + 42, 82, r.affordable() ? KitData.Small.GREEN : KitData.Small.DARK,
+                        Canvas.num(r.cost()) + " XP", r.affordable() ? WHITE : DIM, true);
+                c.action(x, y, CARD_W, CARD_H, r.upgrade(), r.skill().label + " steigern: " + Msg.coins(r.cost()) + " XP");
+            }
+        }
+        return c;
+    }
+
+    /** Beispiele für den SELFTEST (längste Texte, höchste Preise, gemischte Stufen). */
+    public static void samples(java.util.function.BiConsumer<String, java.util.function.Supplier<Canvas>> reg) {
+        Consumer<Player> no = p -> { };
+        List<Row> rows = new ArrayList<>();
+        for (Skill k : Skill.values()) {
+            int lv = k.ordinal() % 3 == 0 ? k.max() : k.max() - 1;
+            boolean max = lv == k.max();
+            rows.add(new Row(k, lv, k.effect(lv), max ? null : k.effect(lv + 1), max ? -1 : 999_999, true, k.ordinal() == 1,
+                    max ? null : no));
+        }
+        reg.accept("SMP Stats", () -> canvas(new View(999_999_999_999L, true, 20, 20, rows)));
+        List<Row> fresh = new ArrayList<>();
+        for (Skill k : Skill.values()) fresh.add(new Row(k, 0, k.effect(0), k.effect(1), k.cost(0), false, false, no));
+        reg.accept("SMP Stats neu", () -> canvas(new View(0, false, 0, 0, fresh)));
+    }
+
+    /** Truhe ohne Grafik-Pack. */
+    static final class Chest extends GuiMenu {
+        private static final int[] SLOTS = {10, 11, 12, 13, 14, 15, 16, 22};
+        private static final Material[] ICONS = {Material.DIAMOND_SWORD, Material.IRON_CHESTPLATE, Material.GOLDEN_APPLE,
+                Material.FEATHER, Material.COOKED_BEEF, Material.NAUTILUS_SHELL, Material.ELYTRA, Material.DIAMOND_PICKAXE};
+        private final SkillScreen screen;
+
+        Chest(KubyPlugins plugin, SkillScreen screen) {
+            super(plugin, Msg.parse("<dark_gray>" + SmallCaps.of("Stats")), 4);
+            this.screen = screen;
+        }
+
+        @Override
+        protected void build(Player p) {
+            View v = screen.view(p);
+            set(4, Items.make(Material.EXPERIENCE_BOTTLE, "<green>" + SmallCaps.of("Deine XP"), List.of(
+                    "<gray>XP: <green>" + Msg.coins(v.xp()),
+                    v.inSmp() ? "<gray>Steigere deine Werte mit XP." : "<gold>Stats wirken nur im SMP.",
+                    v.reserveMax() > 0 ? "<gray>Hunger-Vorrat: <white>" + v.reserve() + "/" + v.reserveMax() : "")), null);
+            for (int i = 0; i < v.rows().size() && i < SLOTS.length; i++) {
+                Row r = v.rows().get(i);
+                List<String> lore = new ArrayList<>();
+                lore.add("<gray>Stufe <white>" + r.level() + "/" + r.skill().max());
+                lore.add("<gray>Jetzt: <white>" + r.effect());
+                if (r.upgrade() == null) {
+                    lore.add("<gold>Ausgebaut!");
+                } else {
+                    lore.add("<gray>Nächste: <white>" + r.next());
+                    lore.add((r.affordable() ? "<yellow>Klick: steigern für " : "<red>Kosten: ") + Msg.coins(r.cost()) + " XP");
+                }
+                Skill k = r.skill();
+                set(SLOTS[i], Items.make(ICONS[i], "<white>" + k.label, lore), e -> {
+                    screen.buy(p, k, false);
+                    open(p);
+                });
+            }
+            addBack(p);
+        }
+    }
+}
