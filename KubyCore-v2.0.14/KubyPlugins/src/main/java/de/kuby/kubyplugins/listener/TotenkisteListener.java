@@ -50,7 +50,9 @@ public final class TotenkisteListener implements Listener {
         p.openInventory(plugin.totenkisten().open(b));
     }
 
-    @EventHandler
+    // HIGHEST + ignoreCancelled: erst nach Grundstücks- und Spawnschutz (Bug-Suche 14.12.2026: auf fremden Grundstücken
+    // ließ der Abbau die Kiste trotz Schutz aufplatzen, der Inhalt lag für jeden auf dem Boden)
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
         Box b = plugin.totenkisten().at(e.getBlock());
         if (b == null) return;
@@ -81,12 +83,12 @@ public final class TotenkisteListener implements Listener {
         dropBox(b, e.getBlock());
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onEntityExplode(EntityExplodeEvent e) {
         protect(e.blockList());
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
     public void onBlockExplode(BlockExplodeEvent e) {
         protect(e.blockList());
     }

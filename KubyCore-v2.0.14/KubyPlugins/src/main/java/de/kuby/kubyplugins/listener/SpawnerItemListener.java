@@ -46,7 +46,10 @@ public final class SpawnerItemListener implements Listener {
         cs.update(true, false);
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    // MONITOR: erst wenn feststeht, dass der Abbau durchgeht. Vorher (HIGH, gleich wie der Grundstücksschutz) fiel der
+    // Spawner schon heraus, bevor ein fremdes Grundstück den Abbau abbrach: Spawner blieb stehen und lag doppelt
+    // als Item da (Bug-Suche 14.12.2026)
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBreak(BlockBreakEvent e) {
         Block b = e.getBlock();
         Player p = e.getPlayer();
