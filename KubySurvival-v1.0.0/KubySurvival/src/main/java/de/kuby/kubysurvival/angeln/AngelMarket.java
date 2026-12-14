@@ -63,6 +63,7 @@ public final class AngelMarket {
 
     /** Fisch aus der Hand anbieten; null bei Erfolg. */
     public synchronized String offer(Player p, long price) {
+        if (!de.kuby.kubyplugins.service.ModeService.SURVIVAL.equals(core.modes().modeOf(p.getUniqueId()))) return "Den Fisch-Markt gibt es nur in Survival.";
         ItemStack hand = p.getInventory().getItemInMainHand();
         if (!allowed(hand)) return "Nimm einen extrem seltenen Fisch (mit „1 zu …“) in die Hand.";
         if (price < 1 || price > cfg("max-preis", 1_000_000)) return "Preis: 1 bis " + AngelText.num(cfg("max-preis", 1_000_000)) + " Juwelen.";
@@ -82,6 +83,7 @@ public final class AngelMarket {
         Listing l = listings.get(id);
         if (l == null) return "Das Angebot gibt es nicht mehr.";
         if (l.seller().equals(p.getUniqueId())) return "Das ist dein eigenes Angebot.";
+        if (!de.kuby.kubyplugins.service.ModeService.SURVIVAL.equals(core.modes().modeOf(p.getUniqueId()))) return "Den Fisch-Markt gibt es nur in Survival.";
         if (!core.jewels().take(p.getUniqueId(), l.price())) return "Dafür fehlen dir Juwelen (" + AngelText.num(l.price()) + ").";
         listings.remove(id);
         long fee = Math.round(l.price() * cfg("gebuehr-prozent", 5) / 100.0);
@@ -102,7 +104,15 @@ public final class AngelMarket {
         if (l == null) return "Das Angebot gibt es nicht mehr.";
         if (!l.seller().equals(p.getUniqueId()) && !p.hasPermission("kuby.admin")) return "Das ist nicht dein Angebot.";
         listings.remove(id);
-        core.abholbox().give(p, l.item().clone());
+        if (l.seller().equals(p.getUniqueId())) {
+            core.abholbox().give(p, l.item().clone());
+        } else {
+            // Admin entfernt ein fremdes Angebot: der Fisch geht an den Verkäufer zurück, nicht an den Admin
+            // (Bug-Suche 14.12.2026)
+            core.modes().abholboxIn(l.seller(), de.kuby.kubyplugins.service.ModeService.SURVIVAL, l.item().clone());
+            Player s = Bukkit.getPlayer(l.seller());
+            if (s != null) Msg.send(s, "<aqua><b>FISCH-MARKT</b> <dark_gray>▶ <gray>Ein Admin hat dein Angebot entfernt, der Fisch liegt in deiner <white>/abholbox<gray>.");
+        }
         save();
         return null;
     }
