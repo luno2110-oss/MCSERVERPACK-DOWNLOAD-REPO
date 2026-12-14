@@ -20,9 +20,9 @@ versionen:
       - name: "Neu im SMP"
         farbe: gruen
         punkte:
-          - "/skills: Steigere acht Werte mit XP (nicht in Duellen)"
+          - "/skills: Acht Werte mit 5 bis 12 Stufen (nicht in Duellen)"
           - "Stärke, Verteidigung und bis zu 10 Extra-Herzen"
-          - "Geschwindigkeit bis Speed II, Abbautempo +50 %"
+          - "Geschwindigkeit bis Speed II, Abbautempo +45 %"
           - "Ausdauer: Vorrat bis zu einer zweiten Hungerleiste"
           - "Lungenvolumen und Flugkunst (Elytra bis 1,25x)"
   - id: "2026-12-14j"

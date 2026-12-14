@@ -34,22 +34,17 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class SkillService {
 
     public enum Skill {
-        STAERKE("Stärke", "Mehr Schaden", KitData.Icon.DIAMOND_SWORD, TextColor.color(0xFF7A7A),
-                new long[]{1000, 2500, 5000, 10000, 20000}),
-        VERTEIDIGUNG("Verteidigung", "Mehr Rüstung", KitData.Icon.IRON_CHESTPLATE, TextColor.color(0xC8D4E0),
-                new long[]{1000, 2500, 5000, 10000, 20000}),
+        // Stufenzahl je Wert zwischen 5 und 12 (Luca 14.12.); Leben 10 = eine ganze Leiste, Tempo 5 = Speed II
+        STAERKE("Stärke", "Mehr Schaden", KitData.Icon.DIAMOND_SWORD, TextColor.color(0xFF7A7A), curve(12, 500, 30000)),
+        VERTEIDIGUNG("Verteidigung", "Mehr Rüstung", KitData.Icon.IRON_CHESTPLATE, TextColor.color(0xC8D4E0), curve(6, 1000, 22000)),
         LEBEN("Leben", "Mehr Herzen", KitData.Icon.GOLDEN_APPLE, TextColor.color(0xFF9AB0),
                 new long[]{1000, 1500, 2500, 4000, 6000, 9000, 13000, 18000, 25000, 35000}),
         TEMPO("Geschwindigkeit", "Schneller laufen", KitData.Icon.FEATHER, TextColor.color(0xA8E8FF),
                 new long[]{1500, 3500, 7000, 14000, 28000}),
-        AUSDAUER("Ausdauer", "Hunger-Vorrat", KitData.Icon.COOKED_BEEF, TextColor.color(0xF8B35A),
-                new long[]{1000, 2500, 5000, 10000, 20000}),
-        LUNGE("Lungenvolumen", "Länger tauchen", KitData.Icon.NAUTILUS, TextColor.color(0x6FE0D8),
-                new long[]{750, 1500, 3000, 6000, 12000}),
-        FLUG("Flugkunst", "Schneller mit Elytra", KitData.Icon.ELYTRA, TextColor.color(0xE0B8FF),
-                new long[]{1500, 3500, 7000, 14000, 28000}),
-        ABBAU("Abbautempo", "Schneller abbauen", KitData.Icon.DIAMOND_PICKAXE, TextColor.color(0x7FE08A),
-                new long[]{1000, 2500, 5000, 10000, 20000});
+        AUSDAUER("Ausdauer", "Hunger-Vorrat", KitData.Icon.COOKED_BEEF, TextColor.color(0xF8B35A), curve(10, 600, 18000)),
+        LUNGE("Lungenvolumen", "Länger tauchen", KitData.Icon.NAUTILUS, TextColor.color(0x6FE0D8), curve(8, 500, 10000)),
+        FLUG("Flugkunst", "Schneller mit Elytra", KitData.Icon.ELYTRA, TextColor.color(0xE0B8FF), curve(7, 1200, 28000)),
+        ABBAU("Abbautempo", "Schneller abbauen", KitData.Icon.DIAMOND_PICKAXE, TextColor.color(0x7FE08A), curve(9, 600, 18000));
 
         public final String label, line;
         public final KitData.Icon icon;
@@ -68,6 +63,17 @@ public final class SkillService {
             return costs.length;
         }
 
+        /** Preise von first bis last, gleichmäßig ansteigend (jede Stufe um denselben Faktor), auf runde Zahlen. */
+        private static long[] curve(int levels, long first, long last) {
+            long[] out = new long[levels];
+            for (int i = 0; i < levels; i++) {
+                double v = first * Math.pow((double) last / first, i / (double) (levels - 1));
+                long step = v < 1000 ? 50 : v < 10000 ? 250 : 500;
+                out[i] = Math.max(step, Math.round(v / step) * step);
+            }
+            return out;
+        }
+
         /** XP für den Schritt von Stufe level auf level+1, -1 wenn ausgebaut. */
         public long cost(int level) {
             return level < 0 || level >= costs.length ? -1 : costs[level];
@@ -77,14 +83,14 @@ public final class SkillService {
         public String effect(int level) {
             if (level <= 0) return "noch keine Wirkung";
             return switch (this) {
-                case STAERKE -> "+" + (level * 4) + " % Schaden";
+                case STAERKE -> "+" + (level * 2) + " % Schaden";
                 case VERTEIDIGUNG -> "+" + level + " Rüstung";
                 case LEBEN -> "+" + level + (level == 1 ? " Herz" : " Herzen");
                 case TEMPO -> "+" + (level * 8) + " %" + (level == max() ? " (wie Speed II)" : " Tempo");
-                case AUSDAUER -> "Vorrat " + (level * RESERVE_PER_LEVEL / 2) + " Keulen";
-                case LUNGE -> "Luft hält " + fmt(1 + level * 0.4) + "x so lange";
-                case FLUG -> "Elytra " + fmt(1 + level * 0.05) + "x so schnell";
-                case ABBAU -> "+" + (level * 10) + " % Abbautempo";
+                case AUSDAUER -> "Vorrat " + fmt(level * RESERVE_PER_LEVEL / 2.0) + (level * RESERVE_PER_LEVEL == 2 ? " Keule" : " Keulen");
+                case LUNGE -> "Luft hält " + fmt(1 + level * 0.25) + "x so lange";
+                case FLUG -> "Elytra " + fmt(flight(level)) + "x so schnell";
+                case ABBAU -> "+" + (level * 5) + " % Abbautempo";
             };
         }
 
@@ -95,8 +101,13 @@ public final class SkillService {
         }
     }
 
-    /** Hungerpunkte Vorrat je Ausdauer-Stufe: 5 Stufen x 4 = 20 = eine ganze zweite Hungerleiste. */
-    public static final int RESERVE_PER_LEVEL = 4;
+    /** Hungerpunkte Vorrat je Ausdauer-Stufe: 10 Stufen x 2 = 20 = eine ganze zweite Hungerleiste. */
+    public static final int RESERVE_PER_LEVEL = 2;
+
+    /** Elytra-Faktor auf einer Stufe: gleichmäßig bis 1,25 auf der höchsten Stufe (Lucas Grenze). */
+    public static double flight(int level) {
+        return 1 + 0.25 * level / Skill.FLUG.max();
+    }
 
     /** Takt der Flugkunst in Ticks und die Elytra-Bremse von Minecraft (0,99 je Tick). */
     private static final int FLIGHT_TICKS = 5;
@@ -188,7 +199,7 @@ public final class SkillService {
     public void apply(Player p) {
         boolean on = active(p);
         UUID id = p.getUniqueId();
-        set(p, Attribute.ATTACK_DAMAGE, Skill.STAERKE, on ? level(id, Skill.STAERKE) * 0.04 : 0,
+        set(p, Attribute.ATTACK_DAMAGE, Skill.STAERKE, on ? level(id, Skill.STAERKE) * 0.02 : 0,
                 AttributeModifier.Operation.ADD_SCALAR);
         set(p, Attribute.ARMOR, Skill.VERTEIDIGUNG, on ? level(id, Skill.VERTEIDIGUNG) : 0,
                 AttributeModifier.Operation.ADD_NUMBER);
@@ -196,9 +207,9 @@ public final class SkillService {
                 AttributeModifier.Operation.ADD_NUMBER);
         set(p, Attribute.MOVEMENT_SPEED, Skill.TEMPO, on ? level(id, Skill.TEMPO) * 0.08 : 0,
                 AttributeModifier.Operation.MULTIPLY_SCALAR_1);
-        set(p, Attribute.OXYGEN_BONUS, Skill.LUNGE, on ? level(id, Skill.LUNGE) * 0.4 : 0,
+        set(p, Attribute.OXYGEN_BONUS, Skill.LUNGE, on ? level(id, Skill.LUNGE) * 0.25 : 0,
                 AttributeModifier.Operation.ADD_NUMBER);
-        set(p, Attribute.BLOCK_BREAK_SPEED, Skill.ABBAU, on ? level(id, Skill.ABBAU) * 0.1 : 0,
+        set(p, Attribute.BLOCK_BREAK_SPEED, Skill.ABBAU, on ? level(id, Skill.ABBAU) * 0.05 : 0,
                 AttributeModifier.Operation.ADD_SCALAR);
         // Herzen über dem neuen Maximum kappt Minecraft selbst
     }
@@ -229,7 +240,7 @@ public final class SkillService {
 
     /**
      * Flugkunst: alle 5 Ticks die Fluggeschwindigkeit leicht erhöhen. Der Faktor ist so gewählt, dass sich das
-     * Gleichgewicht aus Bremse und Schub bei höchstens 1 + 0,05 je Stufe (Stufe 5: 1,25-fach) einpendelt.
+     * Gleichgewicht aus Bremse und Schub bei {@link #flight} (höchste Stufe: 1,25-fach) einpendelt.
      */
     private void flightTick() {
         for (Player p : Bukkit.getOnlinePlayers()) {
@@ -243,7 +254,7 @@ public final class SkillService {
             double speed = v.length();
             // nur im echten Flug (kein Start, kein Teleport)
             if (speed < 0.3 || speed > 4.0) continue;
-            double ratio = 1 + lv * 0.05;
+            double ratio = flight(lv);
             double m = (1 - (1 - DRAG_N) / ratio) / DRAG_N;
             p.setVelocity(v.multiply(m));
         }
