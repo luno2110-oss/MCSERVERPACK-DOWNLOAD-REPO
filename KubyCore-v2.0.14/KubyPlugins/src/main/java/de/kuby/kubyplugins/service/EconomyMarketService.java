@@ -39,6 +39,11 @@ public final class EconomyMarketService implements ModeData {
     private final Map<String, Integer> sold = new HashMap<>();
     private final Map<String, Map<UUID, Double>> shares = new HashMap<>();
     private final Map<String, Map<UUID, Long>> cost = new HashMap<>();
+    /**
+     * Modus, mit dessen Geld ein Spieler an der Börse steckt (Bug-Suche 14.12.2026: Anteile mit Skyblock- oder
+     * Lobby-Geld kaufen und im SMP verkaufen = Geld zwischen den Modi verschieben). Gilt, bis er nichts mehr hält.
+     */
+    private final Map<UUID, String> investMode = new HashMap<>();
     private String lastRun = "";
 
     public EconomyMarketService(KubyPlugins plugin) {
@@ -66,7 +71,23 @@ public final class EconomyMarketService implements ModeData {
                 }
             }
         }
+        var im = yml.getConfigurationSection("modes");
+        if (im != null) for (String u : im.getKeys(false)) investMode.put(UUID.fromString(u), im.getString(u));
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::check, 1200L, 1200L);
+    }
+
+    /** Null, wenn der Spieler im aktuellen Modus handeln darf, sonst der Grund. Merkt den Modus beim ersten Kauf. */
+    private String modeCheck(UUID player) {
+        String now = plugin.modes().modeOf(player);
+        if (ModeService.HUB.equals(now)) return "Die Börse gibt es nur in einem Spielmodus, nicht in der Lobby.";
+        boolean holds = false;
+        for (Map<UUID, Double> m : shares.values()) if (m.getOrDefault(player, 0.0) > 0) holds = true;
+        String fixed = investMode.get(player);
+        if (holds && fixed != null && !fixed.equals(now)) {
+            return "Deine Anteile hast du mit Geld aus " + ModeService.label(fixed) + " gekauft. Handle dort mit ihnen.";
+        }
+        investMode.put(player, now);
+        return null;
     }
 
     // ---------- Einstellungen ----------
@@ -145,6 +166,8 @@ public final class EconomyMarketService implements ModeData {
     /** Gibt null bei Erfolg zurück. */
     public synchronized String invest(UUID player, String id, long amount) {
         if (amount <= 0) return "Ungültiger Betrag.";
+        String wrong = modeCheck(player);
+        if (wrong != null) return wrong;
         if (!plugin.economy().withdraw(player, amount)) return "Nicht genug $.";
         double add = amount / sharePrice(id);
         shares.computeIfAbsent(id, k -> new HashMap<>()).merge(player, add, Double::sum);
@@ -158,6 +181,8 @@ public final class EconomyMarketService implements ModeData {
     public synchronized String sellShares(UUID player, String id) {
         double mine = sharesOf(player, id);
         if (mine <= 0) return "Du hast keine Anteile an diesem Item.";
+        String wrong = modeCheck(player);
+        if (wrong != null) return wrong;
         long payout = Math.round(valueOf(player, id));
         pool.put(id, Math.max(0.0, pool.getOrDefault(id, 0.0) - payout));
         shares.getOrDefault(id, new HashMap<>()).remove(player);
@@ -227,6 +252,7 @@ public final class EconomyMarketService implements ModeData {
             shares.getOrDefault(id, Map.of()).forEach((u, v) -> out.set(k + "shares." + u, v));
             cost.getOrDefault(id, Map.of()).forEach((u, v) -> out.set(k + "cost." + u, v));
         }
+        investMode.forEach((u, m) -> out.set("modes." + u, m));
         try {
             plugin.getDataFolder().mkdirs();
             out.save(file);
