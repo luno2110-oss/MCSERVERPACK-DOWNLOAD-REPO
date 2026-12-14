@@ -1353,6 +1353,26 @@ final class SelfTest {
                 for (String f : e.getValue().verify()) cr.add(e.getKey() + ": " + f);
                 if (e.getValue().anim("open") == null) cr.add(e.getKey() + ": keine Animation open");
                 if (e.getValue().body() == null) cr.add(e.getKey() + ": kein Körper-Teil");
+                // Steuerung (Besitzer 14.12.2026): nur idle und open, nach dem Öffnen sauber zurück in idle
+                if (!de.kuby.kubyplugins.service.CrateRigs.CLIPS.equals(java.util.List.of("idle", "open")))
+                    cr.add("Steuerung startet andere Clips als idle/open: " + de.kuby.kubyplugins.service.CrateRigs.CLIPS);
+                {
+                    var rg = e.getValue();
+                    var idle = rg.anim(rg.idle);
+                    var opn = rg.anim("open");
+                    if (idle != null && !idle.loop()) cr.add(e.getKey() + ": idle läuft nicht in Schleife");
+                    if (opn != null) {
+                        var pl = new de.kuby.kubyplugins.service.RigData.Player(rg, idle, 0);
+                        pl.play(opn, 2.0, 1);
+                        double back = 2.0 + opn.length() + 3.0;
+                        pl.play(idle, back, 0, de.kuby.kubyplugins.service.CrateRigs.CLOSE_BLEND);
+                        double t = back + de.kuby.kubyplugins.service.CrateRigs.CLOSE_BLEND + 1.0;
+                        double[][] got = pl.sample(t), want = idle == null ? rg.pose(null, 0) : rg.loopPose(idle, t - back);
+                        double dev = 0;
+                        for (int i = 0; i < got.length; i++) for (int j = 0; j < got[i].length; j++) dev = Math.max(dev, Math.abs(got[i][j] - want[i][j]));
+                        if (dev > 1e-6 || pl.current() != idle) cr.add(e.getKey() + ": nach dem Schließen nicht sauber in idle");
+                    }
+                }
                 // Eigene Zerlegung (statt Minecrafts SVD, die beim Blenden taumeln ließ) gibt jede Teil-Matrix zurück
                 var rd = e.getValue();
                 var op = rd.anim("open");

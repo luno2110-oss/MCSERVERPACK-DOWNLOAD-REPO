@@ -58,3 +58,4 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Kisten-Menü]]
 
 Verwandt: [[Shops und Währungen]] · [[Battlepass und Skypass]] · [[Kino-Engine]] · [[Cosmetics, Pets und Möbel]]
 - 14.12.2026: ItemDisplay-Eigendrehung (180° um Y) ausgeglichen, `RigData.display()`: Deckel am hinteren Scharnier, Flügel bleiben an den Haltern. Die 360-Drehung (Clip `360`, alle 25–45 s, wenn niemand mit Schlüssel nah ist) ist gewollt.
+- 14.12.2026: Steuerung nur noch `idle` (Schleife) und `open` (Luca). `shake`, `360`, `full`, `open_shaking`, `open_jumping` bleiben in den Rigs, werden aber nicht gestartet (`CrateRigs.CLIPS`).

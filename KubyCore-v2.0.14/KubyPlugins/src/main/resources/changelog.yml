@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14b"
+    datum: "14.12.2026"
+    titel: "Ruhigere Kisten"
+    abschnitte:
+      - name: "Kisten"
+        farbe: gold
+        punkte:
+          - "In Ruhe laufen nur noch die eigenen Bewegungen jeder Kiste (Flügel, Kopf, schwebende Teile)"
+          - "Kein Wackeln und kein Drehen mehr zwischendurch"
+          - "Beim Öffnen klappt die Kiste immer gleich auf und kehrt danach ruhig in ihre Bewegung zurück"
   - id: "2026-12-14a"
     datum: "14.12.2026"
     titel: "Kisten-Deckel und Flügel sitzen richtig"

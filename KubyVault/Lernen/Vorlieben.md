@@ -11,3 +11,4 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
 - Achtet auf Kontingent: keine unnötigen Bilder/Übersichten, sparsam arbeiten.
 - Antworten auf Deutsch, verständlich, ohne Fachchinesisch.
 - Fragt nach, wenn etwas unklar ist – Aussagen klar begründen (Beispiel 13.12.: „die Kisten sehen die Tester sofort“).
+- 14.12.2026 – Kisten: in Ruhe nur die eigene idle-Schleife, nichts Zufälliges (kein Wackeln, kein 360), beim Öffnen immer dieselbe `open`-Animation. Zusatz-Effekte nur auf ausdrücklichen Wunsch.
