@@ -86,6 +86,8 @@ public final class SellService {
     // =================================================================================================================
 
     private Map<Material, Double> valueCache = new java.util.EnumMap<>(Material.class);
+    private Map<Material, Double> buyCache = new java.util.EnumMap<>(Material.class);
+    private final java.util.Set<Material> buying = java.util.EnumSet.noneOf(Material.class);
     private long valueAt;
     private Map<Material, List<org.bukkit.inventory.Recipe>> recipes;
     private final java.util.Set<Material> visiting = java.util.EnumSet.noneOf(Material.class);
@@ -95,6 +97,7 @@ public final class SellService {
         long now = System.currentTimeMillis();
         if (now - valueAt > 60_000L) {
             valueCache = new java.util.EnumMap<>(Material.class);
+            buyCache = new java.util.EnumMap<>(Material.class);
             valueAt = now;
         }
         Double v = valueCache.get(m);
@@ -149,7 +152,7 @@ public final class SellService {
     }
 
     /** Wert aus dem günstigsten Rezept (Werkbank, Ofen, Steinsäge, Schmiede): Summe der Zutaten durch die Menge. */
-    private double recipeValue(Material m) {
+    private void loadRecipes() {
         if (recipes == null) {
             recipes = new java.util.EnumMap<>(Material.class);
             for (java.util.Iterator<org.bukkit.inventory.Recipe> i = org.bukkit.Bukkit.recipeIterator(); i.hasNext(); ) {
@@ -162,6 +165,10 @@ public final class SellService {
                 }
             }
         }
+    }
+
+    private double recipeValue(Material m) {
+        loadRecipes();
         double best = 0;
         for (org.bukkit.inventory.Recipe r : recipes.getOrDefault(m, List.of())) {
             List<org.bukkit.inventory.RecipeChoice> in = new java.util.ArrayList<>();
@@ -264,6 +271,91 @@ public final class SellService {
         for (int i = 0; i < t.length; i += 2) BASE.put((String) t[i], ((Number) t[i + 1]).doubleValue());
     }
 
+    /**
+     * Günstigste Kaufkosten je Stück in $: im Shop (Börsen-Bereiche und Wochenende) oder per Rezept aus Shop-Items
+     * gebaut. Unendlich, wenn man es nicht kaufen kann. Bug-Suche 14.12.2026: mit Sell-Axt (bis ×4), Booster (bis ×2),
+     * Sellmulti und Wochen-Meta brachte Verkaufen bis zu 5× den Kaufpreis (Geld aus dem Nichts).
+     */
+    public synchronized double buyCost(Material m) {
+        pieceValue(m);   // Cache-Zeit auffrischen
+        buying.clear();
+        return buyCostOf(m);
+    }
+
+    private double buyCostOf(Material m) {
+        Double c = buyCache.get(m);
+        if (c != null) return c;
+        double best = Double.POSITIVE_INFINITY;
+        if (plugin.shop() != null) {
+            List<String> secs = new java.util.ArrayList<>(EconomyMarketService.DYNAMIC);
+            secs.add(ShopService.WEEKEND);
+            for (String sec : secs) {
+                for (ShopService.Item it : plugin.shop().items(sec)) {
+                    if (it.material() != m || it.special() != null || it.amount() <= 0) continue;
+                    long price = plugin.investments() != null && EconomyMarketService.DYNAMIC.contains(sec)
+                            ? plugin.investments().priceOf(it) : it.price();
+                    best = Math.min(best, price / (double) it.amount());
+                }
+            }
+        }
+        loadRecipes();
+        {
+            buying.add(m);
+            for (org.bukkit.inventory.Recipe r : recipes.getOrDefault(m, List.of())) {
+                double sum = 0;
+                boolean ok = false;
+                for (org.bukkit.inventory.RecipeChoice ch : ingredients(r)) {
+                    double cheapest = Double.POSITIVE_INFINITY;
+                    for (Material x : materials(ch)) {
+                        if (x.isAir() || buying.contains(x)) continue;
+                        cheapest = Math.min(cheapest, buyCostOf(x));
+                    }
+                    sum += cheapest;
+                    ok = true;
+                }
+                if (ok && sum < Double.POSITIVE_INFINITY) best = Math.min(best, sum / Math.max(1, r.getResult().getAmount()));
+            }
+            buying.remove(m);
+        }
+        buyCache.put(m, best);
+        return best;
+    }
+
+    private static List<org.bukkit.inventory.RecipeChoice> ingredients(org.bukkit.inventory.Recipe r) {
+        List<org.bukkit.inventory.RecipeChoice> in = new java.util.ArrayList<>();
+        if (r instanceof org.bukkit.inventory.ShapedRecipe sr) {
+            for (String row : sr.getShape())
+                for (char c : row.toCharArray()) {
+                    org.bukkit.inventory.RecipeChoice ch = sr.getChoiceMap().get(c);
+                    if (ch != null) in.add(ch);
+                }
+        } else if (r instanceof org.bukkit.inventory.ShapelessRecipe sl) in.addAll(sl.getChoiceList());
+        else if (r instanceof org.bukkit.inventory.CookingRecipe<?> cr) in.add(cr.getInputChoice());
+        else if (r instanceof org.bukkit.inventory.StonecuttingRecipe st) in.add(st.getInputChoice());
+        else if (r instanceof org.bukkit.inventory.SmithingTransformRecipe sm) {
+            in.add(sm.getBase());
+            in.add(sm.getAddition());
+        }
+        return in;
+    }
+
+    private static List<Material> materials(org.bukkit.inventory.RecipeChoice ch) {
+        List<Material> mats = new java.util.ArrayList<>();
+        if (ch instanceof org.bukkit.inventory.RecipeChoice.MaterialChoice mc) mats.addAll(mc.getChoices());
+        else if (ch instanceof org.bukkit.inventory.RecipeChoice.ExactChoice ec) for (ItemStack i : ec.getChoices()) mats.add(i.getType());
+        return mats;
+    }
+
+    /** Auszahlung für einen Stapel mit allen Faktoren, aber nie mehr als 90 % der Kaufkosten (kein Kaufen-Verkaufen-Gewinn). */
+    public double payout(UUID id, ItemStack item, double factor) {
+        double v = stackValue(item);
+        if (v <= 0) return 0;
+        double pay = v * multiplier(id) * factor;
+        double cost = buyCost(item.getType());
+        if (cost < Double.POSITIVE_INFINITY) pay = Math.min(pay, cost * 0.9 * item.getAmount());
+        return pay;
+    }
+
     /** Wert eines Stapels ohne Verkaufs-Stufe (mit Wochen-Meta, Haltbarkeit), 0 = nicht verkaufbar oder Sonder-Item. */
     public double stackValue(ItemStack item) {
         if (item == null || special(item)) return 0;
@@ -279,12 +371,12 @@ public final class SellService {
     /** Verkaufswert eines Stücks (mit Wochen-Meta und Verkaufs-Stufe), 0 = nicht verkaufbar. */
     public long unitPrice(UUID id, ItemStack item) {
         if (item == null || item.getAmount() <= 0) return 0;
-        return (long) Math.floor(stackValue(item) / item.getAmount() * multiplier(id));
+        return (long) Math.floor(payout(id, item, 1.0) / item.getAmount());
     }
 
     /** Verkaufswert eines ganzen Stapels mit Verkaufs-Stufe (für Anzeigen). */
     public long stackPrice(UUID id, ItemStack item) {
-        return (long) Math.floor(stackValue(item) * multiplier(id));
+        return (long) Math.floor(payout(id, item, 1.0));
     }
 
     /** Verkauft alle verkaufbaren Items aus dem Hauptinventar. Gibt die Auszahlung zurück. */
@@ -313,7 +405,7 @@ public final class SellService {
         for (int i = 0; i < contents.length; i++) {
             ItemStack item = contents[i];
             if (item == null || item.getType().isAir()) continue;
-            double v = stackValue(item);
+            double v = payout(p.getUniqueId(), item, factor);
             if (v <= 0) continue;
             sum += v;
             items += item.getAmount();
@@ -322,7 +414,7 @@ public final class SellService {
             contents[i] = null;
         }
         if (items == 0) return 0;
-        long payout = (long) Math.floor(sum * multiplier(p.getUniqueId()) * factor);
+        long payout = (long) Math.floor(sum);
         if (payout > 0) plugin.economy().deposit(p.getUniqueId(), payout);
         sold.merge(p.getUniqueId(), items, Long::sum);
         save();
@@ -332,8 +424,8 @@ public final class SellService {
     /** Vorschau ohne Verkauf. */
     public long preview(UUID id, ItemStack[] contents) {
         double sum = 0;
-        for (ItemStack it : contents) if (it != null) sum += stackValue(it);
-        return (long) Math.floor(sum * multiplier(id));
+        for (ItemStack it : contents) if (it != null) sum += payout(id, it, 1.0);
+        return (long) Math.floor(sum);
     }
 
     /** Eigene Sonder-Items (eigenes Modell oder Plugin-Daten, z. B. Generatoren, Möbel, Kit-Items) und Behälter mit

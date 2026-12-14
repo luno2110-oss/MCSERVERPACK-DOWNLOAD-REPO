@@ -1478,15 +1478,27 @@ final class SelfTest {
                 se.add("Eisenblock zu billig (" + sell.pieceValue(org.bukkit.Material.IRON_BLOCK) + ")");
             double top = (1.0 + plugin.getConfig().getInt("sellmulti.max-level", 10) * plugin.getConfig().getDouble("sellmulti.step", 0.05))
                     * 1.25 * 1.5;   // höchste Stufe, Wochen-Meta, starker Verkaufs-Booster
+            // schlimmster Fall: Netherit-Sell-Axt ×4, Booster ×2, höchste Stufe, Wochen-Meta (Bug-Suche 14.12.2026)
+            java.util.UUID nobody = java.util.UUID.nameUUIDFromBytes("selftest-verkauf".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            double worst = top / 1.5 * 2.0 * 4.0;
+            outer:
             for (String sec : de.kuby.kubyplugins.service.EconomyMarketService.DYNAMIC) {
                 for (var it : plugin.shop().items(sec)) {
-                    if (it.special() != null || plugin.getConfig().contains("worth." + it.material().name())) continue;
-                    double buy = plugin.investments().priceOf(it) / (double) Math.max(1, it.amount());
-                    if (sell.pieceValue(it.material()) * top >= buy) {
-                        se.add("Kaufen und Verkaufen bringt Gewinn: " + it.material());
-                        break;
+                    if (it.special() != null) continue;
+                    double buy = plugin.investments().priceOf(it);
+                    double pay = sell.payout(nobody, new org.bukkit.inventory.ItemStack(it.material(), it.amount()), worst);
+                    if (pay >= buy) {
+                        se.add("Kaufen und Verkaufen bringt Gewinn: " + it.material() + " (" + Math.round(buy) + " $ → " + Math.round(pay) + " $)");
+                        break outer;
                     }
                 }
+            }
+            // Gewinn über ein Rezept: Bretter aus gekauften Stämmen, Leuchtfeuer usw.
+            for (org.bukkit.Material m : List.of(org.bukkit.Material.OAK_PLANKS, org.bukkit.Material.STICK, org.bukkit.Material.CHEST,
+                    org.bukkit.Material.STONE_BRICK_SLAB, org.bukkit.Material.IRON_BLOCK, org.bukkit.Material.PACKED_ICE)) {
+                double cost = sell.buyCost(m);
+                if (cost < Double.POSITIVE_INFINITY && sell.payout(nobody, new org.bukkit.inventory.ItemStack(m, 1), worst) >= cost)
+                    se.add("Rezept-Gewinn: " + m);
             }
             java.util.UUID t = java.util.UUID.nameUUIDFromBytes("selftest-abholbox".getBytes(java.nio.charset.StandardCharsets.UTF_8));
             var box = plugin.abholbox();
