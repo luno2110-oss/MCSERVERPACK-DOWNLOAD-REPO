@@ -131,7 +131,15 @@ public final class CookieService implements Listener {
         return m;
     }
 
-    /** Faktor auf alles: Rezepte, Erfolge, Stufe, Sternen-Baum. */
+    /**
+     * Aufstiegs-Multiplikator (Besitzer 14.12.2026): 2 × Anzahl Aufstiege, gilt für Kekse pro Sekunde und pro Klick.
+     * Ohne Aufstieg ×1, dann ×2, ×4, ×6 …
+     */
+    public static double ascMult(Data d) {
+        return d.ascensions > 0 ? 2.0 * d.ascensions : 1;
+    }
+
+    /** Faktor auf alles: Rezepte, Erfolge, Stufe, Sternen-Baum, Aufstiege. */
     public double globalMult(Data d) {
         double pct = 0;
         for (String u : d.upgrades) {
@@ -142,7 +150,7 @@ public final class CookieService implements Listener {
         if (d.tree.contains("teig1")) m *= 1.10;
         if (d.tree.contains("teig2")) m *= 1.25;
         if (d.tree.contains("sternenbaeckerei")) m *= 1.50;
-        return m;
+        return m * ascMult(d);
     }
 
     /** Kekse pro Sekunde eines Gebäudes (alle Stück, ohne Glückskeks-Effekt). */
@@ -162,7 +170,7 @@ public final class CookieService implements Listener {
             if (up.kind() == Kind.CLICK_CPS) pct += up.value();
         }
         if (d.tree.contains("finger")) click *= 1.25;
-        d.clickBase = click;
+        d.clickBase = click * ascMult(d);
         d.clickPct = pct / 100.0;
         d.bestCps = Math.max(d.bestCps, d.cps);
     }
@@ -528,7 +536,8 @@ public final class CookieService implements Listener {
         checkAchievements(p, d);
         dirty = true;
         Msg.send(p, "<gold><b>Aufstieg!</b> <white>Stufe " + fmt(d.level) + " <gray>(+" + fmt(gain) + " Backsterne, jetzt +" + (2 * d.level)
-                + " % Kekse für immer). <white>Titel: " + Msg.escape(title(d)));
+                + " % Kekse für immer). <gold>Aufstiegs-Bonus jetzt ×" + fmt((long) ascMult(d)) + "</gold> <gray>auf Kekse pro Sekunde und pro Klick."
+                + " <white>Titel: " + Msg.escape(title(d)));
         Sfx.play(plugin, p, Sfx.Kind.SUCCESS_BIG);
         return null;
     }

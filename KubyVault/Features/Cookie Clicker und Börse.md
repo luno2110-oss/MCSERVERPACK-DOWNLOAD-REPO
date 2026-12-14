@@ -13,3 +13,4 @@ Zurück: [[🏠 Start]]
 - Stand: Test im Spiel offen.
 
 Verwandt: [[Shops und Währungen]]
+- 14.12.2026: Aufstiegs-Bonus ×(2 × Aufstiege) auf Kekse pro Sekunde und pro Klick (`CookieService.ascMult`), Luca wählte die lineare Variante (×2, ×4, ×6 …), nicht Verdoppeln.

@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14d"
+    datum: "14.12.2026"
+    titel: "Aufstieg lohnt sich doppelt"
+    abschnitte:
+      - name: "Cookie Clicker"
+        farbe: braun
+        punkte:
+          - "Jeder Aufstieg gibt ×2 mehr Kekse pro Sekunde und pro Klick: 1. Aufstieg ×2, 2. ×4, 3. ×6 …"
+          - "Wer schon aufgestiegen ist, bekommt den Bonus sofort"
+          - "Den aktuellen Bonus siehst du im Aufstieg-Fenster und in der Statistik"
   - id: "2026-12-14c"
     datum: "14.12.2026"
     titel: "Schlüssel für alle"

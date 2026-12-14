@@ -509,8 +509,9 @@ public final class CookieScreen {
         c.sprite(10 + (32 - KitData.Sprite.CK_M_AUFSTIEG.width) / 2, 10, KitData.Sprite.CK_M_AUFSTIEG);
         c.text(50, 10, "Wirklich aufsteigen?", GOLD, true);
         int y = 24;
-        for (String l : Canvas.wrap("Kekse, Gebäude und Upgrades starten neu. Du bekommst " + n(gain) + " Backsterne und jede Stufe gibt +2 % "
-                + "Kekse für immer. Erfolge, Sternen-Baum und Titel bleiben.", W - 60)) {
+        int next = svc().data(p.getUniqueId()).ascensions + 1;
+        for (String l : Canvas.wrap("Kekse, Gebäude und Upgrades starten neu. Du bekommst " + n(gain) + " Backsterne, danach zählen Kekse "
+                + "pro Sekunde und pro Klick ×" + 2 * next + ". Erfolge, Sternen-Baum und Titel bleiben.", W - 60)) {
             c.text(50, y, l, CREAM, false);
             y += 10;
         }
@@ -529,7 +530,7 @@ public final class CookieScreen {
         int y = head(c, v.head());
         c.box(0, y, W, 52, KitData.Box.WOOD);
         c.sprite(8 + (32 - KitData.Sprite.CK_M_AUFSTIEG.width) / 2, y + 10, KitData.Sprite.CK_M_AUFSTIEG);
-        c.text(46, y + 5, "Stufe " + n(v.level()) + " · +" + n(2 * v.level()) + " % Kekse für immer", GOLD, true);
+        c.text(46, y + 5, Canvas.fit("Stufe " + n(v.level()) + " · +" + n(2 * v.level()) + " % · Aufstiegs-Bonus ×" + Math.max(1, 2 * v.ascensions()), true, W - 54), GOLD, true);
         c.text(46, y + 16, Canvas.fit("Mit deinen Keksen: Stufe " + n(v.levelNow()) + " · Nächste bei " + v.next(), false, W - 54), TAN, false);
         c.bar(46, y + 28, W - 200, Math.max(0, Math.min(1, v.progress())), KitData.Fill.GOLD);
         c.text(46, y + 37, Canvas.fit("Backsterne: " + n(v.stars()) + " frei · " + v.ascensions() + " Aufstiege", false, 220), CREAM, false);
@@ -634,7 +635,7 @@ public final class CookieScreen {
                 new String[]{"Erfolge", d.achievements.size() + "/" + CookieContent.ACHIEVEMENTS.size()}, new String[]{"Erfolgs-Bonus", "+" + 2 * d.achievements.size() + " %"},
                 new String[]{"Glückskekse gefangen", n(d.golden)}, new String[]{"Glückskekse verpasst", n(d.goldenMissed)},
                 new String[]{"Keksregen gefangen", n(d.rainCaught)}, new String[]{"Ohne dich", Math.round(s.offlineRate(d) * 100) + " % · " + s.offlineHours(d) + " h"},
-                new String[]{"Stufe", n(d.level) + " (+" + 2 * d.level + " %)"}, new String[]{"Aufstiege", String.valueOf(d.ascensions)},
+                new String[]{"Stufe", n(d.level) + " (+" + 2 * d.level + " %)"}, new String[]{"Aufstiege", d.ascensions + " (×" + (long) CookieService.ascMult(d) + ")"},
                 new String[]{"Backsterne", n(d.stars) + " frei / " + n(d.starsTotal)}, new String[]{"Runde läuft seit", runMin >= 60 ? runMin / 60 + " h " + runMin % 60 + " min" : runMin + " min"});
         UiDialog.show(p, stats(new StatsView(head(d, "Statistik"), lines, run(CookieScreen::main))), 330);
     }
@@ -677,7 +678,7 @@ public final class CookieScreen {
                     "Erfolge bleiben für immer, auch nach dem Aufstieg."},
             {"Aufstieg", "Aufstieg", "Die Stufe wächst mit allen je gebackenen Keksen.", "Aufsteigen: Kekse, Gebäude und Upgrades starten neu.",
                     "Je Stufe +2 % Kekse pro Sekunde, für immer.", "!Backsterne", "Jede neue Stufe bringt einen Backstern.",
-                    "Damit kaufst du den Sternen-Baum: 12 Sterne, bleiben für immer.", "Lohnt sich, wenn deine Stufe deutlich gestiegen ist."},
+                    "Damit kaufst du den Sternen-Baum: 12 Sterne, bleiben für immer.", "Jeder Aufstieg: Kekse pro Sekunde und pro Klick ×2 mehr (×2, ×4, ×6 …)."},
             {"Rangliste", "Rangliste", "Kekse aller Zeiten, Kekse pro Sekunde, Klicks und Stufe.", "Die besten 10 stehen auch an der Station.",
                     "!Titel", "Dein Titel wächst mit der Stufe: Krümel, Teigkneter, Bäckerlehrling, Bäcker, Konditor, Backmeister, Keksbaron, Zuckerfürst, Keksmagier, Sternenbäcker."}};
 
