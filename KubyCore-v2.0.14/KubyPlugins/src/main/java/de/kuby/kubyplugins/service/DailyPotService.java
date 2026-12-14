@@ -55,6 +55,9 @@ public final class DailyPotService {
     /** Gibt null bei Erfolg zurück, sonst eine Fehlermeldung. */
     public synchronized String buy(UUID id, int amount) {
         if (amount <= 0) return "Ungültige Anzahl.";
+        // Der Topf ist Survival-Geld (Bug-Suche 14.12.2026: Lose mit Skyblock- oder Lobby-Geld kaufen und den Gewinn im
+        // Modus bekommen, in dem man zur Ziehung gerade ist = Geld zwischen den Modi verschieben)
+        if (!ModeService.SURVIVAL.equals(plugin.modes().modeOf(id))) return "Lose für den Tagespot gibt es nur in Survival.";
         int max = plugin.getConfig().getInt("dailypot.max-tickets", 50);
         if (ticketsOf(id) + amount > max) return "Maximal " + max + " Lose pro Tag.";
         long cost = price() * amount;
@@ -92,7 +95,7 @@ public final class DailyPotService {
         long pot = (long) total * price();
         long tax = pot * plugin.getConfig().getInt("dailypot.tax-percent", 5) / 100;
         long payout = pot - tax;
-        plugin.economy().deposit(winner, payout);
+        plugin.modes().depositIn(winner, ModeService.SURVIVAL, payout);
 
         OfflinePlayer op = Bukkit.getOfflinePlayer(winner);
         String name = op.getName() == null ? "Unbekannt" : op.getName();
