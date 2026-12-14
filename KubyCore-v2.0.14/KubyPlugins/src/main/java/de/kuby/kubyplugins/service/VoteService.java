@@ -232,6 +232,9 @@ public final class VoteService implements Listener {
 
     /** Coins aus Votes gutschreiben (beim Einloggen oder direkt nach dem Vote). */
     public synchronized void payPending(Player p) {
+        // nicht in der Lobby auszahlen: dort sind Coins nutzlos und blieben im Lobby-Konto hängen (Bug-Suche 14.12.2026);
+        // ausgezahlt wird beim nächsten Wechsel in einen Spielmodus
+        if (ModeService.HUB.equals(plugin.modes().modeOf(p.getUniqueId()))) return;
         Long coins = pendingCoins.remove(p.getUniqueId());
         if (coins == null || coins <= 0) return;
         plugin.economy().deposit(p.getUniqueId(), coins);

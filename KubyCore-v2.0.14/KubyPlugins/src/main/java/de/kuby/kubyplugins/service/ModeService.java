@@ -227,6 +227,7 @@ public final class ModeService {
         if (HUB.equals(target)) plugin.hubSettings().welcome(p);
         fireEnter(target, p);
         Msg.send(p, "<gray>Du bist jetzt in <white>" + label(target) + "<gray>.");
+        if (plugin.votes() != null) plugin.votes().payPending(p);   // Vote-Coins aus der Lobby-Zeit
         save();
         return null;
     }
