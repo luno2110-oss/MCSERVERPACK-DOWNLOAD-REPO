@@ -47,6 +47,10 @@ public final class Teleports {
             }
             Location target = where.get();
             if (target == null) return;
+            if (plugin.modes().crossesMode(player.getUniqueId(), target.getWorld())) {
+                Msg.send(player, "<red>Das Ziel liegt in einem anderen Spielmodus. Wechsle zuerst mit /modus dorthin.");
+                return;
+            }
             Location before = player.getLocation();
             free(player).teleportAsync(target).thenAccept(ok -> {
                 if (!ok) {

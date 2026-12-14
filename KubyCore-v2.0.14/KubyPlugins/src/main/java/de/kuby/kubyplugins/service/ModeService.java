@@ -142,6 +142,19 @@ public final class ModeService {
         return isWorldOf(mode, w) || n.equals(spawnWorldOf(mode)) || n.startsWith(base + "_");
     }
 
+    /**
+     * Würde ein Teleport den Spieler in die Welt eines anderen Spielmodus bringen (SMP, Survival, Skyblock)? Der Modus
+     * hängt am Spieler, nicht an der Welt: mit /home, /tpa, Freund- oder Partner-Teleport stand man sonst mit dem
+     * Inventar eines Modus in der Welt eines anderen und konnte Items verschieben (Bug-Suche 14.12.2026).
+     */
+    public boolean crossesMode(UUID id, World target) {
+        if (target == null) return false;
+        String mode = modeOf(id);
+        if (belongsTo(mode, target)) return false;
+        for (String m : List.of(SMP, SURVIVAL, SKYBLOCK)) if (!m.equals(mode) && belongsTo(m, target)) return true;
+        return false;
+    }
+
     /** Welt eines anderen Modus (oder der Lobby), in der dieser Modus nichts verloren hat? */
     private boolean foreign(String mode, World w) {
         if (w == null || belongsTo(mode, w)) return false;

@@ -38,6 +38,7 @@ public final class TpaService {
     public synchronized String request(Player from, Player to, boolean here) {
         if (from.equals(to)) return "Du kannst dich nicht zu dir selbst teleportieren.";
         if (busy(from) || busy(to)) return "Einer der beiden ist gerade beschäftigt.";
+        if (!sameMode(from, to)) return to.getName() + " ist gerade in einem anderen Modus.";
         boolean friends = plugin.friends().areFriends(from.getUniqueId(), to.getUniqueId());
         String key = here ? "tpahere" : "tpa";
         if (!plugin.playerSettings().get(to.getUniqueId(), key) && !friends && !from.hasPermission("kuby.admin")) {
@@ -73,6 +74,7 @@ public final class TpaService {
         Player from = Bukkit.getPlayer(r.from());
         if (from == null) return "Der Anfragende ist offline.";
         if (busy(from) || busy(to)) return "Einer der beiden ist gerade beschäftigt.";
+        if (!sameMode(from, to)) return from.getName() + " ist gerade in einem anderen Modus.";
         Msg.send(to, "<green>Anfrage angenommen.");
         if (r.here()) Teleports.delayed(plugin, to, from.getLocation(), from.getName());
         else Teleports.delayed(plugin, from, to.getLocation(), to.getName());
@@ -85,6 +87,15 @@ public final class TpaService {
         if (from != null) Msg.send(from, "<red>" + to.getName() + " hat deine Anfrage abgelehnt.");
         Msg.send(to, "<gray>Anfrage abgelehnt.");
         return null;
+    }
+
+    /**
+     * Bug-Suche 14.12.2026: TPA lief auch zwischen Modi. Der Modus hängt am Spieler, nicht an der Welt, also stand man
+     * danach mit SMP-Inventar in der Survival-Welt und konnte Items zwischen den Modi verschieben.
+     */
+    private boolean sameMode(Player a, Player b) {
+        String ma = plugin.modes().modeOf(a.getUniqueId());
+        return ma.equals(plugin.modes().modeOf(b.getUniqueId()));
     }
 
     private boolean busy(Player p) {
