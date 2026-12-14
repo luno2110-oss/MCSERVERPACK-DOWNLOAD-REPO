@@ -96,3 +96,5 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   und eine Priorität *nach* dem Grundstücksschutz (HIGH): sonst fällt es heraus, obwohl der Abbau abgebrochen wird.
 - **Loren und Boote** lösen kein `EntityDamageByEntityEvent` beim Zerstören aus, nur `VehicleDestroyEvent`: Schutz extra.
 - **Addons kompilieren lokal nicht:** CI ist dort die Compile-Prüfung; javac-Ausgabe in eine Datei und den Exit-Code prüfen.
+- **Blöcke per Code setzen** (z. B. `/totenkiste`): erst ein `BlockPlaceEvent` auslösen und bei Abbruch zurücksetzen,
+  sonst umgeht es Grundstücke, Inseln und Spawnschutz.
