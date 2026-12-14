@@ -36,6 +36,27 @@ public final class RigData {
      * blendet dann zwischen verschiedenen Zerlegungen und die Teile taumeln. Hier: ganze Drehung links (aus den
      * normierten Spalten), Größe = Spaltenlängen, rechts keine Drehung; so blendet der Client sauber.
      */
+    /**
+     * Minecraft dreht das Modell einer ItemDisplay selbst um 180° um Y, bevor unsere Transformation wirkt
+     * (Gegenstands-Anzeigen schauen sonst „nach hinten“). Drehpunkte aus Blockbench (Deckel-Scharnier hinten,
+     * Flügelhalter) lägen dadurch gespiegelt auf der anderen Seite: Deckel klappte über die Schnauze auf, Flügel
+     * drehten um den Halter der Gegenseite und lösten sich (Lucas Nachtest 14.12.2026). Darum die Teil-Matrix mit
+     * derselben Drehung umschließen: FLIP · Teil · FLIP. In Ruhe (Einheitsmatrix) ändert sich nichts.
+     */
+    public static final Matrix4d FLIP = new Matrix4d().scale(-1, 1, -1);
+
+    public static Matrix4d display(Matrix4d part) {
+        return new Matrix4d(FLIP).mul(part).mul(FLIP);
+    }
+
+    /** Wie Minecraft einen Rig-Punkt (Blockbench-Pixel) mit der Teil-Matrix zeichnet, für den Selbsttest. */
+    public org.joml.Vector3d rendered(Matrix4d[] bones, int bone, double x, double y, double z) {
+        Matrix4d s = new Matrix4d().scale(1 / 16.0).translate(0, -8, 0).scale(k)
+                .translate(offset[0] - 8, offset[1], offset[2] - 8);
+        Matrix4d restPose = bone < 0 ? new Matrix4d() : new Matrix4d(rest[bone]);
+        return display(part(bones, bone)).mul(FLIP).mul(s).mul(restPose).transformPosition(new org.joml.Vector3d(x, y, z));
+    }
+
     public static org.bukkit.util.Transformation transform(Matrix4d m) {
         org.joml.Vector3d t = m.getTranslation(new org.joml.Vector3d());
         org.joml.Matrix3d l = m.get3x3(new org.joml.Matrix3d());

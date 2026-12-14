@@ -57,3 +57,4 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Kisten-Menü]]
   gedreht (geht ab 1.21.11), sechs Animationen (shake, open, open_shaking, full, 360, idle). Noch nicht eingebaut.
 
 Verwandt: [[Shops und Währungen]] · [[Battlepass und Skypass]] · [[Kino-Engine]] · [[Cosmetics, Pets und Möbel]]
+- 14.12.2026: ItemDisplay-Eigendrehung (180° um Y) ausgeglichen, `RigData.display()`: Deckel am hinteren Scharnier, Flügel bleiben an den Haltern. Die 360-Drehung (Clip `360`, alle 25–45 s, wenn niemand mit Schlüssel nah ist) ist gewollt.

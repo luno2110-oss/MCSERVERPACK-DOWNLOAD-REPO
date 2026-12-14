@@ -261,7 +261,7 @@ public final class CrateRigs {
         for (int i = 0; i < l.parts.size(); i++) {
             ItemDisplay e = l.parts.get(i);
             if (!e.isValid()) continue;
-            Matrix4d m = new Matrix4d(l.base).mul(l.rig.part(bones, l.of.get(i).bone()));
+            Matrix4d m = new Matrix4d(l.base).mul(RigData.display(l.rig.part(bones, l.of.get(i).bone())));
             if (smooth) {
                 e.setInterpolationDelay(0);
                 e.setInterpolationDuration(dur);

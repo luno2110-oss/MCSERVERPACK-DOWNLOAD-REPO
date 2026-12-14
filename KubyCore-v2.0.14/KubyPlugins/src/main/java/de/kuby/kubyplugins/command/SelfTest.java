@@ -1393,6 +1393,24 @@ final class SelfTest {
                     double xl = end[wl].transformPosition(new org.joml.Vector3d(-17, 20, -2)).x;
                     double xr = end[wr].transformPosition(new org.joml.Vector3d(17, 20, -2)).x;
                     if (xl > -9 || xr < 9) cr.add(String.format(java.util.Locale.ROOT, "dragon: Flügel klappen nach innen (x %.1f / %.1f)", xl, xr));
+                    // Nachtest 14.12.2026: so, wie Minecraft zeichnet (ItemDisplay dreht selbst um 180°), müssen
+                    // Scharnier und Flügelhalter beim Öffnen an ihrer Stelle bleiben (vorher wanderten sie zur Gegenseite).
+                    java.util.Map<String, double[]> pins = new java.util.LinkedHashMap<>();
+                    pins.put("uppercase", new double[]{0, 11.2, 8.7});
+                    pins.put("mount_wing-1", new double[]{-12.16, 16, -1.69});
+                    pins.put("wing-1", new double[]{-12.16, 16, -1.69});
+                    pins.put("mount_wing1", new double[]{12.16, 16, -1.69});
+                    pins.put("wing1", new double[]{12.16, 16, -1.69});
+                    for (org.joml.Matrix4d[] pose : new org.joml.Matrix4d[][]{end, dr.bones(dr.pose(op, op.length() * 0.4))}) {
+                        for (int i = 0; i < dr.bones.size(); i++) {
+                            double[] pin = pins.containsKey(dr.bones.get(i).name()) ? dr.bones.get(i).origin() : null;
+                            if (pin == null) continue;
+                            org.joml.Vector3d a = dr.rendered(pose, dr.bones.get(i).parent(), pin[0], pin[1], pin[2]);
+                            org.joml.Vector3d b = dr.rendered(pose, i, pin[0], pin[1], pin[2]);
+                            if (a.distance(b) > 0.01) cr.add(String.format(java.util.Locale.ROOT,
+                                    "dragon: Drehpunkt %s löst sich im Spiel um %.2f Blöcke", dr.bones.get(i).name(), a.distance(b)));
+                        }
+                    }
                 }
             }
             if (cr.isEmpty()) ok[0]++;

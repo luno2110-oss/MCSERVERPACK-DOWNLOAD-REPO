@@ -220,7 +220,7 @@ public final class WumpusRig implements Listener {
         for (int i = 0; i < rig.parts.size(); i++) {
             ItemDisplay e = rig.parts.get(i);
             if (!e.isValid()) continue;
-            Matrix4d m = new Matrix4d(base).mul(data.part(bones, rig.of.get(i).bone()));
+            Matrix4d m = new Matrix4d(base).mul(RigData.display(data.part(bones, rig.of.get(i).bone())));
             if (smooth) {
                 e.setInterpolationDelay(0);
                 e.setInterpolationDuration(STEP);

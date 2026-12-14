@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14a"
+    datum: "14.12.2026"
+    titel: "Kisten-Deckel und Flügel sitzen richtig"
+    abschnitte:
+      - name: "Kisten"
+        farbe: gold
+        punkte:
+          - "Deckel klappen jetzt am hinteren Scharnier auf, du siehst von vorne in die Kiste"
+          - "Die Drachenflügel bleiben beim Öffnen an ihren Halterungen"
+          - "Auch Wumpus bewegt sich jetzt um die richtigen Gelenke"
   - id: "2026-12-13o"
     datum: "13.12.2026"
     titel: "Teleports gehen wieder"
