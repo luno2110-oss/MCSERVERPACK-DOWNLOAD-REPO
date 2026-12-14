@@ -134,7 +134,22 @@ public final class TotenkisteService {
         if (face == null) face = BlockFace.UP;
         Block dest = target.getRelative(face);
         if (!dest.getType().isAir()) return "Dort ist kein Platz.";
+        // Bug-Suche 14.12.2026: früher ohne jede Bau-Prüfung (Totenkiste auf fremden Grundstücken, fremden Inseln, am
+        // Spawn oder in der Lobby) und in Nether/End beliebig viele (ownedBy kennt nur die Hauptwelt des Modus)
+        String mode = plugin.modes().modeOf(p.getUniqueId());
+        if (ModeService.HUB.equals(mode) || !dest.getWorld().getName().equals(plugin.modes().worldOf(mode))) {
+            return "Die Totenkiste kannst du nur in der Hauptwelt deines Spielmodus aufstellen.";
+        }
+        org.bukkit.block.BlockState before = dest.getState();
         dest.setType(Material.CHEST, true);
+        // wie ein normales Setzen prüfen lassen (Grundstücke, Inseln, Spawnschutz)
+        org.bukkit.event.block.BlockPlaceEvent check = new org.bukkit.event.block.BlockPlaceEvent(dest, before, target,
+                new ItemStack(Material.CHEST), p, true, org.bukkit.inventory.EquipmentSlot.HAND);
+        Bukkit.getPluginManager().callEvent(check);
+        if (check.isCancelled() || !check.canBuild()) {
+            before.update(true, false);
+            return "Hier darfst du nicht bauen.";
+        }
         Box b = new Box(p.getUniqueId(), dest.getWorld().getName(), dest.getX(), dest.getY(), dest.getZ());
         boxes.put(b.key(), b);
         save();
