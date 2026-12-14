@@ -161,6 +161,9 @@ public final class BackpackService implements Listener {
             moving = e.getCursor();
             if (e.getClick().isKeyboardClick() && e.getHotbarButton() >= 0) {
                 moving = e.getWhoClicked().getInventory().getItem(e.getHotbarButton());
+            } else if (e.getClick() == org.bukkit.event.inventory.ClickType.SWAP_OFFHAND) {
+                // Taste F: Zweithand-Item wanderte bisher ungeprüft in den Rucksack (Rucksack im Rucksack)
+                moving = e.getWhoClicked().getInventory().getItemInOffHand();
             }
         } else if (e.isShiftClick()) {
             moving = e.getCurrentItem();

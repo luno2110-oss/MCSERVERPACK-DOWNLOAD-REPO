@@ -105,8 +105,8 @@ public final class MarketMenu extends GuiMenu {
             open(p);
             return;
         }
-        Map<Integer, ItemStack> leftover = p.getInventory().addItem(l.item().clone());
-        leftover.values().forEach(i -> p.getWorld().dropItemNaturally(p.getLocation(), i));
+        // volles Inventar: in die Abholbox statt auf den Boden (konnte verloren gehen)
+        plugin.abholbox().give(p, l.item().clone());
         Msg.send(p, "<gray>Angebot zurückgezogen.");
         open(p);
     }

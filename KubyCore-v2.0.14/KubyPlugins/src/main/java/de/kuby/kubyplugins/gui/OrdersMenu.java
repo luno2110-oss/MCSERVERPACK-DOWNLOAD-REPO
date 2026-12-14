@@ -104,11 +104,13 @@ public final class OrdersMenu extends GuiMenu {
     }
 
     private void cancel(Player p, int id) {
+        String orderMode = plugin.orders().modeOf(id);
         OrderService.Order o = plugin.orders().cancel(id);
         if (o == null) {
             Msg.send(p, "<red>Order nicht mehr vorhanden.");
         } else {
-            plugin.economy().deposit(p.getUniqueId(), o.remainingTotal());
+            // Geld in den Modus des Orders zurück (bei offenem Menü und Moduswechsel landete es sonst im falschen Modus)
+            plugin.modes().depositIn(o.buyer(), orderMode, o.remainingTotal());
             Msg.send(p, "<gray>Order abgebrochen, <gold>" + Msg.coins(o.remainingTotal()) + "$ <gray>zurück.");
         }
         open(p);
