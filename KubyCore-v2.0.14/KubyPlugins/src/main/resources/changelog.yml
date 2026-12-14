@@ -13,6 +13,17 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14c"
+    datum: "14.12.2026"
+    titel: "Schlüssel für alle"
+    abschnitte:
+      - name: "Admin"
+        farbe: rot
+        admin: true
+        punkte:
+          - "/keys giveall [Anzahl]: jeder Spieler, der je da war, bekommt von jeder Kiste in jedem Modus Schlüssel"
+          - "Kadmin › Server › „Alle Kisten-Keys“ macht dasselbe mit 1 Schlüssel, mit Sicherheitsfrage"
+          - "Der Befehl fragt erst nach und verteilt erst bei der zweiten Eingabe innerhalb von 30 s"
   - id: "2026-12-14b"
     datum: "14.12.2026"
     titel: "Ruhigere Kisten"

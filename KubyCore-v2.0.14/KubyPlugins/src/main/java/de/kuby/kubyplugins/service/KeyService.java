@@ -118,6 +118,54 @@ public final class KeyService {
         return true;
     }
 
+    /** Je Modus die Schlüsselarten aller Kisten (jede Art einmal), z. B. SMP 10, Survival 5, Skyblock 3. */
+    public Map<String, List<String>> crateKeys() {
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        for (String mode : List.of(de.kuby.kubyplugins.service.ModeService.SMP, de.kuby.kubyplugins.service.ModeService.SURVIVAL,
+                de.kuby.kubyplugins.service.ModeService.SKYBLOCK)) {
+            List<String> ks = new java.util.ArrayList<>();
+            for (var c : plugin.crates().crates(mode)) {
+                KeyType t = type(c.key());
+                if (t != null && !ks.contains(t.id())) ks.add(t.id());
+            }
+            if (!ks.isEmpty()) out.put(mode, ks);
+        }
+        return out;
+    }
+
+    /** Alle Spieler, die schon einmal auf dem Server waren (auch offline). */
+    public static List<UUID> everyone() {
+        List<UUID> out = new java.util.ArrayList<>();
+        for (org.bukkit.OfflinePlayer o : Bukkit.getOfflinePlayers()) if (o.isOnline() || o.hasPlayedBefore()) out.add(o.getUniqueId());
+        for (Player p : Bukkit.getOnlinePlayers()) if (!out.contains(p.getUniqueId())) out.add(p.getUniqueId());
+        return out;
+    }
+
+    /**
+     * /keys giveall und Kadmin „Alle Kisten-Keys“ (Besitzer 14.12.2026): jedem Spieler, der je da war, amount Schlüssel
+     * jeder Kiste in jedem Modus. Einmal speichern statt je Schlüssel, eine Nachricht je Online-Spieler.
+     * Rückgabe: {Spieler, Schlüssel je Spieler}.
+     */
+    public int[] giveAllCrates(int amount) {
+        Map<String, List<String>> per = crateKeys();
+        List<UUID> ids = everyone();
+        int each = 0;
+        for (List<String> l : per.values()) each += l.size();
+        if (amount <= 0 || each == 0) return new int[]{0, 0};
+        synchronized (this) {
+            for (UUID id : ids)
+                for (var e : per.entrySet())
+                    for (String key : e.getValue()) keys.computeIfAbsent(k(e.getKey(), id), x -> new LinkedHashMap<>()).merge(key, amount, Integer::sum);
+            save();
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            Msg.send(p, "<#F0A050><b>SCHLÜSSEL</b> <dark_gray>▶ <white>Geschenk an alle: <gold>" + amount + "×</gold> jeder Kisten-Schlüssel"
+                    + " in jedem Modus <dark_gray>(<click:run_command:'/keys'><gray>/keys</click>)");
+            Sfx.play(plugin, p, Sfx.Kind.CHIME);
+        }
+        return new int[]{ids.size(), each * amount};
+    }
+
     public synchronized boolean take(UUID id, String mode, String key, int amount) {
         Map<String, Integer> m = keys.get(k(mode, id));
         int have = m == null ? 0 : m.getOrDefault(key, 0);

@@ -675,6 +675,19 @@ public final class StaffMenus implements CommandExecutor, TabCompleter, Listener
                 ok(p, "Universal-Schlüssel verteilt.");
                 kadmin(p);
             }
+            case "allekeys" -> {
+                int each = 0;
+                for (List<String> l : plugin.keys().crateKeys().values()) each += l.size();
+                int players = de.kuby.kubyplugins.service.KeyService.everyone().size();
+                screens().confirm(p, "Alle Kisten-Keys verteilen",
+                        players + " Spieler (auch offline) bekommen je " + each + " Schlüssel: 1× jede Kiste in jedem Modus",
+                        "Verteilen", pl -> {
+                            int[] r = plugin.keys().giveAllCrates(1);
+                            plugin.getLogger().info("[Schlüssel] " + pl.getName() + " hat allen " + r[0] + " Spielern je " + r[1] + " Kisten-Schlüssel gegeben");
+                            ok(pl, r[0] + " Spieler haben je " + r[1] + " Schlüssel bekommen.");
+                            kadmin(pl);
+                        }, this::kadmin);
+            }
             case "ankuendigung" -> {
                 Canvas head = StaffScreen.prompt(KitData.Icon.OAK_SIGN, "ANKÜNDIGUNG", "Geht an alle Spieler online (Chat und Titel)",
                         List.of("Kurz und klar, z. B. „Neustart in 5 Minuten“. Steht auch in #ankündigungen."));

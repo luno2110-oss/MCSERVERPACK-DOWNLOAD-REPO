@@ -32,6 +32,10 @@ public final class KeysCommand implements CommandExecutor, TabCompleter {
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
+        if (sub.equals("giveall")) {
+            giveAll(sender, args);
+            return true;
+        }
         if ((sub.equals("give") || sub.equals("take")) && args.length >= 3) {
             if (sender instanceof Player p && !p.hasPermission("kuby.admin")) {
                 Msg.send(p, "<red>Schlüssel gibt es beim Voten, für Spielzeit, bei Events und im <white>/juwelenshop</white>.");
@@ -61,7 +65,7 @@ public final class KeysCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         if (!(sender instanceof Player p)) {
-            sender.sendMessage("/keys give|take <Spieler> <Art> [Anzahl] [Modus]");
+            sender.sendMessage("/keys give|take <Spieler> <Art> [Anzahl] [Modus] | /keys giveall [Anzahl]");
             return true;
         }
         if (sub.equals("kiste") && p.hasPermission("kuby.admin")) {
@@ -85,6 +89,42 @@ public final class KeysCommand implements CommandExecutor, TabCompleter {
         if (!any) Msg.send(p, "<gray>Du hast gerade keine Schlüssel. Es gibt sie beim Voten, für Spielzeit, bei Events und im Juwelenshop.");
         Msg.send(p, "<gray>Die Kisten stehen am Spawn: Rechtsklick öffnet, Linksklick zeigt den Inhalt.");
         return true;
+    }
+
+    /** Wer hat giveall angefragt (Name → bis wann, Anzahl): erst die zweite Eingabe innerhalb von 30 s verteilt. */
+    private final java.util.Map<String, long[]> pendingAll = new java.util.HashMap<>();
+
+    /** /keys giveall [Anzahl]: jedem Spieler, der je da war, von jeder Kiste in jedem Modus Schlüssel; mit Bestätigung. */
+    private void giveAll(CommandSender sender, String[] args) {
+        if (sender instanceof Player p && !p.hasPermission("kuby.admin")) {
+            Msg.send(p, "<red>Dafür brauchst du Admin-Rechte.");
+            return;
+        }
+        int n;
+        try {
+            n = args.length >= 2 ? Integer.parseInt(args[1]) : 1;
+        } catch (NumberFormatException e) {
+            sender.sendMessage("Anzahl muss eine Zahl sein.");
+            return;
+        }
+        if (n < 1 || n > 64) {
+            sender.sendMessage("Anzahl muss zwischen 1 und 64 liegen.");
+            return;
+        }
+        long now = System.currentTimeMillis();
+        long[] pend = pendingAll.get(sender.getName());
+        if (pend == null || pend[0] < now || pend[1] != n) {
+            pendingAll.put(sender.getName(), new long[]{now + 30_000, n});
+            int each = 0;
+            for (List<String> l : plugin.keys().crateKeys().values()) each += l.size();
+            sender.sendMessage("Wirklich " + KeyService.everyone().size() + " Spielern je " + each * n + " Schlüssel geben ("
+                    + n + "x jede Kiste in jedem Modus)? Zum Bestätigen in 30 s nochmal: /keys giveall " + n);
+            return;
+        }
+        pendingAll.remove(sender.getName());
+        int[] r = plugin.keys().giveAllCrates(n);
+        sender.sendMessage("OK: " + r[0] + " Spieler haben je " + r[1] + " Schlüssel bekommen.");
+        plugin.getLogger().info("[Schlüssel] " + sender.getName() + " hat allen " + r[0] + " Spielern je " + r[1] + " Kisten-Schlüssel gegeben");
     }
 
     /** /keys kiste set <id> [modus] | remove | list: der Block, auf den du schaust. */
@@ -113,11 +153,14 @@ public final class KeysCommand implements CommandExecutor, TabCompleter {
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
         List<String> out = new ArrayList<>();
         if (!sender.hasPermission("kuby.admin")) return out;
-        if (args.length == 1) out.addAll(List.of("give", "take", "kiste", "liste"));
+        if (args.length == 1) out.addAll(List.of("give", "take", "giveall", "kiste", "liste"));
         else if (args[0].equalsIgnoreCase("kiste")) {
             if (args.length == 2) out.addAll(List.of("set", "remove", "list"));
             else if (args.length == 3 && sender instanceof Player p)
                 for (var c : plugin.crates().crates(plugin.modes().modeOf(p.getUniqueId()))) out.add(c.id());
+        }
+        else if (args[0].equalsIgnoreCase("giveall")) {
+            if (args.length == 2) out.add("1");
         }
         else if (args.length == 2 && !args[0].equalsIgnoreCase("kiste")) for (Player o : Bukkit.getOnlinePlayers()) out.add(o.getName());
         else if (args.length == 3 && !args[0].equalsIgnoreCase("kiste")) out.addAll(plugin.keys().types().keySet());

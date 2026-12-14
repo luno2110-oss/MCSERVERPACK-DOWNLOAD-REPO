@@ -814,6 +814,7 @@ public final class StaffScreen {
         l.add(new Tile(s, Material.OAK_SIGN, "Ankündigung", "An alle Spieler", "ankuendigung"));
         l.add(new Tile(s, Material.BOOK, "Quiz starten", "Frage jetzt", "quiz"));
         l.add(new Tile(s, Material.TRIAL_KEY, "Schlüssel", "Key an alle", "schluessel"));
+        l.add(new Tile(s, Material.TRIPWIRE_HOOK, "Alle Kisten-Keys", "Jede Kiste, alle Spieler", "allekeys"));
         l.add(new Tile(s, Material.COMPARATOR, "Einstellungen", "Wichtige Werte", "einstellungen"));
         String i = "Spielinhalte";
         l.add(new Tile(i, Material.EMERALD, "Shop", "Shop-Sektionen", "shop"));

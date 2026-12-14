@@ -1440,6 +1440,23 @@ final class SelfTest {
             fails.add("Kisten-Animation: " + t);
         }
 
+        // /keys giveall und Kadmin „Alle Kisten-Keys“ (14.12.2026): je Modus jede Kiste genau ein Schlüssel, alle Arten bekannt
+        try {
+            var per = plugin.keys().crateKeys();
+            List<String> ke = new ArrayList<>();
+            for (String m : List.of(de.kuby.kubyplugins.service.ModeService.SMP, de.kuby.kubyplugins.service.ModeService.SURVIVAL, de.kuby.kubyplugins.service.ModeService.SKYBLOCK)) {
+                var want = new java.util.LinkedHashSet<String>();
+                for (var c : plugin.crates().crates(m)) want.add(c.key());
+                var got = per.getOrDefault(m, List.of());
+                if (!new java.util.LinkedHashSet<>(got).equals(want)) ke.add(m + ": " + got + " statt " + want);
+            }
+            if (ke.isEmpty()) ok[0]++;
+            for (String e : ke) fails.add("Alle Kisten-Keys: " + e);
+            plugin.getLogger().info("[Alle Kisten-Keys] " + per);
+        } catch (Throwable t) {
+            fails.add("Alle Kisten-Keys: " + t);
+        }
+
         // Feinsteuerung (13.12.2026): Zahlen mit Komma oder Punkt, Anzeige mit zwei Nachkommastellen, Schritt-Grenzen
         try {
             List<String> fe = new ArrayList<>();
