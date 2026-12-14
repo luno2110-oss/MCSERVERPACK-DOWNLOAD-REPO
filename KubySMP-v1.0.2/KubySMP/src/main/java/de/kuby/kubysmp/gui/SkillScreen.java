@@ -26,7 +26,7 @@ import java.util.function.Consumer;
  */
 public final class SkillScreen {
 
-    static final int W = 390, CARD_W = 192, CARD_H = 62;
+    static final int W = 390, CARD_W = 192, CARD_H = 54;
     static final TextColor SUB = TextColor.color(0x9FA1A7), DESC = TextColor.color(0xD1D2D5),
             LIME = TextColor.color(0xB5EC3C), WHITE = TextColor.color(0xF4F4F4), DIM = TextColor.color(0x6A7A88),
             GOLD = TextColor.color(0xF8D35A), GREEN = TextColor.color(0x7FE08A);
@@ -105,32 +105,32 @@ public final class SkillScreen {
 
     public static Canvas canvas(View v) {
         Canvas c = new Canvas(W).heading("Stats", LIME);
-        c.box(0, 0, W, 54, KitData.Box.STEEL);
-        c.icon(10, 11, KitData.Icon.EXPERIENCE, true);
-        c.headline(50, 12, "Stats", LIME);
-        c.text(50, 36, v.inSmp() ? "Steigere deine Werte mit XP" : "Stats wirken nur im SMP", v.inSmp() ? SUB : GOLD, false);
-        c.textRight(378, 10, Msg.coins(v.xp()), LIME, true);
-        c.textRight(378, 21, Canvas.caps("XP"), SUB, false);
-        if (v.reserveMax() > 0) c.textRight(378, 36, "Hunger-Vorrat " + v.reserve() + "/" + v.reserveMax(), DESC, false);
-        int y0 = 60;
+        c.box(0, 0, W, 48, KitData.Box.STEEL);
+        c.icon(10, 8, KitData.Icon.EXPERIENCE, true);
+        c.headline(50, 9, "Stats", LIME);
+        c.text(50, 31, v.inSmp() ? "Steigere deine Werte mit XP" : "Stats wirken nur im SMP", v.inSmp() ? SUB : GOLD, false);
+        c.textRight(378, 7, Msg.coins(v.xp()), LIME, true);
+        c.textRight(378, 18, Canvas.caps("XP"), SUB, false);
+        if (v.reserveMax() > 0) c.textRight(378, 31, "Hunger-Vorrat " + v.reserve() + "/" + v.reserveMax(), DESC, false);
+        int y0 = 52;
         for (int i = 0; i < v.rows().size(); i++) {
             Row r = v.rows().get(i);
-            int x = (i % 2) * (CARD_W + 6), y = y0 + (i / 2) * (CARD_H + 4);
+            int x = (i % 2) * (CARD_W + 6), y = y0 + (i / 2) * (CARD_H + 3);
             boolean max = r.upgrade() == null;
             c.box(x, y, CARD_W, CARD_H, max ? KitData.Box.GOLD : KitData.Box.STEEL_CARD);
-            c.icon(x + 8, y + 7, r.skill().icon, false);
-            c.text(x + 30, y + 5, Canvas.fit(r.skill().label, true, 100), r.skill().color, true);
-            c.textRight(x + CARD_W - 8, y + 5, max ? "MAX" : "Stufe " + r.level() + "/" + r.skill().max(), max ? GOLD : SUB, max);
-            c.text(x + 30, y + 17, Canvas.fit(r.level() > 0 ? r.effect() : r.skill().line, false, CARD_W - 38),
+            c.icon(x + 8, y + 5, r.skill().icon, false);
+            c.text(x + 30, y + 4, Canvas.fit(r.skill().label, true, 100), r.skill().color, true);
+            c.textRight(x + CARD_W - 8, y + 4, max ? "MAX" : "Stufe " + r.level() + "/" + r.skill().max(), max ? GOLD : SUB, max);
+            c.text(x + 30, y + 15, Canvas.fit(r.level() > 0 ? r.effect() : r.skill().line, false, CARD_W - 38),
                     r.level() > 0 ? WHITE : DIM, false);
-            c.bar(x + 8, y + 30, CARD_W - 16, r.level() / (double) r.skill().max(), max ? KitData.Fill.GOLD : KitData.Fill.GREEN);
+            c.bar(x + 8, y + 26, CARD_W - 16, r.level() / (double) r.skill().max(), max ? KitData.Fill.GOLD : KitData.Fill.GREEN);
             if (max) {
-                c.text(x + 8, y + 44, "Ausgebaut!", GOLD, true);
+                c.text(x + 8, y + 37, "Ausgebaut!", GOLD, true);
             } else {
-                c.text(x + 8, y + 40, Canvas.fit("Nächste:", false, 80), SUB, false);
-                c.text(x + 8, y + 50, Canvas.fit(r.next(), false, 92), DESC, false);
-                if (r.armed()) c.smallButton(x + 102, y + 42, 82, KitData.Small.GOLD, "Sicher?", WHITE, true);
-                else c.smallButton(x + 102, y + 42, 82, r.affordable() ? KitData.Small.GREEN : KitData.Small.DARK,
+                c.text(x + 8, y + 33, Canvas.fit("Nächste:", false, 80), SUB, false);
+                c.text(x + 8, y + 43, Canvas.fit(r.next(), false, 92), DESC, false);
+                if (r.armed()) c.smallButton(x + 102, y + 35, 82, KitData.Small.GOLD, "Sicher?", WHITE, true);
+                else c.smallButton(x + 102, y + 35, 82, r.affordable() ? KitData.Small.GREEN : KitData.Small.DARK,
                         Canvas.num(r.cost()) + " XP", r.affordable() ? WHITE : DIM, true);
                 c.action(x, y, CARD_W, CARD_H, r.upgrade(), r.skill().label + " steigern: " + Msg.coins(r.cost()) + " XP");
             }
