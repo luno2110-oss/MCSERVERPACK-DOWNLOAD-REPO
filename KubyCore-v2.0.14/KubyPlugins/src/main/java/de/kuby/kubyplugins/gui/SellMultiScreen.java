@@ -89,7 +89,7 @@ public final class SellMultiScreen {
             c.text(150, y + 42, List.of(Canvas.Span.of("Booster aktiv: ", GRAY), Canvas.Span.bold(times(v.booster()), CYAN),
                     Canvas.Span.of(" (XP-Shop)", DIM)), 230);
         } else {
-            c.text(150, y + 42, "Mit einem Verkaufs-Booster aus dem XP-Shop noch mehr", DIM, false);
+            c.text(150, y + 42, Canvas.fit("Noch mehr mit Booster (XP-Shop)", false, 230), DIM, false);
         }
 
         // Nächste Stufe
