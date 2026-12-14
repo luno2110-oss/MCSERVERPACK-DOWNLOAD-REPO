@@ -356,6 +356,12 @@ public final class SpecialTools implements Listener {
         // und andere Schutz-Plugins prüfen das Öffnen: die Kiste einmal öffnen lassen, wer es verbietet, verhindert den Verkauf
         e.setCancelled(true);
         Player p = e.getPlayer();
+        // Modi mit eigenem Shop (Skyblock): dort gelten andere Preise; die Axt zahlte die Preise des Haupt-Shops und
+        // umging so den eigenen Ankauf (Bug-Suche 14.12.2026)
+        if (plugin.shopHook(p) != null) {
+            Msg.send(p, "<red>Die Sell-Axt gilt in diesem Modus nicht. Verkaufen mit <white>/sell");
+            return;
+        }
         org.bukkit.inventory.InventoryView view = p.openInventory(box.getInventory());
         if (view == null) {
             Msg.send(p, "<red>Diese Kiste darfst du nicht verkaufen.");
