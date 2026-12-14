@@ -161,12 +161,13 @@ public final class RaidInsuranceService {
 
     /** Wert des Inhalts nach Verkaufspreisen. */
     public long valueOf(Inventory inv) {
-        Map<Material, Long> prices = plugin.sell().worth();
-        long sum = 0;
+        // Verkaufswert wie bei /sell (alle Items haben einen Preis). Früher nur die alte worth-Liste: eine Kiste voller
+        // Diamantrüstung oder Netherit galt als „leer“ und brachte beim Raid nichts (Bug-Suche 14.12.2026)
+        double sum = 0;
         for (ItemStack it : inv.getContents()) {
-            if (it != null) sum += prices.getOrDefault(it.getType(), 0L) * it.getAmount();
+            if (it != null) sum += plugin.sell().stackValue(it);
         }
-        return sum;
+        return (long) Math.floor(sum);
     }
 
     /** Spieler hat die Kiste zerstört (oder gesprengt, wenn bekannt ist, wer). Null = unbekannte Ursache: keine Auszahlung. */

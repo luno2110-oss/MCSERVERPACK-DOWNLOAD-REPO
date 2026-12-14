@@ -41,6 +41,9 @@ public final class BountyService {
         if (placer.equals(target)) return "Du kannst kein Kopfgeld auf dich selbst setzen.";
         if (amount < 100) return "Mindestbetrag ist 100$.";
         String mode = plugin.modes().modeOf(placer);
+        // eingelöst wird nur bei Kills im SMP (CombatListener): außerhalb gesetzte Kopfgelder verfielen nie und das
+        // Geld war weg (Bug-Suche 14.12.2026)
+        if (!de.kuby.kubyplugins.service.ModeService.SMP.equals(mode)) return "Kopfgelder gibt es nur im SMP.";
         if (!mode.equals(plugin.modes().modeOf(target))) return "Der Spieler ist gerade in einem anderen Modus.";
         if (bounties.containsKey(target) && !mode.equals(modes.get(target))) {
             return "Auf diesen Spieler läuft schon ein Kopfgeld in einem anderen Modus.";
