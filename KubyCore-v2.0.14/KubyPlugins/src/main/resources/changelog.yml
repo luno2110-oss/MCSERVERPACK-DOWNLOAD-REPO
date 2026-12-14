@@ -13,6 +13,17 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14f"
+    datum: "14.12.2026"
+    titel: "Tabliste repariert"
+    abschnitte:
+      - name: "Tabliste"
+        farbe: gold
+        punkte:
+          - "Namen und Clans sind wieder lesbar statt Kästchen"
+          - "Eigenes Logo für Lobby, Survival und Skyblock, das KUBY-SMP-Logo ist durchsichtig im U"
+          - "Info-Leiste und Quest oben verdecken das Logo nicht mehr"
+          - "Hat jemand das Grafik-Pack abgelehnt, zeigt die Liste Ränge als Text"
   - id: "2026-12-14e"
     datum: "14.12.2026"
     titel: "Neue Tabliste"

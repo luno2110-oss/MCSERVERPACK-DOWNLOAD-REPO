@@ -1471,6 +1471,32 @@ final class SelfTest {
             if (gfx.contains("[") || !gfx.endsWith(" Alex")) te.add("Grafik-Zeile: '" + gfx + "'");
             String longRow = plain.serialize(de.kuby.kubyplugins.service.TabListService.line("netherit", "Abcdefghijklmnop", "Sehr_langer_Clanname", "", true, true));
             if (longRow.contains("\n") || !longRow.contains("[Sehr_lang…]")) te.add("lange Zeile (16 Zeichen, langer Clan): '" + longRow + "'");
+            // Tab-Fix 14.12.: Grafik-Schrift nur an den Grafikzeichen, nie an Name, Clan oder Statistik (sonst Kästchen)
+            {
+                var row = de.kuby.kubyplugins.service.TabListService.line("admin", "Luca", "Bergbau", "", true, true);
+                List<String> bad = new ArrayList<>();
+                java.util.function.BiConsumer<net.kyori.adventure.text.Component, net.kyori.adventure.key.Key>[] walk = new java.util.function.BiConsumer[1];
+                walk[0] = (comp, inherited) -> {
+                    var font = comp.font() != null ? comp.font() : inherited;
+                    if (comp instanceof net.kyori.adventure.text.TextComponent tc && !tc.content().isEmpty()) {
+                        boolean pua = tc.content().codePoints().allMatch(cp -> cp >= 0xE000 && cp <= 0xF8FF);
+                        boolean gfxFont = font != null && font.namespace().equals("kubytab");
+                        if (pua != gfxFont) bad.add("'" + tc.content() + "' in " + font);
+                    }
+                    for (var ch : comp.children()) walk[0].accept(ch, font);
+                };
+                walk[0].accept(row, null);
+                walk[0].accept(de.kuby.kubyplugins.service.TabListService.head(de.kuby.kubyplugins.service.ModeService.SURVIVAL, 3, 2, 20, true, 3), null);
+                walk[0].accept(de.kuby.kubyplugins.service.TabListService.foot(true, true), null);
+                for (String x : bad) te.add("Schrift vererbt: " + x);
+                if (!plain.serialize(row).contains(" Luca [Bergbau] ")) te.add("Zeile mit Grafik: '" + plain.serialize(row) + "'");
+                // Logo unter den Bossbars (Info-Leiste, Abstand, Quest, Nebenquest): Oberkante 10 + 9·Zeilen − 36 ≥ 19·Balken + 2
+                for (int bars = 0; bars <= 4; bars++) {
+                    int top = 10 + 9 * de.kuby.kubyplugins.service.TabListService.linesAbove(bars, true) - 36;
+                    if (top < 19 * bars + 2) te.add(bars + " Bossbars: Logo-Oberkante " + top + " überdeckt");
+                }
+                if (de.kuby.kubyplugins.service.TabListService.linesAbove(0, true) != 5) te.add("ohne Bossbar nicht 5 Leerzeilen");
+            }
             String head = plain.serialize(de.kuby.kubyplugins.service.TabListService.head(de.kuby.kubyplugins.service.ModeService.SMP, 86, 56, 39, true));
             if (!head.contains("NETZWERK 86") || !head.contains("SMP 56") || !head.contains("PING 39ms")) te.add("Kopf: '" + head.replace("\n", "/") + "'");
             String foot = plain.serialize(de.kuby.kubyplugins.service.TabListService.foot(false, true));

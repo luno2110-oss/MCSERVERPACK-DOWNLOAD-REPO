@@ -119,16 +119,33 @@ public final class UiPackService implements Listener {
     public void onStatus(PlayerResourcePackStatusEvent e) {
         if (!PACK_ID.equals(e.getID())) return;
         switch (e.getStatus()) {
-            case SUCCESSFULLY_LOADED -> loaded.add(e.getPlayer().getUniqueId());
+            case SUCCESSFULLY_LOADED -> {
+                loaded.add(e.getPlayer().getUniqueId());
+                refused.remove(e.getPlayer().getUniqueId());
+            }
             case ACCEPTED, DOWNLOADED -> {
             }
-            default -> loaded.remove(e.getPlayer().getUniqueId());
+            default -> {
+                loaded.remove(e.getPlayer().getUniqueId());
+                refused.add(e.getPlayer().getUniqueId());
+            }
         }
+    }
+
+    /** Spieler, die das Pack abgelehnt haben oder bei denen es nicht geladen werden konnte (nicht: noch am Laden). */
+    private final java.util.Set<java.util.UUID> refused = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** Hat dieser Java-Spieler das Pack abgelehnt oder ist es fehlgeschlagen? (Tabliste: dann Text statt Grafik.) */
+    public boolean refused(Player p) {
+        if (de.kuby.kubyplugins.bedrock.Bedrock.is(p)) return false;
+        if ("on".equalsIgnoreCase(plugin.getConfig().getString("ui.custom-textures", "auto"))) return false;
+        return refused.contains(p.getUniqueId());
     }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         loaded.remove(e.getPlayer().getUniqueId());
+        refused.remove(e.getPlayer().getUniqueId());
     }
 
     /**

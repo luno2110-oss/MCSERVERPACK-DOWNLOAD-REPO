@@ -1,0 +1,31 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/hub.png",
+      "height": 50,
+      "ascent": 43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/survival.png",
+      "height": 50,
+      "ascent": 43,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/skyblock.png",
+      "height": 50,
+      "ascent": 43,
+      "chars": [
+        ""
+      ]
+    }
+  ]
+}

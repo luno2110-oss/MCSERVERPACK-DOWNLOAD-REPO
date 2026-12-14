@@ -39,7 +39,9 @@ import java.util.UUID;
 public final class TabListService implements Listener {
 
     private static final Key TAB = Key.key("kubytab", "ui");
-    private static final Key SB = Key.key("kubyplugins", "sb");
+    private static final Key MODI = Key.key("kubytab", "modi");
+    /** Normale Schrift: Name, Clan und Statistik bekommen sie ausdrücklich, damit keine Grafik-Schrift weitervererbt wird. */
+    private static final Key DEFAULT = Key.key("minecraft", "default");
     private static final TextColor STAR = TextColor.color(0xF2B829), NET = TextColor.color(0xFF9A2E), MODE = TextColor.color(0x5BD65B),
             PING = TextColor.color(0x7FD3FF), LIME = TextColor.color(0xA6F23A), CHECK = TextColor.color(0x55E05A);
     /** Längster Team-Name in der Liste; bei Platzmangel wird zuerst das Team gekürzt (Auftrag). */
@@ -60,6 +62,18 @@ public final class TabListService implements Listener {
 
     private boolean graphics() {
         return plugin.getConfig().getBoolean("tabliste.grafik", true);
+    }
+
+    /**
+     * Grafik-Badges in den Listennamen? Der Listenname ist für alle Zuschauer gleich. Hat ein Java-Spieler online das
+     * Pack abgelehnt (oder konnte es nicht laden), sähe er Kästchen: dann bekommen alle die Textvariante, bis er geht.
+     * Wer das Pack noch lädt, zählt nicht (kein Umschalten bei jedem Join).
+     */
+    private boolean listGraphics() {
+        if (!graphics()) return false;
+        if (plugin.uiPack() == null) return true;
+        for (Player o : Bukkit.getOnlinePlayers()) if (plugin.uiPack().refused(o)) return false;
+        return true;
     }
 
     @EventHandler
@@ -120,8 +134,9 @@ public final class TabListService implements Listener {
         TeamService.Team t = plugin.teams() == null ? null : plugin.teams().of(p.getUniqueId());
         String extra = plugin.namePrefix(p.getUniqueId());
         boolean verified = plugin.homes().verified(p.getUniqueId());
-        Component c = line(r.id(), p.getName(), t == null ? null : t.name(), extra, verified, graphics());
-        String key = r.id() + "|" + (t == null ? "" : t.name()) + "|" + extra + "|" + verified + "|" + graphics() + "|" + r.weight();
+        boolean gfx = listGraphics();
+        Component c = line(r.id(), p.getName(), t == null ? null : t.name(), extra, verified, gfx);
+        String key = r.id() + "|" + (t == null ? "" : t.name()) + "|" + extra + "|" + verified + "|" + gfx + "|" + r.weight();
         if (!key.equals(lastName.get(p.getUniqueId()))) {
             lastName.put(p.getUniqueId(), key);
             p.playerListName(c);
@@ -133,24 +148,38 @@ public final class TabListService implements Listener {
         }
     }
 
-    /** Lucas Grafik als Zeichen der Schrift kubytab:ui: weiß, ohne Schatten (seine Bilder bringen Kontur und Licht mit). */
-    static Component glyph(String ch) {
-        return Component.text(ch).font(TAB).color(NamedTextColor.WHITE).decoration(TextDecoration.BOLD, false)
+    /** Lucas Grafik als einzelnes Zeichen: nur dieses Zeichen bekommt die Grafik-Schrift, weiß, ohne Schatten. */
+    static Component glyph(Key font, String ch) {
+        return Component.text(ch).font(font).color(NamedTextColor.WHITE).decoration(TextDecoration.BOLD, false)
                 .shadowColor(ShadowColor.none());
     }
 
-    /** Eine Zeile ohne Server-Zustand (für den Selbsttest): Badge, Name, [Team], Addon-Symbole, Haken. */
+    static Component glyph(String ch) {
+        return glyph(TAB, ch);
+    }
+
+    /** Normaler Text in minecraft:default (eigene Komponente, erbt nichts vom Nachbarn). */
+    static Component plain(String text, TextColor color) {
+        return Component.text(text).font(DEFAULT).color(color).decoration(TextDecoration.BOLD, false);
+    }
+
+    /**
+     * Eine Zeile ohne Server-Zustand (für den Selbsttest): Badge, Name, [Clan], Addon-Symbole, Haken. Tab-Fix 14.12.: Der
+     * Elternknoten ist leer und steht in minecraft:default; Badge, Name, Clan und Haken sind Geschwister. Vorher hing der
+     * Name am Badge-Zeichen und erbte dessen Schrift kubytab:ui, dadurch kamen im Spiel nur Kästchen.
+     */
     public static Component line(String rankId, String name, String team, String extraMini, boolean verified, boolean graphics) {
         TabArt.Badge b = TabArt.badge(rankId);
-        Component c = graphics ? glyph(b.glyph())
-                : Component.text(b.word()).color(TextColor.color(b.faceColor())).decoration(TextDecoration.BOLD, true);
-        c = c.append(Component.text(" " + name).color(TextColor.color(b.nameColor())).decoration(TextDecoration.BOLD, false));
+        Component c = Component.text("").font(DEFAULT);
+        c = c.append(graphics ? glyph(b.glyph())
+                : plain(b.word(), TextColor.color(b.faceColor())).decoration(TextDecoration.BOLD, true));
+        c = c.append(plain(" " + name, TextColor.color(b.nameColor())));
         if (team != null && !team.isBlank()) {
             String tn = team.length() > TEAM_MAX ? team.substring(0, TEAM_MAX - 1) + "…" : team;
-            c = c.append(Component.text(" [" + tn + "]", TextColor.color(0xC9D1DC)));
+            c = c.append(plain(" [" + tn + "]", TextColor.color(0xC9D1DC)));
         }
-        if (extraMini != null && !extraMini.isEmpty()) c = c.append(Component.text(" ")).append(Msg.parse(extraMini));
-        if (verified) c = c.append(Component.text(" ")).append(graphics ? glyph(TabArt.CHECK) : Component.text("✔", CHECK));
+        if (extraMini != null && !extraMini.isEmpty()) c = c.append(plain(" ", NamedTextColor.WHITE)).append(Msg.parse(extraMini));
+        if (verified) c = c.append(plain(" ", NamedTextColor.WHITE)).append(graphics ? glyph(TabArt.CHECK) : plain("✔", CHECK));
         return c;
     }
 
@@ -179,65 +208,68 @@ public final class TabListService implements Listener {
             net++;
             if (mode.equals(plugin.modes().modeOf(o.getUniqueId()))) here++;
         }
+        int bars = 0;
+        for (Object ignored : viewer.activeBossBars()) bars++;
         boolean gfx = graphics() && plugin.uiPack() != null && plugin.uiPack().javaPack(viewer);
-        viewer.sendPlayerListHeaderAndFooter(head(mode, net, here, viewer.getPing(), gfx),
+        viewer.sendPlayerListHeaderAndFooter(head(mode, net, here, viewer.getPing(), gfx, bars),
                 foot(gfx, plugin.getConfig().getBoolean("tabliste.banner", true)));
     }
 
-    /**
-     * Kopf: Logo, Luft, Statistik. Die Werte ändern sich, das Layout bleibt stehen. Lucas Logo ist 50 hoch und steht 43
-     * über der Grundlinie: fünf Leerzeilen darüber, eine darunter (Vorgabe V2, „je fünf zusätzliche Zeilen“).
-     */
+    /** Wie {@link #head(String, int, int, int, boolean, int)} ohne Bossbars oben. */
     public static Component head(String mode, int net, int here, int ping, boolean graphics) {
+        return head(mode, net, here, ping, graphics, 0);
+    }
+
+    /**
+     * Leerzeilen über dem Logo. Die Kopfzeilen beginnen bei y = 10, jede ist 9 hoch; das Logo (50 hoch, ascent 43) ragt
+     * 36 über seine Zeile. Bossbars (Info-Leiste, Abstand, Quest, Nebenquest) liegen ab y = 12 je 19 tiefer und werden
+     * über die Tabliste gezeichnet (Survival-Beleg Tab-12). Darum: Logo-Oberkante ≥ 19 · Balken + 2, mindestens fünf
+     * Zeilen (Vorgabe V2). Ohne Bossbar bleibt alles wie bisher.
+     */
+    public static int linesAbove(int bars, boolean graphics) {
+        if (!graphics) return Math.max(1, (int) Math.ceil((19.0 * bars - 8) / 9));
+        return Math.max(5, (int) Math.ceil((40.0 + 19 * bars) / 9));
+    }
+
+    /** Logo des Modus: SMP in kubytab:ui, Hub/Survival/Skyblock in kubytab:modi. */
+    static Component logo(String mode) {
+        return switch (mode) {
+            case ModeService.SMP -> glyph(TAB, TabArt.LOGO_SMP);
+            case ModeService.SURVIVAL -> glyph(MODI, TabArt.LOGO_SURVIVAL);
+            case ModeService.SKYBLOCK -> glyph(MODI, TabArt.LOGO_SKYBLOCK);
+            default -> glyph(MODI, TabArt.LOGO_HUB);
+        };
+    }
+
+    /** Kopf: Leerzeilen, Logo, Leerzeile, Statistik. Die Werte ändern sich, das Layout bleibt stehen. */
+    public static Component head(String mode, int net, int here, int ping, boolean graphics, int bars) {
         Component nl = Component.newline();
-        Component logo;
-        int pre, pad;
-        if (!graphics) {
-            logo = Component.text("KUBY " + ModeService.label(mode).toUpperCase(java.util.Locale.ROOT), STAR).decoration(TextDecoration.BOLD, true);
-            pre = 1;
-            pad = 0;
-        } else if (ModeService.SMP.equals(mode)) {
-            logo = glyph(TabArt.LOGO_SMP);
-            pre = 5;
-            pad = 1;
-        } else {
-            String g = switch (mode) {
-                case ModeService.SURVIVAL -> "\uE051";
-                case ModeService.SKYBLOCK -> "\uE054";
-                default -> "\uE052";     // Hub
-            };
-            logo = Component.text(g).font(SB).color(NamedTextColor.WHITE);
-            pre = 4;                     // Scoreboard-Logo steht über der Grundlinie (ascent 31)
-            pad = 0;
-        }
-        Component dot = Component.text("  ·  ", NamedTextColor.DARK_GRAY);
-        Component stats = Component.text("✦ ", STAR)
-                .append(Component.text("NETZWERK ", NET))
-                .append(Component.text(net, NamedTextColor.WHITE)).append(dot)
-                .append(Component.text(ModeService.label(mode).toUpperCase(java.util.Locale.ROOT) + " ", MODE))
-                .append(Component.text(here, NamedTextColor.WHITE)).append(dot)
-                .append(Component.text("PING ", PING))
-                .append(Component.text(ping + "ms", NamedTextColor.WHITE))
-                .append(Component.text(" ✦", STAR));
-        Component c = Component.text("");
-        for (int i = 0; i < pre; i++) c = c.append(nl);
-        c = c.append(logo);
-        for (int i = 0; i < pad; i++) c = c.append(nl);
+        Component c = Component.text("").font(DEFAULT);
+        for (int i = 0; i < linesAbove(bars, graphics); i++) c = c.append(nl);
+        if (graphics) c = c.append(logo(mode)).append(nl);
+        else c = c.append(plain("KUBY " + ModeService.label(mode).toUpperCase(java.util.Locale.ROOT), STAR).decoration(TextDecoration.BOLD, true));
+        Component dot = plain("  ·  ", NamedTextColor.DARK_GRAY);
+        Component stats = plain("✦ ", STAR)
+                .append(plain("NETZWERK ", NET)).append(plain(String.valueOf(net), NamedTextColor.WHITE)).append(dot)
+                .append(plain(ModeService.label(mode).toUpperCase(java.util.Locale.ROOT) + " ", MODE))
+                .append(plain(String.valueOf(here), NamedTextColor.WHITE)).append(dot)
+                .append(plain("PING ", PING)).append(plain(ping + "ms", NamedTextColor.WHITE))
+                .append(plain(" ✦", STAR));
         return c.append(nl).append(stats).append(nl);
     }
 
     /** Fuß: Lucas Banner (52 hoch, 44 über der Grundlinie: fünf Leerzeilen darüber) und die echten Befehle als Text. */
     public static Component foot(boolean graphics, boolean banner) {
         Component nl = Component.newline();
-        Component dot = Component.text("   ·   ", NamedTextColor.DARK_GRAY);
-        Component cmds = Component.text("/vote", LIME).append(dot).append(Component.text("/juwelenshop", LIME)).append(dot)
-                .append(Component.text("/discord", LIME));
-        Component c = Component.text("");
+        Component dot = plain("   ·   ", NamedTextColor.DARK_GRAY);
+        Component cmds = Component.text("").font(DEFAULT).append(plain("/vote", LIME)).append(dot).append(plain("/juwelenshop", LIME))
+                .append(dot).append(plain("/discord", LIME));
+        Component c = Component.text("").font(DEFAULT);
         if (graphics && banner) {
             for (int i = 0; i < 5; i++) c = c.append(nl);
             c = c.append(glyph(TabArt.FOOTER)).append(nl);
         } else {
-            c = c.append(nl).append(Component.text("Unterstütze Kuby SMP mit Votes oder im Juwelenshop!", NamedTextColor.WHITE));
+            c = c.append(nl).append(plain("Unterstütze Kuby SMP mit Votes oder im Juwelenshop!", NamedTextColor.WHITE));
         }
         return c.append(nl).append(cmds).append(nl);
     }

@@ -27,7 +27,13 @@ Zurück: [[🏠 Start]]
 - Sortiert über `setPlayerListOrder` (Gewicht), Spalten verteilt Minecraft (max. 20 Zeilen, 56 = 19/19/18).
 - Fuß: 5 Leerzeilen, Banner, Leerzeile, /vote · /juwelenshop · /discord als Text.
 - Schalter `tabliste.aktiv / grafik / banner / intervall-ticks`. Ohne Pack: Text („VIP Name“).
-- Offen: im Spiel bei GUI-Größe 2 und 3, hell und dunkel ansehen, Abstände feinstellen.
+- Tab-Fix 14.12.: Logos je Modus (SMP `kubytab:ui` E811, Hub/Survival/Skyblock `kubytab:modi` E820–E822). Name,
+  Clan, Statistik als eigene Komponenten in `minecraft:default` (sonst erben sie die Grafik-Schrift → Kästchen).
+  Leerzeilen über dem Logo je Spieler nach Anzahl der Bossbars (`TabListService.linesAbove`). Listennamen als Text,
+  solange ein Java-Spieler online das Pack abgelehnt hat (`UiPackService.refused`).
+- Köpfe in der Liste zeichnet Minecraft nur bei verschlüsselter Verbindung (online-mode=true, kein Proxy ohne
+  Verschlüsselung). Fehlen sie, liegt es am Server, nicht an Kuby.
+- Offen: im Spiel alle vier Modi mit zwei Spielern, GUI-Größe 2 und 3, hell und dunkel.
 
 ## Actionbar
 - 7 Stellungen in `/settings` (Geld + XP, Nur Geld, Nur XP, Alle Währungen, Koordinaten, Uhrzeit, Aus).
