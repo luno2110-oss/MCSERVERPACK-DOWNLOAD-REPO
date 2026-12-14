@@ -99,3 +99,7 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - **Addons kompilieren lokal nicht:** CI ist dort die Compile-Prüfung; javac-Ausgabe in eine Datei und den Exit-Code prüfen.
 - **Blöcke per Code setzen** (z. B. `/totenkiste`): erst ein `BlockPlaceEvent` auslösen und bei Abbruch zurücksetzen,
   sonst umgeht es Grundstücke, Inseln und Spawnschutz.
+- **Server-Neustart: Plugins gehen aus, bevor die Spieler getrennt werden** (14.12.2026): `PlayerQuitEvent` erreicht unsere
+  Plugins beim Stoppen nie. Alles, was nur beim Ausloggen gesichert wird, muss auch in `onDisable`/`saveData` laufen
+  (hier: `ModeService.captureOnline()`), sonst spielt der nächste Join einen alten Stand ein (Homes, Battlepass, Geld weg).
+- **Gekaufte Upgrades an einem Block** (Totenkiste) nicht mit dem Block löschen: beim Versetzen gehen sie sonst verloren.

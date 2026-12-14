@@ -422,6 +422,21 @@ public final class ModeService {
         fireEnter(mode, p);
     }
 
+    /**
+     * Stand aller Spieler, die gerade online sind, in ihren Modus übernehmen (vor jedem Speichern und beim Abschalten).
+     * Bug-Meldung 14.12.2026: Beim Neustart schaltet der Server die Plugins ab, bevor er die Spieler trennt, onQuit lief
+     * also nie. Beim nächsten Betreten spielte apply() den alten Stand ein: Homes, Battlepass-Kauf und -Fortschritt,
+     * Geld, XP, Inventar und Abholbox fielen auf den Stand vom letzten Moduswechsel zurück.
+     * Spieler im Duell bleiben aus (sie tragen das Duell-Kit, das Duell stellt ihr Inventar selbst wieder her).
+     */
+    public synchronized void captureOnline() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!current.containsKey(p.getUniqueId())) continue;
+            if (plugin.pvp() != null && plugin.pvp().isDueling(p.getUniqueId())) continue;
+            capture(p, modeOf(p.getUniqueId()));
+        }
+    }
+
     public synchronized void onQuit(Player p) {
         capture(p, modeOf(p.getUniqueId()));
         save();

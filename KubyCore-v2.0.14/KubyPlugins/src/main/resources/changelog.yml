@@ -13,6 +13,17 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14l"
+    datum: "14.12.2026"
+    titel: "Schnelle Bugfixes"
+    abschnitte:
+      - name: "Behoben"
+        farbe: gruen
+        punkte:
+          - "Homes und Battlepass bleiben nach Neustarts erhalten"
+          - "Totenkiste behält gekaufte Plätze, auch nach dem Versetzen"
+          - "Verzauberungen erhöhen jetzt den Verkaufswert"
+          - "Team-Lager zeigt neue Reihen gleich nach dem Kauf"
   - id: "2026-12-14k"
     datum: "14.12.2026"
     titel: "Stats im SMP"

@@ -348,16 +348,38 @@ public final class SellService {
 
     /** Auszahlung für einen Stapel mit allen Faktoren, aber nie mehr als 90 % der Kaufkosten (kein Kaufen-Verkaufen-Gewinn). */
     public double payout(UUID id, ItemStack item, double factor) {
-        double v = stackValue(item);
+        double v = plainValue(item);
         if (v <= 0) return 0;
         double pay = v * multiplier(id) * factor;
         double cost = buyCost(item.getType());
         if (cost < Double.POSITIVE_INFINITY) pay = Math.min(pay, cost * 0.9 * item.getAmount());
-        return pay;
+        // Verzauberungen erst nach der Kaufpreis-Grenze: der Shop verkauft nur unverzauberte Items
+        return pay * enchantFactor(item);
     }
 
-    /** Wert eines Stapels ohne Verkaufs-Stufe (mit Wochen-Meta, Haltbarkeit), 0 = nicht verkaufbar oder Sonder-Item. */
+    /**
+     * Aufschlag für Verzauberungen (Bug-Meldung 14.12.2026: der Verkaufswert änderte sich durch Verzauberungen nicht):
+     * +15 % je Verzauberungsstufe wie bei der Wert-Anzeige ({@link ItemValueService#value}), auch für verzauberte
+     * Bücher; Flüche zählen nicht.
+     */
+    public static double enchantFactor(ItemStack item) {
+        if (item == null || !item.hasItemMeta()) return 1.0;
+        var meta = item.getItemMeta();
+        int levels = 0;
+        for (var e : meta.getEnchants().entrySet()) if (!e.getKey().isCursed()) levels += e.getValue();
+        if (meta instanceof org.bukkit.inventory.meta.EnchantmentStorageMeta esm) {
+            for (var e : esm.getStoredEnchants().entrySet()) if (!e.getKey().isCursed()) levels += e.getValue();
+        }
+        return 1.0 + levels * 0.15;
+    }
+
+    /** Wert eines Stapels ohne Verkaufs-Stufe (mit Wochen-Meta, Haltbarkeit, Verzauberungen), 0 = nicht verkaufbar oder Sonder-Item. */
     public double stackValue(ItemStack item) {
+        return plainValue(item) * enchantFactor(item);
+    }
+
+    /** Wie stackValue, aber ohne Verzauberungen. */
+    private double plainValue(ItemStack item) {
         if (item == null || special(item)) return 0;
         double unit = pieceValue(item.getType());
         if (unit <= 0) return 0;

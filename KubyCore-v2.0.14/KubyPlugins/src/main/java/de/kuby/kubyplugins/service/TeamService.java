@@ -212,11 +212,39 @@ public final class TeamService {
         t.extraRows++;
         save();
         for (int pg = 0; pg < PAGES; pg++) if (t.pages[pg] != null) renderPage(t, pg);
+        reopenAfterExpand(t);
         for (UUID m : t.members) {
             Player q = Bukkit.getPlayer(m);
             if (q != null) Msg.send(q, "<gold>Team-Lager erweitert: <white>" + storageRows(t) + " von 6 Reihen</white> <gray>(" + Msg.coins(cost) + "$ aus der Teamkasse).");
         }
         return null;
+    }
+
+    /**
+     * Nach dem Erweitern alle offenen Lager-Seiten schließen und auf der Seite mit der neuen Reihe wieder öffnen
+     * (Bug-Meldung 14.12.2026: „gekaufte Upgrades werden nicht freigeschaltet“; die 4. Reihe liegt auf Seite 2, die
+     * offene Seite 1 zeigte sie nicht und behielt den alten Titel).
+     */
+    private void reopenAfterExpand(Team t) {
+        List<Player> viewers = new ArrayList<>();
+        for (Inventory inv : t.pages) {
+            if (inv == null) continue;
+            for (var v : new ArrayList<>(inv.getViewers())) if (v instanceof Player p) viewers.add(p);
+        }
+        if (viewers.isEmpty()) return;
+        int page = Math.min(PAGES - 1, (storageRows(t) - 1) / 3);
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            for (Player p : viewers) if (p.isOnline()) p.closeInventory();
+            plugin.getServer().getScheduler().runTask(plugin, () -> {
+                synchronized (TeamService.this) {
+                    syncStorage(t);
+                    for (int pg = 0; pg < PAGES; pg++) if (t.pages[pg] != null && t.pages[pg].getViewers().isEmpty()) t.pages[pg] = null;
+                }
+                for (Player p : viewers) {
+                    if (p.isOnline() && of(p.getUniqueId()) == t) openStorage(p, page);
+                }
+            });
+        });
     }
 
     /** Team-XP für ein Mitglied (z. B. aktive Spielzeit). Aufstiege werden dem Team gemeldet. */

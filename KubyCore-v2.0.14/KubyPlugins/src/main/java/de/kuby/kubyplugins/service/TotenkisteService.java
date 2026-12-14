@@ -75,13 +75,24 @@ public final class TotenkisteService {
     private final File file;
     private final NamespacedKey marker;
     private final Map<String, Box> boxes = new HashMap<>();
+    /**
+     * Gekaufte Plätze und Stufe einer abgebauten Kiste, Schlüssel „uuid;welt“ (Bug-Meldung 14.12.2026: nach Abbauen und
+     * Neusetzen hatte die Kiste wieder nur 9 Plätze, beim Tod landete nur die Hotbar darin).
+     */
+    private final Map<String, int[]> kept = new HashMap<>();
 
     public TotenkisteService(KubyPlugins plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "totenkisten.yml");
         this.marker = new NamespacedKey(plugin, "tk_locked");
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection ks = yml.getConfigurationSection("behalten");
+        if (ks != null) for (String k : ks.getKeys(false)) {
+            kept.put(k, new int[]{Math.max(1, Math.min(3, ks.getInt(k + ".level", 1))),
+                    Math.max(9, Math.min(MAX_SLOTS, ks.getInt(k + ".unlocked", 9)))});
+        }
         for (String k : yml.getKeys(false)) {
+            if (k.equals("behalten")) continue;
             try {
                 Box b = new Box(UUID.fromString(yml.getString(k + ".owner")), yml.getString(k + ".world"),
                         yml.getInt(k + ".x"), yml.getInt(k + ".y"), yml.getInt(k + ".z"));
@@ -151,6 +162,11 @@ public final class TotenkisteService {
             return "Hier darfst du nicht bauen.";
         }
         Box b = new Box(p.getUniqueId(), dest.getWorld().getName(), dest.getX(), dest.getY(), dest.getZ());
+        int[] old = kept.remove(p.getUniqueId() + ";" + b.world);
+        if (old != null) {
+            b.level = old[0];
+            b.unlocked = old[1];
+        }
         boxes.put(b.key(), b);
         save();
         return null;
@@ -319,6 +335,8 @@ public final class TotenkisteService {
 
     public synchronized void remove(Box b) {
         boxes.remove(b.key());
+        // gekaufte Plätze und Stufe bleiben für die nächste Kiste des Besitzers in dieser Welt
+        if (b.unlocked > 9 || b.level > 1) kept.put(b.owner + ";" + b.world, new int[]{b.level, b.unlocked});
         save();
     }
 
@@ -328,6 +346,10 @@ public final class TotenkisteService {
 
     private void save() {
         YamlConfiguration out = new YamlConfiguration();
+        kept.forEach((k, v) -> {
+            out.set("behalten." + k + ".level", v[0]);
+            out.set("behalten." + k + ".unlocked", v[1]);
+        });
         int i = 0;
         for (Box b : boxes.values()) {
             String k = "t" + (i++);

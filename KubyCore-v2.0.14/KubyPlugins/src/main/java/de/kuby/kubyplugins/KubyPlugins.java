@@ -769,6 +769,7 @@ public final class KubyPlugins extends JavaPlugin {
         investments.saveNow();
         if (trading != null) trading.save();
         totenkisten.saveNow();
+        modes.captureOnline();
         modes.save();
         playtime.save();
         regions.save();
