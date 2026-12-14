@@ -337,7 +337,7 @@ public final class BugScreen {
         }
         int right = W - 8 - Math.max(sw + (open ? 12 : 0), rw) - 10;
         int tx = 36 + c.text(36, y + 6, "#" + b.id, GOLD, true) + 5;
-        String cat = BugBounty.Category.of(b.category).label;
+        String cat = BugBounty.Category.labelOf(b.category);
         String area = b.area == null || b.area.isEmpty() ? "" : " · " + BugBounty.areaLabel(b.area);
         c.text(tx, y + 6, Canvas.fit(cat + area, false, right - tx), GRAY, false);
         c.text(36, y + 18, Canvas.fit(b.text, false, right - 36), LIGHT, false);

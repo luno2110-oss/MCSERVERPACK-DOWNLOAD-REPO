@@ -13,6 +13,18 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14g"
+    datum: "14.12.2026"
+    titel: "Bug-Meldungen verwalten"
+    abschnitte:
+      - name: "Admin"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/kadmin bugs: Kategorie jeder Meldung ändern, auch eine eigene eintragen"
+          - "Stand je Meldung: Neu, In Bearbeitung, Bearbeitet, Abgebrochen / Archiviert"
+          - "Neue Reiter In Arbeit, Bearbeitet und Archiv; Archiviertes steht nur im Archiv"
+          - "Knopf „Kategorie & Stand“ speichert ohne Bewertung und ohne Juwelen"
   - id: "2026-12-14f"
     datum: "14.12.2026"
     titel: "Tabliste repariert"

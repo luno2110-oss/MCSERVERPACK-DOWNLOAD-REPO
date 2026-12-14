@@ -1457,6 +1457,32 @@ final class SelfTest {
             fails.add("Alle Kisten-Keys: " + t);
         }
 
+        // Bug-Verwaltung (14.12.2026): Kategorie frei anpassen, Stand neu / in Bearbeitung / bearbeitet / archiviert
+        try {
+            List<String> be = new ArrayList<>();
+            de.kuby.kubyplugins.beta.BountyStore.Bug x = new de.kuby.kubyplugins.beta.BountyStore.Bug();
+            x.status = "offen";
+            if (!de.kuby.kubyplugins.beta.BugBounty.work(x).equals("neu") || !de.kuby.kubyplugins.beta.BugBounty.matches(x, "offen")) be.add("neue Meldung nicht offen/neu");
+            x.work = "arbeit";
+            if (!de.kuby.kubyplugins.beta.BugBounty.matches(x, "arbeit") || de.kuby.kubyplugins.beta.BugBounty.matches(x, "erledigt")) be.add("Filter In Arbeit");
+            x.work = "archiv";
+            if (!de.kuby.kubyplugins.beta.BugBounty.matches(x, "archiv") || de.kuby.kubyplugins.beta.BugBounty.matches(x, "alle")
+                    || de.kuby.kubyplugins.beta.BugBounty.matches(x, "offen")) be.add("Archiv taucht außerhalb des Archivs auf");
+            x.work = "";
+            x.status = "behoben";
+            if (!de.kuby.kubyplugins.beta.BugBounty.work(x).equals("erledigt")) be.add("alte behobene Meldung nicht als bearbeitet");
+            if (!de.kuby.kubyplugins.beta.BugBounty.Category.labelOf("glitch").startsWith("Glitch")
+                    || !de.kuby.kubyplugins.beta.BugBounty.Category.labelOf("Kistenfehler").equals("Kistenfehler")) be.add("Kategorie-Namen");
+            if (!de.kuby.kubyplugins.staff.KadminScreens.chosenCategory("eigene", " Kistenfehler ").equals("Kistenfehler")
+                    || !de.kuby.kubyplugins.staff.KadminScreens.chosenCategory("lag", "egal").equals("lag")) be.add("Auswahl der Kategorie");
+            for (String w : de.kuby.kubyplugins.beta.BugBounty.WORK)
+                if (de.kuby.kubyplugins.beta.BugBounty.workLabel(w).isEmpty()) be.add("Stand ohne Namen: " + w);
+            if (be.isEmpty()) ok[0]++;
+            for (String e : be) fails.add("Bug-Verwaltung: " + e);
+        } catch (Throwable t) {
+            fails.add("Bug-Verwaltung: " + t);
+        }
+
         // Tabliste (14.12.2026): jedes Rang-Badge da, keine leeren Klammern, Team gekürzt, Spalten 19/19/18 bei 56 Spielern
         try {
             List<String> te = new ArrayList<>();

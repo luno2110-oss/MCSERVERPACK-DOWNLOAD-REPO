@@ -54,6 +54,8 @@ public interface BountyStore extends AutoCloseable {
         public String area = "";
         /** Davon Bonus für den Aufgabenbereich (in reward enthalten). */
         public int bonus;
+        /** Bearbeitungsstand (14.12.2026): leer = neu, arbeit, erledigt, archiv. Unabhängig von Bewertung und Juwelen. */
+        public String work = "";
 
         public Bug copy() {
             Bug b = new Bug();
@@ -76,6 +78,7 @@ public interface BountyStore extends AutoCloseable {
             b.notified = notified;
             b.area = area;
             b.bonus = bonus;
+            b.work = work;
             return b;
         }
     }
@@ -144,7 +147,7 @@ public interface BountyStore extends AutoCloseable {
                 st.executeUpdate("CREATE TABLE IF NOT EXISTS kuby_meta (k VARCHAR(64) PRIMARY KEY, v VARCHAR(255))");
             }
             // v2.07: Bereich und Aufgabenbereich-Bonus (ältere Tabellen nachrüsten; „gibt es schon“ ist kein Fehler)
-            for (String col : new String[]{"area VARCHAR(16)", "bonus INT"}) {
+            for (String col : new String[]{"area VARCHAR(16)", "bonus INT", "work VARCHAR(16)"}) {
                 try (Statement st = con.createStatement()) {
                     st.executeUpdate("ALTER TABLE kuby_bugs ADD COLUMN " + col);
                 } catch (SQLException ignored) {
@@ -214,6 +217,7 @@ public interface BountyStore extends AutoCloseable {
                     b.notified = r.getInt("notified") != 0;
                     b.area = nz(r.getString("area"));
                     b.bonus = r.getInt("bonus");
+                    b.work = nz(r.getString("work"));
                     out.add(b);
                 }
             }
@@ -262,7 +266,7 @@ public interface BountyStore extends AutoCloseable {
         public synchronized int insertBug(Bug b) throws SQLException {
             alive();
             try (PreparedStatement ps = con.prepareStatement("INSERT INTO kuby_bugs (player, name, created, mode, location, category, text, diag,"
-                    + " status, severity, reward, dup_of, reviewer, reviewed, note, notified, area, bonus) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    + " status, severity, reward, dup_of, reviewer, reviewed, note, notified, area, bonus, work) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                     Statement.RETURN_GENERATED_KEYS)) {
                 bindBug(ps, b);
                 ps.executeUpdate();
@@ -292,15 +296,16 @@ public interface BountyStore extends AutoCloseable {
             ps.setInt(16, b.notified ? 1 : 0);
             ps.setString(17, cut(b.area, 16));
             ps.setInt(18, b.bonus);
+            ps.setString(19, cut(b.work, 16));
         }
 
         @Override
         public synchronized void updateBug(Bug b) throws SQLException {
             alive();
             try (PreparedStatement ps = con.prepareStatement("UPDATE kuby_bugs SET player=?, name=?, created=?, mode=?, location=?, category=?,"
-                    + " text=?, diag=?, status=?, severity=?, reward=?, dup_of=?, reviewer=?, reviewed=?, note=?, notified=?, area=?, bonus=? WHERE id=?")) {
+                    + " text=?, diag=?, status=?, severity=?, reward=?, dup_of=?, reviewer=?, reviewed=?, note=?, notified=?, area=?, bonus=?, work=? WHERE id=?")) {
                 bindBug(ps, b);
-                ps.setInt(19, b.id);
+                ps.setInt(20, b.id);
                 ps.executeUpdate();
             }
         }
@@ -451,6 +456,7 @@ public interface BountyStore extends AutoCloseable {
                         b.notified = s.getBoolean("gesehen", true);
                         b.area = s.getString("bereich", "");
                         b.bonus = s.getInt("bonus");
+                        b.work = s.getString("bearbeitung", "");
                         bugs.put(b.id, b);
                     } catch (IllegalArgumentException ignored) {
                         // kaputter Eintrag
@@ -593,6 +599,7 @@ public interface BountyStore extends AutoCloseable {
                 y.set(k + "gesehen", b.notified);
                 y.set(k + "bereich", b.area);
                 y.set(k + "bonus", b.bonus);
+                y.set(k + "bearbeitung", b.work);
             }
             for (Credit c : credits.values()) {
                 String k = "gutschriften." + c.id + ".";

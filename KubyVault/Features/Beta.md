@@ -16,6 +16,10 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Bug-Fenster polieren]]
   Deep Exploit 1.000, Besonders 2.000, Doppelt 10, Kein Bug 0; **+300** im eigenen Aufgabenbereich; kein Deckel.
   Datenbank SQLite `plugins/KubyCore/beta-belohnungen.db` (übersteht Welt-Reset).
 - Bewerten: `/kadmin bugs`, `/kp beta bewerten <Nr> <Stufe>`, `behoben`, `gutschrift`, `belohnungen`, `export`.
+- **Verwalten (14.12.2026):** im Fenster jeder Meldung Kategorie ändern (feste oder eigene) und Stand setzen: Neu,
+  In Bearbeitung, Bearbeitet, Abgebrochen / Archiviert. Knopf „Kategorie & Stand“ ohne Bewertung/Juwelen. Reiter Offen,
+  Bewertet, In Arbeit, Bearbeitet, Archiv, Alle (Archiv nur im Archiv). Bearbeitet + bestätigt = behoben (Melder
+  bekommt Bescheid). Feld `work` in `BountyStore.Bug`, Logik `BugBounty.manage/matches`.
 - **Bug-Jäger-Bestenliste**: Top 10 im /bug-Fenster und als Hologramm (`/kp beta bestenliste hier|aus`); Top 3 zum
   Start: Titel „Epic Tester“, Gruppe epic_tester, 150.000 $ (Survival).
 - **Beta-Abzeichen** für alle Teilnehmer: Titel „Beta-Tester“, Hut „Beta-Kappe“, Spur „Beta-Funken“ (nicht käuflich).

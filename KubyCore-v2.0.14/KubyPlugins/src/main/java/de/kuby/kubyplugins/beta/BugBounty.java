@@ -81,6 +81,37 @@ public final class BugBounty implements Listener {
             for (Category c : values()) if (c.key.equalsIgnoreCase(key)) return c;
             return SONSTIGES;
         }
+
+        /** Feste Kategorie zu diesem Schlüssel oder Namen, sonst null (dann ist es eine eigene Kategorie). */
+        public static Category find(String key) {
+            if (key == null) return null;
+            for (Category c : values()) if (c.key.equalsIgnoreCase(key.strip()) || c.label.equalsIgnoreCase(key.strip())) return c;
+            return null;
+        }
+
+        /** Anzeigename: feste Kategorie oder die eigene, die ein Admin eingetragen hat (14.12.2026). */
+        public static String labelOf(String key) {
+            Category c = find(key);
+            return c != null ? c.label : key == null || key.isBlank() ? SONSTIGES.label : key;
+        }
+    }
+
+    /** Bearbeitungsstand (Besitzer 14.12.2026): neu, in Bearbeitung, bearbeitet, abgebrochen/archiviert. */
+    public static final List<String> WORK = List.of("neu", "arbeit", "erledigt", "archiv");
+
+    public static String workLabel(String w) {
+        return switch (w) {
+            case "arbeit" -> "In Bearbeitung";
+            case "erledigt" -> "Bearbeitet";
+            case "archiv" -> "Abgebrochen / Archiviert";
+            default -> "Neu";
+        };
+    }
+
+    /** Stand eines Bugs; alte Meldungen ohne Stand: „behoben“ zählt als bearbeitet. */
+    public static String work(BountyStore.Bug b) {
+        if (b.work != null && WORK.contains(b.work)) return b.work;
+        return b.status.equals("behoben") ? "erledigt" : "neu";
     }
 
     /**
@@ -464,10 +495,7 @@ public final class BugBounty implements Listener {
     public synchronized List<BountyStore.Bug> bugs(String filter) {
         List<BountyStore.Bug> out = new ArrayList<>();
         for (BountyStore.Bug b : bugs.values()) {
-            boolean open = b.status.equals("offen");
-            if (filter.equals("offen") && !open) continue;
-            if (filter.equals("bewertet") && open) continue;
-            out.add(b.copy());
+            if (matches(b, filter)) out.add(b.copy());
         }
         out.sort(Comparator.comparingInt((BountyStore.Bug b) -> b.id).reversed());
         return out;
@@ -480,9 +508,65 @@ public final class BugBounty implements Listener {
         return out;
     }
 
+    /**
+     * Filter der Admin-Liste: offen (nicht bewertet), bewertet, arbeit, erledigt, archiv, alle. Archivierte Meldungen
+     * stehen nur unter „Archiv“.
+     */
+    public static boolean matches(BountyStore.Bug b, String filter) {
+        String w = work(b);
+        if (filter.equals("archiv")) return w.equals("archiv");
+        if (w.equals("archiv")) return false;
+        boolean open = b.status.equals("offen");
+        return switch (filter) {
+            case "offen" -> open;
+            case "bewertet" -> !open;
+            case "arbeit", "erledigt" -> w.equals(filter);
+            default -> true;
+        };
+    }
+
+    public synchronized int count(String filter) {
+        int n = 0;
+        for (BountyStore.Bug b : bugs.values()) if (matches(b, filter)) n++;
+        return n;
+    }
+
+    /**
+     * Kategorie und Bearbeitungsstand ändern (ohne Bewertung, ohne Juwelen). category: feste Kategorie oder eigener Text
+     * (2 bis 32 Zeichen). Bearbeitet + schon als echter Fund bewertet = behoben, der Melder bekommt Bescheid.
+     */
+    public String manage(int id, String category, String work, String reviewer) {
+        String cat = category == null ? "" : category.replaceAll("[<>§&]", "").strip();
+        Category fixed = Category.find(cat);
+        if (fixed != null) cat = fixed.key;
+        else if (cat.length() < 2 || cat.length() > 32) return "Eigene Kategorie: 2 bis 32 Zeichen.";
+        if (!WORK.contains(work)) return "Unbekannter Stand: " + work;
+        BountyStore.Bug copy;
+        boolean tell = false;
+        synchronized (this) {
+            BountyStore.Bug b = bugs.get(id);
+            if (b == null) return "Bug #" + id + " gibt es nicht.";
+            b.category = cat;
+            b.work = work.equals("neu") ? "" : work;
+            if (work.equals("erledigt") && b.status.equals("bestaetigt")) {
+                b.status = "behoben";
+                b.reviewer = reviewer;
+                b.notified = false;
+                tell = true;
+            } else if (!work.equals("erledigt") && b.status.equals("behoben")) {
+                b.status = "bestaetigt";
+            }
+            copy = b.copy();
+        }
+        io.execute(() -> run(() -> store.updateBug(copy)));
+        Player p = tell ? Bukkit.getPlayer(copy.player) : null;
+        if (p != null) notifyRated(p, copy);
+        return null;
+    }
+
     public synchronized int openCount() {
         int n = 0;
-        for (BountyStore.Bug b : bugs.values()) if (b.status.equals("offen")) n++;
+        for (BountyStore.Bug b : bugs.values()) if (matches(b, "offen")) n++;
         return n;
     }
 
@@ -636,6 +720,7 @@ public final class BugBounty implements Listener {
             if (b == null) return "Bug #" + id + " gibt es nicht.";
             if (b.status.equals("offen")) return "Bug #" + id + " ist noch nicht bewertet.";
             b.status = "behoben";
+            b.work = "erledigt";
             b.reviewer = reviewer;
             b.notified = false;
             copy = b.copy();
@@ -837,7 +922,7 @@ public final class BugBounty implements Listener {
         w.println("Bug;Spieler;Zeit;Modus;Bereich;Ort;Art;Text;Status;Stufe;Juwelen;davon Bonus;Doppelt zu;Notiz;Diagnose");
         for (BountyStore.Bug b : bugs.values()) {
             w.println(b.id + ";" + csv(b.name) + ";" + df.format(new java.util.Date(b.created)) + ";" + csv(b.mode) + ";" + csv(areaLabel(b.area)) + ";"
-                    + csv(b.where) + ";" + csv(Category.of(b.category).label) + ";" + csv(b.text) + ";" + b.status + ";" + b.severity + ";" + b.reward + ";" + b.bonus + ";"
+                    + csv(b.where) + ";" + csv(Category.labelOf(b.category)) + ";" + csv(b.text) + ";" + b.status + ";" + b.severity + ";" + b.reward + ";" + b.bonus + ";"
                     + (b.dupOf > 0 ? b.dupOf : "") + ";" + csv(b.note) + ";" + csv(b.diag));
         }
         w.println();
@@ -889,10 +974,13 @@ public final class BugBounty implements Listener {
             b.reward = 1300;
             b.area = "survival";
             b.bonus = 300;
+            b.work = "arbeit";
+            b.category = "Kistenfehler";
             st.updateBug(b);
             BountyStore.Bug back = st.loadBugs().stream().filter(x -> x.id == id).findFirst().orElse(null);
             if (back == null || !back.severity.equals("deep") || back.reward != 1300) err.add("Bewertung nicht gespeichert");
             if (back != null && (!back.area.equals("survival") || back.bonus != 300)) err.add("Bereich/Bonus nicht gespeichert");
+            if (back != null && (!back.work.equals("arbeit") || !back.category.equals("Kistenfehler"))) err.add("Stand/eigene Kategorie nicht gespeichert");
             BountyStore.Credit c = new BountyStore.Credit();
             c.player = a;
             c.name = "Test";

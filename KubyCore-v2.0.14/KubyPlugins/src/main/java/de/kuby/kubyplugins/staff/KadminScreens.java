@@ -241,6 +241,7 @@ public final class KadminScreens {
         for (de.kuby.kubyplugins.beta.BountyStore.Bug bug : all.subList(pg * per, Math.min(all.size(), (pg + 1) * per))) {
             de.kuby.kubyplugins.beta.BugBounty.Category cat = de.kuby.kubyplugins.beta.BugBounty.Category.of(bug.category);
             de.kuby.kubyplugins.beta.BugBounty.Severity sev = de.kuby.kubyplugins.beta.BugBounty.Severity.of(bug.severity);
+            String work = de.kuby.kubyplugins.beta.BugBounty.work(bug);
             String value = bug.status.equals("offen") ? "offen" : bug.status.equals("behoben") ? "behoben" : sev == null ? bug.status : sev.label;
             TextColor vc = bug.status.equals("offen") ? GOLD_SOFT : bug.status.equals("behoben") ? GREEN : sev == null ? GRAY : TextColor.fromHexString(sev.color);
             Material icon = switch (cat) {
@@ -263,19 +264,36 @@ public final class KadminScreens {
             }, bug.where));
             btns.add(new Btn(bug.status.equals("offen") ? "Bewerten" : "Ändern", bug.status.equals("offen"), pl -> rateBug(pl, bug.id, filter, pg),
                     "Stufe wählen: Juwelen für " + bug.name));
-            rows.add(new Row(icon, "#" + bug.id + " " + bug.name + " · " + cat.label + " · " + bug.mode, GOLD_SOFT, bug.text,
+            String state = switch (work) {
+                case "arbeit" -> "◷ ";
+                case "erledigt" -> "✔ ";
+                case "archiv" -> "✖ ";
+                default -> "";
+            };
+            TextColor tc = switch (work) {
+                case "arbeit" -> TextColor.color(0x7FD3FF);
+                case "erledigt" -> GREEN;
+                case "archiv" -> GRAY;
+                default -> GOLD_SOFT;
+            };
+            rows.add(new Row(icon, state + "#" + bug.id + " " + bug.name + " · " + de.kuby.kubyplugins.beta.BugBounty.Category.labelOf(bug.category)
+                    + " · " + bug.mode, tc, bug.text,
                     value + (bug.reward > 0 ? " +" + bug.reward : ""), vc, btns, pl -> rateBug(pl, bug.id, filter, pg),
-                    bug.text + "\n" + bug.diag + (bug.note.isEmpty() ? "" : "\nNotiz: " + bug.note)));
+                    "Stand: " + de.kuby.kubyplugins.beta.BugBounty.workLabel(work) + "\n" + bug.text + "\n" + bug.diag
+                            + (bug.note.isEmpty() ? "" : "\nNotiz: " + bug.note)));
         }
         List<Btn> top = new ArrayList<>();
         top.add(new Btn("Offen (" + bb.openCount() + ")", false, pl -> bugs(pl, "offen", 0), "Noch nicht bewertet", filter.equals("offen")));
         top.add(new Btn("Bewertet", false, pl -> bugs(pl, "bewertet", 0), "Schon bewertet", filter.equals("bewertet")));
-        top.add(new Btn("Alle", false, pl -> bugs(pl, "alle", 0), "Alle Meldungen", filter.equals("alle")));
+        top.add(new Btn("In Arbeit (" + bb.count("arbeit") + ")", false, pl -> bugs(pl, "arbeit", 0), "Stand: in Bearbeitung", filter.equals("arbeit")));
+        top.add(new Btn("Bearbeitet", false, pl -> bugs(pl, "erledigt", 0), "Stand: bearbeitet", filter.equals("erledigt")));
+        top.add(new Btn("Archiv", false, pl -> bugs(pl, "archiv", 0), "Abgebrochen oder archiviert (steht nur hier)", filter.equals("archiv")));
+        top.add(new Btn("Alle", false, pl -> bugs(pl, "alle", 0), "Alle Meldungen außer Archiv", filter.equals("alle")));
         top.add(new Btn("Belohnungen", true, pl -> rewards(pl, 0), "Juwelen je Tester und offizieller Start"));
         show(p, new Page(KitData.Icon.SPIDER_EYE, "Bugs", all.size() + " Meldungen · Datenbank: " + bb.storeKind()
                 + (bb.live() ? " · Start erfolgt" : " · Auszahlung zum Start"), top, rows, pg, pages,
                 pg > 0 ? pl -> bugs(pl, filter, pg - 1) : null, pg + 1 < pages ? pl -> bugs(pl, filter, pg + 1) : null, pl -> feedback(pl, 0),
-                filter.equals("offen") ? "Keine offenen Bugs." : "Keine Meldungen."));
+                filter.equals("offen") ? "Keine offenen Bugs." : filter.equals("archiv") ? "Archiv ist leer." : "Keine Meldungen."));
     }
 
     /** Bewerten: Stufe (mit Juwelen), bei Doppelt die Nummer des ersten Funds, Notiz für den Melder. */
@@ -295,7 +313,8 @@ public final class KadminScreens {
         head.box(0, 0, W, h, KitData.Box.CASINO);
         head.icon(10, 4, KitData.Icon.SPIDER_EYE, true);
         head.text(47, 9, Canvas.fit("Bug #" + bug.id + " von " + bug.name, true, W - 57), GOLD, true);
-        head.text(47, 22, Canvas.fit(cat.label + " · " + bug.mode + " · " + ago(bug.created) + " · Vorschlag: " + cat.suggest, false, W - 57), GRAY, false);
+        head.text(47, 22, Canvas.fit(de.kuby.kubyplugins.beta.BugBounty.Category.labelOf(bug.category) + " · " + bug.mode + " · " + ago(bug.created)
+                + " · " + de.kuby.kubyplugins.beta.BugBounty.workLabel(de.kuby.kubyplugins.beta.BugBounty.work(bug)), false, W - 57), GRAY, false);
         int y = 38;
         for (int i = 0; i < Math.min(8, lines.size()); i++, y += 10) head.text(12, y, lines.get(i), LIGHT, false);
         y += 2;
@@ -305,7 +324,30 @@ public final class KadminScreens {
             opts.add(io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput.OptionEntry.create(s.key,
                     Msg.parse("<" + s.color + ">" + s.label + " <gray>· " + bb.reward(s) + " Juwelen"), s.key.equals(preset)));
         }
+        // Kategorie (14.12.2026): feste Kategorie wählen oder eine eigene eintragen; Stand der Bearbeitung
+        de.kuby.kubyplugins.beta.BugBounty.Category fixedCat = de.kuby.kubyplugins.beta.BugBounty.Category.find(bug.category);
+        List<io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput.OptionEntry> cats = new ArrayList<>();
+        for (de.kuby.kubyplugins.beta.BugBounty.Category k : de.kuby.kubyplugins.beta.BugBounty.Category.values())
+            cats.add(io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput.OptionEntry.create(k.key, Msg.parse("<white>" + k.label), k == fixedCat));
+        cats.add(io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput.OptionEntry.create("eigene",
+                Msg.parse("<#F4D46A>Eigene Kategorie (Feld darunter)"), fixedCat == null));
+        String work = de.kuby.kubyplugins.beta.BugBounty.work(bug);
+        List<io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput.OptionEntry> works = new ArrayList<>();
+        for (String w : de.kuby.kubyplugins.beta.BugBounty.WORK) {
+            String col = switch (w) {
+                case "arbeit" -> "#7FD3FF";
+                case "erledigt" -> "#6BF07A";
+                case "archiv" -> "#ACA48E";
+                default -> "#F4D46A";
+            };
+            works.add(io.papermc.paper.registry.data.dialog.input.SingleOptionDialogInput.OptionEntry.create(w,
+                    Msg.parse("<" + col + ">" + de.kuby.kubyplugins.beta.BugBounty.workLabel(w)), w.equals(work)));
+        }
         List<DialogInput> inputs = List.of(
+                DialogInput.singleOption("kategorie", Msg.parse("<#F4D46A>Kategorie"), cats).width(360).build(),
+                DialogInput.text("eigene", Msg.parse("<#ACA48E>Eigene Kategorie (2 bis 32 Zeichen)")).width(360).maxLength(32)
+                        .initial(fixedCat == null ? bug.category : "").build(),
+                DialogInput.singleOption("stand", Msg.parse("<#F4D46A>Stand"), works).width(360).build(),
                 DialogInput.singleOption("stufe", Msg.parse("<#F4D46A>Stufe"), opts).width(360).build(),
                 DialogInput.text("doppelt", Msg.parse("<#ACA48E>Bei Doppelt: Nummer des ersten Funds")).width(360).maxLength(8)
                         .initial(bug.dupOf > 0 ? String.valueOf(bug.dupOf) : bug.diag.contains("ähnlich wie #") ? bug.diag.replaceAll(".*ähnlich wie #(\\d+).*", "$1") : "").build(),
@@ -319,25 +361,40 @@ public final class KadminScreens {
                 return;
             }
             String e = bb.rate(id, s, (int) num(response.getText("doppelt"), 0), response.getText("notiz"), pl.getName());
+            if (e == null) e = bb.manage(id, chosenCategory(response.getText("kategorie"), response.getText("eigene")), response.getText("stand"), pl.getName());
             if (e != null) err(pl, e);
             else ok(pl, "Bug #" + id + ": " + s.label + " (" + bb.bug(id).reward + " Juwelen)");
             bugs(pl, filter, page);
         }, ONCE);
-        DialogAction fixed = DialogAction.customClick((response, audience) -> {
+        DialogAction manage = DialogAction.customClick((response, audience) -> {
             if (!(audience instanceof Player pl)) return;
-            String e = bb.fixed(id, pl.getName());
-            if (e != null) err(pl, e);
-            else ok(pl, "Bug #" + id + " ist behoben.");
+            String e = bb.manage(id, chosenCategory(response.getText("kategorie"), response.getText("eigene")), response.getText("stand"), pl.getName());
+            if (e != null) {
+                err(pl, e);
+                rateBug(pl, id, filter, page);
+                return;
+            }
+            var nb = bb.bug(id);
+            ok(pl, "Bug #" + id + ": " + de.kuby.kubyplugins.beta.BugBounty.Category.labelOf(nb.category) + " · "
+                    + de.kuby.kubyplugins.beta.BugBounty.workLabel(de.kuby.kubyplugins.beta.BugBounty.work(nb)));
             bugs(pl, filter, page);
         }, ONCE);
         DialogAction back = DialogAction.customClick((response, audience) -> {
             if (audience instanceof Player pl) bugs(pl, filter, page);
         }, ONCE);
         List<ActionButton> buttons = new ArrayList<>();
-        buttons.add(ActionButton.create(Msg.parse("<#F4D46A><b>Speichern</b>"), Msg.parse("<gray>Bewertung speichern, Melder bekommt Bescheid"), 110, save));
-        if (!bug.status.equals("offen")) buttons.add(ActionButton.create(Msg.parse("<#6BF07A>Behoben ✔"), Msg.parse("<gray>Als behoben markieren"), 110, fixed));
-        buttons.add(ActionButton.create(Msg.parse("<#ACA48E>‹ Zurück"), null, 110, back));
+        buttons.add(ActionButton.create(Msg.parse("<#6BF07A><b>Kategorie & Stand</b>"),
+                Msg.parse("<gray>Nur Kategorie und Stand speichern, ohne Bewertung und ohne Juwelen"), 120, manage));
+        buttons.add(ActionButton.create(Msg.parse("<#F4D46A><b>Bewerten</b>"),
+                Msg.parse("<gray>Stufe, Kategorie und Stand speichern, Melder bekommt Bescheid und Juwelen"), 120, save));
+        buttons.add(ActionButton.create(Msg.parse("<#ACA48E>‹ Zurück"), null, 120, back));
         UiDialog.open(p, UiDialog.dialog(p, head, inputs, buttons, buttons.size()));
+    }
+
+    /** Gewählte Kategorie aus dem Fenster: bei „Eigene Kategorie“ der Text aus dem Feld, sonst die feste Kategorie. */
+    public static String chosenCategory(String choice, String own) {
+        if ("eigene".equals(choice)) return own == null ? "" : own.strip();
+        return choice == null ? "sonstiges" : choice;
     }
 
     /** Beta-Belohnungen: Summen je Tester, offizieller Start, Gutschrift von Hand. */
