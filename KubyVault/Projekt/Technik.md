@@ -1,7 +1,7 @@
 # Technik
 Zurück: [[🏠 Start]]
 
-- **Server:** Paper 1.21.11, Java 21, Bedrock über Geyser/Floodgate (für die Beta nicht wichtig).
+- **Server:** Paper 1.21.11, Java 21, **Java-only** seit 14.12.2026 (Geyser/Floodgate entfernt wegen Simple Voice Chat, siehe [[Bedrock]]).
 - **Eigene Plugins:** KubyCore 2.0.14 (Pflicht, ~330 Java-Dateien) + Addons KubySurvival, KubySkyblock, KubySMP,
   KubyJR, KubyScoreboard. Ordner auf dem Server: `plugins/KubyCore/`.
 - **Fremd-Plugins:** empfohlen LuckPerms; optional DiscordSRV, NuVotifier, WorldEdit. Bewusst **nicht**: Essentials,

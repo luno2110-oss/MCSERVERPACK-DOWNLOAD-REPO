@@ -55,6 +55,11 @@ Standard-Truhen-Menüs erstellen). **Nicht zu wiederholter Stil – variieren.**
 ## Neue Referenzen
 Luca hat neue Referenzen, die er zeigen möchte – nach der Beta-Vorbereitung. Ablegen unter [[Referenzen]].
 
+## Java und Bedrock wieder verbinden, mit Simple Voice Chat (14.12.2026, Zukunft)
+Luca: Der Server ist erstmal Java-only (Geyser/Floodgate entfernt), weil wir Simple Voice Chat nutzen und keine
+Komplikationen wollen. In Zukunft eine Verbindung beider Seiten ansteuern, zusammen mit Simple Voice Chat und dem
+Server. Offen: wie Geyser und Voice Chat nebeneinander laufen (exaroton hat nur einen UDP-Port). Siehe [[Bedrock]].
+
 ## Weiter offen (älter)
 Beta-Willkommen + Rundgang im Aufgabenbereich, Einführung, Cosmetics überarbeiten, Scrollbalken mit Funken,
 Kisten-Animationen, Dungeons (Survival), Menü-Icon Beta-Kappe.

@@ -11,3 +11,6 @@ Zurück: [[🏠 Start]]
   Voice Chat und Geyser schließen sich aus → Luca: „Voice Chat statt Bedrock“. Geyser und Floodgate liegen in
   `/plugins-deaktiviert/` (nicht gelöscht). **Bedrock-Spieler können derzeit nicht joinen**, kein Live-Server für
   Bedrock-Tests. Plugins: 10, alle 6 Kuby-Plugins aktiv.
+- 14.12. (später): Luca: **Geyser und Floodgate sind entfernt, der Server ist jetzt Java-only**, damit Simple Voice
+  Chat ohne Komplikationen läuft. Beim Deploy das Bedrock-Pack weglassen (der Skill lädt es nur, wenn
+  `plugins/Geyser-Spigot/` existiert; sonst `--no-bedrock`). Bedrock-Rückkehr später mit Voice Chat: [[Bedrock]].
