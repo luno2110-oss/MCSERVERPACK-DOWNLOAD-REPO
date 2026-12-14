@@ -207,6 +207,9 @@ public final class ModeService {
         if (busy(p)) return "Du kannst den Modus gerade nicht wechseln.";
 
         plugin.edit().forget(p);
+        // offene Fenster zuerst schließen (Bug-Suche 14.12.2026): Endertruhe, Rucksack oder Totenkiste speichern beim
+        // Schließen, sonst landete ihr Inhalt nach dem Wechsel im neuen Modus; das Item am Mauszeiger kommt ins Inventar
+        p.closeInventory();
         capture(p, from);
         current.put(id, target);
         apply(p, target);
