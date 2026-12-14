@@ -20,22 +20,15 @@ versionen:
       - name: "Schutz"
         farbe: rot
         punkte:
-          - "Grundstücke und Inseln schützen auch Kisten-Loren, Kisten-Boote, Dorfbewohner und Golems"
-          - "Totenkisten auf fremden Grundstücken lassen sich nicht mehr aufschlagen"
-          - "Kistenläden überstehen Creeper, TNT und Feuer"
-      - name: "Verkaufen und Geld"
-        farbe: gold
-        punkte:
-          - "/sell all verkauft keine Werkzeuge, Waffen, Rüstung und Einzelstücke mehr"
-          - "Tagespot, Börse und Juwelenshop-Geschenke bleiben im richtigen Spielmodus"
-          - "Vote-Coins, Tagesbelohnung und Quiz-Gewinn gehen in der Lobby nicht mehr verloren"
-          - "Raid-Versicherung bewertet Kisten mit allen Items richtig"
+          - "Grundstücke und Inseln schützen Kisten-Loren, Boote und Dorfbewohner"
+          - "Totenkisten und Kistenläden sind sicher vor Dieben und Explosionen"
       - name: "Behoben"
         farbe: gruen
         punkte:
-          - "/home, /tpa und Warps bringen dich nicht mehr in die Welt eines anderen Modus"
-          - "/oneblock und Kopfgelder gibt es nur noch in ihrem Modus"
-          - "Rucksack, Markt-Rückgabe und Fisch-Markt: nichts geht mehr verloren"
+          - "/sell all verkauft keine Ausrüstung und Einzelstücke mehr"
+          - "Geld, Schlüssel und Anteile bleiben im richtigen Spielmodus"
+          - "Belohnungen in der Lobby gehen nicht mehr verloren"
+          - "Teleporte führen nicht mehr in fremde Spielmodi"
   - id: "2026-12-14i"
     datum: "14.12.2026"
     titel: "Verkaufs-Bonus im neuen Look"
