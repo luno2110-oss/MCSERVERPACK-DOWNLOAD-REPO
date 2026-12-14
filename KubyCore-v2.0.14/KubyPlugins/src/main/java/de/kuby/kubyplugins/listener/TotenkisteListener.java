@@ -62,6 +62,7 @@ public final class TotenkisteListener implements Listener {
                 return;
             }
             e.setDropItems(false);
+            closeViewers(b);
             List<ItemStack> items = plugin.totenkisten().emptyAll(b);
             plugin.totenkisten().remove(b);
             for (ItemStack it : items) {
@@ -100,8 +101,24 @@ public final class TotenkisteListener implements Listener {
         });
     }
 
+    /**
+     * Schließt die Kiste bei allen, die sie gerade offen haben (ihr Stand wird dabei gespeichert). Bug-Suche 14.12.2026:
+     * baute der Besitzer die Kiste ab, während ein anderer hineinsah, konnte der die Items noch nehmen (doppelt); starb
+     * der Besitzer, überschrieb das Schließen beim anderen die eingelagerten Todes-Items (weg).
+     */
+    private void closeViewers(Box b) {
+        for (Player o : org.bukkit.Bukkit.getOnlinePlayers()) {
+            Inventory top = o.getOpenInventory().getTopInventory();
+            if (top.getHolder(false) instanceof TotenkisteService.Holder h && h.key.equals(b.key())) {
+                plugin.totenkisten().save(b, top);
+                o.closeInventory();
+            }
+        }
+    }
+
     /** Entfernt die Kiste und lässt den Inhalt auf den Boden fallen. */
     private void dropBox(Box b, Block block) {
+        closeViewers(b);
         List<ItemStack> items = plugin.totenkisten().emptyAll(b);
         plugin.totenkisten().remove(b);
         block.setType(Material.AIR, false);
@@ -196,6 +213,7 @@ public final class TotenkisteListener implements Listener {
         if (b == null) return;
         // die Drops, nicht das Inventar: so fehlen Items mit Fluch des Verschwindens und alles, was andere Plugins
         // schon entfernt haben (früher kamen diese Items doppelt oder trotz Fluch in die Kiste)
+        closeViewers(b);
         List<ItemStack> left = plugin.totenkisten().depositDeath(b, e.getDrops().toArray(new ItemStack[0]));
         e.getDrops().clear();
         e.getDrops().addAll(left);
