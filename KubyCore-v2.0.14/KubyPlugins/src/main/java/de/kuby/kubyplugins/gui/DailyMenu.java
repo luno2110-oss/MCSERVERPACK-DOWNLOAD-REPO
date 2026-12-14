@@ -90,7 +90,10 @@ public final class DailyMenu extends GuiMenu {
             Msg.send(p, "<red>Heute schon abgeholt.");
         } else {
             long reward = Math.round(plugin.daily().rewardFor(day) * plugin.booster().multiplier());
-            plugin.economy().deposit(p.getUniqueId(), reward);
+            // in der Lobby nach Survival wie die Schlüssel (Bug-Suche 14.12.2026: landete im nutzlosen Lobby-Konto)
+            String payMode = plugin.modes().modeOf(p.getUniqueId());
+            if (de.kuby.kubyplugins.service.ModeService.HUB.equals(payMode)) payMode = de.kuby.kubyplugins.service.ModeService.SURVIVAL;
+            plugin.modes().depositIn(p.getUniqueId(), payMode, reward);
             if (day % 10 == 0) {
                 plugin.jewels().add(p.getUniqueId(), 25);
                 Msg.send(p, "<aqua>Meilenstein-Bonus: +25 Juwelen!");

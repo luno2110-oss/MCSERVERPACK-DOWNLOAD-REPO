@@ -264,7 +264,10 @@ public final class QuizService {
                 long prize = Math.round(q.reward() * mu);
                 current = null;
                 stopTicker();
-                plugin.economy().deposit(p.getUniqueId(), prize);
+                // in der Lobby nach Survival (Bug-Suche 14.12.2026: landete im nutzlosen Lobby-Konto)
+                String payMode = plugin.modes().modeOf(p.getUniqueId());
+                if (ModeService.HUB.equals(payMode)) payMode = ModeService.SURVIVAL;
+                plugin.modes().depositIn(p.getUniqueId(), payMode, prize);
                 Sfx.play(plugin, p, Sfx.Kind.COIN);
                 plugin.notifications().send("chat.quiz", "<gold>" + Msg.escape(p.getName())
                         + " <gray>hat das Quiz in <white>" + String.format(Locale.GERMANY, "%.1f", secs) + " s</white> gelöst: <#7CF57C><b>x"
