@@ -412,6 +412,36 @@ public final class ChestShopService implements Listener {
         Msg.send(p, "<gray>Laden aufgelöst." + (p.getUniqueId().equals(s.owner) ? " Die Kasse ist auf deinem Konto." : ""));
     }
 
+    /**
+     * Explosionen (Creeper, TNT, Betten im Nether) außerhalb von Grundstücken sprengten Ladenkiste oder Schild weg: die
+     * Ware lag für jeden auf dem Boden, die Kasse hing an einem Laden ohne Schild (Bug-Suche 14.12.2026).
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onEntityExplode(org.bukkit.event.entity.EntityExplodeEvent e) {
+        e.blockList().removeIf(this::shopPart);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBlockExplode(org.bukkit.event.block.BlockExplodeEvent e) {
+        e.blockList().removeIf(this::shopPart);
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onBurn(org.bukkit.event.block.BlockBurnEvent e) {
+        if (shopPart(e.getBlock())) e.setCancelled(true);
+    }
+
+    /** Schild, Kiste oder der Block, an dem das Schild hängt. */
+    private synchronized boolean shopPart(Block b) {
+        if (atSign(b) != null || (shopContainer(b) && atContainer(b) != null)) return true;
+        for (Shop s : bySign.values()) {
+            // nur Schilder direkt daneben ansehen (lädt keine fernen Chunks)
+            if (s.sign.getWorld() == b.getWorld() && s.sign.distanceSquared(b.getLocation()) <= 3
+                    && attached(s.sign.getBlock()).equals(b)) return true;
+        }
+        return false;
+    }
+
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onOpen(InventoryOpenEvent e) {
         if (!(e.getPlayer() instanceof Player p)) return;
