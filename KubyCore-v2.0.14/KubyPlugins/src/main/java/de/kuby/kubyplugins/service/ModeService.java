@@ -44,6 +44,10 @@ public final class ModeService {
     private final Map<UUID, String> current = new HashMap<>();
     private final Map<UUID, Map<String, Snap>> snaps = new HashMap<>();
     private final List<ModeData> extras = new ArrayList<>();
+    /** Letzter Ort je Spieler und Modus (Bug-Meldung 14.12.2026: „Spieler sollen immer an ihrem letzten Ort spawnen“). */
+    private final Map<UUID, Map<String, String>> lastLocs = new HashMap<>();
+    /** Spieler, die beim letzten Betreten an ihren letzten Ort gesetzt wurden (Skyblock schickt sie dann nicht nach Hause). */
+    private final java.util.Set<UUID> atLastLocation = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public ModeService(KubyPlugins plugin) {
         this.plugin = plugin;
@@ -125,6 +129,50 @@ public final class ModeService {
         return false;
     }
 
+    // ---------- Letzter Ort ----------
+
+    private boolean lastLocationOn() {
+        return plugin.getConfig().getBoolean("modes.letzter-ort", true);
+    }
+
+    /** Gehört die Welt zu diesem Modus (Oberwelt, Spawnwelt, Nether/End wie smp_nether)? */
+    public boolean belongsTo(String mode, World w) {
+        if (w == null) return false;
+        String n = w.getName(), base = worldOf(mode);
+        return isWorldOf(mode, w) || n.equals(spawnWorldOf(mode)) || n.startsWith(base + "_");
+    }
+
+    /** Welt eines anderen Modus (oder der Lobby), in der dieser Modus nichts verloren hat? */
+    private boolean foreign(String mode, World w) {
+        if (w == null || belongsTo(mode, w)) return false;
+        for (String m : List.of(HUB, SMP, SURVIVAL, SKYBLOCK)) if (!m.equals(mode) && belongsTo(m, w)) return true;
+        return false;
+    }
+
+    /** Merkt den Ort des Spielers für den Modus (nicht in der Lobby, nicht tot, nicht in fremden Welten). */
+    private void remember(Player p, String mode) {
+        if (HUB.equals(mode) || p.isDead() || foreign(mode, p.getWorld())) return;
+        lastLocs.computeIfAbsent(p.getUniqueId(), k -> new HashMap<>()).put(mode, Locs.serialize(p.getLocation()));
+    }
+
+    /** Letzter Ort im Modus, wenn die Welt geladen und der Platz noch frei ist, sonst null. */
+    public synchronized Location lastLocation(UUID id, String mode) {
+        if (HUB.equals(mode) || !lastLocationOn()) return null;
+        String raw = lastLocs.getOrDefault(id, Map.of()).get(mode);
+        Location l = raw == null ? null : Locs.parse(raw);
+        if (l == null || l.getWorld() == null || foreign(mode, l.getWorld())) return null;
+        var feet = l.getBlock();
+        var head = feet.getRelative(org.bukkit.block.BlockFace.UP);
+        if (!feet.isPassable() || !head.isPassable() || feet.getType() == org.bukkit.Material.LAVA || head.getType() == org.bukkit.Material.LAVA)
+            return null;
+        return l;
+    }
+
+    /** Wurde der Spieler beim letzten Betreten an seinen letzten Ort gesetzt? */
+    public boolean placedAtLastLocation(UUID id) {
+        return atLastLocation.contains(id);
+    }
+
     public synchronized String modeOf(UUID id) {
         return current.getOrDefault(id, HUB);
     }
@@ -150,6 +198,12 @@ public final class ModeService {
         current.put(id, target);
         apply(p, target);
         if (HUB.equals(from)) plugin.visibility().clear(p);
+        // zurück an den letzten Ort in diesem Modus (Bug-Meldung 14.12.2026), sonst an den Spawn
+        Location last = lastLocation(id, target);
+        if (last != null) {
+            loc = last;
+            atLastLocation.add(id);
+        } else atLastLocation.remove(id);
         Location before = p.getLocation();
         de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(loc);
         plugin.teleportFx().play(p, before);
@@ -336,8 +390,17 @@ public final class ModeService {
             save();
         }
         apply(p, mode);
-        Location loc = spawnOf(mode);
-        if (loc != null) de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(loc);
+        // Bug-Meldung 14.12.2026: an den letzten Ort statt an den Spawn. Steht der Spieler schon in einer Welt seines
+        // Modus (dort hat er ausgeloggt), bleibt er stehen; sonst sein gemerkter Ort im Modus, sonst der Spawn.
+        atLastLocation.remove(id);
+        if (!HUB.equals(mode) && lastLocationOn() && belongsTo(mode, p.getWorld()) && !isSpawnWorld(p.getWorld().getName())) {
+            atLastLocation.add(id);
+        } else {
+            Location last = lastLocation(id, mode);
+            Location loc = last != null ? last : spawnOf(mode);
+            if (last != null) atLastLocation.add(id);
+            if (loc != null) de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(loc);
+        }
         if (HUB.equals(mode)) plugin.hubSettings().welcome(p);
         fireEnter(mode, p);
     }
@@ -363,6 +426,7 @@ public final class ModeService {
 
     private void capture(Player p, String mode) {
         UUID id = p.getUniqueId();
+        remember(p, mode);
         var st = plugin.stats().get(id);
         ItemStack[] inv = p.getInventory().getContents().clone();
         for (int i = 0; i < inv.length; i++) {
@@ -426,6 +490,10 @@ public final class ModeService {
             UUID id = UUID.fromString(key);
             String cur = yml.getString(key + ".current");
             if (cur != null) current.put(id, cur);
+            ConfigurationSection orte = yml.getConfigurationSection(key + ".orte");
+            if (orte != null) for (String m : orte.getKeys(false)) {
+                lastLocs.computeIfAbsent(id, k -> new HashMap<>()).put(m, orte.getString(m));
+            }
             ConfigurationSection sec = yml.getConfigurationSection(key);
             if (sec == null) continue;
             for (String mode : sec.getKeys(false)) {
@@ -476,6 +544,7 @@ public final class ModeService {
     public synchronized void save() {
         YamlConfiguration out = new YamlConfiguration();
         current.forEach((id, mode) -> out.set(id + ".current", mode));
+        lastLocs.forEach((id, byMode) -> byMode.forEach((mode, l) -> out.set(id + ".orte." + mode, l)));
         snaps.forEach((id, byMode) -> byMode.forEach((mode, s) -> writeSnap(out, id + "." + mode, s)));
         try {
             plugin.getDataFolder().mkdirs();

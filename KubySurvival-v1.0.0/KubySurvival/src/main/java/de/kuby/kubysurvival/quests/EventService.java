@@ -924,7 +924,7 @@ public final class EventService {
                 while (rest > 0) {
                     ItemStack st = new ItemStack(m, Math.min(rest, m.getMaxStackSize()));
                     rest -= st.getAmount();
-                    p.getInventory().addItem(st).values().forEach(x -> p.getWorld().dropItemNaturally(p.getLocation(), x));
+                    core.abholbox().give(p, st);
                 }
             }
             case "KEY" -> {

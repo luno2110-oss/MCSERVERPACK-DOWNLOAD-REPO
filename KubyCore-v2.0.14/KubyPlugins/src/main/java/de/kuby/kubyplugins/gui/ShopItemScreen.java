@@ -177,7 +177,7 @@ public final class ShopItemScreen {
                 pg > 0 ? go(pl -> reopen(pl, sec, title, query, pgf - 1)) : null,
                 pg < pages - 1 ? go(pl -> reopen(pl, sec, title, query, pgf + 1)) : null,
                 go(pl -> plugin.prompts().ask(pl, "Name, ID, Material oder Nummer eingeben:", text -> search(pl, text))),
-                go(pl -> new ShopStorageMenu(plugin, 0).open(pl)),
+                go(pl -> new AbholboxMenu(plugin).open(pl)),
                 go(pl -> SellMenu.open(plugin, pl)), extraLabel, extra)), 330);
     }
 
@@ -203,11 +203,13 @@ public final class ShopItemScreen {
         // OP-Werkzeuge (Bohrer, Sell-Äxte …) kommen als echtes Werkzeug mit Fähigkeit in die Abholbox
         ItemStack stack = it.special() != null && plugin.tools() != null ? plugin.tools().create(it.special(), it.amount()) : null;
         if (stack == null) stack = new ItemStack(it.material(), it.amount());
-        if (!plugin.shopStorage().add(id, stack)) {
+        int stacks = (stack.getAmount() + Math.max(1, stack.getMaxStackSize()) - 1) / Math.max(1, stack.getMaxStackSize());
+        if (!plugin.abholbox().hasRoom(id, stacks)) {
             if (dl) plugin.jewels().add(id, price);
             else plugin.economy().deposit(id, price);
-            return "Die Abholbox ist voll. Hol Items ab oder schalte eine Seite frei.";
+            return "Die Abholbox ist voll. Hol Items ab oder schalte eine Seite frei (XP oder Juwelen).";
         }
+        plugin.abholbox().add(id, stack);
         if (wk) plugin.shop().markBought(id, it.id());
         if (!wk && !dl) plugin.investments().recordSale(it.id(), it.amount(), price);
         if (dl) plugin.shop().markDailyBought(id, it.id());

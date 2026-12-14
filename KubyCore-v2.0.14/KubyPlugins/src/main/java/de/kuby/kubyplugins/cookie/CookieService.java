@@ -415,9 +415,7 @@ public final class CookieService implements Listener {
             }
         } else {
             org.bukkit.inventory.ItemStack it = new org.bukkit.inventory.ItemStack(o.icon(), o.amount());
-            for (org.bukkit.inventory.ItemStack rest : p.getInventory().addItem(it).values()) {
-                p.getWorld().dropItemNaturally(p.getLocation(), rest);
-            }
+            plugin.abholbox().give(p, it);
         }
         dirty = true;
         return null;

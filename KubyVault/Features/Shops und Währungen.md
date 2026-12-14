@@ -36,3 +36,12 @@ Juwelen-Maßstab Luca: **1.000 Juwelen = 10 €**.
 - JUWELENSHOP SURVIVAL / SMP; Releases „Referenzen2“, „Referenz2“ (34 Bilder Survival-Shop).
 
 Verwandt: [[Ränge und Kits]] · [[Kisten]] · [[Battlepass und Skypass]]
+
+## Verkaufen und Abholbox (14.12.2026)
+
+- **Alles verkaufbar:** Preis je Stück aus `SellService.pieceValue`: `worth` in der Config › Shop-Kurs × `sell.anteil-shop`
+  (0,35, folgt der Börse) › Grundwerte im Code (`SellService.BASE`) › Rezept › Seltenheit. Admin-Items nie. Verkäufe
+  drücken über `trading().demandMaterial` den Kurs und damit den Shop-Preis.
+- **Eine Abholbox:** `AbholboxService` (Inhalt je Modus, Seiten für alle Modi in `abholbox_seiten.yml`). Die alte
+  Shop-Abholbox (`ShopStorageService`) leert sich beim ersten Zugriff hinein. `abholbox().give(p, items)` = Inventar
+  zuerst, Rest in die Box, nie auf den Boden. Seiten 2–5 für XP oder Juwelen.

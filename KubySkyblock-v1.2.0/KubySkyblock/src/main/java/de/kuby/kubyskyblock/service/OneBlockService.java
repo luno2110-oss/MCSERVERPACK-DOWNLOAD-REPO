@@ -603,7 +603,7 @@ public final class OneBlockService {
         else for (ItemStack d : drops) give.add(d.clone());
         boolean doubled = pr != null && rnd.nextDouble() < frac(Upgrade.BEUTE, pr.level(Upgrade.BEUTE)) * 0.4 + extra(Upgrade.BEUTE, pr.level(Upgrade.BEUTE)) * 0.3;
         if (doubled) for (ItemStack d : new ArrayList<>(give)) give.add(d.clone());
-        for (ItemStack d : give) p.getInventory().addItem(d).values().forEach(r -> p.getWorld().dropItem(p.getLocation(), r));
+        for (ItemStack d : give) core.abholbox().give(p, d);
         double money = addon.getConfig().getLong("oneblock.money", 5) * (1 + (pr == null ? 0 : frac(Upgrade.GELD, pr.level(Upgrade.GELD)) + extra(Upgrade.GELD, pr.level(Upgrade.GELD))));
         double xp = addon.getConfig().getLong("oneblock.xp", 3) * (1 + (pr == null ? 0 : frac(Upgrade.XP, pr.level(Upgrade.XP)) + extra(Upgrade.XP, pr.level(Upgrade.XP))));
         long coins = Math.round(money), xpl = Math.round(xp);

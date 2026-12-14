@@ -86,7 +86,7 @@ public final class TokenOffers {
             }));
             out.add(new Offer("Rucksack", Material.LEATHER, "Rucksack-Item holen", "Rechtsklick damit öffnet ihn", 0, "gratis",
                     true, p -> {
-                p.getInventory().addItem(bp.item()).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
+                addon.core().abholbox().give(p, bp.item());
                 Msg.send(p, "<green>Rucksack-Item ist in deinem Inventar.");
                 return null;
             }));
@@ -204,7 +204,7 @@ public final class TokenOffers {
                 while (rest > 0) {
                     ItemStack give = new ItemStack(m, Math.min(rest, m.getMaxStackSize()));
                     rest -= give.getAmount();
-                    p.getInventory().addItem(give).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
+                    addon.core().abholbox().give(p, give);
                 }
                 bought(p, name);
                 return null;

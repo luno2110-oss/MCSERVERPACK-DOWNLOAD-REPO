@@ -9,10 +9,11 @@ import org.bukkit.inventory.ItemStack;
 import java.io.File;
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Abholbox des Shops: gekaufte Items landen hier. 3 Seiten à 27 Plätzen, Seite 1 ist frei, die anderen gibt es für XP. */
+/** ALT (bis 14.12.2026): Abholbox des Shops, zieht in die eine Abholbox (AbholboxService) um. 3 Seiten à 27 Plätzen, Seite 1 ist frei, die anderen gibt es für XP. */
 public final class ShopStorageService implements ModeData {
 
     public static final int PAGE = 27;
@@ -79,6 +80,19 @@ public final class ShopStorageService implements ModeData {
             }
         }
         return false;
+    }
+
+    /** Leert die alte Shop-Abholbox eines Spielers und gibt den Inhalt zurück (Umzug in die eine Abholbox). */
+    public synchronized List<ItemStack> drain(UUID id) {
+        ItemStack[] b = boxes.get(id);
+        if (b == null) return List.of();
+        List<ItemStack> out = new java.util.ArrayList<>();
+        for (int i = 0; i < b.length; i++) {
+            if (b[i] != null) out.add(b[i]);
+            b[i] = null;
+        }
+        if (!out.isEmpty()) save();
+        return out;
     }
 
     /** XP-Preis für die Seite (1-basiert). */

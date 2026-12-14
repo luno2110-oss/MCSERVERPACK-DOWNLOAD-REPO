@@ -82,23 +82,51 @@ public final class Teleports {
     }
 
     public static void randomTeleport(KubyPlugins plugin, Player player) {
-        World world = Bukkit.getWorld(plugin.modes().worldOf(plugin.modes().modeOf(player.getUniqueId())));
+        World world = rtpWorld(plugin, player);
         if (world == null) {
             Msg.send(player, "<red>Welt nicht gefunden.");
             return;
         }
-        int radius = plugin.getConfig().getInt("rtp.radius", 5000);
-
-        for (int attempt = 0; attempt < 10; attempt++) {
+        boolean nether = world.getEnvironment() == World.Environment.NETHER, end = world.getEnvironment() == World.Environment.THE_END;
+        int radius = nether ? plugin.getConfig().getInt("rtp.nether-radius", 1000)
+                : end ? plugin.getConfig().getInt("rtp.end-radius", 1500) : plugin.getConfig().getInt("rtp.radius", 5000);
+        int tries = end ? 30 : nether ? 20 : 10;
+        for (int attempt = 0; attempt < tries; attempt++) {
             int x = ThreadLocalRandom.current().nextInt(-radius, radius);
             int z = ThreadLocalRandom.current().nextInt(-radius, radius);
-            Location loc = findSafe(world, x, z);
+            Location loc = nether ? findSafeNether(world, x, z) : findSafe(world, x, z);
             if (loc != null) {
                 delayed(plugin, player, loc, "Zufallsort");
                 return;
             }
         }
         Msg.send(player, "<red>Kein sicherer Ort gefunden, versuch es nochmal.");
+    }
+
+    /**
+     * Welt für /rtp (Bug-Meldung 14.12.2026: im Nether landete man in der Oberwelt): steht der Spieler im Nether oder End
+     * seines Modus (Weltname beginnt mit der Modus-Welt, z. B. smp_nether), bleibt er in dieser Dimension. Sonst die
+     * Oberwelt des Modus.
+     */
+    public static World rtpWorld(KubyPlugins plugin, Player player) {
+        String base = plugin.modes().worldOf(plugin.modes().modeOf(player.getUniqueId()));
+        World here = player.getWorld();
+        if (here.getEnvironment() != World.Environment.NORMAL && here.getName().startsWith(base)) return here;
+        return Bukkit.getWorld(base);
+    }
+
+    /** Nether: von oben nach unten unter der Decke suchen, Füße und Kopf frei, fester Boden ohne Lava, Magma oder Feuer. */
+    static Location findSafeNether(World world, int x, int z) {
+        world.getChunkAt(new Location(world, x, 64, z)).load(true);
+        int top = Math.min(world.getMaxHeight(), 127) - 3;
+        for (int y = top; y > world.getMinHeight() + 5; y--) {
+            Material feet = world.getType(x, y, z), head = world.getType(x, y + 1, z), ground = world.getType(x, y - 1, z);
+            if (!feet.isAir() || !head.isAir()) continue;
+            if (!ground.isSolid() || ground == Material.MAGMA_BLOCK || ground == Material.BEDROCK || ground == Material.CACTUS) continue;
+            if (world.getType(x, y - 2, z) == Material.LAVA && !ground.isOccluding()) continue;
+            return new Location(world, x + 0.5, y, z + 0.5);
+        }
+        return null;
     }
 
     /** Zufälliger sicherer Ort ohne Teleport, z. B. für Duo-RTP. Null, wenn keiner gefunden wurde. */

@@ -138,8 +138,7 @@ public final class LootService {
         for (int i = 0; i < items; i++) {
             ItemStack stack = rollItem(t);
             if (stack != null) {
-                var left = p.getInventory().addItem(stack);
-                left.values().forEach(r -> p.getWorld().dropItem(p.getLocation(), r));
+                core.abholbox().give(p, stack);
                 addon.progress().recordItem(p, stack.getType());
             }
         }
@@ -214,8 +213,7 @@ public final class LootService {
         for (int i = 0; i < n; i++) {
             ItemStack stack = rollItem(t);
             if (stack == null) continue;
-            var left = p.getInventory().addItem(stack);
-            left.values().forEach(r -> p.getWorld().dropItem(p.getLocation(), r));
+            core.abholbox().give(p, stack);
             addon.progress().recordItem(p, stack.getType());
         }
     }

@@ -148,7 +148,7 @@ public final class FurnitureService implements Listener {
     }
 
     public void give(Player p, FurnitureCatalog.Def d) {
-        p.getInventory().addItem(item(d)).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
+        core.abholbox().give(p, item(d));
     }
 
     // =================================================================================================================

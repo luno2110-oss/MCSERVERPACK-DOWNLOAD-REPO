@@ -167,12 +167,13 @@ public final class DisplaySettings implements Listener {
         if (!on(p, "prices") || plugin.modes().isHub(p.getWorld())) return;
         ItemStack it = p.getInventory().getItem(e.getNewSlot());
         if (it == null || it.getType().isAir()) return;
+        long stack = plugin.sell().stackPrice(p.getUniqueId(), it);
+        if (stack <= 0) return;
         long unit = plugin.sell().unitPrice(p.getUniqueId(), it);
-        if (unit <= 0) return;
         boolean en = plugin.playerSettings().english(p.getUniqueId());
-        String total = Msg.coins(unit * it.getAmount());
+        String total = Msg.coins(stack);
         String text = "<gray>" + (en ? "Sell value " : "Verkaufswert ") + "<gold>" + total + "$"
-                + (it.getAmount() > 1 ? " <dark_gray>(" + it.getAmount() + " × " + Msg.coins(unit) + "$)" : "");
+                + (it.getAmount() > 1 && unit > 0 ? " <dark_gray>(" + it.getAmount() + " × " + Msg.coins(unit) + "$)" : "");
         plugin.hotbar().flash(p, Msg.parse(text), 50, 2);
     }
 

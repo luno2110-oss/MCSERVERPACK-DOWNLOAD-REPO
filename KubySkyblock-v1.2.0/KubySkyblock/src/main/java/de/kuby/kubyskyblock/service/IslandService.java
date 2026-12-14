@@ -403,7 +403,8 @@ public final class IslandService {
         }
         Island i = islandOf(p.getUniqueId());
         if (i != null) {
-            home(p, i);
+            // am letzten Ort wieder eingestiegen (Kern, 14.12.2026): dort lassen statt zur Insel zu schicken
+            if (!core.modes().placedAtLastLocation(p.getUniqueId())) home(p, i);
             return;
         }
         long wait = createCooldownLeft(p.getUniqueId());

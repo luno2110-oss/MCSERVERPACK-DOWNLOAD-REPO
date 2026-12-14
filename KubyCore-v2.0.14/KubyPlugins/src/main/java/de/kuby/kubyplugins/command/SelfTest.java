@@ -1457,6 +1457,63 @@ final class SelfTest {
             fails.add("Alle Kisten-Keys: " + t);
         }
 
+        // Spieler-Bugs (14.12.2026): alles verkaufbar ohne Gewinn-Schleife, eine Abholbox mit Seiten, letzter Ort
+        try {
+            List<String> se = new ArrayList<>();
+            var sell = plugin.sell();
+            int zero = 0;
+            String zeroEx = "";
+            for (org.bukkit.Material m : org.bukkit.Material.values()) {
+                if (m.isLegacy() || !de.kuby.kubyplugins.service.SellService.sellable(m)) continue;
+                if (sell.pieceValue(m) <= 0) {
+                    zero++;
+                    zeroEx = m.name();
+                }
+            }
+            if (zero > 0) se.add(zero + " Items ohne Verkaufspreis, z. B. " + zeroEx);
+            if (sell.pieceValue(org.bukkit.Material.COMMAND_BLOCK) != 0 || sell.pieceValue(org.bukkit.Material.PIG_SPAWN_EGG) != 0)
+                se.add("Admin-Items verkaufbar");
+            if (sell.pieceValue(org.bukkit.Material.IRON_BLOCK) < sell.pieceValue(org.bukkit.Material.IRON_INGOT) * 5)
+                se.add("Eisenblock zu billig (" + sell.pieceValue(org.bukkit.Material.IRON_BLOCK) + ")");
+            double top = (1.0 + plugin.getConfig().getInt("sellmulti.max-level", 10) * plugin.getConfig().getDouble("sellmulti.step", 0.05))
+                    * 1.25 * 1.5;   // höchste Stufe, Wochen-Meta, starker Verkaufs-Booster
+            for (String sec : de.kuby.kubyplugins.service.EconomyMarketService.DYNAMIC) {
+                for (var it : plugin.shop().items(sec)) {
+                    if (it.special() != null || plugin.getConfig().contains("worth." + it.material().name())) continue;
+                    double buy = plugin.investments().priceOf(it) / (double) Math.max(1, it.amount());
+                    if (sell.pieceValue(it.material()) * top >= buy) {
+                        se.add("Kaufen und Verkaufen bringt Gewinn: " + it.material());
+                        break;
+                    }
+                }
+            }
+            java.util.UUID t = java.util.UUID.nameUUIDFromBytes("selftest-abholbox".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            var box = plugin.abholbox();
+            box.takeAll(t);
+            box.add(t, new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIRT, 40));
+            box.add(t, new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIRT, 40));
+            box.add(t, new org.bukkit.inventory.ItemStack(org.bukkit.Material.STONE, 200));
+            if (box.size(t) != 2 + 4) se.add("Abholbox stapelt falsch: " + box.size(t) + " Stapel statt 6");
+            if (box.capacity(t) != de.kuby.kubyplugins.service.AbholboxService.PAGE || !box.hasRoom(t, 39) || box.hasRoom(t, 40))
+                se.add("Abholbox-Platz falsch: " + box.capacity(t));
+            if (box.cost(2, false) <= 0 || box.cost(2, true) <= 0 || box.maxPages() < 2) se.add("Abholbox-Seiten ohne Preis");
+            var first = box.take(t, 0);
+            if (first == null || first.getType() != org.bukkit.Material.DIRT || first.getAmount() != 64) se.add("Abholbox: Entnehmen");
+            box.takeAll(t);
+            var hub = org.bukkit.Bukkit.getWorld(plugin.modes().worldOf(de.kuby.kubyplugins.service.ModeService.HUB));
+            if (hub != null && plugin.modes().belongsTo(de.kuby.kubyplugins.service.ModeService.SMP, hub)
+                    && !plugin.modes().worldOf(de.kuby.kubyplugins.service.ModeService.SMP).equals(hub.getName()))
+                se.add("Lobby zählt als SMP-Welt");
+            if (se.isEmpty()) ok[0]++;
+            for (String e : se) fails.add("Spieler-Bugs: " + e);
+            plugin.getLogger().info("[Verkauf] Beispiele: Erde " + sell.pieceValue(org.bukkit.Material.DIRT) + ", Eisenblock "
+                    + sell.pieceValue(org.bukkit.Material.IRON_BLOCK) + ", Fackel " + sell.pieceValue(org.bukkit.Material.TORCH)
+                    + ", Diamantschwert " + sell.pieceValue(org.bukkit.Material.DIAMOND_SWORD) + ", Leuchtfeuer "
+                    + sell.pieceValue(org.bukkit.Material.BEACON) + ", Bücherregal " + sell.pieceValue(org.bukkit.Material.BOOKSHELF));
+        } catch (Throwable th) {
+            fails.add("Spieler-Bugs: " + th);
+        }
+
         // Bug-Verwaltung (14.12.2026): Kategorie frei anpassen, Stand neu / in Bearbeitung / bearbeitet / archiviert
         try {
             List<String> be = new ArrayList<>();

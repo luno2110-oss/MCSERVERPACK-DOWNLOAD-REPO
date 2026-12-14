@@ -810,7 +810,7 @@ public final class CrateService implements Listener {
                 if (m != null) {
                     ItemStack it = new ItemStack(m, (int) Math.min(r.amount(), m.getMaxStackSize()));
                     enchant(it, r);
-                    for (ItemStack left : p.getInventory().addItem(it).values()) p.getWorld().dropItemNaturally(p.getLocation(), left);
+                    plugin.abholbox().give(p, it);
                 }
             }
             case "cmd" -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), r.value().replace("%player%", p.getName()));

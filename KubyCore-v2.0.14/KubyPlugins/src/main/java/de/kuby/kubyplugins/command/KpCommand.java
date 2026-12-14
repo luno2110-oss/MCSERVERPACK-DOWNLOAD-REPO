@@ -171,8 +171,7 @@ public final class KpCommand implements CommandExecutor {
             if (args.length >= 5) {
                 try { amount = Integer.parseInt(args[4]); } catch (NumberFormatException ignored) { }
             }
-            var leftover = target.getInventory().addItem(plugin.customItems().create(def, amount));
-            leftover.values().forEach(rest -> target.getWorld().dropItem(target.getLocation(), rest));
+            plugin.abholbox().give(target, plugin.customItems().create(def, amount));
             Sfx.play(plugin, target, Sfx.Kind.SUCCESS);
             Msg.send(p, "<green>" + def.name() + " an " + target.getName() + " gegeben.");
             return;

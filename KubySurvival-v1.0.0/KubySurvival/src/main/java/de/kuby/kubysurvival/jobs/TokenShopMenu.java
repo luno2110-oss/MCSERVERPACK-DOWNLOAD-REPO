@@ -86,7 +86,7 @@ public final class TokenShopMenu extends GuiMenu {
             set(15, Items.make(Material.CHEST, "<dark_green>Rucksack öffnen", List.of("<white>/backpack", "", "<yellow>Klick")), e -> bp.open(p));
             set(16, Items.make(Material.LEATHER, "<dark_green>Rucksack-Item holen", List.of("<gray>Rechtsklick damit öffnet", "<gray>den Rucksack. Kostenlos.",
                     "", "<yellow>Klick")), e -> {
-                p.getInventory().addItem(bp.item()).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
+                addon.core().abholbox().give(p, bp.item());
                 p.closeInventory();
             });
         }
@@ -182,7 +182,7 @@ public final class TokenShopMenu extends GuiMenu {
                 while (left > 0) {
                     ItemStack give = new ItemStack(m, Math.min(left, m.getMaxStackSize()));
                     left -= give.getAmount();
-                    p.getInventory().addItem(give).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
+                    addon.core().abholbox().give(p, give);
                 }
                 bought(p, amount + "x " + nice(m));
                 open(p);

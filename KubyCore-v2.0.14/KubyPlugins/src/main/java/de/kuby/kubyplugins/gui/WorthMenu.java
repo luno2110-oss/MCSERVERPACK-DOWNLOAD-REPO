@@ -26,11 +26,20 @@ public final class WorthMenu extends GuiMenu {
     protected void build(Player p) {
         double mult = plugin.sell().multiplier(p.getUniqueId());
         int slot = 0;
-        for (Map.Entry<Material, Long> e : plugin.sell().worth().entrySet()) {
+        // Seit 14.12.2026 ist jedes Item verkaufbar: gezeigt werden die Preise der Items in deinem Inventar
+        java.util.Set<Material> seen = new java.util.LinkedHashSet<>();
+        for (org.bukkit.inventory.ItemStack it : p.getInventory().getStorageContents())
+            if (it != null && !it.getType().isAir()) seen.add(it.getType());
+        if (seen.isEmpty()) seen.addAll(plugin.sell().worth().keySet());
+        for (Material m : seen) {
             if (slot >= 45) break;
-            set(slot++, Items.make(e.getKey(), "<gold>" + SmallCaps.of(e.getKey().name().replace('_', ' ')), List.of(
-                    "<gray>Grundpreis: <gold>" + Msg.coins(e.getValue()) + "$ <dark_gray>/ Stück",
-                    "<gray>Dein Multiplikator: <green>x" + String.format(Locale.GERMANY, "%.2f", mult))), null);
+            double v = plugin.sell().pieceValue(m);
+            if (v <= 0) continue;
+            String price = v >= 10 ? Msg.coins(Math.round(v)) : String.format(Locale.GERMANY, "%.2f", v);
+            set(slot++, Items.make(m, "<gold>" + SmallCaps.of(m.name().replace('_', ' ')), List.of(
+                    "<gray>Grundpreis: <gold>" + price + "$ <dark_gray>/ Stück",
+                    "<gray>Dein Multiplikator: <green>x" + String.format(Locale.GERMANY, "%.2f", mult),
+                    "<dark_gray>Shop-Items folgen dem Börsenkurs")), null);
         }
         set(51, Items.make(Material.EMERALD, "<green>" + SmallCaps.of("Alles verkaufen"), List.of(
                         "<gray>Verkauft alle Items aus deinem Inventar, die einen Preis haben")),

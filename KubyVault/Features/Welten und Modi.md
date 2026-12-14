@@ -30,3 +30,9 @@ Zurück: [[🏠 Start]] · Modi: [[SMP]] · [[Survival]] · [[Skyblock]]
   kein Grenz-Schaden im Hub, wer draußen steht, kommt alle 2 s zum Spawn. Nur der Hub-Editor setzt die Größe genau.
 
 Verwandt: [[Scoreboard und Info-Leiste]] · [[NPCs und Personal]] · [[Admin]]
+
+## Letzter Ort und /rtp (14.12.2026)
+
+- Beim Betreten und beim Moduswechsel kommt man an seinem letzten Ort im Modus heraus (profiles.yml `<uuid>.orte`),
+  sonst am Spawn. Lobby immer Spawn. Schalter `modes.letzter-ort`. Skyblock fragt `placedAtLastLocation`.
+- `/rtp` bleibt in der Dimension (Nether/End des Modus), Nether-Suche unter der Decke.

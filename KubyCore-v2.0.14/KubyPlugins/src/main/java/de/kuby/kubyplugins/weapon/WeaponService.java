@@ -135,8 +135,7 @@ public final class WeaponService implements Listener, CommandExecutor, TabComple
     }
 
     private void give(Player p) {
-        var left = p.getInventory().addItem(holySword());
-        for (ItemStack rest : left.values()) p.getWorld().dropItem(p.getLocation(), rest);
+        plugin.abholbox().give(p, holySword());
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)

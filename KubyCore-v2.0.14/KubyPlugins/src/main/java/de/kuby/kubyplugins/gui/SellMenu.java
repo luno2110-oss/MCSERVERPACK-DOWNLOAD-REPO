@@ -57,34 +57,17 @@ public final class SellMenu {
     }
 
     private static long preview(KubyPlugins plugin, UUID id, Inventory inv) {
-        Map<Material, Long> prices = plugin.sell().worth();
-        long total = 0;
-        for (int i = 0; i < STORAGE; i++) {
-            ItemStack it = inv.getItem(i);
-            if (it == null) continue;
-            Long price = prices.get(it.getType());
-            if (price == null || de.kuby.kubyplugins.service.SellService.special(it)) continue;
-            long unit = plugin.weekly().isMeta(it.getType()) ? price * 125 / 100 : price;
-            total += unit * it.getAmount();
-        }
-        return (long) Math.floor(total * plugin.sell().multiplier(id));
+        ItemStack[] c = new ItemStack[STORAGE];
+        for (int i = 0; i < STORAGE; i++) c[i] = inv.getItem(i);
+        return plugin.sell().preview(id, c);
     }
 
     public static void confirm(KubyPlugins plugin, Player p, Inventory inv) {
-        Map<Material, Long> prices = plugin.sell().worth();
-        long total = 0;
-        for (int i = 0; i < STORAGE; i++) {
-            ItemStack it = inv.getItem(i);
-            if (it == null) continue;
-            Long price = prices.get(it.getType());
-            if (price == null || de.kuby.kubyplugins.service.SellService.special(it)) continue;
-            long unit = plugin.weekly().isMeta(it.getType()) ? price * 125 / 100 : price;
-            total += unit * it.getAmount();
-            inv.setItem(i, null);
-        }
-        long payout = (long) Math.floor(total * plugin.sell().multiplier(p.getUniqueId()));
+        ItemStack[] c = new ItemStack[STORAGE];
+        for (int i = 0; i < STORAGE; i++) c[i] = inv.getItem(i);
+        long payout = plugin.sell().sellArray(p, c, 1.0);
+        for (int i = 0; i < STORAGE; i++) inv.setItem(i, c[i]);
         if (payout > 0) {
-            plugin.economy().deposit(p.getUniqueId(), payout);
             Sfx.play(plugin, p, Sfx.Kind.COIN);
             Msg.send(p, "<green>Verkauft für <gold>" + Msg.coins(payout) + "$");
         } else {

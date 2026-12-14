@@ -86,7 +86,7 @@ public final class AngelMarket {
         listings.remove(id);
         long fee = Math.round(l.price() * cfg("gebuehr-prozent", 5) / 100.0);
         core.jewels().add(l.seller(), l.price() - fee);
-        for (ItemStack left : p.getInventory().addItem(l.item().clone()).values()) p.getWorld().dropItem(p.getLocation(), left);
+        core.abholbox().give(p, l.item().clone());
         save();
         Player s = Bukkit.getPlayer(l.seller());
         if (s != null) {
@@ -102,7 +102,7 @@ public final class AngelMarket {
         if (l == null) return "Das Angebot gibt es nicht mehr.";
         if (!l.seller().equals(p.getUniqueId()) && !p.hasPermission("kuby.admin")) return "Das ist nicht dein Angebot.";
         listings.remove(id);
-        for (ItemStack left : p.getInventory().addItem(l.item().clone()).values()) p.getWorld().dropItem(p.getLocation(), left);
+        core.abholbox().give(p, l.item().clone());
         save();
         return null;
     }

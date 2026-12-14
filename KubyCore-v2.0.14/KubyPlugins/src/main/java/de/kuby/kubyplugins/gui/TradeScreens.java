@@ -75,7 +75,7 @@ public final class TradeScreens {
                 new Card(KitData.Sprite.HB_WIRTSCHAFT, "Verkaufen", "Items verkaufen", null, go(pl -> SellMenu.open(plugin, pl))),
                 new Card(KitData.Sprite.HB_C_SUCHE, "Suche", "Name, ID oder Material", null, go(pl -> plugin.prompts().ask(pl,
                         "Name, ID, Material oder Nummer eingeben:", text -> items.search(pl, text)))),
-                new Card(KitData.Sprite.QU_BOX_HEAD, "Abholbox", "Gekaufte Items", null, go(pl -> new ShopStorageMenu(plugin, 0).open(pl))),
+                new Card(KitData.Sprite.QU_BOX_HEAD, "Abholbox", "Gekaufte Items", null, go(pl -> new AbholboxMenu(plugin).open(pl))),
                 new Card(KitData.Sprite.HB_BOERSE, "Börse", "Kurse und Anteile", null, go(pl -> new ExtraScreens(plugin).investments(pl)))));
         if (p.hasPermission("kuby.admin")) {
             tools.add(new Card(KitData.Sprite.HB_JOBS, "Bearbeiten", "Nur Admins", null, go(pl -> new ShopEditorMenu(plugin).open(pl))));

@@ -621,8 +621,7 @@ public final class AngelService {
     }
 
     void giveItem(Player p, ItemStack item) {
-        Map<Integer, ItemStack> rest = p.getInventory().addItem(item);
-        for (ItemStack it : rest.values()) p.getWorld().dropItemNaturally(p.getLocation(), it);
+        core.abholbox().give(p, item);
     }
 
     public void pay(UUID id, long amount) {
@@ -848,7 +847,7 @@ public final class AngelService {
     }
 
     private void giveRod(Player p, Rod r) {
-        for (ItemStack left : p.getInventory().addItem(AngelItems.rod(r)).values()) p.getWorld().dropItem(p.getLocation(), left);
+        core.abholbox().give(p, AngelItems.rod(r));
     }
 
     public long autoSellPrice() {

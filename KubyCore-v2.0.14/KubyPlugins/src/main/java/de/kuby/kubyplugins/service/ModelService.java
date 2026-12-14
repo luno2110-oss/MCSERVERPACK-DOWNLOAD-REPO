@@ -91,8 +91,7 @@ public final class ModelService {
         removeEntities(found);
         var def = plugin.customItems().get(id);
         if (def != null) {
-            var leftover = p.getInventory().addItem(plugin.customItems().create(def, 1));
-            leftover.values().forEach(rest -> p.getWorld().dropItem(p.getLocation(), rest));
+            plugin.abholbox().give(p, plugin.customItems().create(def, 1));
         }
         save();
         Sfx.play(plugin, p, Sfx.Kind.CLICK);

@@ -13,6 +13,26 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14h"
+    datum: "14.12.2026"
+    titel: "Eure Bug-Meldungen behoben"
+    abschnitte:
+      - name: "Behoben"
+        farbe: gruen
+        punkte:
+          - "/rtp im Nether bringt dich an einen Zufallsort im Nether statt in die Oberwelt"
+          - "Du kommst beim Betreten und beim Moduswechsel an deinem letzten Ort heraus statt am Spawn"
+          - "XP-Shop und andere Belohnungen landen bei vollem Inventar in der Abholbox statt auf dem Boden"
+      - name: "Verkaufen"
+        farbe: gold
+        punkte:
+          - "Jedes Item lässt sich jetzt verkaufen (/sell, /worth zeigt die Preise deiner Items)"
+          - "Shop-Items folgen dem Börsenkurs: Verkäufe drücken Kurs und Shop-Preis"
+      - name: "Abholbox"
+        farbe: tuerkis
+        punkte:
+          - "Nur noch eine Abholbox für alles (/abholbox), mit Seiten"
+          - "Mehr Platz: weitere Seiten für XP oder Juwelen freischalten"
   - id: "2026-12-14g"
     datum: "14.12.2026"
     titel: "Bug-Meldungen verwalten"

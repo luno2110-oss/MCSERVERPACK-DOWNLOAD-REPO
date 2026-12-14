@@ -611,7 +611,7 @@ public final class KubySurvival extends JavaPlugin {
                 if (backpacks.rows(p.getUniqueId()) <= 0) {
                     Msg.send(p, "<gray>Du hast noch keinen Rucksack. Freischalten im <white>/tokenshop<gray>.");
                 } else {
-                    p.getInventory().addItem(backpacks.item()).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
+                    core.abholbox().give(p, backpacks.item());
                     Msg.send(p, "<green>Rucksack-Item erhalten. <gray>Rechtsklick öffnet ihn.");
                 }
             } else {

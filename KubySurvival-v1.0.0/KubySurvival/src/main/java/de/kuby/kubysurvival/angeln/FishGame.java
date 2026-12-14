@@ -465,7 +465,7 @@ public final class FishGame implements Listener {
         double mult = mult(s);
         AngelService.Catch c = service.book(s.p, s.roll, mult, true);
         ItemStack fish = AngelItems.fish(c.species(), c.stars(), c.kg(), c.variant(), mult, c.odds(), c.amount());
-        for (ItemStack left : s.p.getInventory().addItem(fish.clone()).values()) s.p.getWorld().dropItem(s.p.getLocation(), left);
+        core.abholbox().give(s.p, fish.clone());
         if (finish != null) finish.done(s.p, s.hook, c, fish);
         s.p.showTitle(Title.title(Msg.parse("<b><gradient:#7CF5FF:#FFD25A>GEFANGEN!</gradient></b>"),
                 Component.text("Combo " + s.combo + " · Wert x" + AngelText.dec(Math.round(mult * 100) / 100.0), NamedTextColor.GOLD),
@@ -515,7 +515,7 @@ public final class FishGame implements Listener {
         offers.remove(p.getUniqueId());
         AngelService.Catch c = service.book(p, o.roll, 1.0, true);
         ItemStack fish = AngelItems.fish(c.species(), c.stars(), c.kg(), c.variant(), 1.0, c.odds(), c.amount());
-        for (ItemStack left : p.getInventory().addItem(fish.clone()).values()) p.getWorld().dropItem(p.getLocation(), left);
+        core.abholbox().give(p, fish.clone());
         Sfx.play(core, p, Sfx.Kind.SUCCESS_BIG);
         Msg.send(p, "<aqua><b>ANGELN</b> <dark_gray>▶ <green>Gekauft: <white>" + Msg.escape(c.variant().name(c.species())));
     }

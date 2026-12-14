@@ -109,7 +109,7 @@ public final class HeadService implements CommandExecutor, TabCompleter {
             return "Ein Kopf kostet " + Msg.coins(price()) + " Coins, so viele hast du nicht.";
         }
         ItemStack item = item(h, List.of("<gray>Deko-Kopf"));
-        p.getInventory().addItem(item).values().forEach(r -> p.getWorld().dropItemNaturally(p.getLocation(), r));
+        core.abholbox().give(p, item);
         return null;
     }
 

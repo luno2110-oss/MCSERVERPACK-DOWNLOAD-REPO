@@ -561,10 +561,8 @@ public final class XpShopScreen {
                     if (err != null) return err;
                 }
                 case "ITEM" -> {
-                    List<ItemStack> items = items(o);
-                    Map<Integer, ItemStack> left = p.getInventory().addItem(items.toArray(new ItemStack[0]));
-                    for (ItemStack rest : left.values()) p.getWorld().dropItemNaturally(p.getLocation(), rest);
-                    if (!left.isEmpty()) Msg.send(p, "<yellow>Inventar voll: der Rest liegt vor dir.");
+                    // Bug-Meldung 14.12.2026: bei vollem Inventar in die Abholbox statt auf den Boden
+                    plugin.abholbox().give(p, items(o).toArray(new ItemStack[0]));
                 }
                 case "TAG" -> plugin.tags().grant(id, o.value());
                 case "COMMAND" -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), o.value().replace("%player%", p.getName()));

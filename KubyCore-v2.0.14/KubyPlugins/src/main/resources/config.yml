@@ -17,9 +17,12 @@ homes:
     spawn-radius: 80            # kein Home so nah am Survival-Spawn
     blocked-regions: [casino, casino-test]   # Regionen ohne Homes (/kp region)
 
+# /rtp sucht in der Dimension, in der man steht (Nether/End des Modus), sonst in der Oberwelt des Modus.
 rtp:
   world: world
   radius: 5000
+  nether-radius: 1000
+  end-radius: 1500
 
 daily:
   base-reward: 500
@@ -948,9 +951,12 @@ enderchest:
   stage2-xp: 20000
   stage3-xp: 50000
 
-shop-storage:
-  xp-2: 2000
-  xp-3: 5000
+# Die eine Abholbox (/abholbox): Seite 1 frei (45 Plätze), weitere Seiten für XP oder Juwelen (gilt in allen Modi).
+# Preise für Seite 2, 3, 4, 5. Die alte Shop-Abholbox (shop-storage) zieht automatisch hierher um.
+abholbox:
+  max-seiten: 5
+  xp: [2000, 5000, 10000, 20000]
+  juwelen: [100, 250, 500, 900]
 
 weekend:
   count: 4
