@@ -7,3 +7,7 @@ Zurück: [[🏠 Start]]
   Server-config aus. **Apfelsaft ist der aktuelle Beta-Server** (Luca, 13.12.).
 - Nächster Upload erst, wenn das neue Bug-Fenster fertig ist; Luca bestätigt ihn direkt.
 - Noch nicht hochgeladen: d8bea03 (Bug-Jäger-Bestenliste, Beta-Abzeichen). Luca: „machen wir separat“.
+- 14.12.: **Simple Voice Chat 2.6.28** auf Apfelsaft (nutzt den Minecraft-Port). exaroton hat nur einen UDP-Port,
+  Voice Chat und Geyser schließen sich aus → Luca: „Voice Chat statt Bedrock“. Geyser und Floodgate liegen in
+  `/plugins-deaktiviert/` (nicht gelöscht). **Bedrock-Spieler können derzeit nicht joinen**, kein Live-Server für
+  Bedrock-Tests. Plugins: 10, alle 6 Kuby-Plugins aktiv.
