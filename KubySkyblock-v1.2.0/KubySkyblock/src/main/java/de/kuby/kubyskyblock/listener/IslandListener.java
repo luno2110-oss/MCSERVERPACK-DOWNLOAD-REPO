@@ -167,6 +167,23 @@ public final class IslandListener implements Listener {
         }
     }
 
+    /**
+     * Loren und Boote zerschlagen (Bug-Suche 14.12.2026: Besucher konnten Kisten-Loren auf fremden Inseln zerschlagen,
+     * der Inhalt fiel heraus). Das ist kein EntityDamageByEntityEvent, darum eigener Schutz.
+     */
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onVehicleDestroy(org.bukkit.event.vehicle.VehicleDestroyEvent e) {
+        Entity v = e.getVehicle();
+        if (!inSkyblock(v.getWorld())) return;
+        Player p = attacker(e.getAttacker());
+        if (p == null || addon.islands().islandAt(v.getLocation()) == null) return;
+        IslandService.Right need = v instanceof org.bukkit.inventory.InventoryHolder ? IslandService.Right.KISTEN : IslandService.Right.BAUEN;
+        if (!addon.islands().can(p, v.getLocation(), need)) {
+            e.setCancelled(true);
+            deny(p);
+        }
+    }
+
     @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
     public void onArmorStand(PlayerArmorStandManipulateEvent e) {
         if (inSkyblock(e.getRightClicked().getWorld()) && !addon.islands().canBuild(e.getPlayer(), e.getRightClicked().getLocation())) {
