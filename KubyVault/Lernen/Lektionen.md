@@ -80,8 +80,8 @@ Wenn Items bei vollem Inventar „verschwinden“, liegt das fast immer an `addI
 Projekt (Kern und Addons) nach diesem Muster suchen und auf `abholbox().give(p, …)` umstellen. Zwei Speicher für
 dasselbe (zwei Abholboxen) verwirren Spieler: zusammenlegen und den alten beim ersten Zugriff leeren.
 
-## 14.12.2026: Neue Fenster gleich im echten Client zeigen
+## 14.12.2026: Neue Fenster prüfen
 
-Neues Dialog-Fenster: Proben in `SelfTest` registrieren (`samples(canvas)`, mit Extremwerten) und den Befehl in die
-Liste `for m in …` in `.github/workflows/client-bilder.yml` eintragen (`/kubytest zeige` führt unbekannte Namen als
-Befehl aus). Dann gibt es nach dem Bau ein echtes Bild im Release „client-bilder“.
+Neues Dialog-Fenster: Proben in `SelfTest` registrieren (`samples(canvas)`, mit Extremwerten). Danach im Server-Test
+nach `SELFTEST LAYOUT <Fenstername>` suchen: dort steht, wenn Text aus dem Fenster ragt (Layout zählt nicht als Fehler,
+also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen. Keine Ingame-Bilder (siehe Vorlieben).

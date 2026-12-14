@@ -13,3 +13,4 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
 - Fragt nach, wenn etwas unklar ist – Aussagen klar begründen (Beispiel 13.12.: „die Kisten sehen die Tester sofort“).
 - 14.12.2026 – Kisten: in Ruhe nur die eigene idle-Schleife, nichts Zufälliges (kein Wackeln, kein 360), beim Öffnen immer dieselbe `open`-Animation. Zusatz-Effekte nur auf ausdrücklichen Wunsch.
 - 14.12.2026 – Tabliste: Luca entwirft Grafiken gern selbst und schickt sie fertig (Badges, Logo, Banner als Pack-Ordner). Seine Vorlagen haben Vorrang vor meinen Zeichnungen.
+- 14.12.2026 – „ich brauch keine Ingame shots“: keine Bilder aus dem echten Client (Client-Bilder) für Luca erzeugen oder abwarten; Build, Server-Test und SELFTEST/LAYOUT reichen.
