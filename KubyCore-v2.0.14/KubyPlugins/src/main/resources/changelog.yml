@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14i"
+    datum: "14.12.2026"
+    titel: "Verkaufs-Bonus im neuen Look"
+    abschnitte:
+      - name: "Neu"
+        farbe: gruen
+        punkte:
+          - "/sellmulti hat ein eigenes Fenster: dein Bonus in Prozent, Stufen-Balken und nächste Stufe"
+          - "Rechenbeispiel zeigt, wie viel mehr $ dir die nächste Stufe bringt"
+          - "Von dort direkt verkaufen oder Preise ansehen"
   - id: "2026-12-14h"
     datum: "14.12.2026"
     titel: "Eure Bug-Meldungen behoben"

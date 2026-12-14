@@ -54,7 +54,7 @@ public final class EconomyCommand implements CommandExecutor {
                         : "<gray>Keine verkaufbaren Items im Inventar. Preise mit <white>/worth");
             }
             case "worth" -> new WorthMenu(plugin).open(p);
-            case "sellmulti" -> new SellMultiMenu(plugin).open(p);
+            case "sellmulti" -> de.kuby.kubyplugins.gui.SellMultiScreen.open(plugin, p);
             case "orders" -> {
                 if (args.length > 0 && args[0].equalsIgnoreCase("add")) addOrder(p, args);
                 else new OrdersMenu(plugin).open(p);

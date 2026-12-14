@@ -47,5 +47,7 @@ Alle Spieler-Menüs mit Befehl, Art und Farbwelt (Stand Taskliste 12.10, Dialog 
 | Kadmin, Team-Bereich | `/kadmin`, `/tb` | Team | Casino-Look | [[Admin]] |
 | Markt, Aufträge, Abholbox, Verkaufen | `/markt`, `/orders`, `/abholbox`, `/sell` | alle | Truhe (Bernstein) | [[Survival]] |
 
-**Noch ohne eigene UI** (Wunsch Luca): Sell-Multiplikator (`/sellmulti`), Wochenmeta (`/meta`) und weitere – Liste
+| Verkaufs-Bonus | `/sellmulti` | alle | Dialog, Wiese/Moos (`SellMultiScreen`, 14.12.2026) | [[Shops und Währungen]] |
+
+**Noch ohne eigene UI** (Wunsch Luca): Wochenmeta (`/meta`) prüfen und weitere – Liste
 der Standard-Truhen-Menüs noch zu erstellen.
