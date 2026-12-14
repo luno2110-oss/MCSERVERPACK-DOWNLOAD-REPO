@@ -91,8 +91,14 @@ public final class JewelStoreService {
         for (String part : it.command().split("\\|")) {
             String cmd = part.trim().replace("%player%", target.getName());
             if (cmd.isEmpty()) continue;
+            // Schlüssel ohne Modus-Angabe landen im Modus dieses Shops, nicht im Modus, in dem der Beschenkte gerade
+            // spielt (Bug-Suche 14.12.2026: Survival-Schlüssel an einen Freund im SMP verschenkt = Schlüssel im SMP)
+            if (cmd.toLowerCase(Locale.ROOT).startsWith("keys give ") && cmd.split("\\s+").length == 5) {
+                cmd = cmd + " " + normalize(mode);
+            }
+            String run = cmd;
             Bukkit.getScheduler().runTask(plugin, () ->
-                    plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), cmd));
+                    plugin.getServer().dispatchCommand(plugin.getServer().getConsoleSender(), run));
         }
         return null;
     }
