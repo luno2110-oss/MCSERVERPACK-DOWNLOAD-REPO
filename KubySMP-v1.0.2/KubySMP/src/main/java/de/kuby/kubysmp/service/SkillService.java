@@ -27,7 +27,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Stats (nur SMP): Spieler steigern mit Kuby-XP acht Werte. Wirkung über Attribut-Modifikatoren, die nur gelten,
- * solange der Spieler im SMP ist (ein Takt jede Sekunde und beim Weltwechsel setzt oder entfernt sie).
+ * solange der Spieler im SMP und nicht in einem Duell oder Turnier-Match ist (Luca 14.12.; ein Takt jede Sekunde und beim Weltwechsel setzt oder entfernt sie).
  * Flugkunst schiebt Elytra-Flüge leicht an (höchstens 1,25-fach), Ausdauer füllt einen Hunger-Vorrat (bis zu einer
  * zweiten Hungerleiste), der zuerst verbraucht wird. Stufen in plugins/KubySMP/skills.yml.
  */
@@ -147,6 +147,13 @@ public final class SkillService {
         return ModeService.SMP.equals(plugin.modes().modeOf(p.getUniqueId()));
     }
 
+    /** Stats wirken: im SMP und nicht im Duell (auch Turnier-Matches laufen als Duell). */
+    public boolean active(Player p) {
+        if (!inSmp(p)) return false;
+        de.kuby.kubysmp.KubySMP smp = de.kuby.kubysmp.KubySMP.get();
+        return smp == null || smp.duels() == null || !smp.duels().isDueling(p.getUniqueId());
+    }
+
     /** Eine Stufe kaufen. Null bei Erfolg, sonst der Grund. */
     public synchronized String upgrade(Player p, Skill s) {
         if (!inSmp(p)) return "Stats steigerst du im SMP.";
@@ -179,7 +186,7 @@ public final class SkillService {
 
     /** Setzt die Modifikatoren nach Stufe (im SMP) bzw. entfernt sie (anderswo). */
     public void apply(Player p) {
-        boolean on = inSmp(p);
+        boolean on = active(p);
         UUID id = p.getUniqueId();
         set(p, Attribute.ATTACK_DAMAGE, Skill.STAERKE, on ? level(id, Skill.STAERKE) * 0.04 : 0,
                 AttributeModifier.Operation.ADD_SCALAR);
@@ -231,7 +238,7 @@ public final class SkillService {
             Location before = lastPos.put(id, now);
             if (!p.isGliding() || before == null || before.getWorld() != now.getWorld()) continue;
             int lv = level(id, Skill.FLUG);
-            if (lv <= 0 || !inSmp(p) || p.isInWater()) continue;
+            if (lv <= 0 || !active(p) || p.isInWater()) continue;
             Vector v = now.toVector().subtract(before.toVector()).multiply(1.0 / FLIGHT_TICKS);
             double speed = v.length();
             // nur im echten Flug (kein Start, kein Teleport)

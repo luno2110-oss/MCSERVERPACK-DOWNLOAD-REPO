@@ -46,13 +46,13 @@ public final class SkillListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onDeath(PlayerDeathEvent e) {
-        if (skills.inSmp(e.getEntity())) skills.onDeath(e.getEntity().getUniqueId());
+        if (skills.active(e.getEntity())) skills.onDeath(e.getEntity().getUniqueId());
     }
 
     /** HIGH: nach dem Kern (der z. B. am Spawn den Hunger festhält), damit ein abgebrochener Wechsel nichts verbraucht. */
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onFood(FoodLevelChangeEvent e) {
-        if (!(e.getEntity() instanceof Player p) || !skills.inSmp(p)) return;
+        if (!(e.getEntity() instanceof Player p) || !skills.active(p)) return;
         if (skills.reserveMax(p.getUniqueId()) <= 0) return;
         int old = p.getFoodLevel(), now = e.getFoodLevel();
         ItemStack item = e.getItem();

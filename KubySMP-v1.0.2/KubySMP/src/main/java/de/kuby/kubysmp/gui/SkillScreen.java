@@ -108,7 +108,7 @@ public final class SkillScreen {
         c.box(0, 0, W, 48, KitData.Box.STEEL);
         c.icon(10, 8, KitData.Icon.EXPERIENCE, true);
         c.headline(50, 9, "Stats", LIME);
-        c.text(50, 31, v.inSmp() ? "Steigere deine Werte mit XP" : "Stats wirken nur im SMP", v.inSmp() ? SUB : GOLD, false);
+        c.text(50, 31, v.inSmp() ? "Mit XP steigern · nicht in Duellen" : "Stats wirken nur im SMP", v.inSmp() ? SUB : GOLD, false);
         c.textRight(378, 7, Msg.coins(v.xp()), LIME, true);
         c.textRight(378, 18, Canvas.caps("XP"), SUB, false);
         if (v.reserveMax() > 0) c.textRight(378, 31, "Hunger-Vorrat " + v.reserve() + "/" + v.reserveMax(), DESC, false);
@@ -171,7 +171,7 @@ public final class SkillScreen {
             View v = screen.view(p);
             set(4, Items.make(Material.EXPERIENCE_BOTTLE, "<green>" + SmallCaps.of("Deine XP"), List.of(
                     "<gray>XP: <green>" + Msg.coins(v.xp()),
-                    v.inSmp() ? "<gray>Steigere deine Werte mit XP." : "<gold>Stats wirken nur im SMP.",
+                    v.inSmp() ? "<gray>Mit XP steigern, gilt nicht in Duellen." : "<gold>Stats wirken nur im SMP.",
                     v.reserveMax() > 0 ? "<gray>Hunger-Vorrat: <white>" + v.reserve() + "/" + v.reserveMax() : "")), null);
             for (int i = 0; i < v.rows().size() && i < SLOTS.length; i++) {
                 Row r = v.rows().get(i);

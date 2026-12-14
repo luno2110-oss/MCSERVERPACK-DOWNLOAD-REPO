@@ -359,6 +359,8 @@ public final class DuelService {
 
     private void prepare(Player p, Location loc) {
         giveKit(p);
+        // Stats zählen im Duell nicht (Luca 14.12.): sofort abnehmen, dann auf normale Herzen heilen
+        if (KubySMP.get().skills() != null) KubySMP.get().skills().apply(p);
         var max = p.getAttribute(Attribute.MAX_HEALTH);
         if (max != null) p.setHealth(max.getValue());
         p.setFoodLevel(20);
@@ -369,6 +371,7 @@ public final class DuelService {
         p.getInventory().clear();
         p.getInventory().setContents(s.contents());
         dropBackup(p.getUniqueId());
+        if (KubySMP.get().skills() != null) KubySMP.get().skills().apply(p);
         var max = p.getAttribute(Attribute.MAX_HEALTH);
         if (max != null) p.setHealth(max.getValue());
         de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(s.loc());
