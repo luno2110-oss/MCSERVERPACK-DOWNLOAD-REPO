@@ -85,3 +85,14 @@ dasselbe (zwei Abholboxen) verwirren Spieler: zusammenlegen und den alten beim e
 Neues Dialog-Fenster: Proben in `SelfTest` registrieren (`samples(canvas)`, mit Extremwerten). Danach im Server-Test
 nach `SELFTEST LAYOUT <Fenstername>` suchen: dort steht, wenn Text aus dem Fenster ragt (Layout zählt nicht als Fehler,
 also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen. Keine Ingame-Bilder (siehe Vorlieben).
+
+## 14.12.2026: Bug-Suche – wiederkehrende Fehlerarten
+
+- **Geld zwischen den Modi:** `economy().deposit/withdraw` gelten für den Modus, in dem der Spieler *gerade* ist. Alles,
+  was zeitversetzt zahlt (Ziehungen, Abbruch-Erstattungen, Geschenke, Anteile), muss den Modus beim Kauf merken und mit
+  `modes().depositIn(id, modus, betrag)` zahlen. In der Lobby nichts auszahlen (Lobby-Konto ist nutzlos): nach Survival
+  oder bis zum nächsten Moduswechsel warten.
+- **Event-Reihenfolge:** Was beim Abbauen etwas fallen lässt (Spawner, Totenkiste), braucht `ignoreCancelled = true`
+  und eine Priorität *nach* dem Grundstücksschutz (HIGH): sonst fällt es heraus, obwohl der Abbau abgebrochen wird.
+- **Loren und Boote** lösen kein `EntityDamageByEntityEvent` beim Zerstören aus, nur `VehicleDestroyEvent`: Schutz extra.
+- **Addons kompilieren lokal nicht:** CI ist dort die Compile-Prüfung; javac-Ausgabe in eine Datei und den Exit-Code prüfen.

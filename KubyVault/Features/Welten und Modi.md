@@ -36,3 +36,6 @@ Verwandt: [[Scoreboard und Info-Leiste]] · [[NPCs und Personal]] · [[Admin]]
 - Beim Betreten und beim Moduswechsel kommt man an seinem letzten Ort im Modus heraus (profiles.yml `<uuid>.orte`),
   sonst am Spawn. Lobby immer Spawn. Schalter `modes.letzter-ort`. Skyblock fragt `placedAtLastLocation`.
 - `/rtp` bleibt in der Dimension (Nether/End des Modus), Nether-Suche unter der Decke.
+- Bug-Suche 14.12.: Teleporte (/home, /tpa, Freund, Partner, Warp) gehen nie in die Welt eines anderen Modus
+  (`ModeService.crossesMode`, geprüft in `Teleports.delayed`). Moduswechsel schließt zuerst offene Fenster. Vote-Coins
+  werden in der Lobby erst beim nächsten Moduswechsel ausgezahlt; /daily und Quiz zahlen in der Lobby nach Survival.

@@ -13,6 +13,29 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14j"
+    datum: "14.12.2026"
+    titel: "Große Bug-Suche"
+    abschnitte:
+      - name: "Schutz"
+        farbe: rot
+        punkte:
+          - "Grundstücke und Inseln schützen auch Kisten-Loren, Kisten-Boote, Dorfbewohner und Golems"
+          - "Totenkisten auf fremden Grundstücken lassen sich nicht mehr aufschlagen"
+          - "Kistenläden überstehen Creeper, TNT und Feuer"
+      - name: "Verkaufen und Geld"
+        farbe: gold
+        punkte:
+          - "/sell all verkauft keine Werkzeuge, Waffen, Rüstung und Einzelstücke mehr"
+          - "Tagespot, Börse und Juwelenshop-Geschenke bleiben im richtigen Spielmodus"
+          - "Vote-Coins, Tagesbelohnung und Quiz-Gewinn gehen in der Lobby nicht mehr verloren"
+          - "Raid-Versicherung bewertet Kisten mit allen Items richtig"
+      - name: "Behoben"
+        farbe: gruen
+        punkte:
+          - "/home, /tpa und Warps bringen dich nicht mehr in die Welt eines anderen Modus"
+          - "/oneblock und Kopfgelder gibt es nur noch in ihrem Modus"
+          - "Rucksack, Markt-Rückgabe und Fisch-Markt: nichts geht mehr verloren"
   - id: "2026-12-14i"
     datum: "14.12.2026"
     titel: "Verkaufs-Bonus im neuen Look"

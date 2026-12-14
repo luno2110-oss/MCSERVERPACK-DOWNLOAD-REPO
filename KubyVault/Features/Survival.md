@@ -27,3 +27,5 @@ Ruhiger Farm-Modus mit wenig Geld. Addon **KubySurvival** + Kern. Hilfe `/hilfe`
 - Großteils fertig, **Test im Spiel offen** (Beta-Checkliste: Claims, Jobs/Level, Angeln, Erfolge, Votes, Hilfe).
 
 Verwandt: [[Menü-Übersicht]] · [[Scoreboard und Info-Leiste]]
+- Bug-Suche 14.12.: Grundstücke schützen Kisten-Loren/-Boote (Öffnen und Zerschlagen), Dorfbewohner, Golems, Allays.
+  Kistenläden überstehen Explosionen und Feuer. Fisch-Markt: Admin-Entfernen gibt den Fisch dem Verkäufer zurück.

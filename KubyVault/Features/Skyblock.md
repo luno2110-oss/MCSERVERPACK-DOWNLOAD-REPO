@@ -19,3 +19,5 @@ Zurück: [[Welten und Modi]]
 - Einrichten: `/kp skyblock einrichten`. Stand: **Welt nach Reset neu einrichten, Test im Spiel offen**.
 
 Verwandt: [[Battlepass und Skypass]] · [[Kisten]]
+- Bug-Suche 14.12.: /oneblock nur im Skyblock-Modus; Sell-Axt in Skyblock gesperrt (eigener Ankauf, /sell);
+  Inseln schützen Kisten-Loren und Boote vor Besuchern (`IslandListener.onVehicleDestroy`).
