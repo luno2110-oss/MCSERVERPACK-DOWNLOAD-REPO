@@ -45,6 +45,9 @@ Luca hat Ränge gesehen, die nicht zum Verkauf stehen. Geprüft: alle 8 Spieler-
 haben einen Kauf-Befehl. **Offen:** welche Ränge Luca meint (Screenshot erbeten).
 
 ## Alte Menüs mit eigener UI
+**14.12. (Luca, wörtlich):** „Dem Sellmulti fehlt noch ein Menü und das Meta menü sieht sehr Unpassend aus“ → zuerst
+diese beiden: Sell-Multi bekommt ein eigenes Menü, Wochenmeta-Menü neu gestalten (passend zum Rest).
+
 Alte Features ohne eigene Oberfläche bekommen eine: **Sell-Multiplikator, Wochenmeta** und weitere (erst Liste aller
 Standard-Truhen-Menüs erstellen). **Nicht zu wiederholter Stil – variieren.** Manche Menüs als „normale“ UI, siehe
 [[Referenzen#Normale Menüs]].
