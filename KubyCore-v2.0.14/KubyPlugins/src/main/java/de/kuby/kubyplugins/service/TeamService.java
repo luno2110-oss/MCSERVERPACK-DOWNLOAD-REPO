@@ -206,7 +206,7 @@ public final class TeamService {
         if (!t.leader.equals(p.getUniqueId())) return "Nur der Teamchef kann das Lager erweitern.";
         long cost = expandCost(t);
         if (cost < 0) return "Das Team-Lager ist schon voll ausgebaut (zwei Seiten).";
-        if (t.bank < cost) return "In der Teamkasse fehlen " + Msg.coins(cost - t.bank) + "$ (Preis " + Msg.coins(cost) + "$). Einzahlen: /team kasse einzahlen <Betrag>";
+        if (t.bank < cost) return "In der Teamkasse fehlen " + Msg.coins(cost - t.bank) + "$ (Preis " + Msg.coins(cost) + "$). Einzahlen: /team bank <Betrag>";
         syncStorage(t);
         t.bank -= cost;
         t.extraRows++;
@@ -215,7 +215,9 @@ public final class TeamService {
         reopenAfterExpand(t);
         for (UUID m : t.members) {
             Player q = Bukkit.getPlayer(m);
-            if (q != null) Msg.send(q, "<gold>Team-Lager erweitert: <white>" + storageRows(t) + " von 6 Reihen</white> <gray>(" + Msg.coins(cost) + "$ aus der Teamkasse).");
+            // ab der 4. Reihe liegt die neue Reihe auf Seite 2: dazusagen, sonst wirkt der Kauf wie verpufft (Bug-Meldung 14.12.2026)
+            if (q != null) Msg.send(q, "<gold>Team-Lager erweitert: <white>" + storageRows(t) + " von 6 Reihen</white> <gray>("
+                    + Msg.coins(cost) + "$ aus der Teamkasse)." + (storageRows(t) > 3 ? " <yellow>Die neue Reihe ist auf Seite 2." : ""));
         }
         return null;
     }
