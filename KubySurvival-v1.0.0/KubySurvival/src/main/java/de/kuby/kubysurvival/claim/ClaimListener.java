@@ -184,7 +184,7 @@ public final class ClaimListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onInteractEntity(PlayerInteractEntityEvent e) {
         Entity t = e.getRightClicked();
-        if (!(t instanceof Hanging || t instanceof ArmorStand || t instanceof Animals)) return;
+        if (!(t instanceof Hanging || t instanceof ArmorStand || t instanceof Animals || storageVehicle(t))) return;
         if (animalsAllowed(t)) return;
         if (deny(e.getPlayer(), t.getLocation())) e.setCancelled(true);
     }
@@ -192,7 +192,7 @@ public final class ClaimListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamageEntity(EntityDamageByEntityEvent e) {
         Entity victim = e.getEntity();
-        if (!(victim instanceof Hanging || victim instanceof ArmorStand || victim instanceof Animals)) return;
+        if (!(victim instanceof Hanging || victim instanceof ArmorStand || victim instanceof Animals || helper(victim))) return;
         Player attacker = attacker(e.getDamager());
         if (attacker == null) {
             // Explosionen und Ähnliches treffen in Claims keine Tiere, Rahmen oder Rüstungsständer.
@@ -215,6 +215,30 @@ public final class ClaimListener implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onHangingExplode(HangingBreakEvent e) {
         if (e.getCause() == HangingBreakEvent.RemoveCause.EXPLOSION && claims().at(e.getEntity().getLocation()) != null) {
+            e.setCancelled(true);
+        }
+    }
+
+    /**
+     * Bug-Suche 14.12.2026: Kisten-Lore und Kisten-Boote auf fremden Grundstücken konnte jeder öffnen und zerstören
+     * (Inhalt geklaut), Dorfbewohner, Golems und Allays konnte jeder töten.
+     */
+    private static boolean storageVehicle(Entity t) {
+        return t instanceof org.bukkit.entity.Vehicle && t instanceof org.bukkit.inventory.InventoryHolder;
+    }
+
+    private static boolean helper(Entity t) {
+        return t instanceof org.bukkit.entity.AbstractVillager || t instanceof org.bukkit.entity.Golem
+                || t instanceof org.bukkit.entity.Allay;
+    }
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onVehicleDestroy(org.bukkit.event.vehicle.VehicleDestroyEvent e) {
+        if (!storageVehicle(e.getVehicle())) return;
+        Player p = attacker(e.getAttacker());
+        if (p != null) {
+            if (deny(p, e.getVehicle().getLocation())) e.setCancelled(true);
+        } else if (claims().at(e.getVehicle().getLocation()) != null) {
             e.setCancelled(true);
         }
     }
