@@ -502,6 +502,11 @@ public final class FishGame implements Listener {
 
     /** /angeln freikaufen: entkommenen Fisch für Juwelen kaufen. */
     public void buyEscaped(Player p) {
+        // nur in Survival (Bug-Suche 14.12.2026: nach einem Moduswechsel landete der Fisch im Inventar eines anderen Modus)
+        if (!de.kuby.kubyplugins.service.ModeService.SURVIVAL.equals(core.modes().modeOf(p.getUniqueId()))) {
+            Msg.send(p, "<red>Entkommene Fische kaufst du in Survival frei.");
+            return;
+        }
         Offer o = offers.get(p.getUniqueId());
         if (o == null || o.until < System.currentTimeMillis()) {
             offers.remove(p.getUniqueId());
