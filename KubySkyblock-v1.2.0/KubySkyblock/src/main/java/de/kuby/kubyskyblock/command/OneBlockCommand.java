@@ -49,6 +49,12 @@ public final class OneBlockCommand implements TabExecutor {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player p)) return true;
+        // Bug-Suche 14.12.2026: /oneblock tp ging aus jedem Modus (mit SMP-Inventar in die Skyblock-Welt)
+        if (!de.kuby.kubyplugins.service.ModeService.SKYBLOCK.equals(
+                de.kuby.kubyplugins.KubyPlugins.get().modes().modeOf(p.getUniqueId()))) {
+            Msg.send(p, "<red>OneBlock gibt es nur im Skyblock-Modus.");
+            return true;
+        }
         OneBlockService s = addon.oneblock();
         String sub = args.length == 0 ? "" : args[0].toLowerCase(Locale.ROOT);
         switch (sub) {

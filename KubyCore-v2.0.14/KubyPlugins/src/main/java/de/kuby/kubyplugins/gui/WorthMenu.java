@@ -42,7 +42,8 @@ public final class WorthMenu extends GuiMenu {
                     "<dark_gray>Shop-Items folgen dem Börsenkurs")), null);
         }
         set(51, Items.make(Material.EMERALD, "<green>" + SmallCaps.of("Alles verkaufen"), List.of(
-                        "<gray>Verkauft alle Items aus deinem Inventar, die einen Preis haben")),
+                        "<gray>Verkauft alle Items aus deinem Inventar, die einen Preis haben",
+                        "<dark_gray>Werkzeug, Waffen, Rüstung und Einzelstücke bleiben")),
                 e -> {
                     long payout = plugin.sell().sellInventory(p);
                     Msg.send(p, payout > 0

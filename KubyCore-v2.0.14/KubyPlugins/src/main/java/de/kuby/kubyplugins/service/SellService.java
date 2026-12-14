@@ -382,9 +382,28 @@ public final class SellService {
     /** Verkauft alle verkaufbaren Items aus dem Hauptinventar. Gibt die Auszahlung zurück. */
     public synchronized long sellInventory(Player p) {
         ItemStack[] contents = p.getInventory().getStorageContents();
+        // Ausrüstung bleibt liegen: seit alle Items einen Preis haben, verkaufte „Alles verkaufen“ sonst auch Schwert,
+        // Spitzhacke, Rüstung, Totem und Tränke (Bug-Suche 14.12.2026). Im Verkaufs-Fenster geht weiter alles.
+        ItemStack[] kept = new ItemStack[contents.length];
+        for (int i = 0; i < contents.length; i++) {
+            if (contents[i] != null && gear(contents[i])) {
+                kept[i] = contents[i];
+                contents[i] = null;
+            }
+        }
         long payout = sellArray(p, contents, 1.0);
+        for (int i = 0; i < contents.length; i++) if (kept[i] != null) contents[i] = kept[i];
         p.getInventory().setStorageContents(contents);
         return payout;
+    }
+
+    /** Ausrüstung und Einzelstücke, die „Alles verkaufen“ nicht anfasst (Werkzeug, Waffen, Rüstung, Verzaubertes, Benanntes). */
+    public static boolean gear(ItemStack item) {
+        if (item.getType().getMaxDurability() > 0 || item.getType().getMaxStackSize() == 1) return true;
+        if (!item.hasItemMeta()) return false;
+        var meta = item.getItemMeta();
+        return meta.hasEnchants() || meta.hasDisplayName()
+                || meta instanceof org.bukkit.inventory.meta.EnchantmentStorageMeta esm && esm.hasStoredEnchants();
     }
 
     /**

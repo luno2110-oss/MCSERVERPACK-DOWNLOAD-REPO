@@ -1474,6 +1474,11 @@ final class SelfTest {
             if (zero > 0) se.add(zero + " Items ohne Verkaufspreis, z. B. " + zeroEx);
             if (sell.pieceValue(org.bukkit.Material.COMMAND_BLOCK) != 0 || sell.pieceValue(org.bukkit.Material.PIG_SPAWN_EGG) != 0)
                 se.add("Admin-Items verkaufbar");
+            // „Alles verkaufen“ lässt Ausrüstung liegen, Rohstoffe nicht
+            if (!de.kuby.kubyplugins.service.SellService.gear(new org.bukkit.inventory.ItemStack(org.bukkit.Material.DIAMOND_SWORD))
+                    || !de.kuby.kubyplugins.service.SellService.gear(new org.bukkit.inventory.ItemStack(org.bukkit.Material.TOTEM_OF_UNDYING))
+                    || de.kuby.kubyplugins.service.SellService.gear(new org.bukkit.inventory.ItemStack(org.bukkit.Material.COBBLESTONE, 64)))
+                se.add("Alles verkaufen: Ausrüstung falsch erkannt");
             if (sell.pieceValue(org.bukkit.Material.IRON_BLOCK) < sell.pieceValue(org.bukkit.Material.IRON_INGOT) * 5)
                 se.add("Eisenblock zu billig (" + sell.pieceValue(org.bukkit.Material.IRON_BLOCK) + ")");
             double top = (1.0 + plugin.getConfig().getInt("sellmulti.max-level", 10) * plugin.getConfig().getDouble("sellmulti.step", 0.05))

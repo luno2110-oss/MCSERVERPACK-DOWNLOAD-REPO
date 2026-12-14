@@ -66,6 +66,11 @@ public final class OneBlockScreen {
     }
 
     public static void teleport(Player p, Platform pf) {
+        if (!de.kuby.kubyplugins.service.ModeService.SKYBLOCK.equals(
+                de.kuby.kubyplugins.KubyPlugins.get().modes().modeOf(p.getUniqueId()))) {
+            feedback(p, "OneBlock gibt es nur im Skyblock-Modus.");
+            return;
+        }
         if (!ob().mayTravel(p, pf)) {
             feedback(p, pf.name() + " musst du erst finden: " + ob().hint(pf) + " vom Spawn.");
             return;
