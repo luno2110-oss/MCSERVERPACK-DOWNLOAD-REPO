@@ -1,0 +1,175 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/owner.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue800"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/admin.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue801"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/mod.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue802"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/support.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue803"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/builder.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue804"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/media.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue805"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/netherit.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue806"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/legend.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue807"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/smaragd.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue808"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/warrior.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue809"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/diamant.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue80a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/ultimate.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue80b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/platin.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue80c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/vip.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue80d"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/beta.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue80e"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/ranks/mitglied.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue80f"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/check.png",
+      "height": 8,
+      "ascent": 7,
+      "chars": [
+        "\ue810"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/logo.png",
+      "height": 50,
+      "ascent": 43,
+      "chars": [
+        "\ue811"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "kubytab:tab/footer.png",
+      "height": 52,
+      "ascent": 44,
+      "chars": [
+        "\ue812"
+      ]
+    }
+  ]
+}

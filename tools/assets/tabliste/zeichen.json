@@ -1,0 +1,21 @@
+{
+  "ranks/owner": "\ue800",
+  "ranks/admin": "\ue801",
+  "ranks/mod": "\ue802",
+  "ranks/support": "\ue803",
+  "ranks/builder": "\ue804",
+  "ranks/media": "\ue805",
+  "ranks/netherit": "\ue806",
+  "ranks/legend": "\ue807",
+  "ranks/smaragd": "\ue808",
+  "ranks/warrior": "\ue809",
+  "ranks/diamant": "\ue80a",
+  "ranks/ultimate": "\ue80b",
+  "ranks/platin": "\ue80c",
+  "ranks/vip": "\ue80d",
+  "ranks/beta": "\ue80e",
+  "ranks/mitglied": "\ue80f",
+  "check": "\ue810",
+  "logo": "\ue811",
+  "footer": "\ue812"
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "id": "OWNER",
+    "order": 1,
+    "nameColor": "#ff6864",
+    "badgeColor": "#a90e1b"
+  },
+  {
+    "id": "ADMIN",
+    "order": 2,
+    "nameColor": "#ff7193",
+    "badgeColor": "#c02143"
+  },
+  {
+    "id": "MOD",
+    "order": 3,
+    "nameColor": "#51f8bc",
+    "badgeColor": "#00845d"
+  },
+  {
+    "id": "SUPPORT",
+    "order": 4,
+    "nameColor": "#78b8ff",
+    "badgeColor": "#2358ca"
+  },
+  {
+    "id": "BUILDER",
+    "order": 5,
+    "nameColor": "#b5ec73",
+    "badgeColor": "#48801d"
+  },
+  {
+    "id": "MEDIA",
+    "order": 6,
+    "nameColor": "#ff74c2",
+    "badgeColor": "#c31777"
+  },
+  {
+    "id": "NETHERIT",
+    "order": 7,
+    "nameColor": "#d59aff",
+    "badgeColor": "#7234bc"
+  },
+  {
+    "id": "LEGEND",
+    "order": 8,
+    "nameColor": "#ffda57",
+    "badgeColor": "#d58a00"
+  },
+  {
+    "id": "SMARAGD",
+    "order": 9,
+    "nameColor": "#53f482",
+    "badgeColor": "#15933c"
+  },
+  {
+    "id": "WARRIOR",
+    "order": 10,
+    "nameColor": "#ff8772",
+    "badgeColor": "#d52c26"
+  },
+  {
+    "id": "DIAMANT",
+    "order": 11,
+    "nameColor": "#5feaff",
+    "badgeColor": "#009ab5"
+  },
+  {
+    "id": "ULTIMATE",
+    "order": 12,
+    "nameColor": "#56caff",
+    "badgeColor": "#007bbc"
+  },
+  {
+    "id": "PLATIN",
+    "order": 13,
+    "nameColor": "#63e6e5",
+    "badgeColor": "#08747e"
+  },
+  {
+    "id": "VIP",
+    "order": 14,
+    "nameColor": "#ffaf41",
+    "badgeColor": "#ab5805"
+  },
+  {
+    "id": "BETA",
+    "order": 15,
+    "nameColor": "#b3a5ff",
+    "badgeColor": "#5549ca"
+  },
+  {
+    "id": "MITGLIED",
+    "order": 16,
+    "nameColor": "#dce4ef",
+    "badgeColor": "#566477"
+  }
+]

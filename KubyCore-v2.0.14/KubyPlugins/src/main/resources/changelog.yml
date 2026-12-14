@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-14e"
+    datum: "14.12.2026"
+    titel: "Neue Tabliste"
+    abschnitte:
+      - name: "Tabliste"
+        farbe: gold
+        punkte:
+          - "Oben das KUBY-SMP-Logo und Spieler im Netzwerk, im Modus und dein Ping"
+          - "Jeder Spieler hat ein Rang-Schild, der Name leuchtet in der Rangfarbe"
+          - "Dahinter dein Team und der grüne Haken, wenn dein Discord verlinkt ist"
+          - "Sortiert nach Rang, unten Banner mit /vote, /juwelenshop und /discord"
+      - name: "Admin"
+        farbe: grau
+        admin: true
+        punkte:
+          - "config.yml › tabliste: aktiv, grafik (aus = nur Text), banner, intervall-ticks"
   - id: "2026-12-14d"
     datum: "14.12.2026"
     titel: "Aufstieg lohnt sich doppelt"

@@ -1457,6 +1457,36 @@ final class SelfTest {
             fails.add("Alle Kisten-Keys: " + t);
         }
 
+        // Tabliste (14.12.2026): jedes Rang-Badge da, keine leeren Klammern, Team gekürzt, Spalten 19/19/18 bei 56 Spielern
+        try {
+            List<String> te = new ArrayList<>();
+            var plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
+            for (var g : plugin.luckPerms().groups())
+                if (!de.kuby.kubyplugins.ui.TabArt.badge(g.name()).id().equals(g.name())) te.add("kein Badge für Gruppe " + g.name());
+            String solo = plain.serialize(de.kuby.kubyplugins.service.TabListService.line("vip", "Steve", null, "", false, false));
+            if (!solo.equals("VIP Steve")) te.add("Zeile ohne Team/Haken: '" + solo + "'");
+            String full = plain.serialize(de.kuby.kubyplugins.service.TabListService.line("owner", "Luca", "Drachenfeuerbande", "", true, false));
+            if (!full.equals("OWNER Luca [Drachenfe…] ✔")) te.add("Zeile mit Team/Haken: '" + full + "'");
+            String gfx = plain.serialize(de.kuby.kubyplugins.service.TabListService.line("legend", "Alex", "", "", false, true));
+            if (gfx.contains("[") || !gfx.endsWith(" Alex")) te.add("Grafik-Zeile: '" + gfx + "'");
+            String longRow = plain.serialize(de.kuby.kubyplugins.service.TabListService.line("netherit", "Abcdefghijklmnop", "Sehr_langer_Clanname", "", true, true));
+            if (longRow.contains("\n") || !longRow.contains("[Sehr_lang…]")) te.add("lange Zeile (16 Zeichen, langer Clan): '" + longRow + "'");
+            String head = plain.serialize(de.kuby.kubyplugins.service.TabListService.head(de.kuby.kubyplugins.service.ModeService.SMP, 86, 56, 39, true));
+            if (!head.contains("NETZWERK 86") || !head.contains("SMP 56") || !head.contains("PING 39ms")) te.add("Kopf: '" + head.replace("\n", "/") + "'");
+            String foot = plain.serialize(de.kuby.kubyplugins.service.TabListService.foot(false, true));
+            for (String cmd : List.of("vote", "juwelenshop", "discord"))
+                if (!foot.contains("/" + cmd) || plugin.getCommand(cmd) == null) te.add("Fuß: Befehl /" + cmd + " fehlt");
+            java.util.Map<Integer, String> cols = java.util.Map.of(6, "[6]", 20, "[20]", 21, "[11, 10]", 56, "[19, 19, 18]", 80, "[20, 20, 20, 20]");
+            for (var c : cols.entrySet()) {
+                String got = java.util.Arrays.toString(de.kuby.kubyplugins.service.TabListService.columns(c.getKey()));
+                if (!got.equals(c.getValue())) te.add(c.getKey() + " Spieler: Spalten " + got + " statt " + c.getValue());
+            }
+            if (te.isEmpty()) ok[0]++;
+            for (String e : te) fails.add("Tabliste: " + e);
+        } catch (Throwable t) {
+            fails.add("Tabliste: " + t);
+        }
+
         // Feinsteuerung (13.12.2026): Zahlen mit Komma oder Punkt, Anzeige mit zwei Nachkommastellen, Schritt-Grenzen
         try {
             List<String> fe = new ArrayList<>();

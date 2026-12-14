@@ -2451,6 +2451,16 @@ achievements:
     - "kill2;Krieger;kills;100;10;DIAMOND_SWORD;Besiege 100 Spieler (SMP)"
     - "casino1;Glückspilz;casino_plus;1000;5;GOLD_INGOT;Mach im Casino 1.000 Chips Plus"
 
+# Tabliste (Tab-Taste): oben Logo und „NETZWERK · Modus · PING“, unten Banner mit /vote, /juwelenshop, /discord. Je
+# Spieler ein Rang-Badge (höchste LuckPerms-Gruppe), Name in Rangfarbe, [Team], Discord-Haken; sortiert nach Rang.
+# grafik: false = nur Text statt Badges und Logo. banner: false = Fußzeile ohne Bild. intervall-ticks: wie oft Ping und
+# Spielerzahlen neu kommen (20 = 1 s).
+tabliste:
+  aktiv: true
+  grafik: true
+  banner: true
+  intervall-ticks: 40
+
 # Grafik-Pack "KubyUI" für Menüs (Casino-Hilfe): wird beim Join zusätzlich zu anderen Packs geschickt.
 # pack-url: auto = genau das Pack, mit dem dieses Plugin gebaut wurde (sonst passen die Zeichen nicht); eigene Adresse
 # nur, wenn du das Pack selbst hostest (dann immer zusammen mit dem Plugin aktualisieren).

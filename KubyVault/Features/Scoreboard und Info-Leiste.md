@@ -15,11 +15,26 @@ Zurück: [[🏠 Start]]
   Krone, Frost**; Skyblock 4 eigene Rahmen (Insel, Wolke, Nether, End). Survival-Leiste mit Holz und Blättern.
 - Java-only (Bedrock sieht die Werte im Scoreboard).
 
+## Tabliste (seit 14.12.2026, Lucas Vorlagen Kuby-Tabliste.zip und V2)
+- Kern `service/TabListService`, als einziger Teil des Projekts für Kopf, Fuß, Listennamen und Reihenfolge zuständig.
+- Grafiken **von Luca**, unverändert im Pack `assets/kubytab` (Schrift `kubytab:ui`): 16 Badges U+E800–E80F, Haken E810,
+  Logo E811 (50 hoch, ascent 43), Banner E812 (52 hoch, ascent 44). Zeichen und Namensfarben in `ui/TabArt`
+  (aus `tools/assets/tabliste/zeichen.json`, `rangfarben.json`), Vorlage `vorlage_v2.png`. Gruppen moderator → mod,
+  supporter → support.
+- Kopf: 5 Leerzeilen, Logo, Leerzeile, „✦ NETZWERK · MODUS · PING ✦“. Andere Modi zeigen das Scoreboard-Logo.
+- Zeile: Badge, Name in Rangfarbe, [Clan] (Team, gekürzt ab 10 Zeichen), Addon-Symbole, Haken bei Discord. Grafiken weiß
+  und ohne Textschatten (`ShadowColor.none()`), sonst färbt Minecraft sie nach.
+- Sortiert über `setPlayerListOrder` (Gewicht), Spalten verteilt Minecraft (max. 20 Zeilen, 56 = 19/19/18).
+- Fuß: 5 Leerzeilen, Banner, Leerzeile, /vote · /juwelenshop · /discord als Text.
+- Schalter `tabliste.aktiv / grafik / banner / intervall-ticks`. Ohne Pack: Text („VIP Name“).
+- Offen: im Spiel bei GUI-Größe 2 und 3, hell und dunkel ansehen, Abstände feinstellen.
+
 ## Actionbar
 - 7 Stellungen in `/settings` (Geld + XP, Nur Geld, Nur XP, Alle Währungen, Koordinaten, Uhrzeit, Aus).
 
 ## Dateien
 - Code: `service/InfoBar.java`, `ui/HudBar.java`, `service/HotbarDisplay.java`, Addon `KubyScoreboard-v1.0.2`.
+- Tabliste: Pack `assets/kubytab` (Lucas Grafiken), Vorlage `tools/assets/tabliste/`.
 - Grafik: `tools/build_sb_pack.py`, `build_sb_casino.py`, `build_infobar_sky.py`, `extract_infobar.py`,
   `tools/assets/infobar`, `infobar_sky`.
 - Referenzen: Video „Scoreboard_Money“, „GELD_XP-Anzeige“, Release „Neue-referenzen“ (Info-Leiste).

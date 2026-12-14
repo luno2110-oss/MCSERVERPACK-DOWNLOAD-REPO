@@ -346,6 +346,9 @@ public final class KubyPlugins extends JavaPlugin {
         // Einstellungen: was die Schalter in /settings im Spiel tun
         displaySettings = new de.kuby.kubyplugins.service.DisplaySettings(this);
         getServer().getPluginManager().registerEvents(displaySettings, this);
+        // Tabliste: Logo und Statistik oben, Banner unten, Rang-Badges und Reihenfolge nach Rang
+        tabList = new de.kuby.kubyplugins.service.TabListService(this);
+        getServer().getPluginManager().registerEvents(tabList, this);
         translator = new de.kuby.kubyplugins.service.TranslateService(this);
         getServer().getPluginManager().registerEvents(translator, this);
         settingsScreen = new de.kuby.kubyplugins.gui.SettingsScreen(this);
@@ -939,8 +942,12 @@ public final class KubyPlugins extends JavaPlugin {
         return homes().verified(id) ? " <#5865F2>✔</#5865F2>" : "";
     }
 
-    /** Tab-Namen mit Präfix und Haken aktualisieren. */
+    /** Tab-Namen aktualisieren: über die Tabliste (Badge, Rangfarbe, Team, Symbole, Haken), sonst wie früher. */
     public void refreshTabName(org.bukkit.entity.Player p) {
+        if (tabList != null && getConfig().getBoolean("tabliste.aktiv", true)) {
+            tabList.refresh(p);
+            return;
+        }
         String prefix = namePrefix(p.getUniqueId());
         String suffix = nameSuffix(p.getUniqueId());
         p.playerListName(prefix.isEmpty() && suffix.isEmpty() ? null : de.kuby.kubyplugins.util.Msg.parse(prefix)
@@ -1248,6 +1255,9 @@ public final class KubyPlugins extends JavaPlugin {
     public VoteService votes() { return votes; }
     public AchievementService achievements() { return achievements; }
     public UiPackService uiPack() { return uiPack; }
+    private de.kuby.kubyplugins.service.TabListService tabList;
+
+    public de.kuby.kubyplugins.service.TabListService tabList() { return tabList; }
 
     /** Addons können die Geld-/XP-Anzeige über der Hotbar für einzelne Spieler ausblenden (z. B. Survival-Leiste oben). */
     private java.util.function.Predicate<org.bukkit.entity.Player> hotbarHidden = p -> false;
