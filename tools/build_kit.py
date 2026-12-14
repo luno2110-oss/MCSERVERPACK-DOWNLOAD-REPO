@@ -912,6 +912,9 @@ def small_char(i):
 
 
 BIG_FIRST = 0xED80          # eigene 32-px-Icons: ED80 + i (32 px), EDC0 + i (16 px)
+# Hochaufgelöste eigene Icons (64-px-Bilder, z. B. Kisten-Schlüssel von GPT): EF80 + i (16 px), EFA8 + i (32 px),
+# EFD0 + i (8 px). EF00-EF7F ist die weiße Titelschrift, darum höchstens 40.
+HIRES_FIRST, HIRES_MAX, HIRES_CELL, HIRES_COLS = 0xEF80, 40, 64, 8
 SPRITE_FIRST = 0xF000       # Kacheln (32 x 32) großer Grafiken: F000 + i
 STRIP_FIRST = 0xE000        # Balken mit Farbverlauf: je Länge 1..w ein Zeichen (w Zeichen je Verlauf, ab E000)
 # Blöcke für Verläufe: E000-E8FF (ab E900 liegen die Item-Symbole), dann der freie Block EB00 (F600: kleine Icons)
@@ -983,10 +986,11 @@ def strip_sheets(strips):
     return out
 
 
-def build(out, spaces, vroot, own_icons=(), small_icons=(), big_icons=(), sprites=(), strips=()):
+def build(out, spaces, vroot, own_icons=(), small_icons=(), big_icons=(), sprites=(), strips=(), hires_icons=()):
     """own_icons: [(name, Bild 16 x 16)] aus build_fish.py, build_angel_icons.py und build_casino.py.
     small_icons: [(name, Bild bis 20 x 20)] in Originalgröße (Chips, Sterne, Noten).
-    big_icons: [(name, Bild 32 x 32)] in Originalgröße (Roulette-Rad, Jukebox, Schallplatte)."""
+    big_icons: [(name, Bild 32 x 32)] in Originalgröße (Roulette-Rad, Jukebox, Schallplatte).
+    hires_icons: [(name, Bild 64 x 64)] als 16-, 32- und 8-px-Icons aus dem vollen Bild (Kisten-Schlüssel)."""
     tex = os.path.join(out, "assets/kuby/textures/k")
     fdir = os.path.join(out, "assets/kuby/font/k")
     shutil.rmtree(tex, ignore_errors=True)
@@ -1073,6 +1077,27 @@ def build(out, spaces, vroot, own_icons=(), small_icons=(), big_icons=(), sprite
                              for c in range(cols)))
     if own_icons:
         own_sheet.save(os.path.join(tex, "icons.png"))
+    # hochaufgelöste Icons (64-px-Zellen): ein Bogen, je Größe ein Provider mit eigenen Zeichen
+    assert len(hires_icons) <= HIRES_MAX, "zu viele hochaufgelöste Icons"
+    hires_rows = {16: [], 32: [], 8: []}
+    if hires_icons:
+        hrows = (len(hires_icons) + HIRES_COLS - 1) // HIRES_COLS
+        himg = Image.new("RGBA", (HIRES_CELL * HIRES_COLS, HIRES_CELL * hrows), T)
+        offs = {16: 0, 32: HIRES_MAX, 8: 2 * HIRES_MAX}
+        for i, (name, img) in enumerate(hires_icons):
+            assert img.size == (HIRES_CELL, HIRES_CELL), name
+            himg.alpha_composite(img, ((i % HIRES_COLS) * HIRES_CELL, (i // HIRES_COLS) * HIRES_CELL))
+            bbox = img.getchannel("A").getbbox()
+            w = bbox[2] if bbox else 0
+            adv = {h: int(0.5 + w * h / HIRES_CELL) + 1 for h in (16, 32, 8)}
+            icon_chars[name] = (chr(HIRES_FIRST + offs[16] + i), chr(HIRES_FIRST + offs[32] + i))
+            icon_adv[name] = (adv[16], adv[32])
+            icon8[name] = (chr(HIRES_FIRST + offs[8] + i), adv[8])
+        for h in (16, 32, 8):
+            hires_rows[h] = ["".join(chr(HIRES_FIRST + offs[h] + r * HIRES_COLS + c)
+                                     if r * HIRES_COLS + c < len(hires_icons) else "\u0000"
+                                     for c in range(HIRES_COLS)) for r in range(hrows)]
+        himg.save(os.path.join(tex, "icons64.png"))
     # kleine Icons (12 px Zellen) und große eigene Icons (32 px)
     small_chars = []
     small_data = []
@@ -1137,6 +1162,11 @@ def build(out, spaces, vroot, own_icons=(), small_icons=(), big_icons=(), sprite
             if asc <= 32:
                 providers.append({"type": "bitmap", "file": "kuby:k/icons.png", "height": 32, "ascent": asc,
                                   "chars": own32})
+        if hires_icons:
+            for h in (16, 32, 8):
+                if asc <= h:
+                    providers.append({"type": "bitmap", "file": "kuby:k/icons64.png", "height": h, "ascent": asc,
+                                      "chars": hires_rows[h]})
         if small_icons and asc <= SMALL_CELL:
             providers.append({"type": "bitmap", "file": "kuby:k/small.png", "height": SMALL_CELL, "ascent": asc,
                               "chars": small_chars})
@@ -1167,6 +1197,7 @@ def build(out, spaces, vroot, own_icons=(), small_icons=(), big_icons=(), sprite
         w = bbox[2] if bbox else 0
         icon_adv[name] = (int(0.5 + w / 2) + 1, w + 1)
     icons = icons + [(name, None) for name, _ in big_icons]
+    icons = icons + [(name, None) for name, _ in hires_icons]
 
     # Titelschrift auch als eigene Schrift kuby:title (Hologramme, Titel): Versal-Unterkante auf der Grundlinie
     title_font = {"providers": [{"type": "space", "advances": {" ": build_title.SPACE_ADV,

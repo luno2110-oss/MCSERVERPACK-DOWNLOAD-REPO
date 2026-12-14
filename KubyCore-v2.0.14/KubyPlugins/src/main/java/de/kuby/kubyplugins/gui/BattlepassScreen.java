@@ -403,9 +403,21 @@ public final class BattlepassScreen {
         else c.icon(x, y, kit != null ? kit : KitData.Icon.BUNDLE, big, tint);
     }
 
-    static void drawReward(Canvas c, int x, int y, Reward r, boolean big, TextColor tint) {
+    static void drawReward(Canvas c, int x, int y, Reward r, boolean big, TextColor tint, String mode) {
         if (r.icon().isEmpty() && "ITEM".equals(r.type())) drawIcon(c, x, y, r.value().split(":")[0], big, tint);
-        else c.icon(x, y, icon(r), big, tint);
+        else c.icon(x, y, icon(r, mode), big, tint);
+    }
+
+    /** Wie icon(r), Schlüssel aber mit dem Bild ihrer Kiste im Modus des Passes (Luca 14.12.2026). */
+    static KitData.Icon icon(Reward r, String mode) {
+        if ("KEY".equals(r.type()) && (r.icon().isEmpty() || "bp_key".equals(r.icon())))
+            return de.kuby.kubyplugins.service.KeyService.iconOf(mode, r.value().split(":")[0]);
+        return icon(r);
+    }
+
+    /** Modus eines Passes: Skypass in Skyblock, sonst SMP. */
+    static String mode(Look l) {
+        return l == SKY ? de.kuby.kubyplugins.service.ModeService.SKYBLOCK : de.kuby.kubyplugins.service.ModeService.SMP;
     }
 
     private static void center(Canvas c, int cx, int y, String text, TextColor color, boolean bold) {
@@ -587,7 +599,7 @@ public final class BattlepassScreen {
             case CLAIMED -> TINT_CLAIMED;
             default -> TINT_LOCKED;
         };
-        drawReward(c, x + 7, y + 7, cell.rewards().get(0), true, tint);
+        drawReward(c, x + 7, y + 7, cell.rewards().get(0), true, tint, mode(v.look()));
         if (cell.state() == Slot.CLAIMED) c.sprite(x + 27, y + 28, KitData.Sprite.BP_CHECK);
         if (cell.state() == Slot.NO_PREMIUM) c.sprite(x + 29, y + 27, KitData.Sprite.BP_LOCK);
         if (a == null) return;

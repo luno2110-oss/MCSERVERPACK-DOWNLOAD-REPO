@@ -1,0 +1,22 @@
+{
+  "dragon": "kuby:keys/dragon_key",
+  "chronos": "kuby:keys/chronos_key",
+  "royal": "kuby:keys/royal_key",
+  "sakura": "kuby:keys/sakura_key",
+  "astro": "kuby:keys/astro_key",
+  "frost": "kuby:keys/frost_key",
+  "kitsune": "kuby:keys/kitsune_key",
+  "abyss": "kuby:keys/abyss_key",
+  "honey": "kuby:keys/honey_key",
+  "phantom": "kuby:keys/phantom_key",
+  "grove": "kuby:keys/grove_key",
+  "phoenix": "kuby:keys/phoenix_key",
+  "yule": "kuby:keys/yule_key",
+  "earth": "kuby:keys/earth_key",
+  "fire": "kuby:keys/fire_key",
+  "water": "kuby:keys/water_key",
+  "wind": "kuby:keys/wind_key",
+  "pink_green": "kuby:keys/pink_green_key",
+  "purple_light_purple": "kuby:keys/purple_light_purple_key",
+  "red_golden": "kuby:keys/red_golden_key"
+}

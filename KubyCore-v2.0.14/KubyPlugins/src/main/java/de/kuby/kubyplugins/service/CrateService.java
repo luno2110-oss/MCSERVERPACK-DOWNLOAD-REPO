@@ -501,7 +501,12 @@ public final class CrateService implements Listener {
      */
     public String modelOf(Crate c) {
         String v = plugin.getConfig().getString("crates." + c.mode() + "." + c.id() + ".modell");
-        if (v == null) v = switch (c.mode() + ":" + c.id()) {
+        return normModel(v == null ? defaultModel(c) : v);
+    }
+
+    /** Modell einer Kiste ohne Eintrag in der Config (siehe modelOf). */
+    private static String defaultModel(Crate c) {
+        return switch (c.mode() + ":" + c.id()) {
             case "smp:legendaer" -> "drache";
             case "smp:mythisch" -> "royal";
             case "smp:astro" -> "chronos";
@@ -525,6 +530,10 @@ public final class CrateService implements Listener {
                 default -> "aus";
             };
         };
+    }
+
+    /** Modellname (auch deutsch oder als Farbe) auf den Namen im Pack; "aus" und Unbekanntes: null. */
+    private static String normModel(String v) {
         return switch (v.toLowerCase(Locale.ROOT)) {
             case "sakura", "kirsch" -> "sakura";
             case "drache", "dragon" -> "dragon";
@@ -546,6 +555,34 @@ public final class CrateService implements Listener {
             case "lila", "purple", "purple_light_purple" -> "purple_light_purple";
             default -> null;
         };
+    }
+
+    /**
+     * Die 20 Schlüssel-Bilder von GPT (Luca 14.12.2026, Kuby-Keys.zip): Item-Modell kuby:keys/&lt;name&gt;_key, Menü-Icon
+     * KitData.Icon.KEY_&lt;NAME&gt;. Je Kisten-Modell eins, dazu astro und frost ohne eigene Kiste.
+     */
+    public static final List<String> KEY_ART = List.of("dragon", "chronos", "royal", "sakura", "astro", "frost", "kitsune",
+            "abyss", "honey", "phantom", "grove", "phoenix", "yule", "earth", "fire", "water", "wind", "pink_green",
+            "purple_light_purple", "red_golden");
+
+    /**
+     * Schlüssel-Bild einer Kiste: crates.&lt;modus&gt;.&lt;id&gt;.schluessel (Name aus KEY_ART, auch deutsch wie beim Modell),
+     * sonst der Schlüssel zum Modell der Kiste (Drache-Kiste, Drache-Schlüssel); ohne Modell der des Standard-Modells.
+     * Nur das Bild: welche Kiste ein Schlüssel öffnet, entscheidet weiter die Schlüssel-Art (Crate.key).
+     */
+    public String keyArtOf(Crate c) {
+        String v = plugin.getConfig().getString("crates." + c.mode() + "." + c.id() + ".schluessel");
+        if (v != null) {
+            String n = switch (v.toLowerCase(Locale.ROOT)) {
+                case "astro", "stern", "planet" -> "astro";
+                case "frost", "eis", "schnee" -> "frost";
+                default -> normModel(v);
+            };
+            if (n != null && KEY_ART.contains(n)) return n;
+        }
+        String m = modelOf(c);
+        if (m == null) m = normModel(defaultModel(c));
+        return m != null && KEY_ART.contains(m) ? m : null;
     }
 
     /** Modell über die Kiste stellen; der Block wird unsichtbar (Barriere, bleibt anklickbar). True, wenn ein Modell steht. */
@@ -730,7 +767,7 @@ public final class CrateService implements Listener {
         if (!keys.contains(c.key()) || plugin.cinema() == null || !plugin.uiPack().javaPack(p) || plugin.cinema().active(p)) return false;
         double ch = c.chance(win);
         int tier = ch < 1.5 ? 3 : ch < 5 ? 2 : ch < 15 ? 1 : 0;
-        ItemStack di = displayItem(win);
+        ItemStack di = displayItem(c, win);
         net.kyori.adventure.key.Key mk = di.getData(io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL);
         String model = mk != null ? mk.asString() : di.getType().getKey().toString();
         String shortName = win.name().split(" \\(")[0].replace("ß", "SS");
@@ -831,6 +868,13 @@ public final class CrateService implements Listener {
         Sfx.play(plugin, p, ch < 5 ? Sfx.Kind.SUCCESS_BIG : Sfx.Kind.SUCCESS);
     }
 
+    /** Anzeige-Item für einen Gewinn in einer Kiste (Schlüssel mit dem Bild der passenden Kiste im Modus der Kiste). */
+    public ItemStack displayItem(Crate c, Reward r) {
+        ItemStack it = displayItem(r);
+        if ("key".equals(r.kind())) plugin.keys().skin(it, c.mode(), r.value());
+        return it;
+    }
+
     /** Anzeige-Item für einen Gewinn. */
     public ItemStack displayItem(Reward r) {
         Material m = switch (r.kind()) {
@@ -870,7 +914,7 @@ public final class CrateService implements Listener {
         TextDisplay label = labels.get(k);
         if (label != null) label.setTextOpacity((byte) 30);
         ItemDisplay d = top.getWorld().spawn(top, ItemDisplay.class, e -> {
-            e.setItemStack(displayItem(c.rewards().get(0)));
+            e.setItemStack(displayItem(c, c.rewards().get(0)));
             e.setPersistent(false);
             e.setBillboard(Display.Billboard.VERTICAL);
             e.setTransformation(new Transformation(new Vector3f(), new Quaternionf(), new Vector3f(0.6f, 0.6f, 0.6f), new Quaternionf()));
@@ -886,7 +930,7 @@ public final class CrateService implements Listener {
                 if (!d.isValid()) return;
                 boolean last = step == delays.length - 1;
                 Reward show = last ? win : pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
-                d.setItemStack(displayItem(show));
+                d.setItemStack(displayItem(c, show));
                 d.teleport(top.clone().add(0, step * 0.04, 0));
                 top.getWorld().playSound(top, Sound.BLOCK_NOTE_BLOCK_HAT, 0.6f, 0.8f + step * 0.08f);
             }, t);

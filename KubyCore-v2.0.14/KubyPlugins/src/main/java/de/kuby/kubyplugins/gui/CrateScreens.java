@@ -35,10 +35,19 @@ public final class CrateScreens {
     /** Eine Zeile im Inhalt: Icon, Name, Chance in Prozent. */
     public record Line(KitData.Icon icon, String name, double chance) {}
 
-    public record PreviewView(String name, TextColor color, List<Line> lines, int keys, boolean atCrate) {}
+    /** keyIcon: Schlüssel-Bild der Kiste (KitData.Icon.KEY_…, Luca 14.12.2026). */
+    public record PreviewView(String name, TextColor color, List<Line> lines, int keys, boolean atCrate, KitData.Icon keyIcon) {
+        public PreviewView(String name, TextColor color, List<Line> lines, int keys, boolean atCrate) {
+            this(name, color, lines, keys, atCrate, KitData.Icon.TRIAL_KEY);
+        }
+    }
 
-    /** Eine Kiste in /keys: Schlüsselname, Farbe, Anzahl. */
-    public record KeyRow(String crateId, String keyName, TextColor color, int count) {}
+    /** Eine Kiste in /keys: Schlüsselname, Farbe, Anzahl und Schlüssel-Bild der Kiste. */
+    public record KeyRow(String crateId, String keyName, TextColor color, int count, KitData.Icon icon) {
+        public KeyRow(String crateId, String keyName, TextColor color, int count) {
+            this(crateId, keyName, color, count, KitData.Icon.TRIAL_KEY);
+        }
+    }
 
     public record KeysView(String modeLabel, List<KeyRow> rows) {}
 
@@ -53,12 +62,17 @@ public final class CrateScreens {
         return t == null ? TextColor.color(0xF8D35A) : t;
     }
 
+    /** Icon eines Gewinns in einer Kiste: Schlüssel mit dem Bild ihrer Kiste im Modus dieser Kiste. */
+    public KitData.Icon iconOf(Crate c, Reward r) {
+        return "key".equals(r.kind()) ? plugin.keys().icon(c.mode(), r.value()) : iconOf(r);
+    }
+
     public KitData.Icon iconOf(Reward r) {
         return switch (r.kind()) {
             case "coins" -> KitData.Icon.GOLD_NUGGET;
             case "tokens" -> KitData.Icon.AMETHYST;
             case "jewels" -> KitData.Icon.EMERALD;
-            case "key" -> KitData.Icon.TRIAL_KEY;
+            case "key" -> plugin.keys().icon(null, r.value());
             case "pet" -> KitData.Icon.LEAD;
             case "furniture" -> KitData.Icon.OAK_DOOR;
             case "cosmetic" -> {
@@ -122,9 +136,10 @@ public final class CrateScreens {
             return;
         }
         List<Line> lines = new ArrayList<>();
-        for (Reward r : c.rewards()) lines.add(new Line(iconOf(r), r.name(), c.chance(r)));
+        for (Reward r : c.rewards()) lines.add(new Line(iconOf(c, r), r.name(), c.chance(r)));
         lines.sort((a, b) -> Double.compare(b.chance(), a.chance()));
-        PreviewView v = new PreviewView(c.name(), t == null ? TextColor.color(0xF8D35A) : hex(t.color()), lines, keys, atCrate);
+        PreviewView v = new PreviewView(c.name(), t == null ? TextColor.color(0xF8D35A) : hex(t.color()), lines, keys, atCrate,
+                KeyService.iconFor(plugin.crates().keyArtOf(c)));
         UiDialog.show(p, preview(v, pl -> {
             de.kuby.kubyplugins.ui.UiDialog.close(pl);
             plugin.crates().openFromPreview(pl, c);
@@ -139,7 +154,7 @@ public final class CrateScreens {
         c.text(41, 28, "Das kann drin sein, mit Chance", GRAY, false);
         String kt = v.keys() + " Schlüssel";
         int kw = Canvas.width(kt, true);
-        c.icon(378 - kw - 19, 17, KitData.Icon.TRIAL_KEY, false);
+        c.icon(378 - kw - 19, 17, v.keyIcon(), false);
         c.textRight(378, 21, List.of(Span.bold(kt, v.keys() > 0 ? WHITE : GRAY)));
         // kompakt (ohne Scrollen): Knöpfe oben im Inhalt-Kasten, Zeilen 16 hoch, höchstens 24 Einträge
         int y = 53, max = 24;
@@ -191,7 +206,7 @@ public final class CrateScreens {
         for (Crate cr : crates) {
             KeyService.KeyType t = plugin.keys().type(cr.key());
             rows.add(new KeyRow(cr.id(), t == null ? cr.key() : t.full(), t == null ? TextColor.color(0xF8D35A) : hex(t.color()),
-                    plugin.keys().count(p.getUniqueId(), mode, cr.key())));
+                    plugin.keys().count(p.getUniqueId(), mode, cr.key()), KeyService.iconFor(plugin.crates().keyArtOf(cr))));
         }
         if (!plugin.uiPack().active(p)) {
             p.performCommand("keys liste");
@@ -223,7 +238,7 @@ public final class CrateScreens {
         for (int i = 0; i < v.rows().size(); i++) {
             KeyRow r = v.rows().get(i);
             int ry = y + 19 + 22 * i;
-            c.icon(10, ry + 1, KitData.Icon.TRIAL_KEY, false);
+            c.icon(10, ry + 1, r.icon(), false);
             c.text(30, ry + 5, r.keyName(), r.color(), true);
             String n = r.count() + "×";
             c.text(200, ry + 5, n, r.count() > 0 ? WHITE : DIM, true);

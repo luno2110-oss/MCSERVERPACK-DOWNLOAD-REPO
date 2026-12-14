@@ -103,6 +103,58 @@ public final class KeyService {
         return k;
     }
 
+    /**
+     * Schlüssel-Bild (dragon, fire ... aus CrateService.KEY_ART) für eine Schlüsselart im Modus: das Bild der Kiste, die
+     * diesen Schlüssel annimmt (mit keys.ersatz des Modus). Ohne Modus oder ohne passende Kiste dort: die erste Kiste
+     * mit dieser Art in SMP, Survival, Skyblock. null, wenn keine Kiste die Art nimmt (dann das alte Schlüssel-Icon).
+     * Nur Anzeige: geöffnet wird weiter über die Schlüssel-Art.
+     */
+    public String art(String mode, String key) {
+        if (key == null || plugin.crates() == null) return null;
+        String k = key.toLowerCase(Locale.ROOT);
+        if (mode != null) {
+            String r = resolve(mode, k);
+            for (var c : plugin.crates().crates(mode)) if (c.key().equals(r)) return plugin.crates().keyArtOf(c);
+        }
+        for (String m : List.of(ModeService.SMP, ModeService.SURVIVAL, ModeService.SKYBLOCK))
+            for (var c : plugin.crates().crates(m)) if (c.key().equals(k)) return plugin.crates().keyArtOf(c);
+        return null;
+    }
+
+    /** Menü-Icon des Schlüssels (KitData.Icon.KEY_&lt;BILD&gt;), ohne Bild das alte Schlüssel-Icon. */
+    public de.kuby.kubyplugins.ui.KitData.Icon icon(String mode, String key) {
+        return iconFor(art(mode, key));
+    }
+
+    /** Kit-Icon zu einem Schlüssel-Bild (dragon ...), sonst das alte Schlüssel-Icon. */
+    public static de.kuby.kubyplugins.ui.KitData.Icon iconFor(String art) {
+        if (art != null) {
+            try {
+                return de.kuby.kubyplugins.ui.KitData.Icon.valueOf("KEY_" + art.toUpperCase(Locale.ROOT));
+            } catch (IllegalArgumentException ignored) {
+                // Pack älter als das Plugin: altes Icon
+            }
+        }
+        return de.kuby.kubyplugins.ui.KitData.Icon.TRIAL_KEY;
+    }
+
+    /** Für statische Menüs (ohne Zugriff auf den Dienst): Icon des Schlüssels im Modus, sonst das alte Icon. */
+    public static de.kuby.kubyplugins.ui.KitData.Icon iconOf(String mode, String key) {
+        KubyPlugins pl = KubyPlugins.get();
+        return pl == null || pl.keys() == null ? de.kuby.kubyplugins.ui.KitData.Icon.TRIAL_KEY : pl.keys().icon(mode, key);
+    }
+
+    /**
+     * Item zeigt den Schlüssel (nur die sichtbare item_model-Komponente: kuby:keys/&lt;bild&gt;_key). Für Anzeige-Items
+     * (Öffnen-Animation, Glücksrad, Truhen-Menüs); Material, Name und Daten bleiben. Gibt das Item zurück.
+     */
+    public org.bukkit.inventory.ItemStack skin(org.bukkit.inventory.ItemStack it, String mode, String key) {
+        String a = art(mode, key);
+        if (it != null && a != null)
+            it.setData(io.papermc.paper.datacomponent.DataComponentTypes.ITEM_MODEL, net.kyori.adventure.key.Key.key("kuby", "keys/" + a + "_key"));
+        return it;
+    }
+
     /** Schlüssel gutschreiben; ist der Spieler gerade in diesem Modus, bekommt er eine Nachricht. */
     public synchronized boolean give(UUID id, String mode, String key, int amount) {
         key = resolve(mode, key);

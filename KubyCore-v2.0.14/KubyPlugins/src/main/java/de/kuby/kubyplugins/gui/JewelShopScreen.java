@@ -739,8 +739,12 @@ public final class JewelShopScreen {
             c.box(0, y, W, rh, b);
             if (r == top) c.highlight(0, y, W, rh, Canvas.Highlight.NEON_LEGEND);
             KitData.Sprite icon = sprite(o.icon());
+            // Crates: der Schlüssel der Kiste (GPT-Schlüssel, Luca 14.12.2026), sonst das Bild aus der Config
+            KitData.Icon key = v.page() == Page.CRATES && !o.key().isBlank()
+                    ? de.kuby.kubyplugins.service.KeyService.iconOf(ModeService.SMP, o.key()) : null;
+            if (key != null && key != KitData.Icon.TRIAL_KEY) c.icon(8, y + rh / 2 - 16, key, true);
             // Icon mittig im Feld links (wie in der Referenz: Mitte bei x 24, y 25)
-            c.sprite(24 - (icon.width + 1) / 2, y + rh / 2 - (icon.height + 1) / 2, icon);
+            else c.sprite(24 - (icon.width + 1) / 2, y + rh / 2 - (icon.height + 1) / 2, icon);
             c.text(48, y + 9 + d, o.name().toUpperCase(Locale.GERMAN), o.color(), true);
             if (r.deal() != null) {
                 String tag = "★ " + r.deal().badge(en);

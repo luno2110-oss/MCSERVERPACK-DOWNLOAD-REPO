@@ -513,7 +513,12 @@ public final class WheelService implements Placeable, Listener {
             case "cosmetic" -> Material.GOLDEN_HELMET;
             default -> Material.NETHER_STAR;
         };
-        return new ItemStack(m);
+        ItemStack it = new ItemStack(m);
+        // Schlüssel: Bild der passenden Kiste (GPT-Schlüssel, Luca 14.12.2026)
+        String[] q = prize.split("\\+")[0].split(":");
+        de.kuby.kubyplugins.KubyPlugins pl = de.kuby.kubyplugins.KubyPlugins.get();
+        if ("key".equals(kind) && q.length > 1 && pl != null && pl.keys() != null) pl.keys().skin(it, modeOf(Wheel.CASINO), q[1].trim());
+        return it;
     }
 
     public void start() {

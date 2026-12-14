@@ -138,10 +138,12 @@ if VANILLA and os.path.isdir(VANILLA):
     # Angel-Shop: 14 Angeln (Vanilla-Angel in Materialfarben), Icons angel_<id>
     import build_angel_rods  # noqa: E402
     own += build_angel_rods.build(OUT, VANILLA)
+    # Kisten-Schlüssel von GPT (64 px): als Icons KEY_<NAME> in die Menü-Schrift
+    import build_key_icons  # noqa: E402
     build_kit.build(OUT, {**neg, **pos}, VANILLA, own, small, casino_big + hat_big + build_settings.big_icons(),  # Trail-Icons: wieder die alten Partikel-Icons (Besitzer 07.12.), build_trail_icons.py ungenutzt
                     build_jewelshop.sprites() + build_battlepass.sprites() + build_guide.sprites()
                     + build_xpshop.sprites() + build_wheel.sprites(),
-                    build_jewelshop.strips())
+                    build_jewelshop.strips(), build_key_icons.icons())
     # Schriftzüge der Casino-Automaten als Bild (aus der Titelschrift des Kits): PLINKO, GLÜCKSRAD, CRASH, PFERDERENNEN
     import build_logos  # noqa: E402
     print("ok Schriftzüge:", build_logos.write(OUT))
@@ -193,6 +195,10 @@ build_scroller.write(OUT)
 import build_crate_models  # noqa: E402
 
 print("ok Kisten-Modelle:", build_crate_models.write(OUT))
+# Kisten-Schlüssel von GPT (Luca 14.12.2026): Item-Modelle kuby:keys/<name>_key, siehe build_key_icons.py
+import build_key_icons  # noqa: E402
+
+print("ok Schlüssel-Modelle:", build_key_icons.write(OUT))
 
 # PBR-Karten für Shader (LabPBR): Casino-Gold glänzt als Metall, eingeschaltete Lämpchen und Neon leuchten selbst
 import build_pbr  # noqa: E402

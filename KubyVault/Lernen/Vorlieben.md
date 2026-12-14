@@ -10,6 +10,7 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
 - Will vor Uploads gefragt werden; Upload „machen wir separat“.
 - Achtet auf Kontingent: keine unnötigen Bilder/Übersichten, sparsam arbeiten.
 - Antworten auf Deutsch, verständlich, ohne Fachchinesisch.
+- Fertige GPT-Grafiken (z. B. Kisten-Schlüssel, 15.12.2026) unverändert übernehmen, nicht nachzeichnen; die 64-px-Fassung nehmen.
 - Fragt nach, wenn etwas unklar ist – Aussagen klar begründen (Beispiel 13.12.: „die Kisten sehen die Tester sofort“).
 - 14.12.2026 – Kisten: in Ruhe nur die eigene idle-Schleife, nichts Zufälliges (kein Wackeln, kein 360), beim Öffnen immer dieselbe `open`-Animation. Zusatz-Effekte nur auf ausdrücklichen Wunsch.
 - 14.12.2026 – Tabliste: Luca entwirft Grafiken gern selbst und schickt sie fertig (Badges, Logo, Banner als Pack-Ordner). Seine Vorlagen haben Vorrang vor meinen Zeichnungen.

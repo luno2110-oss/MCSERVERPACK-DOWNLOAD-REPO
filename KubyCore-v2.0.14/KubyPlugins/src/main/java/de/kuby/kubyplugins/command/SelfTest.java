@@ -575,12 +575,36 @@ final class SelfTest {
                 }
                 List<CrateScreens.Line> lines = new ArrayList<>();
                 for (de.kuby.kubyplugins.service.CrateService.Reward r : c.rewards())
-                    lines.add(new CrateScreens.Line(plugin.crateScreens().iconOf(r), r.name(), c.chance(r)));
+                    lines.add(new CrateScreens.Line(plugin.crateScreens().iconOf(c, r), r.name(), c.chance(r)));
+                KitData.Icon keyIcon = de.kuby.kubyplugins.service.KeyService.iconFor(plugin.crates().keyArtOf(c));
                 canvas.accept("Kiste " + mode + "/" + c.id(), () -> CrateScreens.preview(new CrateScreens.PreviewView(c.name(),
-                        TextColor.color(0xF8D35A), lines, 3, true), NO, NO));
+                        TextColor.color(0xF8D35A), lines, 3, true, keyIcon), NO, NO));
             }
             if (bad.isEmpty()) ok[0]++;
             else fails.add("Kisten " + mode + ": " + bad);
+        }
+
+        // Kisten-Schlüssel (Luca 14.12.2026, GPT-Icons): jede Kiste hat ihr eigenes Schlüssel-Bild, mit Menü-Icon im
+        // Kit und Item-Modell im Pack; die Schlüssel-Art (öffnet die Kiste) bleibt davon unberührt
+        {
+            List<String> bad = new ArrayList<>();
+            java.util.Map<String, String> used = new java.util.HashMap<>();
+            for (String mode : List.of("survival", "smp", "skyblock")) {
+                for (de.kuby.kubyplugins.service.CrateService.Crate c : plugin.crates().crates(mode)) {
+                    String art = plugin.crates().keyArtOf(c);
+                    String where = mode + "/" + c.id();
+                    if (art == null) { bad.add(where + ": kein Schlüssel-Bild"); continue; }
+                    if (de.kuby.kubyplugins.service.KeyService.iconFor(art) == KitData.Icon.TRIAL_KEY) bad.add(where + ": Icon KEY_" + art + " fehlt im Kit");
+                    String before = used.put(art, where);
+                    if (before != null) bad.add(where + " und " + before + " teilen den Schlüssel " + art);
+                    if (!art.equals(plugin.keys().art(mode, c.key()))) bad.add(where + ": Schlüssel-Art " + c.key() + " zeigt " + plugin.keys().art(mode, c.key()));
+                }
+            }
+            if (de.kuby.kubyplugins.service.CrateService.KEY_ART.size() != 20) bad.add(de.kuby.kubyplugins.service.CrateService.KEY_ART.size() + " statt 20 Bilder");
+            for (String a : de.kuby.kubyplugins.service.CrateService.KEY_ART)
+                if (de.kuby.kubyplugins.service.KeyService.iconFor(a) == KitData.Icon.TRIAL_KEY) bad.add("Icon KEY_" + a + " fehlt");
+            if (bad.isEmpty()) ok[0]++;
+            else fails.add("Kisten-Schlüssel: " + bad);
         }
 
         // Beta-Sperren (v2.07): Cosmetics, Möbel und Pets in der Beta zu, sonst offen

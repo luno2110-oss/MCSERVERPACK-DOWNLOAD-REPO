@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-15a"
+    datum: "15.12.2026"
+    titel: "Neue Kisten-Schlüssel"
+    abschnitte:
+      - name: "Neu"
+        farbe: gold
+        punkte:
+          - "Jede Kiste hat jetzt ihren eigenen Schlüssel mit eigenem Bild"
+          - "Zu sehen in /keys, in der Kisten-Vorschau und beim Öffnen"
+          - "Auch im XP-Shop, im Juwelenshop, im Battlepass und Skypass"
+          - "Tagesbelohnung und Glücksrad zeigen den passenden Schlüssel"
+      - name: "Für Admins"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Bild ändern: crates.<modus>.<id>.schluessel (z. B. astro, frost)"
   - id: "2026-12-14l"
     datum: "14.12.2026"
     titel: "Schnelle Bugfixes"

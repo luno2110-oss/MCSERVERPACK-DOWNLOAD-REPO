@@ -43,6 +43,17 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Kisten-Menü]]
   `full`, seltener Gewinn Wackeln + `open_shaking`/`open_jumping`, Schleichen/Kino `open`; im Stehen ab und zu `360`. Aus mit
   `crates.animationen: false`. Prüfen: `tools/preview3d/rig_preview.py` + `blender_render.py` (Teile-Liste).
 
+## Schlüssel-Bilder (seit 15.12.2026)
+- Luca: Kuby-Keys.zip, 20 Schlüssel von GPT (64 px, Design unverändert übernehmen). Quelle `tools/assets/keys_gpt`,
+  Bau `tools/build_key_icons.py` (im Pack-Bau): Item-Modelle `kuby:keys/<name>_key`, Menü-Icons `KEY_<NAME>`.
+- **Zuordnung = Modell der Kiste** (`CrateService.keyArtOf`): Survival Vote pink_green, Keyall red_golden, Selten wind,
+  Episch water, Legendär fire · SMP Vote grove, Keyall honey, Selten abyss, Episch phantom, Legendär dragon, Kampf earth,
+  Kosmetik purple_light_purple, Mythisch royal, Astro chronos, Spawner kitsune · Skyblock Vote yule, Legendär phoenix,
+  Insel sakura. **astro** und **frost** ohne Kiste. Ändern: `crates.<modus>.<id>.schluessel: astro`.
+- Für Schlüssel-Arten ohne Kiste: `KeyService.art(modus, art)` nimmt keys.ersatz und sonst die erste Kiste mit der Art.
+- Gezeigt in /keys, Vorschau, Öffnen-Animation, XP-Shop, Juwelenshop, Battlepass/Skypass, Tagesbelohnung,
+  Glücksrad-Hauptgewinn, Survival-Event-Shop. Übersicht: `tools/assets/keys_gpt/zuordnung.png`.
+
 ## Kino-Szene
 - Für Juwelen-Schlüssel (episch, legendär, kosmetik) – **zur Beta aus** (`crates.cutscene.aktiv: false`), unfertig.
 

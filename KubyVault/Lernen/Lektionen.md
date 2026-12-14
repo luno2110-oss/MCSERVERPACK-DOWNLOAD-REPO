@@ -4,6 +4,16 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 15.12.2026 – **Pack lokal bauen geht** ohne installiertes Python: Blender-Python plus Pillow/PyYAML per
+  `pip install --target <scratch>/pylib` und `PYTHONPATH` dorthin, Vanilla-Assets aus dem Release `vanilla-assets`.
+  Dauer ca. 3 Minuten. Der volle Bau schreibt über 1.000 PNGs byte-anders, aber pixelgleich (andere Pillow-Version)
+  und `-0.0` statt `0.0` in Möbel-Modellen: danach alles pixel- bzw. JSON-gleiche per `git checkout` zurücksetzen,
+  sonst wird der Commit riesig. Windows sperrt Dateien dabei kurz (Virenscanner): `git checkout` notfalls wiederholen.
+- 15.12.2026 – Kisten-Schlüssel sind **virtuell** (Konto je Modus, `KeyService`), es gibt kein Schlüssel-Item im
+  Inventar. „Schlüssel-Icons einbauen“ heißt also: Menü-Icons (Schrift-Glyphen) und Anzeige-Items (`item_model`),
+  nie die Öffnen-Prüfung anfassen. 64-px-Bilder gehen als Schrift-Glyph mit Höhe 16 (bei GUI-Größe 4 genau 1:1).
+- 15.12.2026 – `KubySurvival/libs/KubyCore.jar` ist nicht gitignoriert: nach lokalem Addon-Bau wieder löschen.
+
 - 14.12.2026 – exaroton: nur ein UDP-Port → Simple Voice Chat und Geyser (Bedrock) gehen nicht gleichzeitig.
 - 13.12.2026 – Cloud-Sitzungen kommen nicht an Lucas PC (Remote Control bietet Cloud-Sitzungen dort keine Ordner an).
   Arbeit direkt auf dem PC macht eine **lokale** Sitzung in der Desktop-App; dort koordiniert ein „MASTER AGENT“

@@ -633,7 +633,7 @@ public final class XpShopScreen {
         for (int i = 0; i < n; i++) {
             Category cat = v.categories().get(i);
             int x = (i % cols) * (cw + gap), y = 50 + (i / cols) * (ch + 4);
-            card(c, a, x, y, cw, ch, cat, en);
+            card(c, a, x, y, cw, ch, cat, en, v.mode());
         }
         int y = 50 + ((n + cols - 1) / cols) * (ch + 4) + 2;
         if (!v.boosters().isEmpty()) {
@@ -647,10 +647,13 @@ public final class XpShopScreen {
         return c;
     }
 
-    private static void card(Canvas c, Actions a, int x, int y, int w, int h, Category cat, boolean en) {
+    private static void card(Canvas c, Actions a, int x, int y, int w, int h, Category cat, boolean en, String mode) {
         KitData.Box b = JewelShopScreen.box(cat.style());
         c.box(x, y, w, h, b);
-        c.item(x + 6, y + 6, material(cat.icon(), Material.CHEST), true, KitData.Icon.CHEST);
+        // Kategorie Crate-Keys: der Legendär-Schlüssel des Modus statt Haken (GPT-Schlüssel, Luca 14.12.2026)
+        if ("keys".equals(cat.id()) && isHook(cat.icon()))
+            c.icon(x + 6, y + 6, de.kuby.kubyplugins.service.KeyService.iconOf(mode, "legendaer"), true);
+        else c.item(x + 6, y + 6, material(cat.icon(), Material.CHEST), true, KitData.Icon.CHEST);
         c.text(x + 43, y + 7, Canvas.fit(cat.name(en).toUpperCase(Locale.GERMAN), true, w - 48), cat.color(), true);
         List<String> lines = Canvas.wrap(cat.line(en), w - 49);
         for (int i = 0; i < Math.min(2, lines.size()); i++) {
@@ -685,7 +688,10 @@ public final class XpShopScreen {
             boolean isBest = o.id().equals(bestId);
             if (isBest) c.highlight(0, y, W, 50, neonFor(cat.style()));
             KitData.Sprite art = art(o, v.rows());
-            if (art != null) c.sprite(24 - (art.width + 1) / 2, y + 25 - (art.height + 1) / 2, art);
+            // Schlüssel: Bild der Kiste, die er öffnet (ein eigenes Bild per Icon-Feld „gi:…“ bzw. Material bleibt)
+            if ("KEY".equals(o.kind()) && art == null && isHook(o.icon()))
+                c.icon(8, y + 9, de.kuby.kubyplugins.service.KeyService.iconOf(v.mode(), o.value()), true);
+            else if (art != null) c.sprite(24 - (art.width + 1) / 2, y + 25 - (art.height + 1) / 2, art);
             else c.item(8, y + 9, material(o.icon(), Material.CHEST), true, KitData.Icon.CHEST);
             String nm = Canvas.fit(o.name(en).toUpperCase(Locale.GERMAN), true, 216);
             c.text(48, y + 9, nm, cat.color(), true);
@@ -775,6 +781,13 @@ public final class XpShopScreen {
                 return null;
             }
         }
+    }
+
+    /** Icon-Feld leer oder ein Vanilla-Schlüssel (Haken, Trial-Key): dann zeigt das Menü den Kisten-Schlüssel. */
+    static boolean isHook(String icon) {
+        if (icon == null || icon.isBlank()) return true;
+        String i = icon.trim().toUpperCase(Locale.ROOT);
+        return i.equals("TRIPWIRE_HOOK") || i.equals("TRIAL_KEY") || i.equals("OMINOUS_TRIAL_KEY");
     }
 
     static Canvas.Highlight neonFor(String style) {

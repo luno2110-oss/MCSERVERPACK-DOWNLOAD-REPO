@@ -531,7 +531,9 @@ public final class QuestDialogs {
         return switch (o.kind()) {
             case "TITLE" -> KitData.Icon.NAME_TAG;
             case "COSMETIC" -> hatIcon(o.value());
-            case "KEY" -> KitData.Icon.TRIAL_KEY;
+            // Schlüssel mit dem Bild seiner Survival-Kiste (GPT-Schlüssel, Luca 14.12.2026)
+            case "KEY" -> de.kuby.kubyplugins.service.KeyService.iconOf(de.kuby.kubyplugins.service.ModeService.SURVIVAL,
+                    o.value().split(":")[0].trim());
             case "COINS" -> KitData.Icon.GOLD_INGOT;
             case "TOKENS" -> KitData.Icon.EXPERIENCE;
             default -> de.kuby.kubyplugins.ui.Icons.of(Material.matchMaterial(o.value()), KitData.Icon.PAPER);

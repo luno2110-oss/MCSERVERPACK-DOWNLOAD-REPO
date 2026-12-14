@@ -477,6 +477,17 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     idle (V5) in Schleife, shake bei Spieler mit passendem Schlüssel in 5 Blöcken, open beim Öffnen. Schalter
     `crates.animationen`. Geprüft: Teile in Pose gerendert = Blockbench-Vorlage; SELFTEST rechnet alle Rigs nach.
     Prüfwerkzeug `tools/preview3d/rig_preview.py`. Changelog 2026-12-13j. Seit 2026-12-13l alle 18 Modelle
+  - [x] **Eigener Schlüssel je Kiste** (15.12., Luca: Kuby-Keys.zip, 20 Schlüssel-Icons von GPT, „jeder Crate ihren
+    passenden Schlüssel zuordnen“, 64-px-Texturen, Design unverändert): Quelle `tools/assets/keys_gpt`, Bau
+    `tools/build_key_icons.py`. Im Pack Item-Modelle `kuby:keys/<name>_key` (wie im Zip, eigener Ordner, die alten
+    `kuby:crate/<element>_key` bleiben) und Menü-Icons `KitData.Icon.KEY_<NAME>` aus dem vollen 64-px-Bild
+    (`build_kit` hires_icons, Zeichen EF80–EFE3). Zuordnung = Modell der Kiste (`CrateService.keyArtOf`, Bild ändern mit
+    `crates.<modus>.<id>.schluessel`); astro und frost sind im Pack, aber ohne eigene Kiste. Nur Anzeige: geöffnet
+    wird weiter über die Schlüssel-Art. Zu sehen in /keys, Kisten-Vorschau (Kopf und Gewinne), Öffnen-Animation,
+    XP-Shop (Kachel und Zeilen), Juwelenshop SMP (Crates) und Survival/Skyblock (Truhen-Menü), Battlepass/Skypass,
+    Tagesbelohnung, Glücksrad-Hauptgewinn, Survival-Event-Shop. SELFTEST „Kisten-Schlüssel“: 18 Kisten, 18
+    verschiedene Bilder, alle Icons im Kit. Übersicht `tools/assets/keys_gpt/zuordnung.png`. Changelog 2026-12-15a.
+    Im Spiel prüfen: Vorschau, Inventar-Menüs, Öffnen
 
 - [x] **Kisten-Modelle repariert** (13.12., Besitzer: „aktuelle Crate Models werden nicht angezeigt, welche die
   angezeigt werden sind komplett fehlerhaft“): (1) Modelle und Schilder sind nicht gespeichert und wurden nur beim Start

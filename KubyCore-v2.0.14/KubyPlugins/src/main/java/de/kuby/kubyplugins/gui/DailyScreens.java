@@ -31,9 +31,15 @@ public final class DailyScreens {
 
     /** Kalender: abgeholte Tage, heute abholbar, Belohnung je Tag (Index 0 = Tag 1), Klick. */
     /** keys: an diesem Tag gibt es Keys dazu (daily.keys, v2.07). */
-    public record Calendar(int done, boolean canClaim, long[] rewards, Consumer<Player> claim, boolean[] keys) {
+    /** keyIcons: Bild des (ersten) Schlüssels an diesem Tag, wie die Kiste im Modus (Luca 14.12.2026), sonst null. */
+    public record Calendar(int done, boolean canClaim, long[] rewards, Consumer<Player> claim, boolean[] keys,
+                           KitData.Icon[] keyIcons) {
         public Calendar(int done, boolean canClaim, long[] rewards, Consumer<Player> claim) {
             this(done, canClaim, rewards, claim, new boolean[rewards.length]);
+        }
+
+        public Calendar(int done, boolean canClaim, long[] rewards, Consumer<Player> claim, boolean[] keys) {
+            this(done, canClaim, rewards, claim, keys, new KitData.Icon[rewards.length]);
         }
     }
 
@@ -59,14 +65,19 @@ public final class DailyScreens {
         DailyService d = plugin.daily();
         long[] rewards = new long[DailyService.CYCLE];
         boolean[] keys = new boolean[DailyService.CYCLE];
+        KitData.Icon[] icons = new KitData.Icon[DailyService.CYCLE];
+        String mode = plugin.modes().modeOf(p.getUniqueId());
         for (int i = 0; i < rewards.length; i++) {
             rewards[i] = d.rewardFor(i + 1);
-            keys[i] = d.keysFor(i + 1) != null;
+            String k = d.keysFor(i + 1);
+            keys[i] = k != null;
+            // "key:selten:1,key:vote:1": Bild des ersten Schlüssels
+            if (k != null) icons[i] = plugin.keys().icon(mode, k.split(",")[0].trim().replaceFirst("^key:", "").split(":")[0]);
         }
         UiDialog.show(p, calendar(new Calendar(d.claimedDays(p.getUniqueId()), d.canClaim(p.getUniqueId()), rewards, pl -> {
             DailyMenu.doClaim(plugin, pl);
             calendar(pl);
-        }, keys)), 330);
+        }, keys, icons)), 330);
     }
 
     public void pot(Player p) {
@@ -130,7 +141,8 @@ public final class DailyScreens {
                 c.textFlat(x + 7, dy + 19, Canvas.fit(reward, true, cw - 14), INK, true);
             }
             if (bonus) c.icon(x + cw - 20, dy + 19, KitData.Icon.EMERALD, false);
-            if (i < v.keys().length && v.keys()[i]) c.icon(x + cw - (bonus ? 36 : 20), dy + 19, KitData.Icon.BP_KEY, false);
+            if (i < v.keys().length && v.keys()[i]) c.icon(x + cw - (bonus ? 36 : 20), dy + 19,
+                    i < v.keyIcons().length && v.keyIcons()[i] != null ? v.keyIcons()[i] : KitData.Icon.BP_KEY, false);
         }
         y += ((n + cols - 1) / cols) * (ch + 3) + 4;
         if (v.canClaim()) {

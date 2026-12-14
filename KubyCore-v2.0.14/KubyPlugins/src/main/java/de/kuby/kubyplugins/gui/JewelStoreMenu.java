@@ -37,6 +37,12 @@ public final class JewelStoreMenu extends GuiMenu {
         this.giftTo = giftTo == null ? null : giftTo.getUniqueId();
     }
 
+    /** Schlüssel-Angebote (Reiter keys, id = Schlüssel-Art) zeigen mit Grafik-Pack den Schlüssel ihrer Kiste. */
+    private ItemStack keySkin(Player p, String category, String key, ItemStack it) {
+        if ("keys".equals(category) && plugin.uiPack().javaPack(p)) plugin.keys().skin(it, mode, key);
+        return it;
+    }
+
     @Override
     protected void build(Player p) {
         for (int i = 0; i < 45; i++) set(i, Items.make(Material.GRAY_STAINED_GLASS_PANE, " ", List.of()), null);
@@ -77,6 +83,7 @@ public final class JewelStoreMenu extends GuiMenu {
                             "<gray>Preis: <aqua>" + Msg.coins(it.price()) + " Juwelen <gray>(von dir)",
                             sure ? "<gold><b>Nochmal klicken: verschenken" : "<yellow>Klick: an " + who + " verschenken"));
                     if (sure) glint(gift);
+                    keySkin(p, c.id(), it.id(), gift);
                     set(CONTENT[i], gift, e -> {
                         if (!it.id().equals(armed)) {
                             armed = it.id();
@@ -102,11 +109,11 @@ public final class JewelStoreMenu extends GuiMenu {
                     });
                     continue;
                 }
-                set(CONTENT[i], Items.make(it.icon(), "<white>" + it.name(), List.of(
+                set(CONTENT[i], keySkin(p, c.id(), it.id(), Items.make(it.icon(), "<white>" + it.name(), List.of(
                         "<gray>" + it.lore(),
                         "",
                         "<gray>Preis: <aqua>" + Msg.coins(it.price()) + " Juwelen",
-                        "<yellow>Klick: kaufen")), e -> {
+                        "<yellow>Klick: kaufen"))), e -> {
                     String err = plugin.jewelStore().buy(p, mode, it);
                     if (err != null) {
                         Sfx.play(plugin, p, Sfx.Kind.ERROR);
