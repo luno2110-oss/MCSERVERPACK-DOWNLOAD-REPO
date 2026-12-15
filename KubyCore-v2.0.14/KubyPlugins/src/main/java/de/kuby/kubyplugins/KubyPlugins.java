@@ -121,11 +121,14 @@ public final class KubyPlugins extends JavaPlugin {
     private de.kuby.kubyplugins.service.TradingService trading;
     private de.kuby.kubyplugins.cookie.CookieService cookies;
     private de.kuby.kubyplugins.cookie.CookieStation cookieStation;
+    private de.kuby.kubyplugins.spawner.SpawnerService spawners;
     private static KubyPlugins instance;
 
     /** Der Kern (für Dialoge ohne eigene Referenz). */
     public static KubyPlugins get() { return instance; }
     public de.kuby.kubyplugins.cookie.CookieService cookies() { return cookies; }
+    /** Spawner-System (SMP, 15.12.2026). */
+    public de.kuby.kubyplugins.spawner.SpawnerService spawners() { return spawners; }
     public de.kuby.kubyplugins.cookie.CookieStation cookieStation() { return cookieStation; }
     private ItemValueService itemValues;
     private TotenkisteService totenkisten;
@@ -596,6 +599,21 @@ public final class KubyPlugins extends JavaPlugin {
         // XP-Shop: 3x3- und 5x5-Werkzeuge (v2.05)
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.AreaToolListener(this), this);
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.SpawnerItemListener(this), this);
+        // Spawner-System im SMP (Lager im Spawner, Stapeln, Stufen, Menü im Generator-Stil; Luca 15.12.2026)
+        spawners = new de.kuby.kubyplugins.spawner.SpawnerService(this);
+        getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.spawner.SpawnerListener(this, spawners), this);
+        {
+            var sc = new de.kuby.kubyplugins.spawner.SpawnerCommand(this);
+            var cmd = getCommand("spawner");
+            if (cmd != null) {
+                cmd.setExecutor(sc);
+                cmd.setTabCompleter(sc);
+            }
+        }
+        de.kuby.kubyplugins.spawner.SpawnerScreen.samples(this::registerSelfTestCanvas);
+        registerSelfTestCheck("Spawner-Werte", () -> de.kuby.kubyplugins.spawner.SpawnerCheck.check(spawners));
+        registerMainEntry(ModeService.SMP, new MainEntry(org.bukkit.Material.SPAWNER, "Spawner", "Drops und Erfahrung im Spawner, stapeln, Stufen",
+                de.kuby.kubyplugins.spawner.SpawnerScreen::overview));
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.BattlepassListener(this), this);
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.LanguageListener(this), this);
         battlepass.start();
@@ -714,6 +732,7 @@ public final class KubyPlugins extends JavaPlugin {
         casinoHolos.shutdown();
         if (cookieStation != null) cookieStation.despawn();
         if (cookies != null) cookies.save();
+        if (spawners != null) spawners.shutdown();
         if (intro != null) intro.save();
         poker.shutdown();
         pokerHr.shutdown();

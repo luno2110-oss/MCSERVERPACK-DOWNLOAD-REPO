@@ -187,6 +187,9 @@ commands:
     description: "Wochen-Meta: für ein Item abstimmen"
   booster:
     description: "Status des Abend-Boosters"
+  spawner:
+    description: "Deine Spawner: Lager, Stapel, Stufen, Shop (SMP)"
+    aliases: [spawners]
   xpshop:
     description: "XP eintauschen"
   battlepass:

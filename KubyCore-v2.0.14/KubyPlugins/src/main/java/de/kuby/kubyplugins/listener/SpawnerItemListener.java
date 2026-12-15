@@ -21,13 +21,16 @@ import org.bukkit.persistence.PersistentDataType;
 /**
  * Spawner aus der Spawner-Kiste (SMP, 13.12.2026). Minecraft übernimmt das Tier eines Spawner-Items beim Setzen nur für
  * Operatoren; hier wird es für alle gesetzt. Solche Spawner (markiert mit kuby:kisten_spawner) lassen sich mit Behutsamkeit
- * wieder abbauen und behalten ihr Tier. Andere Spawner bleiben wie in Vanilla.
+ * wieder abbauen und behalten ihr Tier. Andere Spawner bleiben wie in Vanilla. Im SMP (Spawner-System, 15.12.2026) gilt
+ * stattdessen spawner.SpawnerListener.
  */
 public final class SpawnerItemListener implements Listener {
 
+    private final KubyPlugins plugin;
     private final NamespacedKey mark;
 
     public SpawnerItemListener(KubyPlugins plugin) {
+        this.plugin = plugin;
         this.mark = new NamespacedKey(plugin, "kisten_spawner");
     }
 
@@ -41,6 +44,8 @@ public final class SpawnerItemListener implements Listener {
     public void onPlace(BlockPlaceEvent e) {
         EntityType type = typeOf(e.getItemInHand());
         if (type == null || !(e.getBlockPlaced().getState() instanceof CreatureSpawner cs)) return;
+        // im SMP übernimmt das Spawner-System (spawner.SpawnerListener)
+        if (handled(e.getBlockPlaced())) return;
         cs.setSpawnedType(type);
         cs.getPersistentDataContainer().set(mark, PersistentDataType.STRING, type.getKey().getKey());
         cs.update(true, false);
@@ -53,7 +58,7 @@ public final class SpawnerItemListener implements Listener {
     public void onBreak(BlockBreakEvent e) {
         Block b = e.getBlock();
         Player p = e.getPlayer();
-        if (b.getType() != Material.SPAWNER || p.getGameMode() == GameMode.CREATIVE) return;
+        if (b.getType() != Material.SPAWNER || p.getGameMode() == GameMode.CREATIVE || handled(b)) return;
         if (!(b.getState() instanceof CreatureSpawner cs) || !cs.getPersistentDataContainer().has(mark, PersistentDataType.STRING)) return;
         if (!p.getInventory().getItemInMainHand().containsEnchantment(Enchantment.SILK_TOUCH)) return;
         ItemStack drop = new ItemStack(Material.SPAWNER);
@@ -64,5 +69,10 @@ public final class SpawnerItemListener implements Listener {
         }
         e.setExpToDrop(0);
         b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), drop);
+    }
+
+    /** Welten mit Spawner-System (SMP): dort gilt dessen Setzen und Abbauen. */
+    private boolean handled(Block b) {
+        return plugin.spawners() != null && plugin.spawners().handles(b.getWorld());
     }
 }

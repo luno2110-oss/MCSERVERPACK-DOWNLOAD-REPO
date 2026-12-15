@@ -1243,6 +1243,8 @@ modus-befehle:
   turnier: [smp]
   versichern: [smp]
   ranking: [smp]
+  spawner: [smp]
+  spawners: [smp]
   # Skyblock
   skypass: [skyblock]
   # Survival
@@ -3406,3 +3408,35 @@ guide:
 techno:
   preis-dj: 450
   preis-djplus: 950
+# Spawner-System (15.12.2026, Luca: „Smartspawner-Prinzip im Skyblock-Generator-Style“). Nur im SMP (Entscheidung
+# Luca). Spawner lassen keine Mobs mehr frei: Drops und Erfahrung landen im Lager des Spawners (Rechtsklick, /spawner).
+# Gleiche Spawner stapeln (draufklicken, Schleichen = ganze Hand). Abbauen nur mit Behutsamkeit, nur Besitzer, Team,
+# Admins. Alle Spawner im SMP laufen so, auch Dungeon-Spawner (Entscheidung Luca). Fehlende Werte nimmt der Code.
+spawner:
+  an: true
+  modi: [smp]
+  max-stapel: 64
+  max-stufe: 10
+  # ein Zyklus = mobs-pro-zyklus Mobs je Spawner im Stapel (wie Minecraft: etwa 2 Mobs alle 20 Sekunden)
+  intervall-sekunden: 20
+  mobs-pro-zyklus: 2
+  tempo-pro-stufe: 0.12
+  # Ohne Spieler im Umkreis läuft ein Spawner nur mit Silber (50 %), Gold (75 %), Diamant (100 %)
+  reichweite: 32
+  # Lager je Spawner im Stapel (Items) für Stufe 1 bis 10, mal Stapel, mal Qualität (Silber x1,5, Gold x2, Diamant x3)
+  lager: [128, 192, 256, 384, 512, 640, 768, 1024, 1280, 1600]
+  # Upgrade auf Stufe 2 bis 10; mal (Shop-Preis des Tiers / 20.000), mal Qualität (Silber -20 %, Gold -35 %, Diamant -50 %)
+  upgrade-kosten: [0, 2000, 5000, 12000, 25000, 50000, 100000, 200000, 400000, 800000]
+  upgrade-faktor: 1.0
+  # Veredeln (ganzer Stapel) in Juwelen
+  qualitaeten:
+    silber: 200
+    gold: 500
+    diamant: 1000
+  anzeige: true
+  tick-sekunden: 10
+  # Tiere ändern oder neue anlegen: preis, xp (Erfahrung je Mob), name, kaufbar, drops ("ITEM:min-max[:Chance %]")
+  # mobs:
+  #   ZOMBIE:
+  #     preis: 15000
+  #     drops: ["ROTTEN_FLESH:0-2", "IRON_INGOT:1-1:2.5"]

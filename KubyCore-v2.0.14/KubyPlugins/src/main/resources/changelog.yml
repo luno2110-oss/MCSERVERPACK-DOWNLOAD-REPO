@@ -13,6 +13,26 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-15f"
+    datum: "15.12.2026"
+    titel: "Neues Spawner-System (SMP)"
+    abschnitte:
+      - name: "Spawner"
+        farbe: lila
+        punkte:
+          - "Spawner lassen keine Mobs mehr frei: Drops und Erfahrung landen im Spawner"
+          - "Rechtsklick: einsammeln, verkaufen, Erfahrung holen, Upgrade"
+          - "Gleiche Spawner stapeln: draufklicken (Schleichen = ganze Hand), bis 64"
+          - "10 Stufen für Geld, Silber, Gold und Diamant für Juwelen"
+          - "Abbauen nur mit Behutsamkeit, Stufe und Stapel bleiben im Item"
+          - "Deine Spawner gehören dir und deinem Team, Explosionen machen sie nicht kaputt"
+          - "/spawner: alle deine Spawner und der Spawner-Shop"
+      - name: "Spawner (Admin)"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/spawner give <Spieler> <Tier> [Anzahl] [Stufe] [Qualität], /spawner reload"
+          - "Werte unter spawner.* in der config (Preise, Drops, Lager, Stufen)"
   - id: "2026-12-15e"
     datum: "15.12.2026"
     titel: "Schneller fliegen"

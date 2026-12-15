@@ -118,3 +118,9 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   Plugins beim Stoppen nie. Alles, was nur beim Ausloggen gesichert wird, muss auch in `onDisable`/`saveData` laufen
   (hier: `ModeService.captureOnline()`), sonst spielt der nächste Join einen alten Stand ein (Homes, Battlepass, Geld weg).
 - **Gekaufte Upgrades an einem Block** (Totenkiste) nicht mit dem Block löschen: beim Versetzen gehen sie sonst verloren.
+- 15.12.2026 – **perl/sed mit `|` als Trenner:** steht im Muster `\|`, wird daraus bei `s|…|…|` eine Oder-Verzweigung,
+  die leer am Dateianfang passt: der neue Text landet oben in der Datei. Für Ersetzungen im Code das Edit-Werkzeug
+  oder einen anderen Trenner (`s#…#…#`) nehmen.
+- 15.12.2026 – **Spawner abfangen:** `PreSpawnerSpawnEvent` (Paper) abbrechen und `setShouldAbortSpawn(true)` setzen,
+  dann startet der Spawner seine Wartezeit neu, ohne ein Mob zu erzeugen; der Spawner dreht sich weiter. Deko-Spawner in
+  Spawnwelt und geschützten Bereichen nicht übernehmen, sonst werden sie zu Gratis-Lagern.

@@ -14,6 +14,11 @@ Zurück: [[Welten und Modi]]
   1,75x, Lucas Grenze seit 15.12., vorher 7 Stufen und 1,25x; kein Schub über 6 Blöcke/Tick), Abbautempo (9, +45 %, meine Idee). Wirkt nur im SMP (flüchtige Attribut-Modifikatoren), **nicht in Duellen und Turnier-Matches** (Luca 14.12.). Code `KubySMP` `SkillService`, `SkillScreen`.
   - **Lauftempo wählbar** (15.12.2026, Luca: „Aus oder Speed 1“): Knopf „Umschalten“ unten im Stats-Fenster (Truhe: Zucker auf Platz 24) und `/skills tempo aus|speed1|speed2|voll|1-5`. Reihe: Aus, jede gekaufte Stufe (+8 %), Speed I (+20 %) ab Stufe 3, voll, wieder Aus. Gespeichert als `tempo` (Prozent) in skills.yml; ein neuer Tempo-Kauf setzt wieder auf voll.
   Kosten 500 bis 35.000 XP je Stufe. Stand: im Spiel zu prüfen (Elytra-Gefühl, Vorrat-Anzeige).
+- **Spawner-System** (15.12.2026, Luca: „Smartspawner-Prinzip im Skyblock-Generator-Style“, nur SMP): Spawner lassen keine
+  Mobs frei, Drops und Erfahrung landen im Lager (Rechtsklick, `/spawner`). Stapeln bis 64, Stufen 1–10 (Geld), Silber/Gold/
+  Diamant (Juwelen), Abbau nur mit Behutsamkeit (Stapel, Stufe, Qualität bleiben im Item), gehört Setzer + SMP-Team,
+  alle Spawner umgestellt (auch Dungeons, Luca). Code Kern `spawner/*`, Daten `spawners.yml`, Werte `spawner.*`. Bilder
+  `tools/build_spawner_art.py` warten auf Lucas Freigabe. Stand: im Spiel zu prüfen (Preise, Tempo).
 - Kits Mitglied (30 Min), VIP, Ultimate, Warrior, Legend (bis 240 Min). Siehe [[Ränge und Kits]].
 - Menü: rote Kacheln (Duelle, Turnier, Trophäen, Versicherung, Stats, Battlepass, Duo-RTP). Guide `/guide` (12 Seiten).
 - Prüfung auf Exploits v1.42 (Kampf-Logout-Dupe, Markt, Orders, Kristall-Tausch, Versicherung behoben).
