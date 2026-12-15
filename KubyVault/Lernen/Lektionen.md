@@ -127,3 +127,6 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - 15.12.2026 – **Shop-Töpfe nicht in die Suche:** Wochenende und Daily Shop sind Vorrat für eigene Angebote, Daily-Preise
   sind Juwelen. Wer über alle `ShopService.SECTIONS` sucht, zeigt sie als $-Angebote doppelt (Bohrer 250.000 $ und 80 „$“).
   Neue Listen über Shop-Items immer mit `shop().items(sec)` (filtert die Sperrliste), nicht direkt über `sections`.
+- **Laden im Konstruktor vor dem Anmelden der Teile** (15.12.2026): `ModeService.load()` lief, bevor `registerExtras` die
+  Dienste kannte, und las deshalb keine Extras; beim nächsten Speichern waren sie aus der Datei verschwunden. Beim Laden
+  nie nur das lesen, was gerade angemeldet ist, sondern alles, was in der Datei steht.

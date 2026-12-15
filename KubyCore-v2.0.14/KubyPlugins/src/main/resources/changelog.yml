@@ -13,6 +13,15 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-15h"
+    datum: "15.12.2026"
+    titel: "Fortschritt bleibt erhalten"
+    abschnitte:
+      - name: "Behoben"
+        farbe: gruen
+        punkte:
+          - "Battlepass, Homes, Kits und Tags gehen nach Neustarts nicht mehr verloren"
+          - "Beim Moduswechsel ist dein Fortschritt im alten Modus wieder da"
   - id: "2026-12-15g"
     datum: "15.12.2026"
     titel: "Shop aufgeräumt"

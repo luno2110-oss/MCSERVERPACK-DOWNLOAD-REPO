@@ -624,14 +624,23 @@ public final class ModeService {
         for (ModeData d : extras) d.importData(id, data == null ? null : data.get(d.key()));
     }
 
+    /**
+     * Liest alle gespeicherten Extras eines Stands, egal ob ihr Dienst schon angemeldet ist.
+     * Bug-Meldung 15.12.2026 („Battlepass, Homes usw. nach Neustart und Moduswechsel weg“): load() läuft im Konstruktor,
+     * registerExtras() erst später. Früher las readExtras nur angemeldete Dienste, also beim Start gar keine: alle Homes,
+     * Battlepass-Käufe, Kits, Tags, Kosmetik, Daily, Investments und Shop-Lager der Stände fielen bei jedem Start weg und
+     * wurden beim nächsten Speichern auch aus profiles.yml gelöscht.
+     */
     private Map<String, Map<String, Object>> readExtras(YamlConfiguration yml, String base) {
         Map<String, Map<String, Object>> out = new HashMap<>();
-        for (ModeData d : extras) {
-            ConfigurationSection cs = yml.getConfigurationSection(base + ".x." + d.key());
+        ConfigurationSection all = yml.getConfigurationSection(base + ".x");
+        if (all == null) return out;
+        for (String key : all.getKeys(false)) {
+            ConfigurationSection cs = all.getConfigurationSection(key);
             if (cs == null) continue;
             Map<String, Object> m = new HashMap<>();
             for (String k : cs.getKeys(false)) m.put(k, cs.get(k));
-            out.put(d.key(), m);
+            out.put(key, m);
         }
         return out;
     }
