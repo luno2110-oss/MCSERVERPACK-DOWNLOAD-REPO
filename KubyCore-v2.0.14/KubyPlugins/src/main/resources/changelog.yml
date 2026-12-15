@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-15e"
+    datum: "15.12.2026"
+    titel: "Schneller fliegen"
+    abschnitte:
+      - name: "SMP-Stats"
+        farbe: lila
+        punkte:
+          - "Flugkunst hat jetzt 12 Stufen statt 7"
+          - "Elytra bis 1,75x so schnell (vorher 1,25x)"
+          - "Gekaufte Stufen bleiben und zählen jetzt mehr"
   - id: "2026-12-15d"
     datum: "15.12.2026"
     titel: "Lauftempo selbst wählen"

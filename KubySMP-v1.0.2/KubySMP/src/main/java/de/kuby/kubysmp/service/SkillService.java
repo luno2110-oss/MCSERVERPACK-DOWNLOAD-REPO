@@ -28,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * Stats (nur SMP): Spieler steigern mit Kuby-XP acht Werte. Wirkung über Attribut-Modifikatoren, die nur gelten,
  * solange der Spieler im SMP und nicht in einem Duell oder Turnier-Match ist (Luca 14.12.; ein Takt jede Sekunde und beim Weltwechsel setzt oder entfernt sie).
- * Flugkunst schiebt Elytra-Flüge leicht an (höchstens 1,25-fach), Ausdauer füllt einen Hunger-Vorrat (bis zu einer
+ * Flugkunst schiebt Elytra-Flüge leicht an (höchstens 1,75-fach), Ausdauer füllt einen Hunger-Vorrat (bis zu einer
  * zweiten Hungerleiste), der zuerst verbraucht wird. Stufen in plugins/KubySMP/skills.yml.
  */
 public final class SkillService {
@@ -43,7 +43,7 @@ public final class SkillService {
                 new long[]{1500, 3500, 7000, 14000, 28000}),
         AUSDAUER("Ausdauer", "Hunger-Vorrat", KitData.Icon.COOKED_BEEF, TextColor.color(0xF8B35A), curve(10, 600, 18000)),
         LUNGE("Lungenvolumen", "Länger tauchen", KitData.Icon.NAUTILUS, TextColor.color(0x6FE0D8), curve(8, 500, 10000)),
-        FLUG("Flugkunst", "Schneller mit Elytra", KitData.Icon.ELYTRA, TextColor.color(0xE0B8FF), curve(7, 1200, 28000)),
+        FLUG("Flugkunst", "Schneller mit Elytra", KitData.Icon.ELYTRA, TextColor.color(0xE0B8FF), curve(12, 1200, 60000)),
         ABBAU("Abbautempo", "Schneller abbauen", KitData.Icon.DIAMOND_PICKAXE, TextColor.color(0x7FE08A), curve(9, 600, 18000));
 
         public final String label, line;
@@ -104,9 +104,9 @@ public final class SkillService {
     /** Hungerpunkte Vorrat je Ausdauer-Stufe: 10 Stufen x 2 = 20 = eine ganze zweite Hungerleiste. */
     public static final int RESERVE_PER_LEVEL = 2;
 
-    /** Elytra-Faktor auf einer Stufe: gleichmäßig bis 1,25 auf der höchsten Stufe (Lucas Grenze). */
+    /** Elytra-Faktor auf einer Stufe: gleichmäßig bis 1,75 auf der höchsten Stufe (Lucas Grenze, 15.12.; vorher 1,25). */
     public static double flight(int level) {
-        return 1 + 0.25 * level / Skill.FLUG.max();
+        return 1 + 0.75 * level / Skill.FLUG.max();
     }
 
     /** Takt der Flugkunst in Ticks und die Elytra-Bremse von Minecraft (0,99 je Tick). */
@@ -245,7 +245,7 @@ public final class SkillService {
 
     /**
      * Flugkunst: alle 5 Ticks die Fluggeschwindigkeit leicht erhöhen. Der Faktor ist so gewählt, dass sich das
-     * Gleichgewicht aus Bremse und Schub bei {@link #flight} (höchste Stufe: 1,25-fach) einpendelt.
+     * Gleichgewicht aus Bremse und Schub bei {@link #flight} (höchste Stufe: 1,75-fach) einpendelt.
      */
     private void flightTick() {
         for (Player p : Bukkit.getOnlinePlayers()) {
@@ -257,8 +257,9 @@ public final class SkillService {
             if (lv <= 0 || !active(p) || p.isInWater()) continue;
             Vector v = now.toVector().subtract(before.toVector()).multiply(1.0 / FLIGHT_TICKS);
             double speed = v.length();
-            // nur im echten Flug (kein Start, kein Teleport)
-            if (speed < 0.3 || speed > 4.0) continue;
+            // nur im echten Flug (kein Start, kein Teleport). Ab 6 Blöcken je Tick (430 km/h) kein Schub mehr: sonst
+            // kommt das Laden der Welt nicht hinterher (bei 1,75x ginge ein Sturzflug weit darüber hinaus)
+            if (speed < 0.3 || speed > 6.0) continue;
             double ratio = flight(lv);
             double m = (1 - (1 - DRAG_N) / ratio) / DRAG_N;
             p.setVelocity(v.multiply(m));
