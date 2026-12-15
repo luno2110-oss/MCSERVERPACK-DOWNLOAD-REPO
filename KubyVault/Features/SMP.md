@@ -14,6 +14,12 @@ Zurück: [[Welten und Modi]]
   1,75x, Lucas Grenze seit 15.12., vorher 7 Stufen und 1,25x; kein Schub über 6 Blöcke/Tick), Abbautempo (9, +45 %, meine Idee). Wirkt nur im SMP (flüchtige Attribut-Modifikatoren), **nicht in Duellen und Turnier-Matches** (Luca 14.12.). Code `KubySMP` `SkillService`, `SkillScreen`.
   - **Lauftempo wählbar** (15.12.2026, Luca: „Aus oder Speed 1“): Knopf „Umschalten“ unten im Stats-Fenster (Truhe: Zucker auf Platz 24) und `/skills tempo aus|speed1|speed2|voll|1-5`. Reihe: Aus, jede gekaufte Stufe (+8 %), Speed I (+20 %) ab Stufe 3, voll, wieder Aus. Gespeichert als `tempo` (Prozent) in skills.yml; ein neuer Tempo-Kauf setzt wieder auf voll.
   Kosten 500 bis 35.000 XP je Stufe. Stand: im Spiel zu prüfen (Elytra-Gefühl, Vorrat-Anzeige).
+  - **Klassen + Schwertmeister + Bogenschütze** (15.12.2026, Luca, Vorschlag bestätigt): fünf Klassen je zwei Priority-Skills
+    (Krieger Stärke/Schwertmeister, Jäger Bogen/Tempo, Wächter Verteidigung/Leben, Bergmann Abbau/Ausdauer, Entdecker
+    Flug/Lunge). Ohne Grenze +3 Bonusstufen, mit Lucas Grenze 30 % Rabatt; Tempo-Bonus bis Speed III (Luca). Wahl beim
+    ersten `/skills` bzw. `/skills klasse`; 2 Wahlen gratis, dann 550 Juwelen, `kuby.rank.warrior` gratis mit 1 h Pause.
+    Bluten 3 s, max. 1,5 Herzen/s (Luca: erst 2,5, dann „schwächer“), kann töten, auch Mobs. Fenster 42-px-Karten,
+    passt ohne Scrollen. Speicher: `klasse`, `wechsel`, `wechsel_zeit` in skills.yml.
 - **Spawner-System** (15.12.2026, Luca: „Smartspawner-Prinzip im Skyblock-Generator-Style“, nur SMP): Spawner lassen keine
   Mobs frei, Drops und Erfahrung landen im Lager (Rechtsklick, `/spawner`). Stapeln bis 64, Stufen 1–10 (Geld), Silber/Gold/
   Diamant (Juwelen; Gold/Diamant verkaufen automatisch erst bei vollem Lager, Luca), Abbau nur mit Behutsamkeit (Stapel, Stufe, Qualität bleiben im Item), gehört Setzer + SMP-Team,

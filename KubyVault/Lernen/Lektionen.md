@@ -130,3 +130,8 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - **Laden im Konstruktor vor dem Anmelden der Teile** (15.12.2026): `ModeService.load()` lief, bevor `registerExtras` die
   Dienste kannte, und las deshalb keine Extras; beim nächsten Speichern waren sie aus der Datei verschwunden. Beim Laden
   nie nur das lesen, was gerade angemeldet ist, sondern alles, was in der Datei steht.
+- **Eigener Schaden über `damage(…, DamageSource)`** (15.12.2026, Bluten): löst wieder Schadens-Events aus und setzt die
+  Schutzzeit nach Treffern. Darum nur auf `ENTITY_ATTACK` reagieren (Bluten ist MAGIC), `noDamageTicks` vorher auf 0 und
+  danach zurück, Tempo danach zurücksetzen (kein Rückstoß). Mit `withCausingEntity` zählt der Kill für den Angreifer.
+- **Lokal bauen ohne Python** (15.12.2026): auf Lucas PC gibt es kein Python; KubySMP baut mit dem Kern-Jar, kurz nach
+  `libs/KubyCore.jar` kopiert (nicht ignoriert, danach wieder löschen). `check_public.py` läuft dann nur in der CI.

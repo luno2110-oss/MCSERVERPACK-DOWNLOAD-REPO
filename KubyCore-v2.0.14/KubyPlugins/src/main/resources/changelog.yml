@@ -13,6 +13,24 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-15j"
+    datum: "15.12.2026"
+    titel: "Klassen und zwei neue Skills"
+    abschnitte:
+      - name: "Klassen (SMP)"
+        farbe: gold
+        punkte:
+          - "Bei /skills wählst du eine Klasse: Krieger, Jäger, Wächter, Bergmann oder Entdecker"
+          - "Zwei Skills deiner Klasse bekommen 3 Stufen mehr oder werden 30 % billiger"
+          - "Erste Wahl und erster Wechsel kostenlos, danach 550 Juwelen"
+          - "Warrior und Legend wechseln immer kostenlos, einmal pro Stunde"
+      - name: "Neue Skills"
+        farbe: rot
+        punkte:
+          - "Schwertmeister: Schwerttreffer lassen Gegner 3 Sekunden bluten, bis 1,5 Herzen pro Sekunde"
+          - "Bluten kann töten und wirkt auch auf Mobs. Dazu schnellere Schläge, mehr Rückstoß und Reichweite"
+          - "Bogenschütze: mehr Pfeilschaden, mehr Reichweite, Bogen schneller gespannt"
+          - "Jäger kommen mit Geschwindigkeit bis Speed III"
   - id: "2026-12-15i"
     datum: "15.12.2026"
     titel: "Spawner: Verkauf bei vollem Lager"

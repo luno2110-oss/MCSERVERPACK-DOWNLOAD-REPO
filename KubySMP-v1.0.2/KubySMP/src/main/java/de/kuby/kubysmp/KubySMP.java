@@ -101,7 +101,7 @@ public final class KubySMP extends JavaPlugin {
                 }
                 int pct = args.length >= 2 ? skills.parseTempo(id, String.join("", java.util.Arrays.copyOfRange(args, 1, args.length))) : -2;
                 if (pct == -1) {
-                    de.kuby.kubyplugins.util.Msg.send(pl, "<red>Unbekannt. <gray>Nimm: aus, speed1, speed2, voll oder 1 bis 5.");
+                    de.kuby.kubyplugins.util.Msg.send(pl, "<red>Unbekannt. <gray>Nimm: aus, speed1, speed2, speed3, voll oder eine Stufe.");
                     return true;
                 }
                 if (pct == -2) skills.cycleTempo(pl);
@@ -110,6 +110,11 @@ public final class KubySMP extends JavaPlugin {
                 de.kuby.kubyplugins.util.Msg.send(pl, "<gray>Lauftempo: <white>" + de.kuby.kubysmp.service.SkillService.tempoLabel(now)
                         + (now == skills.tempoFull(id) ? " <gray>(voll)" : "")
                         + (pct > skills.tempoFull(id) ? " <gray>- mehr hast du noch nicht gekauft" : ""));
+                return true;
+            }
+            if (args.length >= 1 && (args[0].equalsIgnoreCase("klasse") || args[0].equalsIgnoreCase("klassen"))) {
+                // /skills klasse: Klasse wählen oder wechseln (Luca 15.12.)
+                new de.kuby.kubysmp.gui.SkillScreen(core).openClasses(pl);
                 return true;
             }
             new de.kuby.kubysmp.gui.SkillScreen(core).open(pl);
@@ -143,7 +148,7 @@ public final class KubySMP extends JavaPlugin {
 
         de.kuby.kubysmp.gui.SmpScreens.samples(core::registerSelfTestCanvas);
         de.kuby.kubysmp.gui.SkillScreen.samples(core::registerSelfTestCanvas);
-        core.registerMainEntry(de.kuby.kubyplugins.service.ModeService.SMP, new KubyPlugins.MainEntry(Material.EXPERIENCE_BOTTLE, "Stats", "Stärke, Leben, Tempo mit XP steigern",
+        core.registerMainEntry(de.kuby.kubyplugins.service.ModeService.SMP, new KubyPlugins.MainEntry(Material.EXPERIENCE_BOTTLE, "Stats", "Klasse wählen, Skills mit XP steigern",
                 p -> new de.kuby.kubysmp.gui.SkillScreen(core).open(p)));
         core.registerMainEntry(de.kuby.kubyplugins.service.ModeService.SMP, new KubyPlugins.MainEntry(Material.IRON_SWORD, "Duelle", "Duelle starten oder annehmen",
                 p -> new de.kuby.kubysmp.gui.SmpScreens(core).duels(p)));
