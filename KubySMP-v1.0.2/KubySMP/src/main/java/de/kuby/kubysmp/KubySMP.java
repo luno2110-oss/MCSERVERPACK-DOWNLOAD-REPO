@@ -91,7 +91,28 @@ public final class KubySMP extends JavaPlugin {
         command("turnier", new TurnierCommand(core));
         command("versichern", new VersichernCommand(core));
         command("skills", (sender, cmd, label, args) -> {
-            if (sender instanceof Player pl) new de.kuby.kubysmp.gui.SkillScreen(core).open(pl);
+            if (!(sender instanceof Player pl)) return true;
+            if (args.length >= 1 && args[0].equalsIgnoreCase("tempo")) {
+                // /skills tempo [aus|speed1|speed2|voll|1-5]: Lauftempo selbst wählen (Luca 15.12.)
+                java.util.UUID id = pl.getUniqueId();
+                if (skills.tempoFull(id) <= 0) {
+                    de.kuby.kubyplugins.util.Msg.send(pl, "<red>Du hast noch keine Stufe Geschwindigkeit.");
+                    return true;
+                }
+                int pct = args.length >= 2 ? skills.parseTempo(id, String.join("", java.util.Arrays.copyOfRange(args, 1, args.length))) : -2;
+                if (pct == -1) {
+                    de.kuby.kubyplugins.util.Msg.send(pl, "<red>Unbekannt. <gray>Nimm: aus, speed1, speed2, voll oder 1 bis 5.");
+                    return true;
+                }
+                if (pct == -2) skills.cycleTempo(pl);
+                else skills.setTempo(pl, pct);
+                int now = skills.tempoPercent(id);
+                de.kuby.kubyplugins.util.Msg.send(pl, "<gray>Lauftempo: <white>" + de.kuby.kubysmp.service.SkillService.tempoLabel(now)
+                        + (now == skills.tempoFull(id) ? " <gray>(voll)" : "")
+                        + (pct > skills.tempoFull(id) ? " <gray>- mehr hast du noch nicht gekauft" : ""));
+                return true;
+            }
+            new de.kuby.kubysmp.gui.SkillScreen(core).open(pl);
             return true;
         });
 

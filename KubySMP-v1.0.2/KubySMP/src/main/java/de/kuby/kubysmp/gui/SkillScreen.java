@@ -39,7 +39,13 @@ public final class SkillScreen {
     private static final java.util.Map<java.util.UUID, Skill> ARMED = new java.util.HashMap<>();
     private static final java.util.Map<java.util.UUID, Long> ARMED_AT = new java.util.HashMap<>();
 
-    public record View(long xp, boolean inSmp, int reserve, int reserveMax, List<Row> rows) {}
+    /** tempoFull = volle Tempo-Wirkung in Prozent (0 = noch keine Stufe), tempoPct = gewähltes Tempo. */
+    public record View(long xp, boolean inSmp, int reserve, int reserveMax, List<Row> rows, int tempoFull, int tempoPct,
+                       Consumer<Player> tempoCycle) {
+        public View(long xp, boolean inSmp, int reserve, int reserveMax, List<Row> rows) {
+            this(xp, inSmp, reserve, reserveMax, rows, 0, 0, null);
+        }
+    }
 
     private final KubyPlugins plugin;
 
@@ -70,7 +76,17 @@ public final class SkillScreen {
             rows.add(new Row(k, lv, k.effect(lv), cost < 0 ? null : k.effect(lv + 1), cost, smp && cost >= 0 && xp >= cost,
                     armed(p, k), cost < 0 ? null : pl -> click(pl, k)));
         }
-        return new View(xp, smp, s.reserve(p.getUniqueId()), s.reserveMax(p.getUniqueId()), rows);
+        return new View(xp, smp, s.reserve(p.getUniqueId()), s.reserveMax(p.getUniqueId()), rows,
+                s.tempoFull(p.getUniqueId()), s.tempoPercent(p.getUniqueId()), pl -> cycleTempo(pl, true));
+    }
+
+    /** Lauftempo eine Wahl weiter schalten (aus, jede Stufe, Speed I, voll). */
+    void cycleTempo(Player p, boolean screen) {
+        int pct = skills().cycleTempo(p);
+        Sfx.play(plugin, p, Sfx.Kind.CLICK);
+        Msg.send(p, "<gray>Lauftempo: <white>" + SkillService.tempoLabel(pct)
+                + (pct == skills().tempoFull(p.getUniqueId()) ? " <gray>(voll)" : ""));
+        if (screen) open(p);
     }
 
     private static boolean armed(Player p, Skill k) {
@@ -135,6 +151,17 @@ public final class SkillScreen {
                 c.action(x, y, CARD_W, CARD_H, r.upgrade(), r.skill().label + " steigern: " + Msg.coins(r.cost()) + " XP");
             }
         }
+        if (v.tempoFull() > 0) {
+            int y = y0 + 4 * (CARD_H + 3);
+            boolean full = v.tempoPct() >= v.tempoFull();
+            c.box(0, y, W, 26, KitData.Box.STEEL_CARD);
+            c.icon(8, y + 5, Skill.TEMPO.icon, false);
+            c.text(30, y + 4, "Lauftempo", Skill.TEMPO.color, true);
+            c.text(30, y + 14, Canvas.fit("Jetzt: " + SkillService.tempoLabel(v.tempoPct()) + (full ? " (voll)" : ""),
+                    false, 230), v.tempoPct() > 0 ? WHITE : DIM, false);
+            c.smallButton(W - 98, y + 5, 90, v.tempoPct() > 0 ? KitData.Small.GREEN : KitData.Small.DARK, "Umschalten", WHITE, true);
+            if (v.tempoCycle() != null) c.action(0, y, W, 26, v.tempoCycle(), "Lauftempo umschalten: aus, Speed I, voll");
+        }
         return c;
     }
 
@@ -148,7 +175,8 @@ public final class SkillScreen {
             rows.add(new Row(k, lv, k.effect(lv), max ? null : k.effect(lv + 1), max ? -1 : 999_999, true, k.ordinal() == 1,
                     max ? null : no));
         }
-        reg.accept("SMP Stats", () -> canvas(new View(999_999_999_999L, true, 20, 20, rows)));
+        reg.accept("SMP Stats", () -> canvas(new View(999_999_999_999L, true, 20, 20, rows, 40, 20, no)));
+        reg.accept("SMP Stats Tempo aus", () -> canvas(new View(5_000, true, 0, 0, rows, 24, 0, no)));
         List<Row> fresh = new ArrayList<>();
         for (Skill k : Skill.values()) fresh.add(new Row(k, 0, k.effect(0), k.effect(1), k.cost(0), false, false, no));
         reg.accept("SMP Stats neu", () -> canvas(new View(0, false, 0, 0, fresh)));
@@ -187,6 +215,15 @@ public final class SkillScreen {
                 Skill k = r.skill();
                 set(SLOTS[i], Items.make(ICONS[i], "<white>" + k.label, lore), e -> {
                     screen.buy(p, k, false);
+                    open(p);
+                });
+            }
+            if (v.tempoFull() > 0) {
+                set(24, Items.make(Material.SUGAR, "<aqua>Lauftempo", List.of(
+                        "<gray>Jetzt: <white>" + SkillService.tempoLabel(v.tempoPct()),
+                        "<gray>Voll: <white>" + SkillService.tempoLabel(v.tempoFull()),
+                        "<yellow>Klick: umschalten (aus, Speed I, voll)")), e -> {
+                    screen.cycleTempo(p, false);
                     open(p);
                 });
             }

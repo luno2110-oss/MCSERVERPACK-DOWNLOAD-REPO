@@ -117,6 +117,8 @@ public final class SkillService {
     private final File file;
     private final Map<UUID, EnumMap<Skill, Integer>> levels = new ConcurrentHashMap<>();
     private final Map<UUID, Integer> reserve = new ConcurrentHashMap<>();
+    /** Selbst gewähltes Lauftempo in Prozent (0 = aus); fehlt = volle Stufe (Luca 15.12.). */
+    private final Map<UUID, Integer> tempoWahl = new ConcurrentHashMap<>();
     private final Map<UUID, Location> lastPos = new HashMap<>();
     private final Map<Skill, NamespacedKey> keys = new EnumMap<>(Skill.class);
     private boolean dirty;
@@ -141,6 +143,7 @@ public final class SkillService {
             levels.put(u, m);
             int r = y.getInt(id + ".vorrat");
             if (r > 0) reserve.put(u, r);
+            if (y.isInt(id + ".tempo")) tempoWahl.put(u, Math.max(0, y.getInt(id + ".tempo")));
         }
         Bukkit.getScheduler().runTaskTimer(owner, () -> {
             for (Player p : Bukkit.getOnlinePlayers()) apply(p);
@@ -176,6 +179,7 @@ public final class SkillService {
         st.xp -= cost;
         plugin.stats().save();
         levels.computeIfAbsent(p.getUniqueId(), k -> new EnumMap<>(Skill.class)).put(s, lv + 1);
+        if (s == Skill.TEMPO) tempoWahl.remove(p.getUniqueId());
         dirty = true;
         save();
         apply(p);
@@ -186,6 +190,7 @@ public final class SkillService {
     public synchronized void reset(UUID id) {
         levels.remove(id);
         reserve.remove(id);
+        tempoWahl.remove(id);
         dirty = true;
         Player p = Bukkit.getPlayer(id);
         if (p != null) apply(p);
@@ -205,7 +210,7 @@ public final class SkillService {
                 AttributeModifier.Operation.ADD_NUMBER);
         set(p, Attribute.MAX_HEALTH, Skill.LEBEN, on ? level(id, Skill.LEBEN) * 2.0 : 0,
                 AttributeModifier.Operation.ADD_NUMBER);
-        set(p, Attribute.MOVEMENT_SPEED, Skill.TEMPO, on ? level(id, Skill.TEMPO) * 0.08 : 0,
+        set(p, Attribute.MOVEMENT_SPEED, Skill.TEMPO, on ? tempoPercent(id) / 100.0 : 0,
                 AttributeModifier.Operation.MULTIPLY_SCALAR_1);
         set(p, Attribute.OXYGEN_BONUS, Skill.LUNGE, on ? level(id, Skill.LUNGE) * 0.25 : 0,
                 AttributeModifier.Operation.ADD_NUMBER);
@@ -265,6 +270,86 @@ public final class SkillService {
     }
 
     // ---------------------------------------------------------------------------------------------------------------
+    // Lauftempo selbst wählen: aus, jede gekaufte Stufe, dazu Speed I (+20 %) ab Stufe 3 (Luca 15.12.)
+    // ---------------------------------------------------------------------------------------------------------------
+
+    /** Prozent je Tempo-Stufe und die Werte, die den Speed-Tränken entsprechen. */
+    public static final int TEMPO_STEP = 8, SPEED_I = 20, SPEED_II = 40;
+
+    /** Wählbare Tempi in Prozent bei einer gekauften Stufe, aufsteigend: 0 (aus), 8, 16, 20 (Speed I), 24, ... */
+    public static java.util.List<Integer> tempoChoices(int level) {
+        java.util.List<Integer> out = new java.util.ArrayList<>();
+        out.add(0);
+        for (int i = 1; i <= level; i++) {
+            int pct = i * TEMPO_STEP;
+            if (pct > SPEED_I && !out.contains(SPEED_I)) out.add(SPEED_I);
+            out.add(pct);
+        }
+        return out;
+    }
+
+    /** Volle Wirkung der gekauften Stufe in Prozent. */
+    public int tempoFull(UUID id) {
+        return level(id, Skill.TEMPO) * TEMPO_STEP;
+    }
+
+    /** Wirksames Lauftempo in Prozent: die Wahl des Spielers, höchstens die gekaufte Stufe. */
+    public int tempoPercent(UUID id) {
+        int full = tempoFull(id);
+        Integer w = tempoWahl.get(id);
+        return w == null ? full : Math.min(w, full);
+    }
+
+    /** Wählt ein Tempo (wird auf die gekaufte Stufe begrenzt; volle Stufe = keine Begrenzung). */
+    public void setTempo(Player p, int pct) {
+        UUID id = p.getUniqueId();
+        if (pct >= tempoFull(id)) tempoWahl.remove(id);
+        else tempoWahl.put(id, Math.max(0, pct));
+        dirty = true;
+        apply(p);
+    }
+
+    /** Nächste Wahl im Kreis: aus, Stufe für Stufe, voll, wieder aus. Gibt das neue Tempo zurück. */
+    public int cycleTempo(Player p) {
+        UUID id = p.getUniqueId();
+        java.util.List<Integer> ch = tempoChoices(level(id, Skill.TEMPO));
+        int cur = tempoPercent(id), next = ch.get(0);
+        for (int v : ch) if (v > cur) {
+            next = v;
+            break;
+        }
+        setTempo(p, next);
+        return tempoPercent(id);
+    }
+
+    /** Text zu einem Tempo, z. B. „Aus“, „+16 %“, „Speed I (+20 %)“. */
+    public static String tempoLabel(int pct) {
+        if (pct <= 0) return "Aus";
+        if (pct == SPEED_I) return "Speed I (+20 %)";
+        if (pct == SPEED_II) return "Speed II (+40 %)";
+        return "+" + pct + " %";
+    }
+
+    /** Wert aus einem Befehl: aus, voll, speed1, speed2, 1 bis 5 (Stufe) oder Prozent wie 20%. -1 = unbekannt. */
+    public int parseTempo(UUID id, String arg) {
+        String a = arg.toLowerCase(java.util.Locale.ROOT).replace(" ", "").replace("_", "");
+        switch (a) {
+            case "aus", "off", "0" -> { return 0; }
+            case "voll", "an", "on", "max" -> { return tempoFull(id); }
+            case "speed1", "speedi", "s1" -> { return SPEED_I; }
+            case "speed2", "speedii", "s2" -> { return SPEED_II; }
+            default -> { }
+        }
+        try {
+            if (a.endsWith("%")) return Integer.parseInt(a.substring(0, a.length() - 1));
+            int lv = Integer.parseInt(a);
+            return lv >= 1 && lv <= Skill.TEMPO.max() ? lv * TEMPO_STEP : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------------------------
     // Ausdauer: Hunger-Vorrat
     // ---------------------------------------------------------------------------------------------------------------
 
@@ -319,11 +404,14 @@ public final class SkillService {
         Map<UUID, Boolean> ids = new HashMap<>();
         levels.keySet().forEach(k -> ids.put(k, true));
         reserve.keySet().forEach(k -> ids.put(k, true));
+        tempoWahl.keySet().forEach(k -> ids.put(k, true));
         for (UUID id : ids.keySet()) {
             EnumMap<Skill, Integer> m = levels.get(id);
             if (m != null) m.forEach((s, lv) -> y.set(id + "." + s.name().toLowerCase(java.util.Locale.ROOT), lv));
             int r = reserve(id);
             if (r > 0) y.set(id + ".vorrat", r);
+            Integer t = tempoWahl.get(id);
+            if (t != null) y.set(id + ".tempo", t);
         }
         try {
             file.getParentFile().mkdirs();

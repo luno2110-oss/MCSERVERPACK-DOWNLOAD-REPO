@@ -22,6 +22,7 @@ commands:
     usage: "/turnier [join|leave|open|start|cancel]"
   skills:
     description: "Stats im SMP: Stärke, Verteidigung, Leben, Tempo und mehr mit XP steigern"
+    usage: "/skills [tempo aus|speed1|speed2|voll]"
     aliases: [stat, werte, faehigkeiten]
   versichern:
     description: "Versichert die Kiste, auf die du schaust"

@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-15d"
+    datum: "15.12.2026"
+    titel: "Lauftempo selbst wählen"
+    abschnitte:
+      - name: "SMP-Stats"
+        farbe: blau
+        punkte:
+          - "Geschwindigkeit lässt sich jetzt drosseln: aus, jede Stufe oder Speed I"
+          - "Knopf „Umschalten“ unten im Stats-Fenster (/skills)"
+          - "Oder per Befehl: /skills tempo aus, speed1, speed2 oder voll"
   - id: "2026-12-15c"
     datum: "15.12.2026"
     titel: "Cookie Clicker: Klick-Streak bis x10"
