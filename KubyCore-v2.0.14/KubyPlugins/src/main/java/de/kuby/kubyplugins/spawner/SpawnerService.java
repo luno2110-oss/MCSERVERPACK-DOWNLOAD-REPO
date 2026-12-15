@@ -524,27 +524,54 @@ public final class SpawnerService {
         // Drops
         Map<Material, Long> made = SpawnerMobs.roll(mob, n);
         if (made.isEmpty()) return;
+        long room = capacity(s) - s.itemCount();
         if (s.quality.autoSell) {
-            double value = 0;
-            for (Map.Entry<Material, Long> e : made.entrySet()) value += unitValue(s.owner, e.getKey()) * e.getValue();
-            if (s.quality.autoCollect && s.owner != null) {
-                s.money += value;
-                long whole = (long) s.money;
-                if (whole > 0) {
-                    plugin.modes().depositIn(s.owner, ModeService.SMP, whole);
-                    s.money -= whole;
-                }
-            } else {
-                s.money = Math.min(Math.max(capacity(s) * 50.0, 1_000_000), s.money + value);
+            // Gold und Diamant (Luca 15.12.): erst ins Lager, verkauft wird erst, wenn das Lager voll ist. So kommen
+            // keine ständigen kleinen Zahlungen; selbst verkaufen geht vorher jederzeit.
+            for (Map.Entry<Material, Long> e : made.entrySet()) s.items.merge(e.getKey(), e.getValue(), Long::sum);
+            if (s.itemCount() >= capacity(s)) autoSellFull(s);
+            return;
+        }
+        for (Map.Entry<Material, Long> e : made.entrySet()) {
+            if (room <= 0) break;
+            long put = Math.min(room, e.getValue());
+            s.items.merge(e.getKey(), put, Long::sum);
+            room -= put;
+        }
+    }
+
+    /** Volles Lager eines Gold- oder Diamant-Spawners verkaufen. Diamant zahlt direkt an den Besitzer aus, Gold legt das
+     *  Geld im Spawner bereit. Nicht verkaufbare Items bleiben liegen (höchstens so viele, wie ins Lager passen). */
+    void autoSellFull(Spawner s) {
+        double value = 0;
+        for (Map.Entry<Material, Long> e : new ArrayList<>(s.items.entrySet())) {
+            double unit = unitValue(s.owner, e.getKey());
+            if (unit <= 0) continue;
+            value += unit * e.getValue();
+            s.items.remove(e.getKey());
+        }
+        long cap = capacity(s), over = s.itemCount() - cap;
+        for (Map.Entry<Material, Long> e : new ArrayList<>(s.items.entrySet())) {
+            if (over <= 0) break;
+            long cut = Math.min(over, e.getValue());
+            if (cut >= e.getValue()) s.items.remove(e.getKey());
+            else s.items.put(e.getKey(), e.getValue() - cut);
+            over -= cut;
+        }
+        if (value <= 0) return;
+        if (s.quality.autoCollect && s.owner != null) {
+            s.money += value;
+            long whole = (long) s.money;
+            if (whole > 0) {
+                plugin.modes().depositIn(s.owner, ModeService.SMP, whole);
+                s.money -= whole;
+                Player op = Bukkit.getPlayer(s.owner);
+                if (op != null && inMode(op))
+                    Msg.send(op, "<#9AD8FF>Lager voll: <white>" + name(s.type, s.quality) + " <gray>hat für <gold>"
+                            + Msg.coins(whole) + " $ <gray>verkauft.");
             }
         } else {
-            long room = capacity(s) - s.itemCount();
-            for (Map.Entry<Material, Long> e : made.entrySet()) {
-                if (room <= 0) break;
-                long put = Math.min(room, e.getValue());
-                s.items.merge(e.getKey(), put, Long::sum);
-                room -= put;
-            }
+            s.money = Math.min(Math.max(cap * 50.0, 1_000_000), s.money + value);
         }
     }
 
@@ -769,10 +796,10 @@ public final class SpawnerService {
     }
 
     private String lagerText(Spawner s) {
-        if (s.quality.autoSell) return s.quality.autoCollect ? "zahlt direkt aus" : "<gold>" + Msg.coins((long) s.money) + " $ bereit";
         long cap = capacity(s), n = s.itemCount();
         int pct = (int) Math.min(100, Math.round(100.0 * n / Math.max(1, cap)));
-        return (pct >= 100 ? "<red>Lager voll" : "Lager " + pct + " %") + "<gray> · Rechtsklick";
+        String money = s.money >= 1 ? " · <gold>" + Msg.coins((long) s.money) + " $" : "";
+        return (pct >= 100 ? "<red>Lager voll" : "Lager " + pct + " %") + money + "<gray> · Rechtsklick";
     }
 
     /** Chunk geladen: Anzeigen der Spawner darin aufstellen. */

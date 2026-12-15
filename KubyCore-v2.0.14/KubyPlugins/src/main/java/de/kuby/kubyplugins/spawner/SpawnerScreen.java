@@ -80,8 +80,8 @@ public final class SpawnerScreen {
         return switch (q) {
             case NORMAL -> "Läuft, wenn jemand in der Nähe ist · Premium: Veredeln";
             case SILBER -> "x1,5 Ertrag · Upgrades -20 % · Lager x1,5 · ohne Spieler 50 %";
-            case GOLD -> "x2 Ertrag · Upgrades -35 % · Lager x2 · ohne Spieler 75 % · Auto-Verkauf";
-            case DIAMANT -> "x3 Ertrag · Upgrades -50 % · Lager x3 · läuft immer · zahlt direkt aus";
+            case GOLD -> "x2 Ertrag · Lager x2 · ohne Spieler 75 % · verkauft, wenn das Lager voll ist";
+            case DIAMANT -> "x3 Ertrag · Lager x3 · läuft immer · Lager voll: verkauft, zahlt direkt aus";
         };
     }
 
@@ -108,13 +108,8 @@ public final class SpawnerScreen {
         long cap = sv.capacity(s), xpCap = sv.xpCapacity(s);
         String store;
         double fill;
-        if (s.quality.autoSell) {
-            fill = 1;
-            store = s.quality.autoCollect ? "Verkauft und zahlt direkt aus" : "Auto-Verkauf: " + Msg.coins((long) s.money) + " $ bereit";
-        } else {
-            fill = s.itemCount() / (double) Math.max(1, cap);
-            store = Msg.coins(s.itemCount()) + " / " + Msg.coins(cap) + " Items";
-        }
+        fill = s.itemCount() / (double) Math.max(1, cap);
+        store = Msg.coins(s.itemCount()) + " / " + Msg.coins(cap) + " Items" + (s.money >= 1 ? " · " + Msg.coins((long) s.money) + " $" : "");
         boolean xpDirect = s.quality.autoCollect;
         String xpStore = xpDirect ? "Geht direkt an den Besitzer (online)" : Msg.coins((long) s.xp) + " / " + Msg.coins(xpCap);
         List<Stock> stock = new ArrayList<>();
@@ -161,7 +156,7 @@ public final class SpawnerScreen {
         int y = 60;
         c.box(0, y, W, 52, KitData.Box.STEEL_CARD);
         c.text(10, y + 6, Canvas.caps("Lager"), STEEL, true);
-        boolean full = v.fill() >= 0.999 && !v.store().startsWith("Auto") && !v.store().startsWith("Verkauft");
+        boolean full = v.fill() >= 0.999;
         c.textRight(W - 10, y + 6, Canvas.fit(v.store(), false, W - 90), full ? RED : STEEL, false);
         c.bar(10, y + 17, W - 20, Math.max(0, Math.min(1, v.fill())), full ? KitData.Fill.GOLD : KitData.Fill.CYAN);
         c.text(10, y + 28, Canvas.caps("Erfahrung"), XPC, true);
@@ -238,8 +233,8 @@ public final class SpawnerScreen {
             stacks += s.stack;
             value += sv.storeValue(s);
             long cap = sv.capacity(s);
-            String store = s.quality.autoSell ? (s.quality.autoCollect ? "zahlt aus" : Msg.coins((long) s.money) + " $") : Msg.coins(s.itemCount()) + " Items";
-            double fill = s.quality.autoSell ? 0 : s.itemCount() / (double) Math.max(1, cap);
+            String store = Msg.coins(s.itemCount()) + " Items" + (s.money >= 1 ? " · " + Msg.coins((long) s.money) + " $" : "");
+            double fill = s.itemCount() / (double) Math.max(1, cap);
             rows.add(new Row(art(s.type, s.quality), sv.name(s.type, s.quality), color(s.quality), s.stack, s.level, store, fill,
                     s.world + " " + s.x + " " + s.y + " " + s.z, run(pl -> open(pl, s))));
         }

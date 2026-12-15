@@ -16,7 +16,7 @@ Zurück: [[Welten und Modi]]
   Kosten 500 bis 35.000 XP je Stufe. Stand: im Spiel zu prüfen (Elytra-Gefühl, Vorrat-Anzeige).
 - **Spawner-System** (15.12.2026, Luca: „Smartspawner-Prinzip im Skyblock-Generator-Style“, nur SMP): Spawner lassen keine
   Mobs frei, Drops und Erfahrung landen im Lager (Rechtsklick, `/spawner`). Stapeln bis 64, Stufen 1–10 (Geld), Silber/Gold/
-  Diamant (Juwelen), Abbau nur mit Behutsamkeit (Stapel, Stufe, Qualität bleiben im Item), gehört Setzer + SMP-Team,
+  Diamant (Juwelen; Gold/Diamant verkaufen automatisch erst bei vollem Lager, Luca), Abbau nur mit Behutsamkeit (Stapel, Stufe, Qualität bleiben im Item), gehört Setzer + SMP-Team,
   alle Spawner umgestellt (auch Dungeons, Luca). Code Kern `spawner/*`, Daten `spawners.yml`, Werte `spawner.*`. Bilder
   `tools/build_spawner_art.py` warten auf Lucas Freigabe. Stand: im Spiel zu prüfen (Preise, Tempo).
 - Kits Mitglied (30 Min), VIP, Ultimate, Warrior, Legend (bis 240 Min). Siehe [[Ränge und Kits]].

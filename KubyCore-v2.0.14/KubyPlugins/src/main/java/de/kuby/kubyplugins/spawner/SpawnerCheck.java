@@ -62,6 +62,16 @@ public final class SpawnerCheck {
         SpawnerService.Info plain = sv.read(sv.plain(EntityType.COW, 5));
         if (plain == null || plain.type() != EntityType.COW || plain.count() != 1 || !plain.plain()) err.add("schlichter Spawner falsch: " + plain);
         if (sv.plain(EntityType.COW, 5).getAmount() != 5) err.add("schlichte Spawner nicht stapelbar");
+        // Gold-Spawner: volles Lager wird verkauft, danach passt der Rest ins Lager (Geld bleibt im Spawner bereit)
+        SpawnerService.Spawner g = new SpawnerService.Spawner("test", 0, 0, 0, EntityType.ZOMBIE);
+        g.quality = SpawnerService.Quality.GOLD;
+        long gcap = sv.capacity(g);
+        g.items.put(org.bukkit.Material.ROTTEN_FLESH, gcap + 50);
+        g.items.put(org.bukkit.Material.IRON_INGOT, 10L);
+        long before = sv.storeValue(g);
+        sv.autoSellFull(g);
+        if (g.itemCount() > gcap) err.add("Auto-Verkauf lässt das Lager übervoll (" + g.itemCount() + " / " + gcap + ")");
+        if (before > 0 && g.money < 1) err.add("Auto-Verkauf bei vollem Lager zahlt nichts");
         // Würfeln: viele Mobs geben ungefähr den erwarteten Wert
         SpawnerMobs.Mob zombie = mobs.of(EntityType.ZOMBIE);
         long flesh = SpawnerMobs.roll(zombie, 10_000).getOrDefault(org.bukkit.Material.ROTTEN_FLESH, 0L);

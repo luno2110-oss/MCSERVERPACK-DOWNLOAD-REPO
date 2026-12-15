@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-15i"
+    datum: "15.12.2026"
+    titel: "Spawner: Verkauf bei vollem Lager"
+    abschnitte:
+      - name: "Spawner"
+        farbe: gold
+        punkte:
+          - "Gold- und Diamant-Spawner verkaufen erst, wenn ihr Lager voll ist"
+          - "So kommen keine ständigen kleinen Zahlungen mehr"
+          - "Vorher selbst verkaufen oder einsammeln geht jederzeit"
   - id: "2026-12-15h"
     datum: "15.12.2026"
     titel: "Fortschritt bleibt erhalten"
