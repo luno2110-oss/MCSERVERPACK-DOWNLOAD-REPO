@@ -1165,6 +1165,37 @@ cookie:
     min-minuten: 4            # Abstand zwischen zwei Glückskeksen (je Spieler, nur an der Station)
     max-minuten: 10
     sekunden: 13              # so lange ist ein Glückskeks sichtbar
+  # Klick-Streak (Besitzer 15.12.2026): x1 bis x10 je Klick, je nach Klicks pro Sekunde. x10 soll schwer zu halten sein.
+  streak:
+    fenster-ms: 2000          # gemessen über die letzten 2 Sekunden
+    stufen: [0, 3, 4, 5, 6, 7, 8, 9.5, 11, 12.5]   # Klicks pro Sekunde für x1, x2 … x10 (genau 10 Werte, aufsteigend)
+    aufbau-ms: 600            # höchstens eine Stufe hoch je 0,6 s (x10 frühestens nach gut 5 s)
+    abbau-ms: 400             # eine Stufe runter je 0,4 s, wenn du langsamer wirst
+    # Autoclicker-Erkennung: bei Verdacht bleibt die Streak eine Weile bei x1 (jedes weitere Mal länger, bis 10x so lang)
+    autoclicker:
+      max-cps: 25             # mehr Klicks pro Sekunde schafft kein Mensch (darüber wird auch nicht mehr gezählt)
+      gleichmaessig-klicks: 40      # so viele Abstände hintereinander werden verglichen …
+      gleichmaessig-streuung: 0.05  # … schwanken sie weniger als 5 %, klickt eine Maschine
+      gleichmaessig-ab-cps: 7       # erst ab so vielen Klicks pro Sekunde prüfen
+      dauer-cps: 9            # so schnell …
+      dauer-sekunden: 120     # … so lange ohne Pause schafft kein Muskel
+      pause-ms: 400           # ab dieser Lücke zählt es als Pause
+      sperre-sekunden: 30     # Streak so lange auf x1 (beim 2. Mal 60 s, beim 3. Mal 90 s …)
+      team-meldung: true      # Hinweis an das Team (online und im Feed von /tb)
+      team-meldung-minuten: 10   # höchstens so oft je Spieler
+  # Halten-Modus: Rechtsklick auf den Keks gedrückt halten klickt von selbst (zählt nicht als Autoclicker).
+  # Wie ein Muskel: nach ausdauer-sekunden ist er erschöpft, dann Pause; Loslassen erholt ihn in derselben Zeit.
+  halten:
+    preis-juwelen: 450
+    rang: vip                 # ab diesem Rang (und höher) gratis
+    ausdauer-sekunden: 20
+    muede-ab: 0.35            # unter 35 % Ausdauer wird der Muskel langsamer …
+    muede-tempo: 0.6          # … bis auf 60 % des Tempos
+    tempo: [6, 7.5, 9, 10.5, 12, 13.5]         # Klicks pro Sekunde je Stufe Klick-Tempo (0 bis 5); x10 erst mit Stufe 5
+    pause-sekunden: [30, 25, 20, 15, 12, 9]    # Pause nach dem Erschöpfen je Stufe Erholung (0 bis 5)
+    # Preis einer Upgrade-Stufe in Keksen: so viele Sekunden deiner Produktion, mindestens der Grundpreis (bleibt beim Aufstieg)
+    upgrade-sekunden: [600, 1800, 3600, 7200, 14400]
+    upgrade-mindestpreis: [5000, 50000, 500000, 5000000, 50000000]
 
 trading:
   modell: 3                  # Stand der Börse (ältere configs werden beim Start einmal umgestellt)

@@ -77,6 +77,7 @@ public final class CookieStation implements Listener {
         this.nextRain = System.currentTimeMillis() + rainEvery();
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 40L, 5L);
+        Bukkit.getScheduler().runTaskTimer(plugin, this::holdTick, 40L, 1L);
     }
 
     long rainEvery() {
@@ -269,6 +270,15 @@ public final class CookieStation implements Listener {
         sb.append("<gray>KEKSE <dark_gray>» <white><b>").append(CookieService.fmt(d.cookies)).append("</b>\n");
         sb.append("<gray>PRO SEK <dark_gray>» <green>+").append(CookieService.fmt(d.cps())).append("   <gray>KLICK <dark_gray>» <yellow>+")
                 .append(CookieService.fmt(cookies.clickValue(d) * (now < d.clickUntil ? d.clickMult : 1))).append('\n');
+        int lvl = cookies.streak(d);
+        if (now < d.streak.lockUntil) {
+            sb.append("<#F27A7A>STREAK GESPERRT <gray>(Autoclicker?) noch <white>").append((d.streak.lockUntil - now + 999) / 1000).append(" s\n");
+        } else if (now < d.streak.tiredUntil) {
+            sb.append("<#F27A7A>✋ MUSKEL ERHOLT SICH <white>").append((d.streak.tiredUntil - now + 999) / 1000).append(" s\n");
+        } else if (lvl > 1) {
+            sb.append(lvl >= 10 ? "<#FFD84A><b>STREAK x10!</b>" : "<#F2C443>STREAK <b>x" + lvl + "</b>").append(" <gray>· beste <white>x")
+                    .append(d.bestStreak).append('\n');
+        }
         if (d.prodName != null && now < d.prodUntil) {
             sb.append("<gold>⚡ ").append(d.prodName).append(" x").append(CookieService.fmt(d.prodMult)).append(" <gray>noch <white>")
                     .append((d.prodUntil - now) / 1000).append(" s\n");
@@ -281,6 +291,8 @@ public final class CookieStation implements Listener {
             sb.append("<green>▲ Neues Upgrade kaufbar <dark_gray>– <gray>Rechtsklick\n");
         } else if (d.allTime < 50) {
             sb.append("<yellow>Linksklick <gray>backt · <yellow>Rechtsklick <gray>öffnet das Menü\n");
+        } else if (lvl <= 1 && d.bestStreak < 4) {
+            sb.append("<gray>Schnell klicken: <yellow>Streak bis x10\n");
         }
         if (now < rainUntil) sb.append("<gold><b>KEKSREGEN!</b> <white>Fang die Kekse");
         else sb.append("<gray>KEKSREGEN IN <yellow>").append(time(nextRain - now));
@@ -452,13 +464,29 @@ public final class CookieStation implements Listener {
         e.setCancelled(true);
         double v = cookies.click(p);
         if (v <= 0) return;
+        clickFx(p, v, null);
+    }
+
+    /** Anzeige und Ton zu einem Klick (von Hand oder beim Halten). */
+    private void clickFx(Player p, double v, String extra) {
+        if (!valid(cookie)) return;
         Data d = cookies.data(p.getUniqueId());
-        double combo = cookies.combo(d);
-        p.sendActionBar(Msg.parse("<#F2C443>+" + CookieService.fmt(v) + " Kekse" + (combo > 1.01 ? " <gray>· Combo <yellow>x"
-                + String.format(java.util.Locale.GERMANY, "%.2f", combo) : "")));
-        p.playSound(cookie.getLocation(), Sound.BLOCK_WOOD_HIT, 0.5f, 1.4f + (float) (combo - 1) * 0.3f);
-        p.spawnParticle(Particle.ITEM, cookie.getLocation(), 6, 0.4, 0.4, 0.4, 0.08, new ItemStack(Material.COOKIE));
-        // kurz eindrücken
+        int lvl = cookies.streak(d);
+        p.sendActionBar(Msg.parse("<#F2C443>+" + CookieService.fmt(v) + " Kekse " + streakBar(d, lvl) + (extra == null ? "" : " " + extra)));
+        p.playSound(cookie.getLocation(), Sound.BLOCK_WOOD_HIT, 0.5f, 1.2f + (lvl - 1) * 0.08f);
+        if (lvl >= 10 && d.streak.best >= 10) p.playSound(cookie.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_HIT, 0.25f, 1.8f);
+        p.spawnParticle(Particle.ITEM, cookie.getLocation(), 4 + lvl, 0.4, 0.4, 0.4, 0.08, new ItemStack(Material.COOKIE));
+        if (lvl >= 8) p.spawnParticle(Particle.WAX_ON, cookie.getLocation(), lvl - 6, 0.6, 0.6, 0.6, 0.3);
+        squish();
+    }
+
+    private long lastSquish;
+
+    /** Keks kurz eindrücken (höchstens alle 100 ms, sonst flackert er beim schnellen Klicken). */
+    private void squish() {
+        long now = System.currentTimeMillis();
+        if (now - lastSquish < 100) return;
+        lastSquish = now;
         cookie.setInterpolationDelay(0);
         cookie.setInterpolationDuration(2);
         cookie.setTransformation(transform(angle, SCALE * 0.9f));
@@ -468,6 +496,86 @@ public final class CookieStation implements Listener {
             cookie.setInterpolationDuration(3);
             cookie.setTransformation(transform(angle, SCALE));
         }, 2L);
+    }
+
+    /** „Streak x7 ▮▮▮▮▮▮▮▯▯▯“ für die Actionbar; gesperrt rot. */
+    String streakBar(Data d, int lvl) {
+        long now = System.currentTimeMillis();
+        if (now < d.streak.lockUntil) return "<dark_gray>· <#F27A7A>Streak gesperrt " + (d.streak.lockUntil - now + 999) / 1000 + " s";
+        String col = lvl >= 10 ? "<#FFD84A>" : lvl >= 7 ? "<#F2A843>" : lvl >= 4 ? "<#F2C443>" : "<gray>";
+        StringBuilder sb = new StringBuilder("<dark_gray>· ").append(col).append("<b>x").append(lvl).append("</b> ");
+        for (int i = 1; i <= 10; i++) sb.append(i <= lvl ? col + "▮" : "<dark_gray>▯");
+        return sb.toString();
+    }
+
+    // =================================================================================================================
+    // Halten-Modus (Rechtsklick gedrückt halten: der Client wiederholt ihn alle 4 Ticks)
+    // =================================================================================================================
+
+    private final java.util.Set<UUID> holders = new java.util.HashSet<>();
+    private long lastHoldTick;
+
+    /** Jeden Tick: Halten in Klicks umsetzen, Muskel ermüden und erholen. */
+    private void holdTick() {
+        long now = System.currentTimeMillis();
+        long dt = lastHoldTick == 0 ? 50 : Math.max(1, Math.min(250, now - lastHoldTick));
+        lastHoldTick = now;
+        if (holders.isEmpty()) return;
+        CookieStreak.Settings cfg = cookies.streakCfg();
+        for (UUID id : new ArrayList<>(holders)) {
+            Player p = Bukkit.getPlayer(id);
+            if (p == null) {
+                holders.remove(id);
+                continue;
+            }
+            Data d = cookies.data(id);
+            CookieStreak.State s = d.streak;
+            CookieStreak.Hold h = CookieStreak.holdStep(s, cfg, now, dt, d.holdTempo, d.holdPause);
+            if (h.exhausted()) {
+                p.sendActionBar(Msg.parse("<#F27A7A><b>Muskel erschöpft!</b> <gray>Pause " + Math.round(cfg.pause(d.holdPause)) + " s · Loslassen erholt"));
+                p.playSound(p.getLocation(), Sound.ENTITY_PLAYER_BREATH, 0.8f, 0.8f);
+                continue;
+            }
+            for (int i = 0; i < h.clicks(); i++) {
+                double v = cookies.holdClick(p);
+                if (i == h.clicks() - 1) clickFx(p, v, muscle(s));
+            }
+            boolean hold = CookieStreak.holding(s, now);
+            if (h.clicks() == 0 && now < s.tiredUntil && (now / 50) % 5 == 0) {
+                p.sendActionBar(Msg.parse("<#F27A7A>Muskel erholt sich <white>" + (s.tiredUntil - now + 999) / 1000 + " s <gray>· danach wieder halten"));
+            }
+            if (!hold && s.tiredUntil == 0 && s.stamina >= 1) holders.remove(id);
+        }
+    }
+
+    /** „Muskel ▮▮▮▯▯“ beim Halten. */
+    private static String muscle(CookieStreak.State s) {
+        int n = (int) Math.ceil(Math.max(0, Math.min(1, s.stamina)) * 5);
+        String col = s.stamina > 0.5 ? "<#8AE06A>" : s.stamina > 0.25 ? "<#F2C443>" : "<#F27A7A>";
+        StringBuilder sb = new StringBuilder("<dark_gray>· <gray>✋ ");
+        for (int i = 1; i <= 5; i++) sb.append(i <= n ? col + "▮" : "<dark_gray>▯");
+        return sb.toString();
+    }
+
+    /**
+     * Rechtsklick auf den Keks mit Halten-Modus: kurz tippen öffnet nach einem Moment das Menü, gedrückt halten klickt.
+     * Gibt true zurück, wenn der Klick hier behandelt wurde.
+     */
+    private boolean holdPing(Player p) {
+        Data d = cookies.data(p.getUniqueId());
+        if (p.isSneaking() || !d.holdOn || !cookies.holdUnlocked(p, d)) return false;
+        long now = System.currentTimeMillis();
+        boolean fresh = CookieStreak.ping(d.streak, now);
+        holders.add(p.getUniqueId());
+        if (fresh) {
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                long t = System.currentTimeMillis();
+                if (!p.isOnline() || CookieStreak.holding(d.streak, t) || d.streak.lastPing > now) return;
+                Sfx.play(plugin, p, Sfx.Kind.OPEN);
+                CookieScreen.main(p);
+            }, 8L);
+        }
+        return true;
     }
 
     @EventHandler(priority = EventPriority.HIGH)
@@ -484,6 +592,7 @@ public final class CookieStation implements Listener {
         }
         if (t != box || box == null) return;
         e.setCancelled(true);
+        if (holdPing(p)) return;
         Sfx.play(plugin, p, Sfx.Kind.OPEN);
         CookieScreen.main(p);
     }

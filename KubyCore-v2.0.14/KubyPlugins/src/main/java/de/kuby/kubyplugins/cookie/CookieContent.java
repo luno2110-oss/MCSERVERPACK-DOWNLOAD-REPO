@@ -224,7 +224,7 @@ public final class CookieContent {
             new Node("start2", "Startkapital II", "Jede Runde beginnt mit 1 Mio Keksen.", 40),
             new Node("rausch", "Langer Rausch", "Glückskeks-Effekte halten 25 % länger.", 60),
             new Node("teig2", "Sternenteig II", "+25 % Kekse pro Sekunde.", 100),
-            new Node("combo", "Combo-Meister", "Die Combo geht bis x3 statt x2.", 150),
+            new Node("combo", "Combo-Meister", "Die Klick-Streak steigt schneller und fällt langsamer.", 150),
             new Node("goldader", "Goldader", "Der Keksschatz aus Glückskeksen ist doppelt so groß.", 250),
             new Node("sternenbaeckerei", "Sternenbäckerei", "+50 % Kekse pro Sekunde.", 500));
 

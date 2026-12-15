@@ -4,6 +4,11 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 15.12.2026 – **Klicks kommen im 20-Hz-Takt an**: der Minecraft-Client verarbeitet Klicks nur einmal je Tick, mehrere
+  Klicks eines Ticks kommen zusammen beim Server an. Eine feste Mindestlücke (früher 45 ms im Cookie Clicker) schluckt
+  so echte schnelle Klicks; Klick-Abstände sind auf 50 ms gerastert. Autoclicker-Erkennung über die „Streuung“ deshalb
+  nur sehr vorsichtig, besser Dauer ohne Pause und Höchstrate. Ein gedrückt gehaltener **Rechtsklick** auf ein Entity
+  wird vom Client alle 4 Ticks wiederholt (Linksklick nicht): so erkennt der Server „gedrückt halten“.
 - 15.12.2026 – **Pack lokal bauen geht** ohne installiertes Python: Blender-Python plus Pillow/PyYAML per
   `pip install --target <scratch>/pylib` und `PYTHONPATH` dorthin, Vanilla-Assets aus dem Release `vanilla-assets`.
   Dauer ca. 3 Minuten. Der volle Bau schreibt über 1.000 PNGs byte-anders, aber pixelgleich (andere Pillow-Version)

@@ -13,6 +13,29 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-15c"
+    datum: "15.12.2026"
+    titel: "Cookie Clicker: Klick-Streak bis x10"
+    abschnitte:
+      - name: "Klick-Streak"
+        farbe: gold
+        punkte:
+          - "Schnell klicken baut eine Streak auf: bis x10 Kekse je Klick"
+          - "Je mehr Klicks pro Sekunde, desto höher, x10 ist eine echte Herausforderung"
+          - "Autoclicker werden erkannt, dann bleibt die Streak eine Weile bei x1"
+      - name: "Halten-Modus"
+        farbe: lila
+        punkte:
+          - "Für 450 Juwelen oder ab VIP: Rechtsklick auf den Keks gedrückt halten"
+          - "Upgrades Klick-Tempo und Erholung, voll ausgebaut kurz x10"
+          - "Der Muskel wird müde, dann gibt es eine Pause"
+          - "Alles unter /cookie streak"
+      - name: "Für Admins"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Werte unter cookie.streak und cookie.halten in der config.yml"
+          - "Autoclicker-Verdacht kommt als Team-Meldung in /tb"
   - id: "2026-12-15a"
     datum: "15.12.2026"
     titel: "Neue Kisten-Schlüssel"

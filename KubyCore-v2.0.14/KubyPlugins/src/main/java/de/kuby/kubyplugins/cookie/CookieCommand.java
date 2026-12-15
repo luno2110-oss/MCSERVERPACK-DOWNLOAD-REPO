@@ -18,7 +18,7 @@ import java.util.Locale;
  */
 public final class CookieCommand implements TabExecutor {
 
-    private static final List<String> SUBS = List.of("gebaeude", "upgrades", "erfolge", "aufstieg", "rangliste", "statistik", "hilfe", "station", "kaufen", "laden");
+    private static final List<String> SUBS = List.of("gebaeude", "upgrades", "erfolge", "aufstieg", "rangliste", "statistik", "hilfe", "station", "kaufen", "laden", "streak");
 
     private final KubyPlugins plugin;
 
@@ -39,6 +39,7 @@ public final class CookieCommand implements TabExecutor {
             case "" -> CookieScreen.main(p);
             case "gebaeude", "gebäude" -> CookieScreen.buildings(p, 0);
             case "upgrades" -> CookieScreen.upgrades(p, 0);
+            case "streak", "halten" -> CookieScreen.streak(p);
             case "erfolge" -> CookieScreen.achievements(p, 0, 0);
             case "aufstieg", "prestige" -> {
                 if (plugin.uiPack().active(p)) CookieScreen.prestige(p);
@@ -103,7 +104,7 @@ public final class CookieCommand implements TabExecutor {
                     default -> Msg.send(p, "<gold>/cookie admin setzen|entfernen|regen|gold");
                 }
             }
-            default -> Msg.send(p, "<#F2C443><b>/cookie</b> <gray>Menü · <white>gebaeude · upgrades · erfolge · aufstieg · rangliste · statistik · hilfe · station · kaufen <Gebäude> [Menge|max]");
+            default -> Msg.send(p, "<#F2C443><b>/cookie</b> <gray>Menü · <white>gebaeude · upgrades · streak · erfolge · aufstieg · rangliste · statistik · hilfe · station · kaufen <Gebäude> [Menge|max]");
         }
         return true;
     }

@@ -31,7 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Cookie Clicker: Stand je Spieler (gilt in allen Modi, keine Coins), Produktion jede Sekunde,
- * Klicks mit Combo, Gebäude, Upgrades, Erfolge (+2 % je Erfolg), Glückskeks-Effekte, Keksregen, Backen ohne dich
+ * Klicks mit Klick-Streak (x1 bis x10, Autoclicker-Erkennung, Halten-Modus), Gebäude, Upgrades, Erfolge (+2 % je Erfolg), Glückskeks-Effekte, Keksregen, Backen ohne dich
  * (Ofen), Aufstieg mit Backsternen und Sternen-Baum, Ranglisten, Keks-Laden (Items und Vorteile für Kekse, nur in den
  * Spielmodi). Daten in cookies.yml.
  */
@@ -61,7 +61,11 @@ public final class CookieService implements Listener {
         long prodUntil, clickUntil;
         String prodName, clickName;
         long lastClick;
-        double combo = 1;
+        /** Klick-Streak, Autoclicker-Erkennung und Halten (Laufzeit). */
+        public final CookieStreak.State streak = new CookieStreak.State();
+        /** Halten-Modus: mit Juwelen gekauft, Stufen Klick-Tempo und Erholung (bleiben beim Aufstieg), an/aus. */
+        public boolean holdBought, holdOn = true;
+        public int holdTempo, holdPause, bestStreak = 1;
         long nextGolden;
         int sinceCheck;
 
@@ -90,6 +94,20 @@ public final class CookieService implements Listener {
         Bukkit.getPluginManager().registerEvents(this, plugin);
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
         Bukkit.getScheduler().runTaskTimer(plugin, this::saveIfDirty, 6000L, 6000L);
+        plugin.registerSelfTestCheck("Cookie Klick-Streak und Autoclicker", () -> CookieStreak.selfTest(streakCfg()));
+    }
+
+    private org.bukkit.configuration.file.FileConfiguration cfgSource;
+    private CookieStreak.Settings cfgCache;
+
+    /** Streak- und Halten-Werte aus der config.yml (neu gelesen, sobald die config neu geladen wurde). */
+    public CookieStreak.Settings streakCfg() {
+        org.bukkit.configuration.file.FileConfiguration c = plugin.getConfig();
+        if (cfgCache == null || c != cfgSource) {
+            cfgSource = c;
+            cfgCache = CookieStreak.Settings.from(c.getConfigurationSection("cookie"));
+        }
+        return cfgCache;
     }
 
     public static String fmt(double v) {
@@ -180,10 +198,6 @@ public final class CookieService implements Listener {
         return d.clickBase + d.cps() * d.clickPct;
     }
 
-    public double maxCombo(Data d) {
-        return d.tree.contains("combo") ? 3 : 2;
-    }
-
     public int ofenLevel(Data d) {
         int l = 0;
         for (String u : d.upgrades) {
@@ -230,16 +244,33 @@ public final class CookieService implements Listener {
     // Klicken
     // =================================================================================================================
 
-    /** Klick auf den großen Keks. Gibt die gebackenen Kekse zurück (0 = zu schnell). */
+    /**
+     * Klick von Hand auf den großen Keks. Gibt die gebackenen Kekse zurück (0 = nicht gezählt: zu schnell oder gerade im
+     * Halten-Modus). Jeder Klick geht zuerst durch die Autoclicker-Erkennung.
+     */
     public double click(Player p) {
         Data d = data(p.getUniqueId());
         long now = System.currentTimeMillis();
-        if (now - d.lastClick < 45) return 0;
-        long gap = now - d.lastClick;
-        if (gap < 450) d.combo = Math.min(maxCombo(d), d.combo + 0.04);
-        else if (gap > 1500) d.combo = 1;
+        CookieStreak.Settings cfg = streakCfg();
+        if (CookieStreak.holding(d.streak, now)) return 0;
+        String why = CookieStreak.manual(d.streak, cfg, now);
+        if (why != null) suspect(p, d, why);
+        // mehr als max-cps in einer Sekunde wird nicht mehr gezählt
+        if (CookieStreak.countSince(d.streak.clicks, d.streak.ch, d.streak.cn, now - 1000) >= cfg.maxCps()) return 0;
+        return bake(d, now, cfg);
+    }
+
+    /** Klick aus dem Halten-Modus (vom Server erzeugt, zählt nicht für die Erkennung). */
+    public double holdClick(Player p) {
+        Data d = data(p.getUniqueId());
+        return bake(d, System.currentTimeMillis(), streakCfg());
+    }
+
+    private double bake(Data d, long now, CookieStreak.Settings cfg) {
+        int level = CookieStreak.count(d.streak, cfg, now, d.tree.contains("combo"));
         d.lastClick = now;
-        double v = clickValue(d) * d.combo * (now < d.clickUntil ? d.clickMult : 1);
+        if (level > d.bestStreak) d.bestStreak = level;
+        double v = clickValue(d) * level * (now < d.clickUntil ? d.clickMult : 1);
         add(d, v);
         d.handmade += v;
         d.clicks++;
@@ -247,8 +278,91 @@ public final class CookieService implements Listener {
         return v;
     }
 
-    public double combo(Data d) {
-        return System.currentTimeMillis() - d.lastClick > 1500 ? 1 : d.combo;
+    /** Aktuelle Streak-Stufe (x1 bis x10), fällt ohne Klicks langsam ab. */
+    public int streak(Data d) {
+        return CookieStreak.update(d.streak, streakCfg(), System.currentTimeMillis(), d.tree.contains("combo"));
+    }
+
+    /** Autoclicker-Verdacht: Streak gesperrt, Hinweis an den Spieler, Meldung ans Team (höchstens alle x Minuten). */
+    private void suspect(Player p, Data d, String why) {
+        long secs = Math.max(1, (d.streak.lockUntil - System.currentTimeMillis()) / 1000);
+        Msg.send(p, "<#F27A7A>⚠ Autoclicker-Verdacht: <gray>" + Msg.escape(why) + ". Deine Streak bleibt " + secs + " s bei <white>x1<gray>."
+                + " Gedrückt halten darfst du mit dem <#F2C443>Halten-Modus <gray>(/cookie streak).");
+        Sfx.play(plugin, p, Sfx.Kind.ERROR);
+        plugin.getLogger().info("Cookie: Autoclicker-Verdacht bei " + p.getName() + " (" + why + ", " + d.streak.flags + ". Mal)");
+        long now = System.currentTimeMillis();
+        long every = plugin.getConfig().getLong("cookie.streak.autoclicker.team-meldung-minuten", 10) * 60_000;
+        if (plugin.getConfig().getBoolean("cookie.streak.autoclicker.team-meldung", true) && plugin.staff() != null
+                && now - d.streak.lastStaffNote >= every) {
+            d.streak.lastStaffNote = now;
+            plugin.staff().event("info", p.getName() + " klickt verdächtig im Cookie Clicker: " + why + " (" + d.streak.flags + ". Mal)",
+                    "/tb spieler " + p.getName(), true);
+        }
+    }
+
+    // =================================================================================================================
+    // Halten-Modus
+    // =================================================================================================================
+
+    /** VIP oder höher (LuckPerms group.x oder kuby.rank.x, Rang aus cookie.halten.rang) oder Admin. */
+    public boolean holdByRank(Player p) {
+        if (p.hasPermission("kuby.admin") || p.hasPermission("kuby.cookie.halten")) return true;
+        List<String> order = plugin.kits().rankOrder();
+        int need = order.indexOf(plugin.getConfig().getString("cookie.halten.rang", "vip"));
+        return need >= 0 && plugin.kits().rankLevel(p) >= need;
+    }
+
+    public boolean holdUnlocked(Player p, Data d) {
+        return d.holdBought || holdByRank(p);
+    }
+
+    public long holdPrice() {
+        return plugin.getConfig().getLong("cookie.halten.preis-juwelen", 450);
+    }
+
+    /** Halten-Modus mit Juwelen freischalten. null = geklappt, sonst der Grund. */
+    public String buyHold(Player p) {
+        Data d = data(p.getUniqueId());
+        if (holdUnlocked(p, d)) return "Den Halten-Modus hast du schon.";
+        long price = holdPrice();
+        if (!plugin.jewels().take(p.getUniqueId(), price)) return "Dafür fehlen dir Juwelen (" + price + " nötig).";
+        d.holdBought = true;
+        d.holdOn = true;
+        dirty = true;
+        save();
+        Msg.send(p, "<#F2C443>🍪 Halten-Modus freigeschaltet! <gray>Halte an der Station <white>Rechtsklick <gray>auf dem Keks gedrückt."
+                + " Kurz tippen öffnet weiter das Menü.");
+        Sfx.play(plugin, p, Sfx.Kind.SUCCESS_BIG);
+        return null;
+    }
+
+    public String toggleHold(Player p) {
+        Data d = data(p.getUniqueId());
+        if (!holdUnlocked(p, d)) return "Erst den Halten-Modus freischalten.";
+        d.holdOn = !d.holdOn;
+        dirty = true;
+        return null;
+    }
+
+    /** Preis der nächsten Stufe (Klick-Tempo oder Erholung) in Keksen, -1 = schon voll. */
+    public double holdUpgradePrice(Data d, boolean tempo) {
+        CookieStreak.Settings cfg = streakCfg();
+        int lvl = tempo ? d.holdTempo : d.holdPause, max = tempo ? cfg.maxTempo() : cfg.maxPause();
+        if (lvl >= max) return -1;
+        return CookieStreak.upgradePrice(cfg, lvl + 1, d.cps);
+    }
+
+    public String buyHoldUpgrade(Player p, boolean tempo) {
+        Data d = data(p.getUniqueId());
+        if (!holdUnlocked(p, d)) return "Erst den Halten-Modus freischalten.";
+        double price = holdUpgradePrice(d, tempo);
+        if (price < 0) return "Diese Linie ist schon voll ausgebaut.";
+        if (price > d.cookies) return "Dir fehlen noch " + fmt(price - d.cookies) + " Kekse.";
+        d.cookies -= price;
+        if (tempo) d.holdTempo++;
+        else d.holdPause++;
+        dirty = true;
+        return null;
     }
 
     void add(Data d, double v) {
@@ -703,6 +817,11 @@ public final class CookieService implements Listener {
             d.upgrades.addAll(s.getStringList("upgrades"));
             d.achievements.addAll(s.getStringList("achievements"));
             d.tree.addAll(s.getStringList("tree"));
+            d.holdBought = s.getBoolean("halten.gekauft");
+            d.holdOn = s.getBoolean("halten.an", true);
+            d.holdTempo = s.getInt("halten.tempo");
+            d.holdPause = s.getInt("halten.pause");
+            d.bestStreak = Math.max(1, s.getInt("beste-streak", 1));
             d.boughtDay = s.getLong("bought-day");
             ConfigurationSection bo = s.getConfigurationSection("bought");
             if (bo != null) for (String k2 : bo.getKeys(false)) d.bought.put(k2, bo.getInt(k2));
@@ -718,7 +837,7 @@ public final class CookieService implements Listener {
         YamlConfiguration y = new YamlConfiguration();
         for (Map.Entry<UUID, Data> e : players.entrySet()) {
             Data d = e.getValue();
-            if (d.allTime <= 0 && d.clicks == 0) continue;
+            if (d.allTime <= 0 && d.clicks == 0 && !d.holdBought) continue;
             String b = "players." + e.getKey() + ".";
             y.set(b + "name", d.name);
             y.set(b + "cookies", d.cookies);
@@ -740,6 +859,11 @@ public final class CookieService implements Listener {
             y.set(b + "upgrades", new ArrayList<>(d.upgrades));
             y.set(b + "achievements", new ArrayList<>(d.achievements));
             y.set(b + "tree", new ArrayList<>(d.tree));
+            if (d.holdBought) y.set(b + "halten.gekauft", true);
+            if (!d.holdOn) y.set(b + "halten.an", false);
+            if (d.holdTempo > 0) y.set(b + "halten.tempo", d.holdTempo);
+            if (d.holdPause > 0) y.set(b + "halten.pause", d.holdPause);
+            if (d.bestStreak > 1) y.set(b + "beste-streak", d.bestStreak);
             if (!d.bought.isEmpty()) {
                 y.set(b + "bought-day", d.boughtDay);
                 for (Map.Entry<String, Integer> o : d.bought.entrySet()) y.set(b + "bought." + o.getKey(), o.getValue());

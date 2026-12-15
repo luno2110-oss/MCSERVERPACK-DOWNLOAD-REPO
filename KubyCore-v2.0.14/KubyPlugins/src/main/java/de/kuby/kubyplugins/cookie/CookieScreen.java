@@ -111,7 +111,8 @@ public final class CookieScreen {
 
     public record Tile(KitData.Sprite art, String name, String sub, boolean alert, Consumer<Player> open) {}
 
-    public record MainView(Head head, List<Tile> tiles, String hint, Consumer<Player> station) {}
+    public record MainView(Head head, List<Tile> tiles, String streak, boolean streakAlert, String hint, Consumer<Player> station,
+                           Consumer<Player> openStreak) {}
 
     public static void main(Player p) {
         if (!ui(p)) return;
@@ -133,9 +134,14 @@ public final class CookieScreen {
         Location st = core().cookieStation() == null ? null : core().cookieStation().spot();
         String hint = d.allTime < 1 ? "Klick an der Station mit Linksklick auf den Keks, um zu backen."
                 : "Ohne dich backt die Bäckerei mit " + Math.round(s.offlineRate(d) * 100) + " % bis zu " + s.offlineHours(d) + " Stunden.";
-        UiDialog.show(p, main(new MainView(head(d, "Cookie Clicker"), tiles, hint, st == null ? null : run(q -> {
+        int lvl = s.streak(d);
+        boolean holdFree = s.holdUnlocked(p, d);
+        String streak = "Klick-Streak x" + lvl + " · beste x" + d.bestStreak + " · Halten-Modus " + (holdFree ? (d.holdOn ? "an" : "aus") : "gesperrt");
+        double pt = s.holdUpgradePrice(d, true), pp = s.holdUpgradePrice(d, false);
+        boolean alert = holdFree && (pt >= 0 && pt <= d.cookies || pp >= 0 && pp <= d.cookies);
+        UiDialog.show(p, main(new MainView(head(d, "Cookie Clicker"), tiles, streak, alert, hint, st == null ? null : run(q -> {
             de.kuby.kubyplugins.util.Teleports.delayed(core(), q, core().cookieStation().spot(), "Keks-Station");
-        }))), 330);
+        }), run(CookieScreen::streak))), 330);
     }
 
     public static Canvas main(MainView v) {
@@ -153,6 +159,11 @@ public final class CookieScreen {
             c.action(x, ty, tw, th, t.open(), t.name());
         }
         y += 2 * (th + 4) + 2;
+        c.box(0, y, W, 22, KitData.Box.WOOD_CARD, Canvas.Z_BUTTON);
+        c.text(8, y + 7, Canvas.fit(v.streak(), false, W - 150), v.streakAlert() ? GREEN : CREAM, false);
+        c.smallButton(W - 134, y + 3, 130, KitData.Small.GOLD, "Klick-Streak »", GOLD, true);
+        c.action(0, y, W, 22, v.openStreak(), "Klick-Streak und Halten-Modus" + (v.streakAlert() ? " · Upgrade kaufbar" : ""));
+        y += 26;
         c.text(4, y, Canvas.fit(v.hint(), false, W - 8), DIM, false);
         y += 14;
         if (v.station() != null) {
@@ -561,6 +572,122 @@ public final class CookieScreen {
     }
 
     // =================================================================================================================
+    // Klick-Streak und Halten-Modus
+    // =================================================================================================================
+
+    /** Upgrade-Karte des Halten-Modus (Klick-Tempo oder Erholung). */
+    public record HCard(String name, String desc, int level, int max, String label, boolean affordable, Consumer<Player> buy) {}
+
+    public record StreakView(Head head, int level, int best, String steps, String lock, boolean unlocked, String state, String info,
+                             String button, boolean buttonGold, Consumer<Player> buttonAction, HCard tempo, HCard pause, String footer,
+                             Consumer<Player> back) {}
+
+    public static void streak(Player p) {
+        if (!ui(p)) return;
+        CookieService s = svc();
+        Data d = s.data(p.getUniqueId());
+        CookieStreak.Settings cfg = s.streakCfg();
+        long now = System.currentTimeMillis();
+        int lvl = s.streak(d);
+        boolean unlocked = s.holdUnlocked(p, d), rank = s.holdByRank(p);
+        long price = s.holdPrice(), jewels = core().jewels().balance(p.getUniqueId());
+        String steps = "x2 ab " + CookieStreak.fmt(cfg.cpsFor(2)) + " · x5 ab " + CookieStreak.fmt(cfg.cpsFor(5)) + " · x8 ab "
+                + CookieStreak.fmt(cfg.cpsFor(8)) + " · x10 ab " + CookieStreak.fmt(cfg.cpsFor(10)) + " Klicks pro Sekunde";
+        String lock = now < d.streak.lockUntil ? "Autoclicker-Verdacht: Streak noch " + (d.streak.lockUntil - now + 999) / 1000 + " s auf x1" : null;
+        String state, info, button;
+        boolean gold;
+        Consumer<Player> action;
+        if (unlocked) {
+            state = "Freigeschaltet" + (rank && !d.holdBought ? " (Rang)" : "") + " · " + (d.holdOn ? "an" : "aus");
+            info = "Rechtsklick auf den Keks gedrückt halten klickt von selbst, kurz tippen öffnet das Menü. Nach "
+                    + CookieStreak.fmt(cfg.holdS()) + " s ist der Muskel müde, dann Pause.";
+            button = d.holdOn ? "Halten: An" : "Halten: Aus";
+            gold = d.holdOn;
+            action = run(q -> {
+                feedback(q, s.toggleHold(q));
+                streak(q);
+            });
+        } else {
+            state = "Gesperrt · " + price + " Juwelen oder ab VIP gratis";
+            info = "Gedrückt halten statt klicken: der Server klickt für dich, ohne Autoclicker-Verdacht. Du hast " + jewels + " Juwelen.";
+            button = "Freischalten · " + price + " Juwelen";
+            gold = jewels >= price;
+            action = run(q -> {
+                feedback(q, s.buyHold(q));
+                streak(q);
+            });
+        }
+        HCard tempo = hcard(p, d, true, unlocked), pause = hcard(p, d, false, unlocked);
+        String footer = "Upgrades bleiben beim Aufstieg. Voll ausgebaut schafft Halten x10, aber nur bis der Muskel müde wird.";
+        UiDialog.show(p, streak(new StreakView(head(d, "Klick-Streak"), lvl, d.bestStreak, steps, lock, unlocked, state, info, button, gold, action,
+                tempo, pause, footer, run(CookieScreen::main))), 330);
+    }
+
+    private static HCard hcard(Player p, Data d, boolean tempo, boolean unlocked) {
+        CookieService s = svc();
+        CookieStreak.Settings cfg = s.streakCfg();
+        int lvl = tempo ? d.holdTempo : d.holdPause, max = tempo ? cfg.maxTempo() : cfg.maxPause();
+        String desc = tempo ? (lvl < max ? CookieStreak.fmt(cfg.tempo(lvl)) + " → " + CookieStreak.fmt(cfg.tempo(lvl + 1)) + " Klicks pro Sekunde"
+                : CookieStreak.fmt(cfg.tempo(lvl)) + " Klicks pro Sekunde beim Halten")
+                : (lvl < max ? "Pause " + CookieStreak.fmt(cfg.pause(lvl)) + " s → " + CookieStreak.fmt(cfg.pause(lvl + 1)) + " s"
+                : "Pause nur " + CookieStreak.fmt(cfg.pause(lvl)) + " s");
+        double price = s.holdUpgradePrice(d, tempo);
+        String label = !unlocked ? "Erst freischalten" : price < 0 ? "Voll ausgebaut" : n(price) + " Kekse";
+        boolean ok = unlocked && price >= 0 && price <= d.cookies;
+        return new HCard(tempo ? "Klick-Tempo" : "Erholung", desc, lvl, max, label, ok, unlocked && price >= 0 ? run(q -> {
+            feedback(q, s.buyHoldUpgrade(q, tempo));
+            streak(q);
+        }) : null);
+    }
+
+    public static Canvas streak(StreakView v) {
+        Canvas c = new Canvas(W).heading("Klick-Streak", GOLD);
+        int y = head(c, v.head());
+        c.box(0, y, W, 50, KitData.Box.WOOD);
+        c.sprite(8 + (32 - KitData.Sprite.CK_M_KLICK.width) / 2, y + 9 + (32 - KitData.Sprite.CK_M_KLICK.height) / 2, KitData.Sprite.CK_M_KLICK);
+        c.text(46, y + 5, Canvas.fit("Streak jetzt x" + v.level() + " · beste x" + v.best(), true, W - 56), v.level() >= 10 ? TextColor.color(0xFFD84A) : GOLD, true);
+        c.bar(46, y + 18, W - 56, Math.max(0, Math.min(1, v.level() / 10.0)), KitData.Fill.GOLD);
+        c.text(46, y + 29, Canvas.fit(v.steps(), false, W - 56), TAN, false);
+        c.text(46, y + 39, Canvas.fit(v.lock() != null ? v.lock() : "Autoclicker werden erkannt: dann bleibt die Streak eine Weile bei x1.", false, W - 56),
+                v.lock() != null ? RED : DIM, false);
+        c.action(0, y, W, 50, null, "Je schneller du klickst, desto höher die Streak. Langsamer werden lässt sie Stufe für Stufe fallen.");
+        y += 54;
+        c.text(4, y, Canvas.caps("Halten-Modus"), GOLD, true);
+        y += 12;
+        c.box(0, y, W, 40, v.unlocked() ? KitData.Box.WOOD : KitData.Box.WOOD_CARD);
+        c.text(8, y + 5, Canvas.fit(v.state(), true, W - 160), v.unlocked() ? GREEN : CREAM, true);
+        List<String> info = Canvas.wrap(v.info(), W - 160);
+        for (int i = 0; i < Math.min(2, info.size()); i++) {
+            String line = i == 1 && info.size() > 2 ? Canvas.fit(info.get(1) + " " + info.get(2), false, W - 160) : info.get(i);
+            c.text(8, y + 17 + i * 10, line, TAN, false);
+        }
+        c.smallButton(W - 144, y + 12, 136, v.buttonGold() ? KitData.Small.GOLD : KitData.Small.DARK, Canvas.fit(v.button(), true, 128),
+                v.buttonGold() ? GOLD : TAN, true);
+        c.action(W - 144, y + 12, 136, KitData.SMALL_H, v.buttonAction(), v.button());
+        y += 44;
+        int cw = (W - 4) / 2, ch = 46;
+        HCard[] cards = {v.tempo(), v.pause()};
+        for (int i = 0; i < 2; i++) {
+            HCard h = cards[i];
+            int x = i * (cw + 4);
+            c.box(x, y, cw, ch, h.affordable() ? KitData.Box.WOOD : KitData.Box.WOOD_CARD);
+            c.sprite(x + 4 + (32 - KitData.Sprite.CK_M_UPGRADES.width) / 2, y + 3 + (32 - KitData.Sprite.CK_M_UPGRADES.height) / 2,
+                    i == 0 ? KitData.Sprite.CK_M_KLICK : KitData.Sprite.CK_M_UPGRADES);
+            int nw = c.text(x + 40, y + 5, h.name(), h.affordable() ? GOLD : CREAM, true);
+            c.text(x + 44 + nw, y + 5, h.level() + "/" + h.max(), h.level() >= h.max() ? GREEN : TAN, true);
+            c.text(x + 40, y + 16, Canvas.fit(h.desc(), false, cw - 46), TAN, false);
+            c.smallButton(x + 40, y + ch - KitData.SMALL_H - 4, cw - 46, h.affordable() ? KitData.Small.GOLD : KitData.Small.DARK,
+                    Canvas.fit(h.label(), true, cw - 52), h.affordable() ? GOLD : h.buy() == null ? DIM : RED, true);
+            c.action(x + 40, y + ch - KitData.SMALL_H - 4, cw - 46, KitData.SMALL_H, h.buy(), h.name() + ": " + h.desc());
+        }
+        y += ch + 4;
+        c.text(4, y, Canvas.fit(v.footer(), false, W - 8), DIM, false);
+        y += 14;
+        back(c, y, v.back());
+        return c;
+    }
+
+    // =================================================================================================================
     // Rangliste
     // =================================================================================================================
 
@@ -631,6 +758,7 @@ public final class CookieScreen {
                 new String[]{"Aller Zeiten", n(d.allTime)}, new String[]{"Mit Klicks gebacken", n(d.handmade)},
                 new String[]{"Pro Sekunde", "+" + n(d.cps())}, new String[]{"Bester Wert", "+" + n(d.bestCps) + "/s"},
                 new String[]{"Je Klick", "+" + n(s.clickValue(d))}, new String[]{"Klicks", n(d.clicks)},
+                new String[]{"Beste Streak", "x" + d.bestStreak}, new String[]{"Halten-Modus", s.holdUnlocked(p, d) ? "Tempo " + d.holdTempo + " · Erholung " + d.holdPause : "gesperrt"},
                 new String[]{"Gebäude", n(d.totalBuildings())}, new String[]{"Upgrades", d.upgrades.size() + "/" + CookieContent.UPGRADES.size()},
                 new String[]{"Erfolge", d.achievements.size() + "/" + CookieContent.ACHIEVEMENTS.size()}, new String[]{"Erfolgs-Bonus", "+" + 2 * d.achievements.size() + " %"},
                 new String[]{"Glückskekse gefangen", n(d.golden)}, new String[]{"Glückskekse verpasst", n(d.goldenMissed)},
@@ -662,13 +790,17 @@ public final class CookieScreen {
 
     static final String[][] HELP = {
             {"Grundlagen", "So fängst du an", "Linksklick auf den großen Keks backt Kekse.", "Rechtsklick auf den Keks öffnet das Menü (auch /cookie).",
-                    "Schnell klicken baut eine Combo auf: bis x2 je Klick.", "!Dann kaufst du Gebäude", "Gebäude backen von selbst, auch wenn du weg bist.",
+                    "Schnell klicken baut eine Streak auf: bis x10 je Klick.", "!Dann kaufst du Gebäude", "Gebäude backen von selbst, auch wenn du weg bist.",
                     "Upgrades und Erfolge machen alles schneller.", "!Gut zu wissen", "Dein Stand gilt in allen Modi.", "Im Keks-Laden tauschst du Kekse gegen Items und Vorteile."},
             {"Gebäude", "Gebäude", "14 Arten, vom Kochlöffel bis zur Sternenbäckerei.", "Das nächste erscheint, sobald du das vorige hast.",
                     "Kaufmenge: x1, x10, x100 oder so viele wie möglich.", "Jedes weitere Stück kostet 15 % mehr. Kein Verkauf."},
             {"Upgrades", "Upgrades", "Stufen: ein Gebäude backt doppelt (ab 1, 10, 25, 50, 100, 150, 200 Stück).", "Klick: Handschuhe verdoppeln Klicks, Zuckerfinger geben % deiner Kekse pro Sekunde.",
                     "Rezepte: alle Gebäude +5 bis +20 %.", "Ofen: mehr und länger backen, während du weg bist.", "Glücksbringer: Glückskekse öfter und länger.",
                     "Beim Aufstieg sind Upgrades weg."},
+            {"Klick-Streak", "Klick-Streak", "Schnell klicken baut die Streak auf: x1 bis x10 je Klick.", "Zählt deine Klicks pro Sekunde, x10 ab 12,5 je Sekunde.",
+                    "Wirst du langsamer, fällt sie Stufe für Stufe.", "!Autoclicker", "Zu schnell, zu gleichmäßig oder ewig ohne Pause: Streak eine Weile x1.",
+                    "!Halten-Modus", "450 Juwelen oder ab VIP: Rechtsklick gedrückt halten klickt selbst.", "Upgrades: Klick-Tempo und Erholung (kürzere Pause).",
+                    "Der Muskel wird müde: voll ausgebaut kurz x10, dann Pause."},
             {"Glückskekse", "Glückskekse", "Erscheinen neben dem großen Keks, nur für dich, und leuchten golden.", "Sichtbar 13 Sekunden: schnell anklicken!",
                     "Alle 4 bis 10 Minuten, mit Glücksbringern öfter.", "!Was sie bringen", "Keksschatz: bis zu 15 Minuten Produktion auf einmal.",
                     "Backrausch: Kekse pro Sekunde x5 für 60 s.", "Zuckerschub: x2 für 3 Minuten.", "Klickfieber: Klicks x10 für 15 s."},
@@ -758,8 +890,9 @@ public final class CookieScreen {
         KitData.Sprite[] arts = {KitData.Sprite.CK_M_GEBAEUDE, KitData.Sprite.CK_M_UPGRADES, KitData.Sprite.CK_M_ERFOLGE, KitData.Sprite.CK_M_AUFSTIEG,
                 KitData.Sprite.CK_M_LADEN, KitData.Sprite.CK_M_RANGLISTE, KitData.Sprite.CK_M_STATISTIK, KitData.Sprite.CK_M_HILFE};
         for (int i = 0; i < 8; i++) tiles.add(new Tile(arts[i], i == 0 ? "Gebäude" : "Glückskekse", i % 2 == 0 ? "999 kaufbar" : w, i % 2 == 0, no));
-        reg.accept("Cookie Übersicht", () -> main(new MainView(h, tiles, w + w, no)));
-        reg.accept("Cookie Übersicht leer", () -> main(new MainView(h0, tiles, "Klick an der Station mit Linksklick auf den Keks, um zu backen.", null)));
+        reg.accept("Cookie Übersicht", () -> main(new MainView(h, tiles, w + w, true, w + w, no, no)));
+        reg.accept("Cookie Übersicht leer", () -> main(new MainView(h0, tiles, "Klick-Streak x1 · beste x1 · Halten-Modus gesperrt", false,
+                "Klick an der Station mit Linksklick auf den Keks, um zu backen.", null, no)));
         List<BRow> rows = new ArrayList<>();
         for (Building b : CookieContent.BUILDINGS.subList(0, 7)) rows.add(new BRow(b.art(), b.name(), 9999, "+" + n(9.99e300) + "/s je Stück", w, n(9.99e300), rows.size() % 2 == 0, "Kaufen x100", no));
         @SuppressWarnings("unchecked")
@@ -797,8 +930,18 @@ public final class CookieScreen {
                     "Einkaufen geht nur in einem Spielmodus (SMP, Survival, Skyblock), nicht in der Lobby.", two, no)));
         }
         List<String[]> lines = new ArrayList<>();
-        for (int i = 0; i < 20; i++) lines.add(new String[]{w, n(9.99e300) + " / " + n(9.99e300)});
+        for (int i = 0; i < 22; i++) lines.add(new String[]{w, n(9.99e300) + " / " + n(9.99e300)});
         reg.accept("Cookie Statistik", () -> stats(new StatsView(h, lines, no)));
+        // Klick-Streak: gesperrt mit riesigen Zahlen, frei mit vollen Upgrades, Autoclicker-Sperre
+        HCard ht = new HCard("Klick-Tempo", "13,5 → 99,5 Klicks pro Sekunde" + w, 4, 5, n(9.99e300) + " Kekse", true, no);
+        HCard hpa = new HCard("Erholung", "Pause 99 s → 9 s" + w, 5, 5, "Voll ausgebaut", false, null);
+        String steps = "x2 ab 3 · x5 ab 6 · x8 ab 9,5 · x10 ab 12,5 Klicks pro Sekunde";
+        reg.accept("Cookie Streak gesperrt", () -> streak(new StreakView(h, 10, 10, steps + w, null, false, "Gesperrt · 450 Juwelen oder ab VIP gratis" + w,
+                w + w + w + w, "Freischalten · 450 Juwelen", true, no, new HCard("Klick-Tempo", w, 0, 5, "Erst freischalten", false, null),
+                new HCard("Erholung", w, 0, 5, "Erst freischalten", false, null), w + w, no)));
+        reg.accept("Cookie Streak frei", () -> streak(new StreakView(h0, 1, 7, steps, "Autoclicker-Verdacht: Streak noch 300 s auf x1" + w, true,
+                "Freigeschaltet (Rang) · an", "Rechtsklick auf den Keks gedrückt halten klickt von selbst, kurz tippen öffnet das Menü. Nach 20 s ist der Muskel müde, dann Pause.",
+                "Halten: An", true, no, ht, hpa, "Upgrades bleiben beim Aufstieg. Voll ausgebaut schafft Halten x10, aber nur bis der Muskel müde wird.", no)));
         @SuppressWarnings("unchecked")
         Consumer<Player>[] hp = new Consumer[HELP.length];
         java.util.Arrays.fill(hp, no);
