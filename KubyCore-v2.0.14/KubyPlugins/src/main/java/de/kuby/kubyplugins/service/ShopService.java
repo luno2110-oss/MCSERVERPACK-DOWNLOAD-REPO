@@ -333,8 +333,67 @@ public final class ShopService {
         }
     }
 
+    /** Angebote eines Bereichs ohne die nicht kaufbaren Items (config {@code shop.nicht-kaufbar}). */
     public synchronized List<Item> items(String sec) {
-        return new ArrayList<>(sections.getOrDefault(sec, List.of()));
+        List<Item> out = new ArrayList<>();
+        for (Item it : sections.getOrDefault(sec, List.of())) {
+            if (buyable(it)) out.add(it);
+        }
+        return out;
+    }
+
+    private List<String> blockedSrc = null;
+    private List<String> blockedToolsSrc = null;
+    private final Set<Material> blocked = new HashSet<>();
+    private final Set<String> blockedTools = new HashSet<>();
+
+    /**
+     * Darf dieses Angebot gekauft werden? Nein für Materialien aus {@code shop.nicht-kaufbar} (Erze und Erz-Produkte,
+     * Köpfe, Leuchtfeuer, verzauberte Bücher, End-Sachen; * als Platzhalter) und für Werkzeug-Arten aus
+     * {@code shop.nicht-kaufbar-werkzeuge}. OP-Werkzeuge (Bohrer, Sell-Äxte) prüfen nur die Werkzeug-Liste.
+     */
+    public synchronized boolean buyable(Item it) {
+        if (it == null) return false;
+        refreshBlocked();
+        if (it.special() != null) return !blockedTools.contains(it.special().toLowerCase(Locale.ROOT));
+        return !blocked.contains(it.material());
+    }
+
+    /** Ob ein Material (ohne Werkzeug) kaufbar ist, also nicht auf der Sperrliste steht. */
+    public synchronized boolean buyable(Material m) {
+        refreshBlocked();
+        return !blocked.contains(m);
+    }
+
+    private long blockedAt;
+
+    /** Sperrliste aus der Config lesen, höchstens alle 5 Sekunden (nach /kp reload greift sie also gleich). */
+    private void refreshBlocked() {
+        long now = System.currentTimeMillis();
+        if (blockedSrc != null && now - blockedAt < 5_000L) return;
+        blockedAt = now;
+        List<String> src = plugin.getConfig().getStringList("shop.nicht-kaufbar");
+        List<String> tools = plugin.getConfig().getStringList("shop.nicht-kaufbar-werkzeuge");
+        if (src.equals(blockedSrc) && tools.equals(blockedToolsSrc)) return;
+        blockedSrc = new ArrayList<>(src);
+        blockedToolsSrc = new ArrayList<>(tools);
+        blocked.clear();
+        blockedTools.clear();
+        for (String t : tools) blockedTools.add(t.trim().toLowerCase(Locale.ROOT));
+        for (String raw : src) {
+            String pat = raw.trim().toUpperCase(Locale.ROOT);
+            if (pat.isEmpty()) continue;
+            if (!pat.contains("*")) {
+                Material m = Material.matchMaterial(pat);
+                if (m != null) blocked.add(m);
+                continue;
+            }
+            String regex = "\\Q" + pat.replace("*", "\\E.*\\Q") + "\\E";
+            java.util.regex.Pattern re = java.util.regex.Pattern.compile(regex);
+            for (Material m : Material.values()) {
+                if (!m.isLegacy() && re.matcher(m.name()).matches()) blocked.add(m);
+            }
+        }
     }
 
     public synchronized Item byId(String id) {
@@ -403,7 +462,7 @@ public final class ShopService {
             for (String s : SECTIONS) {
                 if (WEEKEND.equals(s) || DAILY.equals(s)) continue;
                 for (Item it : sections.get(s)) {
-                    if (slotNumber(it.id()) == n) out.add(it);
+                    if (buyable(it) && slotNumber(it.id()) == n) out.add(it);
                 }
             }
             return out;
@@ -411,12 +470,18 @@ public final class ShopService {
             // Kein Zahlenwert, weiter mit Textsuche
         }
         String mat = q.replace(' ', '_');
+        // Nur die festen Bereiche: Wochenende und Daily Shop sind Töpfe für die eigenen Angebote dort (Daily-Preise sind
+        // Juwelen). Früher kamen sie mit in die Suche, dadurch gab es Items doppelt und Werkzeuge für 40 „$“.
+        Set<String> seen = new HashSet<>();
         for (String s : SECTIONS) {
+            if (WEEKEND.equals(s) || DAILY.equals(s)) continue;
             for (Item it : sections.get(s)) {
+                if (!buyable(it)) continue;
                 String name = it.name() == null ? "" : it.name().toLowerCase(Locale.ROOT);
                 if (it.material().name().toLowerCase(Locale.ROOT).contains(mat)
                         || it.id().equalsIgnoreCase(q) || name.contains(q)) {
-                    out.add(it);
+                    String key = it.special() != null ? "tool:" + it.special() : it.material().name();
+                    if (seen.add(key)) out.add(it);
                 }
             }
         }
@@ -454,13 +519,13 @@ public final class ShopService {
         List<Item> out = new ArrayList<>();
         for (String pid : w.picks) {
             Item it = byId(pid);
-            if (it != null) out.add(it);
+            if (buyable(it)) out.add(it);
         }
         return out;
     }
 
     private void resample(Weekend w) {
-        List<Item> pool = new ArrayList<>(sections.get(WEEKEND));
+        List<Item> pool = items(WEEKEND);
         Collections.shuffle(pool);
         w.picks.clear();
         for (int i = 0; i < Math.min(count(), pool.size()); i++) w.picks.add(pool.get(i).id());
@@ -544,7 +609,7 @@ public final class ShopService {
         List<Item> out = new ArrayList<>();
         for (String pid : dailyPicks) {
             Item it = byId(pid);
-            if (it != null) out.add(it);
+            if (buyable(it)) out.add(it);
         }
         return out;
     }
@@ -559,7 +624,7 @@ public final class ShopService {
     }
 
     private List<String> sample(String sec, int n) {
-        List<Item> pool = new ArrayList<>(sections.get(sec));
+        List<Item> pool = items(sec);
         Collections.shuffle(pool);
         List<String> ids = new ArrayList<>();
         for (int i = 0; i < Math.min(n, pool.size()); i++) ids.add(pool.get(i).id());

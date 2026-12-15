@@ -13,6 +13,23 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-15g"
+    datum: "15.12.2026"
+    titel: "Shop aufgeräumt"
+    abschnitte:
+      - name: "Shop"
+        farbe: gold
+        punkte:
+          - "Die Suche zeigt jedes Item nur noch einmal, mit dem richtigen Preis"
+          - "Keine Werkzeuge mehr für 40 $ in der Suche (das waren Juwelen-Preise vom Daily Shop)"
+          - "Nicht mehr kaufbar: Erze, Diamanten, Gold, Netherit, Köpfe, Leuchtfeuer, verzauberte Bücher"
+          - "Auch nicht kaufbar: Sachen aus dem End wie Elytra, Shulker-Kisten und -Schalen, Chorus"
+          - "Verkaufen geht weiter wie bisher"
+      - name: "Shop (Admin)"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Sperrliste in der config: shop.nicht-kaufbar (mit * als Platzhalter) und shop.nicht-kaufbar-werkzeuge"
   - id: "2026-12-15f"
     datum: "15.12.2026"
     titel: "Neues Spawner-System (SMP)"

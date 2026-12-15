@@ -47,6 +47,51 @@ shop:
     ENDER_PEARL: 60
     TNT: 30
     ENCHANTED_GOLDEN_APPLE: 5000
+  # Nie im /shop kaufbar (Kategorien, Suche, Wochenende, Daily Shop); Verkaufen bleibt möglich.
+  # Material-Namen, * als Platzhalter (z. B. *_ORE). Werkzeuge (Bohrer, Sell-Äxte) zählen nicht dazu.
+  nicht-kaufbar:
+    # Erze und Erz-Produkte
+    - "*_ORE"
+    - "RAW_*"
+    - ANCIENT_DEBRIS
+    - "DIAMOND*"
+    - "NETHERITE*"
+    - EMERALD
+    - EMERALD_BLOCK
+    - GOLD_INGOT
+    - GOLD_BLOCK
+    - GOLD_NUGGET
+    - IRON_INGOT
+    - IRON_BLOCK
+    - IRON_NUGGET
+    - COPPER_INGOT
+    - LAPIS_LAZULI
+    - LAPIS_BLOCK
+    - COAL
+    - COAL_BLOCK
+    # Köpfe, Leuchtfeuer, Boss-Beute
+    - "*_HEAD"
+    - "*_SKULL"
+    - BEACON
+    - NETHER_STAR
+    - CONDUIT
+    - HEART_OF_THE_SEA
+    # Verzauberte Bücher
+    - ENCHANTED_BOOK
+    # Sachen aus dem End
+    - ELYTRA
+    - "*SHULKER_BOX"
+    - SHULKER_SHELL
+    - DRAGON_EGG
+    - DRAGON_BREATH
+    - END_CRYSTAL
+    - "CHORUS_*"
+    - POPPED_CHORUS_FRUIT
+    - "PURPUR_*"
+    - "END_STONE*"
+    - END_ROD
+  # Sonder-Items aus SpecialTools, die trotzdem nicht kaufbar sind (Buch-Art)
+  nicht-kaufbar-werkzeuge: [buch_reparatur, buch_effizienz]
 
 team:
   create-cost: 1000

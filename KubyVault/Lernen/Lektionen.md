@@ -124,3 +124,6 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - 15.12.2026 – **Spawner abfangen:** `PreSpawnerSpawnEvent` (Paper) abbrechen und `setShouldAbortSpawn(true)` setzen,
   dann startet der Spawner seine Wartezeit neu, ohne ein Mob zu erzeugen; der Spawner dreht sich weiter. Deko-Spawner in
   Spawnwelt und geschützten Bereichen nicht übernehmen, sonst werden sie zu Gratis-Lagern.
+- 15.12.2026 – **Shop-Töpfe nicht in die Suche:** Wochenende und Daily Shop sind Vorrat für eigene Angebote, Daily-Preise
+  sind Juwelen. Wer über alle `ShopService.SECTIONS` sucht, zeigt sie als $-Angebote doppelt (Bohrer 250.000 $ und 80 „$“).
+  Neue Listen über Shop-Items immer mit `shop().items(sec)` (filtert die Sperrliste), nicht direkt über `sections`.

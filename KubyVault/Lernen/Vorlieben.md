@@ -19,3 +19,5 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
 - 15.12.2026 – Dauer-Boni (z. B. Lauftempo) sollen Spieler selbst drosseln oder ausschalten können, nicht nur steigern.
 - 15.12.2026 – Spawner-System: Luca wollte es nur im SMP, alle Spawner umgestellt (auch Dungeons), Abbau nur mit
   Behutsamkeit, Stufen und Qualitäten wie bei den Generatoren. Neue Systeme gern „wie die Generatoren“ aufbauen.
+- 15.12.2026 – **Shop-Sortiment:** keine Erze/Erz-Produkte (Diamant, Gold, Netherit …), keine Köpfe, Leuchtfeuer,
+  verzauberten Bücher oder End-Sachen (Elytra, Shulker …) kaufbar; jedes Item nur einmal mit einem Preis. Verkaufen ja.

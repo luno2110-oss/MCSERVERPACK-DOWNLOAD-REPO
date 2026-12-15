@@ -1225,6 +1225,34 @@ final class SelfTest {
                     }
                 }
             }
+            // Shop-Fehler Luca 15.12.2026: nichts doppelt in der Suche, keine Wochenend-/Daily-Töpfe, keine Erze,
+            // Köpfe, Leuchtfeuer, Bücher oder End-Sachen kaufbar
+            for (org.bukkit.Material m : new org.bukkit.Material[] {org.bukkit.Material.DIAMOND, org.bukkit.Material.NETHERITE_INGOT,
+                    org.bukkit.Material.NETHERITE_BLOCK, org.bukkit.Material.GOLD_INGOT, org.bukkit.Material.DRAGON_HEAD,
+                    org.bukkit.Material.BEACON, org.bukkit.Material.ENCHANTED_BOOK, org.bukkit.Material.ELYTRA,
+                    org.bukkit.Material.SHULKER_BOX, org.bukkit.Material.SHULKER_SHELL, org.bukkit.Material.DIAMOND_ORE,
+                    org.bukkit.Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE}) {
+                if (plugin.shop().buyable(m)) fails.add("Shop: " + m + " ist kaufbar (soll gesperrt sein)");
+                else ok[0]++;
+            }
+            for (String q : new String[] {"diamond", "netherite", "gold", "bohrer", "sell", "head", "shulker"}) {
+                java.util.Set<String> seenKeys = new java.util.HashSet<>();
+                for (de.kuby.kubyplugins.service.ShopService.Item it : plugin.shop().search(q)) {
+                    String sec = plugin.shop().sectionOf(it.id());
+                    String key = it.special() != null ? "tool:" + it.special() : it.material().name();
+                    if (!plugin.shop().buyable(it)) fails.add("Shop-Suche „" + q + "“: gesperrtes Item " + key);
+                    else if (de.kuby.kubyplugins.service.ShopService.WEEKEND.equals(sec) || de.kuby.kubyplugins.service.ShopService.DAILY.equals(sec))
+                        fails.add("Shop-Suche „" + q + "“: Angebot aus " + sec + " (" + key + ")");
+                    else if (!seenKeys.add(key)) fails.add("Shop-Suche „" + q + "“: " + key + " doppelt");
+                    else ok[0]++;
+                }
+            }
+            if (plugin.trading() != null) {
+                for (var t : plugin.trading().tickers()) {
+                    var it = plugin.shop().byId(t.id);
+                    if (it != null && !plugin.shop().buyable(it)) fails.add("Börse: gesperrtes Item " + it.material() + " als Wert");
+                }
+            }
         } catch (Throwable t) {
             fails.add("Werkzeuge: " + t);
         }

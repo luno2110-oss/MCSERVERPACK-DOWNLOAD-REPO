@@ -371,7 +371,14 @@ public final class TradingService {
     }
 
     public synchronized List<Ticker> tickers() {
-        return new ArrayList<>(tickers.values());
+        // Nur Werte, die es im Shop noch zu kaufen gibt (nicht kaufbare wie Köpfe oder Shulker-Kisten fallen raus;
+        // alte Positionen darin bleiben im Depot verkaufbar)
+        List<Ticker> out = new ArrayList<>();
+        for (Ticker t : tickers.values()) {
+            ShopService.Item it = plugin.shop() == null ? null : plugin.shop().byId(t.id);
+            if (it == null || plugin.shop().buyable(it)) out.add(t);
+        }
+        return out;
     }
 
     public synchronized Ticker ticker(String id) {

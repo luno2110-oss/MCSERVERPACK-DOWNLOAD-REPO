@@ -49,3 +49,12 @@ Verwandt: [[Ränge und Kits]] · [[Kisten]] · [[Battlepass und Skypass]]
   lässt Ausrüstung und Einzelstücke liegen (`SellService.gear`). Tagespot nur Survival-Geld. Börse: Anteile an den
   Modus des Kaufs gebunden (investments.yml `modes`), keine Börse in der Lobby. Juwelenshop hängt bei `keys give` ohne
   Modus den Shop-Modus an (auch beim Verschenken).
+
+## Nicht kaufbar und Suche (15.12.2026)
+
+- Luca: keine Erze und Erz-Produkte (Diamant, Gold, Netherit …), keine Köpfe, Leuchtfeuer, verzauberten Bücher und
+  End-Sachen (Elytra, Shulker, Chorus …) im Shop; Verkaufen bleibt. Liste in der config `shop.nicht-kaufbar`
+  (`*` als Platzhalter) und `shop.nicht-kaufbar-werkzeuge`; `ShopService.buyable` prüft sie, `items()` filtert für
+  Kategorien, Börse, Wochenende und Daily.
+- Die Suche läuft nur über Blöcke/Essen/Redstone/Deko und zeigt jedes Item einmal. Wochenende und Daily sind Töpfe
+  (Daily-Preise sind Juwelen!) und gehören nicht in die Suche.
