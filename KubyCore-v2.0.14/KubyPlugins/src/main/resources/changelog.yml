@@ -13,6 +13,25 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-19d"
+    datum: "19.12.2026"
+    titel: "Spawner: Limit, Filter, Trichter"
+    abschnitte:
+      - name: "Neu"
+        farbe: gold
+        punkte:
+          - "„Alle aufwerten“ in /spawner: jeder Spawner eine Stufe, die günstigsten zuerst"
+          - "Filter: Drops an- und ausschalten, ausgeschaltete kommen nicht ins Lager"
+          - "Trichter unter dem Spawner holt Items aus dem Lager (im Menü einschalten)"
+          - "Klick auf ein Feld im Lager nimmt genau diese Items ins Inventar"
+          - "ESC führt im Spawner-Menü einen Schritt zurück"
+      - name: "Geändert"
+        farbe: rot
+        punkte:
+          - "Höchstens 7 normale und 3 veredelte Spawner (ein Stapel zählt als einer)"
+          - "Mehr Plätze mit Rang: VIP +2/+1, Ultimate +3/+1, Warrior +4/+2, Legend +6/+3"
+          - "Spawner-Items bringen beim Verkauf nur noch ein Viertel, auch im Shop"
+          - "Spawner, die du schon hast, bleiben alle stehen"
   - id: "2026-12-19c"
     datum: "19.12.2026"
     titel: "Homes, Team und mehr"

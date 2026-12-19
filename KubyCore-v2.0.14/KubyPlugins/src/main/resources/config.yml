@@ -3490,6 +3490,19 @@ spawner:
     diamant: 1000
   anzeige: true
   tick-sekunden: 10
+  # Items aus dem Spawner bringen beim Verkauf nur diesen Anteil, auch im Verkaufs-Shop (Luca 19.12.: zu viel Geld)
+  verkaufs-faktor: 0.25
+  # Gesetzte Spawner je Spieler (ein Stapel zählt als einer); Ränge: [mehr normale, mehr veredelte], der beste zählt
+  limit:
+    normal: 7
+    veredelt: 3
+    raenge:
+      vip: [2, 1]
+      ultimate: [3, 1]
+      warrior: [4, 2]
+      legend: [6, 3]
+  # Trichter unter dem Spawner (im Menü einschalten): so viele Items je Durchlauf (alle tick-sekunden)
+  trichter-pro-tick: 64
   # Tiere ändern oder neue anlegen: preis, xp (Erfahrung je Mob), name, kaufbar, drops ("ITEM:min-max[:Chance %]")
   # mobs:
   #   ZOMBIE:

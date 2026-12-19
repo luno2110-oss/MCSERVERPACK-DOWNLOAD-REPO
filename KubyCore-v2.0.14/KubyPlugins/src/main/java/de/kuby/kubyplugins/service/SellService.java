@@ -387,7 +387,8 @@ public final class SellService {
         short max = item.getType().getMaxDurability();
         if (max > 0 && item.getItemMeta() instanceof org.bukkit.inventory.meta.Damageable d && d.hasDamage())
             unit *= Math.max(0.05, 1.0 - d.getDamage() / (double) max);
-        return unit * item.getAmount();
+        // Items aus dem Spawner bringen nur spawner.verkaufs-faktor (Luca 19.12.: Spawner geben zu viel Geld)
+        return unit * item.getAmount() * de.kuby.kubyplugins.spawner.SpawnerService.dropFactor(item);
     }
 
     /** Verkaufswert eines Stücks (mit Wochen-Meta und Verkaufs-Stufe), 0 = nicht verkaufbar. */
@@ -476,7 +477,8 @@ public final class SellService {
         var meta = item.getItemMeta();
         if (meta.hasItemModel()) return true;
         for (org.bukkit.NamespacedKey k : meta.getPersistentDataContainer().getKeys()) {
-            if (!k.getKey().equals("item_value")) return true;   // die Wert-Anzeige (ItemValueService) macht kein Sonder-Item
+            // die Wert-Anzeige (ItemValueService) und die Spawner-Markierung machen kein Sonder-Item
+            if (!k.getKey().equals("item_value") && !k.getKey().equals(de.kuby.kubyplugins.spawner.SpawnerService.DROP_KEY)) return true;
         }
         if (meta instanceof org.bukkit.inventory.meta.BlockStateMeta bsm && bsm.hasBlockState()
                 && bsm.getBlockState() instanceof org.bukkit.block.Container box && !box.getInventory().isEmpty()) return true;

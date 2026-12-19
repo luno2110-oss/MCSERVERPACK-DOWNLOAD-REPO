@@ -105,6 +105,20 @@ public final class SpawnerListener implements Listener {
 
     // ---------- Setzen ----------
 
+    /** Limit (Luca 19.12.): 7 normale und 3 veredelte gesetzte Spawner, mehr mit Rang. */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onPlaceLimit(BlockPlaceEvent e) {
+        Block b = e.getBlockPlaced();
+        if (b.getType() != Material.SPAWNER || !service.handles(b.getWorld())) return;
+        SpawnerService.Info info = service.read(e.getItemInHand());
+        if (info == null) return;
+        String err = service.limitCheck(e.getPlayer(), info.quality() != SpawnerService.Quality.NORMAL);
+        if (err == null) return;
+        e.setCancelled(true);
+        Sfx.play(plugin, e.getPlayer(), Sfx.Kind.ERROR);
+        Msg.send(e.getPlayer(), "<red>" + err);
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPlace(BlockPlaceEvent e) {
         Block b = e.getBlockPlaced();

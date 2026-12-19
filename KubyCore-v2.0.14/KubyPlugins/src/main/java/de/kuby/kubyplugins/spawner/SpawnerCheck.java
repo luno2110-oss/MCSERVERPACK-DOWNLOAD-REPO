@@ -72,6 +72,19 @@ public final class SpawnerCheck {
         sv.autoSellFull(g);
         if (g.itemCount() > gcap) err.add("Auto-Verkauf lässt das Lager übervoll (" + g.itemCount() + " / " + gcap + ")");
         if (before > 0 && g.money < 1) err.add("Auto-Verkauf bei vollem Lager zahlt nichts");
+        // Spawner-Drops: markiert, bringen weniger, bleiben aber verkaufbar (kein Sonder-Item)
+        ItemStack drop = sv.drop(org.bukkit.Material.ROTTEN_FLESH, 5);
+        if (SpawnerService.dropFactor(drop) >= 1) err.add("Spawner-Drops nicht markiert (Verkauf zum vollen Preis)");
+        if (SpawnerService.dropFactor(new ItemStack(org.bukkit.Material.ROTTEN_FLESH, 5)) != 1) err.add("normale Items werden wie Spawner-Drops bewertet");
+        if (de.kuby.kubyplugins.service.SellService.special(drop)) err.add("Spawner-Drops gelten als Sonder-Item (unverkäuflich)");
+        // Filter: ausgeschaltete Drops kommen nicht ins Lager
+        SpawnerService.Spawner f = new SpawnerService.Spawner("test", 0, 0, 0, EntityType.ZOMBIE);
+        f.blocked.add(org.bukkit.Material.ROTTEN_FLESH);
+        f.last = System.currentTimeMillis() - 3_600_000L;
+        f.owner = new java.util.UUID(0, 1);
+        f.quality = SpawnerService.Quality.SILBER;
+        sv.produce(f, System.currentTimeMillis());
+        if (f.items.containsKey(org.bukkit.Material.ROTTEN_FLESH)) err.add("Filter lässt ausgeschaltete Drops ins Lager");
         // Würfeln: viele Mobs geben ungefähr den erwarteten Wert
         SpawnerMobs.Mob zombie = mobs.of(EntityType.ZOMBIE);
         long flesh = SpawnerMobs.roll(zombie, 10_000).getOrDefault(org.bukkit.Material.ROTTEN_FLESH, 0L);

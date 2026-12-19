@@ -21,5 +21,7 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
   Behutsamkeit, Stufen und Qualitäten wie bei den Generatoren. Neue Systeme gern „wie die Generatoren“ aufbauen.
 - 15.12.2026 – Auto-Verkauf (Spawner): erst wenn das Lager voll ist, nicht laufend. Luca will keine ständigen kleinen
   Zahlungen; selbst verkaufen soll vorher jederzeit gehen. Gilt sinngemäß für ähnliche Auto-Verkäufe.
+- 19.12.2026 – Spawner zu stark („geben extrem viel Geld“): Verkauf der Drops auf 25 %, Limit 7 normale / 3 veredelte
+  gesetzte Spawner, mehr Plätze über Ränge. Luca will Ränge (VIP, Warrior, Legend) als Weg zu mehr Plätzen.
 - 15.12.2026 – **Shop-Sortiment:** keine Erze/Erz-Produkte (Diamant, Gold, Netherit …), keine Köpfe, Leuchtfeuer,
   verzauberten Bücher oder End-Sachen (Elytra, Shulker …) kaufbar; jedes Item nur einmal mit einem Preis. Verkaufen ja.

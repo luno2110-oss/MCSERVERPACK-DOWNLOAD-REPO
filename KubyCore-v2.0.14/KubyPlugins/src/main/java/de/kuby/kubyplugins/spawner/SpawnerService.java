@@ -103,6 +103,10 @@ public final class SpawnerService {
         public final Map<Material, Long> items = new EnumMap<>(Material.class);
         public double xp, money, progress;
         public long last;
+        /** Filter (Luca 19.12.): diese Drops werden gar nicht erst gelagert. */
+        public final java.util.Set<Material> blocked = java.util.EnumSet.noneOf(Material.class);
+        /** Trichter unter dem Spawner holt Items aus dem Lager (vom Besitzer im Menü eingeschaltet). */
+        public boolean hopper;
 
         Spawner(String world, int x, int y, int z, EntityType type) {
             this.world = world;
@@ -147,6 +151,10 @@ public final class SpawnerService {
     private final Map<String, Spawner> spawners = new LinkedHashMap<>();
     private final Map<String, UUID> displays = new HashMap<>();
     private boolean dirty;
+    /** Markiert Items aus dem Spawner (Luca 19.12.: „Spawner geben extrem viel Geld“): sie bringen beim Verkauf nur
+     *  spawner.verkaufs-faktor (25 %), auch im normalen Verkaufs-Shop. */
+    private static NamespacedKey dropKey;
+    private static volatile double sellFactor = 0.25;
 
     public SpawnerService(KubyPlugins plugin) {
         this.plugin = plugin;
@@ -156,6 +164,8 @@ public final class SpawnerService {
         this.countKey = new NamespacedKey(plugin, "spawner_count");
         this.levelKey = new NamespacedKey(plugin, "spawner_level");
         this.qualityKey = new NamespacedKey(plugin, "spawner_quality");
+        dropKey = new NamespacedKey(plugin, "spawner_drop");
+        sellFactor = Math.max(0, Math.min(1, plugin.getConfig().getDouble("spawner.verkaufs-faktor", 0.25)));
         load();
         long period = Math.max(2, plugin.getConfig().getLong("spawner.tick-sekunden", 10)) * 20L;
         Bukkit.getScheduler().runTaskTimer(plugin, this::tick, period, period);
@@ -207,6 +217,55 @@ public final class SpawnerService {
 
     private double mobsPerCycle() {
         return Math.max(0.1, plugin.getConfig().getDouble("spawner.mobs-pro-zyklus", 2));
+    }
+
+    /** Plätze {normal, veredelt} mit dem besten Rang (Luca 19.12.: 7 normale, 3 veredelte, mehr mit VIP, Warrior, Legend).
+     *  Gezählt werden gesetzte Spawner-Blöcke, ein Stapel zählt als einer. */
+    public int[] limits(Player p) {
+        int n = plugin.getConfig().getInt("spawner.limit.normal", 7), v = plugin.getConfig().getInt("spawner.limit.veredelt", 3);
+        Map<String, int[]> ranks = new LinkedHashMap<>();
+        ConfigurationSection r = plugin.getConfig().getConfigurationSection("spawner.limit.raenge");
+        if (r != null) {
+            for (String k : r.getKeys(false)) {
+                List<Integer> l = r.getIntegerList(k);
+                ranks.put(k, new int[]{l.isEmpty() ? 0 : l.get(0), l.size() > 1 ? l.get(1) : 0});
+            }
+        } else {
+            ranks.put("vip", new int[]{2, 1});
+            ranks.put("ultimate", new int[]{3, 1});
+            ranks.put("warrior", new int[]{4, 2});
+            ranks.put("legend", new int[]{6, 3});
+        }
+        int bn = 0, bv = 0;
+        for (Map.Entry<String, int[]> e : ranks.entrySet()) {
+            if (p.hasPermission("group." + e.getKey()) || p.hasPermission("kuby.rank." + e.getKey())) {
+                bn = Math.max(bn, e.getValue()[0]);
+                bv = Math.max(bv, e.getValue()[1]);
+            }
+        }
+        return new int[]{n + bn, v + bv};
+    }
+
+    /** Gesetzte Spawner dieses Besitzers: {normal, veredelt}. */
+    public int[] used(UUID owner) {
+        int[] u = new int[2];
+        for (Spawner s : spawners.values()) if (owner.equals(s.owner)) u[s.quality == Quality.NORMAL ? 0 : 1]++;
+        return u;
+    }
+
+    /** Hat p noch einen Platz frei (refined = für einen veredelten Spawner)? Null = ja, sonst der Grund. */
+    public String limitCheck(Player p, boolean refined) {
+        if (p.hasPermission("kuby.admin")) return null;
+        int[] lim = limits(p), u = used(p.getUniqueId());
+        int i = refined ? 1 : 0;
+        if (u[i] < lim[i]) return null;
+        return "Du hast schon " + u[i] + " von " + lim[i] + (refined ? " veredelten" : " normalen")
+                + " Spawnern gesetzt. Stapel lieber auf einen vorhandenen (zählt nicht extra) oder hol dir mehr Plätze mit einem Rang.";
+    }
+
+    /** Ein Spawner ohne Besitzer würde p gehören: braucht einen freien Platz. */
+    private String claimCheck(Player p, Spawner s) {
+        return s.owner == null ? limitCheck(p, s.quality != Quality.NORMAL) : null;
     }
 
     public int range() {
@@ -412,6 +471,26 @@ public final class SpawnerService {
         return it;
     }
 
+    /** Item aus dem Spawner: markiert, bringt beim Verkauf nur spawner.verkaufs-faktor (auch im Verkaufs-Shop). */
+    public ItemStack drop(Material m, int n) {
+        ItemStack it = new ItemStack(m, n);
+        ItemMeta meta = it.getItemMeta();
+        if (meta == null || dropKey == null || sellFactor >= 1) return it;
+        meta.getPersistentDataContainer().set(dropKey, PersistentDataType.BYTE, (byte) 1);
+        meta.lore(List.of(Msg.item("<dark_gray>Aus dem Spawner · Verkauf " + Math.round(sellFactor * 100) + " %")));
+        it.setItemMeta(meta);
+        return it;
+    }
+
+    /** Verkaufs-Faktor eines Items: Spawner-Drops spawner.verkaufs-faktor, alles andere 1 (für den SellService). */
+    public static double dropFactor(ItemStack it) {
+        if (dropKey == null || it == null || !it.hasItemMeta()) return 1;
+        return it.getItemMeta().getPersistentDataContainer().has(dropKey, PersistentDataType.BYTE) ? sellFactor : 1;
+    }
+
+    /** Name des Drop-Schlüssels (der SellService zählt solche Items nicht als Sonder-Items). */
+    public static final String DROP_KEY = "spawner_drop";
+
     /** Ist das ein Spawner-Item mit Tier? Auch Spawner aus der Kiste (Tier im Block-Zustand). Null = nein. */
     public Info read(ItemStack it) {
         if (it == null || it.getType() != Material.SPAWNER || !it.hasItemMeta()) return null;
@@ -452,6 +531,8 @@ public final class SpawnerService {
         // ein Item kann mehrere Spawner enthalten: nur so viele Items nehmen, wie ganz hineinpassen
         int take = Math.min(items, room / info.count());
         if (take <= 0) return "Dafür ist kein Platz mehr: im Stapel sind noch " + room + " frei, das Item enthält " + info.count() + ".";
+        String lim = claimCheck(p, s);
+        if (lim != null) return lim;
         produce(s, System.currentTimeMillis());
         claim(p, s);
         s.stack += take * info.count();
@@ -475,10 +556,40 @@ public final class SpawnerService {
                 continue;
             }
             produce(s, now);
-            if (w != null && w.isChunkLoaded(s.x >> 4, s.z >> 4)) updateDisplay(s);
+            if (w != null && w.isChunkLoaded(s.x >> 4, s.z >> 4)) {
+                feedHopper(s, w);
+                updateDisplay(s);
+            }
         }
         for (Spawner s : gone) forget(s);
         if (!spawners.isEmpty()) dirty = true;
+    }
+
+    /** Trichter direkt unter dem Spawner (wenn eingeschaltet): Items aus dem Lager hineinlegen, so viele passen,
+     *  höchstens spawner.trichter-pro-tick je Durchlauf (Luca 19.12.: „durch Hopper ablaufen lassen“). */
+    private void feedHopper(Spawner s, World w) {
+        if (!s.hopper || s.items.isEmpty()) return;
+        Block below = w.getBlockAt(s.x, s.y - 1, s.z);
+        if (below.getType() != Material.HOPPER || !(below.getState() instanceof org.bukkit.block.Hopper h)) return;
+        org.bukkit.inventory.Inventory inv = h.getInventory();
+        int budget = Math.max(1, plugin.getConfig().getInt("spawner.trichter-pro-tick", 64));
+        boolean moved = false;
+        for (Map.Entry<Material, Long> e : new ArrayList<>(s.items.entrySet())) {
+            if (budget <= 0) break;
+            int n = (int) Math.min(Math.min(budget, e.getValue()), e.getKey().getMaxStackSize());
+            int back = 0;
+            for (ItemStack r : inv.addItem(drop(e.getKey(), n)).values()) back += r.getAmount();
+            int put = n - back;
+            if (put > 0) {
+                moved = true;
+                budget -= put;
+                long left = e.getValue() - put;
+                if (left <= 0) s.items.remove(e.getKey());
+                else s.items.put(e.getKey(), left);
+            }
+            if (back > 0) break;
+        }
+        if (moved) dirty = true;
     }
 
     /** Ist ein Spieler in der Nähe (wie bei Minecraft-Spawnern, aber weiter)? */
@@ -523,6 +634,7 @@ public final class SpawnerService {
         }
         // Drops
         Map<Material, Long> made = SpawnerMobs.roll(mob, n);
+        made.keySet().removeAll(s.blocked);
         if (made.isEmpty()) return;
         long room = capacity(s) - s.itemCount();
         if (s.quality.autoSell) {
@@ -578,7 +690,7 @@ public final class SpawnerService {
     /** Ankaufswert eines Stücks (mit Verkaufs-Stufe des Besitzers), 0 = nicht verkaufbar. */
     private double unitValue(UUID id, Material m) {
         if (plugin.sell() == null) return 0;
-        return plugin.sell().payout(id == null ? new UUID(0, 0) : id, new ItemStack(m), 1.0);
+        return plugin.sell().payout(id == null ? new UUID(0, 0) : id, new ItemStack(m), sellFactor);
     }
 
     // =================================================================================================================
@@ -597,7 +709,7 @@ public final class SpawnerService {
             long left = e.getValue();
             while (left > 0) {
                 int n = (int) Math.min(left, e.getKey().getMaxStackSize());
-                Map<Integer, ItemStack> rest = p.getInventory().addItem(new ItemStack(e.getKey(), n));
+                Map<Integer, ItemStack> rest = p.getInventory().addItem(drop(e.getKey(), n));
                 int back = 0;
                 for (ItemStack r : rest.values()) back += r.getAmount();
                 left -= n - back;
@@ -678,6 +790,8 @@ public final class SpawnerService {
         if (err != null) return err;
         long price = upgradePrice(s);
         if (price < 0) return "Das ist schon die höchste Stufe.";
+        String lim = claimCheck(p, s);
+        if (lim != null) return lim;
         if (!plugin.economy().withdraw(p.getUniqueId(), price)) return "Dafür brauchst du " + Msg.coins(price) + " $.";
         produce(s, System.currentTimeMillis());
         claim(p, s);
@@ -696,6 +810,17 @@ public final class SpawnerService {
         Quality next = s.quality.next();
         if (next == null) return "Das ist schon die beste Qualität.";
         long cost = jewels(next);
+        // aus Normal wird veredelt: braucht einen veredelten Platz (beim Besitzer, ohne Besitzer bei p)
+        if (s.quality == Quality.NORMAL && !p.hasPermission("kuby.admin")) {
+            UUID owner = s.owner == null ? p.getUniqueId() : s.owner;
+            Player op = Bukkit.getPlayer(owner);
+            int[] lim = limits(op != null ? op : p), u = used(owner);
+            if (u[1] >= lim[1]) return (owner.equals(p.getUniqueId()) ? "Du hast" : ownerName(s) + " hat") + " schon " + u[1] + " von "
+                    + lim[1] + " veredelten Spawnern. Mehr Plätze gibt es mit einem Rang.";
+        } else {
+            String lim = claimCheck(p, s);
+            if (lim != null) return lim;
+        }
         if (!plugin.jewels().take(p.getUniqueId(), cost)) return "Dafür brauchst du " + cost + " Juwelen.";
         produce(s, System.currentTimeMillis());
         claim(p, s);
@@ -703,6 +828,80 @@ public final class SpawnerService {
         dirty = true;
         updateDisplay(s);
         Sfx.play(plugin, p, Sfx.Kind.SUCCESS_BIG);
+        return null;
+    }
+
+    /** Eine Item-Art aus dem Lager ins Inventar, so viel hineinpasst (Klick auf das Feld im Menü, Luca 19.12.). */
+    public String take(Player p, Spawner s, Material m) {
+        String err = guard(p, s);
+        if (err != null) return err;
+        long left = s.items.getOrDefault(m, 0L);
+        if (left <= 0) return "Davon ist nichts mehr im Lager.";
+        long moved = 0;
+        while (left > 0) {
+            int n = (int) Math.min(left, m.getMaxStackSize());
+            int back = 0;
+            for (ItemStack r : p.getInventory().addItem(drop(m, n)).values()) back += r.getAmount();
+            left -= n - back;
+            moved += n - back;
+            if (back > 0) break;
+        }
+        if (left <= 0) s.items.remove(m);
+        else s.items.put(m, left);
+        if (moved == 0) return "Dein Inventar ist voll.";
+        dirty = true;
+        updateDisplay(s);
+        plugin.questProgress(p, "spawner_collect", s.type.name(), moved);
+        Msg.send(p, "<#9AD8FF>Genommen: <white>" + Msg.coins(moved) + "x " + de.kuby.kubyplugins.ui.ItemNames.de(m)
+                + (left > 0 ? " <yellow>(Inventar voll, der Rest bleibt im Spawner)" : ""));
+        return null;
+    }
+
+    /** Alle eigenen Spawner um je eine Stufe aufwerten, die billigsten zuerst, so weit das Geld reicht (Luca 19.12.). */
+    public String upgradeAll(Player p) {
+        if (!inMode(p)) return "Spawner gibt es nur im SMP.";
+        List<Spawner> list = new ArrayList<>();
+        for (Spawner s : ownedBy(p)) if (canUse(p, s) && upgradePrice(s) >= 0) list.add(s);
+        if (list.isEmpty()) return ownedBy(p).isEmpty() ? "Du hast noch keinen Spawner gesetzt." : "Alle deine Spawner haben schon die höchste Stufe.";
+        list.sort(java.util.Comparator.comparingLong(this::upgradePrice));
+        long now = System.currentTimeMillis(), spent = 0;
+        int done = 0;
+        for (Spawner s : list) {
+            long price = upgradePrice(s);
+            if (!plugin.economy().withdraw(p.getUniqueId(), price)) break;
+            produce(s, now);
+            s.level++;
+            spent += price;
+            done++;
+            updateDisplay(s);
+        }
+        if (done == 0) return "Für das günstigste Upgrade brauchst du " + Msg.coins(upgradePrice(list.get(0))) + " $.";
+        dirty = true;
+        plugin.questProgress(p, "spawner_upgrade", "ALL", done);
+        Sfx.play(plugin, p, Sfx.Kind.LEVEL_UP);
+        Msg.send(p, "<green>" + done + (done == 1 ? " Spawner" : " Spawner") + " um eine Stufe aufgewertet für <gold>" + Msg.coins(spent) + " $<green>."
+                + (done < list.size() ? " <gray>Für die übrigen " + (list.size() - done) + " reicht das Geld nicht." : ""));
+        return null;
+    }
+
+    /** Einen Drop im Filter an- oder ausschalten. */
+    public String toggleFilter(Player p, Spawner s, Material m) {
+        String err = guard(p, s);
+        if (err != null) return err;
+        produce(s, System.currentTimeMillis());
+        if (!s.blocked.remove(m)) s.blocked.add(m);
+        dirty = true;
+        return null;
+    }
+
+    /** Trichter unter dem Spawner an- oder ausschalten. */
+    public String toggleHopper(Player p, Spawner s) {
+        String err = guard(p, s);
+        if (err != null) return err;
+        s.hopper = !s.hopper;
+        dirty = true;
+        Msg.send(p, s.hopper ? "<green>Trichter an: <gray>Ein Trichter direkt unter dem Spawner holt jetzt Items aus dem Lager."
+                : "<gray>Trichter aus: Die Items bleiben im Spawner.");
         return null;
     }
 
@@ -735,7 +934,7 @@ public final class SpawnerService {
             while (left > 0) {
                 int n = (int) Math.min(left, e.getKey().getMaxStackSize());
                 int back = 0;
-                for (ItemStack r : p.getInventory().addItem(new ItemStack(e.getKey(), n)).values()) back += r.getAmount();
+                for (ItemStack r : p.getInventory().addItem(drop(e.getKey(), n)).values()) back += r.getAmount();
                 left -= n - back;
                 if (back > 0) break;
             }
@@ -853,6 +1052,11 @@ public final class SpawnerService {
             s.money = c.getDouble("geld");
             s.progress = c.getDouble("fortschritt");
             s.last = c.getLong("zuletzt", System.currentTimeMillis());
+            s.hopper = c.getBoolean("trichter");
+            for (String m : c.getStringList("filter")) {
+                Material mat = Material.matchMaterial(m);
+                if (mat != null) s.blocked.add(mat);
+            }
             ConfigurationSection it = c.getConfigurationSection("lager");
             if (it != null) {
                 for (String m : it.getKeys(false)) {
@@ -882,6 +1086,8 @@ public final class SpawnerService {
             out.set(b + "geld", s.money);
             out.set(b + "fortschritt", s.progress);
             out.set(b + "zuletzt", s.last);
+            if (s.hopper) out.set(b + "trichter", true);
+            if (!s.blocked.isEmpty()) out.set(b + "filter", s.blocked.stream().map(Material::name).sorted().toList());
             s.items.forEach((m, n) -> out.set(b + "lager." + m.name(), n));
         }
         try {

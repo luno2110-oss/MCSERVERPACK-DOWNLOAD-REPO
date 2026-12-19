@@ -139,3 +139,6 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   danach zurück, Tempo danach zurücksetzen (kein Rückstoß). Mit `withCausingEntity` zählt der Kill für den Angreifer.
 - **Lokal bauen ohne Python** (15.12.2026): auf Lucas PC gibt es kein Python; KubySMP baut mit dem Kern-Jar, kurz nach
   `libs/KubyCore.jar` kopiert (nicht ignoriert, danach wieder löschen). `check_public.py` läuft dann nur in der CI.
+- 19.12.2026 – Ertrag senken: Nur den Ankaufspreis im eigenen System zu senken reicht nicht, wenn man die Items einsammeln und im
+  normalen Verkaufs-Shop verkaufen kann. Lösung: Items markieren (PDC) und im SellService denselben Faktor anwenden; die Markierung
+  in `SellService.special` erlauben, sonst gelten die Items als unverkäuflich.
