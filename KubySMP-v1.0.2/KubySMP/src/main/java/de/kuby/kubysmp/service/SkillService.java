@@ -58,7 +58,8 @@ public final class SkillService {
         TEMPO("Geschwindigkeit", "Schneller laufen", KitData.Icon.FEATHER, TextColor.color(0xA8E8FF), false,
                 new long[]{1500, 3500, 7000, 14000, 28000}),
         VERTEIDIGUNG("Verteidigung", "Mehr Rüstung", KitData.Icon.IRON_CHESTPLATE, TextColor.color(0xC8D4E0), false, curve(6, 1000, 22000)),
-        LEBEN("Leben", "Mehr Herzen", KitData.Icon.GOLDEN_APPLE, TextColor.color(0xFF9AB0), true,
+        // Luca 19.12.: ohne Klasse eine halbe Leiste (5 Herzen), als Wächter eine volle (10): 5 Grundstufen, 5 Bonusstufen
+        LEBEN("Leben", "Mehr Herzen", KitData.Icon.GOLDEN_APPLE, TextColor.color(0xFF9AB0), false, 5,
                 new long[]{1000, 1500, 2500, 4000, 6000, 9000, 13000, 18000, 25000, 35000}),
         ABBAU("Abbautempo", "Schneller abbauen", KitData.Icon.DIAMOND_PICKAXE, TextColor.color(0x7FE08A), false, curve(9, 600, 18000)),
         AUSDAUER("Ausdauer", "Hunger-Vorrat", KitData.Icon.COOKED_BEEF, TextColor.color(0xF8B35A), true, curve(10, 600, 18000)),
@@ -70,9 +71,16 @@ public final class SkillService {
         public final TextColor color;
         /** Lucas Grenze: keine Bonusstufen über die Klasse, stattdessen Rabatt. */
         public final boolean capped;
+        /** Grundstufen ohne Klasse; kleiner als die Preisliste = die übrigen Stufen gibt es nur mit der Klasse. */
+        private final int base;
         private final long[] costs;
 
         Skill(String label, String line, KitData.Icon icon, TextColor color, boolean capped, long[] costs) {
+            this(label, line, icon, color, capped, costs.length, costs);
+        }
+
+        Skill(String label, String line, KitData.Icon icon, TextColor color, boolean capped, int base, long[] costs) {
+            this.base = base;
             this.label = label;
             this.line = line;
             this.icon = icon;
@@ -83,11 +91,12 @@ public final class SkillService {
 
         /** Grundstufen ohne Klasse. */
         public int max() {
-            return costs.length;
+            return base;
         }
 
         /** Höchste Stufe mit Klassen-Bonus. */
         public int maxBonus() {
+            if (base < costs.length) return costs.length;
             return costs.length + (capped ? 0 : BONUS_LEVELS);
         }
 
@@ -153,7 +162,7 @@ public final class SkillService {
 
     /** Bonusstufen der Priority-Skills einer Klasse (Luca: „ugf 2-5“, Vorschlag 3 bestätigt 15.12.). */
     public static final int BONUS_LEVELS = 3;
-    /** Rabatt der Klasse auf Skills mit Lucas Grenze (Schwertmeister, Leben, Ausdauer, Flugkunst). */
+    /** Rabatt der Klasse auf Skills mit Lucas Grenze (Schwertmeister, Ausdauer, Flugkunst). */
     public static final double CLASS_DISCOUNT = 0.30;
     /** Klassenwechsel: erste Wahl und erster Wechsel kostenlos, dann Juwelen; Warrior (und höher) gratis mit 1 h Pause. */
     public static final int SWITCH_JEWELS = 550, FREE_SWITCHES = 2;
@@ -205,7 +214,7 @@ public final class SkillService {
 
         /** Was die Klasse einem ihrer Skills bringt: „+3 Stufen“ oder „30 % billiger“. */
         public static String perk(Skill s) {
-            return s.capped ? Math.round(CLASS_DISCOUNT * 100) + " % billiger" : "+" + BONUS_LEVELS + " Stufen";
+            return s.capped ? Math.round(CLASS_DISCOUNT * 100) + " % billiger" : "+" + (s.maxBonus() - s.max()) + " Stufen";
         }
 
         public static Klasse parse(String s) {

@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-19a"
+    datum: "19.12.2026"
+    titel: "Leben-Skill geändert"
+    abschnitte:
+      - name: "Stats (SMP)"
+        farbe: rot
+        punkte:
+          - "Leben gibt jetzt bis zu einer halben extra Herzleiste (5 Herzen)"
+          - "Als Wächter geht es bis zu einer vollen Leiste (10 Herzen)"
+          - "Schon gekaufte Stufen bleiben gespeichert und wirken als Wächter wieder"
   - id: "2026-12-15j"
     datum: "15.12.2026"
     titel: "Klassen und zwei neue Skills"
