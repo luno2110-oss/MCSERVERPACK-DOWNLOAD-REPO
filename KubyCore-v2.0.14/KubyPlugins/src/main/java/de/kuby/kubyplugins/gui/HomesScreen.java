@@ -35,7 +35,11 @@ public final class HomesScreen {
 
     /** Home: Name, Welt, Position, Löschen angefragt, Klicks. */
     public record Home(String name, String world, int x, int y, int z, boolean armed, Consumer<Player> teleport,
-                       Consumer<Player> delete) {}
+                       Consumer<Player> delete, Consumer<Player> rename) {
+        public Home(String name, String world, int x, int y, int z, boolean armed, Consumer<Player> teleport, Consumer<Player> delete) {
+            this(name, world, x, y, z, armed, teleport, delete, null);
+        }
+    }
 
     /** buy: Text auf dem Kauf-Knopf (null = keiner). info: Zeilen „so bekommst du mehr“. */
     public record View(List<Home> homes, int limit, Consumer<Player> add, String buy, Consumer<Player> buyClick,
@@ -92,6 +96,16 @@ public final class HomesScreen {
                     Msg.send(pl, "<gray>Home <white>" + Msg.escape(name) + " <gray>gelöscht.");
                 }
                 open(pl, page);
+            }, pl -> {
+                // Umbenennen (Luca 19.12.2026): neuen Namen im Chat abfragen, danach das Fenster wieder öffnen
+                ARMED.remove(pl.getUniqueId());
+                de.kuby.kubyplugins.ui.UiDialog.close(pl);
+                plugin.prompts().ask(pl, "Neuer Name für " + name + " (Buchstaben, Zahlen, _ und -):", text -> {
+                    String err = hs.rename(pl.getUniqueId(), name, text);
+                    if (err != null) Msg.send(pl, "<red>" + Msg.escape(err));
+                    else Msg.send(pl, "<green>Home umbenannt: <white>" + Msg.escape(name) + " <gray>→ <white>" + HomeService.cleanName(text));
+                    open(pl, page);
+                });
             }));
         }
         boolean survival = ModeService.SURVIVAL.equals(plugin.modes().modeOf(id));
@@ -205,9 +219,11 @@ public final class HomesScreen {
             Home h = hs.get(i);
             c.box(x, hy, cw, ch, h.armed() ? KitData.Box.RED : KitData.Box.BRICK_CARD);
             c.icon(x + 7, hy + 10, KitData.Icon.RED_BED, false);
-            c.text(x + 29, hy + 8, Canvas.fit(Canvas.lit(h.name()), true, cw - 29 - 30), CREAM, true);
+            c.text(x + 29, hy + 8, Canvas.fit(Canvas.lit(h.name()), true, cw - 29 - 48), CREAM, true);
             c.text(x + 29, hy + 20, Canvas.fit(h.world() + " · " + h.x() + ", " + h.y() + ", " + h.z(), false, cw - 29 - 8), ROSE, false);
-            c.action(x, hy, cw - 26, ch, h.teleport(), "Zu " + h.name() + " teleportieren");
+            c.action(x, hy, cw - 44, ch, h.teleport(), "Zu " + h.name() + " teleportieren");
+            c.smallButton(x + cw - 40, hy + 4, 16, KitData.Small.DARK, "✎", CREAM, true);
+            if (h.rename() != null) c.action(x + cw - 40, hy + 4, 16, KitData.SMALL_H, h.rename(), "Umbenennen");
             String del = h.armed() ? "?" : "×";
             c.smallButton(x + cw - 22, hy + 4, 16, h.armed() ? KitData.Small.GOLD_ON : KitData.Small.DARK, del,
                     h.armed() ? DARK : RED, true);

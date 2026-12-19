@@ -377,7 +377,7 @@ public final class UiDialog {
             d.addFirst(new Hist(title, canvas, minHeight));
             while (d.size() > 10) d.pollLast();
         }
-        if (canvas.hasBack()) return null;
+        if (canvas.hasBack()) return escBack(p, canvas, minHeight);
         boolean en = de.kuby.kubyplugins.KubyPlugins.get() != null && de.kuby.kubyplugins.KubyPlugins.get().playerSettings() != null
                 && de.kuby.kubyplugins.KubyPlugins.get().playerSettings().english(p.getUniqueId());
         boolean main = MAIN_TITLE.equals(title);
@@ -392,6 +392,26 @@ public final class UiDialog {
                 io.papermc.paper.registry.data.dialog.action.DialogAction.customClick((response, audience) -> {
                     if (!(audience instanceof Player pl)) return;
                     goBack(pl, title);
+                }, opts));
+    }
+
+    /**
+     * Fenster mit eigenem Zurück-Knopf: ESC löst im Client nur den Knopf unten aus, ohne ihn schloss ESC das Fenster
+     * (Luca 19.12.2026: „mit ESC zurück gehen“). Darum unten derselbe Zurück-Klick, aber nur, wenn das Fenster dann
+     * noch ohne Scrollen passt; sonst bleibt es wie bisher (ESC schließt).
+     */
+    private static ActionButton escBack(Player p, Canvas canvas, int minHeight) {
+        java.util.function.Consumer<Player> click = canvas.backClick();
+        if (click == null) return null;
+        int lines = Math.max(countLines(canvas.build(null)), (minHeight + 8) / 9);
+        if (lines * 9 > room(true)) return null;
+        boolean en = de.kuby.kubyplugins.KubyPlugins.get() != null && de.kuby.kubyplugins.KubyPlugins.get().playerSettings() != null
+                && de.kuby.kubyplugins.KubyPlugins.get().playerSettings().english(p.getUniqueId());
+        net.kyori.adventure.text.event.ClickCallback.Options opts = net.kyori.adventure.text.event.ClickCallback.Options.builder()
+                .uses(1).lifetime(java.time.Duration.ofMinutes(30)).build();
+        return ActionButton.create(Component.text("‹ " + (en ? "Back" : "Zurück"), net.kyori.adventure.text.format.TextColor.color(0xE8E0C8)),
+                null, 100, io.papermc.paper.registry.data.dialog.action.DialogAction.customClick((response, audience) -> {
+                    if (audience instanceof Player pl) click.accept(pl);
                 }, opts));
     }
 

@@ -80,7 +80,46 @@ public final class AbholboxMenu extends GuiMenu {
                     claim(plugin, p);
                     new AbholboxMenu(plugin, 0).open(p);
                 });
+        long worth = items.isEmpty() ? 0 : plugin.sell().preview(id, items.toArray(new ItemStack[0]));
+        boolean armed = SELL_ARMED.contains(id);
+        set(51, Items.make(Material.EMERALD, "<gold>" + SmallCaps.of(armed ? "Wirklich verkaufen?" : "Alles verkaufen"), List.of(
+                        "<gray>Verkauft alles mit Wert für <gold>" + Msg.coins(worth) + "$",
+                        "<gray>Sonder-Items bleiben liegen",
+                        armed ? "<yellow>Nochmal klicken zum Bestätigen" : "<dark_gray>Zweiter Klick bestätigt")),
+                e -> {
+                    if (worth <= 0) {
+                        Msg.send(p, "<gray>In deiner Abholbox ist nichts, das sich verkaufen lässt.");
+                        return;
+                    }
+                    if (SELL_ARMED.add(id)) {
+                        Sfx.play(plugin, p, Sfx.Kind.CLICK);
+                        open(p);
+                        return;
+                    }
+                    SELL_ARMED.remove(id);
+                    sellAll(plugin, p);
+                    new AbholboxMenu(plugin, 0).open(p);
+                });
         addBack(p);
+    }
+
+    /** Spieler, die „Alles verkaufen“ einmal angeklickt haben (zweiter Klick verkauft). */
+    private static final java.util.Set<java.util.UUID> SELL_ARMED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * Verkauft alles mit Wert aus der Abholbox (Luca 19.12.2026: „einen Sell button für die Abholbox“), Sonder-Items und
+     * Unverkäufliches bleiben drin. Gibt die Auszahlung zurück.
+     */
+    public static long sellAll(KubyPlugins plugin, Player p) {
+        java.util.UUID id = p.getUniqueId();
+        ItemStack[] arr = plugin.abholbox().takeAll(id).toArray(new ItemStack[0]);
+        long paid = plugin.sell().sellArray(p, arr, 1.0);
+        List<ItemStack> keep = new java.util.ArrayList<>();
+        for (ItemStack it : arr) if (it != null && !it.getType().isAir()) keep.add(it);
+        plugin.abholbox().importItems(id, keep);
+        Msg.send(p, paid > 0 ? "<green>Abholbox verkauft für <gold>" + Msg.coins(paid) + "$" : "<gray>Nichts verkauft.");
+        Sfx.play(plugin, p, paid > 0 ? Sfx.Kind.TRADE : Sfx.Kind.ERROR);
+        return paid;
     }
 
     private void unlock(Player p, boolean jewels) {

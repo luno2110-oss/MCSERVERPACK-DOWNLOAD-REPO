@@ -104,7 +104,7 @@ public abstract class GuiMenu implements InventoryHolder {
     protected void addBack(Player player) {
         set(inventory.getSize() - 5,
                 Items.make(Material.ARROW, "<gray>" + SmallCaps.of("Zurück"), List.of()),
-                e -> new MainMenu(plugin).open(player));
+                e -> new MainScreen(plugin).open(player));
     }
 
     public void handleClick(InventoryClickEvent event) {

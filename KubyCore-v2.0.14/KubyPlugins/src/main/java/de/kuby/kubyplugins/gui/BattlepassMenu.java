@@ -82,7 +82,7 @@ public final class BattlepassMenu extends GuiMenu {
         set(45, page > 0
                 ? Items.make(Material.ARROW, "<gray>Vorherige Seite", List.of())
                 : Items.make(Material.ARROW, "<gray>Zurück zum Menü", List.of()),
-                e -> { if (page > 0) new BattlepassMenu(plugin, page - 1, pass).open(p); else new MainMenu(plugin).open(p); });
+                e -> { if (page > 0) new BattlepassMenu(plugin, page - 1, pass).open(p); else new MainScreen(plugin).open(p); });
 
         set(47, Items.make(Material.HOPPER, "<green>Freie Belohnungen holen", List.of(
                 "<gray>Holt alle erreichten Stufen der Free-Spur")),

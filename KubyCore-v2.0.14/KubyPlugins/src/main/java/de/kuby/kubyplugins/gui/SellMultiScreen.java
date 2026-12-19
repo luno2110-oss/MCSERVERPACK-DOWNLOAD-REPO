@@ -172,7 +172,7 @@ public final class SellMultiScreen {
 
             @Override
             public Consumer<Player> back() {
-                return pl -> new MainMenu(plugin).open(pl);
+                return pl -> new MainScreen(plugin).open(pl);   // nicht das Truhen-Hauptmenü (Luca 19.12.2026)
             }
         }), HEIGHT);
     }

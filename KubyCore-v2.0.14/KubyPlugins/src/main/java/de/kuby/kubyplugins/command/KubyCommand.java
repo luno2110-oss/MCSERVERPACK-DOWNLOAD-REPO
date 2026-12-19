@@ -45,6 +45,16 @@ public final class KubyCommand implements CommandExecutor, TabCompleter {
             case "sethome" -> setHome(player, args.length > 0 ? args[0] : "base");
             case "home" -> home(player, args);
             case "delhome" -> delHome(player, args);
+            case "renamehome" -> {
+                if (args.length < 2) {
+                    Msg.send(player, "<red>Nutzung: /renamehome <alter Name> <neuer Name>");
+                } else {
+                    String err = plugin.homes().rename(player.getUniqueId(), args[0], args[1]);
+                    if (err != null) Msg.send(player, "<red>" + Msg.escape(err));
+                    else Msg.send(player, "<green>Home umbenannt: <white>" + Msg.escape(args[0]) + " <gray>→ <white>"
+                            + de.kuby.kubyplugins.service.HomeService.cleanName(args[1]));
+                }
+            }
             case "homes" -> new de.kuby.kubyplugins.gui.HomesScreen(plugin).open(player);
             case "daily" -> new de.kuby.kubyplugins.gui.DailyScreens(plugin).calendar(player);
             case "rtp" -> Teleports.randomTeleport(plugin, player);

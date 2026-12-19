@@ -52,8 +52,39 @@ public final class ModeService {
     public ModeService(KubyPlugins plugin) {
         this.plugin = plugin;
         this.file = new File(plugin.getDataFolder(), "profiles.yml");
+        extras.add(VANILLA_XP);
         load();
     }
+
+    /**
+     * Minecraft-Erfahrung (Level-Leiste) pro Modus (Bug-Meldung 19.12.2026: „Die Minecraft Xp werden zwischen den Modis
+     * übertragen“). Export und Import laufen nur in capture/apply, also mit dem Spieler online. Fehlt der Wert (Stand von
+     * vor dem Update), bleibt die Leiste beim Einloggen wie sie ist; beim Wechsel setzt switchTo sie dann auf 0.
+     */
+    private static final ModeData VANILLA_XP = new ModeData() {
+        @Override
+        public String key() { return "mcxp"; }
+
+        @Override
+        public Map<String, Object> export(UUID id) {
+            Map<String, Object> m = new HashMap<>();
+            Player p = Bukkit.getPlayer(id);
+            if (p == null) return m;
+            m.put("level", p.getLevel());
+            m.put("exp", (double) p.getExp());
+            m.put("total", p.getTotalExperience());
+            return m;
+        }
+
+        @Override
+        public void importData(UUID id, Map<String, Object> data) {
+            Player p = Bukkit.getPlayer(id);
+            if (p == null || data == null || !data.containsKey("level")) return;
+            p.setLevel(ModeData.integer(data.get("level")));
+            p.setExp((float) Math.max(0, Math.min(0.9999, ModeData.dbl(data.get("exp")))));
+            p.setTotalExperience(ModeData.integer(data.get("total")));
+        }
+    };
 
     // ---------- Welt und Spawn ----------
 
@@ -213,6 +244,13 @@ public final class ModeService {
         capture(p, from);
         current.put(id, target);
         apply(p, target);
+        Snap ts = snaps.getOrDefault(id, Map.of()).get(target);
+        if (ts == null || ts.extras() == null || !ts.extras().containsKey(VANILLA_XP.key())) {
+            // Minecraft-XP gehören zum alten Modus: im neuen (oder noch nie gespeicherten) Modus bei 0 anfangen
+            p.setLevel(0);
+            p.setExp(0f);
+            p.setTotalExperience(0);
+        }
         if (HUB.equals(from)) plugin.visibility().clear(p);
         // zurück an den letzten Ort in diesem Modus (Bug-Meldung 14.12.2026), sonst an den Spawn
         Location last = lastLocation(id, target);

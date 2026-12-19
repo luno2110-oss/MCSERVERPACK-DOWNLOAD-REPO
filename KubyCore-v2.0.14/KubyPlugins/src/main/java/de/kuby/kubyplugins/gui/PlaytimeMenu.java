@@ -83,7 +83,7 @@ public final class PlaytimeMenu extends GuiMenu {
             else Sfx.play(plugin, p, Sfx.Kind.SUCCESS_BIG);
             open(p);
         });
-        set(36, Items.make(Material.ARROW, "<gray>Zurück zum Menü", List.of()), e -> new MainMenu(plugin).open(p));
+        set(36, Items.make(Material.ARROW, "<gray>Zurück zum Menü", List.of()), e -> new MainScreen(plugin).open(p));
         if (page > 0) set(39, Items.make(Material.SPECTRAL_ARROW, "<gray>Vorige Seite", List.of()), e -> {
             page--;
             open(p);

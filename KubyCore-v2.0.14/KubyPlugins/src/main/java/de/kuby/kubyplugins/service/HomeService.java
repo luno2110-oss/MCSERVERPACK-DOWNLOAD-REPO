@@ -76,6 +76,26 @@ public final class HomeService implements ModeData {
         return true;
     }
 
+    /**
+     * Home umbenennen (Luca 19.12.2026). Fehlermeldung oder null. Der Ort bleibt, die Reihenfolge rutscht ans Ende.
+     */
+    public synchronized String rename(UUID id, String rawOld, String rawNew) {
+        String from = sanitize(rawOld), to = sanitize(rawNew);
+        String loc = yml.getString(id + "." + from);
+        if (loc == null) return "Ein Home namens " + rawOld + " gibt es nicht.";
+        if (from.equals(to)) return "Das Home heißt schon " + to + ".";
+        if (yml.contains(id + "." + to)) return "Ein Home namens " + to + " hast du schon.";
+        yml.set(id + "." + from, null);
+        yml.set(id + "." + to, loc);
+        save();
+        return null;
+    }
+
+    /** Name, wie er gespeichert wird (nur Buchstaben, Ziffern, _ und -, höchstens 16 Zeichen). */
+    public static String cleanName(String raw) {
+        return sanitize(raw);
+    }
+
     public void delete(UUID id, String rawName) {
         yml.set(id + "." + sanitize(rawName), null);
     }

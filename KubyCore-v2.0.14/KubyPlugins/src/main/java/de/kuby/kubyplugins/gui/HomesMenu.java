@@ -36,8 +36,17 @@ public final class HomesMenu extends GuiMenu {
                     "<gray>Position: <white>" + loc.getBlockX() + " / " + loc.getBlockY() + " / " + loc.getBlockZ(),
                     "",
                     "<yellow>Klick: teleportieren",
+                    "<aqua>Rechtsklick: umbenennen",
                     "<red>Shift + Klick: löschen")), e -> {
-                if (e.isShiftClick()) {
+                if (e.isRightClick() && !e.isShiftClick()) {
+                    p.closeInventory();
+                    plugin.prompts().ask(p, "Neuer Name für " + name + ":", text -> {
+                        String err = plugin.homes().rename(p.getUniqueId(), name, text);
+                        if (err != null) Msg.send(p, "<red>" + err);
+                        else Msg.send(p, "<green>Home umbenannt.");
+                        open(p);
+                    });
+                } else if (e.isShiftClick()) {
                     plugin.homes().delete(p.getUniqueId(), name);
                     Sfx.play(plugin, p, Sfx.Kind.FAIL);
                     Msg.send(p, "<gray>Home <white>" + name + " <gray>gelöscht.");
@@ -56,7 +65,7 @@ public final class HomesMenu extends GuiMenu {
         int used = list.size();
         int limit = plugin.homes().limit(p);
         set(36, Items.make(Material.ARROW, "<gray>Zurück zum Menü", List.of()),
-                e -> new MainMenu(plugin).open(p));
+                e -> new MainScreen(plugin).open(p));
         set(40, Items.make(Material.LIME_DYE, "<green>Neues Home", List.of(
                 "<gray>Speichert deine Position",
                 "<gray>Belegt: <white>" + used + " <dark_gray>/ <white>" + limit)), e -> newHome(p));

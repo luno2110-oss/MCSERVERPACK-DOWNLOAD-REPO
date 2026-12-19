@@ -53,7 +53,7 @@ public final class CosmeticsMenu extends GuiMenu {
         }
 
         set(45, Items.make(Material.ARROW, "<gray>Zurück zum Menü", List.of()),
-                e -> new MainMenu(plugin).open(p));
+                e -> new MainScreen(plugin).open(p));
         String trailName = nameOf(plugin.cosmetics().activeId(id, "TRAIL"));
         String killName = nameOf(plugin.cosmetics().activeId(id, "KILL"));
         set(47, Items.make(Material.ENDER_PEARL, "<light_purple>Teleport-Effekte", List.of(

@@ -38,6 +38,8 @@ public final class TeamService {
         private final String name;
         private UUID leader;
         private final Set<UUID> members = new LinkedHashSet<>();
+        /** Offiziere (Luca 19.12.2026: Rollen im Team): dürfen einladen, Mitglieder entfernen und das Lager erweitern. */
+        private final Set<UUID> officers = new LinkedHashSet<>();
         private final Map<String, String> homes = new LinkedHashMap<>();
         private long bank;
         private long xp;
@@ -57,6 +59,10 @@ public final class TeamService {
         public String name() { return name; }
         public UUID leader() { return leader; }
         public Set<UUID> members() { return Collections.unmodifiableSet(members); }
+        public boolean isOfficer(UUID id) { return officers.contains(id); }
+        /** Chef oder Offizier. */
+        public boolean canManage(UUID id) { return leader.equals(id) || officers.contains(id); }
+        public String role(UUID id) { return leader.equals(id) ? "Chef" : officers.contains(id) ? "Offizier" : "Mitglied"; }
         public long bank() { return bank; }
         public long xp() { return xp; }
         public Map<String, String> homes() { return Collections.unmodifiableMap(homes); }
@@ -101,6 +107,10 @@ public final class TeamService {
             Team t = new Team(mode, name, UUID.fromString(leaderRaw));
             t.members.clear();
             for (String m : yml.getStringList(key + ".members")) t.members.add(UUID.fromString(m));
+            for (String m : yml.getStringList(key + ".officers")) {
+                UUID o = UUID.fromString(m);
+                if (t.members.contains(o) && !o.equals(t.leader)) t.officers.add(o);
+            }
             String oldHome = yml.getString(key + ".home");
             if (oldHome != null) t.homes.put("home", oldHome);
             var hs = yml.getConfigurationSection(key + ".homes");
@@ -203,7 +213,7 @@ public final class TeamService {
     public synchronized String expandStorage(Player p) {
         Team t = of(p.getUniqueId());
         if (t == null) return "Du hast kein Team.";
-        if (!t.leader.equals(p.getUniqueId())) return "Nur der Teamchef kann das Lager erweitern.";
+        if (!t.canManage(p.getUniqueId())) return "Nur Chef und Offiziere können das Lager erweitern.";
         long cost = expandCost(t);
         if (cost < 0) return "Das Team-Lager ist schon voll ausgebaut (zwei Seiten).";
         if (t.bank < cost) return "In der Teamkasse fehlen " + Msg.coins(cost - t.bank) + "$ (Preis " + Msg.coins(cost) + "$). Einzahlen: /team bank <Betrag>";
@@ -286,7 +296,7 @@ public final class TeamService {
     public String invite(Player inviter, Player target) {
         Team t = of(inviter.getUniqueId());
         if (t == null) return "Du hast kein Team.";
-        if (!t.leader.equals(inviter.getUniqueId())) return "Nur der Teamchef kann einladen.";
+        if (!t.canManage(inviter.getUniqueId())) return "Nur Chef und Offiziere können einladen.";
         if (target.equals(inviter)) return "Du kannst dich nicht selbst einladen.";
         if (!mode(target.getUniqueId()).equals(t.mode)) return "Dieser Spieler ist gerade in einem anderen Modus.";
         if (of(target.getUniqueId()) != null) return "Dieser Spieler ist schon in einem Team.";
@@ -316,12 +326,15 @@ public final class TeamService {
         Team t = of(id);
         if (t == null) return "Du hast kein Team.";
         t.members.remove(id);
+        t.officers.remove(id);
         memberOf.remove(mkey(id));
         if (t.members.isEmpty()) {
             payOut(t, id);
             teams.remove(key(t));
         } else if (t.leader.equals(id)) {
-            t.leader = t.members.iterator().next();
+            // ein Offizier wird zuerst Chef, sonst das älteste Mitglied
+            t.leader = t.officers.isEmpty() ? t.members.iterator().next() : t.officers.iterator().next();
+            t.officers.remove(t.leader);
         }
         save();
         return null;
@@ -407,9 +420,11 @@ public final class TeamService {
     public String kick(Player p, UUID target) {
         Team t = of(p.getUniqueId());
         if (t == null) return "Du hast kein Team.";
-        if (!t.leader.equals(p.getUniqueId())) return "Nur der Teamchef kann Mitglieder entfernen.";
+        if (!t.canManage(p.getUniqueId())) return "Nur Chef und Offiziere können Mitglieder entfernen.";
         if (target.equals(p.getUniqueId())) return "Du kannst dich nicht selbst entfernen.";
+        if (!t.leader.equals(p.getUniqueId()) && t.canManage(target)) return "Offiziere können nur normale Mitglieder entfernen.";
         if (!t.members.remove(target)) return "Dieser Spieler ist nicht in deinem Team.";
+        t.officers.remove(target);
         memberOf.remove(t.mode + "|" + target);
         Player kicked = Bukkit.getPlayer(target);
         if (kicked != null) {
@@ -417,6 +432,32 @@ public final class TeamService {
             Msg.send(kicked, "<red>Du wurdest aus dem Team " + t.name + " entfernt.");
         }
         save();
+        return null;
+    }
+
+    /**
+     * Rolle vergeben (nur Chef, Luca 19.12.2026): "offizier", "mitglied" oder "chef" (Chef-Rolle übergeben, der alte Chef
+     * wird Offizier). Fehlermeldung oder null.
+     */
+    public synchronized String setRole(Player p, UUID target, String role) {
+        Team t = of(p.getUniqueId());
+        if (t == null) return "Du hast kein Team.";
+        if (!t.leader.equals(p.getUniqueId())) return "Nur der Teamchef kann Rollen vergeben.";
+        if (!t.members.contains(target)) return "Dieser Spieler ist nicht in deinem Team.";
+        if (target.equals(p.getUniqueId())) return "Deine eigene Rolle kannst du nicht ändern.";
+        switch (role.toLowerCase(java.util.Locale.ROOT)) {
+            case "offizier", "officer", "vize" -> t.officers.add(target);
+            case "mitglied", "member" -> t.officers.remove(target);
+            case "chef", "leader", "anführer" -> {
+                t.officers.remove(target);
+                t.officers.add(t.leader);
+                t.leader = target;
+            }
+            default -> { return "Rollen: offizier, mitglied oder chef."; }
+        }
+        save();
+        Player q = Bukkit.getPlayer(target);
+        if (q != null) Msg.send(q, "<gold>Deine Rolle im Team " + t.name + ": <white>" + t.role(target));
         return null;
     }
 
@@ -605,6 +646,7 @@ public final class TeamService {
             String k = key(t);
             out.set(k + ".leader", t.leader.toString());
             out.set(k + ".members", t.members.stream().map(UUID::toString).toList());
+            out.set(k + ".officers", t.officers.stream().map(UUID::toString).toList());
             for (Map.Entry<String, String> h : t.homes.entrySet()) out.set(k + ".homes." + h.getKey(), h.getValue());
             out.set(k + ".bank", t.bank);
             out.set(k + ".xp", t.xp);

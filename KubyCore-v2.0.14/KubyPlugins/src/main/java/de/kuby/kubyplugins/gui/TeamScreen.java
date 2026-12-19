@@ -34,7 +34,11 @@ public final class TeamScreen {
             GOLD = TextColor.color(0xF8D35A), GREEN = TextColor.color(0x7FE08A), RED = TextColor.color(0xFF7A7A),
             WHITE = TextColor.color(0xF4F4F4), DIM = TextColor.color(0x6060A0), DARK = TextColor.color(0x0C0C22);
 
-    public record Member(String name, boolean leader, boolean online) {}
+    public record Member(String name, boolean leader, boolean online, boolean officer, Consumer<Player> click) {
+        public Member(String name, boolean leader, boolean online) {
+            this(name, leader, online, false, null);
+        }
+    }
 
     /** Team: Name (null = kein Team), Level, XP-Fortschritt (0..1, -1 = höchstes Level), Mitglieder, max., Kasse, Lager-Reihen,
      *  Homes, max. Homes, Chef, Kosten fürs Gründen, Verlassen angefragt, Klicks. */
@@ -79,9 +83,16 @@ public final class TeamScreen {
         List<Member> members = new ArrayList<>();
         for (UUID id : t.members()) {
             OfflinePlayer op = Bukkit.getOfflinePlayer(id);
-            members.add(new Member(op.getName() == null ? "Unbekannt" : op.getName(), id.equals(t.leader()), op.isOnline()));
+            boolean off = t.isOfficer(id);
+            // Chef klickt ein Mitglied an: Offizier ↔ Mitglied (Luca 19.12.2026: Rollen vergeben)
+            Consumer<Player> click = !t.leader().equals(me) || id.equals(t.leader()) ? null : pl -> {
+                String err = ts.setRole(pl, id, off ? "mitglied" : "offizier");
+                if (err != null) Msg.send(pl, "<red>" + err);
+                open(pl);
+            };
+            members.add(new Member(op.getName() == null ? "Unbekannt" : op.getName(), id.equals(t.leader()), op.isOnline(), off, click));
         }
-        members.sort((a, b) -> Boolean.compare(b.leader(), a.leader()));
+        members.sort((a, b) -> a.leader() != b.leader() ? Boolean.compare(b.leader(), a.leader()) : Boolean.compare(b.officer(), a.officer()));
         return new View(t.name(), lv, xp, members, ts.maxMembers(t), t.bank(), ts.storageRows(t), t.homes().size(),
                 ts.homeLimit(t), leader, cost, ARMED.contains(me),
                 pl -> money(pl, ts.deposit(pl, 100), "<green>Eingezahlt: <gold>100$"),
@@ -175,7 +186,7 @@ public final class TeamScreen {
         // höchstens 4 Reihen (v2.07: sonst scrollt das Fenster), der Rest als „+N“
         for (int mi = 0; mi < v.members().size(); mi++) {
             Member m = v.members().get(mi);
-            String label = Canvas.fit(Canvas.lit((m.leader() ? "★ " : "") + m.name()), false, 110);
+            String label = Canvas.fit(Canvas.lit((m.leader() ? "★ " : m.officer() ? "◆ " : "") + m.name()), false, 110);
             int w = Canvas.width(label, false) + 14;
             if (x + w > W) {
                 if (row == 3) {
@@ -190,10 +201,11 @@ public final class TeamScreen {
             }
             c.smallButton(x, y, w, m.leader() ? KitData.Small.GOLD : KitData.Small.DARK, label,
                     m.leader() ? GOLD : m.online() ? GREEN : LAV, false);
+            if (m.click() != null) c.action(x, y, w, KitData.SMALL_H, m.click(), m.officer() ? "Zum Mitglied machen" : "Zum Offizier machen");
             x += w + 3;
         }
         y += KitData.SMALL_H + 10;
-        c.text(2, y, "Einladen: /team invite <Spieler> · entfernen (Chef): /team kick <Spieler>", DIM, false);
+        c.text(2, y, v.leader() ? "Klick auf ein Mitglied: Offizier (◆) ja/nein · /team rolle" : "◆ Offizier · /team invite, /team kick", DIM, false);
         y += 14;
         // Verlassen / auflösen
         String leave = v.leader() ? "Team auflösen" : "Team verlassen";

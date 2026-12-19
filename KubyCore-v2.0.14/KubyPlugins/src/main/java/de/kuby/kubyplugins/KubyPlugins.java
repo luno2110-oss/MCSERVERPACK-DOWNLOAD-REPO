@@ -369,7 +369,7 @@ public final class KubyPlugins extends JavaPlugin {
 
         KubyCommand kuby = new KubyCommand(this);
         for (String name : List.of("befehle", "balance", "pay", "baltop", "shop",
-                "sethome", "home", "homes", "delhome", "daily", "rtp", "spawn")) {
+                "sethome", "home", "homes", "delhome", "renamehome", "daily", "rtp", "spawn")) {
             PluginCommand cmd = getCommand(name);
             if (cmd != null) {
                 cmd.setExecutor(kuby);

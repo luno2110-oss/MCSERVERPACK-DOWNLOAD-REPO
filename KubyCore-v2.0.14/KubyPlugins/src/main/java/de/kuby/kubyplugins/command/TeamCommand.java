@@ -87,6 +87,12 @@ public final class TeamCommand implements CommandExecutor {
                 String err = plugin.teams().openStorage(p, args.length > 1 && args[1].equals("2") ? 1 : 0);
                 if (err != null) Msg.send(p, "<red>" + err);
             }
+            case "rolle", "role", "rang" -> {
+                if (args.length < 3) { Msg.send(p, "<red>Nutzung: /team rolle <Spieler> <offizier|mitglied|chef>"); return true; }
+                var op = Bukkit.getOfflinePlayerIfCached(args[1]);
+                if (op == null) { Msg.send(p, "<red>Diesen Spieler kennen wir nicht."); return true; }
+                reply(p, plugin.teams().setRole(p, op.getUniqueId(), args[2]), "<green>Rolle von " + args[1] + " geändert.");
+            }
             case "kick" -> {
                 if (args.length < 2) { Msg.send(p, "<red>Nutzung: /team kick <Spieler>"); return true; }
                 var op = Bukkit.getOfflinePlayerIfCached(args[1]);
@@ -159,7 +165,8 @@ public final class TeamCommand implements CommandExecutor {
         Msg.send(p, "<gray>/team sethome [Name] <dark_gray>- <gray>Team-Home setzen · <gray>/team delhome <Name>");
         Msg.send(p, "<gray>/team lager <dark_gray>- <gray>gemeinsames Lager");
         Msg.send(p, "<gray>/team bank <Betrag> <dark_gray>- <gray>Teamkasse füllen · <gray>/team bank abheben <Betrag> (Chef)");
-        Msg.send(p, "<gray>/team kick <Spieler> <dark_gray>- <gray>Mitglied entfernen (Chef)");
+        Msg.send(p, "<gray>/team kick <Spieler> <dark_gray>- <gray>Mitglied entfernen (Chef, Offizier)");
+        Msg.send(p, "<gray>/team rolle <Spieler> <offizier|mitglied|chef> <dark_gray>- <gray>Rolle vergeben (Chef)");
         Msg.send(p, "<gray>/team ally <Team> <dark_gray>- <gray>Bündnis (Chef)");
         Msg.send(p, "<gray>/tc <Nachricht> <dark_gray>- <gray>Team-Chat");
     }

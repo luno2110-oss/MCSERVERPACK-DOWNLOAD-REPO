@@ -64,6 +64,10 @@ commands:
   delhome:
     description: "Home löschen"
     usage: "/delhome <Name>"
+  renamehome:
+    description: "Home umbenennen"
+    usage: "/renamehome <alter Name> <neuer Name>"
+    aliases: [homerename, homeumbenennen]
   daily:
     description: "Tageskalender öffnen"
   rtp:

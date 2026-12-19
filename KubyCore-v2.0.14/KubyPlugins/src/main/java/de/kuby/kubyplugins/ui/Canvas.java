@@ -1038,6 +1038,19 @@ public final class Canvas {
      * Hat das Fenster einen Zurück-Knopf? Ausdrücklich (markBack) oder eine Klick-Fläche, deren Hover mit „Zurück“,
      * „Back“, „‹“, „Zum Menü“ oder „Hauptmenü“ beginnt. Sonst bekommt es von UiDialog einen Zurück-Knopf unten.
      */
+    /** Klick des eigenen Zurück-Knopfs (erste Fläche mit Zurück-Hover), null = keiner gefunden. */
+    public Consumer<Player> backClick() {
+        for (Region r : regions) {
+            if (r.onClick() == null || r.hover() == null) continue;
+            String t = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(r.hover())
+                    .trim().toLowerCase(java.util.Locale.ROOT);
+            if (t.startsWith("zurück") || t.startsWith("back") || t.startsWith("‹") || t.startsWith("zum menü")
+                    || t.startsWith("hauptmenü") || t.startsWith("zur übersicht") || t.startsWith("to the menu")
+                    || t.startsWith("main menu") || t.startsWith("einen schritt zurück")) return r.onClick();
+        }
+        return null;
+    }
+
     public boolean hasBack() {
         if (backMarked) return true;
         for (Region r : regions) {

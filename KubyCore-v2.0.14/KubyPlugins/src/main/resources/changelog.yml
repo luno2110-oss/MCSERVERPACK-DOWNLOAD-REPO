@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-19c"
+    datum: "19.12.2026"
+    titel: "Homes, Team und mehr"
+    abschnitte:
+      - name: "Neu"
+        farbe: gold
+        punkte:
+          - "Homes umbenennen: Stift im Homes-Menü oder /renamehome"
+          - "Team-Rollen: Chef ernennt Offiziere (Klick im Team-Menü oder /team rolle)"
+          - "Abholbox: Knopf „Alles verkaufen“"
+      - name: "Behoben"
+        farbe: gruen
+        punkte:
+          - "Minecraft-XP bleiben im jeweiligen Modus"
+          - "ESC führt in mehr Menüs einen Schritt zurück"
+          - "Zurück-Knöpfe öffnen nicht mehr alte Truhen-Menüs"
   - id: "2026-12-19b"
     datum: "19.12.2026"
     titel: "Cookie Clicker: Autoclicker-Blocker verbessert"
