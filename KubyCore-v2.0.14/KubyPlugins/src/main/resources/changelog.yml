@@ -13,6 +13,21 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-19b"
+    datum: "19.12.2026"
+    titel: "Cookie Clicker: Autoclicker-Blocker verbessert"
+    abschnitte:
+      - name: "Cookie Clicker"
+        farbe: gold
+        punkte:
+          - "Autoclicker werden viel schneller und sicherer erkannt"
+          - "Geprüft werden Takt, Klickrate über längere Zeit und Doppelklicks"
+          - "Echte schnelle Klicker werden weiterhin nicht getroffen"
+      - name: "Für Admins"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Neue Werte unter cookie.streak.autoclicker (Takt, Schnitte, Maus)"
   - id: "2026-12-19a"
     datum: "19.12.2026"
     titel: "Leben-Skill geändert"

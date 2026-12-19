@@ -23,3 +23,7 @@ Verwandt: [[Shops und Währungen]]
     alle 4 Ticks), kurz tippen = Menü nach 0,4 s, Shift+Rechtsklick = Menü sofort. Upgrades Klick-Tempo und Erholung
     für Kekse, bleiben beim Aufstieg. Muskel: 20 s Ausdauer, dann Pause (30 → 9 s). Voll ausgebaut x10 ca. 37 % der Zeit.
   - Offen: Test im Spiel, Bedrock-Spieler können vermutlich nicht halten.
+- 19.12.2026: Autoclicker-Blocker verbessert (Luca: „funktioniert noch nicht ganz so gut“). Neue Regeln in
+  `CookieStreak.manual`: Takt über 20 Blöcke à 25 Klicks, Schnitt 5 s/30 s, viele Klicks im selben Augenblick,
+  2 min ohne Mausbewegung (nicht Bedrock), ohne Pause 90 s. Werte `cookie.streak.autoclicker.*`. Zufalls-Clicker mit
+  Pausen und bewegter Maus bleiben unerkennbar (wie ein Mensch). Offen: Lucas Beispiel (welcher Autoclicker, welche Rate).

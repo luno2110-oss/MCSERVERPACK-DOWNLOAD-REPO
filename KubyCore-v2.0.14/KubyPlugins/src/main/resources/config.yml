@@ -1218,13 +1218,23 @@ cookie:
     abbau-ms: 400             # eine Stufe runter je 0,4 s, wenn du langsamer wirst
     # Autoclicker-Erkennung: bei Verdacht bleibt die Streak eine Weile bei x1 (jedes weitere Mal länger, bis 10x so lang)
     autoclicker:
-      max-cps: 25             # mehr Klicks pro Sekunde schafft kein Mensch (darüber wird auch nicht mehr gezählt)
-      gleichmaessig-klicks: 40      # so viele Abstände hintereinander werden verglichen …
-      gleichmaessig-streuung: 0.05  # … schwanken sie weniger als 5 %, klickt eine Maschine
-      gleichmaessig-ab-cps: 7       # erst ab so vielen Klicks pro Sekunde prüfen
+      # Hinweis: der Client schickt Klicks im 20-Hz-Takt (je 50 ms), einzelne Abstände sagen deshalb wenig. Die Regeln
+      # schauen auf längere Strecken. Geprüft vom SELFTEST mit simulierten Menschen (bis 13,5/s: nie getroffen).
+      max-cps: 25             # mehr Klicks pro Sekunde (über 2 s) schafft kein Mensch (darüber wird auch nicht mehr gezählt)
+      schnitt-5s-cps: 17      # Klickrate über längere Zeit: Schnitt der letzten 5 Sekunden …
+      schnitt-30s-cps: 14.5   # … und der letzten 30 Sekunden (Pausen zählen mit)
+      kurz-ms: 15             # sehr kurze Abstände (mehrere Klicks im selben Augenblick) …
+      kurz-anteil: 0.25       # … bei so einem Anteil der letzten 40 Abstände …
+      kurz-ab-cps: 12         # … ab so vielen Klicks pro Sekunde
+      takt-klicks: 25         # gleichmäßiger Takt: Blöcke aus 25 Klicks …
+      takt-bloecke: 20        # … die letzten 20 Blöcke (ohne Pause darin) …
+      takt-streuung-ms: 35    # … schwanken weniger als 35 ms (Maschine: nur das 50-ms-Raster; Mensch: deutlich mehr)
+      takt-ab-cps: 7          # erst ab so vielen Klicks pro Sekunde
       dauer-cps: 9            # so schnell …
-      dauer-sekunden: 120     # … so lange ohne Pause schafft kein Muskel
+      dauer-sekunden: 90      # … so lange ohne Pause schafft kein Muskel
       pause-ms: 400           # ab dieser Lücke zählt es als Pause
+      maus-cps: 8             # im Schnitt so schnell …
+      maus-sekunden: 120      # … so lange geklickt, ohne die Maus ein einziges Mal zu bewegen (Pausen über 3 s setzen zurück, nicht für Bedrock)
       sperre-sekunden: 30     # Streak so lange auf x1 (beim 2. Mal 60 s, beim 3. Mal 90 s …)
       team-meldung: true      # Hinweis an das Team (online und im Feed von /tb)
       team-meldung-minuten: 10   # höchstens so oft je Spieler

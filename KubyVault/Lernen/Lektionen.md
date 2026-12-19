@@ -4,6 +4,10 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 19.12.2026 – Autoclicker-Erkennung **mit dem 20-Hz-Raster simulieren**, sonst täuscht der Test: die alte Regel
+  (Streuung einzelner Abstände unter 5 %) bestand den SELFTEST, griff im Spiel aber kaum, weil das Raster jede
+  Maschine „ungleichmäßig“ aussehen lässt. Besser: Dauer von Blöcken aus vielen Klicks vergleichen (Raster mittelt
+  sich heraus), Schnitte über 5/30 s. Menschen-Simulation mit Tempo-Schwankung und Pausen, Bots mit und ohne Zufall.
 - 15.12.2026 – **Klicks kommen im 20-Hz-Takt an**: der Minecraft-Client verarbeitet Klicks nur einmal je Tick, mehrere
   Klicks eines Ticks kommen zusammen beim Server an. Eine feste Mindestlücke (früher 45 ms im Cookie Clicker) schluckt
   so echte schnelle Klicks; Klick-Abstände sind auf 50 ms gerastert. Autoclicker-Erkennung über die „Streuung“ deshalb

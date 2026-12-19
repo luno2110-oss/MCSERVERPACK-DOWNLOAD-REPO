@@ -253,7 +253,9 @@ public final class CookieService implements Listener {
         long now = System.currentTimeMillis();
         CookieStreak.Settings cfg = streakCfg();
         if (CookieStreak.holding(d.streak, now)) return 0;
-        String why = CookieStreak.manual(d.streak, cfg, now);
+        // Blick für die Maus-Regel (Bedrock tippt ohne Maus: dort gilt sie nicht)
+        boolean bedrock = de.kuby.kubyplugins.bedrock.Bedrock.is(p);
+        String why = CookieStreak.manual(d.streak, cfg, now, bedrock ? Float.NaN : p.getLocation().getYaw(), bedrock ? Float.NaN : p.getLocation().getPitch());
         if (why != null) suspect(p, d, why);
         // mehr als max-cps in einer Sekunde wird nicht mehr gezählt
         if (CookieStreak.countSince(d.streak.clicks, d.streak.ch, d.streak.cn, now - 1000) >= cfg.maxCps()) return 0;
