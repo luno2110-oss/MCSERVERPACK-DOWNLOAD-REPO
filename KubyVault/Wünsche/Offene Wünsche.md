@@ -17,6 +17,14 @@ beim Editor, ich würde sagen erweitere es einfach“. Umgesetzt im „Bewegen�
 unter Welt → „Casino-Teile verschieben“): Schritt 0,01 bis 5, Drehschritt 1°/5°/15°/90°, Größe „fein“ (ein Zehntel),
 „Eintippen“ für genaue Werte. Baustein `ui/FineTune.java`, kommt als Nächstes ins Kisten-Menü. Siehe [[Casino]].
 
+## Magische Schmiede (19.12.2026, verschoben)
+Luca: Effekte auf Rüstungen über einen eigenen Tisch (eigenes Rezept, eigenes Fenster), bezahlt mit XP, Coins oder
+Juwelen, jeder Effekt mit Stufen. Leder bis Eisen 1 Effekt, Gold und Diamant 2, Netherit 3. Nicht zu stark, Effekte
+sollen sich kontern. Mein Vorschlag (19.12.): Rezept Amethyst/Obsidian/Schmiedetisch/Diamant/Kristallblock; Effekte
+Vitalität, Pfeilschutz, Blutstiller, Standfest, Dornenhaut, Erholung, Feuerseele, Leichtfuß (Stiefel), Tiefatem (Helm),
+je 3 Stufen mit Gesamtgrenze über die ganze Rüstung; Stufe 1 XP, 2 Coins, 3 XP+Coins oder Juwelen; nicht in Duellen.
+Offen: welche Modi, Effekte für Waffen, Preise, Rezept. Luca: „erstmal verschieben“.
+
 ## Casino auch im SMP (13.12.2026, später)
 Luca: „das Casino soll es auch in SMP geben. Es soll kein Survival Only ding bleiben die Konten von Survival und SMP
 teilen sich nicht. aber nur konten.“ Also: Casino im SMP spielbar, **Chip-Konten je Modus getrennt** (Survival und SMP
