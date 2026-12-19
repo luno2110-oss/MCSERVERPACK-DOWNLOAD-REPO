@@ -269,6 +269,11 @@ jobs:
             echo "kubytest zeige Kamera $m" >&3; sleep 3; shot "42_shop_${m/:/_}"; sleep 1.1; shot "42_shop_${m/:/_}_b"
             xdotool key Escape 2>/dev/null || true; sleep 1.5
           done
+          # weitere Menüs mit eigenem Aufbau (19.12.2026, Wunsch: Bilder echter Menüs außer Pause/HUD): öffnen per Befehl
+          for m in kits homes spawner battlepass daily playtime erfolge cosmetics settings stats; do
+            echo "kubytest zeige Kamera $m" >&3; sleep 3.5; shot "44_menue_$m"
+            xdotool key Escape 2>/dev/null || true; sleep 1.5
+          done
           # Pause-Menü (Esc) mit KUBY-Logo über den Knöpfen und Discord-Banner darunter (Referenz 07.12.)
           xdotool key Escape 2>/dev/null || true; sleep 2; shot "43_pausemenue"
           xdotool key Escape 2>/dev/null || true; sleep 1.5
