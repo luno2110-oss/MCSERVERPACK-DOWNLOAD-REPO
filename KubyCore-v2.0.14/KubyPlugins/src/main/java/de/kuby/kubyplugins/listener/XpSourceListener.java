@@ -40,6 +40,36 @@ public final class XpSourceListener implements Listener {
     public XpSourceListener(KubyPlugins plugin) {
         this.plugin = plugin;
         this.placedKey = new NamespacedKey(plugin, "placed_xp_blocks");
+        adoptNewDefaults();
+    }
+
+    /**
+     * 19.12.2026 (Tester: XP zu schwer): Die config.yml auf dem Server hat noch die alten, kleinen Werte. Einmal die
+     * Werte aus der mitgelieferten config übernehmen (anti-farm bleibt), danach gelten wieder die Werte der Datei.
+     */
+    private void adoptNewDefaults() {
+        var cfg = plugin.getConfig();
+        if (cfg.getBoolean("xp-sources.stand-1912", false)) return;
+        var defs = cfg.getDefaults();
+        var src = defs == null ? null : defs.getConfigurationSection("xp-sources");
+        if (src == null) return;
+        boolean antiFarm = cfg.getBoolean("xp-sources.anti-farm", true);
+        cfg.set("xp-sources", null);
+        for (String key : src.getKeys(true)) {
+            if (src.isConfigurationSection(key)) continue;
+            cfg.set("xp-sources." + key, src.get(key));
+        }
+        cfg.set("xp-sources.anti-farm", antiFarm);
+        cfg.set("xp-sources.stand-1912", true);
+        plugin.saveConfig();
+        plugin.getLogger().info("XP-Quellen auf den Stand vom 19.12.2026 gebracht (mehr XP).");
+    }
+
+    /** XP für eine aktive Minute (PlaytimeService), nur in Modi mit XP. */
+    public static void activeMinute(KubyPlugins plugin, Player p) {
+        long v = plugin.getConfig().getLong("xp-sources.per-minute", 0);
+        if (v <= 0 || !plugin.modes().hasCurrency(p.getUniqueId(), "xp")) return;
+        plugin.stats().get(p.getUniqueId()).xp += Math.round(v * plugin.booster().xpMultiplier(p.getUniqueId()));
     }
 
     private long xpFor(Block b) {

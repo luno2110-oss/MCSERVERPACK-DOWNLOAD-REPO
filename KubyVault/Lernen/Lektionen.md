@@ -142,3 +142,8 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - 19.12.2026 – Ertrag senken: Nur den Ankaufspreis im eigenen System zu senken reicht nicht, wenn man die Items einsammeln und im
   normalen Verkaufs-Shop verkaufen kann. Lösung: Items markieren (PDC) und im SellService denselben Faktor anwenden; die Markierung
   in `SellService.special` erlauben, sonst gelten die Items als unverkäuflich.
+
+- 19.12.2026 – Geänderte Standardwerte in config.yml kommen nicht auf den Server: `saveDefaultConfig` behält die alte
+  Datei, und `getLong(pfad, 0)` mit eigenem Ersatzwert schaut nicht in die mitgelieferten Standardwerte. Für eine
+  Balance-Änderung die Werte einmal aus `getConfig().getDefaults()` übernehmen und einen Merker setzen. Dasselbe gilt
+  für Kits (eigene Datei kits-config.yml).

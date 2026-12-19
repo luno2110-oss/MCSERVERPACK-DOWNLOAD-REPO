@@ -1374,56 +1374,60 @@ luckperms:
 
 # rank: ab welchem Rang ein Kit erlaubt ist (leer = alle). Höhere Ränge dürfen auch niedrigere Kits.
 # modus: in welchen Modi das Kit zu sehen ist (leer = alle). Im Spiel bearbeiten: /kits bearbeiten.
+# 19.12.2026: Mitglied, VIP und Ultimate (SMP) deutlich schwächer und nur noch einmal am Tag (Tester: zu stark);
+# bestehende Server bekommen sie einmal ersetzt (Merker kits-balance-1912 in kits-config.yml).
 # v2.07: VIP bis Legend gefüllt, Starter-Kits für Survival und Skyblock, Rang-Kits für Platin bis Netherit (Survival).
 # Bestehende Server: leere Kits werden einmal aus dieser Liste gefüllt, fehlende ergänzt, bearbeitete bleiben.
 kits:
   "1":
     name: "Mitglied"
-    icon: IRON_CHESTPLATE
+    icon: STONE_PICKAXE
     modus: smp
-    cooldown-minutes: 30
+    cooldown-minutes: 1440
     items:
-      - "IRON_HELMET:1:PROTECTION=2"
-      - "IRON_CHESTPLATE:1:PROTECTION=2"
-      - "IRON_LEGGINGS:1:PROTECTION=2"
-      - "IRON_BOOTS:1:PROTECTION=2"
-      - "IRON_SWORD:1:SHARPNESS=2"
-      - "IRON_PICKAXE:1:EFFICIENCY=2"
+      - "LEATHER_HELMET:1"
+      - "LEATHER_CHESTPLATE:1"
+      - "LEATHER_LEGGINGS:1"
+      - "LEATHER_BOOTS:1"
+      - "STONE_SWORD:1"
+      - "STONE_PICKAXE:1"
+      - "STONE_AXE:1"
       - "BREAD:16"
+      - "TORCH:16"
   "2":
     rank: vip
     name: "VIP"
-    icon: LEATHER_CHESTPLATE
+    icon: CHAINMAIL_CHESTPLATE
     modus: smp
-    cooldown-minutes: 60
+    cooldown-minutes: 1440
     items:
-      - "IRON_HELMET:1:PROTECTION=3,UNBREAKING=2"
-      - "IRON_CHESTPLATE:1:PROTECTION=3,UNBREAKING=2"
-      - "IRON_LEGGINGS:1:PROTECTION=3,UNBREAKING=2"
-      - "IRON_BOOTS:1:PROTECTION=3,UNBREAKING=2"
-      - "IRON_SWORD:1:SHARPNESS=3,UNBREAKING=2"
-      - "IRON_PICKAXE:1:EFFICIENCY=3,UNBREAKING=2"
-      - "IRON_AXE:1:EFFICIENCY=3"
-      - "GOLDEN_APPLE:2"
-      - "COOKED_BEEF:32"
+      - "CHAINMAIL_HELMET:1"
+      - "CHAINMAIL_CHESTPLATE:1"
+      - "CHAINMAIL_LEGGINGS:1"
+      - "CHAINMAIL_BOOTS:1"
+      - "IRON_SWORD:1"
+      - "IRON_PICKAXE:1"
+      - "STONE_AXE:1"
+      - "COOKED_BEEF:16"
+      - "TORCH:32"
   "3":
     rank: ultimate
     name: "Ultimate"
-    icon: DIAMOND_CHESTPLATE
+    icon: IRON_CHESTPLATE
     modus: smp
-    cooldown-minutes: 120
+    cooldown-minutes: 1440
     items:
-      - "DIAMOND_HELMET:1:PROTECTION=2,UNBREAKING=2"
-      - "IRON_CHESTPLATE:1:PROTECTION=4,UNBREAKING=3"
-      - "IRON_LEGGINGS:1:PROTECTION=4,UNBREAKING=3"
-      - "DIAMOND_BOOTS:1:PROTECTION=2,FEATHER_FALLING=2"
-      - "DIAMOND_SWORD:1:SHARPNESS=2,UNBREAKING=2"
-      - "DIAMOND_PICKAXE:1:EFFICIENCY=2,UNBREAKING=2"
-      - "BOW:1:POWER=2"
-      - "ARROW:32"
-      - "GOLDEN_APPLE:4"
-      - "COOKED_BEEF:32"
-      - "EXPERIENCE_BOTTLE:16"
+      - "IRON_HELMET:1"
+      - "IRON_CHESTPLATE:1"
+      - "IRON_LEGGINGS:1"
+      - "IRON_BOOTS:1"
+      - "IRON_SWORD:1:SHARPNESS=1"
+      - "IRON_PICKAXE:1:EFFICIENCY=1"
+      - "IRON_AXE:1"
+      - "BOW:1"
+      - "ARROW:16"
+      - "COOKED_BEEF:24"
+      - "GOLDEN_APPLE:1"
   "4":
     rank: warrior
     name: "Warrior"
@@ -2046,29 +2050,64 @@ keys:
 
 xp-sources:
   # Keine XP für selbst gesetzte Erze (auch nach Neustart und Kolben) und für Mobs aus Spawnern/Spawn-Eiern.
+  # 19.12.2026: etwa dreimal so viel und mehr Quellen (Tester: XP zu schwer). Bestehende Server bekommen diese Werte
+  # einmal beim Start (Merker stand-1912), danach gelten wieder die Werte aus dieser Datei.
   anti-farm: true
+  per-minute: 10              # XP pro aktiver Minute in SMP und Skyblock (wer 5 Minuten stillsteht, bekommt nichts)
   blocks:
-    DIAMOND_ORE: 15
-    DEEPSLATE_DIAMOND_ORE: 15
-    ANCIENT_DEBRIS: 25
-    EMERALD_ORE: 12
-    DEEPSLATE_EMERALD_ORE: 12
-    GOLD_ORE: 5
-    IRON_ORE: 2
-    COAL_ORE: 1
-    REDSTONE_ORE: 2
-    LAPIS_ORE: 3
-    NETHER_QUARTZ_ORE: 2
+    DIAMOND_ORE: 40
+    DEEPSLATE_DIAMOND_ORE: 40
+    ANCIENT_DEBRIS: 75
+    EMERALD_ORE: 35
+    DEEPSLATE_EMERALD_ORE: 35
+    GOLD_ORE: 12
+    DEEPSLATE_GOLD_ORE: 12
+    NETHER_GOLD_ORE: 4
+    IRON_ORE: 6
+    DEEPSLATE_IRON_ORE: 6
+    COPPER_ORE: 3
+    DEEPSLATE_COPPER_ORE: 3
+    COAL_ORE: 3
+    DEEPSLATE_COAL_ORE: 3
+    REDSTONE_ORE: 5
+    DEEPSLATE_REDSTONE_ORE: 5
+    LAPIS_ORE: 8
+    DEEPSLATE_LAPIS_ORE: 8
+    NETHER_QUARTZ_ORE: 5
   mobs:
-    ZOMBIE: 1
-    SKELETON: 1
-    CREEPER: 2
-    ENDERMAN: 5
-    WITHER_SKELETON: 4
-    BLAZE: 3
-    WITHER: 500
-    ENDER_DRAGON: 1000
-  fish: 3
+    ZOMBIE: 4
+    HUSK: 4
+    DROWNED: 4
+    ZOMBIE_VILLAGER: 4
+    SKELETON: 4
+    STRAY: 4
+    BOGGED: 4
+    SPIDER: 4
+    CAVE_SPIDER: 4
+    CREEPER: 6
+    SLIME: 2
+    MAGMA_CUBE: 2
+    SILVERFISH: 1
+    WITCH: 10
+    PILLAGER: 8
+    VINDICATOR: 12
+    EVOKER: 30
+    RAVAGER: 40
+    PHANTOM: 8
+    ENDERMAN: 12
+    WITHER_SKELETON: 12
+    BLAZE: 10
+    GHAST: 15
+    HOGLIN: 8
+    PIGLIN_BRUTE: 20
+    GUARDIAN: 10
+    ELDER_GUARDIAN: 200
+    SHULKER: 10
+    BREEZE: 15
+    WARDEN: 300
+    WITHER: 1000
+    ENDER_DRAGON: 2000
+  fish: 8
 
 teleport:
   default-particle: PORTAL

@@ -27,3 +27,8 @@ Zurück: [[🏠 Start]] · Wunsch: [[Offene Wünsche#Ränge, die nicht verkauft 
 - LuckPerms-Anbindung ungetestet mit echtem LuckPerms. Offen: Lucas Frage zu nicht verkauften Rängen.
 
 Verwandt: [[Admin]] · [[Shops und Währungen]]
+
+## Kits abgeschwächt (19.12.2026)
+Tester: Starter- und kleine Rang-Kits zu stark. SMP-Kits jetzt einmal am Tag: Mitglied = Lederrüstung + Steinwerkzeug,
+VIP = Kettenrüstung + Eisenschwert/-spitzhacke, Ultimate = Eisenrüstung ohne Verzauberung, Schärfe/Effizienz 1, Bogen,
+1 Goldapfel. Warrior und Legend unverändert. Bestehende Server: einmal ersetzt (`kits-balance-1912` in kits-config.yml).

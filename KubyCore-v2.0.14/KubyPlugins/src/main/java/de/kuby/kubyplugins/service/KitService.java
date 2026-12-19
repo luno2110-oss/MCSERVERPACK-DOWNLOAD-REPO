@@ -130,6 +130,36 @@ public final class KitService implements ModeData {
         }
         kitsV207 = yml.getBoolean("kits-v207", false);
         if (!kitsV207) fillFromConfig();
+        kitsBalance1912 = yml.getBoolean("kits-balance-1912", false);
+        if (!kitsBalance1912) balance1912();
+    }
+
+    private boolean kitsBalance1912 = true;
+
+    /**
+     * 19.12.2026 (Tester: Starter- und kleine Rang-Kits zu stark): Mitglied, VIP und Ultimate einmal durch die neuen
+     * Kits aus der mitgelieferten config ersetzen (Items und Abklingzeit; Name, Rang und Modus bleiben).
+     */
+    private void balance1912() {
+        var defs = plugin.getConfig().getDefaults();
+        ConfigurationSection cfg = defs == null ? null : defs.getConfigurationSection("kits");
+        int changed = 0;
+        if (cfg != null) {
+            for (String id : List.of("1", "2", "3")) {
+                Kit c = read(id, cfg.getConfigurationSection(id));
+                Kit old = defs(id);
+                if (c == null || c.items().isEmpty() || old == null) continue;
+                this.defs.put(id, new Kit(id, old.name(), c.icon(), c.cooldownMinutes(), c.items(), old.rank(), old.modes()));
+                changed++;
+            }
+        }
+        if (changed > 0) plugin.getLogger().info("Kits: " + changed + " kleine Kits abgeschwächt (19.12.2026)");
+        kitsBalance1912 = true;
+        saveDefs();
+    }
+
+    private Kit defs(String id) {
+        return defs.get(id);
     }
 
     /**
@@ -195,6 +225,7 @@ public final class KitService implements ModeData {
                 "rank: ab welchem Rang (leer = alle; vip, ultimate, warrior, legend oder platin, diamant, smaragd, netherit)",
                 "modus: in welchen Modi das Kit zu sehen ist (leer = alle; survival, smp, skyblock, mit Komma getrennt)"));
         if (kitsV207) out.set("kits-v207", true);
+        if (kitsBalance1912) out.set("kits-balance-1912", true);
         for (Kit k : defs.values()) {
             String b = "kits." + k.id() + ".";
             out.set(b + "name", k.name());

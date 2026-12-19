@@ -32,3 +32,8 @@ Zurück: [[Welten und Modi]]
 - Stand: Test im Spiel offen (Beta-Checkliste: Kampf, Duell, Turnier, Kopfgeld, Versicherung, Trophäen, Handel).
 
 Verwandt: [[Battlepass und Skypass]] · [[Shops und Währungen]]
+
+## XP-Quellen erhöht (19.12.2026)
+Tester: XP zu schwer. `xp-sources` etwa x3 (Diamant 40, Eisen 6, Zombie 4, Enderman 12 …), fehlende Quellen ergänzt
+(Deepslate-Erze, Kupfer, Spinnen, Plünderer, Warden …), dazu 10 XP pro aktiver Minute (`xp-sources.per-minute`, gilt
+auch in Skyblock). Bestehende Server übernehmen die Werte einmal (Merker `xp-sources.stand-1912`).

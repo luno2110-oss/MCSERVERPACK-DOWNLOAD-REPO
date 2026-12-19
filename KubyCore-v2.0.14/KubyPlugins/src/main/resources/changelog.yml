@@ -13,6 +13,21 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-19e"
+    datum: "19.12.2026"
+    titel: "Mehr XP, faire Kits"
+    abschnitte:
+      - name: "XP (SMP und Skyblock)"
+        farbe: gold
+        punkte:
+          - "Erze und Mobs geben etwa dreimal so viel XP"
+          - "Neu: Deepslate-Erze, Kupfer, Spinnen, Plünderer und mehr"
+          - "Jede aktive Minute bringt 10 XP"
+      - name: "Kits (SMP)"
+        farbe: gruen
+        punkte:
+          - "Mitglied, VIP und Ultimate sind schwächer"
+          - "Diese Kits gibt es jetzt einmal am Tag"
   - id: "2026-12-19d"
     datum: "19.12.2026"
     titel: "Spawner: Limit, Filter, Trichter"
