@@ -35,18 +35,17 @@ versionen:
       - name: "Neu"
         farbe: gold
         punkte:
-          - "„Alle aufwerten“ in /spawner: jeder Spawner eine Stufe, die günstigsten zuerst"
-          - "Filter: Drops an- und ausschalten, ausgeschaltete kommen nicht ins Lager"
-          - "Trichter unter dem Spawner holt Items aus dem Lager (im Menü einschalten)"
-          - "Klick auf ein Feld im Lager nimmt genau diese Items ins Inventar"
+          - "„Alle aufwerten“: jeder Spawner eine Stufe"
+          - "Filter: Drops an- und ausschalten"
+          - "Trichter unter dem Spawner (im Menü einschalten)"
+          - "Klick auf ein Lager-Feld nimmt diese Items"
           - "ESC führt im Spawner-Menü einen Schritt zurück"
       - name: "Geändert"
         farbe: rot
         punkte:
-          - "Höchstens 7 normale und 3 veredelte Spawner (ein Stapel zählt als einer)"
+          - "Höchstens 7 normale und 3 veredelte Spawner"
           - "Mehr Plätze mit Rang: VIP +2/+1, Ultimate +3/+1, Warrior +4/+2, Legend +6/+3"
-          - "Spawner-Items bringen beim Verkauf nur noch ein Viertel, auch im Shop"
-          - "Spawner, die du schon hast, bleiben alle stehen"
+          - "Spawner-Items bringen beim Verkauf ein Viertel"
   - id: "2026-12-19c"
     datum: "19.12.2026"
     titel: "Homes, Team und mehr"
