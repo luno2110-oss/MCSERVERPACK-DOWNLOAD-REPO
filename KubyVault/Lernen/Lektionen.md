@@ -156,3 +156,5 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   umsetzen (Ankündigung, nur für einen Spieler sichtbare Figuren, Wiederherstellen statt Zerstören).
   Fremde Bauwerke aus Maps nie ins öffentliche Repo, sondern privat liefern.
 - 20.12.2026 – Bossschaden gegen volle Diamant-Rüstung mit Schutz IV kommt nur zu etwa 13 % an (Rüstung ~65 %, Schutz 64 %). Statt Faktoren hochzudrehen, Schaden als Magie (DamageSource INDIRECT_MAGIC mit Verursacher) austeilen: geht durch die Rüstung, Schutz wirkt noch.
+- 20.12.2026 – Boss-Halle erst als Truhen-Menü (GuiMenu) gebaut, obwohl es für Spieler mit Pack eigene Fenster gibt (Canvas + UiDialog, Vorlagen `SmpScreens`, `TopListScreen`). Luca: „Die GUI soll einer unserer Custom GUIS sein.“ Neue Menüs gleich als Canvas bauen, die Truhe nur als Rückfall (`uiPack().active(p)` prüfen).
+- 20.12.2026 – „Nach jedem Sieg“ im Bosskampf meint die Stufensiege im Kampf (falscher Sieg, Rage-Wandel), nicht das Ende: nach dem Ende gibt es kein Kit mehr. Kit-Items immer mit der Marke boss_kit erzeugen (`BossKit.kit`), sonst gelten sie als eigene Sachen.

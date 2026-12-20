@@ -81,4 +81,4 @@ Klick-Beitreten, Gastgeber startet). Werte je Stufe in `boss/Schwierigkeit.java`
 `plugins/KubySMP/boss/statistik.yml`. Ab Schwer folgt nach der Blut-Phase **Herobrine Rage** (Flammenstufe, Drachen- und
 Enderschwert, viele Teleport-Angriffe, Durch-Dash mit sofortigem Totem-Pop, Wandsprünge, Umkreisung, Ultimates
 Enderbruch und Tausend Hiebe). Unmöglich beginnt direkt in der Blut-Phase mit Wither-/Wächter-Wache. Luca will, dass
-Herobrine in der Rage „richtig Druck macht“: wenig Pausen, jeder Spieler wird aktiv angegriffen.
+Herobrine in der Rage „richtig Druck macht“: wenig Pausen, jeder Spieler wird aktiv angegriffen. Ausgleich: „Geschenk der Götter“ nach jedem Stufensieg (5 Totems, je 1 Trank, Goldäpfel auf 32 wenn unter 10, volle Heilung), ab Rage Netherite statt Diamant (`BossKit.geschenk`).

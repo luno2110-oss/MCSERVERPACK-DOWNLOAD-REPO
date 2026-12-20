@@ -34,8 +34,8 @@ versionen:
         punkte:
           - "Neue Flammen-Stufe ab Schwer"
           - "Drachen- und Enderschwert, Klone, Wandsprünge"
-          - "Dash durch dich: das Totem platzt sofort"
-          - "Ultimates: Enderbruch und Tausend Hiebe"
+          - "Totem-Pop-Dash, Enderbruch, Tausend Hiebe"
+          - "Geschenk der Götter: Nachschub, ab Rage Netherite"
       - name: "Für Admins"
         farbe: grau
         admin: true

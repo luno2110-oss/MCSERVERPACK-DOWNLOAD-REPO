@@ -1146,6 +1146,9 @@ public final class Herobrine {
             p.removePotionEffect(PotionEffectType.INVISIBILITY);
         }
         rotScannen();
+        spaeter(90, () -> {                     // Geschenk der Götter nach dem Sieg-Titel (Luca 20.12.2026)
+            for (Player p : arena.teilnehmer()) if (!p.isDead()) arena.kit().geschenk(p, false);
+        });
         // Held: wer in Phase 1 den letzten Treffer gesetzt hat, bekommt die Beute (Luca 20.12.2026).
         // Andere können sie ihm per PvP abnehmen; wer sie nach dem Sieg trägt, behält sie.
         beuteHammer = !arena.hammerVergeben() && stufe != Schwierigkeit.LEICHT;   // Götterhammer nicht auf Leicht
@@ -1661,6 +1664,10 @@ public final class Herobrine {
                     mm.deserialize("<gray>Jetzt wird es ernst."), Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofSeconds(1))));
             p.playSound(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, SoundCategory.MASTER, 1f, 0.5f);
         }
+        // Geschenk der Götter mit Netherite, kurz nach dem Rage-Titel (Luca 20.12.2026)
+        spaeter(70, () -> {
+            for (Player p : arena.teilnehmer()) if (!p.isDead()) arena.kit().geschenk(p, true);
+        });
         new BukkitRunnable() {
             int i = 0;
 

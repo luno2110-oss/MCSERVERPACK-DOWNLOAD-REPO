@@ -176,4 +176,96 @@ public final class BossKit {
         it.setItemMeta(m);
         return it;
     }
+
+    /**
+     * Nachschub nach jedem Stufensieg über Herobrine (Luca 20.12.2026): 5 Totems, von jedem Trank 1, komplett geheilt,
+     * Goldäpfel unter 10 wieder auf 32. Was nicht mehr ins Inventar passt, fällt weg (Kit-Items liegen nie am Boden).
+     */
+    public void nachschub(Player p) {
+        var inv = p.getInventory();
+        int aepfel = 0;
+        for (ItemStack it : inv.getContents()) if (it != null && it.getType() == Material.GOLDEN_APPLE && istKit(it)) aepfel += it.getAmount();
+        List<ItemStack> neu = new ArrayList<>();
+        for (int i = 0; i < 5; i++) neu.add(kit(Material.TOTEM_OF_UNDYING));
+        neu.add(trank(PotionType.STRONG_HEALING));
+        neu.add(trank(PotionType.STRONG_STRENGTH));
+        neu.add(trank(PotionType.STRONG_SWIFTNESS));
+        if (aepfel < 10) neu.add(menge(kit(Material.GOLDEN_APPLE), 32 - aepfel));
+        // Totem zuerst in die leere Nebenhand
+        ItemStack off = inv.getItemInOffHand();
+        if (off == null || off.getType().isAir()) inv.setItemInOffHand(neu.remove(0));
+        inv.addItem(neu.toArray(new ItemStack[0]));
+        var max = p.getAttribute(Attribute.MAX_HEALTH);
+        if (max != null) p.setHealth(max.getValue());
+        p.setFoodLevel(20);
+        p.setSaturation(20);
+        p.setFireTicks(0);
+        for (org.bukkit.potion.PotionEffectType t : new org.bukkit.potion.PotionEffectType[]{org.bukkit.potion.PotionEffectType.WITHER,
+                org.bukkit.potion.PotionEffectType.POISON, org.bukkit.potion.PotionEffectType.WEAKNESS, org.bukkit.potion.PotionEffectType.SLOWNESS,
+                org.bukkit.potion.PotionEffectType.BLINDNESS, org.bukkit.potion.PotionEffectType.DARKNESS, org.bukkit.potion.PotionEffectType.MINING_FATIGUE})
+            p.removePotionEffect(t);
+    }
+
+    /** Ab der Rage: Diamant-Rüstung, Schwert und Axt des Kits werden Netherite, Verzauberungen bleiben (Luca 20.12.2026). */
+    public boolean netherit(Player p) {
+        var inv = p.getInventory();
+        ItemStack[] alle = inv.getContents();
+        boolean geaendert = false;
+        for (int i = 0; i < alle.length; i++) {
+            ItemStack it = alle[i];
+            if (it == null || !istKit(it) || !it.getType().name().startsWith("DIAMOND_")) continue;
+            Material n = Material.matchMaterial(it.getType().name().replace("DIAMOND_", "NETHERITE_"));
+            if (n == null) continue;
+            alle[i] = it.withType(n);
+            geaendert = true;
+        }
+        if (!geaendert) return false;
+        inv.setContents(alle);
+        return true;
+    }
+
+    /**
+     * „Geschenk der Götter“ (Luca 20.12.2026): nach jedem Stufensieg Nachschub und volle Heilung, ab der Rage dazu
+     * Netherite. Goldener Lichtstrahl vom Himmel, Funkeln, Titel und ein heller Glockenklang.
+     */
+    public void geschenk(Player p, boolean rage) {
+        nachschub(p);
+        boolean neth = rage && netherit(p);
+        var mm = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
+        p.showTitle(net.kyori.adventure.title.Title.title(mm.deserialize("<gradient:#FFF6B0:#F8D35A:#E0A040><b>✦ Geschenk der Götter ✦</b></gradient>"),
+                mm.deserialize(neth ? "<#FFE9A0>Deine Rüstung wird zu <white>Netherite</white> geschmiedet" : "<#FFE9A0>Geheilt und neu ausgerüstet"),
+                net.kyori.adventure.title.Title.Times.times(java.time.Duration.ofMillis(300), java.time.Duration.ofMillis(2500), java.time.Duration.ofMillis(800))));
+        p.sendMessage(mm.deserialize("<gradient:#FFF6B0:#E0A040>✦ Geschenk der Götter:</gradient> <white>5 Totems, je 1 Trank, "
+                + "Goldäpfel aufgefüllt, volle Heilung" + (neth ? ", <#FF7A1A>Netherite-Rüstung, -Schwert und -Axt" : "") + "<white>."));
+        p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_BEACON_ACTIVATE, 1f, 1.4f);
+        p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_AMETHYST_BLOCK_RESONATE, 1f, 1.2f);
+        p.playSound(p.getLocation(), org.bukkit.Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.6f);
+        if (neth) p.playSound(p.getLocation(), org.bukkit.Sound.BLOCK_SMITHING_TABLE_USE, 1f, 0.8f);
+        org.bukkit.Particle.DustOptions gold = new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(0xF8D35A), 1.6f);
+        org.bukkit.Particle.DustOptions hell = new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(0xFFF6B0), 1.2f);
+        new org.bukkit.scheduler.BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (!p.isOnline() || t++ > 30) {
+                    cancel();
+                    return;
+                }
+                org.bukkit.Location l = p.getLocation();
+                var w = l.getWorld();
+                // Lichtsäule vom Himmel, die sich auf den Spieler senkt
+                for (double y = 0; y < 14; y += 0.5) {
+                    if (y > 14 - t * 0.8) w.spawnParticle(org.bukkit.Particle.DUST, l.clone().add(0, y, 0), 1, 0.12, 0, 0.12, 0, y % 1 == 0 ? gold : hell);
+                }
+                double a = t * 0.5;
+                for (int k = 0; k < 3; k++) {
+                    double b = a + k * Math.PI * 2 / 3, r = 1.2 - t * 0.02;
+                    w.spawnParticle(org.bukkit.Particle.END_ROD, l.clone().add(Math.cos(b) * r, 0.2 + t * 0.07, Math.sin(b) * r), 1, 0, 0, 0, 0);
+                }
+                if (t % 6 == 0) w.spawnParticle(org.bukkit.Particle.TOTEM_OF_UNDYING, l.clone().add(0, 1, 0), 12, 0.4, 0.6, 0.4, 0.25);
+                if (t == 30) w.spawnParticle(org.bukkit.Particle.END_ROD, l.clone().add(0, 1, 0), 40, 0.3, 0.5, 0.3, 0.2);
+            }
+        }.runTaskTimer(arena.plugin(), 0L, 1L);
+    }
 }
