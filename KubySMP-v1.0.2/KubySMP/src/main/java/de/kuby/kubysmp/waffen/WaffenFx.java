@@ -126,6 +126,82 @@ final class WaffenFx {
         }
     }
 
+    private final java.util.Map<Location, BlockData> loecher = new java.util.HashMap<>();
+
+    /**
+     * Echte Blöcke aus der Umgebung reißen (Luca 20.12.: „Blöcke aus der Umgebung“): Sie verschwinden aus dem Boden,
+     * fliegen weg und kommen nach 30 Sekunden zurück (kein dauerhaftes Griefing). Kisten, Bedrock, Flüssigkeiten bleiben.
+     */
+    void reissen(Location mitte, double radius, int tiefe, double kraft, int max) {
+        World world = mitte.getWorld();
+        ThreadLocalRandom rnd = ThreadLocalRandom.current();
+        List<Block> alle = new ArrayList<>();
+        int r = (int) Math.ceil(radius);
+        for (int dx = -r; dx <= r; dx++)
+            for (int dz = -r; dz <= r; dz++) {
+                double d2 = dx * dx + dz * dz;
+                if (d2 > radius * radius) continue;
+                Block top = boden(mitte.clone().add(dx, 0, dz));
+                if (top == null) continue;
+                // in der Mitte tiefer
+                int t = Math.max(1, (int) Math.round(tiefe * (1 - Math.sqrt(d2) / (radius + 0.5))));
+                for (int i = 0; i < t; i++) {
+                    Block b = top.getRelative(0, -i, 0);
+                    if (!reissbar(b)) break;
+                    alle.add(b);
+                }
+            }
+        java.util.Collections.shuffle(alle);
+        int n = 0;
+        for (Block b : alle) {
+            if (n++ >= max) break;
+            BlockData data = b.getBlockData();
+            Location key = b.getLocation();
+            loecher.putIfAbsent(key, data);
+            b.setType(Material.AIR, false);
+            if (rnd.nextInt(3) == 0) world.spawnParticle(Particle.BLOCK, key.clone().add(0.5, 0.5, 0.5), 10, 0.3, 0.3, 0.3, 0, data, true);
+            FallingBlock fb = world.spawn(key.clone().add(0.5, 0.6, 0.5), FallingBlock.class, f -> {
+                f.setBlockData(data);
+                f.setDropItem(false);
+                f.setHurtEntities(false);
+                f.setCancelDrop(true);
+                f.setPersistent(false);
+                f.getPersistentDataContainer().set(w.keyFx, PersistentDataType.BYTE, (byte) 1);
+            });
+            Vector out = key.toVector().add(new Vector(0.5, 0, 0.5)).subtract(mitte.toVector()).setY(0);
+            if (out.lengthSquared() < 1e-3) out = new Vector(rnd.nextDouble(-1, 1), 0, rnd.nextDouble(-1, 1));
+            out.normalize().multiply(kraft * rnd.nextDouble(0.3, 0.75));
+            fb.setVelocity(out.setY(kraft * rnd.nextDouble(0.7, 1.25)));
+            w.plugin().getServer().getScheduler().runTaskLater(w.plugin(), () -> {
+                if (fb.isValid()) fb.remove();
+            }, 80L);
+            w.plugin().getServer().getScheduler().runTaskLater(w.plugin(), () -> zurueck(key), 600L + rnd.nextInt(60));
+        }
+    }
+
+    private static boolean reissbar(Block b) {
+        Material m = b.getType();
+        if (!m.isSolid() || m == Material.BEDROCK || m == Material.BARRIER || m == Material.END_PORTAL_FRAME
+                || m == Material.REINFORCED_DEEPSLATE || m == Material.SPAWNER) return false;
+        return !(b.getState() instanceof org.bukkit.block.TileState);
+    }
+
+    private void zurueck(Location key) {
+        BlockData data = loecher.remove(key);
+        if (data == null) return;
+        Block b = key.getBlock();
+        if (b.getType().isAir() || !b.getType().isSolid()) {
+            b.setBlockData(data, false);
+            if (ThreadLocalRandom.current().nextInt(4) == 0)
+                key.getWorld().spawnParticle(Particle.BLOCK, key.clone().add(0.5, 0.5, 0.5), 4, 0.3, 0.3, 0.3, 0, data, true);
+        }
+    }
+
+    /** Beim Ausschalten alle Löcher sofort schließen. */
+    void allesZurueck() {
+        for (Location k : new ArrayList<>(loecher.keySet())) zurueck(k);
+    }
+
     /** Oberster fester Block an dieser Stelle (höchstens 4 Blöcke unter dem Punkt), ohne Kisten und Bedrock. */
     static Block boden(Location at) {
         Block b = at.getBlock();

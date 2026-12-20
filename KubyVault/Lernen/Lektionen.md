@@ -147,3 +147,5 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   Datei, und `getLong(pfad, 0)` mit eigenem Ersatzwert schaut nicht in die mitgelieferten Standardwerte. Für eine
   Balance-Änderung die Werte einmal aus `getConfig().getDefaults()` übernehmen und einen Merker setzen. Dasselbe gilt
   für Kits (eigene Datei kits-config.yml).
+- 20.12.2026 – Fähigkeiten, die nur Spieler und Monster treffen, wirken beim Testen „kaputt“ (Luca testet allein an Tieren).
+  Kampf-Fähigkeiten treffen alle Mobs; zum Testen braucht es einen Admin-Weg ohne Abklingzeit und Bedingungen.

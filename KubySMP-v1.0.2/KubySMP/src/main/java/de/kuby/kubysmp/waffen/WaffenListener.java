@@ -59,15 +59,16 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * Wirkung der legendären Waffen im SMP (Luca 20.12.2026). Werte (Schaden in Halbherzen vor Rüstung, Abklingzeit):
  * <pre>
- * Drachenklinge  Swipe of Doom    Rechtsklick                 7 Schaden, Bogen 140°, 5 Blöcke, 2 s Feuer      10 s
+ * Drachenklinge  Swipe of Doom    Rechtsklick                 3 Schwünge je 4 Schaden, Bogen 140°, 5 Blöcke, Feuer   12 s
  *                Dark Punisher    Schleichen + Rechtsklick    1,2 s Aufladen, 2 Ziele (14 Blöcke), je 3 Blitze à 3   30 s
  *                Endless Swings   F, nach 12 Kills            10 s: Schwung-Spuren 4, Wurf-Sichel 6 + Drain 2  Ladung
  *                Last Punish      Tod des Besitzers           5 s Warnung, 8 s Welle bis 16 Blöcke, 3 + 0,5 je Kill (max 12) pro s
  *                Kill             +1 Herz (max 10), weg beim Tod
- * Götterhammer   God Slam         Rechtsklick                 Radius 5, 6 Schaden, Wurf in die Luft             18 s
- *                Super Jump       Schleichen 1,5 s, loslassen Sprung ~15 Blöcke nach 0,3 s                       12 s
- *                Thors Rage       Schleichen + Rechtsklick    8 s, 4 Blitzwellen (2 Ziele, 3 Schaden, Langsamkeit II,
- *                                                             Rüstung -30 %), +1,5 Reichweite; selbst: keine Rüstung, langsamer   40 s
+ * Götterhammer   God Slam         Rechtsklick                 Blitzring, Krater Radius 6 (8 Schaden), Erdspalte 14 Blöcke (6)   20 s
+ *                Super Jump       Schleichen 1,5 s, loslassen Sprung ~15 Blöcke, Landung = Himmelssturz (Radius 4, 6)   12 s
+ *                Thors Rage       Schleichen + Rechtsklick    8 s, alle 0,8 s Blitze auf bis zu 3 Ziele (4 Schaden, Langsamkeit II,
+ *                                                             Rüstung -30 %), +1,5 Reichweite; selbst: keine Rüstung, langsamer   45 s
+ * Blöcke werden echt aus dem Boden gerissen und kommen nach 30 s zurück. Admin-Modus: keine Abklingzeit, Ult immer.
  *                Passiv           Gegner in 16 Blöcken leuchten; in der Hand doppelter Fallschaden
  * Kraftschwert   Spiral Defence   Rechtsklick                 4 s Klingen-Sphäre, 2,5 Schaden alle 0,5 s, Rückstoß, Pfeile weg   20 s
  *                Passiv           erster Mace-Treffer eines Gegners (20 s) nur 25 %
@@ -85,6 +86,7 @@ public final class WaffenListener implements Listener {
     private final Map<UUID, Long> ultWurf = new HashMap<>();
     private final Map<UUID, Long> sneakStart = new HashMap<>();
     private final Set<UUID> rage = new HashSet<>();
+    private final Map<UUID, Long> sturz = new HashMap<>();
     private final Map<String, Long> maceTreffer = new HashMap<>();
     private final Set<UUID> laedt = new HashSet<>();
     private boolean faehigkeit;     // Schaden aus einer Fähigkeit (kein Passiv darauf)
@@ -117,6 +119,7 @@ public final class WaffenListener implements Listener {
 
     /** Abklingzeit prüfen und starten. Null = bereit, sonst Restsekunden. */
     private Integer cd(Player p, String was, int sekunden) {
+        if (w.admin(p)) return null;        // Admin-Modus: keine Abklingzeiten (zum Testen)
         String k = p.getUniqueId() + "|" + was;
         long rest = cooldowns.getOrDefault(k, 0L) - now();
         if (rest > 0) return (int) Math.ceil(rest / 1000.0);
@@ -139,7 +142,10 @@ public final class WaffenListener implements Listener {
             if (t.getGameMode() == GameMode.CREATIVE || t.getGameMode() == GameMode.SPECTATOR) return false;
             return w.aktiv(t);
         }
-        return e instanceof org.bukkit.entity.Monster;
+        // Mobs und Tiere ja, Dorfbewohner/Händler (oft NPCs), unverwundbare und eigene Haustiere nicht
+        if (e instanceof org.bukkit.entity.AbstractVillager || e.isInvulnerable()) return false;
+        if (e instanceof org.bukkit.entity.Tameable tm && owner.getUniqueId().equals(tm.getOwnerUniqueId())) return false;
+        return !(e instanceof org.bukkit.entity.Mob mob) || mob.hasAI();
     }
 
     private void treffen(Player owner, LivingEntity t, double schaden) {
@@ -419,7 +425,7 @@ public final class WaffenListener implements Listener {
         e.setCancelled(true);
         if (!w.aktiv(p)) return;
         if (ultBis.getOrDefault(p.getUniqueId(), 0L) > now()) return;
-        if (w.ult < Waffen.ULT_KILLS) {
+        if (w.ult < Waffen.ULT_KILLS && !w.admin(p)) {
             bar(p, "<gray>Endless Swings braucht " + Waffen.ULT_KILLS + " Kills (" + w.ult + "/" + Waffen.ULT_KILLS + ").");
             return;
         }
@@ -458,14 +464,26 @@ public final class WaffenListener implements Listener {
 
     // ---------- Drachenklinge ----------
 
+    /** Swipe of Doom: drei Schwünge hintereinander (Luca 20.12.), je 4 Schaden und 2 s Feuer. */
     private void swipeOfDoom(Player p) {
-        Integer r = cd(p, "swipe", 10);
+        Integer r = cd(p, "swipe", 12);
         if (r != null) {
             bar(p, "<gray>Swipe of Doom in " + r + " s");
             return;
         }
+        double[][] schwuenge = {{-18, 1}, {22, -1}, {62, 1}};    // Neigung, Richtung (links nach rechts / zurück)
+        for (int i = 0; i < 3; i++) {
+            double[] s = schwuenge[i];
+            later(i * 7L, () -> {
+                if (p.isOnline() && !p.isDead() && w.inHand(p) == Typ.DRACHENKLINGE) einSwipe(p, s[0], s[1] < 0);
+            });
+        }
+    }
+
+    private void einSwipe(Player p, double kipp, boolean rueckwaerts) {
         Location eye = p.getEyeLocation().subtract(0, 0.35, 0);
-        List<Location> punkte = WaffenFx.bogen(eye, 70, 1.0, 4.6, -18, 26);
+        List<Location> punkte = WaffenFx.bogen(eye, 70, 1.0, 4.6, kipp, 26);
+        if (rueckwaerts) java.util.Collections.reverse(punkte);
         ton(eye, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, 0.5f);
         ton(eye, Sound.ENTITY_BLAZE_SHOOT, 1f, 0.55f);
         ton(eye, Sound.ENTITY_WITHER_SHOOT, 0.5f, 0.6f);
@@ -484,7 +502,7 @@ public final class WaffenListener implements Listener {
             Vector to = e.getLocation().toVector().subtract(p.getLocation().toVector()).setY(0);
             if (to.lengthSquared() > 25 || (to.lengthSquared() > 0.5 && to.normalize().dot(dir) < Math.cos(Math.toRadians(72)))) continue;
             LivingEntity le = (LivingEntity) e;
-            treffen(p, le, 7);
+            treffen(p, le, 4);
             le.setFireTicks(Math.max(le.getFireTicks(), 40));
             WaffenFx.dust(le.getLocation().add(0, 1, 0), WaffenFx.BLUT, 2f, 8, 0.3);
         }
@@ -521,9 +539,10 @@ public final class WaffenListener implements Listener {
                 }
                 cancel();
                 laedt.remove(p.getUniqueId());
-                List<Player> ziele = new ArrayList<>();
-                for (Entity e : p.getNearbyEntities(14, 8, 14)) if (e instanceof Player t2 && feind(p, t2)) ziele.add(t2);
-                ziele.sort(Comparator.comparingDouble(z -> z.getLocation().distanceSquared(l)));
+                List<LivingEntity> ziele = new ArrayList<>();
+                for (Entity e : p.getNearbyEntities(14, 8, 14)) if (feind(p, e)) ziele.add((LivingEntity) e);
+                // Spieler zuerst, dann die nächsten Mobs
+                ziele.sort(Comparator.comparing((LivingEntity z) -> !(z instanceof Player)).thenComparingDouble(z -> z.getLocation().distanceSquared(l)));
                 if (ziele.size() > 2) ziele = ziele.subList(0, 2);
                 if (ziele.isEmpty()) {          // niemand da: die Blitze schlagen vor dem Spieler ein
                     Vector d = l.getDirection().setY(0).normalize();
@@ -533,9 +552,9 @@ public final class WaffenListener implements Listener {
                     }
                     return;
                 }
-                for (Player z : ziele)
+                for (LivingEntity z : ziele)
                     for (int i = 0; i < 3; i++) later(i * 6L, () -> {
-                        if (!z.isOnline() || z.isDead()) return;
+                        if (!z.isValid() || z.isDead()) return;
                         Location at = z.getLocation().add(ThreadLocalRandom.current().nextDouble(-0.8, 0.8), 0,
                                 ThreadLocalRandom.current().nextDouble(-0.8, 0.8));
                         blitzEinschlag(p, at, z);
@@ -544,9 +563,9 @@ public final class WaffenListener implements Listener {
         }.runTaskTimer(w.plugin(), 0L, 1L);
     }
 
-    private void blitzEinschlag(Player p, Location at, Player ziel) {
+    private void blitzEinschlag(Player p, Location at, LivingEntity ziel) {
         WaffenFx.roterBlitz(at);
-        fx.bloeckeFliegen(at, 2.2, 6, 0.9);
+        fx.reissen(at, 2.0, 2, 0.9, 12);
         ton(at, Sound.ENTITY_GENERIC_EXPLODE, 1f, 0.8f);
         if (ziel != null && feind(p, ziel)) treffen(p, ziel, 3);
     }
@@ -662,7 +681,7 @@ public final class WaffenListener implements Listener {
                         double rr = Math.max(0.5, r - ThreadLocalRandom.current().nextDouble(2));
                         Location at = mitte.clone().add(Math.cos(a) * rr, 0, Math.sin(a) * rr);
                         WaffenFx.roterBlitz(at);
-                        if (i == 0) fx.bloeckeFliegen(at, 1.5, 3, 1.1);
+                        if (i == 0) fx.reissen(at, 1.6, 2, 1.1, 6);
                     }
                     WaffenFx.ring(mitte, r, WaffenFx.ROT, 2f, 20 + (int) (r * 8));
                     if (t % 20 == 0) for (Player o : mitte.getWorld().getPlayers()) {
@@ -686,37 +705,99 @@ public final class WaffenListener implements Listener {
 
     // ---------- Götterhammer ----------
 
+    /**
+     * God Slam (Luca 20.12.: „mächtig genug, Berge zu spalten“): Hammer hebt sich, Blitz in den Träger, dann Einschlag
+     * mit Blitzring, echtem Krater (Radius 6) und einer Erdspalte 14 Blöcke in Blickrichtung. 8 Schaden im Kreis, 6 an
+     * der Spalte, Gegner fliegen hoch.
+     */
     private void godSlam(Player p) {
-        Integer r = cd(p, "slam", 18);
+        Integer r = cd(p, "slam", 20);
         if (r != null) {
             bar(p, "<gray>God Slam in " + r + " s");
             return;
         }
-        Location m = p.getLocation();
-        ton(m, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2f, 0.6f);
-        ton(m, Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.7f);
-        ton(m, Sound.ITEM_TRIDENT_THUNDER, 1f, 1.2f);
-        for (int s = 0; s < 6; s++) {
-            int ss = s;
-            later(s, () -> {
-                WaffenFx.ring(m, 0.8 + ss * 0.85, WaffenFx.DONNER, 1.8f, 24 + ss * 6);
-                WaffenFx.ring(m, 0.6 + ss * 0.85, WaffenFx.HELLGOLD, 1.2f, 16 + ss * 5);
+        Location start = p.getLocation();
+        ton(start, Sound.ITEM_TRIDENT_THUNDER, 1.5f, 0.6f);
+        ton(start, Sound.BLOCK_BEACON_POWER_SELECT, 1.2f, 1.6f);
+        // Aufladen: Funken sammeln sich am Hammer, ein Blitz fährt in den Träger
+        for (int i = 0; i < 8; i++) {
+            int ii = i;
+            later(i, () -> {
+                Location l = p.getLocation().add(0, 2.2, 0);
+                for (int k = 0; k < 4; k++) {
+                    double a = ii * 0.8 + k * Math.PI / 2;
+                    WaffenFx.dust(l.clone().add(Math.cos(a) * (1.8 - ii * 0.2), -ii * 0.1, Math.sin(a) * (1.8 - ii * 0.2)), WaffenFx.DONNER, 1.6f, 1, 0);
+                }
+                WaffenFx.p(l, Particle.ELECTRIC_SPARK, 6, 0.3, 0.1);
             });
         }
-        fx.bloeckeFliegen(m, 5, 22, 1.2);
-        WaffenFx.p(m.clone().add(0, 0.3, 0), Particle.EXPLOSION, 3, 1.5, 0);
-        for (Entity e : p.getNearbyEntities(5, 3, 5)) {
-            if (!feind(p, e) || e.getLocation().distanceSquared(m) > 25) continue;
-            treffen(p, (LivingEntity) e, 6);
-            Vector out = e.getLocation().toVector().subtract(m.toVector()).setY(0);
-            if (out.lengthSquared() < 0.01) out = new Vector(0.1, 0, 0);
-            e.setVelocity(out.normalize().multiply(1.1).setY(1.05));
-        }
+        later(8L, () -> {
+            if (!p.isOnline() || p.isDead()) return;
+            Location m = p.getLocation();
+            WaffenFx.goldBlitz(m);
+            ton(m, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 3f, 0.5f);
+            ton(m, Sound.ENTITY_GENERIC_EXPLODE, 2f, 0.6f);
+            ton(m, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 3f, 0.8f);
+            fx.reissen(m, 6, 3, 1.3, 90);
+            WaffenFx.p(m.clone().add(0, 0.3, 0), Particle.EXPLOSION_EMITTER, 1, 0, 0);
+            for (int s = 0; s < 8; s++) {
+                int ss = s;
+                later(s, () -> {
+                    WaffenFx.ring(m, 0.8 + ss * 0.8, WaffenFx.DONNER, 2f, 26 + ss * 7);
+                    WaffenFx.ring(m, 0.5 + ss * 0.8, WaffenFx.HELLGOLD, 1.4f, 18 + ss * 6);
+                });
+            }
+            // Blitzring: 8 Blitze laufen um den Krater
+            for (int i = 0; i < 8; i++) {
+                double a = Math.PI * 2 * i / 8;
+                Location at = m.clone().add(Math.cos(a) * 6, 0, Math.sin(a) * 6);
+                later(2L + i * 2L, () -> WaffenFx.goldBlitz(at));
+            }
+            Set<UUID> getroffen = new HashSet<>();
+            for (Entity e : p.getNearbyEntities(6, 4, 6)) {
+                if (!feind(p, e) || e.getLocation().distanceSquared(m) > 36) continue;
+                getroffen.add(e.getUniqueId());
+                treffen(p, (LivingEntity) e, 8);
+                Vector out = e.getLocation().toVector().subtract(m.toVector()).setY(0);
+                if (out.lengthSquared() < 0.01) out = new Vector(0.1, 0, 0);
+                e.setVelocity(out.normalize().multiply(1.2).setY(1.3));
+            }
+            erdspalte(p, m, getroffen);
+        });
+    }
+
+    /** Erdspalte: reißt Schritt für Schritt den Boden in Blickrichtung auf, mit Blitzen entlang der Spalte. */
+    private void erdspalte(Player p, Location m, Set<UUID> getroffen) {
+        Vector d = m.getDirection().setY(0);
+        if (d.lengthSquared() < 1e-3) d = new Vector(1, 0, 0);
+        Vector dir = d.normalize();
+        new BukkitRunnable() {
+            int i = 3;
+
+            @Override
+            public void run() {
+                if (i > 16 || !p.isOnline()) {
+                    cancel();
+                    return;
+                }
+                Location at = m.clone().add(dir.clone().multiply(i));
+                fx.reissen(at, 1.3, 4, 1.4, 9);
+                WaffenFx.p(at.clone().add(0, 0.5, 0), Particle.ELECTRIC_SPARK, 10, 0.6, 0.15);
+                if (i % 4 == 0) WaffenFx.goldBlitz(at);
+                ton(at, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 0.9f + i * 0.02f);
+                for (Entity e : at.getWorld().getNearbyEntities(at, 1.8, 3, 1.8)) {
+                    if (!feind(p, e) || !getroffen.add(e.getUniqueId())) continue;
+                    treffen(p, (LivingEntity) e, 6);
+                    e.setVelocity(new Vector(0, 1.2, 0));
+                }
+                i++;
+            }
+        }.runTaskTimer(w.plugin(), 2L, 1L);
     }
 
     private void thorsRage(Player p) {
         if (rage.contains(p.getUniqueId())) return;
-        Integer r = cd(p, "rage", 40);
+        Integer r = cd(p, "rage", 45);
         if (r != null) {
             bar(p, "<gray>Thors Rage in " + r + " s");
             return;
@@ -728,6 +809,8 @@ public final class WaffenListener implements Listener {
         mod(p, Attribute.ENTITY_INTERACTION_RANGE, kRageReichweite, 1.5, AttributeModifier.Operation.ADD_NUMBER);
         p.showTitle(Title.title(mm.deserialize("<#7FC8FF><b>THORS RAGE</b>"), mm.deserialize("<gray>Ohne Rüstung, aber mit Donner")));
         ton(p.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 2f, 0.8f);
+        WaffenFx.goldBlitz(p.getLocation());
+        fx.reissen(p.getLocation(), 3, 1, 0.8, 20);
         new BukkitRunnable() {
             int t = 0;
 
@@ -739,14 +822,26 @@ public final class WaffenListener implements Listener {
                     return;
                 }
                 WaffenFx.p(p.getLocation().add(0, 1, 0), Particle.ELECTRIC_SPARK, 4, 0.5, 0.05);
-                if (t % 40 == 0) {
-                    List<Player> ziele = new ArrayList<>();
-                    for (Entity e : p.getNearbyEntities(10, 6, 10)) if (e instanceof Player z && feind(p, z)) ziele.add(z);
-                    ziele.sort(Comparator.comparingDouble(z -> z.getLocation().distanceSquared(p.getLocation())));
-                    for (int i = 0; i < Math.min(2, ziele.size()); i++) {
-                        Player z = ziele.get(i);
+                if (t % 3 == 0) {                // Blitze zucken um den Träger
+                    double a = ThreadLocalRandom.current().nextDouble(Math.PI * 2);
+                    Location l = p.getLocation().add(Math.cos(a) * 1.2, 2.4, Math.sin(a) * 1.2);
+                    for (int k = 0; k < 5; k++) WaffenFx.dust(l.clone().add(0, -k * 0.45, 0).add(ThreadLocalRandom.current().nextDouble(-0.2, 0.2), 0, 0), WaffenFx.DONNER, 1.2f, 1, 0);
+                }
+                if (t % 16 == 0) {               // alle 0,8 s: Blitze auf bis zu 3 Gegner, sonst in die Umgebung
+                    List<LivingEntity> ziele = new ArrayList<>();
+                    for (Entity e : p.getNearbyEntities(12, 8, 12)) if (feind(p, e)) ziele.add((LivingEntity) e);
+                    ziele.sort(Comparator.comparing((LivingEntity z) -> !(z instanceof Player)).thenComparingDouble(z -> z.getLocation().distanceSquared(p.getLocation())));
+                    if (ziele.isEmpty()) {
+                        double a = ThreadLocalRandom.current().nextDouble(Math.PI * 2), rr = ThreadLocalRandom.current().nextDouble(3, 9);
+                        Location at = p.getLocation().add(Math.cos(a) * rr, 0, Math.sin(a) * rr);
+                        WaffenFx.goldBlitz(at);
+                        fx.reissen(at, 1.8, 2, 1.0, 10);
+                    }
+                    for (int i = 0; i < Math.min(3, ziele.size()); i++) {
+                        LivingEntity z = ziele.get(i);
                         WaffenFx.goldBlitz(z.getLocation());
-                        treffen(p, z, 3);
+                        fx.reissen(z.getLocation(), 1.5, 2, 0.9, 8);
+                        treffen(p, z, 4);
                         z.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1, true, true, true));
                         mod(z, Attribute.ARMOR, kBruch, -0.3, AttributeModifier.Operation.ADD_SCALAR);
                         later(120L, () -> unmod(z, Attribute.ARMOR, kBruch));
@@ -802,9 +897,28 @@ public final class WaffenListener implements Listener {
             Vector d = p.getLocation().getDirection().setY(0);
             if (d.lengthSquared() > 0) d.normalize().multiply(0.5);
             p.setVelocity(d.setY(2.0));
-            fx.bloeckeFliegen(p.getLocation(), 1.6, 5, 0.7);
+            WaffenFx.goldBlitz(p.getLocation());
+            fx.reissen(p.getLocation(), 2.5, 2, 0.9, 16);
             ton(p.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_3, 1.5f, 0.8f);
+            sturz.put(p.getUniqueId(), now() + 12_000);
         });
+    }
+
+    /** Landung nach dem Super Jump: Himmelssturz (Blitz, Krater Radius 4, 6 Schaden), dafür kein Fallschaden. */
+    private void himmelssturz(Player p) {
+        Location m = p.getLocation();
+        WaffenFx.goldBlitz(m);
+        ton(m, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 3f, 0.6f);
+        ton(m, Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.8f);
+        fx.reissen(m, 4, 2, 1.1, 45);
+        WaffenFx.ring(m, 4, WaffenFx.DONNER, 2f, 40);
+        for (Entity e : p.getNearbyEntities(4, 3, 4)) {
+            if (!feind(p, e) || e.getLocation().distanceSquared(m) > 16) continue;
+            treffen(p, (LivingEntity) e, 6);
+            Vector out = e.getLocation().toVector().subtract(m.toVector()).setY(0);
+            if (out.lengthSquared() < 0.01) out = new Vector(0.1, 0, 0);
+            e.setVelocity(out.normalize().multiply(0.9).setY(0.9));
+        }
     }
 
     // ---------- Kraftschwert ----------
@@ -878,6 +992,12 @@ public final class WaffenListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onFall(EntityDamageEvent e) {
         if (e.getCause() != EntityDamageEvent.DamageCause.FALL || !(e.getEntity() instanceof Player p)) return;
+        Long s = sturz.remove(p.getUniqueId());
+        if (s != null && s > now()) {           // Landung nach dem Super Jump
+            e.setCancelled(true);
+            himmelssturz(p);
+            return;
+        }
         if (w.inHand(p) == Typ.HAMMER && w.aktiv(p)) e.setDamage(e.getDamage() * 2);
     }
 
@@ -1007,7 +1127,26 @@ public final class WaffenListener implements Listener {
             if (p.getUniqueId().equals(glowend)) p.setGlowing(false);
         }
         glowTeams(null);
+        fx.allesZurueck();
         w.save();
+    }
+
+    /** Admin-Test (/waffe test): Passive ohne Tod oder Wartezeit auslösen. */
+    public String test(Player p, String was) {
+        switch (was) {
+            case "lastpunish" -> lastPunish(p.getLocation().clone(), w.kills, p.getName());
+            case "lichtstrahl" -> lichtstrahl(p, false);
+            case "rotstrahl" -> lichtstrahl(p, true);
+            case "ult" -> {
+                w.ult = Waffen.ULT_KILLS;
+                w.save();
+            }
+            case "reset" -> cooldowns.keySet().removeIf(k -> k.startsWith(p.getUniqueId() + "|"));
+            default -> {
+                return "Möglich: lastpunish, lichtstrahl, rotstrahl, ult, reset";
+            }
+        }
+        return null;
     }
 
     /** Für den Befehl: Kurzinfo. */

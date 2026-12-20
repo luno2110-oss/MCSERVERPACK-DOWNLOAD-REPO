@@ -35,6 +35,15 @@ public final class WaffeCommand implements TabExecutor {
             Msg.send(s, "<gray>Drachenklinge, Götterhammer und Kraftschwert gibt es je nur einmal auf dem Server (nur SMP).");
             return true;
         }
+        if (args[0].equalsIgnoreCase("test")) {
+            if (!s.hasPermission("kuby.admin") || !(s instanceof Player p)) {
+                Msg.send(s, "<red>Nur Admins im Spiel.");
+                return true;
+            }
+            String err = listener.test(p, args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "");
+            Msg.send(s, err == null ? "<green>Ausgelöst." : "<gray>" + err);
+            return true;
+        }
         if (!args[0].equalsIgnoreCase("gib") && !args[0].equalsIgnoreCase("give")) {
             Msg.send(s, "<gray>/waffe <dark_gray>·</dark_gray> /waffe gib <drachenklinge|hammer|kraftschwert> [Spieler]");
             return true;
@@ -68,7 +77,9 @@ public final class WaffeCommand implements TabExecutor {
         List<String> out = new ArrayList<>();
         String a = args[args.length - 1].toLowerCase(Locale.ROOT);
         if (args.length == 1) {
-            for (String x : List.of("info", "gib")) if (x.startsWith(a)) out.add(x);
+            for (String x : List.of("info", "gib", "test")) if (x.startsWith(a)) out.add(x);
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("test")) {
+            for (String x : List.of("lastpunish", "lichtstrahl", "rotstrahl", "ult", "reset")) if (x.startsWith(a)) out.add(x);
         } else if (args.length == 2 && s.hasPermission("kuby.admin")) {
             for (Waffen.Typ t : Waffen.Typ.values()) if (t.id.startsWith(a)) out.add(t.id);
         } else if (args.length == 3) {

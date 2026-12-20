@@ -42,7 +42,9 @@ public final class Waffen {
                         "<#8A6A6A>Der Träger leuchtet alle 10 Minuten auf.")),
         HAMMER("hammer", Material.MACE,
                 "<gradient:#FFE07A:#6FB8FF><b>Götterhammer</b></gradient>",
-                List.of("<#8A90A8>Geschmiedet im Donner. Es gibt ihn nur einmal.",
+                List.of("<#8A90A8>Seltenes Kulturgut der alten Blitzgötter.",
+                        "<#8A90A8>Mit ihm verteidigten sie den Himmel vor Dämonen",
+                        "<#8A90A8>und spalteten Berge. Es gibt ihn nur einmal.",
                         "",
                         "<#FFE07A>Kill: <gray>Blitz, Stärke und Regeneration (10 s)",
                         "<#FFE07A>Rechtsklick: <gray>God Slam",
@@ -193,9 +195,15 @@ public final class Waffen {
     /** Waffen wirken nur im SMP und nicht im Duell oder Turnier-Match. */
     public boolean aktiv(Player p) {
         if (p == null || !p.isOnline() || p.isDead()) return false;
+        if (admin(p)) return true;          // Admin-Modus: zum Testen überall
         if (!ModeService.SMP.equals(core.modes().modeOf(p.getUniqueId()))) return false;
         de.kuby.kubysmp.KubySMP smp = de.kuby.kubysmp.KubySMP.get();
         return smp == null || smp.duels() == null || !smp.duels().isDueling(p.getUniqueId());
+    }
+
+    /** Admin-Modus (Kadmin/adminmodus): keine Abklingzeiten, Ult immer bereit, Fähigkeiten treffen auch Mobs. */
+    public boolean admin(Player p) {
+        return p != null && core.adminMode() != null && core.adminMode().isActive(p);
     }
 
     public String besitzerName() {

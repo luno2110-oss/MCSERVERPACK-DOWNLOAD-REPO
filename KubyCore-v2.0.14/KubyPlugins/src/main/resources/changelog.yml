@@ -20,8 +20,8 @@ versionen:
       - name: "Neu im SMP"
         farbe: gold
         punkte:
-          - "Drachenklinge: Herz pro Kill, Swipe, Blitze, Ult, Rache"
-          - "Götterhammer: God Slam, Super Jump, Thors Rage"
+          - "Drachenklinge: Herz pro Kill, 3er-Swipe, Blitze, Ult"
+          - "Götterhammer: Blitze, Krater und Erdspalten"
           - "Kraftschwert: Spiral Defence, Schutz vor dem Mace"
           - "Jede Waffe gibt es nur einmal auf dem Server"
           - "Träger sind markiert: Lichtstrahl, Glühen, Locator-Bar"
@@ -30,6 +30,7 @@ versionen:
         admin: true
         punkte:
           - "/waffe gib <drachenklinge|hammer|kraftschwert> [Spieler]"
+          - "Im Admin-Modus keine Abklingzeiten, Test: /waffe test"
   - id: "2026-12-20a"
     datum: "20.12.2026"
     titel: "Spawner-Fehler behoben"
