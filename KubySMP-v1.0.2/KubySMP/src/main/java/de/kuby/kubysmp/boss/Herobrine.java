@@ -1152,7 +1152,7 @@ public final class Herobrine {
         // Held: wer in Phase 1 den letzten Treffer gesetzt hat, bekommt die Beute (Luca 20.12.2026).
         // Andere können sie ihm per PvP abnehmen; wer sie nach dem Sieg trägt, behält sie.
         beuteHammer = !arena.hammerVergeben() && stufe != Schwierigkeit.LEICHT;   // Götterhammer nicht auf Leicht
-        Player held = killer();
+        Player held = held(killer());
         if (held != null) spaeter(60, () -> {
             if (!held.isOnline() || !arena.istArena(held.getWorld())) return;
             held.getInventory().addItem(arena.beute(beuteHammer));
@@ -1640,6 +1640,19 @@ public final class Herobrine {
     }
 
     /** Wer den letzten Treffer gesetzt hat (sonst wer am meisten Schaden gemacht hat). */
+    /**
+     * Wer die Beute hält: der letzte Treffer. Streitkolben bekommt jeder nur einmal (Luca 21.12.2026): hat er schon
+     * einen, geht er an einen anderen Kämpfer ohne Streitkolben (der mit dem meisten Schaden).
+     */
+    private Player held(Player k) {
+        if (k == null || beuteHammer || !arena.hatStreitkolben(k.getUniqueId())) return k;
+        k.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Du hast schon einen <#E01E2E>Streitkolben</#E01E2E>, er geht an einen anderen Kämpfer."));
+        return beitrag.entrySet().stream().sorted((a, b) -> Double.compare(b.getValue(), a.getValue()))
+                .map(e -> org.bukkit.Bukkit.getPlayer(e.getKey()))
+                .filter(x -> x != null && x.isOnline() && arena.istArena(x.getWorld()) && !arena.hatStreitkolben(x.getUniqueId()))
+                .findFirst().orElse(null);
+    }
+
     private Player killer() {
         Player p = letzter == null ? null : org.bukkit.Bukkit.getPlayer(letzter);
         if (p != null && p.isOnline()) return p;

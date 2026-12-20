@@ -135,14 +135,14 @@ public final class BossMenu {
 
         private List<String> beschreibung(Schwierigkeit d) {
             return switch (d) {
-                case LEICHT -> List.of("<gray>Wenig Schaden, langsame Angriffe,", "<gray>schwache Wächter.", "<dark_gray>Belohnung ×0,5, kein Götterhammer");
-                case MITTEL -> List.of("<gray>Der normale Kampf.", "<dark_gray>Belohnung ×1");
+                case LEICHT -> List.of("<gray>Wenig Schaden, langsame Angriffe,", "<gray>schwache Wächter.", "<gold>50.000 Coins · 5.600 XP", "<dark_gray>kein Götterhammer");
+                case MITTEL -> List.of("<gray>Der normale Kampf.", "<gold>250.000 Coins · 10.000 XP");
                 case SCHWER -> List.of("<gray>Mehr Schaden, 4 Skelett-Ritter,", "<gray>6 Wächter (bis 8) und danach",
-                        "<#FF7A1A>Herobrine Rage<gray>: Flammenstufe mit", "<gray>Drachen- und Enderschwert.", "<dark_gray>Belohnung ×1,6");
+                        "<#FF7A1A>Herobrine Rage<gray>: Flammenstufe mit", "<gray>Drachen- und Enderschwert.", "<gold>750.000 Coins · 30.000 XP", "<gold>+ 3 zufällige Schlüssel");
                 case UNMOEGLICH -> List.of("<gray>Rüstung fast egal, extremer Schaden,", "<gray>Angriffe doppelt so schnell, kaum Zeit",
                         "<gray>zum Ausweichen, bricht Schilde, Drain.", "<gray>Heilt sich, wenn ihn 5 s keiner trifft.",
                         "<gray>Keine natürliche Regeneration.", "<gray>Startet in der Blut-Phase mit 4 Wither", "<gray>und 4 Wächtern als Wache.",
-                        "<gray>Pfeile prallen ab, Streitkolben −25 %.", "<gray>Danach <#FF7A1A>Herobrine Rage<gray>.", "<dark_gray>Belohnung ×3");
+                        "<gray>Pfeile prallen ab, Streitkolben −25 %.", "<gray>Danach <#FF7A1A>Herobrine Rage<gray>.", "<gold>1,2 Mio. Coins · 85.000 XP", "<gold>+ 5 Schlüssel + 1.100 Juwelen");
             };
         }
 

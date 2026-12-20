@@ -18,10 +18,11 @@ import java.util.Locale;
  */
 public enum Schwierigkeit {
 
-    LEICHT("Leicht", "#7CFF6B", 0.55, 1.45, 1.0, 0.6, 3, 4, 2, false, 0.5, 1, 2),
-    MITTEL("Mittel", "#FFD23A", 1.0, 1.0, 1.0, 1.0, 4, 6, 2, false, 1.0, 2, 5),
-    SCHWER("Schwer", "#FF7A2E", 1.35, 0.85, 0.85, 1.2, 6, 8, 4, true, 1.6, 4, 7),
-    UNMOEGLICH("Unmöglich", "#B5122B", 1.25, 0.5, 0.6, 1.5, 6, 8, 4, true, 3.0, 8, 12);
+    // Belohnung je Sieg (Luca 21.12.2026): Coins, XP, zufällige Kisten-Schlüssel, Juwelen
+    LEICHT("Leicht", "#7CFF6B", 0.55, 1.45, 1.0, 0.6, 3, 4, 2, false, 50_000, 5_600, 0, 0, 1, 2),
+    MITTEL("Mittel", "#FFD23A", 1.0, 1.0, 1.0, 1.0, 4, 6, 2, false, 250_000, 10_000, 0, 0, 2, 5),
+    SCHWER("Schwer", "#FF7A2E", 1.35, 0.85, 0.85, 1.2, 6, 8, 4, true, 750_000, 30_000, 3, 0, 4, 7),
+    UNMOEGLICH("Unmöglich", "#B5122B", 1.25, 0.5, 0.6, 1.5, 6, 8, 4, true, 1_200_000, 85_000, 5, 1_100, 8, 12);
 
     public final String name;
     /** Farbe als Hex für MiniMessage, z. B. {@code <#FF7A2E>} */
@@ -40,13 +41,15 @@ public enum Schwierigkeit {
     public final int ritter;
     /** Gibt es nach der Blut-Phase die Stufe Herobrine Rage? */
     public final boolean rage;
-    /** Faktor auf Coins und XP der Belohnung */
-    public final double belohnung;
+    /** Belohnung je Sieger und Sieg: Coins, XP (SMP), zufällige Kisten-Schlüssel, Juwelen */
+    public final long coins, xp;
+    public final int schluessel, juwelen;
     /** Hero Ingots je Sieger (von, bis einschließlich) */
     public final int barrenVon, barrenBis;
 
     Schwierigkeit(String name, String farbe, double schaden, double tempo, double warnung, double waechterLeben,
-                  int waechter, int waechterMax, int ritter, boolean rage, double belohnung, int barrenVon, int barrenBis) {
+                  int waechter, int waechterMax, int ritter, boolean rage, long coins, long xp, int schluessel, int juwelen,
+                  int barrenVon, int barrenBis) {
         this.name = name;
         this.farbe = farbe;
         this.schaden = schaden;
@@ -57,7 +60,10 @@ public enum Schwierigkeit {
         this.waechterMax = waechterMax;
         this.ritter = ritter;
         this.rage = rage;
-        this.belohnung = belohnung;
+        this.coins = coins;
+        this.xp = xp;
+        this.schluessel = schluessel;
+        this.juwelen = juwelen;
         this.barrenVon = barrenVon;
         this.barrenBis = barrenBis;
     }

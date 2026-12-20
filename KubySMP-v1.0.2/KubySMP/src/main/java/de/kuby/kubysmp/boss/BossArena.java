@@ -369,6 +369,22 @@ public final class BossArena {
         }
     }
 
+    /** Hat der Spieler schon einmal Herobrines Streitkolben bekommen? Jeder nur einmal (Luca 21.12.2026). */
+    public boolean hatStreitkolben(UUID id) {
+        return YamlConfiguration.loadConfiguration(stateFile).getStringList("streitkolben").contains(id.toString());
+    }
+
+    private void streitkolbenVermerken(UUID id) {
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(stateFile);
+        List<String> l = new ArrayList<>(y.getStringList("streitkolben"));
+        if (!l.contains(id.toString())) l.add(id.toString());
+        y.set("streitkolben", l);
+        try {
+            y.save(stateFile);
+        } catch (IOException ignored) {
+        }
+    }
+
     /** Wurde der Götterhammer schon gewonnen? Danach ist die Beute Herobrines Streitkolben. */
     public boolean hammerVergeben() {
         return YamlConfiguration.loadConfiguration(stateFile).getBoolean("erster-sieg", false);
@@ -388,10 +404,18 @@ public final class BossArena {
         Player halter = null;
         for (Player p : spieler) for (org.bukkit.inventory.ItemStack it : p.getInventory().getContents())
             if (kit.istBeute(it)) halter = p;
-        if (halter == null && killer != null) {
+        // Streitkolben: jeder nur einmal (Luca 21.12.2026). Hat der Träger schon einen, zerfällt dieser zu Asche.
+        if (halter != null && !hammer && hatStreitkolben(halter.getUniqueId())) {
+            for (org.bukkit.inventory.ItemStack it : halter.getInventory().getContents())
+                if (kit.istBeute(it)) it.setAmount(0);
+            halter.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Du hast schon einen <#E01E2E>Streitkolben</#E01E2E>, dieser zerfällt zu Asche."));
+            halter = null;
+        }
+        if (halter == null && killer != null && (hammer || !hatStreitkolben(killer.getUniqueId()))) {
             halter = killer;
             killer.getInventory().addItem(beute(hammer));
         }
+        if (halter != null && !hammer) streitkolbenVermerken(halter.getUniqueId());
         if (halter != null) {
             if (hammer) {
                 YamlConfiguration y = YamlConfiguration.loadConfiguration(stateFile);
@@ -419,17 +443,31 @@ public final class BossArena {
             Bukkit.broadcast(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <white>" + killer.getName()
                     + " <gray>hat Blut-Herobrine den letzten Treffer gegeben und erhält den <#8A6BFF>Spectrical Orb</#8A6BFF>!"));
         }
-        // erster eigener Sieg 250.000 Coins und 10.000 XP, jede Wiederholung 10.000 Coins und 1.000 XP (Luca 20.12.2026)
+        // Belohnung je Schwierigkeit, bei jedem Sieg (Luca 21.12.2026): Leicht 50.000 / 5.600, Mittel 250.000 / 10.000,
+        // Schwer 750.000 / 30.000 + 3 zufällige Schlüssel, Unmöglich 1,2 Mio. / 85.000 + 5 Schlüssel + 1.100 Juwelen
+        List<String> keyArten = core.keys().crateKeys().getOrDefault(ModeService.SMP, List.of());
         for (Player p : spieler) {
-            boolean neu = !hatBesiegt(p.getUniqueId());
-            long coins = neu ? 250_000 : 10_000, xp = neu ? 10_000 : 1_000;
-            // Schwierigkeit (Luca 20.12.2026): Leicht halb, Schwer ×1,6, Unmöglich ×3
-            coins = Math.round(coins * stufe.belohnung);
-            xp = Math.round(xp * stufe.belohnung);
-            core.modes().depositIn(p.getUniqueId(), ModeService.SMP, coins);
-            core.modes().xpIn(p.getUniqueId(), ModeService.SMP, xp);
-            p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Belohnung: <green>" + String.format(java.util.Locale.GERMANY, "%,d", coins)
-                    + " Coins</green> und <aqua>" + String.format(java.util.Locale.GERMANY, "%,d", xp) + " XP</aqua> <dark_gray>(" + stufe.name + (neu ? ")" : ", Wiederholung)")));
+            UUID id = p.getUniqueId();
+            core.modes().depositIn(id, ModeService.SMP, stufe.coins);
+            core.modes().xpIn(id, ModeService.SMP, stufe.xp);
+            StringBuilder sb = new StringBuilder("<green>" + String.format(java.util.Locale.GERMANY, "%,d", stufe.coins) + " Coins</green>, <aqua>"
+                    + String.format(java.util.Locale.GERMANY, "%,d", stufe.xp) + " XP</aqua>");
+            if (stufe.schluessel > 0 && !keyArten.isEmpty()) {
+                java.util.Map<String, Integer> gezogen = new java.util.LinkedHashMap<>();
+                for (int i = 0; i < stufe.schluessel; i++) gezogen.merge(keyArten.get(rnd.nextInt(keyArten.size())), 1, Integer::sum);
+                List<String> namen = new ArrayList<>();
+                for (var e : gezogen.entrySet()) {
+                    core.keys().give(id, ModeService.SMP, e.getKey(), e.getValue());
+                    var t = core.keys().type(e.getKey());
+                    namen.add(e.getValue() + "× " + (t == null ? e.getKey() : t.colored() + "<gray>"));
+                }
+                sb.append(", <gold>").append(stufe.schluessel).append(" Schlüssel</gold> <dark_gray>(").append(String.join(", ", namen)).append("<dark_gray>)");
+            }
+            if (stufe.juwelen > 0) {
+                core.jewels().add(id, stufe.juwelen);
+                sb.append(", <#5FE3A0>").append(String.format(java.util.Locale.GERMANY, "%,d", stufe.juwelen)).append(" Juwelen</#5FE3A0>");
+            }
+            p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Belohnung (" + stufe.bunt() + "<gray>): " + sb));
         }
     }
 
@@ -443,7 +481,14 @@ public final class BossArena {
         org.bukkit.inventory.meta.ItemMeta m = it.getItemMeta();
         net.kyori.adventure.text.minimessage.MiniMessage mm = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
         m.displayName(mm.deserialize("<!i><#E01E2E><b>Herobrines Streitkolben"));
-        m.lore(List.of(mm.deserialize("<!i><gray>Beute aus dem Kampf gegen Herobrine")));
+        m.lore(List.of(mm.deserialize("<!i><gray>Beute aus dem Kampf gegen Herobrine"),
+                mm.deserialize("<!i>"),
+                mm.deserialize("<!i><#14FFF7>Rechtsklick <gray>· 3 Seelen-Geschosse"),
+                mm.deserialize("<!i><#14FFF7>Schleichen + Rechtsklick <gray>· Himmelssprung mit Blitz"),
+                mm.deserialize("<!i><#FF7A1A>F <gray>(nach " + HeroStreitkolben.ULT_KILLS + " Kills) · <#FF7A1A>Rage</#FF7A1A>: Feuer-Geschosse,"),
+                mm.deserialize("<!i><gray>Sprung lädt schneller (20 s)"),
+                mm.deserialize("<!i><dark_gray>Nur im SMP · jeder bekommt ihn nur einmal")));
+        m.getPersistentDataContainer().set(HeroStreitkolben.KEY, org.bukkit.persistence.PersistentDataType.BYTE, (byte) 1);
         m.addEnchant(org.bukkit.enchantments.Enchantment.DENSITY, 5, true);
         m.addEnchant(org.bukkit.enchantments.Enchantment.WIND_BURST, 3, true);
         m.addEnchant(org.bukkit.enchantments.Enchantment.FIRE_ASPECT, 2, true);

@@ -126,6 +126,11 @@ public final class SeelenBogen implements Listener {
         return false;
     }
 
+    /** Ein Verfolgungs-Geschoss von außen (Herobrines Streitkolben): Stufe 1 blau, 2 Feuer, 3 Elytra-Jäger. */
+    public void geschoss(Player p, Location start, Vector dir, int stufe) {
+        schiesse(p, start, dir, stufe, 1.0);
+    }
+
     private void schiesse(Player p, Location start, Vector dir, int stufe, double kraft) {
         World w = start.getWorld();
         switch (stufe) {

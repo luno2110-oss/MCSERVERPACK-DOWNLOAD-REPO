@@ -141,7 +141,10 @@ public final class KubySMP extends JavaPlugin {
         de.kuby.kubysmp.boss.BossAltar altar = new de.kuby.kubysmp.boss.BossAltar(bossArena);
         getServer().getPluginManager().registerEvents(new de.kuby.kubysmp.boss.BossListener(bossArena, altar, stalker), this);
         getServer().getPluginManager().registerEvents(bossArena.hero(), this);
-        getServer().getPluginManager().registerEvents(new de.kuby.kubysmp.boss.SeelenBogen(core, this, bossArena.hero()), this);
+        de.kuby.kubysmp.boss.SeelenBogen seelenBogen = new de.kuby.kubysmp.boss.SeelenBogen(core, this, bossArena.hero());
+        getServer().getPluginManager().registerEvents(seelenBogen, this);
+        // Herobrines Streitkolben: Seelen-Geschosse, Himmelssprung mit Blitz, Ult Rage (Luca 21.12.2026)
+        getServer().getPluginManager().registerEvents(new de.kuby.kubysmp.boss.HeroStreitkolben(core, this, seelenBogen), this);
         command("boss", new de.kuby.kubysmp.command.BossCommand(bossArena, stalker, altar));
         // vor jedem Backup mitspeichern
         // Belastungstest: Turnier reihum öffnen, starten, abbrechen

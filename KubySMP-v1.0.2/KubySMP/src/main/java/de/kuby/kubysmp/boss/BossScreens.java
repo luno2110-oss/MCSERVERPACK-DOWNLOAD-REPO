@@ -134,13 +134,14 @@ public final class BossScreens {
     static List<String> beschreibung(Schwierigkeit d) {
         return switch (d) {
             case LEICHT -> List.of("Wenig Schaden, langsame Angriffe, schwache Wächter.", "Zum Üben und Kennenlernen.",
-                    "Belohnung ×0,5 · kein Götterhammer");
-            case MITTEL -> List.of("Der normale Herobrine-Kampf.", "Blut-Phase nach dem falschen Sieg.", "Belohnung ×1");
+                    "50.000 Coins · 5.600 XP · kein Götterhammer");
+            case MITTEL -> List.of("Der normale Herobrine-Kampf.", "Blut-Phase nach dem falschen Sieg.", "250.000 Coins · 10.000 XP");
             case SCHWER -> List.of("Mehr Schaden, 4 Skelett-Ritter, 6 Wächter (bis 8).",
-                    "Danach Herobrine Rage: Flammenstufe mit Drachen-", "und Enderschwert. Belohnung ×1,6");
+                    "Danach Herobrine Rage: Flammenstufe mit Drachen-", "und Enderschwert.", "750.000 Coins · 30.000 XP · 3 zufällige Schlüssel");
             case UNMOEGLICH -> List.of("Rüstung fast egal, doppelt so schnell, bricht Schilde.",
                     "Drain bei jedem Treffer, heilt sich ohne Treffer.", "Keine Regeneration, Pfeile prallen ab, Streitkolben −25 %.",
-                    "Startet in der Blut-Phase mit 4 Wither und 4 Wächtern.", "Danach Herobrine Rage. Belohnung ×3");
+                    "Startet in der Blut-Phase mit 4 Wither und 4 Wächtern,", "danach Herobrine Rage.",
+                    "1,2 Mio. Coins · 85.000 XP · 5 Schlüssel · 1.100 Juwelen");
         };
     }
 
