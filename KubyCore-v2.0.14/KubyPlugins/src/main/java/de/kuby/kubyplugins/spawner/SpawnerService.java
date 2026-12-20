@@ -607,6 +607,9 @@ public final class SpawnerService {
 
     /** Bis jetzt produzieren (auch beim Öffnen des Menüs). */
     public void produce(Spawner s, long now) {
+        // Klicks im Menü (Fehler-Klicks, Spammen) holen höchstens alle 5 s nach (Luca 20.12.: Spammen von „Veredeln“
+        // bei vollen Plätzen legte sichtbar Drops nach); die Menge hängt nur an der Zeit, nicht an den Klicks
+        if (now - s.last < 5000) return;
         double dt = Math.max(0, (now - s.last) / 1000.0);
         s.last = now;
         if (dt <= 0 || s.type == null) return;

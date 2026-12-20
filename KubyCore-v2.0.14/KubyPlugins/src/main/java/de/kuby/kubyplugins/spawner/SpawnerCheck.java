@@ -85,6 +85,14 @@ public final class SpawnerCheck {
         f.quality = SpawnerService.Quality.SILBER;
         sv.produce(f, System.currentTimeMillis());
         if (f.items.containsKey(org.bukkit.Material.ROTTEN_FLESH)) err.add("Filter lässt ausgeschaltete Drops ins Lager");
+        // Schnelle Klicks (Menü neu öffnen) legen nichts nach
+        long t0 = System.currentTimeMillis();
+        f.blocked.clear();
+        f.items.clear();
+        f.progress = 0;
+        f.last = t0;
+        for (int i = 0; i < 50; i++) sv.produce(f, t0 + i * 50L);
+        if (f.itemCount() > 0) err.add("schnelle Klicks legen Drops nach (" + f.itemCount() + ")");
         // Würfeln: viele Mobs geben ungefähr den erwarteten Wert
         SpawnerMobs.Mob zombie = mobs.of(EntityType.ZOMBIE);
         long flesh = SpawnerMobs.roll(zombie, 10_000).getOrDefault(org.bukkit.Material.ROTTEN_FLESH, 0L);

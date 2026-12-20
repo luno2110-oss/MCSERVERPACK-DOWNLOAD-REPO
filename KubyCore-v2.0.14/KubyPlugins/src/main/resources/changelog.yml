@@ -13,6 +13,14 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-20a"
+    datum: "20.12.2026"
+    titel: "Spawner-Fehler behoben"
+    abschnitte:
+      - name: "Behoben"
+        farbe: gruen
+        punkte:
+          - "Schnelles Klicken im Spawner-Menü legt keine zusätzlichen Drops mehr nach"
   - id: "2026-12-19e"
     datum: "19.12.2026"
     titel: "Mehr XP, faire Kits"
