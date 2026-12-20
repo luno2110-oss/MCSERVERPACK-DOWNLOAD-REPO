@@ -72,3 +72,4 @@ violett gegen Elytra-Flieger, zerbricht die Elytra bis zur Landung). Hero Ingots
 
 Bilder der Hero-Items (20.12.): Lucas finale 16-px-PNGs (Hero-Icons-V6) bytegenau, Modelle `kuby:hero/<name>`, Quelle `tools/assets/hero_items/`, Build `tools/build_hero_items.py` (in `build_ui_pack.py` eingehängt). Selbst gezeichnete Entwürfe wollte Luca nicht („normaler Minecraft-Style“), er liefert lieber fertige Bilder.
 Munition bleibt knapp (1 Orb = 2 Seelenpfeile), so gewollt (Luca 20.12.). Admin-Test: `/boss herobrine give <Item|alles> [Anzahl] [Spieler]`, Bögen ohne Limit-Zählung.
+Raketen-Warnung (20.12.): anvisierte Elytra-Flieger hören ein hohes Bit-Piepen (nur sie), Takt nach Abstand (Abstand/5 Ticks, 1 bis 10), Tonhöhe 1,7 bis 2,0.

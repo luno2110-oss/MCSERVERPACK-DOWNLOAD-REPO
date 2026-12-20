@@ -154,6 +154,7 @@ public final class SeelenBogen implements Listener {
         private final double tempo, lenk, schaden, reichweite;
         private int leben;
         private LivingEntity ziel;
+        private int piep;          // Ticks bis zum nächsten Warnton
 
         Geschoss(Player schuetze, Location pos, Vector dir, int stufe, double kraft) {
             this.schuetze = schuetze;
@@ -196,6 +197,7 @@ public final class SeelenBogen implements Listener {
                 Vector hin = ziel.getLocation().add(0, ziel.getHeight() * 0.5, 0).toVector().subtract(pos.toVector());
                 if (hin.lengthSquared() > 1e-4)
                     vel = vel.clone().normalize().multiply(1 - lenk).add(hin.normalize().multiply(lenk)).normalize().multiply(tempo);
+                warnton(hin.length());
             }
             int schritte = stufe == 3 ? 5 : 2;
             Vector schritt = vel.clone().multiply(1.0 / schritte);
@@ -214,6 +216,19 @@ public final class SeelenBogen implements Listener {
                     return;
                 }
             }
+        }
+
+        /**
+         * Raketen-Warnung (Luca 20.12.2026): wer mit Elytra anvisiert wird, hört ein hohes, elektronisches Piepen,
+         * nur er selbst. Je näher das Geschoss, desto schneller (alle 10 Ticks weit weg bis jeden Tick ganz nah)
+         * und eine Spur höher.
+         */
+        private void warnton(double abstand) {
+            if (!(ziel instanceof Player q) || !q.isGliding()) return;
+            if (--piep > 0) return;
+            piep = (int) Math.max(1, Math.min(10, Math.round(abstand / 5.0)));
+            float hoehe = (float) (1.7 + 0.3 * Math.max(0, 1 - abstand / 40.0));
+            q.playSound(q.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, org.bukkit.SoundCategory.PLAYERS, 1.0f, hoehe);
         }
 
         private boolean gueltig(LivingEntity e) {

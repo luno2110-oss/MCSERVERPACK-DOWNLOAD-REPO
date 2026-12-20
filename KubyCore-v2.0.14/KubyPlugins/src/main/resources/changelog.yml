@@ -27,6 +27,7 @@ versionen:
           - "Schmiedetisch: Stufe 2 Feuer, Stufe 3 Elytra-Jäger"
           - "Seelenpfeile aus Orb, Heronite-Stab und Feder"
           - "Ingot, Orb, Stab und Vorlage mit eigenen Bildern"
+          - "Elytra-Warnung: Piepen, je näher desto schneller"
       - name: "Für Admins"
         farbe: grau
         admin: true
