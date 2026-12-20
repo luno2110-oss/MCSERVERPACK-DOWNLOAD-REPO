@@ -13,6 +13,23 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-20c"
+    datum: "20.12.2026"
+    titel: "Herobrine (SMP)"
+    abschnitte:
+      - name: "Neu im SMP"
+        farbe: tuerkis
+        punkte:
+          - "Bosskampf gegen Herobrine in eigener Arena"
+          - "Beschwörung: Altar aus der Creepypasta anzünden"
+          - "Er stalkt dich vorher, schau genau hin …"
+          - "Angriffe mit Warnung, drei Phasen: Illusion, Wächter, Reiter"
+      - name: "Für Admins"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/boss herobrine start|stop|arena|tp|stalker"
+          - "Arena-Datei nach plugins/KubySMP/boss/ legen"
   - id: "2026-12-20b"
     datum: "20.12.2026"
     titel: "Legendäre Waffen (SMP)"

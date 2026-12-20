@@ -45,3 +45,14 @@ nur einmal auf dem Server; Werte, Abklingzeiten und Bedienung durfte ich festleg
 unzerstörbar und fallen nicht ins Nichts. Blöcke „fliegen“ nur als Bild (FallingBlock ohne Platzieren), die Welt bleibt
 heil. Bedienung: Rechtsklick = erster Angriff, Schleichen + Rechtsklick = zweiter, F = Ult (Drachenklinge), Schleichen
 halten = Super Jump (Hammer). Alle Werte stehen oben in `WaffenListener.java`. Markierung der Träger: Locator-Bar-Symbole über `/waypoint modify … style set kuby:…` (Pack `assets/kuby/waypoint_style/`), Klinge = Totenkopf, Hammer = blutende Krone und rotes Leuchten (Team-Farbe auf jedem Scoreboard, die Seitenleiste nutzt eigene Scoreboards), Kraftschwert = roter Totenkopf mit Krone und roter Lichtstrahl alle 10 Minuten. Nachgeschärft 20.12.: Fähigkeiten treffen alle Mobs/Tiere (nicht Dorfbewohner, eigene Haustiere, NPCs ohne KI); Admin-Modus testet ohne Abklingzeiten (`Waffen.admin`, `/waffe test …`); Blöcke werden echt herausgerissen und nach 30 s wiederhergestellt. Hammer-Geschichte: Kulturgut der alten Blitzgötter, Himmel gegen Dämonen, Berge spalten. 2. Runde 20.12.: Kraftschwert Dark Sprint + Ult Holder of the Hill (8 Kills), Hammer-Ult Revenge from the Sky (5 Kills); Zähler `hammer.ult`/`kraftschwert.ult` in waffen.yml. Offen: Texturen, wie man sie bekommt.
+
+## Herobrine-Bosskampf (20.12.2026)
+
+Nach dem ersten Kampf aus „Gumbo's Herobrine Map“ (Luca: alle Mechaniken behalten, nur „das Potential von einem
+Plugin ausnutzen“; die Giga-Herobrine-Phase fand er goofy, sie fehlt bewusst). Code: `KubySMP/.../boss/`
+(BossArena = Welt `<smp-welt>_boss` + Arena + Teilnehmer, Herobrine = Kampf, BossAltar = Ritual, Stalker = Spuk vorher,
+BossListener, Befehl `/boss herobrine`). Die Arena ist Gumbos Bauwerk und **darf nicht ins öffentliche Repo**: die
+Strukturdatei `herobrine_arena.nbt` wird privat geliefert und von Hand nach `plugins/KubySMP/boss/` gelegt.
+Altar = Creepypasta-Altar (bemooster Bruchstein, Netherrack, 8 Gold, 4 Redstone-Fackeln, anzünden); Gumbo musste
+dafür einen Kaktus-Trick nutzen, das Plugin prüft den Altar direkt. Stalker läuft nur für Spieler, die Herobrine noch
+nicht besiegt haben (`boss/zustand.yml`). Offen: Test im Spiel, Belohnung, Erlaubnis von Gumbo.

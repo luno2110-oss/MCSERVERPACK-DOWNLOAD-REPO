@@ -151,3 +151,7 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   Kampf-Fähigkeiten treffen alle Mobs; zum Testen braucht es einen Admin-Weg ohne Abklingzeit und Bedingungen.
 - 20.12.2026 – Rechtsklick-Fähigkeiten: Zielt man auf ein Wesen, kommt nur PlayerInteractEntityEvent, kein PlayerInteractEvent. Beide abfangen.
   Mehrere schnelle Fähigkeitstreffer: vorher `setNoDamageTicks(0)`, sonst schluckt die Unverwundbarkeit sie.
+- 20.12.2026 – Command-Maps nachbauen: Befehle mit einem Python-Leser aus den Befehlsblöcken ziehen (Regionsdateien),
+  nach Ketten gruppieren, dann jede Mechanik als Plugin-Code neu bauen. Luca will dabei nichts weglassen, nur besser
+  umsetzen (Ankündigung, nur für einen Spieler sichtbare Figuren, Wiederherstellen statt Zerstören).
+  Fremde Bauwerke aus Maps nie ins öffentliche Repo, sondern privat liefern.

@@ -45,6 +45,8 @@ public final class KubySMP extends JavaPlugin {
     private de.kuby.kubysmp.service.SkillService skills;
     private de.kuby.kubysmp.waffen.Waffen waffen;
     private de.kuby.kubysmp.waffen.WaffenListener waffenListener;
+    private de.kuby.kubysmp.boss.BossArena bossArena;
+    private de.kuby.kubysmp.boss.Stalker stalker;
 
     public static KubySMP get() { return instance; }
 
@@ -132,6 +134,11 @@ public final class KubySMP extends JavaPlugin {
         waffenListener = new de.kuby.kubysmp.waffen.WaffenListener(waffen);
         getServer().getPluginManager().registerEvents(waffenListener, this);
         command("waffe", new de.kuby.kubysmp.command.WaffeCommand(waffen, waffenListener));
+        // Herobrine-Bosskampf (Luca 20.12.2026): Altar im SMP, Arena in eigener Welt, Stalker vorher
+        bossArena = new de.kuby.kubysmp.boss.BossArena(core, this);
+        stalker = new de.kuby.kubysmp.boss.Stalker(bossArena);
+        getServer().getPluginManager().registerEvents(new de.kuby.kubysmp.boss.BossListener(bossArena, new de.kuby.kubysmp.boss.BossAltar(bossArena), stalker), this);
+        command("boss", new de.kuby.kubysmp.command.BossCommand(bossArena, stalker));
         // vor jedem Backup mitspeichern
         // Belastungstest: Turnier reihum öffnen, starten, abbrechen
         core.registerTestEvent("SMP: Turnier", () -> {
@@ -184,6 +191,8 @@ public final class KubySMP extends JavaPlugin {
         // laufende Duelle abbrechen: Inventar und Einsätze zurück (früher waren die Originalsachen nach einem Neustart weg)
         if (duels != null) duels.shutdown();
         if (waffenListener != null) waffenListener.shutdown();
+        if (stalker != null) stalker.shutdown();
+        if (bossArena != null) bossArena.shutdown();
         if (bounties != null) bounties.save();
         if (insurance != null) insurance.save();
         if (skills != null) {

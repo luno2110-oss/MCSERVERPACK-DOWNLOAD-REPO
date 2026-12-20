@@ -27,6 +27,9 @@ commands:
   versichern:
     description: "Versichert die Kiste, auf die du schaust"
     usage: "/versichern [liste]"
+  boss:
+    description: "Herobrine-Bosskampf: Altar im SMP, Admin-Steuerung, Arena verlassen"
+    usage: "/boss herobrine [start|stop|arena|tp|stalker|verlassen]"
   waffe:
     description: "Legendäre Waffen im SMP: wer trägt die Drachenklinge, Ausgabe für Admins"
     usage: "/waffe [gib <drachenklinge|hammer|kraftschwert> [Spieler]]"

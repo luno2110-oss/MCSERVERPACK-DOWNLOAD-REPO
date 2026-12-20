@@ -1,0 +1,221 @@
+package de.kuby.kubysmp.boss;
+
+import de.kuby.kubyplugins.KubyPlugins;
+import de.kuby.kubyplugins.service.ModeService;
+import org.bukkit.Bukkit;
+import org.bukkit.GameRule;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.WorldCreator;
+import org.bukkit.block.structure.Mirror;
+import org.bukkit.block.structure.StructureRotation;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.structure.Structure;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.UUID;
+
+/**
+ * Boss-Arena (Luca 20.12.2026): eigene leere Welt „&lt;smp-welt&gt;_boss“ (zählt damit zum SMP), darin die Arena aus
+ * Gumbos Herobrine-Map. Die Arena-Datei liegt NICHT im Repo (fremdes Bauwerk, Repo ist öffentlich): sie kommt von Hand
+ * nach {@code plugins/KubySMP/boss/herobrine_arena.nbt} und wird beim ersten Kampf (oder mit /boss arena) gesetzt.
+ * Mitte der Arena ist (0, BODEN, 0), Boden-Oberkante y 17, Decke (Barrieren) y 78, Radius etwa 52.
+ */
+public final class BossArena {
+
+    /** Stehhöhe auf dem Arena-Boden */
+    public static final int BODEN = 18;
+    public static final int RADIUS = 50;
+    /** Strukturgröße 113 × 76 × 113 ab (-56, 5, -56) */
+    private static final int OX = -56, OY = 5, OZ = -56;
+
+    private final KubyPlugins core;
+    private final JavaPlugin plugin;
+    private final File ordner, stateFile;
+    private final Map<UUID, Location> rueck = new HashMap<>();
+    private Herobrine kampf;
+    private long letzterKampf;
+
+    public BossArena(KubyPlugins core, JavaPlugin plugin) {
+        this.core = core;
+        this.plugin = plugin;
+        this.ordner = new File(plugin.getDataFolder(), "boss");
+        this.stateFile = new File(ordner, "zustand.yml");
+        ordner.mkdirs();
+        // existiert die Welt schon, gleich laden (wer darin ausgeloggt hat, landet sonst in der Standardwelt)
+        if (new File(Bukkit.getWorldContainer(), weltName()).isDirectory()) welt();
+    }
+
+    public KubyPlugins core() {
+        return core;
+    }
+
+    public JavaPlugin plugin() {
+        return plugin;
+    }
+
+    public String weltName() {
+        return core.modes().worldOf(ModeService.SMP) + "_boss";
+    }
+
+    public boolean istArena(World w) {
+        return w != null && w.getName().equals(weltName());
+    }
+
+    public World welt() {
+        World w = Bukkit.getWorld(weltName());
+        if (w == null) {
+            w = new WorldCreator(weltName()).generator(new LeereWelt()).environment(World.Environment.NORMAL)
+                    .generateStructures(false).createWorld();
+            if (w == null) return null;
+        }
+        w.setGameRule(GameRule.DO_MOB_SPAWNING, false);
+        w.setGameRule(GameRule.DO_DAYLIGHT_CYCLE, false);
+        w.setGameRule(GameRule.DO_WEATHER_CYCLE, false);
+        w.setGameRule(GameRule.KEEP_INVENTORY, true);      // Tod in der Arena: Items bleiben (Rückweg wäre sonst weg)
+        w.setGameRule(GameRule.MOB_GRIEFING, false);
+        w.setGameRule(GameRule.DO_FIRE_TICK, false);
+        w.setGameRule(GameRule.DO_IMMEDIATE_RESPAWN, true);
+        w.setTime(18000);
+        w.setStorm(false);
+        w.setAutoSave(true);
+        return w;
+    }
+
+    public File arenaDatei() {
+        return new File(ordner, "herobrine_arena.nbt");
+    }
+
+    public boolean arenaGesetzt() {
+        return YamlConfiguration.loadConfiguration(stateFile).getBoolean("arena-gesetzt", false);
+    }
+
+    /** Arena aus der Datei setzen. Null = ok, sonst Fehlertext. */
+    public String arenaSetzen() {
+        File f = arenaDatei();
+        if (!f.isFile()) return "Arena-Datei fehlt: plugins/KubySMP/boss/herobrine_arena.nbt";
+        World w = welt();
+        if (w == null) return "Boss-Welt konnte nicht erstellt werden.";
+        for (int cx = -4; cx <= 3; cx++) for (int cz = -4; cz <= 3; cz++) w.getChunkAt(cx, cz).load(true);
+        try {
+            Structure s = Bukkit.getStructureManager().loadStructure(f);
+            s.place(new Location(w, OX, OY, OZ), false, StructureRotation.NONE, Mirror.NONE, 0, 1f, new Random());
+        } catch (IOException e) {
+            return "Arena-Datei unlesbar: " + e.getMessage();
+        }
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(stateFile);
+        y.set("arena-gesetzt", true);
+        try {
+            y.save(stateFile);
+        } catch (IOException ignored) {
+        }
+        plugin.getLogger().info("[Boss] Herobrine-Arena gesetzt in " + w.getName());
+        return null;
+    }
+
+    public Location mitte() {
+        World w = welt();
+        return w == null ? null : new Location(w, 0.5, BODEN, 0.5);
+    }
+
+    /** Einstiegspunkte im Kreis (Radius 24), Blick zur Mitte. */
+    public Location einstieg(int i, int n) {
+        double a = Math.PI * 2 * i / Math.max(1, n) + Math.PI / 2;
+        Location l = new Location(welt(), Math.cos(a) * 24 + 0.5, BODEN, Math.sin(a) * 24 + 0.5);
+        l.setDirection(new org.bukkit.util.Vector(-Math.cos(a), 0, -Math.sin(a)));
+        return l;
+    }
+
+    // ---------- Kampf ----------
+
+    public Herobrine kampf() {
+        return kampf != null && kampf.laeuft() ? kampf : null;
+    }
+
+    public long letzterKampf() {
+        return letzterKampf;
+    }
+
+    /** Startet den Kampf mit diesen Spielern. Null = ok, sonst Fehlertext. */
+    public String starte(List<Player> spieler) {
+        if (kampf() != null) return "Herobrine kämpft gerade schon gegen andere Spieler.";
+        if (spieler.isEmpty()) return "Niemand da, der kämpfen könnte.";
+        if (!arenaGesetzt()) {
+            String err = arenaSetzen();
+            if (err != null) return err;
+        }
+        World w = welt();
+        if (w == null) return "Boss-Welt fehlt.";
+        letzterKampf = System.currentTimeMillis();
+        List<Player> rein = new ArrayList<>(spieler);
+        for (int i = 0; i < rein.size(); i++) {
+            Player p = rein.get(i);
+            if (!istArena(p.getWorld())) rueck.put(p.getUniqueId(), p.getLocation().clone());
+            p.teleport(einstieg(i, rein.size()));
+            p.setFallDistance(0);
+        }
+        kampf = new Herobrine(this);
+        kampf.start();
+        return null;
+    }
+
+    public void stoppe() {
+        if (kampf != null) kampf.abbrechen("Der Kampf wurde beendet.");
+        kampf = null;
+    }
+
+    /** Spieler aus der Arena zurück an seinen alten Ort (oder den SMP-Spawn). */
+    public void zurueck(Player p) {
+        Location l = rueck.remove(p.getUniqueId());
+        if (l == null || l.getWorld() == null) l = core.modes().spawnOf(ModeService.SMP);
+        if (l != null) p.teleport(l);
+    }
+
+    public Location rueckOrt(UUID id) {
+        Location l = rueck.get(id);
+        return l != null && l.getWorld() != null ? l : core.modes().spawnOf(ModeService.SMP);
+    }
+
+    public void vergiss(UUID id) {
+        rueck.remove(id);
+    }
+
+    public List<Player> teilnehmer() {
+        World w = Bukkit.getWorld(weltName());
+        List<Player> out = new ArrayList<>();
+        if (w == null) return out;
+        for (Player p : w.getPlayers())
+            if (!p.isDead() && p.getGameMode() != org.bukkit.GameMode.SPECTATOR) out.add(p);
+        return out;
+    }
+
+    /** Wer Herobrine schon besiegt hat (der Stalker lässt ihn dann in Ruhe). */
+    public boolean hatBesiegt(UUID id) {
+        return YamlConfiguration.loadConfiguration(stateFile).getStringList("besiegt").contains(id.toString());
+    }
+
+    public void besiegt(List<Player> spieler) {
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(stateFile);
+        List<String> l = new ArrayList<>(y.getStringList("besiegt"));
+        for (Player p : spieler) if (!l.contains(p.getUniqueId().toString())) l.add(p.getUniqueId().toString());
+        y.set("besiegt", l);
+        try {
+            y.save(stateFile);
+        } catch (IOException ignored) {
+        }
+    }
+
+    public void shutdown() {
+        if (kampf != null) kampf.abbrechen("Der Server startet neu.");
+        World w = Bukkit.getWorld(weltName());
+        if (w != null) for (Player p : new ArrayList<>(w.getPlayers())) zurueck(p);
+    }
+}
