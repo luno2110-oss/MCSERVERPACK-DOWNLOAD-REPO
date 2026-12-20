@@ -144,6 +144,30 @@ public final class HeroItems implements Listener {
         return bogen(1, UUID.randomUUID().toString());
     }
 
+    /** Admin-Test (/boss herobrine give): Seelenbogen der Stufe 1 bis 3, zählt nicht zu den 3 Bögen. */
+    public ItemStack testBogen(int stufe) {
+        return bogen(Math.max(1, Math.min(3, stufe)), UUID.randomUUID().toString());
+    }
+
+    /** Admin-Test: Item nach Name (ingot, orb, stab, vorlage, pfeil, bogen1..3), sonst null. */
+    public ItemStack testItem(String name, int n) {
+        ItemStack it = switch (name) {
+            case "ingot" -> barren(1);
+            case "orb" -> orb();
+            case "stab" -> stab();
+            case "vorlage" -> vorlage();
+            case "pfeil" -> pfeil(1);
+            case "bogen1", "bogen" -> testBogen(1);
+            case "bogen2" -> testBogen(2);
+            case "bogen3" -> testBogen(3);
+            default -> null;
+        };
+        if (it != null && !name.startsWith("bogen")) it.setAmount(Math.max(1, Math.min(64, n)));
+        return it;
+    }
+
+    public static final List<String> TEST_ITEMS = List.of("alles", "ingot", "orb", "stab", "vorlage", "pfeil", "bogen1", "bogen2", "bogen3");
+
     ItemStack bogen(int stufe, String bid) {
         String name = switch (stufe) {
             case 2 -> "<#FF8A1F><b>Seelenbogen II</b>";

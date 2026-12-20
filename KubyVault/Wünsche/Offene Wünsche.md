@@ -81,4 +81,3 @@ Server. Offen: wie Geyser und Voice Chat nebeneinander laufen (exaroton hat nur 
 ## Weiter offen (älter)
 Beta-Willkommen + Rundgang im Aufgabenbereich, Einführung, Cosmetics überarbeiten, Scrollbalken mit Funken,
 Kisten-Animationen, Dungeons (Survival), Menü-Icon Beta-Kappe.
-- Seelenbogen-Munition: Pfeile brauchen den Spectrical Orb, den es nur einmal pro Sieg gibt (2 Pfeile). Luca fragen, ob die Munition so selten bleiben soll (20.12.2026).
