@@ -102,6 +102,7 @@ public final class BossAltar {
                     w.spawnParticle(Particle.FLASH, kern, 1, 0, 0, 0, 0, Color.fromRGB(0xFF9233), true);
                 }
                 List<Player> ps = nah(feuer);
+                if (i % 3 == 0) for (Player p : ps) BossArena.ominoes(p);
                 if (hoehe >= 60 && hoehe < 60.5) for (Player p : ps) {
                     p.getWorld().spawnParticle(Particle.TRIAL_SPAWNER_DETECTION, p.getLocation(), 50, 2, 2, 2, 0);
                     p.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 60, 9, true, false, false));

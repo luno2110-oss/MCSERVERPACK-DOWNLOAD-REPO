@@ -179,13 +179,23 @@ public final class BossArena {
         letzterKampf = System.currentTimeMillis();
         biom(org.bukkit.block.Biome.WARPED_FOREST);
         List<Player> rein = new ArrayList<>(spieler);
+        int drin = 0;
         for (int i = 0; i < rein.size(); i++) {
             Player p = rein.get(i);
-            if (!istArena(p.getWorld())) rueck.put(p.getUniqueId(), p.getLocation().clone());
-            p.teleport(einstieg(i, rein.size()));
+            Location alt = p.getLocation().clone();
+            boolean schonDa = istArena(p.getWorld());
+            if (!schonDa && !teleport(p, einstieg(i, rein.size()))) {
+                p.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<red>Herobrine konnte dich nicht holen (Teleport blockiert)."));
+                plugin.getLogger().warning("[Boss] Teleport in die Arena fehlgeschlagen: " + p.getName());
+                continue;
+            }
+            if (!schonDa) rueck.put(p.getUniqueId(), alt);
             p.setFallDistance(0);
             kit.ausruesten(p);
+            ankunft(p);
+            drin++;
         }
+        if (drin == 0) return "Niemand konnte in die Arena gebracht werden.";
         kampf = new Herobrine(this);
         kampf.start();
         return null;
@@ -206,7 +216,42 @@ public final class BossArena {
         kit.zurueck(p, behalteBeute);
         Location l = rueck.remove(p.getUniqueId());
         if (l == null || l.getWorld() == null) l = core.modes().spawnOf(ModeService.SMP);
-        if (l != null) p.teleport(l);
+        if (l != null) teleport(p, l);
+    }
+
+    /**
+     * Teleport in eine andere Welt: Paper bricht ihn still ab, wenn auf dem Spieler etwas reitet (Hut, Team-Marker,
+     * Admin-Schild) oder er selbst reitet. Darum vorher absetzen (die Dienste setzen ihre Anzeige danach wieder auf).
+     */
+    public boolean teleport(Player p, Location l) {
+        if (p.isInsideVehicle()) p.leaveVehicle();
+        de.kuby.kubyplugins.util.Teleports.free(p);
+        for (org.bukkit.entity.Entity e : new ArrayList<>(p.getPassengers())) p.removePassenger(e);
+        boolean ok = p.teleport(l, org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
+        return ok && p.getWorld().equals(l.getWorld());
+    }
+
+    /** Ominöse Prüfungs-Partikel um den Spieler (wie beim ominösen Trial Spawner), beim Ritual und bei der Ankunft. */
+    public static void ominoes(Player p) {
+        Location l = p.getLocation();
+        for (int i = 0; i < 12; i++) {
+            double a = Math.PI * 2 * i / 12;
+            l.getWorld().spawnParticle(org.bukkit.Particle.TRIAL_SPAWNER_DETECTION_OMINOUS,
+                    l.clone().add(Math.cos(a) * 1.2, 0.1 + (i % 3) * 0.6, Math.sin(a) * 1.2), 1, 0.05, 0.1, 0.05, 0, null, true);
+        }
+    }
+
+    private void ankunft(Player p) {
+        new org.bukkit.scheduler.BukkitRunnable() {
+            int i = 0;
+
+            @Override
+            public void run() {
+                if (!p.isOnline() || !istArena(p.getWorld()) || i++ > 30) { cancel(); return; }
+                ominoes(p);
+                if (i == 1) p.getWorld().spawnParticle(org.bukkit.Particle.TRIAL_SPAWNER_DETECTION_OMINOUS, p.getLocation(), 80, 1.5, 0.3, 1.5, 0.02, null, true);
+            }
+        }.runTaskTimer(plugin, 2L, 2L);
     }
 
     public Location rueckOrt(UUID id) {

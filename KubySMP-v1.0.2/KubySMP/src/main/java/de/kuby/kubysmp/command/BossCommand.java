@@ -79,7 +79,7 @@ public final class BossCommand implements TabExecutor {
                 Msg.send(s, err == null ? "<green>Arena neu gesetzt in " + arena.weltName() + "." : "<red>" + err);
             }
             case "tp" -> {
-                if (s instanceof Player p && arena.mitte() != null) p.teleport(arena.mitte());
+                if (s instanceof Player p && arena.mitte() != null) arena.teleport(p, arena.mitte());
             }
             case "stalker" -> {
                 Player p = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : (s instanceof Player pl ? pl : null);
