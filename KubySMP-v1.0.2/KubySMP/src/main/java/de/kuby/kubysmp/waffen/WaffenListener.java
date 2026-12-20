@@ -1005,18 +1005,21 @@ public final class WaffenListener implements Listener {
                     return;
                 }
                 Location c = p.getLocation().add(0, 1, 0);
-                // drei Klingen laufen auf einer Kugel um den Spieler (Spirale von unten nach oben und zurück)
-                for (int k = 0; k < 3; k++) {
-                    double phase = t * 0.35 + k * Math.PI * 2 / 3;
-                    double hoehe = Math.sin(t * 0.12 + k) * 0.95;
+                // sechs Klingen jagen auf einer Kugel um den Spieler (Spirale hoch und runter, Luca 20.12.: schneller, mehr)
+                for (int k = 0; k < 6; k++) {
+                    double richtung = k % 2 == 0 ? 1 : -1;     // drei rechts herum, drei links herum
+                    double phase = richtung * t * 0.62 + k * Math.PI / 3;
+                    double hoehe = Math.sin(t * 0.2 + k * 1.1) * 0.95;
                     double ring = Math.sqrt(1 - hoehe * hoehe) * 2.8;
-                    for (int s = 0; s < 4; s++) {
-                        double a = phase - s * 0.12;
+                    for (int s = 0; s < 6; s++) {
+                        double a = phase - richtung * s * 0.11;
                         Location q = c.clone().add(Math.cos(a) * ring, hoehe * 2.8 * 0.6, Math.sin(a) * ring);
-                        WaffenFx.dust(q, s == 0 ? WaffenFx.HELLGOLD : WaffenFx.ORANGE, s == 0 ? 1.6f : 1.2f, 1, 0);
+                        WaffenFx.dust(q, s == 0 ? WaffenFx.HELLGOLD : s < 3 ? WaffenFx.GOLD : WaffenFx.ORANGE, s == 0 ? 1.7f : 1.2f - s * 0.08f, 1, 0);
                     }
-                    if (t % 4 == 0) WaffenFx.p(c.clone().add(Math.cos(phase) * ring, hoehe * 1.7, Math.sin(phase) * ring), Particle.SWEEP_ATTACK, 1, 0, 0);
+                    if (t % 2 == k % 2) WaffenFx.p(c.clone().add(Math.cos(phase) * ring, hoehe * 1.7, Math.sin(phase) * ring), Particle.SWEEP_ATTACK, 1, 0, 0);
                 }
+                if (t % 3 == 0) WaffenFx.p(c, Particle.CRIT, 6, 1.4, 0.3);
+                if (t % 4 == 0) ton(c, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.6f, 1.1f + (t % 8) * 0.06f);
                 if (t % 10 == 0) {
                     ton(c, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.3f);
                     for (Entity e : p.getNearbyEntities(3.3, 3, 3.3)) {
