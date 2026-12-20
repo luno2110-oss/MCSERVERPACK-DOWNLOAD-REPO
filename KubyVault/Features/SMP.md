@@ -58,5 +58,7 @@ dafür einen Kaktus-Trick nutzen, das Plugin prüft den Altar direkt. Stalker l�
 nicht besiegt haben (`boss/zustand.yml`). Statt Gumbos Giga-Phase (Luca: zu goofy) und seiner Fake-Spawn-Falle:
 falscher Sieg, dann Blut-Herobrine in einer blutrot gefärbten Arena (nur Anzeige für die Kämpfer) mit den Angriffen der
 Drachenklinge (nur eigene Angriffe, damit sie sich anders spielt) und Karmesinwald-Biom statt Wirrwald (Gumbo nutzte das
-Wirrwald-Biom für den blauen Nebel). Belohnung: erster Sieger überhaupt = Götterhammer, sonst 250.000 Coins, 10.000 XP und ein verzauberter
-Mace. Sieger fordern ihn mit `/boss herobrine herausfordern`. Offen: Test im Spiel, Erlaubnis von Gumbo, Endlos-Modus.
+Wirrwald-Biom für den blauen Nebel). In der Arena kämpft jeder mit demselben Kit (eigene Sachen gesichert in `boss/inventare/`, kommen danach zurück),
+alles andere ist gesperrt (Befehle außer /boss, Kisten, Menüs, Drop, Aufheben). Beute: der letzte Treffer in Phase 1
+bekommt den Götterhammer (später den verzauberten Mace), PvP bleibt an, beim Tod fällt sie, wer sie nach dem Sieg trägt,
+behält sie. Alle Sieger 250.000 Coins und 10.000 XP. Sieger fordern ihn mit `/boss herobrine herausfordern`. Offen: Test im Spiel, Erlaubnis von Gumbo, Endlos-Modus.

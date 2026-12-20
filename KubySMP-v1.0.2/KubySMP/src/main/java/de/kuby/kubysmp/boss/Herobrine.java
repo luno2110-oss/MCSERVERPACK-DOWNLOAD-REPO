@@ -92,6 +92,7 @@ public final class Herobrine {
     private boolean unverwundbar = true;
     private boolean illusion, waechter, reiter, zweite, blut, lastPunish, rotFertig, rotAn;
     private UUID letzter;
+    private boolean beuteHammer;
     private final java.util.Map<UUID, Double> beitrag = new java.util.HashMap<>();
     private record Rot(double d, org.bukkit.block.BlockState echt, org.bukkit.block.BlockState neu) {}
     private final List<Rot> rot = new ArrayList<>();
@@ -937,12 +938,12 @@ public final class Herobrine {
             p.removePotionEffect(PotionEffectType.INVISIBILITY);
         }
         rotAus();
-        arena.belohne(arena.teilnehmer(), killer());
+        arena.belohne(arena.teilnehmer(), killer(), beuteHammer);
         arena.besiegt(arena.teilnehmer());
         arena.plugin().getLogger().info("[Boss] Herobrine besiegt von " + arena.teilnehmer().stream().map(Player::getName).toList());
         beenden();
         spaeterImmer(300, () -> {
-            for (Player p : new ArrayList<>(arena.teilnehmer())) arena.zurueck(p);
+            for (Player p : new ArrayList<>(arena.teilnehmer())) arena.zurueck(p, true);
         });
     }
 
@@ -1023,6 +1024,22 @@ public final class Herobrine {
             p.removePotionEffect(PotionEffectType.INVISIBILITY);
         }
         rotScannen();
+        // Held: wer in Phase 1 den letzten Treffer gesetzt hat, bekommt die Beute (Luca 20.12.2026).
+        // Andere können sie ihm per PvP abnehmen; wer sie nach dem Sieg trägt, behält sie.
+        beuteHammer = !arena.hammerVergeben();
+        Player held = killer();
+        if (held != null) spaeter(60, () -> {
+            if (!held.isOnline() || !arena.istArena(held.getWorld())) return;
+            held.getInventory().addItem(arena.beute(beuteHammer));
+            String was = beuteHammer ? "<#FFC83A>Götterhammer</#FFC83A>" : "<#E01E2E>Herobrines Streitkolben</#E01E2E>";
+            for (Player p : arena.teilnehmer()) {
+                p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <white>" + held.getName() + " <gray>hat den letzten Treffer gesetzt und hält jetzt den " + was + "."));
+                if (!p.equals(held)) p.sendMessage(mm.deserialize("<dark_gray>Wer ihn nach dem Sieg trägt, behält ihn …"));
+            }
+            held.showTitle(Title.title(mm.deserialize(was), mm.deserialize("<gray>Du bist der Held. Pass gut darauf auf."),
+                    Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofMillis(500))));
+            held.playSound(held.getLocation(), Sound.ITEM_TOTEM_USE, 0.8f, 1.2f);
+        });
         for (int i = 0; i < 4; i++) {
             float laut = 0.4f + i * 0.3f;
             spaeter(120 + i * 14L, () -> {

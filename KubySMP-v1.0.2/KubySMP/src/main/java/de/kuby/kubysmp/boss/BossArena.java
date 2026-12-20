@@ -43,6 +43,7 @@ public final class BossArena {
     private final File ordner, stateFile;
     private final Map<UUID, Location> rueck = new HashMap<>();
     private Herobrine kampf;
+    private BossKit kit;
     private long letzterKampf;
 
     public BossArena(KubyPlugins core, JavaPlugin plugin, de.kuby.kubysmp.waffen.Waffen waffen) {
@@ -54,6 +55,11 @@ public final class BossArena {
         ordner.mkdirs();
         // existiert die Welt schon, gleich laden (wer darin ausgeloggt hat, landet sonst in der Standardwelt)
         if (new File(Bukkit.getWorldContainer(), weltName()).isDirectory()) welt();
+        kit = new BossKit(this);
+    }
+
+    public BossKit kit() {
+        return kit;
     }
 
     public KubyPlugins core() {
@@ -178,6 +184,7 @@ public final class BossArena {
             if (!istArena(p.getWorld())) rueck.put(p.getUniqueId(), p.getLocation().clone());
             p.teleport(einstieg(i, rein.size()));
             p.setFallDistance(0);
+            kit.ausruesten(p);
         }
         kampf = new Herobrine(this);
         kampf.start();
@@ -191,6 +198,12 @@ public final class BossArena {
 
     /** Spieler aus der Arena zurück an seinen alten Ort (oder den SMP-Spawn). */
     public void zurueck(Player p) {
+        zurueck(p, false);
+    }
+
+    /** Zurück an den alten Ort, eigene Sachen zurück (Beute nur nach einem Sieg). */
+    public void zurueck(Player p, boolean behalteBeute) {
+        kit.zurueck(p, behalteBeute);
         Location l = rueck.remove(p.getUniqueId());
         if (l == null || l.getWorld() == null) l = core.modes().spawnOf(ModeService.SMP);
         if (l != null) p.teleport(l);
@@ -230,33 +243,47 @@ public final class BossArena {
         }
     }
 
+    /** Wurde der Götterhammer schon gewonnen? Danach ist die Beute Herobrines Streitkolben. */
+    public boolean hammerVergeben() {
+        return YamlConfiguration.loadConfiguration(stateFile).getBoolean("erster-sieg", false);
+    }
+
+    /** Beute für den Helden (letzter Treffer in Phase 1): Götterhammer, solange keiner ihn gewonnen hat. */
+    public org.bukkit.inventory.ItemStack beute(boolean hammer) {
+        return kit.alsBeute(hammer ? waffen.create(de.kuby.kubysmp.waffen.Waffen.Typ.HAMMER) : streitkolben());
+    }
+
     /**
-     * Belohnung (Luca 20.12.2026): Wer Herobrine als allererster besiegt (letzter Treffer), bekommt den Götterhammer.
-     * Alle anderen Sieger bekommen 250.000 Coins, 10.000 XP und Herobrines Streitkolben (verzauberter Mace).
+     * Sieg (Luca 20.12.2026): Wer die Beute am Ende trägt, behält sie (liegt sie am Boden, bekommt sie der letzte
+     * Treffer). Beim Götterhammer wird der Sieg vermerkt und angesagt. Alle Sieger: 250.000 Coins und 10.000 XP.
      */
-    public void belohne(List<Player> spieler, Player killer) {
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(stateFile);
+    public void belohne(List<Player> spieler, Player killer, boolean hammer) {
         net.kyori.adventure.text.minimessage.MiniMessage mm = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
-        Player erster = null;
-        if (!y.getBoolean("erster-sieg", false) && killer != null) {
-            erster = killer;
-            y.set("erster-sieg", true);
-            y.set("erster-sieger", killer.getUniqueId().toString());
-            try {
-                y.save(stateFile);
-            } catch (IOException ignored) {
+        Player halter = null;
+        for (Player p : spieler) for (org.bukkit.inventory.ItemStack it : p.getInventory().getContents())
+            if (kit.istBeute(it)) halter = p;
+        if (halter == null && killer != null) {
+            halter = killer;
+            killer.getInventory().addItem(beute(hammer));
+        }
+        if (halter != null) {
+            if (hammer) {
+                YamlConfiguration y = YamlConfiguration.loadConfiguration(stateFile);
+                y.set("erster-sieg", true);
+                y.set("erster-sieger", halter.getUniqueId().toString());
+                try {
+                    y.save(stateFile);
+                } catch (IOException ignored) {
+                }
             }
-            gib(killer, waffen.create(de.kuby.kubysmp.waffen.Waffen.Typ.HAMMER));
-            Bukkit.broadcast(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <white>" + killer.getName()
-                    + " <gray>hat Herobrine als Erster besiegt und den <#FFC83A>Götterhammer</#FFC83A> erhalten!"));
-            plugin.getLogger().info("[Boss] Erster Sieg: Götterhammer an " + killer.getName());
+            Bukkit.broadcast(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <white>" + halter.getName() + " <gray>trägt nach dem Sieg "
+                    + (hammer ? "den <#FFC83A>Götterhammer</#FFC83A>" : "<#E01E2E>Herobrines Streitkolben</#E01E2E>") + " davon!"));
+            plugin.getLogger().info("[Boss] Beute (" + (hammer ? "Götterhammer" : "Streitkolben") + ") an " + halter.getName());
         }
         for (Player p : spieler) {
-            if (p.equals(erster)) continue;
             core.modes().depositIn(p.getUniqueId(), ModeService.SMP, 250_000);
             core.modes().xpIn(p.getUniqueId(), ModeService.SMP, 10_000);
-            gib(p, streitkolben());
-            p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Belohnung: <green>250.000 Coins</green>, <aqua>10.000 XP</aqua> und <#E01E2E>Herobrines Streitkolben</#E01E2E>."));
+            p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Belohnung: <green>250.000 Coins</green> und <aqua>10.000 XP</aqua>."));
         }
     }
 

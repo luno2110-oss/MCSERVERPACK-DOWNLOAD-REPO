@@ -20,6 +20,11 @@ import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.entity.EntityPickupItemEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerCommandPreprocessEvent;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -106,31 +111,87 @@ public final class BossListener implements Listener {
         if (arena.istArena(e.getEntity().getWorld())) e.blockList().clear();
     }
 
-    @EventHandler
+    /** Tod in der Arena: das Kit verschwindet, nur die Beute fällt (kann man dem Helden also per PvP abnehmen). */
+    @EventHandler(priority = EventPriority.HIGHEST)
     public void onPlayerDeath(PlayerDeathEvent e) {
+        if (!arena.istArena(e.getEntity().getWorld())) return;
         Herobrine k = arena.kampf();
-        if (k != null && arena.istArena(e.getEntity().getWorld())) k.spielerTot(e.getEntity());
+        if (k != null) k.spielerTot(e.getEntity());
+        if (!arena.kit().gesichert(e.getEntity().getUniqueId())) return;
+        e.setKeepInventory(false);
+        e.setKeepLevel(true);
+        e.setDroppedExp(0);
+        e.getDrops().removeIf(it -> !arena.kit().istBeute(it));
+        if (!e.getDrops().isEmpty()) for (Player o : arena.teilnehmer())
+            o.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(
+                    "<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <white>" + e.getEntity().getName() + " <gray>ist gefallen, die Beute liegt am Boden!"));
     }
 
-    /** Tod in der Arena: Items bleiben (keepInventory), Wiedereinstieg am alten Ort. */
+    /** Wiedereinstieg am alten Ort mit den eigenen Sachen. */
     @EventHandler
     public void onRespawn(PlayerRespawnEvent e) {
-        if (!arena.istArena(e.getPlayer().getWorld())) return;
-        Location l = arena.rueckOrt(e.getPlayer().getUniqueId());
+        Player p = e.getPlayer();
+        if (!arena.istArena(p.getWorld())) return;
+        Location l = arena.rueckOrt(p.getUniqueId());
         if (l != null) {
             e.setRespawnLocation(l);
-            arena.vergiss(e.getPlayer().getUniqueId());
+            arena.vergiss(p.getUniqueId());
         }
+        arena.plugin().getServer().getScheduler().runTask(arena.plugin(), () -> {
+            if (p.isOnline()) arena.kit().zurueck(p, false);
+        });
     }
 
-    /** Wer in der Arena ausgeloggt hat und kein Kampf läuft, kommt zurück. */
+    /** Eingeloggt: lief kein Kampf mehr (oder war man gar nicht in der Arena), gibt es die eigenen Sachen zurück. */
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        if (!arena.istArena(p.getWorld())) return;
         arena.plugin().getServer().getScheduler().runTaskLater(arena.plugin(), () -> {
-            if (p.isOnline() && arena.istArena(p.getWorld()) && arena.kampf() == null) arena.zurueck(p);
+            if (!p.isOnline()) return;
+            boolean drin = arena.istArena(p.getWorld());
+            if (drin && arena.kampf() != null) return;
+            if (drin) arena.zurueck(p);
+            else arena.kit().zurueck(p, false);
         }, 20L);
+    }
+
+    // ---------- Sperren in der Arena (Luca 20.12.2026): nichts holen, nichts verschieben ----------
+
+    private boolean gesperrt(Player p) {
+        return arena.istArena(p.getWorld()) && arena.kit().gesichert(p.getUniqueId());
+    }
+
+    /** Nur /boss (z. B. verlassen) geht, Admins dürfen alles. */
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
+    public void onCommand(PlayerCommandPreprocessEvent e) {
+        Player p = e.getPlayer();
+        if (!arena.istArena(p.getWorld()) || p.hasPermission("kuby.admin")) return;
+        String cmd = e.getMessage().toLowerCase(java.util.Locale.ROOT);
+        if (cmd.startsWith("/boss")) return;
+        e.setCancelled(true);
+        p.sendActionBar(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<red>Im Kampf gegen Herobrine geht nur /boss."));
+    }
+
+    /** Keine Kisten, Endertruhe, Teamkiste, Abholbox, Shops oder Menüs. */
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOWEST)
+    public void onOpen(InventoryOpenEvent e) {
+        if (!(e.getPlayer() instanceof Player p) || !gesperrt(p)) return;
+        InventoryType t = e.getInventory().getType();
+        if (t == InventoryType.CRAFTING || t == InventoryType.PLAYER) return;
+        e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDrop(PlayerDropItemEvent e) {
+        if (gesperrt(e.getPlayer())) e.setCancelled(true);
+    }
+
+    /** Aufheben nur die Beute (vom gefallenen Helden). */
+    @EventHandler(ignoreCancelled = true)
+    public void onPickup(EntityPickupItemEvent e) {
+        if (!arena.istArena(e.getEntity().getWorld())) return;
+        if (!(e.getEntity() instanceof Player p) || !arena.kit().gesichert(p.getUniqueId()) || !arena.kit().istBeute(e.getItem().getItemStack()))
+            e.setCancelled(true);
     }
 
     /** Aus der Arena gefallen: zurück in die Mitte. */
