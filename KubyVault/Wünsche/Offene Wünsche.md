@@ -23,6 +23,10 @@ Bis dahin nur `/waffe gib`. Mein Vorschlag (20.12.): je Waffe ein Boss (Uralter 
 erscheint nur, wenn die Waffe frei ist; Ankündigung 10 Min. vorher mit Ort, Bossleiste, skaliert mit Spielern, Waffe an
 den meisten Schaden; Waffe kehrt nach 7 Tagen ohne Login des Trägers zurück; Samstag 20 Uhr oder `/waffe boss`.
 
+## Herobrine Endlos-Modus (20.12.2026, später)
+Luca: Jedes Besiegen erreicht eine höhere Phase, also Wellen, die immer schwerer werden. Bewusst für später, wenn der
+normale Herobrine-Kampf getestet ist (Code: `KubySMP/.../boss/Herobrine.java`).
+
 ## Magische Schmiede (19.12.2026, verschoben)
 Luca: Effekte auf Rüstungen über einen eigenen Tisch (eigenes Rezept, eigenes Fenster), bezahlt mit XP, Coins oder
 Juwelen, jeder Effekt mit Stufen. Leder bis Eisen 1 Effekt, Gold und Diamant 2, Netherit 3. Nicht zu stark, Effekte

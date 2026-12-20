@@ -22,10 +22,12 @@ public final class BossCommand implements TabExecutor {
 
     private final BossArena arena;
     private final Stalker stalker;
+    private final de.kuby.kubysmp.boss.BossAltar altar;
 
-    public BossCommand(BossArena arena, Stalker stalker) {
+    public BossCommand(BossArena arena, Stalker stalker, de.kuby.kubysmp.boss.BossAltar altar) {
         this.arena = arena;
         this.stalker = stalker;
+        this.altar = altar;
     }
 
     @Override
@@ -41,6 +43,16 @@ public final class BossCommand implements TabExecutor {
                 return true;
             }
             arena.zurueck(p);
+            return true;
+        }
+        if (sub.equals("herausfordern") && s instanceof Player p) {
+            // Wer ihn besiegt hat, darf ihn jederzeit wieder rufen (Luca 20.12.2026), ohne Altar
+            if (!arena.hatBesiegt(p.getUniqueId()) && !p.hasPermission("kuby.admin")) {
+                Msg.send(s, "<gray>Erst wer Herobrine besiegt hat, kann ihn herausfordern. Bis dahin: der Altar.");
+                return true;
+            }
+            String err = altar.herausfordern(p);
+            if (err != null) Msg.send(s, "<red>" + err);
             return true;
         }
         if (!s.hasPermission("kuby.admin")) {
@@ -84,7 +96,7 @@ public final class BossCommand implements TabExecutor {
                         "Phase " + k.phaseName() + ", Leben " + (int) k.hp() + "/" + (int) k.maxHp() + ", Kämpfer " + arena.teilnehmer().size()));
                 Msg.send(s, "<gray>Arena-Datei: " + (arena.arenaDatei().isFile() ? "<green>da" : "<red>fehlt") + "<gray>, gesetzt: "
                         + (arena.arenaGesetzt() ? "<green>ja" : "<yellow>nein") + "<gray>, Welt: <white>" + arena.weltName());
-                Msg.send(s, "<gray>/boss herobrine start [Spieler…] · stop · arena · tp · stalker <Spieler> [Art] · verlassen");
+                Msg.send(s, "<gray>/boss herobrine start [Spieler…] · stop · arena · tp · stalker <Spieler> [Art] · verlassen · herausfordern");
             }
         }
         return true;
@@ -96,6 +108,7 @@ public final class BossCommand implements TabExecutor {
         if (args.length == 1) out.add("herobrine");
         else if (args.length == 2) {
             out.add("verlassen");
+            out.add("herausfordern");
             if (s.hasPermission("kuby.admin")) out.addAll(List.of("start", "stop", "arena", "tp", "stalker", "info"));
         } else if (args.length >= 3 && s.hasPermission("kuby.admin") && (args[1].equalsIgnoreCase("start") || (args[1].equalsIgnoreCase("stalker") && args.length == 3)))
             for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());

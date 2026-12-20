@@ -10,6 +10,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
+import org.bukkit.SoundCategory;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.entity.Display;
@@ -33,6 +34,7 @@ import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
 import org.joml.AxisAngle4f;
 import org.joml.Vector3f;
+import de.kuby.kubysmp.waffen.WaffenFx;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -60,15 +62,18 @@ import java.util.concurrent.ThreadLocalRandom;
  *   75 %  Illusion: alle Spieler unsichtbar (40 s), 13 unsichtbare Doppelgänger in Diamantrüstung
  *   50 %  Wächter: Herobrine schwebt in der Mitte, unverwundbar, heilt sich; 4 Warden speisen ihn mit Strahlen
  *   30 %  Reiter: Herobrine kreist am Himmel, 2 Skelett-Reiter (Schwert nah, Bogen fern, Pfeile explodieren)
- *   0     Aufstieg: dreht sich in den Himmel und vergeht (der Giga-Teil der Map ist bewusst weggelassen)
+ *   0     Aufstieg und falscher Sieg: „besiegt“, dann färbt sich die Arena blutrot (nur für die Spieler sichtbar)
+ *   Blut  Blut-Herobrine (60 % Leben): Angriffe der Drachenklinge (Swipe of Doom, Dark Punisher, Endless Swings,
+ *         Last Punish bei 35 %), heilt sich, wenn ein Spieler stirbt. Erst danach ist er wirklich besiegt.
+ *         (Statt Gumbos Giga-Herobrine, Luca 20.12.2026)
  * </pre>
  */
 public final class Herobrine {
 
-    enum Phase { INTRO, KAMPF, WAECHTER, REITER, TOD, AUS }
+    enum Phase { INTRO, KAMPF, WAECHTER, REITER, TOD, FALSCH, BLUT, AUS }
 
-    static final Color SEELE = Color.fromRGB(0x14FFF7);
-    static final Color SEELE2 = Color.fromRGB(0x4D7CFF);
+    static final Color SEELE_C = Color.fromRGB(0x14FFF7);
+    static final Color SEELE2_C = Color.fromRGB(0x4D7CFF);
     static final Color WEISS = Color.fromRGB(0xE8FBFF);
 
     private final BossArena arena;
@@ -85,7 +90,23 @@ public final class Herobrine {
     private long naechster;
     private boolean frei = true;        // folgt der Körper dem Fahrer?
     private boolean unverwundbar = true;
-    private boolean illusion, waechter, reiter, zweite;
+    private boolean illusion, waechter, reiter, zweite, blut, lastPunish, rotFertig, rotAn;
+    private UUID letzter;
+    private final java.util.Map<UUID, Double> beitrag = new java.util.HashMap<>();
+    private record Rot(double d, org.bukkit.block.BlockState echt, org.bukkit.block.BlockState neu) {}
+    private final List<Rot> rot = new ArrayList<>();
+
+    private Color f1() {
+        return blut ? WaffenFx.ROT : SEELE_C;
+    }
+
+    private Color f2() {
+        return blut ? WaffenFx.DUNKELROT : SEELE2_C;
+    }
+
+    private Particle flamme() {
+        return blut ? Particle.FLAME : Particle.SOUL_FIRE_FLAME;
+    }
     private int leer;                   // Ticks ohne Teilnehmer
     private final List<LivingEntity> helfer = new ArrayList<>();
     private final List<Entity> deko = new ArrayList<>();
@@ -147,8 +168,8 @@ public final class Herobrine {
                 }
                 Location c = m.clone();
                 c.setY(y);
-                p(c, Particle.SOUL_FIRE_FLAME, 50, 1, 0.2);
-                dustT(c, SEELE, SEELE2, 2f, 30, 1.0);
+                p(c, flamme(), 50, 1, 0.2);
+                dustT(c, f1(), f2(), 2f, 30, 1.0);
                 if (((int) y) % 6 == 0) w.playSound(c, Sound.AMBIENT_CAVE, 3f, 0.5f);
                 y -= 2;
                 if (y <= BossArena.BODEN + 1) {
@@ -199,7 +220,7 @@ public final class Herobrine {
         });
         w.strikeLightningEffect(m);
         p(m.clone().add(0, 1, 0), Particle.END_ROD, 260, 2, 0.5);
-        p(m.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 260, 2, 0.5);
+        p(m.clone().add(0, 1, 0), flamme(), 260, 2, 0.5);
         w.playSound(m, Sound.ENTITY_WITHER_SPAWN, 4f, 0.6f);
         phase = Phase.KAMPF;
         unverwundbar = false;
@@ -218,7 +239,7 @@ public final class Herobrine {
         }
         leer = 0;
         if (phase == Phase.INTRO || koerper == null) return;
-        if (!koerper.isValid() || (fahrer != null && !fahrer.isValid() && phase == Phase.KAMPF)) {
+        if (!koerper.isValid() || (fahrer != null && !fahrer.isValid() && (phase == Phase.KAMPF || phase == Phase.BLUT))) {
             abbrechen("Herobrine ist verschwunden.");
             return;
         }
@@ -228,10 +249,11 @@ public final class Herobrine {
             case WAECHTER -> " <dark_gray>·</dark_gray> <gray>Die Wächter";
             case REITER -> " <dark_gray>·</dark_gray> <gray>Die Reiter";
             case TOD -> " <dark_gray>·</dark_gray> <gray>Aufstieg";
+            case BLUT -> " <dark_gray>·</dark_gray> <#E01E2E>Blutrausch";
             default -> zweite ? " <dark_gray>·</dark_gray> <gray>Zorn" : "";
         };
-        bar.name(mm.deserialize("<#14FFF7><b>Herobrine</b></#14FFF7>" + sub));
-        bar.color(unverwundbar ? BossBar.Color.WHITE : (zweite ? BossBar.Color.PURPLE : BossBar.Color.BLUE));
+        bar.name(mm.deserialize((blut ? "<#E01E2E><b>Blut-Herobrine</b></#E01E2E>" : "<#14FFF7><b>Herobrine</b></#14FFF7>") + sub));
+        bar.color(blut ? BossBar.Color.RED : unverwundbar ? BossBar.Color.WHITE : (zweite ? BossBar.Color.PURPLE : BossBar.Color.BLUE));
         koerper.setHealth(1024);
         // Körper folgt dem (unsichtbaren) Fahrer und blickt zum nächsten Spieler
         Player nah = naechster(koerper.getLocation(), ps);
@@ -247,9 +269,21 @@ public final class Herobrine {
             Vector d = kopf.getDirection().setY(0).normalize();
             Vector r = d.clone().crossProduct(new Vector(0, 1, 0)).multiply(0.13);
             Location augen = kopf.clone().add(d.clone().multiply(0.3));
-            p(augen.clone().add(r), Particle.SOUL_FIRE_FLAME, 1, 0, 0);
-            p(augen.clone().subtract(r), Particle.SOUL_FIRE_FLAME, 1, 0, 0);
-            if (t % 8 == 0) dustT(koerper.getLocation().add(0, 1, 0), SEELE, SEELE2, 1f, 3, 0.5);
+            p(augen.clone().add(r), flamme(), 1, 0, 0);
+            p(augen.clone().subtract(r), flamme(), 1, 0, 0);
+            if (t % 8 == 0) dustT(koerper.getLocation().add(0, 1, 0), f1(), f2(), 1f, 3, 0.5);
+            if (blut) w.spawnParticle(Particle.FALLING_DUST, koerper.getLocation().add(0, 1.4, 0), 3, 0.3, 0.5, 0.3, 0,
+                    Material.REDSTONE_BLOCK.createBlockData(), true);
+        }
+        // Blut-Phase: Blutregen und Herzschlag
+        if (phase == Phase.BLUT) {
+            if (t % 5 == 0) for (Player p : ps) w.spawnParticle(Particle.FALLING_DUST, p.getLocation().add(0, 8, 0), 12, 8, 1, 8, 0,
+                    Material.REDSTONE_BLOCK.createBlockData(), false);
+            if (t % 30 == 0) for (Player p : ps) {
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASEDRUM, SoundCategory.MASTER, 0.5f, 0.5f);
+                spaeter(5, () -> p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASEDRUM, SoundCategory.MASTER, 0.4f, 0.45f));
+            }
+            if (!lastPunish && beschaeftigt == 0 && hp <= maxHp * 0.35) lastPunish();
         }
         // Phasen
         if (phase == Phase.KAMPF) {
@@ -257,7 +291,7 @@ public final class Herobrine {
             else if (!waechter && hp <= maxHp * 0.5) waechterPhase();
             else if (!reiter && hp <= maxHp * 0.3) reiterPhase();
         }
-        if (hp <= 0 && phase != Phase.TOD) {
+        if (hp <= 0 && phase != Phase.TOD && phase != Phase.FALSCH) {
             tod();
             return;
         }
@@ -265,8 +299,9 @@ public final class Herobrine {
         if (phase == Phase.REITER) reiterTakt();
         // Angriffe
         if (beschaeftigt > 0) beschaeftigt--;
-        if ((phase == Phase.KAMPF || phase == Phase.REITER) && beschaeftigt == 0 && t >= naechster) {
+        if ((phase == Phase.KAMPF || phase == Phase.REITER || phase == Phase.BLUT) && beschaeftigt == 0 && t >= naechster) {
             if (phase == Phase.REITER) verfolger(2);
+            else if (phase == Phase.BLUT) angriffBlut(nah);
             else angriff(ps, nah);
             naechster = t + (zweite ? 50 : 70);
         }
@@ -301,7 +336,7 @@ public final class Herobrine {
         beschaeftigt = 14 + schlaege * 9;
         anhalten(true);
         ton(Sound.ENTITY_EVOKER_PREPARE_ATTACK, 2f, 0.6f);
-        dustT(koerper.getLocation().add(0, 1.2, 0), SEELE, SEELE2, 1.6f, 30, 0.6);
+        dustT(koerper.getLocation().add(0, 1.2, 0), f1(), f2(), 1.6f, 30, 0.6);
         for (int i = 0; i < schlaege; i++) {
             int ii = i;
             spaeter(14 + i * 9, () -> {
@@ -341,8 +376,8 @@ public final class Herobrine {
                     .add(up.clone().multiply(Math.sin(a) * Math.tan(Math.toRadians(kipp)))).normalize();
             for (double r = 1.2; r <= 3.2; r += 0.5) {
                 Location q = eye.clone().add(arm.clone().multiply(r));
-                p(q, Particle.SOUL_FIRE_FLAME, 1, 0, 0);
-                if (r > 2.6) dustT(q, SEELE, SEELE2, 1.2f, 1, 0);
+                p(q, flamme(), 1, 0, 0);
+                if (r > 2.6) dustT(q, f1(), f2(), 1.2f, 1, 0);
             }
         }
     }
@@ -361,7 +396,7 @@ public final class Herobrine {
         ton(Sound.BLOCK_BEACON_POWER_SELECT, 1.5f, 2f);
         Vector dd = d;
         // 10 Ticks Aufladen mit Funken in der Hand
-        for (int i = 0; i < 10; i += 2) spaeter(i, () -> dustT(koerper.getLocation().add(dd.clone().multiply(0.6)).add(0, 1.3, 0), SEELE, SEELE2, 1.5f, 6, 0.2));
+        for (int i = 0; i < 10; i += 2) spaeter(i, () -> dustT(koerper.getLocation().add(dd.clone().multiply(0.6)).add(0, 1.3, 0), f1(), f2(), 1.5f, 6, 0.2));
         spaeter(10, () -> {
             ton(Sound.ENTITY_BLAZE_SHOOT, 1.5f, 1.4f);
             for (int i = -2; i <= 2; i++) {
@@ -395,8 +430,8 @@ public final class Herobrine {
                     cancel();
                     return;
                 }
-                p(l, Particle.SOUL_FIRE_FLAME, 3, 0.05, 0.01);
-                dustT(l, SEELE, SEELE2, 1.4f, 2, 0.08);
+                p(l, flamme(), 3, 0.05, 0.01);
+                dustT(l, f1(), f2(), 1.4f, 2, 0.08);
                 if (i % 5 == 0) w.playSound(l, Sound.ENTITY_BLAZE_SHOOT, 0.3f, 2f);
                 for (Player p : arena.teilnehmer()) {
                     if (p.getLocation().add(0, 1, 0).distanceSquared(l) < 1.6) {
@@ -435,8 +470,8 @@ public final class Herobrine {
                 if (nah != null) l.setDirection(nah.getLocation().toVector().subtract(l.toVector()));
                 koerper.teleport(l);
                 if (i % 2 == 0) {
-                    p(l.clone().add(0, 0.2, 0), Particle.SOUL_FIRE_FLAME, 4, 0.3, 0.02);
-                    ring(l.clone().subtract(0, hoehe - 0.1, 0), 1.5 + Math.min(hoehe, 9) * 0.2, SEELE, 12);
+                    p(l.clone().add(0, 0.2, 0), flamme(), 4, 0.3, 0.02);
+                    ring(l.clone().subtract(0, hoehe - 0.1, 0), 1.5 + Math.min(hoehe, 9) * 0.2, f1(), 12);
                 }
                 if (i == 25 || i == 37 || i == 49 || i == 61) {
                     List<Player> ps = arena.teilnehmer();
@@ -471,7 +506,7 @@ public final class Herobrine {
             d.setBrightness(new Display.Brightness(15, 15));
             d.setTeleportDuration(1);
             d.setGlowing(true);
-            d.setGlowColorOverride(SEELE);
+            d.setGlowColorOverride(f1());
         });
         deko.add(schwert);
         spaeter(1, () -> {
@@ -501,8 +536,8 @@ public final class Herobrine {
                 s.setYaw((float) Math.toDegrees(winkel) - 90);
                 s.setPitch(0);
                 schwert.teleport(s);
-                dustT(s, SEELE, SEELE2, 2.5f, 6, 0.4);
-                if (i % 2 == 0) dustT(c.clone().add(0, 1, 0), SEELE, SEELE2, 0.6f, 20, 3);
+                dustT(s, f1(), f2(), 2.5f, 6, 0.4);
+                if (i % 2 == 0) dustT(c.clone().add(0, 1, 0), f1(), f2(), 0.6f, 20, 3);
                 if (i % 6 == 0) w.playSound(c, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, 0.5f);
                 if (i >= 12) for (Player p : arena.teilnehmer()) {
                     if (p.getLocation().distanceSquared(s) < 9 || p.getLocation().add(0, 1, 0).distanceSquared(s.clone().add(c).multiply(0.5)) < 4) {
@@ -557,7 +592,7 @@ public final class Herobrine {
         ton(Sound.ENTITY_WARDEN_SONIC_CHARGE, 2f, 0.8f);
         for (int i = 0; i < 20; i += 3) {
             spaeter(i, () -> {
-                for (double s = 1; s <= 22; s += 1) dust(k.clone().add(0, 0.2, 0).add(dir.clone().multiply(s)), SEELE2, 1f, 1, 0.05);
+                for (double s = 1; s <= 22; s += 1) dust(k.clone().add(0, 0.2, 0).add(dir.clone().multiply(s)), f2(), 1f, 1, 0.05);
             });
         }
         Set<UUID> getroffen = new HashSet<>();
@@ -580,7 +615,7 @@ public final class Herobrine {
                     return;
                 }
                 p(at, Particle.SONIC_BOOM, 1, 0, 0);
-                dustT(at, SEELE, SEELE2, 2f, 10, 0.2);
+                dustT(at, f1(), f2(), 2f, 10, 0.2);
                 p(at, Particle.END_ROD, 6, 0.4, 0.1);
                 if (s % 3 == 0) knallOhne(at, 2.5, 9, getroffen);
                 else for (Player p : arena.teilnehmer())
@@ -598,11 +633,11 @@ public final class Herobrine {
         ton(Sound.BLOCK_END_PORTAL_FRAME_FILL, 2f, 0.5f);
         for (int i = 0; i < 16; i += 2) {
             int ii = i;
-            spaeter(i, () -> ring(m.clone().add(0, 0.1, 0), 8 - ii * 0.45, SEELE, 40));
+            spaeter(i, () -> ring(m.clone().add(0, 0.1, 0), 8 - ii * 0.45, f1(), 40));
         }
         spaeter(16, () -> {
             p(m.clone().add(0, 1, 0), Particle.END_ROD, 300, 0.5, 0.4);
-            p(m.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 300, 0.5, 0.4);
+            p(m.clone().add(0, 1, 0), flamme(), 300, 0.5, 0.4);
             for (Player p : arena.teilnehmer()) {
                 if (p.getLocation().distanceSquared(m) > 64) continue;
                 w.strikeLightningEffect(p.getLocation());
@@ -631,7 +666,7 @@ public final class Herobrine {
         illusion = true;
         Location m = koerper.getLocation();
         p(m.clone().add(0, 1, 0), Particle.END_ROD, 300, 0.5, 0.3);
-        p(m.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 300, 0.5, 0.3);
+        p(m.clone().add(0, 1, 0), flamme(), 300, 0.5, 0.3);
         w.playSound(m, Sound.ENTITY_WITHER_SPAWN, 3f, 1.2f);
         for (Player p : arena.teilnehmer()) {
             p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 800, 0, false, false, true));
@@ -664,10 +699,10 @@ public final class Herobrine {
                 sk.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, false, false));
             });
             helfer.add(s);
-            p(at.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 30, 0.3, 0.05);
+            p(at.clone().add(0, 1, 0), flamme(), 30, 0.3, 0.05);
             spaeter(800, () -> {
                 if (s.isValid()) {
-                    p(s.getLocation().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 20, 0.3, 0.05);
+                    p(s.getLocation().add(0, 1, 0), flamme(), 20, 0.3, 0.05);
                     s.remove();
                 }
                 helfer.remove(s);
@@ -712,7 +747,7 @@ public final class Herobrine {
             });
             helfer.add(wa);
             p(at.clone().add(0, 1, 0), Particle.END_ROD, 200, 0.6, 0.3);
-            p(at.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 200, 0.6, 0.3);
+            p(at.clone().add(0, 1, 0), flamme(), 200, 0.6, 0.3);
             w.strikeLightningEffect(at);
         }
     }
@@ -723,14 +758,14 @@ public final class Herobrine {
         Location kopf = koerper.getLocation().add(0, 1, 0);
         if (t % 3 == 0) for (Warden wa : leben) {
             Location von = wa.getLocation().add(0, 1.5, 0);
-            w.spawnParticle(Particle.TRAIL, von, 6, 0.3, 0.3, 0.3, 0, new Particle.Trail(kopf, SEELE, 30), true);
+            w.spawnParticle(Particle.TRAIL, von, 6, 0.3, 0.3, 0.3, 0, new Particle.Trail(kopf, f1(), 30), true);
             w.spawnParticle(Particle.TRAIL, von, 4, 0.3, 0.3, 0.3, 0, new Particle.Trail(kopf, WEISS, 30), true);
             Player nah = naechster(wa.getLocation(), arena.teilnehmer());
             if (nah != null && t % 20 == 0) wa.setAnger(nah, 150);
         }
         if (t % 20 == 0 && !leben.isEmpty()) hp = Math.min(maxHp * 0.5, hp + maxHp * 0.01 * leben.size());
         if (t % 6 == 0) {
-            p(kopf, Particle.SOUL_FIRE_FLAME, 8, 0.6, 0.03);
+            p(kopf, flamme(), 8, 0.6, 0.03);
             koerper.teleport(koerper.getLocation().add(0, Math.sin(t * 0.1) * 0.03, 0));
         }
         if (leben.isEmpty()) {
@@ -789,7 +824,7 @@ public final class Herobrine {
             helfer.add(reiterSk);
             helfer.add(pferd);
             w.strikeLightningEffect(at);
-            p(at.clone().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 120, 0.6, 0.2);
+            p(at.clone().add(0, 1, 0), flamme(), 120, 0.6, 0.2);
         }
     }
 
@@ -800,7 +835,7 @@ public final class Herobrine {
         Player nah = naechster(l, arena.teilnehmer());
         if (nah != null) l.setDirection(nah.getLocation().toVector().subtract(l.toVector()));
         koerper.teleport(l);
-        if (t % 3 == 0) p(l.clone().add(0, -0.2, 0), Particle.SOUL_FIRE_FLAME, 3, 0.3, 0.02);
+        if (t % 3 == 0) p(l.clone().add(0, -0.2, 0), flamme(), 3, 0.3, 0.02);
         boolean einer = false;
         for (LivingEntity e : helfer) {
             if (!(e instanceof Skeleton sk) || !sk.isValid() || sk.isDead()) continue;
@@ -816,7 +851,7 @@ public final class Herobrine {
                 if (fern) it.addUnsafeEnchantment(org.bukkit.enchantments.Enchantment.POWER, 5);
                 sk.getEquipment().setItemInMainHand(it);
             }
-            if (sk.getVehicle() instanceof SkeletonHorse h) p(h.getLocation(), Particle.SOUL_FIRE_FLAME, 6, 0.3, 0.02);
+            if (sk.getVehicle() instanceof SkeletonHorse h) p(h.getLocation(), flamme(), 6, 0.3, 0.02);
         }
         if (!einer) {
             helfer.removeIf(e -> e instanceof SkeletonHorse || e instanceof Skeleton);
@@ -879,7 +914,7 @@ public final class Herobrine {
                 Location l = start.clone().add(0, i * 0.3, 0);
                 l.setYaw(i * 18f);
                 koerper.teleport(l);
-                dustT(l.clone().add(0, 0.5, 0), SEELE, SEELE2, 2f, 10, 0.1);
+                dustT(l.clone().add(0, 0.5, 0), f1(), f2(), 2f, 10, 0.1);
                 p(l.clone().add(0, 1, 0), Particle.END_ROD, 8, 0.1, 0.05);
                 if (i % 10 == 0) w.playSound(l, Sound.AMBIENT_CAVE, 3f, 0.6f);
                 if (i++ >= 70) {
@@ -887,7 +922,8 @@ public final class Herobrine {
                     p(l.clone().add(0, 1, 0), Particle.EXPLOSION_EMITTER, 1, 0, 0);
                     w.playSound(l, Sound.ENTITY_GENERIC_EXPLODE, 3f, 0.6f);
                     cancel();
-                    sieg();
+                    if (blut) sieg();
+                    else falscherSieg();
                 }
             }
         }.runTaskTimer(arena.plugin(), 20L, 1L);
@@ -900,6 +936,8 @@ public final class Herobrine {
             p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
             p.removePotionEffect(PotionEffectType.INVISIBILITY);
         }
+        rotAus();
+        arena.belohne(arena.teilnehmer(), killer());
         arena.besiegt(arena.teilnehmer());
         arena.plugin().getLogger().info("[Boss] Herobrine besiegt von " + arena.teilnehmer().stream().map(Player::getName).toList());
         beenden();
@@ -919,6 +957,7 @@ public final class Herobrine {
     }
 
     private void beenden() {
+        rotAus();
         phase = Phase.AUS;
         if (task != null) task.cancel();
         if (bar != null) for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) p.hideBossBar(bar);
@@ -937,13 +976,17 @@ public final class Herobrine {
     /** Treffer am Körper oder Fahrer: zieht Leben ab (vom Listener, Schaden schon berechnet). */
     public boolean schaden(double betrag, Entity quelle) {
         if (phase == Phase.AUS || koerper == null) return false;
-        if (unverwundbar || phase == Phase.INTRO || phase == Phase.TOD) {
+        if (unverwundbar || phase == Phase.INTRO || phase == Phase.TOD || phase == Phase.FALSCH) {
             p(koerper.getLocation().add(0, 1, 0), Particle.END_ROD, 6, 0.4, 0.05);
             w.playSound(koerper.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.8f, 2f);
             return false;
         }
         hp -= betrag;
-        dustT(koerper.getLocation().add(0, 1, 0), SEELE, SEELE2, 1.2f, 6, 0.4);
+        if (quelle instanceof Player qp) {
+            letzter = qp.getUniqueId();
+            beitrag.merge(qp.getUniqueId(), betrag, Double::sum);
+        }
+        dustT(koerper.getLocation().add(0, 1, 0), f1(), f2(), 1.2f, 6, 0.4);
         return true;
     }
 
@@ -964,6 +1007,373 @@ public final class Herobrine {
         return phase.name();
     }
 
+    // ---------- Falscher Sieg und Blut-Herobrine (Luca 20.12.2026) ----------
+
+    /** Nach dem ersten „Tod“: alles sieht nach Sieg aus, dann färbt sich die Arena blutrot und er kehrt zurück. */
+    private void falscherSieg() {
+        phase = Phase.FALSCH;
+        unverwundbar = true;
+        anhalten(true);
+        for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) p.hideBossBar(bar);
+        if (koerper != null) koerper.teleport(arena.mitte().add(0, 120, 0));
+        for (Player p : arena.teilnehmer()) {
+            p.showTitle(Title.title(mm.deserialize("<#14FFF7><b>HEROBRINE BESIEGT</b>"), mm.deserialize("<gray>In 15 Sekunden geht es zurück."),
+                    Title.Times.times(Duration.ofMillis(500), Duration.ofSeconds(4), Duration.ofSeconds(1))));
+            p.playSound(p.getLocation(), Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1f);
+            p.removePotionEffect(PotionEffectType.INVISIBILITY);
+        }
+        rotScannen();
+        for (int i = 0; i < 4; i++) {
+            float laut = 0.4f + i * 0.3f;
+            spaeter(120 + i * 14L, () -> {
+                for (Player p : arena.teilnehmer()) {
+                    p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASEDRUM, SoundCategory.MASTER, laut, 0.5f);
+                    spaeterImmer(5, () -> p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASEDRUM, SoundCategory.MASTER, laut * 0.8f, 0.45f));
+                }
+            });
+        }
+        spaeter(176, () -> {
+            for (Player p : arena.teilnehmer()) {
+                p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 25, 0, false, false, false));
+                p.setPlayerTime(18000, false);
+                p.setPlayerWeather(org.bukkit.WeatherType.DOWNFALL);
+                p.playSound(p.getLocation(), Sound.AMBIENT_CAVE, SoundCategory.MASTER, 1f, 0.5f);
+            }
+            rotWelle();
+        });
+        spaeter(230, this::blutAuftritt);
+    }
+
+    /** Blöcke der Arena einlesen (in Scheiben, damit der Server nicht hängt) und die rote Fassung vorbereiten. */
+    private void rotScannen() {
+        rot.clear();
+        rotFertig = false;
+        new BukkitRunnable() {
+            int x = -56;
+
+            @Override
+            public void run() {
+                if (phase == Phase.AUS) {
+                    cancel();
+                    return;
+                }
+                for (int bis = Math.min(56, x + 7); x <= bis; x++)
+                    for (int z = -56; z <= 56; z++)
+                        for (int y = 5; y <= 80; y++) {
+                            org.bukkit.block.Block b = w.getBlockAt(x, y, z);
+                            if (b.getType().isAir()) continue;
+                            org.bukkit.block.data.BlockData r = rotFassung(b.getBlockData());
+                            if (r == null) continue;
+                            org.bukkit.block.BlockState echt = b.getState(), neu = b.getState();
+                            neu.setBlockData(r);
+                            rot.add(new Rot(Math.sqrt(x * x + z * z), echt, neu));
+                        }
+                if (x > 56) {
+                    rot.sort(Comparator.comparingDouble(Rot::d));
+                    rotFertig = true;
+                    cancel();
+                }
+            }
+        }.runTaskTimer(arena.plugin(), 1L, 1L);
+    }
+
+    private static org.bukkit.block.data.BlockData rotFassung(org.bukkit.block.data.BlockData d) {
+        String s = d.getAsString(), name = s, rest = "";
+        int k = s.indexOf('[');
+        if (k >= 0) {
+            name = s.substring(0, k);
+            rest = s.substring(k);
+        }
+        String neu = switch (name) {
+            case "minecraft:blackstone" -> "minecraft:nether_wart_block";
+            case "minecraft:polished_blackstone_bricks", "minecraft:polished_blackstone" -> "minecraft:red_nether_bricks";
+            case "minecraft:chiseled_polished_blackstone" -> "minecraft:chiseled_nether_bricks";
+            case "minecraft:polished_blackstone_brick_slab", "minecraft:polished_blackstone_slab" -> "minecraft:red_nether_brick_slab";
+            case "minecraft:polished_blackstone_brick_stairs", "minecraft:polished_blackstone_stairs", "minecraft:blackstone_stairs" -> "minecraft:red_nether_brick_stairs";
+            case "minecraft:polished_blackstone_brick_wall", "minecraft:polished_blackstone_wall", "minecraft:blackstone_wall" -> "minecraft:red_nether_brick_wall";
+            case "minecraft:soul_fire" -> "minecraft:fire";
+            case "minecraft:soul_soil" -> "minecraft:netherrack";
+            case "minecraft:diamond_block" -> "minecraft:redstone_block";
+            default -> null;
+        };
+        if (neu == null) return null;
+        try {
+            return org.bukkit.Bukkit.createBlockData(neu + (neu.endsWith("fire") || neu.endsWith("netherrack") || neu.endsWith("block") ? "" : rest));
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    /** Rote Welle von der Mitte nach außen (nur für die Spieler sichtbar, die echten Blöcke bleiben). */
+    private void rotWelle() {
+        new BukkitRunnable() {
+            double r = 0;
+            int i = 0;
+
+            @Override
+            public void run() {
+                if (phase == Phase.AUS) {
+                    cancel();
+                    return;
+                }
+                if (!rotFertig) return;
+                r += 2.2;
+                List<org.bukkit.block.BlockState> stueck = new ArrayList<>();
+                while (i < rot.size() && rot.get(i).d() <= r) stueck.add(rot.get(i++).neu());
+                if (!stueck.isEmpty()) for (Player p : arena.teilnehmer()) p.sendBlockChanges(stueck);
+                Location m = arena.mitte();
+                for (int k = 0; k < 48; k++) {
+                    double a = Math.PI * 2 * k / 48;
+                    dust(m.clone().add(Math.cos(a) * r, 0.3, Math.sin(a) * r), WaffenFx.ROT, 2.4f, 1, 0.1);
+                }
+                if (i >= rot.size()) {
+                    rotAn = true;
+                    cancel();
+                }
+            }
+        }.runTaskTimer(arena.plugin(), 0L, 1L);
+    }
+
+    /** Die echten Blöcke wieder zeigen (Kampfende), Zeit und Wetter wie vorher. */
+    private void rotAus() {
+        if (rot.isEmpty()) return;
+        List<org.bukkit.block.BlockState> echt = new ArrayList<>();
+        for (Rot r : rot) echt.add(r.echt());
+        for (Player p : arena.teilnehmer()) {
+            p.sendBlockChanges(echt);
+            p.resetPlayerTime();
+            p.resetPlayerWeather();
+        }
+        rot.clear();
+        rotAn = false;
+    }
+
+    /** Blut-Herobrine kehrt zurück: roter Blitz in der Mitte, volle (neue) Leiste. */
+    private void blutAuftritt() {
+        Location m = arena.mitte();
+        WaffenFx.roterBlitz(m);
+        WaffenFx.roterBlitz(m.clone().add(1, 0, 0));
+        w.playSound(m, Sound.ENTITY_WITHER_SPAWN, 5f, 0.5f);
+        w.playSound(m, Sound.ENTITY_ENDER_DRAGON_GROWL, 5f, 0.5f);
+        blut = true;
+        maxHp = maxHp * 0.6;
+        hp = maxHp;
+        if (fahrer != null) {
+            fahrer.teleport(m);
+            attr(fahrer, Attribute.MOVEMENT_SPEED, 0.38);
+        }
+        if (koerper != null) {
+            koerper.teleport(m);
+            koerper.setGlowing(false);
+            koerper.customName(mm.deserialize("<#E01E2E><b>Blut-Herobrine"));
+            attr(koerper, Attribute.SCALE, 1.2);
+            koerper.getEquipment().setItemInMainHand(new ItemStack(Material.NETHERITE_SWORD));
+        }
+        for (Player p : arena.teilnehmer()) {
+            p.showTitle(Title.title(mm.deserialize("<#E01E2E><b>BLUT-HEROBRINE</b>"), mm.deserialize("<gray>Du dachtest, du hättest gewonnen?"),
+                    Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(3), Duration.ofSeconds(1))));
+            p.showBossBar(bar);
+        }
+        phase = Phase.BLUT;
+        unverwundbar = false;
+        anhalten(false);
+        naechster = t + 50;
+    }
+
+    private void angriffBlut(Player nah) {
+        boolean nahDran = nah != null && nah.getLocation().distanceSquared(koerper.getLocation()) < 36;
+        List<Runnable> pool = new ArrayList<>();
+        if (nahDran) {
+            pool.add(() -> blutSwipes(nah));
+            pool.add(() -> blutSwipes(nah));
+            pool.add(() -> kombo(nah));
+        }
+        pool.add(this::darkPunisher);
+        pool.add(this::darkPunisher);
+        pool.add(this::endlessSwings);
+        pool.add(() -> strahl(nah));
+        pool.add(this::gewitter);
+        pool.add(this::riesenschwert);
+        pool.add(() -> geschosse(nah));
+        pool.get(ThreadLocalRandom.current().nextInt(pool.size())).run();
+    }
+
+    /** Swipe of Doom (wie die Drachenklinge): drei rote Schwünge hintereinander, je 7 Schaden und Feuer. */
+    private void blutSwipes(Player ziel) {
+        beschaeftigt = 34;
+        anhalten(true);
+        dreheZu(ziel);
+        ton(Sound.ENTITY_EVOKER_PREPARE_ATTACK, 2f, 0.5f);
+        WaffenFx.ring(koerper.getLocation(), 1.5, WaffenFx.ROT, 1.6f, 24);
+        double[][] schwuenge = {{-18, 1}, {22, -1}, {62, 1}};
+        for (int i = 0; i < 3; i++) {
+            double[] s = schwuenge[i];
+            spaeter(10 + i * 7L, () -> {
+                dreheZu(ziel);
+                blutSwipe(s[0], s[1] < 0, 7);
+            });
+        }
+        spaeter(34, () -> anhalten(false));
+    }
+
+    /** Ein Schwung im Stil der Drachenklinge vor Herobrine. */
+    private void blutSwipe(double kipp, boolean rueckwaerts, double schaden) {
+        if (koerper == null) return;
+        Location eye = koerper.getLocation().add(0, 1.3, 0);
+        List<Location> punkte = WaffenFx.bogen(eye, 70, 1.0, 4.8, kipp, 26);
+        if (rueckwaerts) java.util.Collections.reverse(punkte);
+        koerper.swingMainHand();
+        ton(Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.5f, 0.5f);
+        ton(Sound.ENTITY_BLAZE_SHOOT, 1f, 0.55f);
+        ton(Sound.ENTITY_WITHER_SHOOT, 0.6f, 0.6f);
+        int n = punkte.size();
+        for (int s = 0; s < 4; s++) {
+            int von = n * s / 4, bis = n * (s + 1) / 4;
+            spaeter(s, () -> {
+                for (int i = von; i < bis; i++) WaffenFx.dunkleSpur(punkte.get(i), true);
+            });
+        }
+        Vector dir = eye.getDirection().setY(0).normalize();
+        for (Player p : arena.teilnehmer()) {
+            Vector to = p.getLocation().toVector().subtract(koerper.getLocation().toVector()).setY(0);
+            if (to.lengthSquared() > 27 || Math.abs(p.getLocation().getY() - koerper.getLocation().getY()) > 3) continue;
+            if (to.lengthSquared() > 0.5 && to.normalize().dot(dir) < Math.cos(Math.toRadians(72))) continue;
+            treffe(p, schaden);
+            p.setFireTicks(Math.max(p.getFireTicks(), 40));
+            WaffenFx.treffer(p.getLocation().add(0, 1, 0), WaffenFx.BLUT);
+        }
+    }
+
+    /** Dark Punisher: rote Spirale lädt auf, dann je 3 rote Blitze auf die 2 nächsten Spieler (mit Zielkreis). */
+    private void darkPunisher() {
+        beschaeftigt = 60;
+        anhalten(true);
+        ton(Sound.BLOCK_BEACON_POWER_SELECT, 2f, 0.5f);
+        ton(Sound.ENTITY_WARDEN_SONIC_CHARGE, 2f, 1.2f);
+        Location l = koerper.getLocation();
+        for (int t0 = 0; t0 < 24; t0++) {
+            int tt = t0;
+            spaeter(t0, () -> {
+                for (int i = 0; i < 2; i++) {
+                    double a = tt * 0.5 + i * Math.PI;
+                    dust(l.clone().add(Math.cos(a) * 1.3, tt * 0.11, Math.sin(a) * 1.3), WaffenFx.ROT, 1.6f, 1, 0);
+                    dust(l.clone().add(Math.cos(a + 0.4) * 1.3, tt * 0.11, Math.sin(a + 0.4) * 1.3), WaffenFx.SCHWARZ, 1.3f, 1, 0);
+                }
+            });
+        }
+        spaeter(24, () -> {
+            List<Player> ziele = new ArrayList<>(arena.teilnehmer());
+            ziele.sort(Comparator.comparingDouble(p -> p.getLocation().distanceSquared(l)));
+            if (ziele.size() > 2) ziele = ziele.subList(0, 2);
+            for (Player z : ziele)
+                for (int i = 0; i < 3; i++) {
+                    Location at = z.getLocation().clone().add(ThreadLocalRandom.current().nextDouble(-1, 1), 0, ThreadLocalRandom.current().nextDouble(-1, 1));
+                    zielkreis(at, 1.6, 14);
+                    spaeter(14 + i * 6L, () -> {
+                        WaffenFx.roterBlitz(at);
+                        for (Player p : arena.teilnehmer())
+                            if (p.getLocation().distanceSquared(at) < 4) treffe(p, 6);
+                    });
+                }
+        });
+        spaeter(60, () -> anhalten(false));
+    }
+
+    /** Endless Swings: 4 s jagt er den nächsten Spieler und schlägt ununterbrochen zu. */
+    private void endlessSwings() {
+        beschaeftigt = 84;
+        ton(Sound.ENTITY_ENDER_DRAGON_GROWL, 2f, 0.8f);
+        if (fahrer != null) fahrer.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 84, 2, false, false));
+        for (int i = 0; i < 8; i++) {
+            int ii = i;
+            spaeter(4 + i * 10L, () -> {
+                Player nah = naechster(koerper.getLocation(), arena.teilnehmer());
+                if (nah == null || nah.getLocation().distanceSquared(koerper.getLocation()) > 30) {
+                    dust(koerper.getLocation().add(0, 1, 0), WaffenFx.ROT, 1.5f, 10, 0.5);
+                    return;
+                }
+                dreheZu(nah);
+                blutSwipe(ii % 2 == 0 ? -20 : 25, ii % 2 == 1, 5);
+            });
+        }
+    }
+
+    /** Last Punish: 5 s Warnung, dann wächst 8 s lang eine Welle aus roten Blitzen bis 20 Blöcke. */
+    private void lastPunish() {
+        lastPunish = true;
+        beschaeftigt = 270;
+        anhalten(true);
+        Location mitte = koerper.getLocation().clone();
+        double radius = 20;
+        for (Player p : arena.teilnehmer())
+            p.showTitle(Title.title(mm.deserialize("<#E01E2E><b>LAST PUNISH</b>"), mm.deserialize("<gray>Lauf!"),
+                    Title.Times.times(Duration.ofMillis(200), Duration.ofSeconds(2), Duration.ofMillis(500))));
+        ton(Sound.ENTITY_ENDER_DRAGON_GROWL, 4f, 0.5f);
+        new BukkitRunnable() {
+            int i = 0;
+
+            @Override
+            public void run() {
+                if (phase == Phase.AUS || phase == Phase.TOD) {
+                    cancel();
+                    return;
+                }
+                if (i < 100) {
+                    WaffenFx.ring(mitte, radius, WaffenFx.ROT, 2f, 120);
+                    WaffenFx.ring(mitte, radius * (i % 20) / 20.0, WaffenFx.DUNKELROT, 1.4f, 50);
+                    if (i % 20 == 0) {
+                        for (Player p : arena.teilnehmer()) p.sendActionBar(mm.deserialize("<#E01E2E><b>LAST PUNISH in " + (5 - i / 20) + "</b>"));
+                        w.playSound(mitte, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 4f, 0.5f);
+                    }
+                } else if (i < 260) {
+                    double r = radius * (i - 100) / 160.0;
+                    if (i % 2 == 0) for (int k = 0; k < 3; k++) {
+                        double a = ThreadLocalRandom.current().nextDouble(Math.PI * 2);
+                        double rr = Math.max(0.5, r - ThreadLocalRandom.current().nextDouble(2));
+                        WaffenFx.roterBlitz(mitte.clone().add(Math.cos(a) * rr, 0, Math.sin(a) * rr));
+                    }
+                    WaffenFx.ring(mitte, r, WaffenFx.ROT, 2f, 24 + (int) (r * 8));
+                    if (i % 20 == 0) for (Player p : arena.teilnehmer())
+                        if (p.getLocation().distanceSquared(mitte) <= r * r) treffe(p, 6);
+                } else {
+                    anhalten(false);
+                    cancel();
+                    return;
+                }
+                i++;
+            }
+        }.runTaskTimer(arena.plugin(), 0L, 1L);
+    }
+
+    /** Ein Spieler stirbt in der Blut-Phase: Herobrine trinkt sein Blut (heilt sich, wie das Herz der Drachenklinge). */
+    public void spielerTot(Player p) {
+        if (phase != Phase.BLUT || koerper == null) return;
+        hp = Math.min(maxHp, hp + maxHp * 0.08);
+        WaffenFx.treffer(koerper.getLocation().add(0, 1, 0), WaffenFx.ROT);
+        w.spawnParticle(Particle.TRAIL, p.getLocation().add(0, 1, 0), 30, 0.4, 0.6, 0.4, 0,
+                new Particle.Trail(koerper.getLocation().add(0, 1, 0), WaffenFx.ROT, 30), true);
+        for (Player o : arena.teilnehmer())
+            o.sendActionBar(mm.deserialize("<#E01E2E>Herobrine trinkt das Blut von " + p.getName() + " …"));
+        ton(Sound.ENTITY_WITCH_DRINK, 2f, 0.5f);
+    }
+
+    private void dreheZu(Player ziel) {
+        if (koerper == null || ziel == null) return;
+        Location k = koerper.getLocation();
+        Vector d = ziel.getLocation().toVector().subtract(k.toVector()).setY(0);
+        if (d.lengthSquared() < 0.01) return;
+        k.setDirection(d);
+        koerper.teleport(k);
+    }
+
+    /** Wer den letzten Treffer gesetzt hat (sonst wer am meisten Schaden gemacht hat). */
+    private Player killer() {
+        Player p = letzter == null ? null : org.bukkit.Bukkit.getPlayer(letzter);
+        if (p != null && p.isOnline()) return p;
+        return beitrag.entrySet().stream().sorted((a, b) -> Double.compare(b.getValue(), a.getValue()))
+                .map(e -> org.bukkit.Bukkit.getPlayer(e.getKey())).filter(x -> x != null && x.isOnline()).findFirst().orElse(null);
+    }
+
     // ---------- Hilfen ----------
 
     private void anhalten(boolean an) {
@@ -981,7 +1391,7 @@ public final class Herobrine {
     private void treffe(Player p, double dmg) {
         if (!p.isOnline() || p.isDead() || !arena.istArena(p.getWorld())) return;
         p.damage(dmg, koerper != null ? koerper : null);
-        p(p.getLocation().add(0, 1, 0), Particle.SOUL_FIRE_FLAME, 8, 0.3, 0.05);
+        p(p.getLocation().add(0, 1, 0), flamme(), 8, 0.3, 0.05);
     }
 
     /** Explosion ohne Blockschaden: Rückstoß, Schaden, Partikel (wie die Wind-Creeper der Map). */
@@ -992,7 +1402,7 @@ public final class Herobrine {
     private void knallOhne(Location l, double r, double dmg, Set<UUID> schon) {
         p(l, Particle.EXPLOSION, 2, 0.5, 0);
         p(l, Particle.END_ROD, 20, 0.6, 0.15);
-        dustT(l, SEELE, SEELE2, 1.8f, 12, 0.6);
+        dustT(l, f1(), f2(), 1.8f, 12, 0.6);
         w.playSound(l, Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 1.2f);
         for (Player p : arena.teilnehmer()) {
             double d2 = p.getLocation().distanceSquared(l);
@@ -1008,8 +1418,8 @@ public final class Herobrine {
         for (int i = 0; i < dauer; i += 2) {
             int ii = i;
             spaeter(i, () -> {
-                ring(at.clone().add(0, 0.1, 0), r * (1 - ii / (double) dauer) + 0.3, SEELE, 18);
-                ring(at.clone().add(0, 0.1, 0), r, SEELE2, 24);
+                ring(at.clone().add(0, 0.1, 0), r * (1 - ii / (double) dauer) + 0.3, f1(), 18);
+                ring(at.clone().add(0, 0.1, 0), r, f2(), 24);
             });
         }
     }

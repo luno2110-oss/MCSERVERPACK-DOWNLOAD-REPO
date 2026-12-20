@@ -55,4 +55,7 @@ BossListener, Befehl `/boss herobrine`). Die Arena ist Gumbos Bauwerk und **darf
 Strukturdatei `herobrine_arena.nbt` wird privat geliefert und von Hand nach `plugins/KubySMP/boss/` gelegt.
 Altar = Creepypasta-Altar (bemooster Bruchstein, Netherrack, 8 Gold, 4 Redstone-Fackeln, anzünden); Gumbo musste
 dafür einen Kaktus-Trick nutzen, das Plugin prüft den Altar direkt. Stalker läuft nur für Spieler, die Herobrine noch
-nicht besiegt haben (`boss/zustand.yml`). Offen: Test im Spiel, Belohnung, Erlaubnis von Gumbo.
+nicht besiegt haben (`boss/zustand.yml`). Statt Gumbos Giga-Phase (Luca: zu goofy) und seiner Fake-Spawn-Falle:
+falscher Sieg, dann Blut-Herobrine in einer blutrot gefärbten Arena (nur Anzeige für die Kämpfer) mit den Angriffen der
+Drachenklinge. Belohnung: erster Sieger überhaupt = Götterhammer, sonst 250.000 Coins, 10.000 XP und ein verzauberter
+Mace. Sieger fordern ihn mit `/boss herobrine herausfordern`. Offen: Test im Spiel, Erlaubnis von Gumbo, Endlos-Modus.

@@ -19,6 +19,7 @@ import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerRespawnEvent;
@@ -103,6 +104,12 @@ public final class BossListener implements Listener {
     @EventHandler
     public void onExplode(EntityExplodeEvent e) {
         if (arena.istArena(e.getEntity().getWorld())) e.blockList().clear();
+    }
+
+    @EventHandler
+    public void onPlayerDeath(PlayerDeathEvent e) {
+        Herobrine k = arena.kampf();
+        if (k != null && arena.istArena(e.getEntity().getWorld())) k.spielerTot(e.getEntity());
     }
 
     /** Tod in der Arena: Items bleiben (keepInventory), Wiedereinstieg am alten Ort. */

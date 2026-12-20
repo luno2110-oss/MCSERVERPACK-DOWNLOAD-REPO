@@ -38,14 +38,16 @@ public final class BossArena {
     private static final int OX = -56, OY = 5, OZ = -56;
 
     private final KubyPlugins core;
+    private final de.kuby.kubysmp.waffen.Waffen waffen;
     private final JavaPlugin plugin;
     private final File ordner, stateFile;
     private final Map<UUID, Location> rueck = new HashMap<>();
     private Herobrine kampf;
     private long letzterKampf;
 
-    public BossArena(KubyPlugins core, JavaPlugin plugin) {
+    public BossArena(KubyPlugins core, JavaPlugin plugin, de.kuby.kubysmp.waffen.Waffen waffen) {
         this.core = core;
+        this.waffen = waffen;
         this.plugin = plugin;
         this.ordner = new File(plugin.getDataFolder(), "boss");
         this.stateFile = new File(ordner, "zustand.yml");
@@ -211,6 +213,56 @@ public final class BossArena {
             y.save(stateFile);
         } catch (IOException ignored) {
         }
+    }
+
+    /**
+     * Belohnung (Luca 20.12.2026): Wer Herobrine als allererster besiegt (letzter Treffer), bekommt den Götterhammer.
+     * Alle anderen Sieger bekommen 250.000 Coins, 10.000 XP und Herobrines Streitkolben (verzauberter Mace).
+     */
+    public void belohne(List<Player> spieler, Player killer) {
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(stateFile);
+        net.kyori.adventure.text.minimessage.MiniMessage mm = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
+        Player erster = null;
+        if (!y.getBoolean("erster-sieg", false) && killer != null) {
+            erster = killer;
+            y.set("erster-sieg", true);
+            y.set("erster-sieger", killer.getUniqueId().toString());
+            try {
+                y.save(stateFile);
+            } catch (IOException ignored) {
+            }
+            gib(killer, waffen.create(de.kuby.kubysmp.waffen.Waffen.Typ.HAMMER));
+            Bukkit.broadcast(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <white>" + killer.getName()
+                    + " <gray>hat Herobrine als Erster besiegt und den <#FFC83A>Götterhammer</#FFC83A> erhalten!"));
+            plugin.getLogger().info("[Boss] Erster Sieg: Götterhammer an " + killer.getName());
+        }
+        for (Player p : spieler) {
+            if (p.equals(erster)) continue;
+            core.modes().depositIn(p.getUniqueId(), ModeService.SMP, 250_000);
+            core.modes().xpIn(p.getUniqueId(), ModeService.SMP, 10_000);
+            gib(p, streitkolben());
+            p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Belohnung: <green>250.000 Coins</green>, <aqua>10.000 XP</aqua> und <#E01E2E>Herobrines Streitkolben</#E01E2E>."));
+        }
+    }
+
+    private static void gib(Player p, org.bukkit.inventory.ItemStack it) {
+        for (org.bukkit.inventory.ItemStack rest : p.getInventory().addItem(it).values())
+            p.getWorld().dropItemNaturally(p.getLocation(), rest);
+    }
+
+    public static org.bukkit.inventory.ItemStack streitkolben() {
+        org.bukkit.inventory.ItemStack it = new org.bukkit.inventory.ItemStack(org.bukkit.Material.MACE);
+        org.bukkit.inventory.meta.ItemMeta m = it.getItemMeta();
+        net.kyori.adventure.text.minimessage.MiniMessage mm = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
+        m.displayName(mm.deserialize("<!i><#E01E2E><b>Herobrines Streitkolben"));
+        m.lore(List.of(mm.deserialize("<!i><gray>Beute aus dem Kampf gegen Herobrine")));
+        m.addEnchant(org.bukkit.enchantments.Enchantment.DENSITY, 5, true);
+        m.addEnchant(org.bukkit.enchantments.Enchantment.WIND_BURST, 3, true);
+        m.addEnchant(org.bukkit.enchantments.Enchantment.FIRE_ASPECT, 2, true);
+        m.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 3, true);
+        m.addEnchant(org.bukkit.enchantments.Enchantment.MENDING, 1, true);
+        it.setItemMeta(m);
+        return it;
     }
 
     public void shutdown() {

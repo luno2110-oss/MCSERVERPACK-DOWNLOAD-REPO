@@ -63,6 +63,16 @@ public final class BossAltar {
         return true;
     }
 
+    /** Herausfordern ohne Altar (für Sieger): Ritual dort, wo der Spieler steht. Null = ok, sonst Fehlertext. */
+    public String herausfordern(Player p) {
+        if (arena.istArena(p.getWorld()) || !arena.core().modes().belongsTo(ModeService.SMP, p.getWorld()))
+            return "Herobrine kann man nur im SMP herausfordern.";
+        if (ritual || arena.kampf() != null) return "Herobrine kämpft gerade schon.";
+        if (!arena.arenaDatei().isFile() && !arena.arenaGesetzt()) return "Die Arena fehlt noch (Admin).";
+        ritual(p.getLocation().clone());
+        return null;
+    }
+
     /** Ritual: Blitz, Flammen-Spirale steigt in den Himmel, alle in der Nähe schweben, werden blind und verschwinden. */
     public void ritual(Location feuer) {
         ritual = true;

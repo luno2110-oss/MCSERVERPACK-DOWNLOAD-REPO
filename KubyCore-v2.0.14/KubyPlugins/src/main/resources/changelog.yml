@@ -24,6 +24,9 @@ versionen:
           - "Beschwörung: Altar aus der Creepypasta anzünden"
           - "Er stalkt dich vorher, schau genau hin …"
           - "Angriffe mit Warnung, drei Phasen: Illusion, Wächter, Reiter"
+          - "Gewonnen? Dann wartet Blut-Herobrine …"
+          - "Erster Sieger: Götterhammer, danach Coins, XP und Mace"
+          - "Sieger fordern ihn mit /boss herobrine herausfordern"
       - name: "Für Admins"
         farbe: grau
         admin: true

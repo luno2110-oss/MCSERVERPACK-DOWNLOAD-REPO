@@ -16,12 +16,12 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 /** Partikel und Block-Effekte der legendären Waffen. Blöcke fliegen nur als Bild, die Welt bleibt heil (kein Griefing). */
-final class WaffenFx {
+public final class WaffenFx {
 
-    static final Color BLUT = Color.fromRGB(0x6A000C);
-    static final Color DUNKELROT = Color.fromRGB(0x3A0006);
-    static final Color SCHWARZ = Color.fromRGB(0x120204);
-    static final Color ROT = Color.fromRGB(0xE01E2E);
+    public static final Color BLUT = Color.fromRGB(0x6A000C);
+    public static final Color DUNKELROT = Color.fromRGB(0x3A0006);
+    public static final Color SCHWARZ = Color.fromRGB(0x120204);
+    public static final Color ROT = Color.fromRGB(0xE01E2E);
     static final Color GOLD = Color.fromRGB(0xFFC83A);
     static final Color HELLROT = Color.fromRGB(0xFF7A6A);
     static final Color HELLGOLD = Color.fromRGB(0xFFF0A0);
@@ -37,7 +37,7 @@ final class WaffenFx {
         this.w = w;
     }
 
-    static void dust(Location l, Color c, float size, int n, double spread) {
+    public static void dust(Location l, Color c, float size, int n, double spread) {
         l.getWorld().spawnParticle(Particle.DUST, l, n, spread, spread, spread, 0, new Particle.DustOptions(c, size), true);
     }
 
@@ -49,7 +49,7 @@ final class WaffenFx {
      * Punkte eines Klingen-Bogens vor dem Spieler: Winkel von -halb bis +halb (Grad), Abstand von innen bis außen
      * (Klingenlänge). Kippung = Neigung des Bogens (0 waagerecht).
      */
-    static List<Location> bogen(Location eye, double halb, double innen, double aussen, double kipp, int schritte) {
+    public static List<Location> bogen(Location eye, double halb, double innen, double aussen, double kipp, int schritte) {
         List<Location> out = new ArrayList<>();
         Vector dir = eye.getDirection().normalize();
         Vector right = dir.clone().crossProduct(new Vector(0, 1, 0));
@@ -67,7 +67,7 @@ final class WaffenFx {
     }
 
     /** Dunkle Schwung-Spur (Schwarz, Blutrot, Rauch und ein paar Flammen). */
-    static void dunkleSpur(Location l, boolean dicht) {
+    public static void dunkleSpur(Location l, boolean dicht) {
         dust(l, BLUT, 1.7f, 1, 0.04);
         dust(l, SCHWARZ, 1.3f, 1, 0.08);
         if (dicht || ThreadLocalRandom.current().nextInt(3) == 0) p(l, Particle.SMOKE, 1, 0.05, 0.01);
@@ -94,14 +94,14 @@ final class WaffenFx {
     }
 
     /** Einschlag-Funkeln auf einem Getroffenen. */
-    static void treffer(Location l, Color c) {
+    public static void treffer(Location l, Color c) {
         dust(l, c, 1.8f, 6, 0.3);
         p(l, Particle.ENCHANTED_HIT, 8, 0.3, 0.2);
         p(l, Particle.CRIT, 6, 0.3, 0.25);
     }
 
     /** Ring aus Partikeln. */
-    static void ring(Location c, double r, Color col, float size, int punkte) {
+    public static void ring(Location c, double r, Color col, float size, int punkte) {
         for (int i = 0; i < punkte; i++) {
             double a = Math.PI * 2 * i / punkte;
             dust(c.clone().add(Math.cos(a) * r, 0.1, Math.sin(a) * r), col, size, 1, 0);
@@ -109,7 +109,7 @@ final class WaffenFx {
     }
 
     /** Roter Blitz: echter Blitz-Effekt (ohne Schaden und Feuer) und eine rote Säule darin. */
-    static void roterBlitz(Location l) {
+    public static void roterBlitz(Location l) {
         l.getWorld().strikeLightningEffect(l);
         for (double y = 0; y < 14; y += 0.5) {
             Location q = l.clone().add(ThreadLocalRandom.current().nextDouble(-0.25, 0.25), y, ThreadLocalRandom.current().nextDouble(-0.25, 0.25));
