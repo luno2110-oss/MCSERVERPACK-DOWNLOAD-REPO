@@ -187,12 +187,13 @@ public final class HeroItems implements Listener {
 
     private void rezepte() {
         for (NamespacedKey k : eigene) Bukkit.removeRecipe(k);
-        // Vorlage: 6 Hero Ingots, 2 Diamantblöcke, 1 Netheritbarren (3×3 hat nur 9 Felder)
+        // Vorlage (Luca 20.12.): links und rechts je 3 Hero Ingots, oben und unten ein Netheritblock, in der Mitte die
+        // Netherit-Upgrade-Vorlage
         ShapedRecipe vorlage = new ShapedRecipe(rVorlage, vorlage());
-        vorlage.shape("III", "DND", "III");
+        vorlage.shape("IBI", "ITI", "IBI");
         vorlage.setIngredient('I', new RecipeChoice.ExactChoice(barren(1)));
-        vorlage.setIngredient('D', Material.DIAMOND_BLOCK);
-        vorlage.setIngredient('N', Material.NETHERITE_INGOT);
+        vorlage.setIngredient('B', Material.NETHERITE_BLOCK);
+        vorlage.setIngredient('T', Material.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
         Bukkit.addRecipe(vorlage);
         // Heronite-Stab: wie ein Stock, aus zwei Hero Ingots (gibt 2)
         ItemStack stabZwei = stab();
