@@ -123,6 +123,20 @@ public final class BossArena {
         return null;
     }
 
+    /**
+     * Biom der Arena setzen und an die Spieler schicken: Wirrwald (blau, normal) oder Karmesinwald (rot, Blut-Herobrine).
+     * Das Biom färbt Nebel und Himmel, wie in Gumbos Map.
+     */
+    public void biom(org.bukkit.block.Biome b) {
+        World w = welt();
+        if (w == null) return;
+        if (w.getBiome(0, BODEN, 0).equals(b)) return;
+        for (int x = OX; x < OX + 113; x += 4)
+            for (int z = OZ; z < OZ + 113; z += 4)
+                for (int y = 0; y < 96; y += 4) w.setBiome(x, y, z, b);
+        for (int cx = -4; cx <= 3; cx++) for (int cz = -4; cz <= 3; cz++) w.refreshChunk(cx, cz);
+    }
+
     public Location mitte() {
         World w = welt();
         return w == null ? null : new Location(w, 0.5, BODEN, 0.5);
@@ -157,6 +171,7 @@ public final class BossArena {
         World w = welt();
         if (w == null) return "Boss-Welt fehlt.";
         letzterKampf = System.currentTimeMillis();
+        biom(org.bukkit.block.Biome.WARPED_FOREST);
         List<Player> rein = new ArrayList<>(spieler);
         for (int i = 0; i < rein.size(); i++) {
             Player p = rein.get(i);

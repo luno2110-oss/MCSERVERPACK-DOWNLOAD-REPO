@@ -1136,6 +1136,7 @@ public final class Herobrine {
 
     /** Die echten Blöcke wieder zeigen (Kampfende), Zeit und Wetter wie vorher. */
     private void rotAus() {
+        if (blut) arena.biom(org.bukkit.block.Biome.WARPED_FOREST);
         if (rot.isEmpty()) return;
         List<org.bukkit.block.BlockState> echt = new ArrayList<>();
         for (Rot r : rot) echt.add(r.echt());
@@ -1156,6 +1157,7 @@ public final class Herobrine {
         w.playSound(m, Sound.ENTITY_WITHER_SPAWN, 5f, 0.5f);
         w.playSound(m, Sound.ENTITY_ENDER_DRAGON_GROWL, 5f, 0.5f);
         blut = true;
+        arena.biom(org.bukkit.block.Biome.CRIMSON_FOREST);
         maxHp = maxHp * 0.6;
         hp = maxHp;
         if (fahrer != null) {
@@ -1183,18 +1185,18 @@ public final class Herobrine {
     private void angriffBlut(Player nah) {
         boolean nahDran = nah != null && nah.getLocation().distanceSquared(koerper.getLocation()) < 36;
         List<Runnable> pool = new ArrayList<>();
+        // nur eigene Angriffe (Luca 20.12.: die Blut-Phase soll sich anders spielen als die erste)
         if (nahDran) {
             pool.add(() -> blutSwipes(nah));
             pool.add(() -> blutSwipes(nah));
-            pool.add(() -> kombo(nah));
         }
         pool.add(this::darkPunisher);
         pool.add(this::darkPunisher);
         pool.add(this::endlessSwings);
-        pool.add(() -> strahl(nah));
-        pool.add(this::gewitter);
-        pool.add(this::riesenschwert);
-        pool.add(() -> geschosse(nah));
+        pool.add(this::blutmarke);
+        pool.add(this::blutmarke);
+        pool.add(() -> schattenschritt(nah));
+        pool.add(() -> schattenschritt(nah));
         pool.get(ThreadLocalRandom.current().nextInt(pool.size())).run();
     }
 
@@ -1343,6 +1345,62 @@ public final class Herobrine {
                 i++;
             }
         }.runTaskTimer(arena.plugin(), 0L, 1L);
+    }
+
+    /** Blutmarke (wie der Lichtstrahl der Drachenklinge): rote Säulen folgen allen Spielern, dann bleiben sie stehen und ein roter Blitz schlägt ein. */
+    private void blutmarke() {
+        beschaeftigt = 50;
+        anhalten(true);
+        ton(Sound.BLOCK_BEACON_ACTIVATE, 3f, 0.5f);
+        ton(Sound.ENTITY_ELDER_GUARDIAN_CURSE, 1.5f, 0.6f);
+        for (Player p : arena.teilnehmer()) {
+            Location[] ort = {p.getLocation().clone()};
+            for (int i = 0; i < 45; i += 2) {
+                int ii = i;
+                spaeter(i, () -> {
+                    if (ii < 28 && p.isOnline() && arena.istArena(p.getWorld())) ort[0] = p.getLocation().clone();
+                    for (double y = 0; y < 18; y += 0.6)
+                        dust(ort[0].clone().add(0, y, 0), ii < 28 ? WaffenFx.ROT : WaffenFx.HELLROT, ii < 28 ? 1.2f : 1.8f, 1, 0.05);
+                    if (ii >= 28) WaffenFx.ring(ort[0], 2, WaffenFx.ROT, 1.6f, 20);
+                });
+            }
+            spaeter(46, () -> {
+                WaffenFx.roterBlitz(ort[0]);
+                for (Player o : arena.teilnehmer()) if (o.getLocation().distanceSquared(ort[0]) < 5) treffe(o, 8);
+            });
+        }
+        spaeter(50, () -> anhalten(false));
+    }
+
+    /** Schattenschritt: löst sich in Schattennebel auf, taucht hinter dem Spieler auf und schlägt zu. */
+    private void schattenschritt(Player ziel) {
+        if (ziel == null) return;
+        beschaeftigt = 26;
+        anhalten(true);
+        Location von = koerper.getLocation().add(0, 1, 0);
+        for (int i = 0; i < 6; i++) WaffenFx.schattenNebel(von.clone().add(0, i * 0.3, 0));
+        ton(Sound.ENTITY_ENDERMAN_TELEPORT, 2f, 0.5f);
+        koerper.teleport(arena.mitte().add(0, 120, 0));
+        spaeter(10, () -> {
+            if (!ziel.isOnline() || !arena.istArena(ziel.getWorld())) {
+                anhalten(false);
+                return;
+            }
+            Vector hinten = ziel.getLocation().getDirection().setY(0);
+            if (hinten.lengthSquared() < 0.01) hinten = new Vector(0, 0, 1);
+            Location l = ziel.getLocation().clone().subtract(hinten.normalize().multiply(2));
+            if (!l.getBlock().isPassable()) l = ziel.getLocation().clone();
+            l.setDirection(ziel.getLocation().toVector().subtract(l.toVector()));
+            koerper.teleport(l);
+            if (fahrer != null) fahrer.teleport(l);
+            for (int i = 0; i < 6; i++) WaffenFx.schattenNebel(l.clone().add(0, 0.3 + i * 0.3, 0));
+            ziel.playSound(ziel.getLocation(), Sound.ENTITY_WARDEN_ROAR, 1f, 1.4f);
+        });
+        spaeter(16, () -> {
+            dreheZu(ziel);
+            blutSwipe(10, false, 8);
+        });
+        spaeter(26, () -> anhalten(false));
     }
 
     /** Ein Spieler stirbt in der Blut-Phase: Herobrine trinkt sein Blut (heilt sich, wie das Herz der Drachenklinge). */

@@ -23,7 +23,7 @@ public final class WaffenFx {
     public static final Color SCHWARZ = Color.fromRGB(0x120204);
     public static final Color ROT = Color.fromRGB(0xE01E2E);
     static final Color GOLD = Color.fromRGB(0xFFC83A);
-    static final Color HELLROT = Color.fromRGB(0xFF7A6A);
+    public static final Color HELLROT = Color.fromRGB(0xFF7A6A);
     static final Color HELLGOLD = Color.fromRGB(0xFFF0A0);
     static final Color DONNER = Color.fromRGB(0x7FC8FF);
     static final Color ORANGE = Color.fromRGB(0xFF8A2A);
@@ -85,7 +85,7 @@ public final class WaffenFx {
     }
 
     /** Schatten-Nebel (Dark Sprint): Rauch, Tinte und violette Schlieren. */
-    static void schattenNebel(Location l) {
+    public static void schattenNebel(Location l) {
         dust(l, SCHATTEN, 2.6f, 2, 0.25);
         dust(l, SCHWARZ, 2.0f, 2, 0.35);
         p(l, Particle.LARGE_SMOKE, 2, 0.25, 0.01);
