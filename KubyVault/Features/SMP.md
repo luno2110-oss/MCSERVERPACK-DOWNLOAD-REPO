@@ -37,3 +37,11 @@ Verwandt: [[Battlepass und Skypass]] · [[Shops und Währungen]]
 Tester: XP zu schwer. `xp-sources` etwa x3 (Diamant 40, Eisen 6, Zombie 4, Enderman 12 …), fehlende Quellen ergänzt
 (Deepslate-Erze, Kupfer, Spinnen, Plünderer, Warden …), dazu 10 XP pro aktiver Minute (`xp-sources.per-minute`, gilt
 auch in Skyblock). Bestehende Server übernehmen die Werte einmal (Merker `xp-sources.stand-1912`).
+
+## Legendäre Waffen (20.12.2026)
+Luca wollte Drachenklinge (Lifesteal, Artefakt des Drachenreichs), Götterhammer (Mace) und Kraftschwert, nur SMP, jede
+nur einmal auf dem Server; Werte, Abklingzeiten und Bedienung durfte ich festlegen. Code: KubySMP `waffen/`, Befehl
+`/waffe`. Jede Ausgabe vergibt eine neue Instanz-ID, ältere Stücke zerfallen beim Benutzen. Waffen auf dem Boden sind
+unzerstörbar und fallen nicht ins Nichts. Blöcke „fliegen“ nur als Bild (FallingBlock ohne Platzieren), die Welt bleibt
+heil. Bedienung: Rechtsklick = erster Angriff, Schleichen + Rechtsklick = zweiter, F = Ult (Drachenklinge), Schleichen
+halten = Super Jump (Hammer). Alle Werte stehen oben in `WaffenListener.java`. Offen: Texturen, wie man sie bekommt.

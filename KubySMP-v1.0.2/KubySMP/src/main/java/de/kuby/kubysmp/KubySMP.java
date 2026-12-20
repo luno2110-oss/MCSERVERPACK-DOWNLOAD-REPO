@@ -43,6 +43,8 @@ public final class KubySMP extends JavaPlugin {
     private TournamentService tournaments;
     private RaidInsuranceService insurance;
     private de.kuby.kubysmp.service.SkillService skills;
+    private de.kuby.kubysmp.waffen.Waffen waffen;
+    private de.kuby.kubysmp.waffen.WaffenListener waffenListener;
 
     public static KubySMP get() { return instance; }
 
@@ -125,6 +127,11 @@ public final class KubySMP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new InsuranceListener(core), this);
         getServer().getPluginManager().registerEvents(new de.kuby.kubysmp.listener.DuelGuard(core), this);
         getServer().getPluginManager().registerEvents(new de.kuby.kubysmp.listener.SkillListener(skills), this);
+        // legendäre Waffen (Luca 20.12.2026): Drachenklinge, Götterhammer, Kraftschwert, je nur einmal, nur SMP
+        waffen = new de.kuby.kubysmp.waffen.Waffen(core, this);
+        waffenListener = new de.kuby.kubysmp.waffen.WaffenListener(waffen);
+        getServer().getPluginManager().registerEvents(waffenListener, this);
+        command("waffe", new de.kuby.kubysmp.command.WaffeCommand(waffen, waffenListener));
         // vor jedem Backup mitspeichern
         // Belastungstest: Turnier reihum öffnen, starten, abbrechen
         core.registerTestEvent("SMP: Turnier", () -> {
@@ -142,6 +149,7 @@ public final class KubySMP extends JavaPlugin {
             if (bounties != null) bounties.save();
             if (insurance != null) insurance.save();
             if (skills != null) skills.save();
+            if (waffen != null) waffen.save();
         });
         // nach einem Neuladen: Sachen aus unterbrochenen Duellen zurück, Kit-Items weg
         for (org.bukkit.entity.Player online : getServer().getOnlinePlayers()) duels.onJoin(online);
@@ -175,6 +183,7 @@ public final class KubySMP extends JavaPlugin {
     public void onDisable() {
         // laufende Duelle abbrechen: Inventar und Einsätze zurück (früher waren die Originalsachen nach einem Neustart weg)
         if (duels != null) duels.shutdown();
+        if (waffenListener != null) waffenListener.shutdown();
         if (bounties != null) bounties.save();
         if (insurance != null) insurance.save();
         if (skills != null) {

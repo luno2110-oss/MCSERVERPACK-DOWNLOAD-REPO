@@ -27,3 +27,7 @@ commands:
   versichern:
     description: "Versichert die Kiste, auf die du schaust"
     usage: "/versichern [liste]"
+  waffe:
+    description: "Legendäre Waffen im SMP: wer trägt die Drachenklinge, Ausgabe für Admins"
+    usage: "/waffe [gib <drachenklinge|hammer|kraftschwert> [Spieler]]"
+    aliases: [waffen, artefakt]

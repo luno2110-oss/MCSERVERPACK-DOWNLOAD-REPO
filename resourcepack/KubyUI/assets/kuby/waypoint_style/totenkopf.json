@@ -1,0 +1,10 @@
+{
+  "near_distance": 128,
+  "far_distance": 332,
+  "sprites": [
+    "kuby:totenkopf_0",
+    "kuby:totenkopf_1",
+    "kuby:totenkopf_2",
+    "kuby:totenkopf_3"
+  ]
+}

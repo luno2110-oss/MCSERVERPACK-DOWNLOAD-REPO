@@ -25,3 +25,6 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
   gesetzte Spawner, mehr Plätze über Ränge. Luca will Ränge (VIP, Warrior, Legend) als Weg zu mehr Plätzen.
 - 15.12.2026 – **Shop-Sortiment:** keine Erze/Erz-Produkte (Diamant, Gold, Netherit …), keine Köpfe, Leuchtfeuer,
   verzauberten Bücher oder End-Sachen (Elytra, Shulker …) kaufbar; jedes Item nur einmal mit einem Preis. Verkaufen ja.
+
+- 20.12.2026 – Luca: Legendäre Waffen nur im SMP und jede nur einmal auf dem Server. Balance soll Konter erlauben
+  (Nachteile für den Träger wie doppelter Fallschaden oder keine Rüstung während Thors Rage).

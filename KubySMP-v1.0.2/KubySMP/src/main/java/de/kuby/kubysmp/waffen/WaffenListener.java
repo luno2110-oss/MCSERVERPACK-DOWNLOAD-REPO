@@ -1,0 +1,967 @@
+package de.kuby.kubysmp.waffen;
+
+import de.kuby.kubyplugins.util.Msg;
+import de.kuby.kubysmp.waffen.Waffen.Typ;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.FallingBlock;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.entity.EntityChangeBlockEvent;
+import org.bukkit.event.entity.EntityCombustEvent;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
+import org.bukkit.event.entity.ItemDespawnEvent;
+import org.bukkit.event.entity.ItemSpawnEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
+import org.bukkit.event.player.PlayerAnimationEvent;
+import org.bukkit.event.player.PlayerAnimationType;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.event.player.PlayerSwapHandItemsEvent;
+import org.bukkit.event.player.PlayerToggleSneakEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.EquipmentSlotGroup;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scheduler.BukkitRunnable;
+import org.bukkit.util.Vector;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Wirkung der legendären Waffen im SMP (Luca 20.12.2026). Werte (Schaden in Halbherzen vor Rüstung, Abklingzeit):
+ * <pre>
+ * Drachenklinge  Swipe of Doom    Rechtsklick                 7 Schaden, Bogen 140°, 5 Blöcke, 2 s Feuer      10 s
+ *                Dark Punisher    Schleichen + Rechtsklick    1,2 s Aufladen, 2 Ziele (14 Blöcke), je 3 Blitze à 3   30 s
+ *                Endless Swings   F, nach 12 Kills            10 s: Schwung-Spuren 4, Wurf-Sichel 6 + Drain 2  Ladung
+ *                Last Punish      Tod des Besitzers           5 s Warnung, 8 s Welle bis 16 Blöcke, 3 + 0,5 je Kill (max 12) pro s
+ *                Kill             +1 Herz (max 10), weg beim Tod
+ * Götterhammer   God Slam         Rechtsklick                 Radius 5, 6 Schaden, Wurf in die Luft             18 s
+ *                Super Jump       Schleichen 1,5 s, loslassen Sprung ~15 Blöcke nach 0,3 s                       12 s
+ *                Thors Rage       Schleichen + Rechtsklick    8 s, 4 Blitzwellen (2 Ziele, 3 Schaden, Langsamkeit II,
+ *                                                             Rüstung -30 %), +1,5 Reichweite; selbst: keine Rüstung, langsamer   40 s
+ *                Passiv           Gegner in 16 Blöcken leuchten; in der Hand doppelter Fallschaden
+ * Kraftschwert   Spiral Defence   Rechtsklick                 4 s Klingen-Sphäre, 2,5 Schaden alle 0,5 s, Rückstoß, Pfeile weg   20 s
+ *                Passiv           erster Mace-Treffer eines Gegners (20 s) nur 25 %
+ *                Kill             Regeneration I 30 s, 5 Extra-Herzen (60 s), Stärke II 10 s
+ * </pre>
+ */
+public final class WaffenListener implements Listener {
+
+    private final Waffen w;
+    private final WaffenFx fx;
+    private final MiniMessage mm = MiniMessage.miniMessage();
+
+    private final Map<String, Long> cooldowns = new HashMap<>();
+    private final Map<UUID, Long> ultBis = new HashMap<>();
+    private final Map<UUID, Long> ultWurf = new HashMap<>();
+    private final Map<UUID, Long> sneakStart = new HashMap<>();
+    private final Set<UUID> rage = new HashSet<>();
+    private final Map<String, Long> maceTreffer = new HashMap<>();
+    private final Set<UUID> laedt = new HashSet<>();
+    private boolean faehigkeit;     // Schaden aus einer Fähigkeit (kein Passiv darauf)
+    private long tick;
+    private UUID wegpunkt;          // wer gerade das Totenkopf-Symbol trägt
+
+    private final NamespacedKey kHerzen, kRageRuestung, kRageTempo, kRageReichweite, kBruch, kAbsorb;
+
+    public WaffenListener(Waffen w) {
+        this.w = w;
+        this.fx = new WaffenFx(w);
+        var pl = w.plugin();
+        kHerzen = new NamespacedKey(pl, "drachen_herzen");
+        kRageRuestung = new NamespacedKey(pl, "thor_ruestung");
+        kRageTempo = new NamespacedKey(pl, "thor_tempo");
+        kRageReichweite = new NamespacedKey(pl, "thor_reichweite");
+        kBruch = new NamespacedKey(pl, "thor_bruch");
+        kAbsorb = new NamespacedKey(pl, "kraft_absorb");
+        pl.getServer().getScheduler().runTaskTimer(pl, this::takt, 20L, 10L);
+    }
+
+    // ---------- Hilfen ----------
+
+    private long now() {
+        return System.currentTimeMillis();
+    }
+
+    /** Abklingzeit prüfen und starten. Null = bereit, sonst Restsekunden. */
+    private Integer cd(Player p, String was, int sekunden) {
+        String k = p.getUniqueId() + "|" + was;
+        long rest = cooldowns.getOrDefault(k, 0L) - now();
+        if (rest > 0) return (int) Math.ceil(rest / 1000.0);
+        cooldowns.put(k, now() + sekunden * 1000L);
+        return null;
+    }
+
+    private int rest(Player p, String was) {
+        long r = cooldowns.getOrDefault(p.getUniqueId() + "|" + was, 0L) - now();
+        return r <= 0 ? 0 : (int) Math.ceil(r / 1000.0);
+    }
+
+    private void bar(Player p, String text) {
+        p.sendActionBar(mm.deserialize(text));
+    }
+
+    private boolean feind(Player owner, Entity e) {
+        if (!(e instanceof LivingEntity le) || e.equals(owner) || e instanceof ArmorStand || le.isDead()) return false;
+        if (e instanceof Player t) {
+            if (t.getGameMode() == GameMode.CREATIVE || t.getGameMode() == GameMode.SPECTATOR) return false;
+            return w.aktiv(t);
+        }
+        return e instanceof org.bukkit.entity.Monster;
+    }
+
+    private void treffen(Player owner, LivingEntity t, double schaden) {
+        faehigkeit = true;
+        try {
+            t.damage(schaden, owner);
+        } finally {
+            faehigkeit = false;
+        }
+    }
+
+    private void ton(Location l, Sound s, float vol, float pitch) {
+        l.getWorld().playSound(l, s, vol, pitch);
+    }
+
+    private void later(long ticks, Runnable r) {
+        w.plugin().getServer().getScheduler().runTaskLater(w.plugin(), r, ticks);
+    }
+
+    private static void mod(LivingEntity e, Attribute a, NamespacedKey key, double wert, AttributeModifier.Operation op) {
+        AttributeInstance ai = e.getAttribute(a);
+        if (ai == null) return;
+        ai.removeModifier(key);
+        if (wert != 0) ai.addModifier(new AttributeModifier(key, wert, op, EquipmentSlotGroup.ANY));
+    }
+
+    private static void unmod(LivingEntity e, Attribute a, NamespacedKey key) {
+        AttributeInstance ai = e.getAttribute(a);
+        if (ai != null) ai.removeModifier(key);
+    }
+
+    private boolean klickBlock(PlayerInteractEvent e) {
+        return e.getClickedBlock() != null && e.getClickedBlock().getType().isInteractable() && !e.getPlayer().isSneaking();
+    }
+
+    // ---------- Takt (alle 0,5 s) ----------
+
+    private void takt() {
+        tick++;
+        // Besitzer der Drachenklinge suchen
+        Player halter = null;
+        for (Player p : Bukkit.getOnlinePlayers()) if (w.hatKlinge(p)) halter = p;
+        if (halter != null && !halter.getUniqueId().equals(w.besitzer)) {
+            w.besitzer = halter.getUniqueId();
+            w.kills = 0;
+            w.herzen = 0;
+            w.ult = 0;
+            w.save();
+            Msg.send(halter, "<#E01E2E><b>DRACHENKLINGE</b> <dark_gray>▶ <gray>Das Artefakt des Drachenreichs gehört jetzt dir. "
+                    + "Jeder Kill gibt ein Herz. Alle 10 Minuten verrät dich ein Lichtstrahl.");
+            ton(halter.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 0.7f, 0.8f);
+        }
+        if (halter == null && w.besitzer != null) {
+            Player alt = Bukkit.getPlayer(w.besitzer);
+            if (alt != null) {          // online, hat sie aber nicht mehr (weggelegt, verloren)
+                unmod(alt, Attribute.MAX_HEALTH, kHerzen);
+                w.besitzer = null;
+                w.kills = 0;
+                w.herzen = 0;
+                w.save();
+            }
+        }
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            boolean hatHerzen = halter != null && p.equals(halter) && w.aktiv(p) && w.herzen > 0;
+            if (hatHerzen) mod(p, Attribute.MAX_HEALTH, kHerzen, 2.0 * w.herzen, AttributeModifier.Operation.ADD_NUMBER);
+            else unmod(p, Attribute.MAX_HEALTH, kHerzen);
+        }
+        // Totenkopf in der Locator-Bar
+        UUID soll = halter != null && w.aktiv(halter) ? halter.getUniqueId() : null;
+        if (!java.util.Objects.equals(soll, wegpunkt)) {
+            if (wegpunkt != null) {
+                Player alt = Bukkit.getPlayer(wegpunkt);
+                if (alt != null) {
+                    konsole("waypoint modify " + alt.getName() + " style reset");
+                    konsole("waypoint modify " + alt.getName() + " color reset");
+                }
+            }
+            if (halter != null && soll != null) {
+                konsole("waypoint modify " + halter.getName() + " style set kuby:totenkopf");
+                konsole("waypoint modify " + halter.getName() + " color hex FFFFFF");
+            }
+            wegpunkt = soll;
+        }
+        // Lichtstrahl alle 10 Minuten
+        if (halter != null && w.aktiv(halter) && tick % 1200 == 0) lichtstrahl(halter);
+        // Anzeige und Passiv je Spieler
+        if (tick % 2 == 0) {
+            for (Player p : Bukkit.getOnlinePlayers()) {
+                Typ t = w.inHand(p);
+                if (t == null) continue;
+                if (!w.aktiv(p)) {
+                    bar(p, "<gray>Legendäre Waffen wirken nur im SMP (nicht im Duell).");
+                    continue;
+                }
+                switch (t) {
+                    case DRACHENKLINGE -> {
+                        boolean u = ultBis.getOrDefault(p.getUniqueId(), 0L) > now();
+                        bar(p, "<#E01E2E>❤ +" + w.herzen + " <dark_gray>| " + status(p, "swipe", "Swipe") + " <dark_gray>| "
+                                + status(p, "punisher", "Punisher") + " <dark_gray>| "
+                                + (u ? "<#FF3A3A><b>ULT AKTIV</b>" : w.ult >= Waffen.ULT_KILLS ? "<#FF3A3A>Ult bereit [F]" : "<gray>Ult " + w.ult + "/" + Waffen.ULT_KILLS));
+                    }
+                    case HAMMER -> {
+                        bar(p, status(p, "slam", "God Slam") + " <dark_gray>| " + status(p, "jump", "Super Jump") + " <dark_gray>| "
+                                + (rage.contains(p.getUniqueId()) ? "<#7FC8FF><b>THORS RAGE</b>" : status(p, "rage", "Thors Rage")));
+                        for (Entity e : p.getNearbyEntities(16, 10, 16))
+                            if (e instanceof Player t2 && feind(p, t2))
+                                t2.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 30, 0, true, false, false));
+                    }
+                    case KRAFTSCHWERT -> bar(p, status(p, "spiral", "Spiral Defence") + " <dark_gray>| <#FF9A3D>Mace Dominance");
+                }
+            }
+        }
+        if (tick % 120 == 0) maceTreffer.values().removeIf(t -> now() - t > 20_000);
+    }
+
+    private String status(Player p, String key, String name) {
+        int r = rest(p, key);
+        return r == 0 ? "<#7FE08A>" + name + " ✔" : "<gray>" + name + " " + r + "s";
+    }
+
+    private void konsole(String cmd) {
+        try {
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), cmd);
+        } catch (RuntimeException ignored) {
+            // ohne Waypoint-Befehl (ältere Version) einfach ohne Symbol
+        }
+    }
+
+    // ---------- Lichtstrahl ----------
+
+    private void lichtstrahl(Player p) {
+        Location mitte = p.getLocation().clone();
+        mitte.setY(Math.floor(mitte.getY()) + 0.05);
+        for (Player o : Bukkit.getOnlinePlayers())
+            if (w.aktiv(o)) Msg.send(o, "<#FFC83A><b>DRACHENKLINGE</b> <dark_gray>▶ <gray>Ein Lichtstrahl verrät <white>"
+                    + p.getName() + "</white> bei <white>X " + mitte.getBlockX() + " / Z " + mitte.getBlockZ() + "</white>!");
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (t < 50) {                     // Zirkel wächst auf 3,5 Blöcke
+                    double r = 3.5 * t / 50.0;
+                    WaffenFx.ring(mitte, r, WaffenFx.GOLD, 1.4f, 18 + (int) (r * 14));
+                    WaffenFx.ring(mitte, r * 0.62, WaffenFx.HELLGOLD, 1.0f, 10 + (int) (r * 8));
+                    if (r > 1) runen(mitte, r, t);
+                    if (t % 10 == 0) ton(mitte, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.2f, 0.6f + t / 100f);
+                } else if (t < 66) {              // sammelt sich unter dem Spieler
+                    double r = 3.5 * (1 - (t - 50) / 16.0);
+                    WaffenFx.ring(mitte, r, WaffenFx.GOLD, 1.6f, 30);
+                    WaffenFx.p(mitte.clone().add(0, 0.2, 0), Particle.END_ROD, 3, 0.3, 0.02);
+                    if (t == 60) ton(mitte, Sound.BLOCK_BEACON_POWER_SELECT, 2f, 0.7f);
+                } else if (t < 106) {             // riesiger Lichtstrahl
+                    if (t == 66) {
+                        for (Player o : Bukkit.getOnlinePlayers())
+                            if (w.aktiv(o) && o.getWorld().equals(mitte.getWorld()))
+                                o.playSound(o.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.6f, 0.6f);
+                        ton(mitte, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 3f, 1.4f);
+                    }
+                    for (double y = 0; y < 90; y += 0.8) {
+                        Location q = mitte.clone().add(0, y, 0);
+                        WaffenFx.dust(q, WaffenFx.GOLD, 3.2f, 1, 0.25);
+                        if (((int) y) % 3 == 0) WaffenFx.dust(q, WaffenFx.HELLGOLD, 2.4f, 1, 0.1);
+                    }
+                    WaffenFx.p(mitte.clone().add(0, 1, 0), Particle.END_ROD, 6, 0.6, 0.15);
+                } else {
+                    cancel();
+                    return;
+                }
+                t++;
+            }
+        }.runTaskTimer(w.plugin(), 0L, 1L);
+    }
+
+    private static void runen(Location mitte, double r, int t) {
+        for (int i = 0; i < 6; i++) {
+            double a = Math.PI * 2 * i / 6 + t * 0.05;
+            Location q = mitte.clone().add(Math.cos(a) * r * 0.8, 0.15, Math.sin(a) * r * 0.8);
+            WaffenFx.p(q, Particle.ENCHANT, 2, 0.1, 0.3);
+        }
+    }
+
+    // ---------- Klicks ----------
+
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onInteract(PlayerInteractEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        Player p = e.getPlayer();
+        ItemStack hand = p.getInventory().getItemInMainHand();
+        if (w.alt(hand)) {
+            altesStueck(p, hand);
+            return;
+        }
+        Typ t = w.inHand(p);
+        if (t == null) return;
+        boolean rechts = e.getAction() == Action.RIGHT_CLICK_AIR || e.getAction() == Action.RIGHT_CLICK_BLOCK;
+        if (!rechts || klickBlock(e)) return;
+        if (!w.aktiv(p)) {
+            bar(p, "<gray>Legendäre Waffen wirken nur im SMP (nicht im Duell).");
+            return;
+        }
+        e.setCancelled(true);
+        switch (t) {
+            case DRACHENKLINGE -> {
+                if (ultBis.getOrDefault(p.getUniqueId(), 0L) > now()) {
+                    wurfSichel(p);
+                    return;
+                }
+                if (p.isSneaking()) darkPunisher(p);
+                else swipeOfDoom(p);
+            }
+            case HAMMER -> {
+                if (p.isSneaking()) {
+                    sneakStart.remove(p.getUniqueId());
+                    thorsRage(p);
+                } else godSlam(p);
+            }
+            case KRAFTSCHWERT -> spiralDefence(p);
+        }
+    }
+
+    private void altesStueck(Player p, ItemStack hand) {
+        p.getInventory().setItemInMainHand(null);
+        Msg.send(p, "<gray>Dieses Stück ist zu Staub zerfallen: Es gibt die Waffe nur einmal, und ein neues Stück wurde ausgegeben.");
+        ton(p.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.6f);
+    }
+
+    @EventHandler
+    public void onSwap(PlayerSwapHandItemsEvent e) {
+        Player p = e.getPlayer();
+        if (w.inHand(p) != Typ.DRACHENKLINGE) return;
+        e.setCancelled(true);
+        if (!w.aktiv(p)) return;
+        if (ultBis.getOrDefault(p.getUniqueId(), 0L) > now()) return;
+        if (w.ult < Waffen.ULT_KILLS) {
+            bar(p, "<gray>Endless Swings braucht " + Waffen.ULT_KILLS + " Kills (" + w.ult + "/" + Waffen.ULT_KILLS + ").");
+            return;
+        }
+        w.ult = 0;
+        w.save();
+        ultBis.put(p.getUniqueId(), now() + 10_000);
+        p.showTitle(Title.title(mm.deserialize("<#E01E2E><b>ENDLESS SWINGS</b>"), mm.deserialize("<gray>Schwingen und Rechtsklick")));
+        ton(p.getLocation(), Sound.ENTITY_ENDER_DRAGON_GROWL, 1.5f, 0.6f);
+        ton(p.getLocation(), Sound.ENTITY_WITHER_SPAWN, 0.6f, 1.6f);
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (!p.isOnline() || p.isDead() || ultBis.getOrDefault(p.getUniqueId(), 0L) <= now()) {
+                    cancel();
+                    return;
+                }
+                Location l = p.getLocation().add(0, 1, 0);
+                for (int i = 0; i < 3; i++) {
+                    double a = t * 0.3 + i * Math.PI * 2 / 3;
+                    WaffenFx.dunkleSpur(l.clone().add(Math.cos(a) * 0.9, Math.sin(t * 0.2) * 0.6, Math.sin(a) * 0.9), false);
+                }
+                t++;
+            }
+        }.runTaskTimer(w.plugin(), 0L, 2L);
+    }
+
+    @EventHandler
+    public void onSwing(PlayerAnimationEvent e) {
+        if (e.getAnimationType() != PlayerAnimationType.ARM_SWING) return;
+        Player p = e.getPlayer();
+        if (w.inHand(p) != Typ.DRACHENKLINGE || ultBis.getOrDefault(p.getUniqueId(), 0L) <= now() || !w.aktiv(p)) return;
+        bleibendeSpur(p);
+    }
+
+    // ---------- Drachenklinge ----------
+
+    private void swipeOfDoom(Player p) {
+        Integer r = cd(p, "swipe", 10);
+        if (r != null) {
+            bar(p, "<gray>Swipe of Doom in " + r + " s");
+            return;
+        }
+        Location eye = p.getEyeLocation().subtract(0, 0.35, 0);
+        List<Location> punkte = WaffenFx.bogen(eye, 70, 1.0, 4.6, -18, 26);
+        ton(eye, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, 0.5f);
+        ton(eye, Sound.ENTITY_BLAZE_SHOOT, 1f, 0.55f);
+        ton(eye, Sound.ENTITY_WITHER_SHOOT, 0.5f, 0.6f);
+        ton(eye, Sound.BLOCK_FIRE_AMBIENT, 1.5f, 0.6f);
+        // die Spur läuft in 4 Ticks über den Bogen (sieht wie ein Schwung aus)
+        int n = punkte.size();
+        for (int s = 0; s < 4; s++) {
+            int von = n * s / 4, bis = n * (s + 1) / 4;
+            later(s, () -> {
+                for (int i = von; i < bis; i++) WaffenFx.dunkleSpur(punkte.get(i), true);
+            });
+        }
+        Vector dir = eye.getDirection().setY(0).normalize();
+        for (Entity e : p.getNearbyEntities(5, 3, 5)) {
+            if (!feind(p, e)) continue;
+            Vector to = e.getLocation().toVector().subtract(p.getLocation().toVector()).setY(0);
+            if (to.lengthSquared() > 25 || (to.lengthSquared() > 0.5 && to.normalize().dot(dir) < Math.cos(Math.toRadians(72)))) continue;
+            LivingEntity le = (LivingEntity) e;
+            treffen(p, le, 7);
+            le.setFireTicks(Math.max(le.getFireTicks(), 40));
+            WaffenFx.dust(le.getLocation().add(0, 1, 0), WaffenFx.BLUT, 2f, 8, 0.3);
+        }
+    }
+
+    private void darkPunisher(Player p) {
+        Integer r = cd(p, "punisher", 30);
+        if (r != null) {
+            bar(p, "<gray>Dark Punisher in " + r + " s");
+            return;
+        }
+        laedt.add(p.getUniqueId());
+        ton(p.getLocation(), Sound.BLOCK_BEACON_POWER_SELECT, 1f, 0.5f);
+        ton(p.getLocation(), Sound.ENTITY_WARDEN_SONIC_CHARGE, 1f, 1.2f);
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (!p.isOnline() || p.isDead()) {
+                    laedt.remove(p.getUniqueId());
+                    cancel();
+                    return;
+                }
+                Location l = p.getLocation();
+                if (t < 24) {                   // Aufladen: rote Spirale nach oben
+                    for (int i = 0; i < 2; i++) {
+                        double a = t * 0.5 + i * Math.PI;
+                        WaffenFx.dust(l.clone().add(Math.cos(a) * 1.1, t * 0.09, Math.sin(a) * 1.1), WaffenFx.ROT, 1.5f, 1, 0);
+                        WaffenFx.dust(l.clone().add(Math.cos(a + 0.4) * 1.1, t * 0.09, Math.sin(a + 0.4) * 1.1), WaffenFx.SCHWARZ, 1.2f, 1, 0);
+                    }
+                    t++;
+                    return;
+                }
+                cancel();
+                laedt.remove(p.getUniqueId());
+                List<Player> ziele = new ArrayList<>();
+                for (Entity e : p.getNearbyEntities(14, 8, 14)) if (e instanceof Player t2 && feind(p, t2)) ziele.add(t2);
+                ziele.sort(Comparator.comparingDouble(z -> z.getLocation().distanceSquared(l)));
+                if (ziele.size() > 2) ziele = ziele.subList(0, 2);
+                if (ziele.isEmpty()) {          // niemand da: die Blitze schlagen vor dem Spieler ein
+                    Vector d = l.getDirection().setY(0).normalize();
+                    for (int i = 0; i < 3; i++) {
+                        Location at = l.clone().add(d.clone().multiply(4 + i * 2.5));
+                        later(i * 5L, () -> blitzEinschlag(p, at, null));
+                    }
+                    return;
+                }
+                for (Player z : ziele)
+                    for (int i = 0; i < 3; i++) later(i * 6L, () -> {
+                        if (!z.isOnline() || z.isDead()) return;
+                        Location at = z.getLocation().add(ThreadLocalRandom.current().nextDouble(-0.8, 0.8), 0,
+                                ThreadLocalRandom.current().nextDouble(-0.8, 0.8));
+                        blitzEinschlag(p, at, z);
+                    });
+            }
+        }.runTaskTimer(w.plugin(), 0L, 1L);
+    }
+
+    private void blitzEinschlag(Player p, Location at, Player ziel) {
+        WaffenFx.roterBlitz(at);
+        fx.bloeckeFliegen(at, 2.2, 6, 0.9);
+        ton(at, Sound.ENTITY_GENERIC_EXPLODE, 1f, 0.8f);
+        if (ziel != null && feind(p, ziel)) treffen(p, ziel, 3);
+    }
+
+    /** Ult: Schwung-Spur, die 3 s stehen bleibt und alles verletzt, was sie berührt. */
+    private void bleibendeSpur(Player p) {
+        Location eye = p.getEyeLocation().subtract(0, 0.3, 0);
+        double kipp = ThreadLocalRandom.current().nextDouble(-35, 35);
+        List<Location> punkte = WaffenFx.bogen(eye, 65, 1.0, 4.2, kipp, 20);
+        ton(eye, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1f, 0.6f);
+        ton(eye, Sound.ENTITY_BLAZE_SHOOT, 0.5f, 0.7f);
+        Map<UUID, Long> getroffen = new HashMap<>();
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (t > 60 || !p.isOnline()) {
+                    cancel();
+                    return;
+                }
+                if (t % 3 == 0) for (Location l : punkte) WaffenFx.dunkleSpur(l, false);
+                if (t % 2 == 0) for (Entity e : eye.getWorld().getNearbyEntities(punkte.get(punkte.size() / 2), 5, 4, 5)) {
+                    if (!feind(p, e) || getroffen.getOrDefault(e.getUniqueId(), 0L) > now()) continue;
+                    Location c = e.getLocation().add(0, 1, 0);
+                    for (Location l : punkte)
+                        if (l.distanceSquared(c) < 1.3) {
+                            getroffen.put(e.getUniqueId(), now() + 600);
+                            treffen(p, (LivingEntity) e, 4);
+                            break;
+                        }
+                }
+                t++;
+            }
+        }.runTaskTimer(w.plugin(), 0L, 1L);
+    }
+
+    /** Ult: Sichel fliegt Richtung Fadenkreuz; Treffer = Schaden und Drain (stiehlt Leben, Wither). */
+    private void wurfSichel(Player p) {
+        if (ultWurf.getOrDefault(p.getUniqueId(), 0L) > now()) return;
+        ultWurf.put(p.getUniqueId(), now() + 700);
+        Location start = p.getEyeLocation().subtract(0, 0.2, 0);
+        Vector dir = start.getDirection().normalize();
+        Vector right = dir.clone().crossProduct(new Vector(0, 1, 0));
+        if (right.lengthSquared() < 1e-4) right = new Vector(1, 0, 0);
+        Vector rechts = right.normalize();
+        ton(start, Sound.ENTITY_WITHER_SHOOT, 1f, 0.8f);
+        ton(start, Sound.ITEM_TRIDENT_THROW, 1f, 0.5f);
+        Set<UUID> getroffen = new HashSet<>();
+        new BukkitRunnable() {
+            int t = 0;
+            final Location pos = start.clone();
+
+            @Override
+            public void run() {
+                if (t > 18 || !p.isOnline()) {
+                    cancel();
+                    return;
+                }
+                pos.add(dir.clone().multiply(1.3));
+                if (pos.getBlock().getType().isSolid()) {
+                    WaffenFx.p(pos, Particle.LARGE_SMOKE, 10, 0.4, 0.02);
+                    cancel();
+                    return;
+                }
+                for (int i = -5; i <= 5; i++) {
+                    double s = i / 5.0;
+                    Location q = pos.clone().add(rechts.clone().multiply(s * 1.3)).add(dir.clone().multiply(-s * s * 0.7));
+                    WaffenFx.dunkleSpur(q, true);
+                }
+                for (Entity e : pos.getWorld().getNearbyEntities(pos, 1.6, 1.6, 1.6)) {
+                    if (!feind(p, e) || !getroffen.add(e.getUniqueId())) continue;
+                    LivingEntity le = (LivingEntity) e;
+                    treffen(p, le, 6);
+                    le.addPotionEffect(new PotionEffect(PotionEffectType.WITHER, 60, 0, true, true, true));
+                    var max = p.getAttribute(Attribute.MAX_HEALTH);
+                    if (max != null) p.setHealth(Math.min(max.getValue(), p.getHealth() + 2));
+                    WaffenFx.dust(le.getLocation().add(0, 1, 0), WaffenFx.ROT, 1.6f, 12, 0.35);
+                }
+                t++;
+            }
+        }.runTaskTimer(w.plugin(), 0L, 1L);
+    }
+
+    /** Passiv: Der Besitzer stirbt. 5 s Warnung, dann 8 s eine Welle aus Blitzen bis 16 Blöcke. */
+    private void lastPunish(Location mitte, int kills, String name) {
+        double radius = 16;
+        double schaden = Math.min(12, 3 + kills * 0.5);
+        for (Player o : mitte.getWorld().getPlayers())
+            if (o.getLocation().distanceSquared(mitte) < 26 * 26 && w.aktiv(o))
+                o.showTitle(Title.title(mm.deserialize("<#E01E2E><b>LAST PUNISH</b>"),
+                        mm.deserialize("<gray>Die Drachenklinge rächt " + name + ". Lauf!")));
+        ton(mitte, Sound.ENTITY_ENDER_DRAGON_GROWL, 3f, 0.5f);
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (t < 100) {                  // Warnung: roter Kreis, Countdown
+                    WaffenFx.ring(mitte, radius, WaffenFx.ROT, 2f, 90);
+                    WaffenFx.ring(mitte, radius * (t % 20) / 20.0, WaffenFx.DUNKELROT, 1.4f, 40);
+                    if (t % 20 == 0) {
+                        int s = 5 - t / 20;
+                        for (Player o : mitte.getWorld().getPlayers())
+                            if (o.getLocation().distanceSquared(mitte) < 26 * 26)
+                                o.sendActionBar(mm.deserialize("<#E01E2E><b>LAST PUNISH in " + s + "</b>"));
+                        ton(mitte, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 3f, 0.5f);
+                    }
+                } else if (t < 260) {           // 8 s Welle, wächst linear
+                    double r = radius * (t - 100) / 160.0;
+                    if (t % 2 == 0) for (int i = 0; i < 3; i++) {
+                        double a = ThreadLocalRandom.current().nextDouble(Math.PI * 2);
+                        double rr = Math.max(0.5, r - ThreadLocalRandom.current().nextDouble(2));
+                        Location at = mitte.clone().add(Math.cos(a) * rr, 0, Math.sin(a) * rr);
+                        WaffenFx.roterBlitz(at);
+                        if (i == 0) fx.bloeckeFliegen(at, 1.5, 3, 1.1);
+                    }
+                    WaffenFx.ring(mitte, r, WaffenFx.ROT, 2f, 20 + (int) (r * 8));
+                    if (t % 20 == 0) for (Player o : mitte.getWorld().getPlayers()) {
+                        if (o.getLocation().distanceSquared(mitte) > r * r || !w.aktiv(o)) continue;
+                        if (o.getGameMode() == GameMode.CREATIVE || o.getGameMode() == GameMode.SPECTATOR) continue;
+                        faehigkeit = true;
+                        try {
+                            o.damage(schaden);
+                        } finally {
+                            faehigkeit = false;
+                        }
+                    }
+                } else {
+                    cancel();
+                    return;
+                }
+                t++;
+            }
+        }.runTaskTimer(w.plugin(), 0L, 1L);
+    }
+
+    // ---------- Götterhammer ----------
+
+    private void godSlam(Player p) {
+        Integer r = cd(p, "slam", 18);
+        if (r != null) {
+            bar(p, "<gray>God Slam in " + r + " s");
+            return;
+        }
+        Location m = p.getLocation();
+        ton(m, Sound.ITEM_MACE_SMASH_GROUND_HEAVY, 2f, 0.6f);
+        ton(m, Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.7f);
+        ton(m, Sound.ITEM_TRIDENT_THUNDER, 1f, 1.2f);
+        for (int s = 0; s < 6; s++) {
+            int ss = s;
+            later(s, () -> {
+                WaffenFx.ring(m, 0.8 + ss * 0.85, WaffenFx.DONNER, 1.8f, 24 + ss * 6);
+                WaffenFx.ring(m, 0.6 + ss * 0.85, WaffenFx.HELLGOLD, 1.2f, 16 + ss * 5);
+            });
+        }
+        fx.bloeckeFliegen(m, 5, 22, 1.2);
+        WaffenFx.p(m.clone().add(0, 0.3, 0), Particle.EXPLOSION, 3, 1.5, 0);
+        for (Entity e : p.getNearbyEntities(5, 3, 5)) {
+            if (!feind(p, e) || e.getLocation().distanceSquared(m) > 25) continue;
+            treffen(p, (LivingEntity) e, 6);
+            Vector out = e.getLocation().toVector().subtract(m.toVector()).setY(0);
+            if (out.lengthSquared() < 0.01) out = new Vector(0.1, 0, 0);
+            e.setVelocity(out.normalize().multiply(1.1).setY(1.05));
+        }
+    }
+
+    private void thorsRage(Player p) {
+        if (rage.contains(p.getUniqueId())) return;
+        Integer r = cd(p, "rage", 40);
+        if (r != null) {
+            bar(p, "<gray>Thors Rage in " + r + " s");
+            return;
+        }
+        rage.add(p.getUniqueId());
+        mod(p, Attribute.ARMOR, kRageRuestung, -1.0, AttributeModifier.Operation.ADD_SCALAR);
+        mod(p, Attribute.ARMOR_TOUGHNESS, kRageRuestung, -1.0, AttributeModifier.Operation.ADD_SCALAR);
+        mod(p, Attribute.ATTACK_SPEED, kRageTempo, -0.35, AttributeModifier.Operation.ADD_SCALAR);
+        mod(p, Attribute.ENTITY_INTERACTION_RANGE, kRageReichweite, 1.5, AttributeModifier.Operation.ADD_NUMBER);
+        p.showTitle(Title.title(mm.deserialize("<#7FC8FF><b>THORS RAGE</b>"), mm.deserialize("<gray>Ohne Rüstung, aber mit Donner")));
+        ton(p.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 2f, 0.8f);
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (t >= 160 || !p.isOnline() || p.isDead()) {
+                    rageEnde(p);
+                    cancel();
+                    return;
+                }
+                WaffenFx.p(p.getLocation().add(0, 1, 0), Particle.ELECTRIC_SPARK, 4, 0.5, 0.05);
+                if (t % 40 == 0) {
+                    List<Player> ziele = new ArrayList<>();
+                    for (Entity e : p.getNearbyEntities(10, 6, 10)) if (e instanceof Player z && feind(p, z)) ziele.add(z);
+                    ziele.sort(Comparator.comparingDouble(z -> z.getLocation().distanceSquared(p.getLocation())));
+                    for (int i = 0; i < Math.min(2, ziele.size()); i++) {
+                        Player z = ziele.get(i);
+                        WaffenFx.goldBlitz(z.getLocation());
+                        treffen(p, z, 3);
+                        z.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 60, 1, true, true, true));
+                        mod(z, Attribute.ARMOR, kBruch, -0.3, AttributeModifier.Operation.ADD_SCALAR);
+                        later(120L, () -> unmod(z, Attribute.ARMOR, kBruch));
+                    }
+                }
+                t++;
+            }
+        }.runTaskTimer(w.plugin(), 0L, 1L);
+    }
+
+    private void rageEnde(Player p) {
+        rage.remove(p.getUniqueId());
+        unmod(p, Attribute.ARMOR, kRageRuestung);
+        unmod(p, Attribute.ARMOR_TOUGHNESS, kRageRuestung);
+        unmod(p, Attribute.ATTACK_SPEED, kRageTempo);
+        unmod(p, Attribute.ENTITY_INTERACTION_RANGE, kRageReichweite);
+    }
+
+    @EventHandler
+    public void onSneak(PlayerToggleSneakEvent e) {
+        Player p = e.getPlayer();
+        if (w.inHand(p) != Typ.HAMMER || !w.aktiv(p)) {
+            sneakStart.remove(p.getUniqueId());
+            return;
+        }
+        if (e.isSneaking()) {
+            if (!p.isOnGround() || rest(p, "jump") > 0) return;
+            sneakStart.put(p.getUniqueId(), now());
+            new BukkitRunnable() {
+                int t = 0;
+
+                @Override
+                public void run() {
+                    Long s = sneakStart.get(p.getUniqueId());
+                    if (s == null || !p.isOnline() || !p.isSneaking()) {
+                        cancel();
+                        return;
+                    }
+                    boolean voll = now() - s >= 1500;
+                    WaffenFx.ring(p.getLocation(), voll ? 1.2 : 0.4 + (now() - s) / 1500.0 * 0.8, voll ? WaffenFx.HELLGOLD : WaffenFx.DONNER, 1.1f, 14);
+                    if (voll && t % 4 == 0) WaffenFx.p(p.getLocation().add(0, 0.2, 0), Particle.ELECTRIC_SPARK, 4, 0.4, 0.05);
+                    t++;
+                }
+            }.runTaskTimer(w.plugin(), 0L, 2L);
+            return;
+        }
+        Long s = sneakStart.remove(p.getUniqueId());
+        if (s == null || now() - s < 1500) return;
+        if (cd(p, "jump", 12) != null) return;
+        ton(p.getLocation(), Sound.ENTITY_WIND_CHARGE_WIND_BURST, 1.5f, 0.7f);
+        later(6L, () -> {           // kleine Verzögerung, damit es nicht aus Versehen passiert
+            if (!p.isOnline() || p.isDead() || w.inHand(p) != Typ.HAMMER) return;
+            Vector d = p.getLocation().getDirection().setY(0);
+            if (d.lengthSquared() > 0) d.normalize().multiply(0.5);
+            p.setVelocity(d.setY(2.0));
+            fx.bloeckeFliegen(p.getLocation(), 1.6, 5, 0.7);
+            ton(p.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_3, 1.5f, 0.8f);
+        });
+    }
+
+    // ---------- Kraftschwert ----------
+
+    private void spiralDefence(Player p) {
+        Integer r = cd(p, "spiral", 20);
+        if (r != null) {
+            bar(p, "<gray>Spiral Defence in " + r + " s");
+            return;
+        }
+        ton(p.getLocation(), Sound.ITEM_TRIDENT_RIPTIDE_1, 1.2f, 1.2f);
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (t >= 80 || !p.isOnline() || p.isDead()) {
+                    cancel();
+                    return;
+                }
+                Location c = p.getLocation().add(0, 1, 0);
+                // drei Klingen laufen auf einer Kugel um den Spieler (Spirale von unten nach oben und zurück)
+                for (int k = 0; k < 3; k++) {
+                    double phase = t * 0.35 + k * Math.PI * 2 / 3;
+                    double hoehe = Math.sin(t * 0.12 + k) * 0.95;
+                    double ring = Math.sqrt(1 - hoehe * hoehe) * 2.8;
+                    for (int s = 0; s < 4; s++) {
+                        double a = phase - s * 0.12;
+                        Location q = c.clone().add(Math.cos(a) * ring, hoehe * 2.8 * 0.6, Math.sin(a) * ring);
+                        WaffenFx.dust(q, s == 0 ? WaffenFx.HELLGOLD : WaffenFx.ORANGE, s == 0 ? 1.6f : 1.2f, 1, 0);
+                    }
+                    if (t % 4 == 0) WaffenFx.p(c.clone().add(Math.cos(phase) * ring, hoehe * 1.7, Math.sin(phase) * ring), Particle.SWEEP_ATTACK, 1, 0, 0);
+                }
+                if (t % 10 == 0) {
+                    ton(c, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.8f, 1.3f);
+                    for (Entity e : p.getNearbyEntities(3.3, 3, 3.3)) {
+                        if (e instanceof Projectile pr && !(p.equals(pr.getShooter()))) {
+                            WaffenFx.p(e.getLocation(), Particle.CRIT, 6, 0.2, 0.1);
+                            e.remove();
+                            continue;
+                        }
+                        if (!feind(p, e)) continue;
+                        treffen(p, (LivingEntity) e, 2.5);
+                        Vector out = e.getLocation().toVector().subtract(p.getLocation().toVector()).setY(0);
+                        if (out.lengthSquared() > 0.01) e.setVelocity(out.normalize().multiply(0.7).setY(0.3));
+                    }
+                }
+                t++;
+            }
+        }.runTaskTimer(w.plugin(), 0L, 1L);
+    }
+
+    // ---------- Schaden, Kills, Tod ----------
+
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onHit(EntityDamageByEntityEvent e) {
+        if (faehigkeit || !(e.getEntity() instanceof Player opfer) || !(e.getDamager() instanceof Player an)) return;
+        // Mace Dominance: der erste Mace-Treffer eines Gegners macht nur 25 % Schaden
+        if (an.getInventory().getItemInMainHand().getType() == org.bukkit.Material.MACE && w.inHand(opfer) == Typ.KRAFTSCHWERT && w.aktiv(opfer)) {
+            String k = opfer.getUniqueId() + "|" + an.getUniqueId();
+            Long last = maceTreffer.get(k);
+            maceTreffer.put(k, now());
+            if (last == null || now() - last > 20_000) {
+                e.setDamage(e.getDamage() * 0.25);
+                WaffenFx.p(opfer.getLocation().add(0, 1.2, 0), Particle.ENCHANTED_HIT, 12, 0.4, 0.1);
+                bar(opfer, "<#FF9A3D>Mace Dominance: erster Mace-Treffer abgewehrt");
+            }
+        }
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onFall(EntityDamageEvent e) {
+        if (e.getCause() != EntityDamageEvent.DamageCause.FALL || !(e.getEntity() instanceof Player p)) return;
+        if (w.inHand(p) == Typ.HAMMER && w.aktiv(p)) e.setDamage(e.getDamage() * 2);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onDeath(PlayerDeathEvent e) {
+        Player opfer = e.getEntity();
+        Player killer = opfer.getKiller();
+        // Besitzer der Drachenklinge stirbt: Herzen weg, Last Punish
+        boolean warBesitzer = opfer.getUniqueId().equals(w.besitzer) && (w.hatKlinge(opfer) || hatKlingeInDrops(e));
+        if (warBesitzer && w.aktiv(opfer)) {
+            int k = w.kills;
+            unmod(opfer, Attribute.MAX_HEALTH, kHerzen);
+            w.kills = 0;
+            w.herzen = 0;
+            w.save();
+            lastPunish(opfer.getLocation().clone(), k, opfer.getName());
+        }
+        if (rage.contains(opfer.getUniqueId())) rageEnde(opfer);
+        ultBis.remove(opfer.getUniqueId());
+        if (killer == null || killer.equals(opfer) || !w.aktiv(killer)) return;
+        if (w.hatKlinge(killer)) {
+            w.kills++;
+            w.herzen = Math.min(Waffen.MAX_HERZEN, w.herzen + 1);
+            w.ult = Math.min(Waffen.ULT_KILLS, w.ult + 1);
+            w.save();
+            WaffenFx.dust(killer.getLocation().add(0, 1, 0), WaffenFx.BLUT, 2f, 20, 0.5);
+            ton(killer.getLocation(), Sound.ENTITY_WARDEN_HEARTBEAT, 1.5f, 1f);
+            bar(killer, "<#E01E2E>+1 Herz <gray>(" + w.herzen + "/" + Waffen.MAX_HERZEN + ") · Ult " + w.ult + "/" + Waffen.ULT_KILLS);
+            if (w.ult == Waffen.ULT_KILLS) Msg.send(killer, "<#E01E2E><b>ENDLESS SWINGS</b> <dark_gray>▶ <gray>Voll geladen. Drück <white>F</white> mit der Klinge in der Hand.");
+        }
+        Typ t = w.inHand(killer);
+        if (t == Typ.HAMMER) {
+            opfer.getWorld().strikeLightningEffect(opfer.getLocation());
+            killer.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 200, 0, true, true, true));
+            killer.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 200, 1, true, true, true));
+        } else if (t == Typ.KRAFTSCHWERT) {
+            killer.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 600, 0, true, true, true));
+            killer.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 200, 1, true, true, true));
+            mod(killer, Attribute.MAX_ABSORPTION, kAbsorb, 10, AttributeModifier.Operation.ADD_NUMBER);
+            killer.setAbsorptionAmount(Math.max(killer.getAbsorptionAmount(), 10));
+            later(1200L, () -> {
+                unmod(killer, Attribute.MAX_ABSORPTION, kAbsorb);
+            });
+            WaffenFx.p(killer.getLocation().add(0, 1, 0), Particle.HEART, 5, 0.5, 0);
+        }
+    }
+
+    private boolean hatKlingeInDrops(PlayerDeathEvent e) {
+        for (ItemStack it : e.getDrops()) if (w.echteKlinge(it)) return true;
+        return false;
+    }
+
+    @EventHandler
+    public void onQuit(PlayerQuitEvent e) {
+        Player p = e.getPlayer();
+        if (rage.contains(p.getUniqueId())) rageEnde(p);
+        unmod(p, Attribute.MAX_HEALTH, kHerzen);
+        unmod(p, Attribute.MAX_ABSORPTION, kAbsorb);
+        sneakStart.remove(p.getUniqueId());
+        ultBis.remove(p.getUniqueId());
+        if (p.getUniqueId().equals(wegpunkt)) {
+            konsole("waypoint modify " + p.getName() + " style reset");
+            konsole("waypoint modify " + p.getName() + " color reset");
+            wegpunkt = null;
+        }
+    }
+
+    // ---------- Die Waffen dürfen nicht verloren gehen ----------
+
+    @EventHandler
+    public void onItemSpawn(ItemSpawnEvent e) {
+        Item it = e.getEntity();
+        if (!w.echt(it.getItemStack())) return;
+        it.setInvulnerable(true);
+        it.setUnlimitedLifetime(true);
+        it.setGlowing(true);
+        new BukkitRunnable() {
+            @Override
+            public void run() {
+                if (!it.isValid()) {
+                    cancel();
+                    return;
+                }
+                if (it.getLocation().getY() < it.getWorld().getMinHeight() + 2) {   // ins Nichts gefallen: zurück nach oben
+                    Location l = it.getLocation();
+                    Location oben = it.getWorld().getHighestBlockAt(l).getLocation().add(0.5, 1.5, 0.5);
+                    if (oben.getY() <= it.getWorld().getMinHeight() + 2) oben = it.getWorld().getSpawnLocation();
+                    it.setVelocity(new Vector());
+                    it.teleport(oben);
+                }
+            }
+        }.runTaskTimer(w.plugin(), 20L, 20L);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onItemDamage(EntityDamageEvent e) {
+        if (e.getEntity() instanceof Item it && w.echt(it.getItemStack())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onItemBurn(EntityCombustEvent e) {
+        if (e.getEntity() instanceof Item it && w.echt(it.getItemStack())) e.setCancelled(true);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onDespawn(ItemDespawnEvent e) {
+        if (w.echt(e.getEntity().getItemStack())) e.setCancelled(true);
+    }
+
+    /** Fliegende Bild-Blöcke setzen sich nie in die Welt. */
+    @EventHandler(ignoreCancelled = true)
+    public void onLand(EntityChangeBlockEvent e) {
+        if (e.getEntity() instanceof FallingBlock fb && fb.getPersistentDataContainer().has(w.keyFx, PersistentDataType.BYTE)) {
+            e.setCancelled(true);
+            fb.remove();
+        }
+    }
+
+    public void shutdown() {
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (rage.contains(p.getUniqueId())) rageEnde(p);
+            unmod(p, Attribute.MAX_HEALTH, kHerzen);
+            unmod(p, Attribute.MAX_ABSORPTION, kAbsorb);
+        }
+        w.save();
+    }
+
+    /** Für den Befehl: Kurzinfo. */
+    public String info() {
+        String n = w.besitzerName();
+        return n == null ? "Die Drachenklinge hat gerade keinen Träger." : "Träger der Drachenklinge: " + n + " · Kills " + w.kills
+                + " · +" + w.herzen + " Herzen · Ult " + w.ult + "/" + Waffen.ULT_KILLS;
+    }
+
+}
