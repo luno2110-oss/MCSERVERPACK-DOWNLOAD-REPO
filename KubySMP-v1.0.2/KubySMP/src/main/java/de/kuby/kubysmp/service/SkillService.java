@@ -330,10 +330,11 @@ public final class SkillService {
         return ModeService.SMP.equals(plugin.modes().modeOf(p.getUniqueId()));
     }
 
-    /** Stats wirken: im SMP und nicht im Duell (auch Turnier-Matches laufen als Duell). */
+    /** Stats wirken: im SMP, nicht im Duell (auch Turnier-Matches laufen als Duell) und nicht im Bosskampf (Luca 20.12.2026). */
     public boolean active(Player p) {
         if (!inSmp(p)) return false;
         de.kuby.kubysmp.KubySMP smp = de.kuby.kubysmp.KubySMP.get();
+        if (smp != null && smp.bossArena() != null && smp.bossArena().istArena(p.getWorld())) return false;
         return smp == null || smp.duels() == null || !smp.duels().isDueling(p.getUniqueId());
     }
 

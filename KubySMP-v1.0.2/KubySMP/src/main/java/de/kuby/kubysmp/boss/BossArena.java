@@ -255,7 +255,7 @@ public final class BossArena {
 
     /**
      * Sieg (Luca 20.12.2026): Wer die Beute am Ende trägt, behält sie (liegt sie am Boden, bekommt sie der letzte
-     * Treffer). Beim Götterhammer wird der Sieg vermerkt und angesagt. Alle Sieger: 250.000 Coins und 10.000 XP.
+     * Treffer). Beim Götterhammer wird der Sieg vermerkt und angesagt. Erster Sieg 250.000 Coins und 10.000 XP, danach 10.000 / 1.000.
      */
     public void belohne(List<Player> spieler, Player killer, boolean hammer) {
         net.kyori.adventure.text.minimessage.MiniMessage mm = net.kyori.adventure.text.minimessage.MiniMessage.miniMessage();
@@ -280,10 +280,14 @@ public final class BossArena {
                     + (hammer ? "den <#FFC83A>Götterhammer</#FFC83A>" : "<#E01E2E>Herobrines Streitkolben</#E01E2E>") + " davon!"));
             plugin.getLogger().info("[Boss] Beute (" + (hammer ? "Götterhammer" : "Streitkolben") + ") an " + halter.getName());
         }
+        // erster eigener Sieg 250.000 Coins und 10.000 XP, jede Wiederholung 10.000 Coins und 1.000 XP (Luca 20.12.2026)
         for (Player p : spieler) {
-            core.modes().depositIn(p.getUniqueId(), ModeService.SMP, 250_000);
-            core.modes().xpIn(p.getUniqueId(), ModeService.SMP, 10_000);
-            p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Belohnung: <green>250.000 Coins</green> und <aqua>10.000 XP</aqua>."));
+            boolean neu = !hatBesiegt(p.getUniqueId());
+            long coins = neu ? 250_000 : 10_000, xp = neu ? 10_000 : 1_000;
+            core.modes().depositIn(p.getUniqueId(), ModeService.SMP, coins);
+            core.modes().xpIn(p.getUniqueId(), ModeService.SMP, xp);
+            p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Belohnung: <green>" + String.format(java.util.Locale.GERMANY, "%,d", coins)
+                    + " Coins</green> und <aqua>" + String.format(java.util.Locale.GERMANY, "%,d", xp) + " XP</aqua>" + (neu ? "." : " <dark_gray>(Wiederholung)")));
         }
     }
 

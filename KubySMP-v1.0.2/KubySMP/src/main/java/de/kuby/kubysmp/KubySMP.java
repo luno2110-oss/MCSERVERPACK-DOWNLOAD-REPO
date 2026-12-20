@@ -57,6 +57,7 @@ public final class KubySMP extends JavaPlugin {
     public TournamentService tournaments() { return tournaments; }
     public RaidInsuranceService insurance() { return insurance; }
     public de.kuby.kubysmp.service.SkillService skills() { return skills; }
+    public de.kuby.kubysmp.boss.BossArena bossArena() { return bossArena; }
 
     @Override
     public void onEnable() {

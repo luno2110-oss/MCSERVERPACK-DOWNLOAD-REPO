@@ -54,6 +54,8 @@ public final class BossKit {
             ItemStack[] inhalt = p.getInventory().getContents();
             for (int i = 0; i < inhalt.length; i++) if (inhalt[i] != null && !inhalt[i].getType().isAir()) y.set("inv." + i, inhalt[i]);
             y.set("groesse", inhalt.length);
+            y.set("level", p.getLevel());          // Vanilla-Level: die XP-Fläschchen aus dem Kit sollen nichts einbringen
+            y.set("exp", (double) p.getExp());
             try {
                 y.save(datei(p.getUniqueId()));
             } catch (IOException e) {
@@ -69,25 +71,32 @@ public final class BossKit {
         inv.setLeggings(kit(Material.DIAMOND_LEGGINGS, Enchantment.PROTECTION, 4, Enchantment.UNBREAKING, 3, Enchantment.MENDING, 1));
         inv.setBoots(kit(Material.DIAMOND_BOOTS, Enchantment.PROTECTION, 4, Enchantment.UNBREAKING, 3, Enchantment.MENDING, 1,
                 Enchantment.FEATHER_FALLING, 4, Enchantment.DEPTH_STRIDER, 3));
-        inv.setItemInOffHand(kit(Material.SHIELD));
+        // Inhalt nach Luca (20.12.2026)
+        inv.setItemInOffHand(kit(Material.TOTEM_OF_UNDYING));
         inv.setItem(0, kit(Material.DIAMOND_SWORD, Enchantment.SHARPNESS, 5, Enchantment.FIRE_ASPECT, 2, Enchantment.SWEEPING_EDGE, 3,
                 Enchantment.KNOCKBACK, 1, Enchantment.UNBREAKING, 3, Enchantment.MENDING, 1));
-        inv.setItem(1, menge(kit(Material.GOLDEN_APPLE), 16));
-        inv.setItem(2, menge(kit(Material.ENDER_PEARL), 16));
-        inv.setItem(3, trank(PotionType.STRONG_HEALING));
-        inv.setItem(4, trank(PotionType.STRONG_HEALING));
-        inv.setItem(5, trank(PotionType.STRONG_HEALING));
-        inv.setItem(6, menge(kit(Material.COOKED_BEEF), 32));
-        inv.setItem(7, trank(PotionType.STRONG_STRENGTH));
+        inv.setItem(1, kit(Material.DIAMOND_AXE, Enchantment.SHARPNESS, 5, Enchantment.EFFICIENCY, 5, Enchantment.UNBREAKING, 3,
+                Enchantment.MENDING, 1));
+        inv.setItem(2, kit(Material.BOW, Enchantment.POWER, 5, Enchantment.PUNCH, 2, Enchantment.FLAME, 1, Enchantment.INFINITY, 1,
+                Enchantment.UNBREAKING, 3));
+        inv.setItem(3, menge(kit(Material.GOLDEN_APPLE), 32));
+        inv.setItem(4, menge(kit(Material.ENDER_PEARL), 16));
+        inv.setItem(5, menge(kit(Material.WIND_CHARGE), 64));
+        inv.setItem(6, menge(kit(Material.GOLDEN_CARROT), 64));
+        inv.setItem(7, trank(PotionType.STRONG_HEALING));
         inv.setItem(8, kit(Material.TOTEM_OF_UNDYING));
         inv.setItem(9, trank(PotionType.STRONG_HEALING));
         inv.setItem(10, trank(PotionType.STRONG_HEALING));
-        inv.setItem(11, trank(PotionType.STRONG_HEALING));
-        inv.setItem(12, trank(PotionType.STRONG_SWIFTNESS));
-        inv.setItem(13, trank(PotionType.STRONG_SWIFTNESS));
-        inv.setItem(14, trank(PotionType.STRONG_STRENGTH));
-        inv.setItem(15, trank(PotionType.STRONG_REGENERATION));
-        inv.setItem(16, trank(PotionType.STRONG_REGENERATION));
+        inv.setItem(11, trank(PotionType.STRONG_STRENGTH));
+        inv.setItem(12, trank(PotionType.STRONG_STRENGTH));
+        inv.setItem(13, trank(PotionType.STRONG_STRENGTH));
+        inv.setItem(14, trank(PotionType.STRONG_SWIFTNESS));
+        inv.setItem(15, trank(PotionType.STRONG_SWIFTNESS));
+        inv.setItem(16, trank(PotionType.STRONG_SWIFTNESS));
+        for (int i = 18; i < 24; i++) inv.setItem(i, kit(Material.TOTEM_OF_UNDYING));
+        inv.setItem(24, kit(Material.SHIELD));
+        inv.setItem(25, menge(kit(Material.EXPERIENCE_BOTTLE), 64));
+        inv.setItem(26, kit(Material.ARROW));
         var max = p.getAttribute(Attribute.MAX_HEALTH);
         if (max != null) p.setHealth(max.getValue());
         p.setFoodLevel(20);
@@ -118,6 +127,8 @@ public final class BossKit {
         ItemStack[] passend = new ItemStack[p.getInventory().getContents().length];
         System.arraycopy(inhalt, 0, passend, 0, Math.min(inhalt.length, passend.length));
         p.getInventory().setContents(passend);
+        p.setLevel(y.getInt("level", p.getLevel()));
+        p.setExp((float) y.getDouble("exp", p.getExp()));
         f.delete();
         if (!beute.isEmpty()) {
             arena.core().abholbox().give(p, beute.toArray(new ItemStack[0]));      // bei vollem Inventar: Abholbox
