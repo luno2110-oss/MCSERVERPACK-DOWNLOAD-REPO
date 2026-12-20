@@ -196,6 +196,8 @@ public final class WaffenListener implements Listener {
 
     private void takt() {
         tick++;
+        if (tick % 4 == 0)          // alte Stücke bekommen die neue Beschreibung
+            for (Player pl : w.plugin().getServer().getOnlinePlayers()) w.aktualisiere(pl.getInventory().getItemInMainHand());
         // Besitzer der Drachenklinge suchen
         Player halter = null;
         for (Player p : Bukkit.getOnlinePlayers()) if (w.hatKlinge(p)) halter = p;

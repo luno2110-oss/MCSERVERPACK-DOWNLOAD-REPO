@@ -34,35 +34,58 @@ public final class Waffen {
                 List.of("<#8A6A6A>Uraltes Artefakt des Drachenreichs.",
                         "<#8A6A6A>Es gibt sie nur einmal auf dem Server.",
                         "",
-                        "<#FF5A5A>Kill: <gray>+1 Herz (bis +10), lädt die Ult",
-                        "<#FF5A5A>Rechtsklick: <gray>Swipe of Doom",
-                        "<#FF5A5A>Schleichen + Rechtsklick: <gray>Dark Punisher",
-                        "<#FF5A5A>F (Hand tauschen): <gray>Endless Swings (12 Kills)",
-                        "<#FF5A5A>Passiv: <gray>Last Punish beim Tod",
-                        "<#8A6A6A>Der Träger leuchtet alle 10 Minuten auf.")),
+                        "<#FF5A5A>▸ Kill",
+                        "<gray>  +1 Herz (bis +10) und +1 Ult-Ladung",
+                        "<#FF5A5A>▸ Swipe of Doom <dark_gray>· Rechtsklick · 12 s",
+                        "<gray>  3 Feuer-Schwünge, je 4 Schaden",
+                        "<#FF5A5A>▸ Dark Punisher <dark_gray>· Schleichen + Rechtsklick · 30 s",
+                        "<gray>  je 3 rote Blitze auf 2 Gegner, je 3 Schaden",
+                        "<#FF5A5A>▸ Endless Swings <dark_gray>· F · 12 Kills",
+                        "<gray>  10 s: Schwünge hinterlassen Spuren (4 Schaden),",
+                        "<gray>  Rechtsklick wirft eine Sichel (6 Schaden, heilt dich)",
+                        "<#FF5A5A>▸ Last Punish <dark_gray>· Passiv",
+                        "<gray>  Stirbst du, folgt eine tödliche Welle (16 Blöcke)",
+                        "",
+                        "<#8A6A6A>Herzen gehen beim Tod verloren.",
+                        "<#8A6A6A>Der Träger leuchtet alle 10 Minuten golden auf.")),
         HAMMER("hammer", Material.MACE,
                 "<gradient:#FFE07A:#6FB8FF><b>Götterhammer</b></gradient>",
                 List.of("<#8A90A8>Seltenes Kulturgut der alten Blitzgötter.",
                         "<#8A90A8>Mit ihm verteidigten sie den Himmel vor Dämonen",
                         "<#8A90A8>und spalteten Berge. Es gibt ihn nur einmal.",
                         "",
-                        "<#FFE07A>Kill: <gray>Blitz, Stärke und Regeneration (10 s)",
-                        "<#FFE07A>Rechtsklick: <gray>God Slam",
-                        "<#FFE07A>Schleichen halten, loslassen: <gray>Super Jump",
-                        "<#FFE07A>Schleichen + Rechtsklick: <gray>Thors Rage",
-                        "<#FFE07A>F (Hand tauschen): <gray>Revenge from the Sky (5 Kills)",
-                        "<#FFE07A>Passiv: <gray>Gegner in der Nähe leuchten",
-                        "<#8A90A8>Nachteil: doppelter Fallschaden in der Hand",
+                        "<#FFE07A>▸ Kill",
+                        "<gray>  Blitz, Stärke I und Regeneration II (10 s)",
+                        "<#FFE07A>▸ God Slam <dark_gray>· Rechtsklick · 20 s",
+                        "<gray>  Krater (8 Schaden), Blitzring und Erdspalte",
+                        "<#FFE07A>▸ Super Jump <dark_gray>· Schleichen halten, loslassen · 12 s",
+                        "<gray>  Sprung in den Himmel, Landung schlägt einen Krater",
+                        "<#FFE07A>▸ Thors Rage <dark_gray>· Schleichen + Rechtsklick · 45 s",
+                        "<gray>  8 s Blitze auf bis zu 3 Gegner (je 4 Schaden),",
+                        "<gray>  dafür trägst du keine Rüstung",
+                        "<#FFE07A>▸ Revenge from the Sky <dark_gray>· F · 5 Kills",
+                        "<gray>  Ein Blitz trifft jeden Gegner in 20 Blöcken (16 Schaden)",
+                        "<#FFE07A>▸ Passiv",
+                        "<gray>  Gegner in 16 Blöcken leuchten",
+                        "",
+                        "<#8A90A8>Nachteil: doppelter Fallschaden in der Hand.",
                         "<#8A90A8>Der Träger leuchtet rot.")),
         KRAFTSCHWERT("kraftschwert", Material.NETHERITE_SWORD,
                 "<gradient:#FF9A3D:#C8102E><b>Kraftschwert</b></gradient>",
                 List.of("<#A89080>Pure Stärke in Stahl. Es gibt es nur einmal.",
                         "",
-                        "<#FF9A3D>Kill: <gray>Regeneration 30 s, 5 Extra-Herzen, Stärke II",
-                        "<#FF9A3D>Rechtsklick: <gray>Spiral Defence",
-                        "<#FF9A3D>Schleichen + Rechtsklick: <gray>Dark Sprint (2 Ladungen)",
-                        "<#FF9A3D>F (Hand tauschen): <gray>Holder of the Hill (8 Kills)",
-                        "<#FF9A3D>Passiv: <gray>Mace Dominance (erster Mace-Treffer -75 %)",
+                        "<#FF9A3D>▸ Kill",
+                        "<gray>  Regeneration (30 s), Stärke II (10 s), 5 Extra-Herzen",
+                        "<#FF9A3D>▸ Spiral Defence <dark_gray>· Rechtsklick · 20 s",
+                        "<gray>  4 s Klingen-Wirbel: 3 Schaden alle 0,5 s, wehrt Pfeile ab",
+                        "<#FF9A3D>▸ Dark Sprint <dark_gray>· Schleichen + Rechtsklick · 2× je 15 s",
+                        "<gray>  Als Schatten 9 Blöcke durch Gegner (4 Schaden, Dunkelheit)",
+                        "<#FF9A3D>▸ Holder of the Hill <dark_gray>· F · 8 Kills",
+                        "<gray>  15 s ein Gott: Stärke V, Resistenz III, 10 Extra-Herzen,",
+                        "<gray>  jeder Schlag ein schwarz-blauer Swipe (5 Schaden)",
+                        "<#FF9A3D>▸ Mace Dominance <dark_gray>· Passiv",
+                        "<gray>  Der erste Mace-Treffer eines Gegners macht nur 25 %",
+                        "",
                         "<#A89080>Der Träger leuchtet alle 10 Minuten rot auf."));
 
         public final String id;
@@ -98,6 +121,7 @@ public final class Waffen {
     private final NamespacedKey keyTyp;
     private final NamespacedKey keyInstanz;
     final NamespacedKey keyFx;
+    private final NamespacedKey keyLore;
     private final File file;
 
     /** gültige Instanz je Waffe (nur dieses Stück wirkt) */
@@ -116,6 +140,7 @@ public final class Waffen {
         this.keyTyp = new NamespacedKey(plugin, "waffe");
         this.keyInstanz = new NamespacedKey(plugin, "waffe_instanz");
         this.keyFx = new NamespacedKey(plugin, "waffe_fx");
+        this.keyLore = new NamespacedKey(plugin, "waffe_lore");
         this.file = new File(plugin.getDataFolder(), "waffen.yml");
         load();
     }
@@ -130,14 +155,32 @@ public final class Waffen {
 
     // ---------- Items ----------
 
-    public ItemStack create(Typ t) {
-        ItemStack it = new ItemStack(t.material);
-        ItemMeta m = it.getItemMeta();
+    /** Stand der Beschreibung; ältere Stücke werden beim Halten auf den neuen Text gebracht. */
+    static final int LORE_STAND = 3;
+
+    private void schreibeText(ItemMeta m, Typ t) {
         MiniMessage mm = MiniMessage.miniMessage();
         m.displayName(mm.deserialize(t.name).decoration(TextDecoration.ITALIC, false));
         List<Component> lore = new ArrayList<>();
         for (String l : t.lore) lore.add(mm.deserialize(l).decoration(TextDecoration.ITALIC, false));
         m.lore(lore);
+        m.getPersistentDataContainer().set(keyLore, PersistentDataType.INTEGER, LORE_STAND);
+    }
+
+    /** Beschreibung eines gültigen Stücks auf den aktuellen Stand bringen (nur wenn nötig). */
+    public void aktualisiere(ItemStack it) {
+        if (!echt(it)) return;
+        ItemMeta m = it.getItemMeta();
+        Integer s = m.getPersistentDataContainer().get(keyLore, PersistentDataType.INTEGER);
+        if (s != null && s == LORE_STAND) return;
+        schreibeText(m, typ(it));
+        it.setItemMeta(m);
+    }
+
+    public ItemStack create(Typ t) {
+        ItemStack it = new ItemStack(t.material);
+        ItemMeta m = it.getItemMeta();
+        schreibeText(m, t);
         m.setUnbreakable(true);
         m.setEnchantmentGlintOverride(true);
         m.getPersistentDataContainer().set(keyTyp, PersistentDataType.STRING, t.id);
