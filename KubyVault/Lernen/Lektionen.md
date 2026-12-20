@@ -155,3 +155,4 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   nach Ketten gruppieren, dann jede Mechanik als Plugin-Code neu bauen. Luca will dabei nichts weglassen, nur besser
   umsetzen (Ankündigung, nur für einen Spieler sichtbare Figuren, Wiederherstellen statt Zerstören).
   Fremde Bauwerke aus Maps nie ins öffentliche Repo, sondern privat liefern.
+- 20.12.2026 – Bossschaden gegen volle Diamant-Rüstung mit Schutz IV kommt nur zu etwa 13 % an (Rüstung ~65 %, Schutz 64 %). Statt Faktoren hochzudrehen, Schaden als Magie (DamageSource INDIRECT_MAGIC mit Verursacher) austeilen: geht durch die Rüstung, Schutz wirkt noch.

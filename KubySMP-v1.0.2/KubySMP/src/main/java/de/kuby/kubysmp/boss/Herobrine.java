@@ -197,7 +197,7 @@ public final class Herobrine {
             eq.clear();
             attr(z, Attribute.MOVEMENT_SPEED, 0.33);
             attr(z, Attribute.FOLLOW_RANGE, 80);
-            attr(z, Attribute.ATTACK_DAMAGE, 11);
+            attr(z, Attribute.ATTACK_DAMAGE, 20);
             attr(z, Attribute.SCALE, 0.6);
             attr(z, Attribute.KNOCKBACK_RESISTANCE, 1);
             attr(z, Attribute.MAX_HEALTH, 1000);
@@ -737,10 +737,12 @@ public final class Herobrine {
         for (Player p : arena.teilnehmer())
             p.showTitle(Title.title(Component.empty(), mm.deserialize("<#14FFF7>Besiege die Wächter!"),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(500))));
-        int[][] orte = {{37, 0}, {-37, 0}, {0, 37}, {0, -37}};
-        int anzahl = Math.max(1, Math.min(4, arena.teilnehmer().size()));   // ein Wächter pro Spieler, höchstens 4 (Luca)
-        for (int[] o : java.util.Arrays.copyOf(orte, anzahl)) {
-            Location at = new Location(w, o[0] + 0.5, BossArena.BODEN, o[1] + 0.5);
+        // 4 Wächter; ab 7 Spielern je 2 Spieler einer mehr, höchstens 6 (Luca 20.12.)
+        int n = arena.teilnehmer().size();
+        int anzahl = n <= 6 ? 4 : Math.min(6, 4 + (n - 5) / 2);
+        for (int i = 0; i < anzahl; i++) {
+            double a = Math.PI * 2 * i / anzahl;
+            Location at = new Location(w, Math.cos(a) * 37 + 0.5, BossArena.BODEN, Math.sin(a) * 37 + 0.5);
             Warden wa = w.spawn(at, Warden.class, x -> {
                 x.setPersistent(false);
                 x.setRemoveWhenFarAway(false);
@@ -1185,6 +1187,7 @@ public final class Herobrine {
         if (fahrer != null) {
             fahrer.teleport(m);
             attr(fahrer, Attribute.MOVEMENT_SPEED, 0.38);
+            attr(fahrer, Attribute.ATTACK_DAMAGE, 26);
         }
         if (koerper != null) {
             koerper.teleport(m);
@@ -1690,8 +1693,13 @@ public final class Herobrine {
 
     private void treffe(Player p, double dmg) {
         if (!p.isOnline() || p.isDead() || !arena.istArena(p.getWorld())) return;
-        dmg *= blut ? 2.0 : 1.5;      // Luca 20.12.: Herobrine macht zu wenig Schaden
-        p.damage(dmg, koerper != null ? koerper : null);
+        // Luca 20.12.: zu wenig Schaden. Das Kit (Schutz IV, Diamant) schluckte fast alles: Herobrines Magie geht
+        // jetzt durch die Rüstung (Schutz-Verzauberung wirkt noch), dazu Phase 1 ×2, Blut-Phase ×2,6.
+        dmg *= blut ? 2.6 : 2.0;
+        if (koerper != null) {
+            p.damage(dmg, org.bukkit.damage.DamageSource.builder(org.bukkit.damage.DamageType.INDIRECT_MAGIC)
+                    .withCausingEntity(koerper).withDirectEntity(koerper).build());
+        } else p.damage(dmg);
         p(p.getLocation().add(0, 1, 0), flamme(), 8, 0.3, 0.05);
     }
 

@@ -64,4 +64,5 @@ bekommt den Götterhammer (später den verzauberten Mace), PvP bleibt an, beim T
 behält sie. Erster eigener Sieg 250.000 Coins und 10.000 XP, Wiederholungen 10.000 Coins und 1.000 XP. Skills wirken in
 der Arena nicht (`SkillService.active`). Gumbos Arena steht im Biom Seelensandtal (Tag, Regen) unter einer Glaskuppel
 (zweite private Datei `herobrine_himmel.nbt`); Flächenangriffe Bodenbeben, Meteorregen, Sternfeld, in Blut Blutnova
-und Blutgeysire; ein Warden pro Spieler (max. 4). Sieger fordern ihn mit `/boss herobrine herausfordern`. Offen: Test im Spiel, Erlaubnis von Gumbo, Endlos-Modus.
+und Blutgeysire; 4 Warden, ab 7 Spielern je 2 Spieler einer mehr (max. 6).
+Herobrines Angriffe sind Magie und gehen durch die Rüstung (sonst schluckt das Kit mit Schutz IV fast alles). Sieger fordern ihn mit `/boss herobrine herausfordern`. Offen: Test im Spiel, Erlaubnis von Gumbo, Endlos-Modus.
