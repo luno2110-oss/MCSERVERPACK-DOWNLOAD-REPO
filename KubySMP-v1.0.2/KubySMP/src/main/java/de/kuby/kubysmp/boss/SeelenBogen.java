@@ -219,16 +219,19 @@ public final class SeelenBogen implements Listener {
         }
 
         /**
-         * Raketen-Warnung (Luca 20.12.2026): wer mit Elytra anvisiert wird, hört ein hohes, elektronisches Piepen,
-         * nur er selbst. Je näher das Geschoss, desto schneller (alle 10 Ticks weit weg bis jeden Tick ganz nah)
-         * und eine Spur höher.
+         * Raketen-Warnung wie das Lock-on im Kampfjet (Luca 20.12.2026: „kein unangenehmes Piepen, so wie in GTA 5“):
+         * nur der anvisierte Elytra-Flieger hört einen weichen, hellen Elektro-Ton (Glocken-„Pling“ mit leisem
+         * Bit-Anteil für den Elektronik-Klang), kurz und gleichbleibend hoch. Weit weg alle 12 Ticks, je näher desto
+         * schneller, ganz nah fast durchgehend (jeden zweiten Tick). Gleiche Tonhöhe, damit es ein Signal bleibt
+         * und nicht nervt.
          */
         private void warnton(double abstand) {
             if (!(ziel instanceof Player q) || !q.isGliding()) return;
             if (--piep > 0) return;
-            piep = (int) Math.max(1, Math.min(10, Math.round(abstand / 5.0)));
-            float hoehe = (float) (1.7 + 0.3 * Math.max(0, 1 - abstand / 40.0));
-            q.playSound(q.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, org.bukkit.SoundCategory.PLAYERS, 1.0f, hoehe);
+            piep = (int) Math.max(2, Math.min(12, Math.round(abstand / 4.0)));
+            Location ohr = q.getLocation();
+            q.playSound(ohr, Sound.BLOCK_NOTE_BLOCK_PLING, org.bukkit.SoundCategory.PLAYERS, 0.55f, 1.41f);
+            q.playSound(ohr, Sound.BLOCK_NOTE_BLOCK_BIT, org.bukkit.SoundCategory.PLAYERS, 0.12f, 1.41f);
         }
 
         private boolean gueltig(LivingEntity e) {
