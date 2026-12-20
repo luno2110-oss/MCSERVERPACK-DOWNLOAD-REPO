@@ -94,6 +94,17 @@ public final class BossListener implements Listener {
         if (!arena.istArena(e.getEntity().getWorld()) || e.getEntity() instanceof Player) return;
         e.getDrops().clear();
         e.setDroppedExp(0);
+        // Skelett-Reiter (Herobrines Luftangriff) lassen mit 40 % den Seelenbogen fallen, solange es keine 3 gibt
+        if (e.getEntity().getPersistentDataContainer().has(new org.bukkit.NamespacedKey(arena.plugin(), "boss_reiter"), PersistentDataType.BYTE)
+                && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < 0.4) {
+            org.bukkit.inventory.ItemStack bogen = arena.hero().neuerBogen();
+            if (bogen != null) {
+                e.getDrops().add(bogen);
+                for (Player p : arena.teilnehmer())
+                    p.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(
+                            "<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Ein Reiter hat einen <#14FFF7>Seelenbogen</#14FFF7> fallen lassen!"));
+            }
+        }
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -121,7 +132,7 @@ public final class BossListener implements Listener {
         e.setKeepInventory(false);
         e.setKeepLevel(true);
         e.setDroppedExp(0);
-        e.getDrops().removeIf(it -> !arena.kit().istBeute(it));
+        e.getDrops().removeIf(it -> !arena.kit().istBeute(it) && !arena.hero().istBogen(it));
         if (!e.getDrops().isEmpty()) for (Player o : arena.teilnehmer())
             o.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize(
                     "<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <white>" + e.getEntity().getName() + " <gray>ist gefallen, die Beute liegt am Boden!"));
@@ -199,7 +210,7 @@ public final class BossListener implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent e) {
         if (!arena.istArena(e.getEntity().getWorld())) return;
-        if (!(e.getEntity() instanceof Player p) || !arena.kit().gesichert(p.getUniqueId()) || !arena.kit().istBeute(e.getItem().getItemStack()))
+        if (!(e.getEntity() instanceof Player p) || !arena.kit().gesichert(p.getUniqueId()) || (!arena.kit().istBeute(e.getItem().getItemStack()) && !arena.hero().istBogen(e.getItem().getItemStack())))
             e.setCancelled(true);
     }
 

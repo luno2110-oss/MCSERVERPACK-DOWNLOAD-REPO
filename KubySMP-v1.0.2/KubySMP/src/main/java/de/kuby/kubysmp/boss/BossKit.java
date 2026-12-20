@@ -113,7 +113,9 @@ public final class BossKit {
         File f = datei(p.getUniqueId());
         if (!f.isFile()) return false;
         List<ItemStack> beute = new ArrayList<>();
-        if (behalteBeute) for (ItemStack it : p.getInventory().getContents()) if (istBeute(it)) beute.add(it);
+        // Beute nur nach einem Sieg; einen Seelenbogen (höchstens 3 auf dem Server) behält man immer
+        for (ItemStack it : p.getInventory().getContents())
+            if ((behalteBeute && istBeute(it)) || arena.hero().istBogen(it)) beute.add(it);
         YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
         ItemStack[] inhalt = new ItemStack[Math.max(p.getInventory().getSize(), y.getInt("groesse", 41))];
         var sek = y.getConfigurationSection("inv");

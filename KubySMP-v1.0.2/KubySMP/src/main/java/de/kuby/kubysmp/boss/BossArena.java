@@ -44,6 +44,8 @@ public final class BossArena {
     private final Map<UUID, Location> rueck = new HashMap<>();
     private Herobrine kampf;
     private BossKit kit;
+    private HeroItems hero;
+    private final java.util.Map<UUID, List<org.bukkit.inventory.ItemStack>> nachher = new java.util.HashMap<>();
     private long letzterKampf;
 
     public BossArena(KubyPlugins core, JavaPlugin plugin, de.kuby.kubysmp.waffen.Waffen waffen) {
@@ -56,6 +58,11 @@ public final class BossArena {
         // existiert die Welt schon, gleich laden (wer darin ausgeloggt hat, landet sonst in der Standardwelt)
         if (new File(Bukkit.getWorldContainer(), weltName()).isDirectory()) welt();
         kit = new BossKit(this);
+        hero = new HeroItems(plugin, stateFile);
+    }
+
+    public HeroItems hero() {
+        return hero;
     }
 
     public BossKit kit() {
@@ -257,6 +264,8 @@ public final class BossArena {
     /** Zurück an den alten Ort, eigene Sachen zurück (Beute nur nach einem Sieg). */
     public void zurueck(Player p, boolean behalteBeute) {
         kit.zurueck(p, behalteBeute);
+        List<org.bukkit.inventory.ItemStack> extra = nachher.remove(p.getUniqueId());
+        if (extra != null && !extra.isEmpty()) core.abholbox().give(p, extra.toArray(new org.bukkit.inventory.ItemStack[0]));
         Location l = rueck.remove(p.getUniqueId());
         if (l == null || l.getWorld() == null) l = core.modes().spawnOf(ModeService.SMP);
         if (l != null) teleport(p, l);
@@ -367,6 +376,19 @@ public final class BossArena {
             Bukkit.broadcast(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <white>" + halter.getName() + " <gray>trägt nach dem Sieg "
                     + (hammer ? "den <#FFC83A>Götterhammer</#FFC83A>" : "<#E01E2E>Herobrines Streitkolben</#E01E2E>") + " davon!"));
             plugin.getLogger().info("[Boss] Beute (" + (hammer ? "Götterhammer" : "Streitkolben") + ") an " + halter.getName());
+        }
+        // Hero Ingots (2–5 je Sieger) und der Spectrical Orb für den letzten Treffer an Blut-Herobrine; sie kommen nach
+        // der Rückgabe der eigenen Sachen (sonst würde das gesicherte Inventar sie überschreiben)
+        java.util.concurrent.ThreadLocalRandom rnd = java.util.concurrent.ThreadLocalRandom.current();
+        for (Player p : spieler) {
+            int n = rnd.nextInt(2, 6);
+            nachher.computeIfAbsent(p.getUniqueId(), k -> new ArrayList<>()).add(hero.barren(n));
+            p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Du bekommst <#14FFF7>" + n + " Hero Ingots</#14FFF7>."));
+        }
+        if (killer != null) {
+            nachher.computeIfAbsent(killer.getUniqueId(), k -> new ArrayList<>()).add(hero.orb());
+            Bukkit.broadcast(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <white>" + killer.getName()
+                    + " <gray>hat Blut-Herobrine den letzten Treffer gegeben und erhält den <#8A6BFF>Spectrical Orb</#8A6BFF>!"));
         }
         // erster eigener Sieg 250.000 Coins und 10.000 XP, jede Wiederholung 10.000 Coins und 1.000 XP (Luca 20.12.2026)
         for (Player p : spieler) {

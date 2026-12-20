@@ -13,6 +13,19 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-20d"
+    datum: "20.12.2026"
+    titel: "Seelenbogen"
+    abschnitte:
+      - name: "Herobrines Beute"
+        farbe: lila
+        punkte:
+          - "Seelenbogen: Verfolgungs-Geschosse, nur 3 Stück"
+          - "Fällt von Herobrines Skelett-Reitern"
+          - "Jeder Sieger: 2 bis 5 Hero Ingots"
+          - "Letzter Treffer an Blut-Herobrine: Spectrical Orb"
+          - "Schmiedetisch: Stufe 2 Feuer, Stufe 3 Elytra-Jäger"
+          - "Seelenpfeile aus Orb, Heronite-Stab und Feder"
   - id: "2026-12-20c"
     datum: "20.12.2026"
     titel: "Herobrine (SMP)"
