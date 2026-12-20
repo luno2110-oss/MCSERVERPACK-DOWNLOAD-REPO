@@ -70,7 +70,11 @@ import java.util.concurrent.ThreadLocalRandom;
  *                                                             Rüstung -30 %), +1,5 Reichweite; selbst: keine Rüstung, langsamer   45 s
  * Blöcke werden echt aus dem Boden gerissen und kommen nach 30 s zurück. Admin-Modus: keine Abklingzeit, Ult immer.
  *                Passiv           Gegner in 16 Blöcken leuchten; in der Hand doppelter Fallschaden
- * Kraftschwert   Spiral Defence   Rechtsklick                 4 s Klingen-Sphäre, 2,5 Schaden alle 0,5 s, Rückstoß, Pfeile weg   20 s
+ *                Revenge from the Sky  F, nach 5 Kills      1,5 s Sturm, dann ein Blitz auf jeden Gegner in 20 Blöcken: 16 Schaden   Ladung
+ * Kraftschwert   Spiral Defence   Rechtsklick                 4 s Klingen-Sphäre, 3 Schaden alle 0,5 s, Rückstoß, Pfeile weg   20 s
+ *                Dark Sprint      Schleichen + Rechtsklick    Schatten-Dash 9 Blöcke durch Gegner (4 Schaden, Dunkelheit 2 s), 2 Ladungen   15 s
+ *                Holder of the Hill  F, nach 8 Kills          15 s: 8 Blitze, Stärke V, Resistenz III, 10 Extra-Herzen,
+ *                                                             jeder Schlag = schwarz-blauer Swipe (5 Schaden)   Ladung
  *                Passiv           erster Mace-Treffer eines Gegners (20 s) nur 25 %
  *                Kill             Regeneration I 30 s, 5 Extra-Herzen (60 s), Stärke II 10 s
  * </pre>
@@ -87,6 +91,12 @@ public final class WaffenListener implements Listener {
     private final Map<UUID, Long> sneakStart = new HashMap<>();
     private final Set<UUID> rage = new HashSet<>();
     private final Map<UUID, Long> sturz = new HashMap<>();
+    private final Map<UUID, Long> gottBis = new HashMap<>();        // Holder of the Hill
+    private final Map<UUID, Long> gottSchlag = new HashMap<>();
+    private final Map<UUID, Integer> sprints = new HashMap<>();     // Dark Sprint: Ladungen
+    private final Map<UUID, Long> sprintVoll = new HashMap<>();     // ... wann wieder beide da sind
+    private final Map<UUID, Long> letzterKlick = new HashMap<>();
+    private final Set<UUID> himmel = new HashSet<>();
     private final Map<String, Long> maceTreffer = new HashMap<>();
     private final Set<UUID> laedt = new HashSet<>();
     private boolean faehigkeit;     // Schaden aus einer Fähigkeit (kein Passiv darauf)
@@ -151,6 +161,7 @@ public final class WaffenListener implements Listener {
     private void treffen(Player owner, LivingEntity t, double schaden) {
         faehigkeit = true;
         try {
+            t.setNoDamageTicks(0);          // sonst schluckt die Unverwundbarkeit nach einem Treffer Folgetreffer (3er-Swipe)
             t.damage(schaden, owner);
         } finally {
             faehigkeit = false;
@@ -393,6 +404,24 @@ public final class WaffenListener implements Listener {
             return;
         }
         e.setCancelled(true);
+        rechtsklick(p, t);
+    }
+
+    /** Rechtsklick auf ein Wesen (Tier, Mob, Spieler) löst die Fähigkeit genauso aus wie in die Luft. */
+    @EventHandler(priority = EventPriority.HIGH)
+    public void onInteractEntity(org.bukkit.event.player.PlayerInteractEntityEvent e) {
+        if (e.getHand() != EquipmentSlot.HAND) return;
+        Player p = e.getPlayer();
+        Typ t = w.inHand(p);
+        if (t == null || !w.aktiv(p)) return;
+        e.setCancelled(true);
+        rechtsklick(p, t);
+    }
+
+    private void rechtsklick(Player p, Typ t) {
+        Long last = letzterKlick.get(p.getUniqueId());
+        if (last != null && now() - last < 150) return;     // Luft- und Wesen-Klick im selben Moment
+        letzterKlick.put(p.getUniqueId(), now());
         switch (t) {
             case DRACHENKLINGE -> {
                 if (ultBis.getOrDefault(p.getUniqueId(), 0L) > now()) {
@@ -408,7 +437,10 @@ public final class WaffenListener implements Listener {
                     thorsRage(p);
                 } else godSlam(p);
             }
-            case KRAFTSCHWERT -> spiralDefence(p);
+            case KRAFTSCHWERT -> {
+                if (p.isSneaking()) darkSprint(p);
+                else spiralDefence(p);
+            }
         }
     }
 
@@ -421,9 +453,18 @@ public final class WaffenListener implements Listener {
     @EventHandler
     public void onSwap(PlayerSwapHandItemsEvent e) {
         Player p = e.getPlayer();
-        if (w.inHand(p) != Typ.DRACHENKLINGE) return;
+        Typ typ = w.inHand(p);
+        if (typ == null) return;
         e.setCancelled(true);
         if (!w.aktiv(p)) return;
+        if (typ == Typ.HAMMER) {
+            revengeFromTheSky(p);
+            return;
+        }
+        if (typ == Typ.KRAFTSCHWERT) {
+            holderOfTheHill(p);
+            return;
+        }
         if (ultBis.getOrDefault(p.getUniqueId(), 0L) > now()) return;
         if (w.ult < Waffen.ULT_KILLS && !w.admin(p)) {
             bar(p, "<gray>Endless Swings braucht " + Waffen.ULT_KILLS + " Kills (" + w.ult + "/" + Waffen.ULT_KILLS + ").");
@@ -458,6 +499,14 @@ public final class WaffenListener implements Listener {
     public void onSwing(PlayerAnimationEvent e) {
         if (e.getAnimationType() != PlayerAnimationType.ARM_SWING) return;
         Player p = e.getPlayer();
+        if (w.inHand(p) == Typ.KRAFTSCHWERT && gottBis.getOrDefault(p.getUniqueId(), 0L) > now() && w.aktiv(p)) {
+            Long last = gottSchlag.get(p.getUniqueId());
+            if (last != null && now() - last < 350) return;
+            gottSchlag.put(p.getUniqueId(), now());
+            double kipp = ThreadLocalRandom.current().nextDouble(-40, 40);
+            einSwipe(p, kipp, ThreadLocalRandom.current().nextBoolean(), true);
+            return;
+        }
         if (w.inHand(p) != Typ.DRACHENKLINGE || ultBis.getOrDefault(p.getUniqueId(), 0L) <= now() || !w.aktiv(p)) return;
         bleibendeSpur(p);
     }
@@ -475,25 +524,34 @@ public final class WaffenListener implements Listener {
         for (int i = 0; i < 3; i++) {
             double[] s = schwuenge[i];
             later(i * 7L, () -> {
-                if (p.isOnline() && !p.isDead() && w.inHand(p) == Typ.DRACHENKLINGE) einSwipe(p, s[0], s[1] < 0);
+                if (p.isOnline() && !p.isDead() && w.inHand(p) == Typ.DRACHENKLINGE) einSwipe(p, s[0], s[1] < 0, false);
             });
         }
     }
 
-    private void einSwipe(Player p, double kipp, boolean rueckwaerts) {
+    /** Ein Schwung: blau = schwarz-elektroblau (Holder of the Hill, 5 Schaden, kein Feuer), sonst Drachenklinge. */
+    private void einSwipe(Player p, double kipp, boolean rueckwaerts, boolean blau) {
         Location eye = p.getEyeLocation().subtract(0, 0.35, 0);
         List<Location> punkte = WaffenFx.bogen(eye, 70, 1.0, 4.6, kipp, 26);
         if (rueckwaerts) java.util.Collections.reverse(punkte);
-        ton(eye, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, 0.5f);
-        ton(eye, Sound.ENTITY_BLAZE_SHOOT, 1f, 0.55f);
-        ton(eye, Sound.ENTITY_WITHER_SHOOT, 0.5f, 0.6f);
-        ton(eye, Sound.BLOCK_FIRE_AMBIENT, 1.5f, 0.6f);
+        ton(eye, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, blau ? 0.8f : 0.5f);
+        if (blau) {
+            ton(eye, Sound.ENTITY_BREEZE_SHOOT, 1f, 0.6f);
+            ton(eye, Sound.BLOCK_BEACON_DEACTIVATE, 0.6f, 1.8f);
+        } else {
+            ton(eye, Sound.ENTITY_BLAZE_SHOOT, 1f, 0.55f);
+            ton(eye, Sound.ENTITY_WITHER_SHOOT, 0.5f, 0.6f);
+            ton(eye, Sound.BLOCK_FIRE_AMBIENT, 1.5f, 0.6f);
+        }
         // die Spur läuft in 4 Ticks über den Bogen (sieht wie ein Schwung aus)
         int n = punkte.size();
         for (int s = 0; s < 4; s++) {
             int von = n * s / 4, bis = n * (s + 1) / 4;
             later(s, () -> {
-                for (int i = von; i < bis; i++) WaffenFx.dunkleSpur(punkte.get(i), true);
+                for (int i = von; i < bis; i++) {
+                    if (blau) WaffenFx.blaueSpur(punkte.get(i), true);
+                    else WaffenFx.dunkleSpur(punkte.get(i), true);
+                }
             });
         }
         Vector dir = eye.getDirection().setY(0).normalize();
@@ -502,9 +560,9 @@ public final class WaffenListener implements Listener {
             Vector to = e.getLocation().toVector().subtract(p.getLocation().toVector()).setY(0);
             if (to.lengthSquared() > 25 || (to.lengthSquared() > 0.5 && to.normalize().dot(dir) < Math.cos(Math.toRadians(72)))) continue;
             LivingEntity le = (LivingEntity) e;
-            treffen(p, le, 4);
-            le.setFireTicks(Math.max(le.getFireTicks(), 40));
-            WaffenFx.dust(le.getLocation().add(0, 1, 0), WaffenFx.BLUT, 2f, 8, 0.3);
+            treffen(p, le, blau ? 5 : 4);
+            if (!blau) le.setFireTicks(Math.max(le.getFireTicks(), 40));
+            WaffenFx.treffer(le.getLocation().add(0, 1, 0), blau ? WaffenFx.ELEKTRO : WaffenFx.BLUT);
         }
     }
 
@@ -747,11 +805,18 @@ public final class WaffenListener implements Listener {
                     WaffenFx.ring(m, 0.5 + ss * 0.8, WaffenFx.HELLGOLD, 1.4f, 18 + ss * 6);
                 });
             }
-            // Blitzring: 8 Blitze laufen um den Krater
+            // Blitzring: 8 Blitze um den Krater; steht ein Gegner in 10 Blöcken, schlägt der Blitz genau bei ihm ein
+            List<LivingEntity> nahe = ziele(p, 10, 8);
             for (int i = 0; i < 8; i++) {
                 double a = Math.PI * 2 * i / 8;
-                Location at = m.clone().add(Math.cos(a) * 6, 0, Math.sin(a) * 6);
-                later(2L + i * 2L, () -> WaffenFx.goldBlitz(at));
+                Location ring = m.clone().add(Math.cos(a) * 6, 0, Math.sin(a) * 6);
+                LivingEntity z = i < nahe.size() ? nahe.get(i) : null;
+                later(2L + i * 2L, () -> {
+                    if (z != null && z.isValid() && !z.isDead()) {
+                        WaffenFx.goldBlitz(z.getLocation());
+                        treffen(p, z, 3);
+                    } else WaffenFx.goldBlitz(ring);
+                });
             }
             Set<UUID> getroffen = new HashSet<>();
             for (Entity e : p.getNearbyEntities(6, 4, 6)) {
@@ -961,7 +1026,8 @@ public final class WaffenListener implements Listener {
                             continue;
                         }
                         if (!feind(p, e)) continue;
-                        treffen(p, (LivingEntity) e, 2.5);
+                        treffen(p, (LivingEntity) e, 3);
+                        WaffenFx.treffer(e.getLocation().add(0, 1, 0), WaffenFx.HELLGOLD);
                         Vector out = e.getLocation().toVector().subtract(p.getLocation().toVector()).setY(0);
                         if (out.lengthSquared() > 0.01) e.setVelocity(out.normalize().multiply(0.7).setY(0.3));
                     }
@@ -970,6 +1036,247 @@ public final class WaffenListener implements Listener {
             }
         }.runTaskTimer(w.plugin(), 0L, 1L);
     }
+
+    /** Nächste Gegner: Spieler zuerst, dann Mobs, höchstens max. */
+    private List<LivingEntity> ziele(Player p, double r, int max) {
+        List<LivingEntity> out = new ArrayList<>();
+        for (Entity e : p.getNearbyEntities(r, r * 0.6, r))
+            if (feind(p, e) && e.getLocation().distanceSquared(p.getLocation()) <= r * r) out.add((LivingEntity) e);
+        out.sort(Comparator.comparing((LivingEntity z) -> !(z instanceof Player)).thenComparingDouble(z -> z.getLocation().distanceSquared(p.getLocation())));
+        return out.size() > max ? new ArrayList<>(out.subList(0, max)) : out;
+    }
+
+    /**
+     * Dark Sprint (Luca 20.12.): Der Träger wird zu Nebel und gleitet in 5 Ticks bis zu 9 Blöcke weit, durch Gegner
+     * hindurch (je 4 Schaden, Dunkelheit 2 s). 2 Ladungen, beide sind 15 s nach dem ersten Dash wieder da.
+     */
+    private void darkSprint(Player p) {
+        UUID id = p.getUniqueId();
+        if (sprintVoll.getOrDefault(id, 0L) <= now()) sprints.put(id, 2);
+        int lad = sprints.getOrDefault(id, 2);
+        if (lad <= 0 && !w.admin(p)) {
+            bar(p, "<gray>Dark Sprint in " + (int) Math.ceil((sprintVoll.get(id) - now()) / 1000.0) + " s");
+            return;
+        }
+        if (!w.admin(p)) {
+            if (lad == 2) sprintVoll.put(id, now() + 15_000);
+            sprints.put(id, lad - 1);
+            bar(p, "<#9A7BFF>Dark Sprint <gray>· noch " + (lad - 1) + " Ladung" + (lad - 1 == 1 ? "" : "en"));
+        }
+        Vector dir = p.getEyeLocation().getDirection();
+        dir.setY(Math.max(-0.3, Math.min(0.45, dir.getY()))).normalize();
+        // Weg bis zum ersten Hindernis (Füße und Kopf müssen frei sein)
+        Location start = p.getLocation();
+        List<Location> weg = new ArrayList<>();
+        for (double s = 0.5; s <= 9.0; s += 0.5) {
+            Location q = start.clone().add(dir.clone().multiply(s));
+            if (!q.getBlock().isPassable() || !q.clone().add(0, 1, 0).getBlock().isPassable()) break;
+            weg.add(q);
+        }
+        ton(start, Sound.ENTITY_PHANTOM_FLAP, 1.5f, 0.6f);
+        ton(start, Sound.ENTITY_ENDERMAN_TELEPORT, 1f, 0.5f);
+        ton(start, Sound.PARTICLE_SOUL_ESCAPE, 2f, 0.7f);
+        WaffenFx.schattenNebel(start.clone().add(0, 1, 0));
+        WaffenFx.p(start.clone().add(0, 1, 0), Particle.SQUID_INK, 12, 0.4, 0.05);
+        if (weg.isEmpty()) return;
+        p.addPotionEffect(new PotionEffect(PotionEffectType.INVISIBILITY, 8, 0, false, false, false));
+        Set<UUID> getroffen = new HashSet<>();
+        int n = weg.size();
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (!p.isOnline() || p.isDead() || t >= 5) {
+                    if (p.isOnline()) {
+                        p.setFallDistance(0);
+                        p.removePotionEffect(PotionEffectType.INVISIBILITY);
+                        WaffenFx.p(p.getLocation().add(0, 1, 0), Particle.REVERSE_PORTAL, 25, 0.4, 0.1);
+                        ton(p.getLocation(), Sound.ENTITY_ILLUSIONER_MIRROR_MOVE, 1f, 0.8f);
+                    }
+                    cancel();
+                    return;
+                }
+                int von = n * t / 5, bis = Math.max(von, n * (t + 1) / 5 - 1);
+                for (int i = von; i <= bis; i++) {
+                    Location q = weg.get(i).clone().add(0, 1, 0);
+                    WaffenFx.schattenNebel(q);
+                    for (Entity e : q.getWorld().getNearbyEntities(q, 1.3, 1.4, 1.3)) {
+                        if (!feind(p, e) || !getroffen.add(e.getUniqueId())) continue;
+                        LivingEntity le = (LivingEntity) e;
+                        treffen(p, le, 4);
+                        le.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 40, 0, true, true, true));
+                        WaffenFx.treffer(le.getLocation().add(0, 1, 0), WaffenFx.SCHATTEN);
+                        ton(le.getLocation(), Sound.ENTITY_VEX_CHARGE, 1f, 0.6f);
+                    }
+                }
+                Location ziel = weg.get(bis).clone();
+                ziel.setYaw(p.getLocation().getYaw());
+                ziel.setPitch(p.getLocation().getPitch());
+                p.teleport(ziel);
+                p.setVelocity(dir.clone().multiply(0.25));
+                t++;
+            }
+        }.runTaskTimer(w.plugin(), 0L, 1L);
+    }
+
+    /**
+     * Holder of the Hill (Ult Kraftschwert, 8 Kills): 8 Blitze schlagen im Kreis ein, 15 s Gott: Stärke V, Resistenz III,
+     * 10 Extra-Herzen; jeder Schlag ist ein schwarz-elektroblauer Swipe.
+     */
+    private void holderOfTheHill(Player p) {
+        if (gottBis.getOrDefault(p.getUniqueId(), 0L) > now()) return;
+        if (w.ultKraft < Waffen.KRAFT_ULT_KILLS && !w.admin(p)) {
+            bar(p, "<gray>Holder of the Hill braucht " + Waffen.KRAFT_ULT_KILLS + " Kills (" + w.ultKraft + "/" + Waffen.KRAFT_ULT_KILLS + ").");
+            return;
+        }
+        if (!w.admin(p)) {
+            w.ultKraft = 0;
+            w.save();
+        }
+        gottBis.put(p.getUniqueId(), now() + 15_000);
+        p.showTitle(Title.title(mm.deserialize("<#2EC8FF><b>HOLDER OF THE HILL</b>"), mm.deserialize("<gray>15 Sekunden ein Gott")));
+        ton(p.getLocation(), Sound.ITEM_TRIDENT_THUNDER, 2f, 0.6f);
+        ton(p.getLocation(), Sound.BLOCK_END_PORTAL_SPAWN, 0.8f, 1.4f);
+        for (int i = 0; i < 8; i++) {
+            double a = Math.PI * 2 * i / 8;
+            later(i * 2L, () -> {
+                Location at = p.getLocation().add(Math.cos(a) * 4, 0, Math.sin(a) * 4);
+                at.getWorld().strikeLightningEffect(at);
+                for (double y = 0; y < 10; y += 0.5)
+                    WaffenFx.dust(at.clone().add(0, y, 0), y % 1 == 0 ? WaffenFx.ELEKTRO : WaffenFx.SCHWARZ, 1.8f, 1, 0.06);
+                WaffenFx.p(at.clone().add(0, 0.3, 0), Particle.ELECTRIC_SPARK, 15, 0.4, 0.15);
+            });
+        }
+        later(16L, () -> {
+            if (!p.isOnline() || p.isDead()) return;
+            p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 300, 4, true, true, true));
+            p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 300, 2, true, true, true));
+            p.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 300, 4, true, true, true));
+            WaffenFx.ring(p.getLocation(), 4, WaffenFx.ELEKTRO, 2f, 48);
+            WaffenFx.p(p.getLocation().add(0, 1, 0), Particle.END_ROD, 30, 0.5, 0.25);
+        });
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (!p.isOnline() || p.isDead() || gottBis.getOrDefault(p.getUniqueId(), 0L) <= now()) {
+                    gottBis.remove(p.getUniqueId());
+                    if (p.isOnline()) bar(p, "<gray>Holder of the Hill ist vorbei.");
+                    cancel();
+                    return;
+                }
+                Location l = p.getLocation();
+                for (int k = 0; k < 2; k++) {        // Krone aus Blitzen über dem Kopf, Ring am Boden
+                    double a = t * 0.25 + k * Math.PI;
+                    WaffenFx.dust(l.clone().add(Math.cos(a) * 0.5, 2.35, Math.sin(a) * 0.5), WaffenFx.ELEKTRO, 1.2f, 1, 0);
+                    WaffenFx.dust(l.clone().add(Math.cos(-a) * 1.3, 0.1, Math.sin(-a) * 1.3), WaffenFx.SCHWARZ, 1.6f, 1, 0);
+                }
+                if (t % 4 == 0) WaffenFx.p(l.clone().add(0, 1.1, 0), Particle.ELECTRIC_SPARK, 3, 0.45, 0.05);
+                t++;
+            }
+        }.runTaskTimer(w.plugin(), 0L, 2L);
+    }
+
+    /**
+     * Revenge from the Sky (Ult Götterhammer, 5 Kills): 1,5 s Gewitter über dem Träger, Zielkreise unter jedem Gegner in
+     * 20 Blöcken, dann trifft jeden genau ein Blitz (16 Schaden, Krater). Ohne Gegner schlagen 6 Blitze rundum ein.
+     */
+    private void revengeFromTheSky(Player p) {
+        if (himmel.contains(p.getUniqueId())) return;
+        if (w.ultHammer < Waffen.HAMMER_ULT_KILLS && !w.admin(p)) {
+            bar(p, "<gray>Revenge from the Sky braucht " + Waffen.HAMMER_ULT_KILLS + " Kills (" + w.ultHammer + "/" + Waffen.HAMMER_ULT_KILLS + ").");
+            return;
+        }
+        if (!w.admin(p)) {
+            w.ultHammer = 0;
+            w.save();
+        }
+        himmel.add(p.getUniqueId());
+        p.showTitle(Title.title(mm.deserialize("<#7FC8FF><b>REVENGE FROM THE SKY</b>"), mm.deserialize("<gray>Der Himmel richtet")));
+        ton(p.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 3f, 0.5f);
+        ton(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 1.5f, 0.6f);
+        ton(p.getLocation(), Sound.ENTITY_ELDER_GUARDIAN_CURSE, 0.8f, 0.6f);
+        p.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 20, 0, false, false, false));
+        org.bukkit.Color wolke = org.bukkit.Color.fromRGB(0x3A3F55);
+        new BukkitRunnable() {
+            int t = 0;
+            List<LivingEntity> ziele = ziele(p, 20, 12);
+
+            @Override
+            public void run() {
+                if (!p.isOnline() || p.isDead()) {
+                    himmel.remove(p.getUniqueId());
+                    cancel();
+                    return;
+                }
+                Location l = p.getLocation();
+                if (t < 30) {
+                    // Gewitterwolke wächst über dem Träger, Funken fallen auf den Hammer
+                    double r = 2 + t * 0.3;
+                    for (int i = 0; i < 10; i++) {
+                        double a = ThreadLocalRandom.current().nextDouble(Math.PI * 2), rr = Math.sqrt(ThreadLocalRandom.current().nextDouble()) * r;
+                        Location c = l.clone().add(Math.cos(a) * rr, 11 + ThreadLocalRandom.current().nextDouble(-0.4, 0.4), Math.sin(a) * rr);
+                        WaffenFx.dust(c, i % 3 == 0 ? WaffenFx.SCHATTEN : wolke, 3f, 1, 0.2);
+                        if (i == 0) WaffenFx.p(c, Particle.ELECTRIC_SPARK, 4, 0.5, 0.1);
+                    }
+                    WaffenFx.ring(l.clone().add(0, 2.4, 0), 0.6 + (t % 6) * 0.15, WaffenFx.DONNER, 1.1f, 10);
+                    if (t % 10 == 0) ziele = ziele(p, 20, 12);
+                    for (LivingEntity z : ziele) {              // Zielkreis unter jedem Gegner, zieht sich zusammen
+                        if (!z.isValid()) continue;
+                        WaffenFx.ring(z.getLocation(), 2.2 - t * 0.06, WaffenFx.HELLGOLD, 1.4f, 16);
+                        if (t % 3 == 0) WaffenFx.ring(z.getLocation(), 0.4, WaffenFx.ELEKTRO, 1.2f, 6);
+                    }
+                    if (t % 8 == 0) ton(l, Sound.BLOCK_BEACON_AMBIENT, 1.5f, 1.4f + t * 0.02f);
+                    t++;
+                    return;
+                }
+                cancel();
+                himmel.remove(p.getUniqueId());
+                if (ziele.isEmpty()) {
+                    for (int i = 0; i < 6; i++) {
+                        double a = Math.PI * 2 * i / 6 + ThreadLocalRandom.current().nextDouble(0.5);
+                        double rr = ThreadLocalRandom.current().nextDouble(4, 11);
+                        Location at = l.clone().add(Math.cos(a) * rr, 0, Math.sin(a) * rr);
+                        later(i * 3L, () -> himmelsBlitz(p, at, null));
+                    }
+                    return;
+                }
+                int i = 0;
+                for (LivingEntity z : ziele) {
+                    later(i++ * 2L, () -> {
+                        if (z.isValid() && !z.isDead()) himmelsBlitz(p, z.getLocation(), z);
+                    });
+                }
+            }
+        }.runTaskTimer(w.plugin(), 0L, 1L);
+    }
+
+    private void himmelsBlitz(Player p, Location at, LivingEntity ziel) {
+        at.getWorld().strikeLightningEffect(at);
+        at.getWorld().strikeLightningEffect(at);
+        for (double y = 0; y < 22; y += 0.5) {
+            Location q = at.clone().add(ThreadLocalRandom.current().nextDouble(-0.3, 0.3), y, ThreadLocalRandom.current().nextDouble(-0.3, 0.3));
+            WaffenFx.dust(q, y % 1 == 0 ? WaffenFx.HELLGOLD : WaffenFx.DONNER, 2.4f, 1, 0.05);
+        }
+        WaffenFx.p(at.clone().add(0, 0.5, 0), Particle.EXPLOSION_EMITTER, 1, 0, 0);
+        WaffenFx.p(at.clone().add(0, 0.5, 0), Particle.END_ROD, 40, 0.3, 0.35);
+        WaffenFx.p(at.clone().add(0, 0.3, 0), Particle.ELECTRIC_SPARK, 40, 1.0, 0.3);
+        for (int s = 0; s < 5; s++) {
+            int ss = s;
+            later(s, () -> WaffenFx.ring(at, 0.6 + ss * 0.7, WaffenFx.DONNER, 1.8f, 18 + ss * 6));
+        }
+        fx.reissen(at, 2.5, 3, 1.2, 22);
+        ton(at, Sound.ENTITY_LIGHTNING_BOLT_IMPACT, 3f, 0.6f);
+        ton(at, Sound.ENTITY_GENERIC_EXPLODE, 1.5f, 0.6f);
+        if (ziel != null && feind(p, ziel)) {
+            treffen(p, ziel, 16);
+            ziel.setVelocity(new Vector(0, 0.8, 0));
+            WaffenFx.treffer(ziel.getLocation().add(0, 1, 0), WaffenFx.HELLGOLD);
+        }
+    }
+
 
     // ---------- Schaden, Kills, Tod ----------
 
@@ -1017,6 +1324,7 @@ public final class WaffenListener implements Listener {
         }
         if (rage.contains(opfer.getUniqueId())) rageEnde(opfer);
         ultBis.remove(opfer.getUniqueId());
+        gottBis.remove(opfer.getUniqueId());
         if (killer == null || killer.equals(opfer) || !w.aktiv(killer)) return;
         if (w.hatKlinge(killer)) {
             w.kills++;
@@ -1027,6 +1335,18 @@ public final class WaffenListener implements Listener {
             ton(killer.getLocation(), Sound.ENTITY_WARDEN_HEARTBEAT, 1.5f, 1f);
             bar(killer, "<#E01E2E>+1 Herz <gray>(" + w.herzen + "/" + Waffen.MAX_HERZEN + ") · Ult " + w.ult + "/" + Waffen.ULT_KILLS);
             if (w.ult == Waffen.ULT_KILLS) Msg.send(killer, "<#E01E2E><b>ENDLESS SWINGS</b> <dark_gray>▶ <gray>Voll geladen. Drück <white>F</white> mit der Klinge in der Hand.");
+        }
+        if (w.hat(killer, Typ.HAMMER) && w.ultHammer < Waffen.HAMMER_ULT_KILLS) {
+            w.ultHammer++;
+            w.save();
+            if (w.ultHammer == Waffen.HAMMER_ULT_KILLS)
+                Msg.send(killer, "<#7FC8FF><b>REVENGE FROM THE SKY</b> <dark_gray>▶ <gray>Bereit. Drück <white>F</white> mit dem Hammer in der Hand.");
+        }
+        if (w.hat(killer, Typ.KRAFTSCHWERT) && w.ultKraft < Waffen.KRAFT_ULT_KILLS) {
+            w.ultKraft++;
+            w.save();
+            if (w.ultKraft == Waffen.KRAFT_ULT_KILLS)
+                Msg.send(killer, "<#2EC8FF><b>HOLDER OF THE HILL</b> <dark_gray>▶ <gray>Bereit. Drück <white>F</white> mit dem Kraftschwert in der Hand.");
         }
         Typ t = w.inHand(killer);
         if (t == Typ.HAMMER) {
@@ -1139,9 +1459,15 @@ public final class WaffenListener implements Listener {
             case "rotstrahl" -> lichtstrahl(p, true);
             case "ult" -> {
                 w.ult = Waffen.ULT_KILLS;
+                w.ultHammer = Waffen.HAMMER_ULT_KILLS;
+                w.ultKraft = Waffen.KRAFT_ULT_KILLS;
                 w.save();
             }
-            case "reset" -> cooldowns.keySet().removeIf(k -> k.startsWith(p.getUniqueId() + "|"));
+            case "reset" -> {
+                cooldowns.keySet().removeIf(k -> k.startsWith(p.getUniqueId() + "|"));
+                sprints.remove(p.getUniqueId());
+                sprintVoll.remove(p.getUniqueId());
+            }
             default -> {
                 return "Möglich: lastpunish, lichtstrahl, rotstrahl, ult, reset";
             }
@@ -1153,7 +1479,8 @@ public final class WaffenListener implements Listener {
     public String info() {
         String n = w.besitzerName();
         return n == null ? "Die Drachenklinge hat gerade keinen Träger." : "Träger der Drachenklinge: " + n + " · Kills " + w.kills
-                + " · +" + w.herzen + " Herzen · Ult " + w.ult + "/" + Waffen.ULT_KILLS;
+                + " · +" + w.herzen + " Herzen · Ult " + w.ult + "/" + Waffen.ULT_KILLS
+                + " · Hammer-Ult " + w.ultHammer + "/" + Waffen.HAMMER_ULT_KILLS + " · Kraft-Ult " + w.ultKraft + "/" + Waffen.KRAFT_ULT_KILLS;
     }
 
 }

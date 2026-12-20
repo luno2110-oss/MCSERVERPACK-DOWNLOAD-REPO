@@ -50,6 +50,7 @@ public final class Waffen {
                         "<#FFE07A>Rechtsklick: <gray>God Slam",
                         "<#FFE07A>Schleichen halten, loslassen: <gray>Super Jump",
                         "<#FFE07A>Schleichen + Rechtsklick: <gray>Thors Rage",
+                        "<#FFE07A>F (Hand tauschen): <gray>Revenge from the Sky (5 Kills)",
                         "<#FFE07A>Passiv: <gray>Gegner in der Nähe leuchten",
                         "<#8A90A8>Nachteil: doppelter Fallschaden in der Hand",
                         "<#8A90A8>Der Träger leuchtet rot.")),
@@ -59,6 +60,8 @@ public final class Waffen {
                         "",
                         "<#FF9A3D>Kill: <gray>Regeneration 30 s, 5 Extra-Herzen, Stärke II",
                         "<#FF9A3D>Rechtsklick: <gray>Spiral Defence",
+                        "<#FF9A3D>Schleichen + Rechtsklick: <gray>Dark Sprint (2 Ladungen)",
+                        "<#FF9A3D>F (Hand tauschen): <gray>Holder of the Hill (8 Kills)",
                         "<#FF9A3D>Passiv: <gray>Mace Dominance (erster Mace-Treffer -75 %)",
                         "<#A89080>Der Träger leuchtet alle 10 Minuten rot auf."));
 
@@ -87,6 +90,8 @@ public final class Waffen {
 
     public static final int MAX_HERZEN = 10;
     public static final int ULT_KILLS = 12;
+    /** Kills für Revenge from the Sky (Götterhammer) und Holder of the Hill (Kraftschwert) */
+    public static final int HAMMER_ULT_KILLS = 5, KRAFT_ULT_KILLS = 8;
 
     private final KubyPlugins core;
     private final JavaPlugin plugin;
@@ -102,6 +107,8 @@ public final class Waffen {
     int kills;
     int herzen;
     int ult;
+    int ultHammer;
+    int ultKraft;
 
     public Waffen(KubyPlugins core, JavaPlugin plugin) {
         this.core = core;
@@ -230,6 +237,8 @@ public final class Waffen {
         kills = y.getInt("drachenklinge.kills", 0);
         herzen = Math.min(MAX_HERZEN, y.getInt("drachenklinge.herzen", 0));
         ult = Math.min(ULT_KILLS, y.getInt("drachenklinge.ult", 0));
+        ultHammer = Math.min(HAMMER_ULT_KILLS, y.getInt("hammer.ult", 0));
+        ultKraft = Math.min(KRAFT_ULT_KILLS, y.getInt("kraftschwert.ult", 0));
     }
 
     public void save() {
@@ -239,6 +248,8 @@ public final class Waffen {
         y.set("drachenklinge.kills", kills);
         y.set("drachenklinge.herzen", herzen);
         y.set("drachenklinge.ult", ult);
+        y.set("hammer.ult", ultHammer);
+        y.set("kraftschwert.ult", ultKraft);
         try {
             plugin.getDataFolder().mkdirs();
             y.save(file);

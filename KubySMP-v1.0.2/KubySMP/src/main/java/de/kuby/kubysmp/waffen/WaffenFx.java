@@ -27,6 +27,9 @@ final class WaffenFx {
     static final Color HELLGOLD = Color.fromRGB(0xFFF0A0);
     static final Color DONNER = Color.fromRGB(0x7FC8FF);
     static final Color ORANGE = Color.fromRGB(0xFF8A2A);
+    static final Color ELEKTRO = Color.fromRGB(0x2EC8FF);
+    static final Color EISBLAU = Color.fromRGB(0xBFF4FF);
+    static final Color SCHATTEN = Color.fromRGB(0x1C1428);
 
     private final Waffen w;
 
@@ -72,6 +75,31 @@ final class WaffenFx {
         if (ThreadLocalRandom.current().nextInt(10) == 0) p(l, Particle.LARGE_SMOKE, 1, 0.05, 0.01);
     }
 
+    /** Schwarz-elektroblaue Schwung-Spur (Holder of the Hill). */
+    static void blaueSpur(Location l, boolean dicht) {
+        dust(l, SCHWARZ, 1.6f, 1, 0.05);
+        dust(l, ELEKTRO, 1.4f, 1, 0.06);
+        if (dicht || ThreadLocalRandom.current().nextInt(3) == 0) p(l, Particle.ELECTRIC_SPARK, 1, 0.05, 0.02);
+        if (ThreadLocalRandom.current().nextInt(5) == 0) dust(l, EISBLAU, 1.0f, 1, 0.05);
+        if (ThreadLocalRandom.current().nextInt(8) == 0) p(l, Particle.SOUL_FIRE_FLAME, 1, 0.03, 0.005);
+    }
+
+    /** Schatten-Nebel (Dark Sprint): Rauch, Tinte und violette Schlieren. */
+    static void schattenNebel(Location l) {
+        dust(l, SCHATTEN, 2.6f, 2, 0.25);
+        dust(l, SCHWARZ, 2.0f, 2, 0.35);
+        p(l, Particle.LARGE_SMOKE, 2, 0.25, 0.01);
+        if (ThreadLocalRandom.current().nextInt(2) == 0) p(l, Particle.SQUID_INK, 1, 0.2, 0.01);
+        if (ThreadLocalRandom.current().nextInt(3) == 0) p(l, Particle.REVERSE_PORTAL, 3, 0.3, 0.05);
+    }
+
+    /** Einschlag-Funkeln auf einem Getroffenen. */
+    static void treffer(Location l, Color c) {
+        dust(l, c, 1.8f, 6, 0.3);
+        p(l, Particle.ENCHANTED_HIT, 8, 0.3, 0.2);
+        p(l, Particle.CRIT, 6, 0.3, 0.25);
+    }
+
     /** Ring aus Partikeln. */
     static void ring(Location c, double r, Color col, float size, int punkte) {
         for (int i = 0; i < punkte; i++) {
@@ -95,6 +123,9 @@ final class WaffenFx {
         l.getWorld().strikeLightningEffect(l);
         for (double y = 0; y < 10; y += 0.6) dust(l.clone().add(0, y, 0), DONNER, 1.8f, 1, 0.08);
         p(l.clone().add(0, 0.4, 0), Particle.ELECTRIC_SPARK, 20, 0.6, 0.2);
+        p(l.clone().add(0, 0.6, 0), Particle.END_ROD, 10, 0.2, 0.18);
+        p(l.clone().add(0, 0.2, 0), Particle.FIREWORK, 8, 0.4, 0.12);
+        ring(l, 1.2, HELLGOLD, 1.3f, 14);
     }
 
     /** Blöcke rund um einen Punkt fliegen als Bild weg (der echte Block bleibt liegen). */
