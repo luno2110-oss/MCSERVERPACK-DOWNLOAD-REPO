@@ -62,4 +62,6 @@ Wirrwald-Biom für den blauen Nebel). In der Arena kämpft jeder mit demselben K
 alles andere ist gesperrt (Befehle außer /boss, Kisten, Menüs, Drop, Aufheben). Beute: der letzte Treffer in Phase 1
 bekommt den Götterhammer (später den verzauberten Mace), PvP bleibt an, beim Tod fällt sie, wer sie nach dem Sieg trägt,
 behält sie. Erster eigener Sieg 250.000 Coins und 10.000 XP, Wiederholungen 10.000 Coins und 1.000 XP. Skills wirken in
-der Arena nicht (`SkillService.active`). Sieger fordern ihn mit `/boss herobrine herausfordern`. Offen: Test im Spiel, Erlaubnis von Gumbo, Endlos-Modus.
+der Arena nicht (`SkillService.active`). Gumbos Arena steht im Biom Seelensandtal (Tag, Regen) unter einer Glaskuppel
+(zweite private Datei `herobrine_himmel.nbt`); Flächenangriffe Bodenbeben, Meteorregen, Sternfeld, in Blut Blutnova
+und Blutgeysire; ein Warden pro Spieler (max. 4). Sieger fordern ihn mit `/boss herobrine herausfordern`. Offen: Test im Spiel, Erlaubnis von Gumbo, Endlos-Modus.

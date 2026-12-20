@@ -92,14 +92,52 @@ public final class BossArena {
         w.setGameRule(GameRule.MOB_GRIEFING, false);
         w.setGameRule(GameRule.DO_FIRE_TICK, false);
         w.setGameRule(GameRule.DO_IMMEDIATE_RESPAWN, true);
-        w.setTime(18000);
-        w.setStorm(false);
+        w.setTime(1000);
+        w.setStorm(true);
+        w.setWeatherDuration(Integer.MAX_VALUE / 2);
         w.setAutoSave(true);
         return w;
     }
 
     public File arenaDatei() {
         return new File(ordner, "herobrine_arena.nbt");
+    }
+
+    /** Gumbos Glaskuppel am Himmel (eigene Datei, wie die Arena nicht im öffentlichen Repo). */
+    public File himmelDatei() {
+        return new File(ordner, "herobrine_himmel.nbt");
+    }
+
+    public boolean himmelGesetzt() {
+        return YamlConfiguration.loadConfiguration(stateFile).getBoolean("himmel-gesetzt", false);
+    }
+
+    /** Glaskuppel setzen (x/z ±200, y 128–224). Fehlt die Datei, bleibt der Himmel leer. */
+    public void himmelSetzen() {
+        File f = himmelDatei();
+        World w = welt();
+        if (!f.isFile() || w == null) return;
+        try {
+            Structure s = Bukkit.getStructureManager().loadStructure(f);
+            s.place(new Location(w, -200, 128, -200), false, StructureRotation.NONE, Mirror.NONE, 0, 1f, new Random());
+        } catch (IOException e) {
+            plugin.getLogger().warning("[Boss] Himmel-Datei unlesbar: " + e.getMessage());
+            return;
+        }
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(stateFile);
+        y.set("himmel-gesetzt", true);
+        try {
+            y.save(stateFile);
+        } catch (IOException ignored) {
+        }
+        plugin.getLogger().info("[Boss] Glaskuppel gesetzt");
+    }
+
+    /** Reste alter Kämpfe (Herobrine-Körper, Helfer) aus der Arena entfernen, bevor ein neuer Kampf beginnt. */
+    public void aufraeumen(World w) {
+        for (int cx = -4; cx <= 3; cx++) for (int cz = -4; cz <= 3; cz++) w.getChunkAt(cx, cz).load(true);
+        for (org.bukkit.entity.Entity e : w.getEntities())
+            if (!(e instanceof Player) && (kampf == null || !kampf.laeuft() || (!kampf.istKoerper(e) && !kampf.istHelfer(e)))) e.remove();
     }
 
     public boolean arenaGesetzt() {
@@ -177,20 +215,25 @@ public final class BossArena {
         World w = welt();
         if (w == null) return "Boss-Welt fehlt.";
         letzterKampf = System.currentTimeMillis();
-        biom(org.bukkit.block.Biome.WARPED_FOREST);
+        // wie in Gumbos Map: Seelensandtal (blauer Nebel), Tag, Regen und die Glaskuppel am Himmel
+        biom(org.bukkit.block.Biome.SOUL_SAND_VALLEY);
+        if (!himmelGesetzt()) himmelSetzen();
+        aufraeumen(w);
         List<Player> rein = new ArrayList<>(spieler);
         int drin = 0;
         for (int i = 0; i < rein.size(); i++) {
             Player p = rein.get(i);
             Location alt = p.getLocation().clone();
             boolean schonDa = istArena(p.getWorld());
-            if (!schonDa && !teleport(p, einstieg(i, rein.size()))) {
+            Location ziel = einstieg(i, rein.size()).add(0, 34, 0);   // von hoch oben mit Sanftem Fall hinein (Luca)
+            if (!schonDa && !teleport(p, ziel)) {
                 p.sendMessage(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<red>Herobrine konnte dich nicht holen (Teleport blockiert)."));
                 plugin.getLogger().warning("[Boss] Teleport in die Arena fehlgeschlagen: " + p.getName());
                 continue;
             }
             if (!schonDa) rueck.put(p.getUniqueId(), alt);
             p.setFallDistance(0);
+            p.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.SLOW_FALLING, 20 * 20, 0, true, false, true));
             kit.ausruesten(p);
             ankunft(p);
             drin++;
@@ -247,7 +290,7 @@ public final class BossArena {
 
             @Override
             public void run() {
-                if (!p.isOnline() || !istArena(p.getWorld()) || i++ > 30) { cancel(); return; }
+                if (!p.isOnline() || !istArena(p.getWorld()) || i++ > 160 || (i > 20 && p.isOnGround())) { cancel(); return; }
                 ominoes(p);
                 if (i == 1) p.getWorld().spawnParticle(org.bukkit.Particle.TRIAL_SPAWNER_DETECTION_OMINOUS, p.getLocation(), 80, 1.5, 0.3, 1.5, 0.02, null, true);
             }

@@ -97,6 +97,7 @@ public final class BossKit {
         inv.setItem(24, kit(Material.SHIELD));
         inv.setItem(25, menge(kit(Material.EXPERIENCE_BOTTLE), 64));
         inv.setItem(26, kit(Material.ARROW));
+        inv.setItem(17, menge(kit(Material.ENDER_PEARL), 16));   // zweiter Stapel Enderperlen (Luca)
         var max = p.getAttribute(Attribute.MAX_HEALTH);
         if (max != null) p.setHealth(max.getValue());
         p.setFoodLevel(20);

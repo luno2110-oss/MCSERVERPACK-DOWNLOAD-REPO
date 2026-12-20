@@ -188,7 +188,7 @@ public final class Herobrine {
             z.setAdult();
             z.setShouldBurnInDay(false);
             z.setCanPickupItems(false);
-            z.setPersistent(true);
+            z.setPersistent(false);
             z.setRemoveWhenFarAway(false);
             z.setCollidable(false);
             z.customName(Component.text("Herobrine"));
@@ -197,7 +197,7 @@ public final class Herobrine {
             eq.clear();
             attr(z, Attribute.MOVEMENT_SPEED, 0.33);
             attr(z, Attribute.FOLLOW_RANGE, 80);
-            attr(z, Attribute.ATTACK_DAMAGE, 7);
+            attr(z, Attribute.ATTACK_DAMAGE, 11);
             attr(z, Attribute.SCALE, 0.6);
             attr(z, Attribute.KNOCKBACK_RESISTANCE, 1);
             attr(z, Attribute.MAX_HEALTH, 1000);
@@ -208,7 +208,7 @@ public final class Herobrine {
             k.setProfile(ResolvableProfile.resolvableProfile().name("MHF_Herobrine").build());
             k.setImmovable(true);
             k.setGravity(false);
-            k.setPersistent(true);
+            k.setPersistent(false);
             k.setRemoveWhenFarAway(false);
             k.customName(mm.deserialize("<#14FFF7><b>Herobrine"));
             k.setCustomNameVisible(true);
@@ -304,7 +304,7 @@ public final class Herobrine {
             if (phase == Phase.REITER) verfolger(2);
             else if (phase == Phase.BLUT) angriffBlut(nah);
             else angriff(ps, nah);
-            naechster = t + (zweite ? 50 : 70);
+            naechster = t + (blut ? 38 : zweite ? 50 : 70);
         }
     }
 
@@ -320,10 +320,14 @@ public final class Herobrine {
         pool.add(this::himmelssprung);
         pool.add(this::riesenschwert);
         pool.add(this::gewitter);
+        pool.add(this::bodenbeben);
+        pool.add(() -> meteore(10));
         if (zweite) {
             pool.add(() -> strahl(nah));
             pool.add(() -> strahl(nah));
             pool.add(this::donnerschock);
+            pool.add(() -> sektoren(4));
+            pool.add(() -> meteore(16));
         }
         pool.get(r.nextInt(pool.size())).run();
     }
@@ -682,7 +686,7 @@ public final class Herobrine {
                 sk.setInvisible(true);
                 sk.setSilent(true);
                 sk.setShouldBurnInDay(false);
-                sk.setPersistent(true);
+                sk.setPersistent(false);
                 EntityEquipment eq = sk.getEquipment();
                 eq.setHelmet(new ItemStack(Material.DIAMOND_HELMET));
                 eq.setChestplate(new ItemStack(Material.DIAMOND_CHESTPLATE));
@@ -734,10 +738,11 @@ public final class Herobrine {
             p.showTitle(Title.title(Component.empty(), mm.deserialize("<#14FFF7>Besiege die Wächter!"),
                     Title.Times.times(Duration.ofMillis(300), Duration.ofSeconds(2), Duration.ofMillis(500))));
         int[][] orte = {{37, 0}, {-37, 0}, {0, 37}, {0, -37}};
-        for (int[] o : orte) {
+        int anzahl = Math.max(1, Math.min(4, arena.teilnehmer().size()));   // ein Wächter pro Spieler, höchstens 4 (Luca)
+        for (int[] o : java.util.Arrays.copyOf(orte, anzahl)) {
             Location at = new Location(w, o[0] + 0.5, BossArena.BODEN, o[1] + 0.5);
             Warden wa = w.spawn(at, Warden.class, x -> {
-                x.setPersistent(true);
+                x.setPersistent(false);
                 x.setRemoveWhenFarAway(false);
                 attr(x, Attribute.MAX_HEALTH, 140);
                 x.setHealth(140);
@@ -793,7 +798,7 @@ public final class Herobrine {
             Location at = new Location(w, i == 0 ? 0.5 : 0.5, BossArena.BODEN, i == 0 ? -37.5 : 37.5);
             Skeleton reiterSk = w.spawn(at, Skeleton.class, sk -> {
                 sk.setShouldBurnInDay(false);
-                sk.setPersistent(true);
+                sk.setPersistent(false);
                 EntityEquipment eq = sk.getEquipment();
                 eq.setHelmet(new ItemStack(Material.DIAMOND_HELMET));
                 eq.setChestplate(new ItemStack(Material.DIAMOND_CHESTPLATE));
@@ -815,7 +820,7 @@ public final class Herobrine {
             });
             SkeletonHorse pferd = w.spawn(at, SkeletonHorse.class, h -> {
                 h.setTamed(true);
-                h.setPersistent(true);
+                h.setPersistent(false);
                 attr(h, Attribute.MAX_HEALTH, 40);
                 h.setHealth(40);
                 attr(h, Attribute.MOVEMENT_SPEED, 0.32);
@@ -1153,7 +1158,7 @@ public final class Herobrine {
 
     /** Die echten Blöcke wieder zeigen (Kampfende), Zeit und Wetter wie vorher. */
     private void rotAus() {
-        if (blut) arena.biom(org.bukkit.block.Biome.WARPED_FOREST);
+        if (blut) arena.biom(org.bukkit.block.Biome.SOUL_SAND_VALLEY);
         if (rot.isEmpty()) return;
         List<org.bukkit.block.BlockState> echt = new ArrayList<>();
         for (Rot r : rot) echt.add(r.echt());
@@ -1175,7 +1180,7 @@ public final class Herobrine {
         w.playSound(m, Sound.ENTITY_ENDER_DRAGON_GROWL, 5f, 0.5f);
         blut = true;
         arena.biom(org.bukkit.block.Biome.CRIMSON_FOREST);
-        maxHp = maxHp * 0.6;
+        maxHp = maxHp * 1.2;          // Blut-Herobrine hält mehr aus als die erste Form (Luca 20.12.)
         hp = maxHp;
         if (fahrer != null) {
             fahrer.teleport(m);
@@ -1214,6 +1219,13 @@ public final class Herobrine {
         pool.add(this::blutmarke);
         pool.add(() -> schattenschritt(nah));
         pool.add(() -> schattenschritt(nah));
+        pool.add(this::blutnova);
+        pool.add(this::blutnova);
+        pool.add(this::blutgeysire);
+        pool.add(this::blutgeysire);
+        pool.add(() -> meteore(24));
+        pool.add(() -> sektoren(8));
+        pool.add(this::bodenbeben);
         pool.get(ThreadLocalRandom.current().nextInt(pool.size())).run();
     }
 
@@ -1463,8 +1475,222 @@ public final class Herobrine {
         }
     }
 
+    // ---------- Flächenangriffe (Luca 20.12.2026: es muss mehr krachen, Unaufmerksamkeit wird bestraft) ----------
+
+    /** Bodenbeben: Herobrine schlägt auf, drei Schockwellen rollen durch die ganze Arena. Wer springt, bleibt heil. */
+    private void bodenbeben() {
+        beschaeftigt = 90;
+        anhalten(true);
+        Location c = koerper.getLocation().clone();
+        c.setY(BossArena.BODEN);
+        ton(Sound.ENTITY_RAVAGER_ROAR, 4f, 0.5f);
+        for (Player p : arena.teilnehmer()) p.sendActionBar(mm.deserialize((blut ? "<#E01E2E>" : "<#14FFF7>") + "⚠ Bodenbeben! Spring über die Wellen!"));
+        for (int i = 0; i < 20; i += 2) {
+            int ii = i;
+            spaeter(i, () -> {
+                ring(c.clone().add(0, 0.15, 0), 1 + ii * 0.15, f1(), 24);
+                dustT(c.clone().add(0, 1, 0), f1(), f2(), 2f, 8, 0.6);
+            });
+        }
+        for (int welle = 0; welle < 3; welle++) {
+            long t0 = 20 + welle * 18L;
+            Set<UUID> getroffen = new HashSet<>();
+            spaeter(t0, () -> {
+                w.playSound(c, Sound.ENTITY_GENERIC_EXPLODE, 4f, 0.5f);
+                w.playSound(c, Sound.BLOCK_ANVIL_LAND, 3f, 0.5f);
+                p(c.clone().add(0, 0.5, 0), Particle.EXPLOSION_EMITTER, 1, 0, 0);
+                knall(c.clone().add(0, 0.5, 0), 4, 8);
+            });
+            for (int k = 0; k < 60; k++) {
+                int kk = k;
+                spaeter(t0 + k, () -> {
+                    double rad = 2 + kk * 0.8;
+                    ring(c.clone().add(0, 0.2, 0), rad, f1(), (int) Math.min(200, rad * 5));
+                    if (kk % 3 == 0) ring(c.clone().add(0, 0.6, 0), rad, f2(), (int) Math.min(120, rad * 3));
+                    if (kk % 8 == 0) w.playSound(c.clone().add(rad, 0, 0), Sound.BLOCK_DEEPSLATE_BREAK, 2f, 0.5f);
+                    for (Player p : arena.teilnehmer()) {
+                        double dx = p.getLocation().getX() - c.getX(), dz = p.getLocation().getZ() - c.getZ();
+                        double d = Math.sqrt(dx * dx + dz * dz);
+                        if (Math.abs(d - rad) > 1.1 || !p.isOnGround() || p.getLocation().getY() > c.getY() + 1.2) continue;
+                        if (!getroffen.add(p.getUniqueId())) continue;
+                        treffe(p, 7);
+                        Vector raus = new Vector(dx, 0, dz);
+                        if (raus.lengthSquared() < 0.01) raus = new Vector(1, 0, 0);
+                        p.setVelocity(raus.normalize().multiply(0.7).setY(0.75));
+                    }
+                });
+            }
+        }
+        spaeter(30, () -> anhalten(false));
+    }
+
+    /** Meteorregen: überall in der Arena (und unter jedem Spieler) Zielkreise, dann schlagen Feuerkugeln ein. */
+    private void meteore(int anzahl) {
+        beschaeftigt = 60;
+        ton(Sound.ENTITY_BLAZE_SHOOT, 4f, 0.4f);
+        ton(Sound.ENTITY_WITHER_SHOOT, 3f, 0.5f);
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        Location m = arena.mitte();
+        List<Location> ziele = new ArrayList<>();
+        for (Player p : arena.teilnehmer()) ziele.add(p.getLocation().clone());
+        while (ziele.size() < anzahl) {
+            double a = r.nextDouble(Math.PI * 2), d = Math.sqrt(r.nextDouble()) * 40;
+            ziele.add(m.clone().add(Math.cos(a) * d, 0, Math.sin(a) * d));
+        }
+        for (int i = 0; i < ziele.size(); i++) {
+            Location at = ziele.get(i);
+            at.setY(BossArena.BODEN);
+            long start = i * 2L;
+            spaeter(start, () -> zielkreis(at, 3.5, 30));
+            for (int k = 0; k < 10; k++) {
+                int kk = k;
+                spaeter(start + 20 + k, () -> {
+                    Location f = at.clone().add(0, 26 - kk * 2.6, 0);
+                    p(f, flamme(), 8, 0.35, 0.02);
+                    dustT(f, f1(), f2(), 2.6f, 5, 0.45);
+                    p(f, Particle.LARGE_SMOKE, 2, 0.2, 0.01);
+                });
+            }
+            spaeter(start + 30, () -> {
+                p(at.clone().add(0, 0.5, 0), Particle.EXPLOSION_EMITTER, 1, 0, 0);
+                p(at.clone().add(0, 0.5, 0), flamme(), 50, 1.4, 0.12);
+                knall(at.clone().add(0, 0.5, 0), 3.8, 10);
+            });
+        }
+    }
+
+    /** Sternfeld: die Arena wird in Felder geteilt, jedes zweite leuchtet auf und explodiert, dann die anderen. */
+    private void sektoren(int teile) {
+        beschaeftigt = 115;
+        Location m = arena.mitte();
+        int versatz = ThreadLocalRandom.current().nextInt(2);
+        for (int runde = 0; runde < 2; runde++) {
+            int par = (versatz + runde) % 2;
+            long t0 = runde * 55L;
+            spaeter(t0, () -> {
+                w.playSound(m, Sound.BLOCK_BEACON_ACTIVATE, 5f, 0.5f);
+                for (Player p : arena.teilnehmer()) p.sendActionBar(mm.deserialize((blut ? "<#E01E2E>" : "<#14FFF7>") + "⚠ Raus aus den leuchtenden Feldern!"));
+            });
+            for (int i = 0; i < 44; i += 4) {
+                int ii = i;
+                spaeter(t0 + i, () -> markiere(m, teile, par, ii >= 30));
+            }
+            spaeter(t0 + 44, () -> zuenden(m, teile, par));
+        }
+    }
+
+    private static boolean imFeld(Location m, Location l, int teile, int par) {
+        double a = Math.atan2(l.getZ() - m.getZ(), l.getX() - m.getX());
+        if (a < 0) a += Math.PI * 2;
+        return ((int) (a / (Math.PI * 2 / teile))) % 2 == par;
+    }
+
+    private void markiere(Location m, int teile, int par, boolean dringend) {
+        double breite = Math.PI * 2 / teile;
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        for (int s = par; s < teile; s += 2) {
+            for (double kante : new double[]{s * breite, (s + 1) * breite})
+                for (double d = 2; d < 48; d += 1.5)
+                    dust(m.clone().add(Math.cos(kante) * d, 0.2, Math.sin(kante) * d), f1(), 1.6f, 1, 0);
+            for (int k = 0; k < (dringend ? 26 : 12); k++) {
+                double a = (s + r.nextDouble()) * breite, d = 3 + r.nextDouble() * 44;
+                dust(m.clone().add(Math.cos(a) * d, 0.3, Math.sin(a) * d), dringend ? f2() : f1(), dringend ? 2.4f : 1.4f, 1, 0.2);
+            }
+        }
+    }
+
+    private void zuenden(Location m, int teile, int par) {
+        double breite = Math.PI * 2 / teile;
+        for (int s = par; s < teile; s += 2)
+            for (double d = 5; d < 48; d += 6) {
+                double a = (s + 0.5) * breite;
+                Location at = m.clone().add(Math.cos(a) * d, 0.5, Math.sin(a) * d);
+                p(at, Particle.EXPLOSION, 2, 1.2, 0);
+                p(at, flamme(), 14, 1.8, 0.06);
+                dustT(at, f1(), f2(), 2.4f, 6, 1.4);
+            }
+        w.playSound(m, Sound.ENTITY_GENERIC_EXPLODE, 6f, 0.5f);
+        w.playSound(m, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 4f, 0.7f);
+        for (Player p : arena.teilnehmer()) {
+            if (p.getLocation().distanceSquared(m) > 52 * 52 || !imFeld(m, p.getLocation(), teile, par)) continue;
+            w.strikeLightningEffect(p.getLocation());
+            treffe(p, 11);
+            p.setVelocity(new Vector(0, 0.9, 0));
+        }
+    }
+
+    /** Blutnova: 2 s Warnring (Radius 12) um Herobrine, dann reißt eine Explosion alles darin um. Weglaufen! */
+    private void blutnova() {
+        beschaeftigt = 60;
+        anhalten(true);
+        Location c = koerper.getLocation().clone();
+        ton(Sound.ENTITY_WARDEN_SONIC_CHARGE, 4f, 0.5f);
+        for (Player p : arena.teilnehmer()) p.sendActionBar(mm.deserialize("<#E01E2E>⚠ Blutnova! Lauf weg!"));
+        for (int i = 0; i < 40; i += 2) {
+            int ii = i;
+            spaeter(i, () -> {
+                ring(c.clone().add(0, 0.15, 0), 12, f1(), 70);
+                ring(c.clone().add(0, 0.15, 0), 12 * ii / 40.0, f2(), 40);
+                dustT(c.clone().add(0, 1.2, 0), f1(), WaffenFx.SCHWARZ, 2.2f, 12, 0.9);
+                w.spawnParticle(Particle.FALLING_DUST, c.clone().add(0, 2, 0), 10, 1.5, 1, 1.5, 0, Material.REDSTONE_BLOCK.createBlockData(), true);
+            });
+        }
+        spaeter(40, () -> {
+            p(c.clone().add(0, 0.5, 0), Particle.EXPLOSION_EMITTER, 4, 3, 0);
+            WaffenFx.roterBlitz(c);
+            w.playSound(c, Sound.ENTITY_GENERIC_EXPLODE, 6f, 0.5f);
+            w.playSound(c, Sound.ENTITY_WARDEN_SONIC_BOOM, 4f, 0.6f);
+            for (int k = 0; k < 7; k++) {
+                int kk = k;
+                spaeter(k, () -> ring(c.clone().add(0, 0.4, 0), 2 + kk * 1.7, f1(), 60));
+            }
+            for (Player p : arena.teilnehmer()) {
+                double d = p.getLocation().distance(c);
+                if (d > 12) continue;
+                treffe(p, 16 * (1 - d / 18));
+                Vector v = p.getLocation().toVector().subtract(c.toVector()).setY(0);
+                if (v.lengthSquared() < 0.01) v = new Vector(1, 0, 0);
+                p.setVelocity(v.normalize().multiply(1.4).setY(0.8));
+            }
+            anhalten(false);
+        });
+    }
+
+    /** Blutgeysire: von Herobrine aus rasen Reihen von Blutfontänen auf jeden Spieler zu (je drei im Fächer). */
+    private void blutgeysire() {
+        beschaeftigt = 60;
+        Location c = koerper.getLocation().clone();
+        c.setY(BossArena.BODEN);
+        ton(Sound.ENTITY_EVOKER_PREPARE_ATTACK, 4f, 0.5f);
+        for (Player p : arena.teilnehmer()) {
+            Vector d = p.getLocation().toVector().subtract(c.toVector()).setY(0);
+            if (d.lengthSquared() < 1) d = new Vector(1, 0, 0);
+            d.normalize();
+            for (int fan = -1; fan <= 1; fan++) {
+                Vector dir = rotY(d, fan * 0.28);
+                Set<UUID> schon = new HashSet<>();
+                for (int k = 1; k <= 24; k++) {
+                    int kk = k;
+                    spaeter(10 + k * 2L, () -> {
+                        Location at = c.clone().add(dir.clone().multiply(kk * 1.6));
+                        w.spawnParticle(Particle.FALLING_DUST, at.clone().add(0, 1.5, 0), 14, 0.3, 1.3, 0.3, 0, Material.REDSTONE_BLOCK.createBlockData(), true);
+                        dustT(at.clone().add(0, 1, 0), f1(), f2(), 2.2f, 8, 0.4);
+                        p(at, Particle.LAVA, 2, 0.3, 0);
+                        if (kk % 3 == 0) w.playSound(at, Sound.ENTITY_GENERIC_EXPLODE, 0.8f, 1.5f);
+                        for (Player q : arena.teilnehmer())
+                            if (q.getLocation().distanceSquared(at) < 2.8 && schon.add(q.getUniqueId())) {
+                                treffe(q, 9);
+                                q.setVelocity(new Vector(0, 1.1, 0));
+                            }
+                    });
+                }
+            }
+        }
+    }
+
     private void treffe(Player p, double dmg) {
         if (!p.isOnline() || p.isDead() || !arena.istArena(p.getWorld())) return;
+        dmg *= blut ? 2.0 : 1.5;      // Luca 20.12.: Herobrine macht zu wenig Schaden
         p.damage(dmg, koerper != null ? koerper : null);
         p(p.getLocation().add(0, 1, 0), flamme(), 8, 0.3, 0.05);
     }

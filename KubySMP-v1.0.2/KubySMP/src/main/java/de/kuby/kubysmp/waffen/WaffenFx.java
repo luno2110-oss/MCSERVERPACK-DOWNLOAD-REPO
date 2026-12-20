@@ -131,6 +131,7 @@ public final class WaffenFx {
     /** Blöcke rund um einen Punkt fliegen als Bild weg (der echte Block bleibt liegen). */
     void bloeckeFliegen(Location mitte, double radius, int anzahl, double kraft) {
         World world = mitte.getWorld();
+        if (bossArena(world)) return;
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         for (int i = 0; i < anzahl; i++) {
             double a = rnd.nextDouble(Math.PI * 2), r = rnd.nextDouble(radius);
@@ -165,6 +166,7 @@ public final class WaffenFx {
      */
     void reissen(Location mitte, double radius, int tiefe, double kraft, int max) {
         World world = mitte.getWorld();
+        if (bossArena(world)) return;
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         List<Block> alle = new ArrayList<>();
         int r = (int) Math.ceil(radius);
@@ -208,6 +210,12 @@ public final class WaffenFx {
             }, 80L);
             w.plugin().getServer().getScheduler().runTaskLater(w.plugin(), () -> zurueck(key), 600L + rnd.nextInt(60));
         }
+    }
+
+    /** In der Herobrine-Arena fliegen keine Blöcke (Luca 20.12.2026): die Arena bleibt, wie sie ist. */
+    private static boolean bossArena(World world) {
+        de.kuby.kubysmp.KubySMP smp = de.kuby.kubysmp.KubySMP.get();
+        return smp != null && smp.bossArena() != null && smp.bossArena().istArena(world);
     }
 
     private static boolean reissbar(Block b) {

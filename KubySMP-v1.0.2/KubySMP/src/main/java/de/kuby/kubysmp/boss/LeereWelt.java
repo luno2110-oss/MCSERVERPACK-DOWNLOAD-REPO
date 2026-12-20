@@ -48,12 +48,12 @@ public final class LeereWelt extends ChunkGenerator {
         return new BiomeProvider() {
             @Override
             public Biome getBiome(WorldInfo w, int x, int y, int z) {
-                return Biome.WARPED_FOREST;
+                return Biome.SOUL_SAND_VALLEY;
             }
 
             @Override
             public List<Biome> getBiomes(WorldInfo w) {
-                return List.of(Biome.WARPED_FOREST);
+                return List.of(Biome.SOUL_SAND_VALLEY);
             }
         };
     }

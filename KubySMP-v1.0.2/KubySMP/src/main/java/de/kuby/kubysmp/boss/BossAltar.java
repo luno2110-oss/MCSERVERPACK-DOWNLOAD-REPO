@@ -103,6 +103,8 @@ public final class BossAltar {
                 }
                 List<Player> ps = nah(feuer);
                 if (i % 3 == 0) for (Player p : ps) BossArena.ominoes(p);
+                // beim Aufsteigen dichter: Wirbel aus ominösen Partikeln um jeden Spieler (Luca 20.12.)
+                if (hoehe >= 55) for (Player p : ps) aufstieg(p, i);
                 if (hoehe >= 60 && hoehe < 60.5) for (Player p : ps) {
                     p.getWorld().spawnParticle(Particle.TRIAL_SPAWNER_DETECTION, p.getLocation(), 50, 2, 2, 2, 0);
                     p.addPotionEffect(new PotionEffect(PotionEffectType.LEVITATION, 60, 9, true, false, false));
@@ -126,6 +128,20 @@ public final class BossAltar {
                 i++;
             }
         }.runTaskTimer(arena.plugin(), 10L, 1L);
+    }
+
+    private static void aufstieg(Player p, int i) {
+        Location l = p.getLocation();
+        World w = l.getWorld();
+        for (int k = 0; k < 3; k++) {
+            double a = Math.toRadians(i * 24 + k * 120);
+            for (double y = 0; y < 2.4; y += 0.6) {
+                double aa = a + y * 1.3;
+                w.spawnParticle(Particle.TRIAL_SPAWNER_DETECTION_OMINOUS, l.clone().add(Math.cos(aa) * 1.1, y, Math.sin(aa) * 1.1), 1, 0, 0, 0, 0, null, true);
+            }
+        }
+        w.spawnParticle(Particle.SOUL_FIRE_FLAME, l.clone().add(0, -0.3, 0), 6, 0.4, 0.1, 0.4, 0.02, null, true);
+        if (i % 4 == 0) w.spawnParticle(Particle.TRIAL_SPAWNER_DETECTION_OMINOUS, l.clone().add(0, 1, 0), 25, 0.8, 1, 0.8, 0.05, null, true);
     }
 
     /** Spieler im Umkreis von 40 Blöcken um den Altar (die mit in die Arena kommen). */

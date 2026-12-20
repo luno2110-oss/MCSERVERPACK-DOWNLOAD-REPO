@@ -155,6 +155,15 @@ public final class BossListener implements Listener {
         }, 20L);
     }
 
+    /** Beim Laden von Arena-Chunks: alte Herobrine-Körper und Helfer ohne laufenden Kampf entfernen. */
+    @EventHandler
+    public void onEntitiesLoad(org.bukkit.event.world.EntitiesLoadEvent e) {
+        if (!arena.istArena(e.getWorld())) return;
+        Herobrine k = arena.kampf();
+        for (Entity x : e.getEntities())
+            if (!(x instanceof Player) && !(x instanceof org.bukkit.entity.Item) && (k == null || (!k.istKoerper(x) && !k.istHelfer(x)))) x.remove();
+    }
+
     // ---------- Sperren in der Arena (Luca 20.12.2026): nichts holen, nichts verschieben ----------
 
     private boolean gesperrt(Player p) {

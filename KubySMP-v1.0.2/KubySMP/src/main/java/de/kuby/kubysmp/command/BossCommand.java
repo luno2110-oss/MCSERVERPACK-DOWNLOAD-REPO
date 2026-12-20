@@ -76,6 +76,7 @@ public final class BossCommand implements TabExecutor {
             }
             case "arena" -> {
                 String err = arena.arenaSetzen();
+                if (err == null) arena.himmelSetzen();
                 Msg.send(s, err == null ? "<green>Arena neu gesetzt in " + arena.weltName() + "." : "<red>" + err);
             }
             case "tp" -> {
