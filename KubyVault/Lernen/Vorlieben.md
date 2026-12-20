@@ -29,6 +29,8 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
 - 20.12.2026 – Luca: Legendäre Waffen nur im SMP und jede nur einmal auf dem Server. Balance soll Konter erlauben
   (Nachteile für den Träger wie doppelter Fallschaden oder keine Rüstung während Thors Rage).
 - Item-Texturen für Spiel-Items (20.12.2026): normaler Minecraft-Stil, 16×16, flach wie Vanilla; nicht den 3D-Icon-Bogen-Stil. Liefert Luca fertige PNGs, bytegenau übernehmen, nichts nachzeichnen.
+- Menüs (20.12.2026): Neue Menüs immer gleich als unsere eigenen Fenster (Canvas/UiDialog wie SmpScreens,
+  TopListScreen), Truhe nur als Rückfall ohne Pack. Luca: „Die GUI soll einer unserer Custom GUIS sein.“
 - Bosse (20.12.2026): Luca mag sehr schwere, aggressive Bosse mit vielen Teleports, Hieben und Druck („richtig Druck
   machen“), Wahl der Schwierigkeit und Bestenlisten. Ideen kommen oft mitten in der Arbeit dazu: gleich einbauen.
 - Warn- und Signaltöne (20.12.2026): angenehm wie in GTA 5, kein schrilles Piepen (Note-Block „Bit“ allein ist zu hart), lieber weiches Pling, leise, gleiche Tonhöhe, nur das Tempo steigt.

@@ -28,12 +28,15 @@ public final class BossMenu {
     private BossMenu() {
     }
 
+    /** Mit Pack das eigene Fenster ({@link BossScreens}), sonst die Truhen. */
     public static void oeffnen(Player p, BossArena arena, BossAltar altar) {
-        new Halle(arena, altar).open(p);
+        if (arena.core().uiPack().active(p)) BossScreens.halle(p, arena, altar);
+        else new Halle(arena, altar).open(p);
     }
 
     public static void versammlung(Player p, BossArena arena, BossAltar altar) {
-        new Versammlungen(arena, altar).open(p);
+        if (arena.core().uiPack().active(p)) BossScreens.versammlungen(p, arena, altar);
+        else new Versammlungen(arena, altar).open(p);
     }
 
     static ItemStack herobrineKopf(String name, List<String> lore) {

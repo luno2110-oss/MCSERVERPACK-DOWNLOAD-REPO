@@ -74,7 +74,7 @@ Bilder der Hero-Items (20.12.): Lucas finale 16-px-PNGs (Hero-Icons-V6) bytegena
 Munition bleibt knapp (1 Orb = 2 Seelenpfeile), so gewollt (Luca 20.12.). Admin-Test: `/boss herobrine give <Item|alles> [Anzahl] [Spieler]`, Bögen ohne Limit-Zählung.
 Raketen-Warnung (20.12.): anvisierte Elytra-Flieger hören einen weichen Lock-on-Ton wie in GTA 5 (nur sie): Pling 0,55 + Bit 0,12, Tonhöhe fest 1,41, Takt Abstand/4 Ticks (2 bis 12). Erst war es reines Bit-Piepen, Luca fand das unangenehm.
 
-Boss-Halle und Schwierigkeiten (20.12., Changelog 2026-12-20e): `/boss` öffnet die Boss-Halle (`boss/BossMenu.java`):
+Boss-Halle und Schwierigkeiten (20.12., Changelog 2026-12-20e): `/boss` öffnet die Boss-Halle (eigenes Fenster `boss/BossScreens.java`, ohne Pack die Truhen aus `boss/BossMenu.java`):
 Siege je Stufe, Bestzeiten, Bestenliste (Siege oder schnellste Zeit), Herobrine erneut rufen mit Schwierigkeitswahl
 (Leicht / Mittel / Schwer, darunter /// Unmöglich ///) und die Versammlung (`boss/Versammlung.java`, Anfrage mit
 Klick-Beitreten, Gastgeber startet). Werte je Stufe in `boss/Schwierigkeit.java`, Statistik in
