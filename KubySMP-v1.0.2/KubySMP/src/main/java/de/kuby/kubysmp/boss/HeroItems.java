@@ -67,8 +67,14 @@ public final class HeroItems implements Listener {
     // ---------- Items ----------
 
     private ItemStack item(Material m, String id, String name, String... lore) {
+        return itemM(m, id, null, name, lore);
+    }
+
+    /** model = Item-Modell kuby:hero/<model> aus dem KubyUI-Pack (tools/build_hero_items.py), null = Vanilla-Bild. */
+    private ItemStack itemM(Material m, String id, String model, String name, String... lore) {
         ItemStack it = new ItemStack(m);
         ItemMeta meta = it.getItemMeta();
+        if (model != null) meta.setItemModel(new NamespacedKey("kuby", "hero/" + model));
         meta.displayName(mm.deserialize(name).decoration(TextDecoration.ITALIC, false));
         List<Component> l = new ArrayList<>();
         for (String s : lore) l.add(mm.deserialize(s).decoration(TextDecoration.ITALIC, false));
@@ -81,23 +87,23 @@ public final class HeroItems implements Listener {
     }
 
     public ItemStack barren(int n) {
-        ItemStack it = item(Material.ECHO_SHARD, "barren", "<#14FFF7>Hero Ingot",
+        ItemStack it = itemM(Material.ECHO_SHARD, "barren", "hero_ingot", "<#14FFF7>Hero Ingot",
                 "<gray>Aus Herobrines Seelenfeuer geschmiedet.", "<dark_gray>Für Heronite-Stäbe, Upgrade-Vorlagen", "<dark_gray>und den Seelenbogen (Stufe 2).");
         it.setAmount(n);
         return it;
     }
 
     public ItemStack orb() {
-        return item(Material.HEART_OF_THE_SEA, "orb", "<#8A6BFF>Spectrical Orb",
+        return itemM(Material.HEART_OF_THE_SEA, "orb", "spectrical_orb", "<#8A6BFF>Spectrical Orb",
                 "<gray>Nur wer Blut-Herobrine den letzten", "<gray>Treffer gibt, hält ihn in der Hand.", "<dark_gray>Für Seelenpfeile und Stufe 3.");
     }
 
     public ItemStack stab() {
-        return item(Material.BREEZE_ROD, "stab", "<#14FFF7>Heronite-Stab", "<gray>Schaft für Seelenpfeile.");
+        return itemM(Material.BREEZE_ROD, "stab", "heronite_stick", "<#14FFF7>Heronite-Stab", "<gray>Schaft für Seelenpfeile.");
     }
 
     public ItemStack vorlage() {
-        return item(Material.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, "vorlage", "<#8A6BFF>Spectrical-Upgrade-Vorlage",
+        return itemM(Material.SILENCE_ARMOR_TRIM_SMITHING_TEMPLATE, "vorlage", "spectrical_upgrade_template", "<#8A6BFF>Spectrical-Upgrade-Vorlage",
                 "<gray>Am Schmiedetisch: Seelenbogen +", "<gray>Hero Ingot (Stufe 2) oder", "<gray>Spectrical Orb (Stufe 3).");
     }
 

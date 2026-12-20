@@ -69,3 +69,5 @@ Herobrines Angriffe sind Magie und gehen durch die Rüstung (sonst schluckt das 
 Seelenbogen (max. 3, von Skelett-Reitern, 40 %): Verfolgungs-Geschosse in 3 Stufen (blau / orange mit Feuer /
 violett gegen Elytra-Flieger, zerbricht die Elytra bis zur Landung). Hero Ingots (2–5 je Sieger), Spectrical Orb
 (letzter Treffer an Blut-Herobrine), Vorlage, Heronite-Stab und Seelenpfeile, siehe `boss/HeroItems.java`. Sieger fordern ihn mit `/boss herobrine herausfordern`. Offen: Test im Spiel, Erlaubnis von Gumbo, Endlos-Modus.
+
+Bilder der Hero-Items (20.12.): Lucas finale 16-px-PNGs (Hero-Icons-V6) bytegenau, Modelle `kuby:hero/<name>`, Quelle `tools/assets/hero_items/`, Build `tools/build_hero_items.py` (in `build_ui_pack.py` eingehängt). Selbst gezeichnete Entwürfe wollte Luca nicht („normaler Minecraft-Style“), er liefert lieber fertige Bilder.

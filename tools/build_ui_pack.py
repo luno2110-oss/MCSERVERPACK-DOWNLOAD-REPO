@@ -199,6 +199,10 @@ print("ok Kisten-Modelle:", build_crate_models.write(OUT))
 import build_key_icons  # noqa: E402
 
 print("ok Schlüssel-Modelle:", build_key_icons.write(OUT))
+# Herobrine-Beute (Luca 20.12.2026): Item-Modelle kuby:hero/<name>, siehe build_hero_items.py
+import build_hero_items  # noqa: E402
+
+print("ok Hero-Items:", build_hero_items.write(OUT))
 
 # PBR-Karten für Shader (LabPBR): Casino-Gold glänzt als Metall, eingeschaltete Lämpchen und Neon leuchten selbst
 import build_pbr  # noqa: E402
