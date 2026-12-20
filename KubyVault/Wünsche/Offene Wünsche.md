@@ -17,6 +17,12 @@ beim Editor, ich würde sagen erweitere es einfach“. Umgesetzt im „Bewegen�
 unter Welt → „Casino-Teile verschieben“): Schritt 0,01 bis 5, Drehschritt 1°/5°/15°/90°, Größe „fein“ (ein Zehntel),
 „Eintippen“ für genaue Werte. Baustein `ui/FineTune.java`, kommt als Nächstes ins Kisten-Menü. Siehe [[Casino]].
 
+## Weltbosse für die legendären Waffen (20.12.2026, zukünftiges Projekt)
+Luca: Wie Spieler an Drachenklinge, Götterhammer und Kraftschwert kommen, plant er noch selbst („Event oder Boss“).
+Bis dahin nur `/waffe gib`. Mein Vorschlag (20.12.): je Waffe ein Boss (Uralter Drache, Donnerkönig, Blutritter),
+erscheint nur, wenn die Waffe frei ist; Ankündigung 10 Min. vorher mit Ort, Bossleiste, skaliert mit Spielern, Waffe an
+den meisten Schaden; Waffe kehrt nach 7 Tagen ohne Login des Trägers zurück; Samstag 20 Uhr oder `/waffe boss`.
+
 ## Magische Schmiede (19.12.2026, verschoben)
 Luca: Effekte auf Rüstungen über einen eigenen Tisch (eigenes Rezept, eigenes Fenster), bezahlt mit XP, Coins oder
 Juwelen, jeder Effekt mit Stufen. Leder bis Eisen 1 Effekt, Gold und Diamant 2, Netherit 3. Nicht zu stark, Effekte
