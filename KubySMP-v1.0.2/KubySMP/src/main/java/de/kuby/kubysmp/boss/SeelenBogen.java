@@ -160,6 +160,9 @@ public final class SeelenBogen implements Listener {
         private int leben;
         private LivingEntity ziel;
         private int piep;          // Ticks bis zum nächsten Warnton
+        private Location koeder;   // Flares: folgt diesem Punkt statt dem Ziel
+        private UUID getaeuscht;   // ... und trifft diesen Spieler dann nicht mehr
+        private final Set<UUID> geprueft = new HashSet<>();
 
         Geschoss(Player schuetze, Location pos, Vector dir, int stufe, double kraft) {
             this.schuetze = schuetze;
@@ -197,8 +200,25 @@ public final class SeelenBogen implements Listener {
                 verpuffen();
                 return;
             }
-            if (!gueltig(ziel)) ziel = suche();
-            if (ziel != null) {
+            if (koeder == null && !gueltig(ziel)) ziel = suche();
+            // Flares (Luca 21.12.2026): 7 zu 8 folgt das Geschoss den Flares, 1 zu 8 trifft trotzdem
+            if (koeder == null && stufe == 3 && ziel instanceof Player q && flaresAktiv(q) && geprueft.add(q.getUniqueId())
+                    && ThreadLocalRandom.current().nextInt(8) != 0) {
+                Location k = SeelenBogen.this.koeder(q);
+                if (k != null) {
+                    koeder = k;
+                    getaeuscht = q.getUniqueId();
+                    ziel = null;
+                }
+            }
+            if (koeder != null) {
+                Vector hin = koeder.toVector().subtract(pos.toVector());
+                if (hin.lengthSquared() < 2.0) {
+                    einschlag(null);
+                    return;
+                }
+                vel = vel.clone().normalize().multiply(1 - lenk).add(hin.normalize().multiply(lenk)).normalize().multiply(tempo);
+            } else if (ziel != null) {
                 Vector hin = ziel.getLocation().add(0, ziel.getHeight() * 0.5, 0).toVector().subtract(pos.toVector());
                 if (hin.lengthSquared() > 1e-4)
                     vel = vel.clone().normalize().multiply(1 - lenk).add(hin.normalize().multiply(lenk)).normalize().multiply(tempo);
@@ -216,6 +236,7 @@ public final class SeelenBogen implements Listener {
                 }
                 for (Entity e : w.getNearbyEntities(pos, 0.7, 0.9, 0.7)) {
                     if (!(e instanceof LivingEntity le) || e.equals(schuetze) || e instanceof ArmorStand || le.isDead()) continue;
+                    if (getaeuscht != null && e.getUniqueId().equals(getaeuscht)) continue;
                     if (e instanceof Player q && (q.getGameMode() == GameMode.SPECTATOR || q.getGameMode() == GameMode.CREATIVE)) continue;
                     einschlag(le);
                     return;
@@ -232,6 +253,7 @@ public final class SeelenBogen implements Listener {
          */
         private void warnton(double abstand) {
             if (!(ziel instanceof Player q) || !q.isGliding()) return;
+            flaresHinweis(q);
             if (--piep > 0) return;
             piep = (int) Math.max(2, Math.min(12, Math.round(abstand / 4.0)));
             Location ohr = q.getLocation();
@@ -392,5 +414,151 @@ public final class SeelenBogen implements Listener {
     public void onInteract(PlayerInteractEvent e) {
         if (!zerbrochen.contains(e.getPlayer().getUniqueId()) || e.getItem() == null) return;
         if (e.getItem().getType().getEquipmentSlot() == EquipmentSlot.CHEST) e.setCancelled(true);
+    }
+
+    // ---------- Flares (Luca 21.12.2026) ----------
+    // Verzauberung für die Elytra (Buch aus dem XP-Shop oder der Legendären Kiste, auf die Elytra ziehen). Wird man
+    // von einem Seelenbogen-III-Geschoss anvisiert, zündet F im Flug 8 Flares: jedes Geschoss, das dich gerade jagt
+    // (oder in den nächsten 3 s aufschaltet), folgt mit 7 zu 8 den Flares, 1 zu 8 trifft trotzdem. Abklingzeit 30 s.
+
+    public static final NamespacedKey KEY_FLARES = new NamespacedKey("kubysmp", "flares");
+    public static final NamespacedKey KEY_FLARES_BUCH = new NamespacedKey("kubysmp", "flares_buch");
+    static final int FLARES_CD = 30, FLARES_ANZAHL = 8;
+    private final java.util.Map<UUID, Long> flaresBis = new java.util.HashMap<>();
+    private final java.util.Map<UUID, Long> flaresCd = new java.util.HashMap<>();
+    private final java.util.Map<UUID, List<Location>> flarePunkte = new java.util.HashMap<>();
+    private final java.util.Map<UUID, Long> warnHinweis = new java.util.HashMap<>();
+
+    /** Das Verzauberungsbuch „Flares“: auf eine Elytra ziehen. */
+    public static ItemStack flaresBuch() {
+        ItemStack it = new ItemStack(Material.ENCHANTED_BOOK);
+        ItemMeta m = it.getItemMeta();
+        MiniMessage mm = MiniMessage.miniMessage();
+        m.displayName(mm.deserialize("<!i><#FFB02E><b>Verzauberung: Flares"));
+        m.lore(List.of(mm.deserialize("<!i><gray>Zieh das Buch auf eine <white>Elytra</white>."),
+                mm.deserialize("<!i><gray>Wirst du vom <#8A6BFF>Seelenbogen III</#8A6BFF> anvisiert,"),
+                mm.deserialize("<!i><gray>zündest du im Flug mit <white>F</white> 8 Flares."),
+                mm.deserialize("<!i><gray>Das Geschoss folgt mit 7 zu 8 den Flares."),
+                mm.deserialize("<!i><dark_gray>Abklingzeit 30 s")));
+        m.setEnchantmentGlintOverride(true);
+        m.getPersistentDataContainer().set(KEY_FLARES_BUCH, PersistentDataType.BYTE, (byte) 1);
+        it.setItemMeta(m);
+        return it;
+    }
+
+    static boolean istFlaresBuch(ItemStack it) {
+        return it != null && it.getType() == Material.ENCHANTED_BOOK && it.hasItemMeta()
+                && it.getItemMeta().getPersistentDataContainer().has(KEY_FLARES_BUCH, PersistentDataType.BYTE);
+    }
+
+    static boolean hatFlares(ItemStack it) {
+        return it != null && it.getType() == Material.ELYTRA && it.hasItemMeta()
+                && it.getItemMeta().getPersistentDataContainer().has(KEY_FLARES, PersistentDataType.BYTE);
+    }
+
+    private boolean flaresAktiv(Player p) {
+        return flaresBis.getOrDefault(p.getUniqueId(), 0L) > System.currentTimeMillis();
+    }
+
+    /** Buch auf die Elytra ziehen (Klick mit dem Buch am Mauszeiger auf eine Elytra). */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onFlaresBuch(InventoryClickEvent e) {
+        ItemStack buch = e.getCursor(), ziel = e.getCurrentItem();
+        if (!istFlaresBuch(buch) || ziel == null || ziel.getType() != Material.ELYTRA || kaputt(ziel)) return;
+        e.setCancelled(true);
+        if (!(e.getWhoClicked() instanceof Player p)) return;
+        if (hatFlares(ziel)) {
+            p.sendActionBar(mm.deserialize("<gray>Diese Elytra hat schon Flares."));
+            return;
+        }
+        ItemMeta m = ziel.getItemMeta();
+        m.getPersistentDataContainer().set(KEY_FLARES, PersistentDataType.BYTE, (byte) 1);
+        List<net.kyori.adventure.text.Component> lore = m.lore() == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(m.lore());
+        lore.add(0, mm.deserialize("<!i><#FFB02E>Flares"));
+        m.lore(lore);
+        ziel.setItemMeta(m);
+        e.setCurrentItem(ziel);
+        buch.setAmount(buch.getAmount() - 1);
+        p.setItemOnCursor(buch.getAmount() <= 0 ? null : buch);
+        p.playSound(p.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 1.2f);
+        p.playSound(p.getLocation(), Sound.BLOCK_ANVIL_USE, 0.5f, 1.4f);
+        p.sendMessage(mm.deserialize("<#FFB02E>Flares</#FFB02E> <gray>auf die Elytra gebracht. Im Flug mit <white>F</white> zünden, wenn dich ein Seelenbogen III anvisiert."));
+    }
+
+    /** F im Flug: Flares zünden (vor allen anderen F-Belegungen). */
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onFlares(org.bukkit.event.player.PlayerSwapHandItemsEvent e) {
+        Player p = e.getPlayer();
+        if (!p.isGliding() || !hatFlares(p.getInventory().getChestplate())) return;
+        e.setCancelled(true);
+        long jetzt = System.currentTimeMillis();
+        long rest = flaresCd.getOrDefault(p.getUniqueId(), 0L) - jetzt;
+        if (rest > 0) {
+            p.sendActionBar(mm.deserialize("<gray>Flares in <white>" + (rest + 999) / 1000 + " s"));
+            return;
+        }
+        flaresCd.put(p.getUniqueId(), jetzt + FLARES_CD * 1000L);
+        flaresBis.put(p.getUniqueId(), jetzt + 3000);
+        World w = p.getWorld();
+        w.playSound(p.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.5f, 0.8f);
+        w.playSound(p.getLocation(), Sound.ITEM_FIRECHARGE_USE, 1f, 1.6f);
+        p.sendActionBar(mm.deserialize("<#FFB02E><b>FLARES</b> <gray>gezündet"));
+        Vector flug = p.getVelocity().clone();
+        Vector hinten = p.getLocation().getDirection().multiply(-1);
+        List<Location> pos = new java.util.ArrayList<>();
+        List<Vector> vel = new java.util.ArrayList<>();
+        ThreadLocalRandom r = ThreadLocalRandom.current();
+        for (int i = 0; i < FLARES_ANZAHL; i++) {
+            double seite = (i % 2 == 0 ? 1 : -1) * (0.25 + (i / 2) * 0.12);
+            Vector quer = hinten.clone().crossProduct(new Vector(0, 1, 0));
+            if (quer.lengthSquared() < 0.01) quer = new Vector(1, 0, 0);
+            quer.normalize();
+            pos.add(p.getLocation().clone().add(0, 0.5, 0));
+            vel.add(flug.clone().multiply(0.4).add(hinten.clone().multiply(0.35)).add(quer.multiply(seite)).add(new Vector(0, 0.15 + r.nextDouble() * 0.1, 0)));
+        }
+        flarePunkte.put(p.getUniqueId(), pos);
+        Particle.DustOptions weiss = new Particle.DustOptions(Color.fromRGB(0xFFF2C0), 1.6f);
+        Particle.DustOptions orange = new Particle.DustOptions(Color.fromRGB(0xFFB02E), 1.3f);
+        new BukkitRunnable() {
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (t++ > 60) {
+                    flarePunkte.remove(p.getUniqueId());
+                    cancel();
+                    return;
+                }
+                for (int i = 0; i < pos.size(); i++) {
+                    Location l = pos.get(i);
+                    Vector v = vel.get(i);
+                    v.multiply(0.93).add(new Vector(0, -0.025, 0));
+                    l.add(v);
+                    w.spawnParticle(Particle.DUST, l, 2, 0.05, 0.05, 0.05, 0, weiss, true);
+                    w.spawnParticle(Particle.DUST, l, 1, 0.1, 0.1, 0.1, 0, orange, true);
+                    if (t % 2 == 0) w.spawnParticle(Particle.FLAME, l, 1, 0.02, 0.02, 0.02, 0.01, null, true);
+                    if (t % 4 == 0) w.spawnParticle(Particle.FIREWORK, l, 1, 0, 0, 0, 0.02, null, true);
+                }
+                if (t % 10 == 0) w.playSound(pos.get(0), Sound.BLOCK_FIRE_AMBIENT, 1f, 1.6f);
+            }
+        }.runTaskTimer(plugin, 1L, 1L);
+    }
+
+    /** Ein Köder-Punkt der Flares (oder null, wenn keine mehr fliegen). */
+    private Location koeder(Player p) {
+        List<Location> l = flarePunkte.get(p.getUniqueId());
+        if (l == null || l.isEmpty()) return null;
+        return l.get(ThreadLocalRandom.current().nextInt(l.size()));
+    }
+
+    /** Hinweis bei der Raketen-Warnung (höchstens jede Sekunde). */
+    private void flaresHinweis(Player q) {
+        if (!hatFlares(q.getInventory().getChestplate())) return;
+        long jetzt = System.currentTimeMillis();
+        if (warnHinweis.getOrDefault(q.getUniqueId(), 0L) > jetzt) return;
+        warnHinweis.put(q.getUniqueId(), jetzt + 1000);
+        long rest = flaresCd.getOrDefault(q.getUniqueId(), 0L) - jetzt;
+        q.sendActionBar(mm.deserialize(rest > 0 ? "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <gray>Flares in " + (rest + 999) / 1000 + " s"
+                : "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <#FFB02E>[F] Flares zünden"));
     }
 }

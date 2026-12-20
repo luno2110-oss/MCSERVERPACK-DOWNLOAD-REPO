@@ -1044,6 +1044,7 @@ public final class Herobrine {
         }
         rotAus();
         arena.belohne(arena.teilnehmer(), killer(), beuteHammer);
+        if (rage) arena.enderschwert(killer());          // erster Sieg über die Rage: Enderschwert (Luca 21.12.2026)
         arena.besiegt(arena.teilnehmer());
         arena.plugin().getLogger().info("[Boss] Herobrine besiegt von " + arena.teilnehmer().stream().map(Player::getName).toList());
         beenden();

@@ -385,6 +385,25 @@ public final class BossArena {
         }
     }
 
+    /**
+     * Enderschwert (Luca 21.12.2026): der letzte Treffer beim allerersten Sieg über Herobrine Rage bekommt es (legendäre
+     * Waffe, gibt es nur einmal). Kommt nach der Rückgabe der eigenen Sachen.
+     */
+    public void enderschwert(Player killer) {
+        if (killer == null) return;
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(stateFile);
+        if (y.getBoolean("enderschwert", false)) return;
+        y.set("enderschwert", true);
+        y.set("enderschwert-sieger", killer.getUniqueId().toString());
+        try {
+            y.save(stateFile);
+        } catch (IOException ignored) {
+        }
+        nachher.computeIfAbsent(killer.getUniqueId(), k -> new ArrayList<>()).add(waffen.create(de.kuby.kubysmp.waffen.Waffen.Typ.ENDERSCHWERT));
+        Bukkit.broadcast(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <white>"
+                + killer.getName() + " <gray>hat Herobrine Rage den letzten Treffer gegeben und erhält das <gradient:#E0B8FF:#B04DFF><b>Enderschwert</b></gradient>!"));
+    }
+
     /** Wurde der Götterhammer schon gewonnen? Danach ist die Beute Herobrines Streitkolben. */
     public boolean hammerVergeben() {
         return YamlConfiguration.loadConfiguration(stateFile).getBoolean("erster-sieg", false);

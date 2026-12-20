@@ -86,7 +86,29 @@ public final class Waffen {
                         "<#FF9A3D>▸ Mace Dominance <dark_gray>· Passiv",
                         "<gray>  Der erste Mace-Treffer eines Gegners macht nur 25 %",
                         "",
-                        "<#A89080>Der Träger leuchtet alle 10 Minuten rot auf."));
+                        "<#A89080>Der Träger leuchtet alle 10 Minuten rot auf.")),
+        // Luca 21.12.2026: Herobrines Enderschwert, für Spieler gebalanct (letzter Treffer beim ersten Sieg über die Rage)
+        ENDERSCHWERT("enderschwert", Material.NETHERITE_SWORD,
+                "<gradient:#E0B8FF:#B04DFF:#2A0A4A><b>Enderschwert</b></gradient>",
+                List.of("<#8A7A9A>Herobrines zweite Klinge aus der Rage.",
+                        "<#8A7A9A>Es gibt sie nur einmal auf dem Server.",
+                        "",
+                        "<#B04DFF>▸ Telekette <dark_gray>· Rechtsklick · 16 s",
+                        "<gray>  4 Teleport-Hiebe aus allen Richtungen, je 3",
+                        "<#B04DFF>▸ Teleport-Schritt <dark_gray>· Schleichen + Rechtsklick · 2× je 12 s",
+                        "<gray>  hinter den anvisierten Gegner, sonst 8 Blöcke vor",
+                        "<#B04DFF>▸ Schwerkraft <dark_gray>· Schleichen + Linksklick · 28 s",
+                        "<gray>  Gegner in 7 Blöcken hoch und zu Boden (6)",
+                        "<#B04DFF>▸ Enderbruch <dark_gray>· F · 8 Kills",
+                        "<gray>  6 s Magiezirkel mit Blitzen: 3/s, Lähmung, Schwäche,",
+                        "<gray>  Rüstung −20 %, Drain; du stehst dabei fest",
+                        "<#B04DFF>▸ Tausend Hiebe <dark_gray>· Schleichen + F · 8 Kills",
+                        "<gray>  3 s Hiebe auf alle Gegner in 10 Blöcken",
+                        "<#B04DFF>▸ Passiv",
+                        "<gray>  5 s ohne Schaden: Regeneration · jeder Treffer: Drain 8 s",
+                        "",
+                        "<#8A7A9A>Nachteil: Wasser und Regen schaden dir (wie einem Enderman).",
+                        "<#8A7A9A>Im Inventar: lila Symbol in der Locator-Bar, alle 10 Minuten Lichtstrahl."));
 
         public final String id;
         public final Material material;
@@ -106,6 +128,7 @@ public final class Waffen {
                 case "lifesteal", "drache", "klinge" -> DRACHENKLINGE;
                 case "goetterhammer", "götterhammer", "mace" -> HAMMER;
                 case "kraft", "staerke", "stärke", "strength" -> KRAFTSCHWERT;
+                case "ender", "ender_schwert", "enderklinge" -> ENDERSCHWERT;
                 default -> null;
             };
         }
@@ -133,6 +156,7 @@ public final class Waffen {
     int ult;
     int ultHammer;
     int ultKraft;
+    int ultEnder;
 
     public Waffen(KubyPlugins core, JavaPlugin plugin) {
         this.core = core;
@@ -282,6 +306,7 @@ public final class Waffen {
         ult = Math.min(ULT_KILLS, y.getInt("drachenklinge.ult", 0));
         ultHammer = Math.min(HAMMER_ULT_KILLS, y.getInt("hammer.ult", 0));
         ultKraft = Math.min(KRAFT_ULT_KILLS, y.getInt("kraftschwert.ult", 0));
+        ultEnder = Math.min(Enderschwert.ULT_KILLS, y.getInt("enderschwert.ult", 0));
     }
 
     public void save() {
@@ -293,6 +318,7 @@ public final class Waffen {
         y.set("drachenklinge.ult", ult);
         y.set("hammer.ult", ultHammer);
         y.set("kraftschwert.ult", ultKraft);
+        y.set("enderschwert.ult", ultEnder);
         try {
             plugin.getDataFolder().mkdirs();
             y.save(file);

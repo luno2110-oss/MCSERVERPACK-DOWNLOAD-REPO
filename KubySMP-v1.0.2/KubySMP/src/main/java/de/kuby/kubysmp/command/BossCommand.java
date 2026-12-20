@@ -39,6 +39,29 @@ public final class BossCommand implements TabExecutor {
             else de.kuby.kubysmp.boss.BossMenu.oeffnen(mp, arena, altar);
             return true;
         }
+        // /boss flares <Spieler> [Anzahl]: Flares-Buch (für XP-Shop und Legendäre Kiste als Konsolen-Befehl, Luca 21.12.2026)
+        if (args.length >= 1 && args[0].equalsIgnoreCase("flares")) {
+            if (s instanceof Player pl && !pl.hasPermission("kuby.admin")) {
+                Msg.send(s, "<red>Keine Berechtigung.");
+                return true;
+            }
+            Player ziel = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : (s instanceof Player pl ? pl : null);
+            if (ziel == null) {
+                Msg.send(s, "<gray>/boss flares <Spieler> [Anzahl]");
+                return true;
+            }
+            int n = 1;
+            try {
+                if (args.length > 2) n = Math.max(1, Math.min(64, Integer.parseInt(args[2])));
+            } catch (NumberFormatException ignored) {
+            }
+            org.bukkit.inventory.ItemStack buch = de.kuby.kubysmp.boss.SeelenBogen.flaresBuch();
+            buch.setAmount(n);
+            arena.core().abholbox().give(ziel, buch);
+            Msg.send(ziel, "<#FFB02E>Du hast " + (n == 1 ? "ein Verzauberungsbuch" : n + " Verzauberungsbücher") + " <b>Flares</b> bekommen. <gray>Zieh es auf deine Elytra.");
+            if (!s.equals(ziel)) Msg.send(s, "<green>Flares-Buch an " + ziel.getName() + " gegeben.");
+            return true;
+        }
         if (s instanceof Player mp && args.length >= 1 && args[0].equalsIgnoreCase("versammlung")) {
             de.kuby.kubysmp.boss.BossMenu.versammlung(mp, arena, altar);
             return true;

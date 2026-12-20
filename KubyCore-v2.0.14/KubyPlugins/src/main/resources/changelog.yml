@@ -13,6 +13,33 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21b"
+    datum: "21.12.2026"
+    titel: "Enderschwert und Flares"
+    abschnitte:
+      - name: "Enderschwert (legendär)"
+        farbe: lila
+        punkte:
+          - "Erster Sieg über die Rage: der letzte Treffer"
+          - "Telekette, Teleport-Schritt und Schwerkraft"
+          - "Ults: Enderbruch und Tausend Hiebe (8 Kills)"
+          - "Heilt ohne Schaden, Drain bei jedem Treffer"
+      - name: "Flares für die Elytra"
+        farbe: gold
+        punkte:
+          - "Buch aus XP-Shop (PvP) oder Legendärer Kiste"
+          - "F im Flug: 8 Flares gegen Seelenbogen III"
+          - "Trifft nur noch 1 zu 8 · Abklingzeit 30 s"
+      - name: "Legendäre Waffen"
+        farbe: rot
+        punkte:
+          - "Nicht mehr in Truhen oder andere Container"
+          - "Markiert, solange sie im Inventar sind"
+      - name: "Für Admins"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/boss flares <Spieler> · /waffe gib enderschwert"
   - id: "2026-12-21a"
     datum: "21.12.2026"
     titel: "Herobrines Streitkolben"

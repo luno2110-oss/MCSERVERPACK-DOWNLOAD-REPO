@@ -113,7 +113,7 @@ public final class HeroStreitkolben implements Listener {
         else geschosse(p);
     }
 
-    @EventHandler(priority = EventPriority.HIGH)
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onSwap(PlayerSwapHandItemsEvent e) {
         Player p = e.getPlayer();
         ItemStack it = p.getInventory().getItemInMainHand();

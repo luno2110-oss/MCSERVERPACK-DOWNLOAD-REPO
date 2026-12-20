@@ -108,10 +108,15 @@ public final class WaffenListener implements Listener {
 
     private final NamespacedKey kHerzen, kRageRuestung, kRageTempo, kRageReichweite, kBruch, kAbsorb;
 
+    private final Enderschwert ender;
+
     public WaffenListener(Waffen w) {
         this.w = w;
         this.fx = new WaffenFx(w);
         var pl = w.plugin();
+        this.ender = new Enderschwert(w);
+        pl.getServer().getPluginManager().registerEvents(ender, pl);
+        pl.getServer().getPluginManager().registerEvents(new LegendaerSperre(w), pl);
         kHerzen = new NamespacedKey(pl, "drachen_herzen");
         kRageRuestung = new NamespacedKey(pl, "thor_ruestung");
         kRageTempo = new NamespacedKey(pl, "thor_tempo");
@@ -226,14 +231,17 @@ public final class WaffenListener implements Listener {
             if (hatHerzen) mod(p, Attribute.MAX_HEALTH, kHerzen, 2.0 * w.herzen, AttributeModifier.Operation.ADD_NUMBER);
             else unmod(p, Attribute.MAX_HEALTH, kHerzen);
         }
-        Player hammer = null, kraft = null;
+        Player hammer = null, kraft = null, enderT = null;
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (w.hat(p, Typ.HAMMER)) hammer = p;
             if (w.hat(p, Typ.KRAFTSCHWERT)) kraft = p;
+            if (w.hat(p, Typ.ENDERSCHWERT)) enderT = p;
         }
         // Symbole in der Locator-Bar (Luca 20.12.): Drachenklinge = Totenkopf, Götterhammer = blutende Krone,
         // Kraftschwert = roter Totenkopf mit Krone. Trägt einer mehrere, zählt die Klinge vor dem Schwert vor dem Hammer.
         Map<UUID, String> soll = new HashMap<>();
+        // Enderschwert (21.12.): Standard-Symbol in Lila, solange es im Inventar ist
+        if (enderT != null && w.aktiv(enderT)) soll.put(enderT.getUniqueId(), "default|B04DFF");
         if (hammer != null && w.aktiv(hammer)) soll.put(hammer.getUniqueId(), "kuby:krone_blut");
         if (kraft != null && w.aktiv(kraft)) soll.put(kraft.getUniqueId(), "kuby:totenkopf_krone");
         if (halter != null && w.aktiv(halter)) soll.put(halter.getUniqueId(), "kuby:totenkopf");
@@ -251,8 +259,9 @@ public final class WaffenListener implements Listener {
             if (wegpunkte.containsKey(e.getKey())) continue;
             Player p = Bukkit.getPlayer(e.getKey());
             if (p == null) continue;
-            konsole("waypoint modify " + p.getName() + " style set " + e.getValue());
-            konsole("waypoint modify " + p.getName() + " color hex FFFFFF");
+            String[] sc = e.getValue().split("\\|");
+            konsole("waypoint modify " + p.getName() + " style " + ("default".equals(sc[0]) ? "reset" : "set " + sc[0]));
+            konsole("waypoint modify " + p.getName() + " color hex " + (sc.length > 1 ? sc[1] : "FFFFFF"));
             wegpunkte.put(e.getKey(), e.getValue());
         }
         // Götterhammer: der Träger leuchtet rot (Farbe über ein Team auf dem Scoreboard jedes Zuschauers)
@@ -267,6 +276,7 @@ public final class WaffenListener implements Listener {
         // Lichtstrahl alle 10 Minuten: Drachenklinge golden, Kraftschwert rot (5 Minuten versetzt)
         if (halter != null && w.aktiv(halter) && tick % 1200 == 0) lichtstrahl(halter, false);
         if (kraft != null && w.aktiv(kraft) && tick % 1200 == 600) lichtstrahl(kraft, true);
+        if (enderT != null && w.aktiv(enderT) && tick % 1200 == 300) lichtstrahl(enderT, Enderschwert.LILA, Enderschwert.HELL, "<#B04DFF><b>ENDERSCHWERT</b>");
         // Anzeige und Passiv je Spieler
         if (tick % 2 == 0) {
             for (Player p : Bukkit.getOnlinePlayers()) {
@@ -291,6 +301,7 @@ public final class WaffenListener implements Listener {
                                 t2.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, 30, 0, true, false, false));
                     }
                     case KRAFTSCHWERT -> bar(p, status(p, "spiral", "Spiral Defence") + " <dark_gray>| <#FF9A3D>Mace Dominance");
+                    case ENDERSCHWERT -> bar(p, ender.anzeige(p));
                 }
             }
         }
@@ -332,11 +343,13 @@ public final class WaffenListener implements Listener {
     }
 
     private void lichtstrahl(Player p, boolean rot) {
-        org.bukkit.Color farbe = rot ? WaffenFx.ROT : WaffenFx.GOLD;
-        org.bukkit.Color hell = rot ? WaffenFx.HELLROT : WaffenFx.HELLGOLD;
+        if (rot) lichtstrahl(p, WaffenFx.ROT, WaffenFx.HELLROT, "<#FF3A3A><b>KRAFTSCHWERT</b>");
+        else lichtstrahl(p, WaffenFx.GOLD, WaffenFx.HELLGOLD, "<#FFC83A><b>DRACHENKLINGE</b>");
+    }
+
+    private void lichtstrahl(Player p, org.bukkit.Color farbe, org.bukkit.Color hell, String titel) {
         Location mitte = p.getLocation().clone();
         mitte.setY(Math.floor(mitte.getY()) + 0.05);
-        String titel = rot ? "<#FF3A3A><b>KRAFTSCHWERT</b>" : "<#FFC83A><b>DRACHENKLINGE</b>";
         for (Player o : Bukkit.getOnlinePlayers())
             if (w.aktiv(o)) Msg.send(o, titel + " <dark_gray>▶ <gray>Ein Lichtstrahl verrät <white>"
                     + p.getName() + "</white> bei <white>X " + mitte.getBlockX() + " / Z " + mitte.getBlockZ() + "</white>!");
@@ -443,6 +456,7 @@ public final class WaffenListener implements Listener {
                 if (p.isSneaking()) darkSprint(p);
                 else spiralDefence(p);
             }
+            case ENDERSCHWERT -> ender.rechtsklick(p);
         }
     }
 
@@ -452,7 +466,7 @@ public final class WaffenListener implements Listener {
         ton(p.getLocation(), Sound.BLOCK_GLASS_BREAK, 1f, 0.6f);
     }
 
-    @EventHandler
+    @EventHandler(ignoreCancelled = true)
     public void onSwap(PlayerSwapHandItemsEvent e) {
         Player p = e.getPlayer();
         Typ typ = w.inHand(p);
@@ -465,6 +479,10 @@ public final class WaffenListener implements Listener {
         }
         if (typ == Typ.KRAFTSCHWERT) {
             holderOfTheHill(p);
+            return;
+        }
+        if (typ == Typ.ENDERSCHWERT) {
+            ender.swap(p);
             return;
         }
         if (ultBis.getOrDefault(p.getUniqueId(), 0L) > now()) return;
@@ -1353,6 +1371,7 @@ public final class WaffenListener implements Listener {
             if (w.ultKraft == Waffen.KRAFT_ULT_KILLS)
                 Msg.send(killer, "<#2EC8FF><b>HOLDER OF THE HILL</b> <dark_gray>▶ <gray>Bereit. Drück <white>F</white> mit dem Kraftschwert in der Hand.");
         }
+        if (w.hat(killer, Typ.ENDERSCHWERT)) ender.kill(killer);
         Typ t = w.inHand(killer);
         if (t == Typ.HAMMER) {
             opfer.getWorld().strikeLightningEffect(opfer.getLocation());
