@@ -33,6 +33,23 @@ public final class BossCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(CommandSender s, Command cmd, String label, String[] args) {
+        // /boss ohne Angabe: Boss-Menü (Luca 20.12.2026)
+        if (s instanceof Player mp && (args.length == 0 || (args.length == 1 && args[0].equalsIgnoreCase("menu")))) {
+            if (arena.istArena(mp.getWorld()) && arena.kampf() != null) Msg.send(s, "<gray>Im Kampf geht nur <white>/boss verlassen</white> (nach dem Kampf).");
+            else de.kuby.kubysmp.boss.BossMenu.oeffnen(mp, arena, altar);
+            return true;
+        }
+        if (s instanceof Player mp && args.length >= 1 && args[0].equalsIgnoreCase("versammlung")) {
+            de.kuby.kubysmp.boss.BossMenu.versammlung(mp, arena, altar);
+            return true;
+        }
+        if (s instanceof Player mp && args.length >= 1 && args[0].equalsIgnoreCase("beitreten")) {
+            Player host = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : null;
+            String err = host == null ? "Diesen Gastgeber gibt es nicht (mehr)." : arena.versammlung().beitreten(mp, host.getUniqueId());
+            if (err != null) Msg.send(s, "<red>" + err);
+            else de.kuby.kubysmp.boss.BossMenu.versammlung(mp, arena, altar);
+            return true;
+        }
         String sub = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : (args.length == 1 && !args[0].equalsIgnoreCase("herobrine") ? args[0].toLowerCase(Locale.ROOT) : "info");
         if (sub.equals("verlassen") && s instanceof Player p) {
             if (!arena.istArena(p.getWorld())) {
@@ -62,14 +79,21 @@ public final class BossCommand implements TabExecutor {
         }
         switch (sub) {
             case "start" -> {
+                // /boss herobrine start [leicht|mittel|schwer|unmoeglich] [Spieler…]
                 List<Player> wer = new ArrayList<>();
+                de.kuby.kubysmp.boss.Schwierigkeit d = de.kuby.kubysmp.boss.Schwierigkeit.MITTEL;
                 for (int i = 2; i < args.length; i++) {
+                    de.kuby.kubysmp.boss.Schwierigkeit x = de.kuby.kubysmp.boss.Schwierigkeit.von(args[i]);
+                    if (x != null) {
+                        d = x;
+                        continue;
+                    }
                     Player p = Bukkit.getPlayerExact(args[i]);
                     if (p != null) wer.add(p);
                 }
                 if (wer.isEmpty() && s instanceof Player p) wer.add(p);
-                String err = arena.starte(wer);
-                Msg.send(s, err == null ? "<green>Herobrine erwacht." : "<red>" + err);
+                String err = arena.starte(wer, d);
+                Msg.send(s, err == null ? "<green>Herobrine erwacht (" + d.bunt() + "<green>)." : "<red>" + err);
             }
             case "stop" -> {
                 arena.stoppe();
@@ -131,7 +155,7 @@ public final class BossCommand implements TabExecutor {
                         "Phase " + k.phaseName() + ", Leben " + (int) k.hp() + "/" + (int) k.maxHp() + ", Kämpfer " + arena.teilnehmer().size()));
                 Msg.send(s, "<gray>Arena-Datei: " + (arena.arenaDatei().isFile() ? "<green>da" : "<red>fehlt") + "<gray>, gesetzt: "
                         + (arena.arenaGesetzt() ? "<green>ja" : "<yellow>nein") + "<gray>, Welt: <white>" + arena.weltName());
-                Msg.send(s, "<gray>/boss herobrine start [Spieler…] · stop · arena · tp · stalker <Spieler> [Art] · give <Item|alles> [Anzahl] [Spieler] · verlassen · herausfordern");
+                Msg.send(s, "<gray>/boss (Menü) · /boss herobrine start [leicht|mittel|schwer|unmoeglich] [Spieler…] · stop · arena · tp · stalker <Spieler> [Art] · give <Item|alles> [Anzahl] [Spieler] · verlassen · herausfordern");
             }
         }
         return true;
@@ -140,11 +164,16 @@ public final class BossCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] args) {
         List<String> out = new ArrayList<>();
-        if (args.length == 1) out.add("herobrine");
+        if (args.length == 1) out.addAll(List.of("herobrine", "menu", "versammlung", "beitreten"));
+        else if (args.length == 2 && args[0].equalsIgnoreCase("beitreten"))
+            for (de.kuby.kubysmp.boss.Versammlung.Runde r : arena.versammlung().offen()) out.add(r.name());
         else if (args.length == 2) {
             out.add("verlassen");
             out.add("herausfordern");
             if (s.hasPermission("kuby.admin")) out.addAll(List.of("start", "stop", "arena", "tp", "stalker", "give", "info"));
+        } else if (args.length >= 3 && s.hasPermission("kuby.admin") && args[1].equalsIgnoreCase("start")) {
+            out.addAll(List.of("leicht", "mittel", "schwer", "unmoeglich"));
+            for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());
         } else if (args.length >= 3 && s.hasPermission("kuby.admin") && (args[1].equalsIgnoreCase("start") || (args[1].equalsIgnoreCase("stalker") && args.length == 3)))
             for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());
         else if (args.length == 4 && args[1].equalsIgnoreCase("stalker")) out.addAll(Stalker.ARTEN);

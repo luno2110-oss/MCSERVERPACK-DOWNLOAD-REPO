@@ -65,9 +65,20 @@ public final class BossListener implements Listener {
         e.setCancelled(true);
         if (!(e instanceof EntityDamageByEntityEvent ed)) return;
         Entity von = ed.getDamager();
+        boolean geschoss = von instanceof Projectile;
         if (von instanceof Projectile pr && pr.getShooter() instanceof Entity sh) von = sh;
-        if (!(von instanceof Player)) return;
-        if (k.schaden(e.getDamage(), von) && t instanceof LivingEntity le) le.playHurtAnimation(0);
+        if (!(von instanceof Player sp)) return;
+        double dmg = e.getDamage();
+        // Unmöglich (Luca 20.12.2026): Pfeile prallen ab, der Streitkolben macht 25 % weniger
+        if (k.stufe().unmoeglich()) {
+            if (geschoss) {
+                t.getWorld().playSound(t.getLocation(), org.bukkit.Sound.ITEM_SHIELD_BLOCK, 1f, 0.6f);
+                sp.sendActionBar(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<#B5122B>Pfeile prallen an Herobrine ab."));
+                return;
+            }
+            if (sp.getInventory().getItemInMainHand().getType() == org.bukkit.Material.MACE) dmg *= 0.75;
+        }
+        if (k.schaden(dmg, von) && t instanceof LivingEntity le) le.playHurtAnimation(0);
     }
 
     /** Schlägt der unsichtbare Fahrer zu, holt der sichtbare Körper aus. Helfer treffen sich nicht gegenseitig. */
@@ -75,8 +86,13 @@ public final class BossListener implements Listener {
     public void onHit(EntityDamageByEntityEvent e) {
         Herobrine k = arena.kampf();
         if (k == null) return;
-        if (k.istKoerper(e.getDamager())) k.schlag();
-        if ((k.istHelfer(e.getDamager()) || k.istKoerper(e.getDamager())) && (k.istHelfer(e.getEntity()) || k.istKoerper(e.getEntity())))
+        Entity von = e.getDamager();
+        if (von instanceof Projectile pr && pr.getShooter() instanceof Entity sh) von = sh;   // Wither-Schädel treffen keine Helfer
+        if (k.istKoerper(von)) {
+            k.schlag();
+            if (e.getEntity() instanceof Player p) k.nahTreffer(p);
+        }
+        if ((k.istHelfer(von) || k.istKoerper(von)) && (k.istHelfer(e.getEntity()) || k.istKoerper(e.getEntity())))
             e.setCancelled(true);
     }
 

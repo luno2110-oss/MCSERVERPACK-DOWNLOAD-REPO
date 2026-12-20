@@ -13,6 +13,34 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-20e"
+    datum: "20.12.2026"
+    titel: "Boss-Halle und Rage"
+    abschnitte:
+      - name: "Boss-Halle (/boss)"
+        farbe: tuerkis
+        punkte:
+          - "Deine Siege, Bestzeiten und die Bestenliste"
+          - "Herobrine erneut rufen, Schwierigkeit wählen"
+          - "Versammlung: Mitstreiter für Bosskämpfe finden"
+      - name: "Schwierigkeiten"
+        farbe: gold
+        punkte:
+          - "Leicht, Mittel, Schwer und Unmöglich"
+          - "Unmöglich: startet in der Blut-Phase mit Wache"
+          - "Mehr Schwierigkeit, mehr Belohnung (bis ×3)"
+      - name: "Herobrine Rage"
+        farbe: rot
+        punkte:
+          - "Neue Flammen-Stufe ab Schwer"
+          - "Drachen- und Enderschwert, Klone, Wandsprünge"
+          - "Dash durch dich: das Totem platzt sofort"
+          - "Ultimates: Enderbruch und Tausend Hiebe"
+      - name: "Für Admins"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/boss herobrine start <Stufe> [Spieler]"
   - id: "2026-12-20d"
     datum: "20.12.2026"
     titel: "Seelenbogen"

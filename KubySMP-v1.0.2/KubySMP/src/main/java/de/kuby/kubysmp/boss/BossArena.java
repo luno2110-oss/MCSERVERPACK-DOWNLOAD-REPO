@@ -47,6 +47,10 @@ public final class BossArena {
     private HeroItems hero;
     private final java.util.Map<UUID, List<org.bukkit.inventory.ItemStack>> nachher = new java.util.HashMap<>();
     private long letzterKampf;
+    private final BossStats stats;
+    private final Versammlung versammlung;
+    /** Schwierigkeit des laufenden (oder letzten) Kampfes */
+    private Schwierigkeit stufe = Schwierigkeit.MITTEL;
 
     public BossArena(KubyPlugins core, JavaPlugin plugin, de.kuby.kubysmp.waffen.Waffen waffen) {
         this.core = core;
@@ -59,6 +63,20 @@ public final class BossArena {
         if (new File(Bukkit.getWorldContainer(), weltName()).isDirectory()) welt();
         kit = new BossKit(this);
         hero = new HeroItems(plugin, stateFile);
+        stats = new BossStats(ordner);
+        versammlung = new Versammlung(this);
+    }
+
+    public BossStats stats() {
+        return stats;
+    }
+
+    public Versammlung versammlung() {
+        return versammlung;
+    }
+
+    public Schwierigkeit stufe() {
+        return stufe;
     }
 
     public HeroItems hero() {
@@ -211,8 +229,13 @@ public final class BossArena {
         return letzterKampf;
     }
 
-    /** Startet den Kampf mit diesen Spielern. Null = ok, sonst Fehlertext. */
+    /** Startet den Kampf (Mittel) mit diesen Spielern. Null = ok, sonst Fehlertext. */
     public String starte(List<Player> spieler) {
+        return starte(spieler, Schwierigkeit.MITTEL);
+    }
+
+    /** Startet den Kampf auf einer Schwierigkeit (Boss-Menü, Luca 20.12.2026). Null = ok, sonst Fehlertext. */
+    public String starte(List<Player> spieler, Schwierigkeit d) {
         if (kampf() != null) return "Herobrine kämpft gerade schon gegen andere Spieler.";
         if (spieler.isEmpty()) return "Niemand da, der kämpfen könnte.";
         if (!arenaGesetzt()) {
@@ -222,6 +245,9 @@ public final class BossArena {
         World w = welt();
         if (w == null) return "Boss-Welt fehlt.";
         letzterKampf = System.currentTimeMillis();
+        stufe = d == null ? Schwierigkeit.MITTEL : d;
+        // Unmöglich: keine natürliche Regeneration (Luca 20.12.2026)
+        w.setGameRule(GameRule.NATURAL_REGENERATION, !stufe.unmoeglich());
         // wie in Gumbos Map: Seelensandtal (blauer Nebel), Tag, Regen und die Glaskuppel am Himmel
         biom(org.bukkit.block.Biome.SOUL_SAND_VALLEY);
         if (!himmelGesetzt()) himmelSetzen();
@@ -246,7 +272,8 @@ public final class BossArena {
             drin++;
         }
         if (drin == 0) return "Niemand konnte in die Arena gebracht werden.";
-        kampf = new Herobrine(this);
+        stats.versuch(teilnehmer(), "herobrine");
+        kampf = new Herobrine(this, stufe);
         kampf.start();
         return null;
     }
@@ -254,6 +281,8 @@ public final class BossArena {
     public void stoppe() {
         if (kampf != null) kampf.abbrechen("Der Kampf wurde beendet.");
         kampf = null;
+        World w = Bukkit.getWorld(weltName());
+        if (w != null) w.setGameRule(GameRule.NATURAL_REGENERATION, true);
     }
 
     /** Spieler aus der Arena zurück an seinen alten Ort (oder den SMP-Spawn). */
@@ -381,7 +410,7 @@ public final class BossArena {
         // der Rückgabe der eigenen Sachen (sonst würde das gesicherte Inventar sie überschreiben)
         java.util.concurrent.ThreadLocalRandom rnd = java.util.concurrent.ThreadLocalRandom.current();
         for (Player p : spieler) {
-            int n = rnd.nextInt(2, 6);
+            int n = rnd.nextInt(stufe.barrenVon, stufe.barrenBis + 1);
             nachher.computeIfAbsent(p.getUniqueId(), k -> new ArrayList<>()).add(hero.barren(n));
             p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Du bekommst <#14FFF7>" + n + " Hero Ingots</#14FFF7>."));
         }
@@ -394,10 +423,13 @@ public final class BossArena {
         for (Player p : spieler) {
             boolean neu = !hatBesiegt(p.getUniqueId());
             long coins = neu ? 250_000 : 10_000, xp = neu ? 10_000 : 1_000;
+            // Schwierigkeit (Luca 20.12.2026): Leicht halb, Schwer ×1,6, Unmöglich ×3
+            coins = Math.round(coins * stufe.belohnung);
+            xp = Math.round(xp * stufe.belohnung);
             core.modes().depositIn(p.getUniqueId(), ModeService.SMP, coins);
             core.modes().xpIn(p.getUniqueId(), ModeService.SMP, xp);
             p.sendMessage(mm.deserialize("<#14FFF7><b>HEROBRINE</b> <dark_gray>▶ <gray>Belohnung: <green>" + String.format(java.util.Locale.GERMANY, "%,d", coins)
-                    + " Coins</green> und <aqua>" + String.format(java.util.Locale.GERMANY, "%,d", xp) + " XP</aqua>" + (neu ? "." : " <dark_gray>(Wiederholung)")));
+                    + " Coins</green> und <aqua>" + String.format(java.util.Locale.GERMANY, "%,d", xp) + " XP</aqua> <dark_gray>(" + stufe.name + (neu ? ")" : ", Wiederholung)")));
         }
     }
 

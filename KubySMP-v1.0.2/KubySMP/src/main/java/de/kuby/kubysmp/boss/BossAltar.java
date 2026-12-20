@@ -65,16 +65,25 @@ public final class BossAltar {
 
     /** Herausfordern ohne Altar (für Sieger): Ritual dort, wo der Spieler steht. Null = ok, sonst Fehlertext. */
     public String herausfordern(Player p) {
+        return herausfordern(p, Schwierigkeit.MITTEL);
+    }
+
+    /** Herausfordern aus dem Boss-Menü mit gewählter Schwierigkeit (Luca 20.12.2026). */
+    public String herausfordern(Player p, Schwierigkeit d) {
         if (arena.istArena(p.getWorld()) || !arena.core().modes().belongsTo(ModeService.SMP, p.getWorld()))
             return "Herobrine kann man nur im SMP herausfordern.";
         if (ritual || arena.kampf() != null) return "Herobrine kämpft gerade schon.";
         if (!arena.arenaDatei().isFile() && !arena.arenaGesetzt()) return "Die Arena fehlt noch (Admin).";
-        ritual(p.getLocation().clone());
+        ritual(p.getLocation().clone(), d);
         return null;
     }
 
     /** Ritual: Blitz, Flammen-Spirale steigt in den Himmel, alle in der Nähe schweben, werden blind und verschwinden. */
     public void ritual(Location feuer) {
+        ritual(feuer, Schwierigkeit.MITTEL);
+    }
+
+    public void ritual(Location feuer, Schwierigkeit stufe) {
         ritual = true;
         World w = feuer.getWorld();
         w.strikeLightningEffect(feuer);
@@ -122,7 +131,7 @@ public final class BossAltar {
                         p.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 60, 0, true, false, false));
                     }
                     ritual = false;
-                    String err = arena.starte(rein);
+                    String err = arena.starte(rein, stufe);
                     if (err != null) for (Player p : rein) p.sendMessage(mm.deserialize("<red>" + err));
                 }
                 i++;
