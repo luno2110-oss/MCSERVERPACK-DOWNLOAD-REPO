@@ -23,6 +23,7 @@ final class WaffenFx {
     static final Color SCHWARZ = Color.fromRGB(0x120204);
     static final Color ROT = Color.fromRGB(0xE01E2E);
     static final Color GOLD = Color.fromRGB(0xFFC83A);
+    static final Color HELLROT = Color.fromRGB(0xFF7A6A);
     static final Color HELLGOLD = Color.fromRGB(0xFFF0A0);
     static final Color DONNER = Color.fromRGB(0x7FC8FF);
     static final Color ORANGE = Color.fromRGB(0xFF8A2A);

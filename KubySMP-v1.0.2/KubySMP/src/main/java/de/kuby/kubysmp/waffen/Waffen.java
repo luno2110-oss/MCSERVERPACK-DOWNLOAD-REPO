@@ -49,14 +49,16 @@ public final class Waffen {
                         "<#FFE07A>Schleichen halten, loslassen: <gray>Super Jump",
                         "<#FFE07A>Schleichen + Rechtsklick: <gray>Thors Rage",
                         "<#FFE07A>Passiv: <gray>Gegner in der Nähe leuchten",
-                        "<#8A90A8>Nachteil: doppelter Fallschaden in der Hand")),
+                        "<#8A90A8>Nachteil: doppelter Fallschaden in der Hand",
+                        "<#8A90A8>Der Träger leuchtet rot.")),
         KRAFTSCHWERT("kraftschwert", Material.NETHERITE_SWORD,
                 "<gradient:#FF9A3D:#C8102E><b>Kraftschwert</b></gradient>",
                 List.of("<#A89080>Pure Stärke in Stahl. Es gibt es nur einmal.",
                         "",
                         "<#FF9A3D>Kill: <gray>Regeneration 30 s, 5 Extra-Herzen, Stärke II",
                         "<#FF9A3D>Rechtsklick: <gray>Spiral Defence",
-                        "<#FF9A3D>Passiv: <gray>Mace Dominance (erster Mace-Treffer -75 %)"));
+                        "<#FF9A3D>Passiv: <gray>Mace Dominance (erster Mace-Treffer -75 %)",
+                        "<#A89080>Der Träger leuchtet alle 10 Minuten rot auf."));
 
         public final String id;
         public final Material material;
@@ -172,6 +174,13 @@ public final class Waffen {
     public Typ inHand(Player p) {
         ItemStack it = p.getInventory().getItemInMainHand();
         return echt(it) ? typ(it) : null;
+    }
+
+    /** Hat der Spieler das gültige Stück dieser Waffe im Inventar (oder am Mauszeiger)? */
+    public boolean hat(Player p, Typ t) {
+        for (ItemStack it : p.getInventory().getContents()) if (typ(it) == t && echt(it)) return true;
+        ItemStack c = p.getItemOnCursor();
+        return typ(c) == t && echt(c);
     }
 
     public boolean hatKlinge(Player p) {

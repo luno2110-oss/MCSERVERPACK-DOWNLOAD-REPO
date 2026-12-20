@@ -44,4 +44,4 @@ nur einmal auf dem Server; Werte, Abklingzeiten und Bedienung durfte ich festleg
 `/waffe`. Jede Ausgabe vergibt eine neue Instanz-ID, ältere Stücke zerfallen beim Benutzen. Waffen auf dem Boden sind
 unzerstörbar und fallen nicht ins Nichts. Blöcke „fliegen“ nur als Bild (FallingBlock ohne Platzieren), die Welt bleibt
 heil. Bedienung: Rechtsklick = erster Angriff, Schleichen + Rechtsklick = zweiter, F = Ult (Drachenklinge), Schleichen
-halten = Super Jump (Hammer). Alle Werte stehen oben in `WaffenListener.java`. Offen: Texturen, wie man sie bekommt.
+halten = Super Jump (Hammer). Alle Werte stehen oben in `WaffenListener.java`. Markierung der Träger: Locator-Bar-Symbole über `/waypoint modify … style set kuby:…` (Pack `assets/kuby/waypoint_style/`), Klinge = Totenkopf, Hammer = blutende Krone und rotes Leuchten (Team-Farbe auf jedem Scoreboard, die Seitenleiste nutzt eigene Scoreboards), Kraftschwert = roter Totenkopf mit Krone und roter Lichtstrahl alle 10 Minuten. Offen: Texturen, wie man sie bekommt.

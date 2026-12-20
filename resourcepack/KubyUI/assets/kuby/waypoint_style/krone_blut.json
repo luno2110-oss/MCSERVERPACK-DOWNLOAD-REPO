@@ -1,0 +1,10 @@
+{
+  "near_distance": 128,
+  "far_distance": 332,
+  "sprites": [
+    "kuby:krone_blut_0",
+    "kuby:krone_blut_1",
+    "kuby:krone_blut_2",
+    "kuby:krone_blut_3"
+  ]
+}

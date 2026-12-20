@@ -24,7 +24,7 @@ versionen:
           - "Götterhammer: God Slam, Super Jump, Thors Rage"
           - "Kraftschwert: Spiral Defence, Schutz vor dem Mace"
           - "Jede Waffe gibt es nur einmal auf dem Server"
-          - "Der Drachenklingen-Träger leuchtet alle 10 Minuten"
+          - "Träger sind markiert: Lichtstrahl, Glühen, Locator-Bar"
       - name: "Für Admins"
         farbe: grau
         admin: true

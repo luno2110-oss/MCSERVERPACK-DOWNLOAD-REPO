@@ -89,7 +89,10 @@ public final class WaffenListener implements Listener {
     private final Set<UUID> laedt = new HashSet<>();
     private boolean faehigkeit;     // Schaden aus einer Fähigkeit (kein Passiv darauf)
     private long tick;
-    private UUID wegpunkt;          // wer gerade das Totenkopf-Symbol trägt
+    /** wer gerade welches Symbol in der Locator-Bar trägt (Totenkopf, blutende Krone, Totenkopf mit Krone) */
+    private final Map<UUID, String> wegpunkte = new HashMap<>();
+    private static final String GLOW_TEAM = "kw_hammer_rot";
+    private UUID glowend;           // Träger des Götterhammers (rot leuchtend)
 
     private final NamespacedKey kHerzen, kRageRuestung, kRageTempo, kRageReichweite, kBruch, kAbsorb;
 
@@ -204,24 +207,47 @@ public final class WaffenListener implements Listener {
             if (hatHerzen) mod(p, Attribute.MAX_HEALTH, kHerzen, 2.0 * w.herzen, AttributeModifier.Operation.ADD_NUMBER);
             else unmod(p, Attribute.MAX_HEALTH, kHerzen);
         }
-        // Totenkopf in der Locator-Bar
-        UUID soll = halter != null && w.aktiv(halter) ? halter.getUniqueId() : null;
-        if (!java.util.Objects.equals(soll, wegpunkt)) {
-            if (wegpunkt != null) {
-                Player alt = Bukkit.getPlayer(wegpunkt);
-                if (alt != null) {
-                    konsole("waypoint modify " + alt.getName() + " style reset");
-                    konsole("waypoint modify " + alt.getName() + " color reset");
-                }
-            }
-            if (halter != null && soll != null) {
-                konsole("waypoint modify " + halter.getName() + " style set kuby:totenkopf");
-                konsole("waypoint modify " + halter.getName() + " color hex FFFFFF");
-            }
-            wegpunkt = soll;
+        Player hammer = null, kraft = null;
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (w.hat(p, Typ.HAMMER)) hammer = p;
+            if (w.hat(p, Typ.KRAFTSCHWERT)) kraft = p;
         }
-        // Lichtstrahl alle 10 Minuten
-        if (halter != null && w.aktiv(halter) && tick % 1200 == 0) lichtstrahl(halter);
+        // Symbole in der Locator-Bar (Luca 20.12.): Drachenklinge = Totenkopf, Götterhammer = blutende Krone,
+        // Kraftschwert = roter Totenkopf mit Krone. Trägt einer mehrere, zählt die Klinge vor dem Schwert vor dem Hammer.
+        Map<UUID, String> soll = new HashMap<>();
+        if (hammer != null && w.aktiv(hammer)) soll.put(hammer.getUniqueId(), "kuby:krone_blut");
+        if (kraft != null && w.aktiv(kraft)) soll.put(kraft.getUniqueId(), "kuby:totenkopf_krone");
+        if (halter != null && w.aktiv(halter)) soll.put(halter.getUniqueId(), "kuby:totenkopf");
+        for (var it = wegpunkte.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            if (e.getValue().equals(soll.get(e.getKey()))) continue;
+            Player alt = Bukkit.getPlayer(e.getKey());
+            if (alt != null && !soll.containsKey(e.getKey())) {
+                konsole("waypoint modify " + alt.getName() + " style reset");
+                konsole("waypoint modify " + alt.getName() + " color reset");
+            }
+            it.remove();
+        }
+        for (var e : soll.entrySet()) {
+            if (wegpunkte.containsKey(e.getKey())) continue;
+            Player p = Bukkit.getPlayer(e.getKey());
+            if (p == null) continue;
+            konsole("waypoint modify " + p.getName() + " style set " + e.getValue());
+            konsole("waypoint modify " + p.getName() + " color hex FFFFFF");
+            wegpunkte.put(e.getKey(), e.getValue());
+        }
+        // Götterhammer: der Träger leuchtet rot (Farbe über ein Team auf dem Scoreboard jedes Zuschauers)
+        UUID glowSoll = hammer != null && w.aktiv(hammer) ? hammer.getUniqueId() : null;
+        if (!java.util.Objects.equals(glowSoll, glowend) && glowend != null) {
+            Player alt = Bukkit.getPlayer(glowend);
+            if (alt != null) alt.setGlowing(false);
+        }
+        glowend = glowSoll;
+        if (hammer != null && glowSoll != null) hammer.setGlowing(true);
+        glowTeams(glowSoll == null ? null : hammer.getName());
+        // Lichtstrahl alle 10 Minuten: Drachenklinge golden, Kraftschwert rot (5 Minuten versetzt)
+        if (halter != null && w.aktiv(halter) && tick % 1200 == 0) lichtstrahl(halter, false);
+        if (kraft != null && w.aktiv(kraft) && tick % 1200 == 600) lichtstrahl(kraft, true);
         // Anzeige und Passiv je Spieler
         if (tick % 2 == 0) {
             for (Player p : Bukkit.getOnlinePlayers()) {
@@ -267,11 +293,33 @@ public final class WaffenListener implements Listener {
 
     // ---------- Lichtstrahl ----------
 
-    private void lichtstrahl(Player p) {
+    private void glowTeams(String name) {
+        Set<org.bukkit.scoreboard.Scoreboard> boards = new HashSet<>();
+        boards.add(Bukkit.getScoreboardManager().getMainScoreboard());
+        for (Player o : Bukkit.getOnlinePlayers()) boards.add(o.getScoreboard());
+        for (var sb : boards) {
+            org.bukkit.scoreboard.Team t = sb.getTeam(GLOW_TEAM);
+            if (name == null) {
+                if (t != null) t.unregister();
+                continue;
+            }
+            if (t == null) {
+                t = sb.registerNewTeam(GLOW_TEAM);
+                t.color(net.kyori.adventure.text.format.NamedTextColor.RED);
+            }
+            for (String e : new ArrayList<>(t.getEntries())) if (!e.equals(name)) t.removeEntry(e);
+            if (!t.hasEntry(name)) t.addEntry(name);
+        }
+    }
+
+    private void lichtstrahl(Player p, boolean rot) {
+        org.bukkit.Color farbe = rot ? WaffenFx.ROT : WaffenFx.GOLD;
+        org.bukkit.Color hell = rot ? WaffenFx.HELLROT : WaffenFx.HELLGOLD;
         Location mitte = p.getLocation().clone();
         mitte.setY(Math.floor(mitte.getY()) + 0.05);
+        String titel = rot ? "<#FF3A3A><b>KRAFTSCHWERT</b>" : "<#FFC83A><b>DRACHENKLINGE</b>";
         for (Player o : Bukkit.getOnlinePlayers())
-            if (w.aktiv(o)) Msg.send(o, "<#FFC83A><b>DRACHENKLINGE</b> <dark_gray>▶ <gray>Ein Lichtstrahl verrät <white>"
+            if (w.aktiv(o)) Msg.send(o, titel + " <dark_gray>▶ <gray>Ein Lichtstrahl verrät <white>"
                     + p.getName() + "</white> bei <white>X " + mitte.getBlockX() + " / Z " + mitte.getBlockZ() + "</white>!");
         new BukkitRunnable() {
             int t = 0;
@@ -280,13 +328,13 @@ public final class WaffenListener implements Listener {
             public void run() {
                 if (t < 50) {                     // Zirkel wächst auf 3,5 Blöcke
                     double r = 3.5 * t / 50.0;
-                    WaffenFx.ring(mitte, r, WaffenFx.GOLD, 1.4f, 18 + (int) (r * 14));
-                    WaffenFx.ring(mitte, r * 0.62, WaffenFx.HELLGOLD, 1.0f, 10 + (int) (r * 8));
+                    WaffenFx.ring(mitte, r, farbe, 1.4f, 18 + (int) (r * 14));
+                    WaffenFx.ring(mitte, r * 0.62, hell, 1.0f, 10 + (int) (r * 8));
                     if (r > 1) runen(mitte, r, t);
                     if (t % 10 == 0) ton(mitte, Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1.2f, 0.6f + t / 100f);
                 } else if (t < 66) {              // sammelt sich unter dem Spieler
                     double r = 3.5 * (1 - (t - 50) / 16.0);
-                    WaffenFx.ring(mitte, r, WaffenFx.GOLD, 1.6f, 30);
+                    WaffenFx.ring(mitte, r, farbe, 1.6f, 30);
                     WaffenFx.p(mitte.clone().add(0, 0.2, 0), Particle.END_ROD, 3, 0.3, 0.02);
                     if (t == 60) ton(mitte, Sound.BLOCK_BEACON_POWER_SELECT, 2f, 0.7f);
                 } else if (t < 106) {             // riesiger Lichtstrahl
@@ -298,8 +346,8 @@ public final class WaffenListener implements Listener {
                     }
                     for (double y = 0; y < 90; y += 0.8) {
                         Location q = mitte.clone().add(0, y, 0);
-                        WaffenFx.dust(q, WaffenFx.GOLD, 3.2f, 1, 0.25);
-                        if (((int) y) % 3 == 0) WaffenFx.dust(q, WaffenFx.HELLGOLD, 2.4f, 1, 0.1);
+                        WaffenFx.dust(q, farbe, 3.2f, 1, 0.25);
+                        if (((int) y) % 3 == 0) WaffenFx.dust(q, hell, 2.4f, 1, 0.1);
                     }
                     WaffenFx.p(mitte.clone().add(0, 1, 0), Particle.END_ROD, 6, 0.6, 0.15);
                 } else {
@@ -890,10 +938,13 @@ public final class WaffenListener implements Listener {
         unmod(p, Attribute.MAX_ABSORPTION, kAbsorb);
         sneakStart.remove(p.getUniqueId());
         ultBis.remove(p.getUniqueId());
-        if (p.getUniqueId().equals(wegpunkt)) {
+        if (wegpunkte.remove(p.getUniqueId()) != null) {
             konsole("waypoint modify " + p.getName() + " style reset");
             konsole("waypoint modify " + p.getName() + " color reset");
-            wegpunkt = null;
+        }
+        if (p.getUniqueId().equals(glowend)) {
+            p.setGlowing(false);
+            glowend = null;
         }
     }
 
@@ -953,7 +1004,9 @@ public final class WaffenListener implements Listener {
             if (rage.contains(p.getUniqueId())) rageEnde(p);
             unmod(p, Attribute.MAX_HEALTH, kHerzen);
             unmod(p, Attribute.MAX_ABSORPTION, kAbsorb);
+            if (p.getUniqueId().equals(glowend)) p.setGlowing(false);
         }
+        glowTeams(null);
         w.save();
     }
 
