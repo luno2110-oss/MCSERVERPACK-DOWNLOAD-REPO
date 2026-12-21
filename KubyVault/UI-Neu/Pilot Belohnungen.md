@@ -37,5 +37,11 @@ keine kleinere Auflösung, Spiellogik und Werte bleiben, nur auf einer getrennte
 
 ## Stand
 - 21.12.2026: eingebaut auf `ui2-belohnungen`, Bilder je GUI-Größe für Lucas Vergleich mit der Vorschau.
+- Ergebnis Testlauf (UI2-Skalen, echter Client 1.21.11, 1920 × 1080): GUI 3 deckt sich zu 99,66 % mit
+  `refs/Belohnungen.png` (Toleranz 12, nur leichte Tönung durch den Dialog); einzige echte Abweichung „Meine Bugs (1)“
+  gegen „Meine Bugs“ (Testdaten). GUI 2 passt ganz ins Fenster. GUI 4 = Auto bei 1080 Zeilen: unten abgeschnitten,
+  Bildlaufleiste. GUI 4 bei 2560 × 1440 passt ganz. Selbsttest mit Zweig-Code: 629 Dialoge, 0 Fehler, LAYOUT 0.
+- Nebenbefund (alt, nicht durch UI 2.0): die Bildlaufleiste der Dialoge erscheint in 1.21.11 lila-schwarz (fehlende
+  Textur), siehe `minecraft/textures/gui/sprites/widget/scroller*.png`.
 - Noch offen: Sichtprüfung durch Luca, Klicks im Spiel von Hand, englische Texte, Zustand nach Auszahlung,
   Juwelen 0 / 1.234.567. Erst danach Merge nach `main` und Verfahren auf weitere Menüs übertragen.
