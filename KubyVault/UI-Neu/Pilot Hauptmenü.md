@@ -1,0 +1,50 @@
+# Pilot: Hauptmenü SMP (UI 2.0)
+Zurück: [[UI-Neu Start]] · Vorgänger: [[Pilot Belohnungen]] · Ablauf: [[Archiv-Import-Plan]]
+
+Zweites Menü aus dem ChatGPT-Archiv: `Kuby-Menu-Test.zip` (22.12.2026), das Hauptmenü `/menu` im **SMP**.
+Vorgabe: eigener Testzweig auf dem echten Stand (mit Goldecken und goldenem Scrollbalken), `main`, „latest“ und der
+Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, Inhalt dynamisch aus `MainScreen.View`.
+
+## Wo es liegt
+- Zweig **`ui2-menu`** (noch nicht in `main`). Luca testet auf dem lokalen Testserver, Merge erst nach seinem „passt“.
+- Code: `gui/MenuPanel.java` (Aufbau), `ui/MenuArt.java` (erzeugt: Codepunkte, Größen, Vorschub und sichtbare Zeilen
+  je Teil), `ui/Canvas.java` (+ `ui2Frame`, `ui2Art`, `auroraHit` mit Höhe), `gui/MainScreen.open` nimmt es im SMP mit
+  Pack (andere Modi und ohne Pack wie bisher).
+- Pack: `tools/assets/ui2/menu/assets/` (54 Bilder Byte für Byte aus dem Archiv), eingebaut von
+  `tools/build_ui2_menu.py` (läuft nach `build_aurora` in `build_headline.main()`): Flächen ab U+F500 in `k/b0..b53`,
+  Symbole und Kachelbilder ab U+EB00 in `k/h0..h8`, Texturen unter `k/ui2menu/`. Die Schrift ist die der
+  Belohnungs-Seite (gleiche `type0..7.png`, alle 760 Zeichen-Maße geprüft).
+- Vergleich: `tools/assets/ui2/menu/layouts` und `refs` (8 Zustände) aus dem Archiv, `Check.java` für Client-Bilder
+  (`java Check.java <Zustand> client.png diff.png [x y Toleranz]`).
+- Testen im Spiel: `/menu` im SMP (echte Einträge) oder `/kubytest menu2 <Spieler> [Zustand]` mit den Testdaten
+  (JustKuby, 1.987.906.976 Coins, 912 Juwelen); Klicks landen dort als „[UI2-Menü] Klick …“ im Server-Log.
+  Zustände: SMP, Alltag, Fortschritt, Alltag-Null, Alltag-Lang, Alltag-OhneHinweis, Alltag-11-Seite1, Alltag-11-Seite2.
+- Selbsttest: „Hauptmenü UI2 …“ (8 Zustände sowie 0/1/5/6/12 Einträge mit langen Namen und riesigen Beträgen).
+  Server-Test lässt sich per Hand auf einem `ui2-*`-Zweig starten und nimmt dann das Plugin aus dessen Build.
+
+## Regeln aus dem Archiv (umgesetzt)
+- Raster 5 Spalten, höchstens 10 Karten je Seite; über 5 Einträge zwei Reihen, die obere bekommt den zusätzlichen.
+  Karten-Klickfläche 66 × 63, Abstand 69, erste Spalte `9 + (5 − n) · 69 / 2`, Reihen bei y 108 und 180.
+- Reiter: drei gleich breite Flächen (114, mit Blättern 94), Hinweis-Punkt auf inaktiven Reitern, deren Einträge
+  einen Hinweis haben; im offenen Reiter sitzt der Hinweis auf der Karte. Reiterwechsel springt auf Seite 1.
+- Beträge rechtsbündig bis x = 321 (74 breit): FIGURE, dann COMPACT, SMALL, sonst Kurzform mit Tooltip.
+- Tasten (Schnellzugriff y 54, Fußleiste y 249): Bild und Text als Gruppe mittig, Abstand 3, wenn knapp 1, sonst
+  schmalere Schrift (Enderchest: Abstand 1; Einstellungen: COMPACT mit Abstand 1).
+- Klickflächen 27 bzw. 63 hoch = 3 bzw. 7 Dialogzeilen aus Leerzeichen, ganz vorn in ihrer Zeile; die Grafiken selbst
+  haben keine eigenen Klickziele (sonst entstünden Ziele neben den Knöpfen).
+
+## Technische Einschränkungen
+1. Wie bei [[Pilot Belohnungen]]: 360 breit (andere Menüs 390), dreifache Dichte nur bei GUI 3/6 pixelgenau, 288 hoch
+   (bei GUI 4 und 1080 Zeilen mit Bildlaufleiste), Zeichenvorrat der Archiv-Schrift, Dialog-Rahmen vom Client.
+2. **Zeilen-Zuordnung:** Große Flächen dürfen höchstens 53 px über ihrer Zeile liegen. Die goldene Marke unter dem
+   aktiven Reiter und die Karten berühren sich nur über durchsichtige Ränder; mit dem ganzen Rechteck als Maß rutschten
+   die Karten zu früh und der Rahmen lag darüber. Darum zählt je Teil nur der sichtbare Bereich (`MenuArt.top/bot`).
+3. Einträge ohne eigenes Archiv-Bild (neue Addon-Einträge) zeigen das alte Kuby-Icon auf der Karte, bis es ein Bild gibt.
+4. Englisch: Titel aus `titel_en_*`, Texte über die Übersetzung; „Glücksrad“ hat noch keine englische Vorlage.
+
+## Stand
+- 22.12.2026: eingebaut auf `ui2-menu` (Commit 414c0ae5). Lokal mit eigenem 3-fach-Renderer geprüft: alle 8
+  Referenzbilder ohne Abweichung bei Toleranz 2 (bei Toleranz 1 bleiben 19 Pixel im Blätter-Feld: Rundung beim
+  Überblenden zweier halbdurchsichtiger Teile), alle 157 Klickflächen gleich. Wartet auf Lucas Test.
+
+Verwandt: [[Lektionen]] · [[Vorlieben]]

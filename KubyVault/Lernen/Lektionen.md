@@ -166,3 +166,9 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 
 - 21.12.2026 (UI 2.0): ChatGPT-Archive bauen auf ChatGPTs eigenem Teststand („Kuby UI 1.5“) auf, der Klassen hat, die es bei uns nicht gibt (`KubyType`, `FrameSpec`, `KubyLayout`). Nur das übernehmen, was das Menü wirklich braucht; fehlende Klassen aus dem Test-Jar nachbauen und gegen das Original prüfen (javap + Vergleichsprogramm). Fertige Pack-Teile Byte für Byte übernehmen (`tools/build_aurora.py`), nicht neu rechnen. Test auf Zweig `ui2-*`, damit „latest“ und der Live-Server unberührt bleiben.
 - 21.12.2026 – **9-Slice-Sprites brauchen eine Mitte:** `left + right < width` und `top + bottom < height`, sonst lehnt der Client (1.21.11) die mcmeta ab und zeichnet lila-schwarz („no horizontal center slice“). Der Scrollbalken war so seit v2.07 kaputt. Bei Grafikfehlern im Spiel zuerst das Client-Log (`client_*.log` der CI-Bilder) nach „Unable to parse metadata“ durchsuchen. Ränder lassen sich je Seite angeben (`{"left":2,"top":3,"right":2,"bottom":5}`).
+- 22.12.2026 (UI 2.0 Hauptmenü) – **Zeilen-Zuordnung mit sichtbaren Rändern rechnen:** Große Grafiken mit
+  durchsichtigem Rand (Schatten der Karten, Marke unter dem Reiter) überdecken sich als Rechteck, obwohl sich kein
+  sichtbarer Pixel berührt. Dann schiebt `assignLines` die Karte eine Zeile früher, der Rahmen darunter kann nicht
+  folgen (höchstens 53 px Verschiebung) und liegt am Ende über der Karte. Lösung: je Teil nur die sichtbaren Zeilen als
+  `top/bottom` angeben (aus dem Bild berechnet, `MenuArt`). Prüfen lässt sich so etwas lokal ohne Client: Canvas als
+  JSON ausgeben und in 3-facher Dichte nachzeichnen, dann Pixel für Pixel gegen das Referenzbild vergleichen.
