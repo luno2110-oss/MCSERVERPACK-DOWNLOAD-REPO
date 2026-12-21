@@ -116,6 +116,45 @@ public final class SmpAdminScreens {
                 + t.alive().size() + " im Turnier", top, rows.subList(0, Math.min(rows.size(), 16)), 0, 1, null, null, this::back, null));
     }
 
+    /** Seelenbogen III einstellen (Luca 21.12.2026): Tempo, Schaden, Reichweite. */
+    public void seelenbogen(Player p) {
+        if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO, 52);
+        if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN, 14);
+        if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE, 150);
+        if (k() == null || !plugin.uiPack().active(p)) {
+            Msg.send(p, "<gray>Seelenbogen III: Tempo <white>" + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO)
+                    + "</white> Blöcke/s, Schaden <white>" + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN)
+                    + "</white>, Reichweite <white>" + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE)
+                    + "</white> Blöcke. Zum Ändern das Kuby-Pack aktivieren.");
+            return;
+        }
+        List<Row> rows = new ArrayList<>();
+        rows.add(k().numberRow(p, Material.FEATHER, "Tempo", "Blöcke pro Sekunde (Elytra mit Raketen etwa 33)",
+                de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO, 10, 120, this::seelenbogen));
+        rows.add(k().numberRow(p, Material.NETHERITE_SWORD, "Schaden", "Lebenspunkte je Treffer, 2 = 1 Herz",
+                de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN, 0, 100, this::seelenbogen));
+        rows.add(k().numberRow(p, Material.SPYGLASS, "Reichweite", "Blöcke für Lock-on und Geschoss",
+                de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE, 20, 300, this::seelenbogen));
+        List<Btn> top = new ArrayList<>();
+        top.add(new Btn("Standard", false, pl -> k().confirm(pl, "Standardwerte", "Tempo 52, Schaden 14, Reichweite 150.", "Zurücksetzen", q -> {
+            plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO, 52);
+            plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN, 14);
+            plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE, 150);
+            plugin.saveConfig();
+            Sfx.play(plugin, q, Sfx.Kind.SUCCESS);
+            seelenbogen(q);
+        }, this::seelenbogen), "Auf die Standardwerte zurücksetzen"));
+        top.add(new Btn("Test: schießen", true, pl -> {
+            de.kuby.kubyplugins.ui.UiDialog.close(pl);
+            if (de.kuby.kubysmp.boss.SeelenBogen.get() != null) de.kuby.kubysmp.boss.SeelenBogen.get().testAbschiessen(pl);
+        }, "Auf ein kreisendes Testziel schießen"));
+        top.add(new Btn("Test: Ziel sein", false, pl -> {
+            de.kuby.kubyplugins.ui.UiDialog.close(pl);
+            if (de.kuby.kubysmp.boss.SeelenBogen.get() != null) de.kuby.kubysmp.boss.SeelenBogen.get().testZiel(pl);
+        }, "Selbst beschossen werden (Elytra, kein Schaden)"));
+        k().show(p, new Page(KitData.Icon.STAR, "Seelenbogen III", "Gilt sofort für jeden neuen Schuss", top, rows, 0, 1, null, null, this::back, null));
+    }
+
     private void result(Player p, String error) {
         Sfx.play(plugin, p, error == null ? Sfx.Kind.SUCCESS : Sfx.Kind.ERROR);
         if (error != null) Msg.send(p, "<red>" + error);

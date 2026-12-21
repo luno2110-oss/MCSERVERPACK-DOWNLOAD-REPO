@@ -29,6 +29,7 @@ versionen:
         admin: true
         punkte:
           - "/boss raketentest abschiessen oder ziel"
+          - "Kadmin › Seelenbogen: Tempo, Schaden, Reichweite"
   - id: "2026-12-21b"
     datum: "21.12.2026"
     titel: "Enderschwert und Flares"

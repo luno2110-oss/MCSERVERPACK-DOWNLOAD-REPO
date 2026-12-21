@@ -65,7 +65,27 @@ public final class SeelenBogen implements Listener {
         this.plugin = plugin;
         this.hero = hero;
         this.keyElytra = new NamespacedKey(plugin, "hero_elytra");
+        // Seelenbogen III im Kadmin einstellbar (Luca 21.12.2026), Werte in der KubyCore-config
+        core.getConfig().addDefault(CFG_TEMPO, 52L);
+        core.getConfig().addDefault(CFG_SCHADEN, 14L);
+        core.getConfig().addDefault(CFG_WEITE, 150L);
         starteLock();
+    }
+
+    public static final String CFG_TEMPO = "seelenbogen.stufe3.tempo", CFG_SCHADEN = "seelenbogen.stufe3.schaden",
+            CFG_WEITE = "seelenbogen.stufe3.reichweite";
+
+    /** Tempo in Blöcken pro Tick. */
+    private double tempo3() {
+        return Math.max(10, Math.min(120, core.getConfig().getLong(CFG_TEMPO, 52))) / 20.0;
+    }
+
+    private double schaden3() {
+        return Math.max(0, Math.min(100, core.getConfig().getLong(CFG_SCHADEN, 14)));
+    }
+
+    private double weite3() {
+        return Math.max(20, Math.min(300, core.getConfig().getLong(CFG_WEITE, 150)));
     }
 
     private boolean aktiv(Player p) {
@@ -197,12 +217,12 @@ public final class SeelenBogen implements Listener {
                     reichweite = 36;
                     leben = 70;
                 }
-                case 3 -> {
-                    tempo = 2.6;            // Luca 21.12.2026: ein wenig langsamer (vorher 3,0)
+                case 3 -> {                 // Werte im Kadmin einstellbar (Standard 52 Blöcke/s, 14 Schaden, 150 Blöcke)
+                    tempo = tempo3();
                     lenk = 0.4;
-                    schaden = 14 * kraft;
-                    reichweite = 150;       // Luca 21.12.2026: 150 Blöcke (vorher 72)
-                    leben = 140;
+                    schaden = schaden3() * kraft;
+                    reichweite = weite3();
+                    leben = (int) Math.max(90, reichweite / tempo * 1.6 + 20);
                 }
                 default -> {
                     tempo = 0.95 * (0.6 + kraft * 0.4);
@@ -621,7 +641,7 @@ public final class SeelenBogen implements Listener {
     // Geschoss genau dieses Ziel, ohne Lock fliegt es geradeaus. Das Ziel hört schon beim Aufschalten die Warnung.
 
     static final int LOCK_TICKS = 30;
-    private static final double LOCK_WEITE = 150, LOCK_WINKEL = Math.toRadians(5), HALTE_WINKEL = Math.toRadians(11);
+    private static final double LOCK_WINKEL = Math.toRadians(5), HALTE_WINKEL = Math.toRadians(11);
     private static SeelenBogen instanz;
     private final java.util.Map<UUID, Lock> locks = new java.util.HashMap<>();
     private final Set<UUID> testZiele = new HashSet<>();
@@ -670,7 +690,7 @@ public final class SeelenBogen implements Listener {
             l.ohneBogen = 0;
             Entity aktuell = l.ziel == null ? null : plugin.getServer().getEntity(l.ziel);
             boolean halten = aktuell != null && lockZiel(p, aktuell) && aktuell.getWorld().equals(p.getWorld())
-                    && aktuell.getLocation().distanceSquared(p.getLocation()) < LOCK_WEITE * LOCK_WEITE
+                    && aktuell.getLocation().distanceSquared(p.getLocation()) < weite3() * weite3()
                     && winkel(p, aktuell) < HALTE_WINKEL && sicht(p, aktuell);
             if (halten) {
                 l.verloren = 0;
@@ -683,7 +703,7 @@ public final class SeelenBogen implements Listener {
                 // neues Ziel in der Bildmitte suchen
                 Entity best = null;
                 double bw = LOCK_WINKEL;
-                for (Entity e : p.getNearbyEntities(LOCK_WEITE, LOCK_WEITE, LOCK_WEITE)) {
+                for (Entity e : p.getNearbyEntities(weite3(), weite3(), weite3())) {
                     if (!lockZiel(p, e)) continue;
                     double w = winkel(p, e);
                     if (w < bw && sicht(p, e)) {
