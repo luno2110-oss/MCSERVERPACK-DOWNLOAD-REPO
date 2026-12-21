@@ -42,9 +42,11 @@ Luca: „das Casino soll es auch in SMP geben. Es soll kein Survival Only ding b
 teilen sich nicht. aber nur konten.“ Also: Casino im SMP spielbar, **Chip-Konten je Modus getrennt** (Survival und SMP
 teilen sich kein Konto), alles andere (Tische, Regeln, Einstellungen) gemeinsam. Siehe [[Casino]].
 
-## Am Spawn keine Items droppen (13.12.2026, später)
+## ~~Am Spawn keine Items droppen~~ (umgesetzt 21.12.2026, Luca prüft im Spiel)
 Luca: „ich möchte nicht das man als normaler spieler Items am Spawn Dropen kann. aber das soll etwas für später
-sein“. Normale Spieler dürfen am Spawn nichts fallen lassen (Team schon).
+sein“. Normale Spieler dürfen am Spawn nichts fallen lassen (Team schon). Umgesetzt in `listener/SpawnWorldListener.java`: Q-Drops gesperrt in
+Spawnwelten, Lobby und im Radius `spawn.drop-radius` (Standard 40, 0 = aus, Kadmin › Einstellungen › Kampf) um den
+Spawn jedes Modus; `kuby.admin` und `kuby.staff` ausgenommen. Beim Tod fallen Items weiter.
 
 ## Kisten-Menü
 Ein **komplettes Admin-Menü für jede Kiste**, in dem sich *alles* anpassen lässt:

@@ -37,6 +37,33 @@ public final class SpawnWorldListener implements Listener {
 
     public SpawnWorldListener(KubyPlugins plugin) {
         this.plugin = plugin;
+        plugin.getConfig().addDefault(DROP_RADIUS, 40);
+    }
+
+    /** Radius um den Spawn jedes Modus, in dem normale Spieler nichts fallen lassen dürfen (Luca 13.12.). */
+    public static final String DROP_RADIUS = "spawn.drop-radius";
+
+    /** Spawnwelt, Lobby oder nah am Spawn eines Modus. */
+    private boolean amSpawn(Location l) {
+        if (l == null || l.getWorld() == null) return false;
+        if (spawn(l.getWorld()) || plugin.modes().isHub(l.getWorld())) return true;
+        int r = plugin.getConfig().getInt(DROP_RADIUS, 40);
+        if (r <= 0) return false;
+        for (String m : new String[]{de.kuby.kubyplugins.service.ModeService.SURVIVAL,
+                de.kuby.kubyplugins.service.ModeService.SMP, de.kuby.kubyplugins.service.ModeService.SKYBLOCK}) {
+            Location s = plugin.modes().spawnOf(m);
+            if (s != null && s.getWorld() == l.getWorld() && s.distanceSquared(l) <= (double) r * r) return true;
+        }
+        return false;
+    }
+
+    @EventHandler(ignoreCancelled = true, priority = EventPriority.LOW)
+    public void onDrop(org.bukkit.event.player.PlayerDropItemEvent e) {
+        Player p = e.getPlayer();
+        if (p.hasPermission("kuby.admin") || p.hasPermission("kuby.staff")) return;
+        if (!amSpawn(p.getLocation())) return;
+        e.setCancelled(true);
+        p.sendActionBar(de.kuby.kubyplugins.util.Msg.parse("<red>Am Spawn kannst du nichts fallen lassen."));
     }
 
     private boolean spawn(World w) {
