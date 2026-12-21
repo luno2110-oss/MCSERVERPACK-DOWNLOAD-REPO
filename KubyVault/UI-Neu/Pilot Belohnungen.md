@@ -44,5 +44,13 @@ keine kleinere Auflösung, Spiellogik und Werte bleiben, nur auf einer getrennte
 - Nebenbefund (alt, nicht durch UI 2.0): die Bildlaufleiste der Dialoge erschien in 1.21.11 lila-schwarz (fehlende
   Textur). Ursache im Client-Log: „Nine-sliced texture has no horizontal center slice: 3 + 3 >= 6“ für
   `widget/scroller`. Am 21.12. behoben (Ränder je Seite 2/3/2/5 in `tools/build_scroller.py`), auf `main` und im Zweig.
+- 21.12.2026 (spät): Archiv „Kuby-UI2-Goldecken“ eingebaut. Nur `k/aurora/landscape.png` neu: die vier goldenen
+  Beschläge sind eine geschlossene Treppe, außerhalb der Stufen transparent (je Ecke 240 px, Rest deckend), die
+  blauen Schienen reichen bis an die Beschläge. Texte, Icons, Klickflächen und Schriften unverändert. Nachbau:
+  `tools/assets/ui2/belohnungen/goldecken/` (`java de/kuby/kubyplugins/ui/AuroraFrame.java original.png
+  aurora_corner.png neu.png`, prüft die Quelle per SHA-256), Ergebnis bytegleich mit dem Archiv. UI2-Skalen macht
+  dazu Bilder vor dunklem Stein (Steinkasten um die Kamera, Umgebung per `clone` gesichert) und bei GUI 4/Auto
+  ganz nach unten gescrollt (`xdotool`). Lokaler Testserver: Ordner `Dokumente\Kuby-Testserver` auf Lucas PC
+  (nicht im Repo, `Start.bat`, `pack-url: auto`; nur KubyCore).
 - Noch offen: Sichtprüfung durch Luca, Klicks im Spiel von Hand, englische Texte, Zustand nach Auszahlung,
   Juwelen 0 / 1.234.567. Erst danach Merge nach `main` und Verfahren auf weitere Menüs übertragen.
