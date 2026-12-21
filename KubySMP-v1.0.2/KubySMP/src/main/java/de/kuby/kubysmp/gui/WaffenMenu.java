@@ -9,7 +9,6 @@ import de.kuby.kubyplugins.ui.KitData;
 import de.kuby.kubyplugins.util.Msg;
 import de.kuby.kubyplugins.util.Sfx;
 import de.kuby.kubysmp.boss.HeroItems;
-import de.kuby.kubysmp.boss.PulsivBoost;
 import de.kuby.kubysmp.boss.SeelenBogen;
 import de.kuby.kubysmp.waffen.Waffen;
 import net.kyori.adventure.text.format.TextColor;
@@ -29,7 +28,7 @@ import java.util.function.Supplier;
  * Kadmin „Custom Waffen“ (Luca 21.12.2026): alle eigenen Waffen und Ausrüstungsteile auf einen Blick, mit „Geben“ an
  * dich selbst oder einen gewählten Spieler (landet in der Abholbox, wenn das Inventar voll ist). Die vier legendären
  * Waffen gibt es nur einmal: Geben fragt nach, weil das bisherige Stück dann wirkungslos wird. Alles andere sind
- * Test-Exemplare, die nicht mitzählen (Seelenbögen, Streitkolben, FE-15).
+ * Test-Exemplare, die nicht mitzählen (Seelenbögen, Streitkolben).
  */
 public final class WaffenMenu {
 
@@ -76,15 +75,9 @@ public final class WaffenMenu {
         if (core.weapons() != null)
             l.add(new Eintrag(Material.NETHERITE_SWORD, "Heiliges Schwert", GOLD, "Sternenschlag, +50 % gegen Untote", "Item",
                     () -> core.weapons().holySword(), null));
-        l.add(new Eintrag(Material.ELYTRA, "FE-15 Elytra", RED, "Flares + Pulsive Boost, 22 Flares, 5 Raketen", "Test",
-                () -> PulsivBoost.fe15(0), null));
-        l.add(new Eintrag(Material.FIREWORK_ROCKET, "Heronite-Raketen ×3", CYAN, "Pulsive Boost: ein Überschall-Stoß", "Item",
-                () -> PulsivBoost.rakete(3), null));
         l.add(new Eintrag(Material.ENCHANTED_BOOK, "Buch: Flares", ORANGE, "Elytra lenkt Seelenbogen-III-Geschosse ab", "Item",
                 SeelenBogen::flaresBuch, null));
-        l.add(new Eintrag(Material.ENCHANTED_BOOK, "Buch: Pulsive Boost", PURPLE, "Elytra-Stoß mit Heronite-Raketen", "Item",
-                PulsivBoost::pulsivBuch, null));
-        l.add(new Eintrag(Material.HEART_OF_THE_SEA, "Spectrical Orb", PURPLE, "Zutat für Seelenpfeile, Stufe 3, Raketen", "Item",
+        l.add(new Eintrag(Material.HEART_OF_THE_SEA, "Spectrical Orb", PURPLE, "Zutat für Seelenpfeile und Stufe 3", "Item",
                 hero::orb, null));
         l.add(new Eintrag(Material.ECHO_SHARD, "Hero Ingots ×5", CYAN, "Zutat für Stab, Vorlage, Stufe 2", "Item", () -> hero.barren(5), null));
         return l;
@@ -140,8 +133,7 @@ public final class WaffenMenu {
         top.add(new Btn("Wer hat was?", false, pl -> {
             de.kuby.kubyplugins.ui.UiDialog.close(pl);
             pl.performCommand("waffe info");
-            pl.performCommand("boss fe15 info");
-        }, "Träger der Drachenklinge und vergebene FE-15 im Chat"));
+        }, "Träger der Drachenklinge im Chat"));
         k().show(p, new Page(KitData.Icon.NETHERITE_SWORD, "Custom Waffen", alle.size() + " Waffen und Teile · Geben an "
                 + (selbst ? "dich" : ziel.getName()), top, rows, s, seiten,
                 s > 0 ? pl -> open(pl, s - 1) : null, s < seiten - 1 ? pl -> open(pl, s + 1) : null,

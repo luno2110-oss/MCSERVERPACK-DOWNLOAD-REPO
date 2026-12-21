@@ -275,8 +275,28 @@ public final class SeelenBogen implements Listener {
          * Überschallknall: Schockwelle als Ring quer zur Flugrichtung, Dampfkegel nach hinten, Knall weit hörbar.
          */
         private void ueberschall() {
-            if (pos.getWorld() == null || vel.lengthSquared() < 1e-6) return;
-            schockwelle(plugin, pos.clone(), vel.clone().normalize(), 1.0);
+            World w = pos.getWorld();
+            if (w == null || vel.lengthSquared() < 1e-6) return;
+            Vector vor = vel.clone().normalize();
+            Vector a = Math.abs(vor.getY()) > 0.9 ? new Vector(1, 0, 0) : new Vector(0, 1, 0);
+            Vector q1 = vor.clone().crossProduct(a).normalize(), q2 = vor.clone().crossProduct(q1).normalize();
+            w.spawnParticle(Particle.SONIC_BOOM, pos, 1, 0, 0, 0, 0, null, true);
+            w.spawnParticle(Particle.EXPLOSION, pos, 1, 0, 0, 0, 0, null, true);
+            for (int ring = 0; ring < 3; ring++) {
+                double r = 0.9 + ring * 0.7;
+                Location mitte = pos.clone().subtract(vor.clone().multiply(ring * 0.9));
+                for (int i = 0; i < 28; i++) {
+                    double t = Math.PI * 2 * i / 28;
+                    Vector off = q1.clone().multiply(Math.cos(t) * r).add(q2.clone().multiply(Math.sin(t) * r));
+                    Location at = mitte.clone().add(off);
+                    Vector raus = off.clone().normalize().multiply(0.12);
+                    w.spawnParticle(ring == 0 ? Particle.END_ROD : Particle.CLOUD, at, 0, raus.getX(), raus.getY(), raus.getZ(),
+                            ring == 0 ? 1.4 : 1.0, null, true);
+                }
+            }
+            w.spawnParticle(Particle.DUST, pos, 24, 0.4, 0.4, 0.4, 0, new Particle.DustOptions(VIOLETT, 1.6f), true);
+            w.playSound(pos, Sound.ENTITY_WARDEN_SONIC_BOOM, org.bukkit.SoundCategory.PLAYERS, 2.2f, 1.6f);
+            w.playSound(pos, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST_FAR, org.bukkit.SoundCategory.PLAYERS, 3.0f, 0.6f);
         }
 
         /** Tempo jetzt: Stufe 3 steigt sanft an (erst langsam, zum Ende steil), sonst gleich. */
@@ -562,7 +582,7 @@ public final class SeelenBogen implements Listener {
     }
 
     /**
-     * Überschallknall (Seelenbogen III und Pulsive Boost): Schallwelle, Knall und drei Ringe quer zur Flugrichtung, die
+     * Überschallknall für schnelle Elytra-Flüge (der Seelenbogen III hat seinen eigenen, kleineren in ueberschall()): Schallwelle, Knall und drei Ringe quer zur Flugrichtung, die
      * 9 Ticks lang nach außen wachsen und an der Stelle stehen bleiben. groesse skaliert die Ringe.
      */
     public static void schockwelle(JavaPlugin plugin, Location ort, Vector vor, double groesse) {
@@ -661,11 +681,6 @@ public final class SeelenBogen implements Listener {
             p.sendActionBar(mm.deserialize("<gray>Diese Elytra hat schon Flares."));
             return;
         }
-        if (PulsivBoost.hatPulsiv(ziel)) {
-            p.sendActionBar(mm.deserialize("<red>Nur eins geht: <white>Flares</white> oder <white>Pulsive Boost</white>. Diese Elytra hat Pulsive Boost."));
-            p.playSound(p.getLocation(), Sound.BLOCK_DISPENSER_FAIL, 0.6f, 1.4f);
-            return;
-        }
         ItemMeta m = ziel.getItemMeta();
         m.getPersistentDataContainer().set(KEY_FLARES, PersistentDataType.BYTE, (byte) 1);
         List<net.kyori.adventure.text.Component> lore = m.lore() == null ? new java.util.ArrayList<>() : new java.util.ArrayList<>(m.lore());
@@ -745,9 +760,9 @@ public final class SeelenBogen implements Listener {
         return flaresVorrat.getOrDefault(id, flaresMax(p));
     }
 
-    /** 16 Flares, mit der FE-15 Elytra 22 (Luca 21.12.2026). */
+    /** Flares im Magazin (16). */
     private static int flaresMax(Player p) {
-        return PulsivBoost.istFe15(p.getInventory().getChestplate()) ? PulsivBoost.FE15_FLARES : FLARES_ANZAHL;
+        return FLARES_ANZAHL;
     }
 
     /** Nummer der letzten Flare (jede neue Flare gibt jedem Geschoss einen neuen 7-zu-8-Wurf). */

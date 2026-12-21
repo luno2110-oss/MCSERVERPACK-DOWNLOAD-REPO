@@ -13,49 +13,24 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
-  - id: "2026-12-21p"
+  - id: "2026-12-21q"
     datum: "21.12.2026"
-    titel: "FE-15 Elytra"
+    titel: "Elytra-Überschall"
     abschnitte:
-      - name: "FE-15 Elytra"
-        farbe: rot
-        punkte:
-          - "Flares und Pulsive Boost zusammen"
-          - "22 Flares und 5 Heronite-Raketen"
-          - "Nur 5 Stück auf dem ganzen Server"
-          - "Extrem selten in der Legendären Kiste"
-          - "Später Belohnung für den 2. End-Boss"
-      - name: "Admin"
-        farbe: grau
-        admin: true
-        punkte:
-          - "/boss fe15 <Spieler> · /boss fe15 info"
-          - "Kisten-Gewichte jetzt auch mit Komma"
-          - "Kadmin: Custom Waffen ansehen und geben"
-          - "/waffe menu · Empfänger frei wählbar"
-  - id: "2026-12-21o"
-    datum: "21.12.2026"
-    titel: "Pulsive Boost für die Elytra"
-    abschnitte:
-      - name: "Pulsive Boost"
+      - name: "Elytra"
         farbe: lila
         punkte:
-          - "Neue Elytra-Verzauberung neben Flares"
-          - "Nur eine geht: Flares oder Pulsive Boost"
-          - "Rechtsklick mit Heronite-Rakete im Flug"
-          - "Ein Überschall-Stoß, kein Dauerantrieb"
-          - "1:30 Abklingzeit, höchstens 3 Raketen"
-      - name: "Heronite-Rakete"
-        farbe: tuerkis
-        punkte:
-          - "8 Raketen um einen Spectrical Orb = 3 Stück"
-          - "Buch im XP-Shop und in der Legendären Kiste"
+          - "Schnell genug geflogen: Überschallknall"
+          - "Schallwelle und Ringe wie beim Seelenbogen"
+          - "Dampfspur, solange du so schnell bleibst"
       - name: "Admin"
         farbe: grau
         admin: true
         punkte:
-          - "/boss pulsiv <Spieler> [Anzahl]"
-          - "Werte: pulsiv.* in der config"
+          - "Kadmin: Custom Waffen ansehen und geben"
+          - "/waffe menu · Empfänger frei wählbar"
+          - "Kadmin Seelenbogen: Elytra-Knall ab"
+          - "Kisten-Gewichte jetzt auch mit Komma"
   - id: "2026-12-21n"
     datum: "21.12.2026"
     titel: "Über 1300 Quizfragen"

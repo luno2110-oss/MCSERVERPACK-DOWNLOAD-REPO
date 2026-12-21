@@ -148,8 +148,12 @@ public final class SmpAdminScreens {
                 de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE, 20, 300, this::seelenbogen));
         rows.add(k().numberRow(p, Material.COMPASS, "Abriss-Winkel", "Grad: ist die Kurve zum Ziel schärfer, reißt der Lock ab",
                 de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL, 10, 180, this::seelenbogen));
+        if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.ElytraKnall.CFG_TEMPO)) plugin.getConfig().set(de.kuby.kubysmp.boss.ElytraKnall.CFG_TEMPO, 38);
+        rows.add(k().numberRow(p, Material.ELYTRA, "Elytra: Knall ab", "Blöcke pro Sekunde im Flug (mit Rakete geradeaus etwa 33)",
+                de.kuby.kubysmp.boss.ElytraKnall.CFG_TEMPO, 10, 200, this::seelenbogen));
         List<Btn> top = new ArrayList<>();
-        top.add(new Btn("Standard", false, pl -> k().confirm(pl, "Standardwerte", "Start 12, Anlauf 2 s, Knall ab 28, End-Tempo 52, Schaden 14, Reichweite 150, Abriss-Winkel 60.", "Zurücksetzen", q -> {
+        top.add(new Btn("Standard", false, pl -> k().confirm(pl, "Standardwerte", "Start 12, Anlauf 2 s, Knall ab 28, End-Tempo 52, Schaden 14, Reichweite 150, Abriss-Winkel 60, Elytra-Knall ab 38.", "Zurücksetzen", q -> {
+            plugin.getConfig().set(de.kuby.kubysmp.boss.ElytraKnall.CFG_TEMPO, 38);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_START, 12);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_ANLAUF, 20);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_BOOM, 28);
@@ -169,7 +173,7 @@ public final class SmpAdminScreens {
             de.kuby.kubyplugins.ui.UiDialog.close(pl);
             if (de.kuby.kubysmp.boss.SeelenBogen.get() != null) de.kuby.kubysmp.boss.SeelenBogen.get().testZiel(pl);
         }, "Selbst beschossen werden (Elytra, kein Schaden)"));
-        k().show(p, new Page(KitData.Icon.STAR, "Seelenbogen III", "Gilt sofort für jeden neuen Schuss", top, rows, 0, 1, null, null, this::back, null));
+        k().show(p, new Page(KitData.Icon.STAR, "Seelenbogen III und Elytra", "Gilt sofort", top, rows, 0, 1, null, null, this::back, null));
     }
 
     private void result(Player p, String error) {

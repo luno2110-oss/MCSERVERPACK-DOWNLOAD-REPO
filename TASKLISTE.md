@@ -438,18 +438,25 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Elytra-Überschall** (21.12., Luca): wer mit der Elytra schneller als 38 Blöcke/s fliegt (Rakete geradeaus ≈ 33,
+  also mit Sturzflug), bekommt Knall, Schallwelle und Ringe wie beim Seelenbogen III, dazu eine Dampfspur, solange er
+  so schnell bleibt. Neu knallen erst unter 80 % des Tempos und nach 3 s. Wert im Kadmin unter Seelenbogen
+  („Elytra: Knall ab“, `elytra-knall.tempo`, aus mit `elytra-knall.an: false`). `boss/ElytraKnall.java`.
+- [x] **Seelenbogen III: alter Überschallknall zurück** (21.12., Luca): wieder der Knall aus a241c832 (Ringe aus Endstab-
+  und Wolkenpartikeln, die nach außen fliegen); die große Schockwelle nutzt jetzt nur noch der Elytra-Knall. Die
+  Schwelle bleibt bei 28 Blöcken/s.
+- [x] **Pulsive Boost und FE-15 Elytra wieder entfernt** (21.12., Luca): Bücher, Heronite-Raketen, Rezept, `/boss
+  pulsiv`, `/boss fe15`, XP-Shop- und Kisten-Einträge raus. Flares bleibt. Kisten-Gewichte mit Komma bleiben möglich.
 - [x] **Kadmin: Custom Waffen** (21.12., Luca): Kachel „Custom Waffen“ unter Verwaltung und `/waffe menu`. Listet alle
   eigenen Waffen und Teile (4 legendäre, Herobrines Streitkolben, Seelenbogen I–III, Seelenpfeile, Heiliges Schwert,
-  FE-15, Heronite-Raketen, Flares- und Pulsiv-Buch, Orb, Hero Ingots) mit „Mir geben“. Oben „Für: …“ wählt einen
-  anderen Spieler als Empfänger, „Wer hat was?“ zeigt Drachenklingen-Träger und FE-15-Liste. Die 4 legendären fragen
+  Flares-Buch, Orb, Hero Ingots) mit „Mir geben“. Oben „Für: …“ wählt einen
+  anderen Spieler als Empfänger, „Wer hat was?“ zeigt den Drachenklingen-Träger. Die 4 legendären fragen
   nach (altes Stück wird wirkungslos), der Rest sind Test-Stücke, die nicht mitzählen. `gui/WaffenMenu.java`.
 - [x] **FE-15 Elytra** (21.12., Luca): Elytra mit Flares **und** Pulsive Boost, 22 Flares, 5 Heronite-Raketen (wer sie
   dabei hat), gleiche Abklingzeiten. Nur 5 auf dem Server (Zähler und Liste in `plugins/KubySMP/fe15.yml`, zählt auch
   verlorene). Legendäre Kiste: Gewicht 0.1 (etwa 1 zu 2000, Kisten-Gewichte dürfen jetzt Kommazahlen sein); sind alle 5
   vergeben, gibt es beide Bücher als Ersatz. `/boss fe15 <Spieler> [Grund]`, `/boss fe15 info`, Test-Exemplar
   `/boss herobrine give fe15` (zählt nicht). Bei jeder echten FE-15 eine Server-Nachricht.
-- [ ] **FE-15 als Belohnung für den zweiten End-Boss**: den Boss gibt es noch nicht; beim Bau `PulsivBoost.neueFe15(...)`
-  bzw. `/boss fe15 <Spieler> End-Boss` aufrufen.
 - [x] **Pulsive Boost** (21.12., Luca): zweite Elytra-Verzauberung neben Flares, nur eine von beiden pro Elytra.
   Im Flug Rechtsklick mit einer **Heronite-Rakete** = ein Überschall-Stoß (Schockwelle wie beim Seelenbogen III,
   68 Blöcke/s Anfangstempo, 3 Ticks gehalten, dann freies Gleiten, kein Dauerantrieb). 1:30 Abklingzeit, höchstens 3
