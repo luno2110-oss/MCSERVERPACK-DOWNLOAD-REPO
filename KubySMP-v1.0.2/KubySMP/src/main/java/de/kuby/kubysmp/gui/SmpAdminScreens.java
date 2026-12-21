@@ -124,7 +124,7 @@ public final class SmpAdminScreens {
         if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL, 60);
         if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_START)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_START, 12);
         if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_ANLAUF)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_ANLAUF, 20);
-        if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_BOOM)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_BOOM, 40);
+        if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_BOOM)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_BOOM, 28);
         if (k() == null || !plugin.uiPack().active(p)) {
             Msg.send(p, "<gray>Seelenbogen III: Tempo <white>" + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_START) + " → "
                     + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO)
@@ -149,10 +149,10 @@ public final class SmpAdminScreens {
         rows.add(k().numberRow(p, Material.COMPASS, "Abriss-Winkel", "Grad: ist die Kurve zum Ziel schärfer, reißt der Lock ab",
                 de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL, 10, 180, this::seelenbogen));
         List<Btn> top = new ArrayList<>();
-        top.add(new Btn("Standard", false, pl -> k().confirm(pl, "Standardwerte", "Start 12, Anlauf 2 s, Knall ab 40, End-Tempo 52, Schaden 14, Reichweite 150, Abriss-Winkel 60.", "Zurücksetzen", q -> {
+        top.add(new Btn("Standard", false, pl -> k().confirm(pl, "Standardwerte", "Start 12, Anlauf 2 s, Knall ab 28, End-Tempo 52, Schaden 14, Reichweite 150, Abriss-Winkel 60.", "Zurücksetzen", q -> {
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_START, 12);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_ANLAUF, 20);
-            plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_BOOM, 40);
+            plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_BOOM, 28);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO, 52);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN, 14);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE, 150);

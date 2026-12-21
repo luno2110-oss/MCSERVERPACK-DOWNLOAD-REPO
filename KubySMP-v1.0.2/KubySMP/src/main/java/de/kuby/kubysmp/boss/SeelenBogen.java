@@ -72,18 +72,18 @@ public final class SeelenBogen implements Listener {
         core.getConfig().addDefault(CFG_WINKEL, 60L);
         core.getConfig().addDefault(CFG_START, 12L);
         core.getConfig().addDefault(CFG_ANLAUF, 20L);
-        core.getConfig().addDefault(CFG_BOOM, 40L);
+        core.getConfig().addDefault(CFG_BOOM, 28L);
         starteLock();
     }
 
     public static final String CFG_TEMPO = "seelenbogen.stufe3.tempo", CFG_SCHADEN = "seelenbogen.stufe3.schaden",
             CFG_WEITE = "seelenbogen.stufe3.reichweite", CFG_WINKEL = "seelenbogen.stufe3.abriss-winkel",
             CFG_START = "seelenbogen.stufe3.start-tempo", CFG_ANLAUF = "seelenbogen.stufe3.anlauf",
-            CFG_BOOM = "seelenbogen.stufe3.boom-tempo";
+            CFG_BOOM = "seelenbogen.stufe3.knall-tempo";   // neuer Schlüssel: 40 war zu spät (Treffer kam vorher)
 
     /** Ab diesem Tempo (Blöcke/s) gibt es einmal den Überschallknall (Luca 21.12.2026). */
     private double boomTempo3() {
-        return Math.max(4, Math.min(120, core.getConfig().getLong(CFG_BOOM, 40))) / 20.0;
+        return Math.max(4, Math.min(120, core.getConfig().getLong(CFG_BOOM, 28))) / 20.0;
     }
 
     /**
@@ -280,23 +280,39 @@ public final class SeelenBogen implements Listener {
             Vector vor = vel.clone().normalize();
             Vector a = Math.abs(vor.getY()) > 0.9 ? new Vector(1, 0, 0) : new Vector(0, 1, 0);
             Vector q1 = vor.clone().crossProduct(a).normalize(), q2 = vor.clone().crossProduct(q1).normalize();
-            w.spawnParticle(Particle.SONIC_BOOM, pos, 1, 0, 0, 0, 0, null, true);
-            w.spawnParticle(Particle.EXPLOSION, pos, 1, 0, 0, 0, 0, null, true);
-            for (int ring = 0; ring < 3; ring++) {
-                double r = 0.9 + ring * 0.7;
-                Location mitte = pos.clone().subtract(vor.clone().multiply(ring * 0.9));
-                for (int i = 0; i < 28; i++) {
-                    double t = Math.PI * 2 * i / 28;
-                    Vector off = q1.clone().multiply(Math.cos(t) * r).add(q2.clone().multiply(Math.sin(t) * r));
-                    Location at = mitte.clone().add(off);
-                    Vector raus = off.clone().normalize().multiply(0.12);
-                    w.spawnParticle(ring == 0 ? Particle.END_ROD : Particle.CLOUD, at, 0, raus.getX(), raus.getY(), raus.getZ(),
-                            ring == 0 ? 1.4 : 1.0, null, true);
+            Location ort = pos.clone();
+            w.spawnParticle(Particle.SONIC_BOOM, ort, 1, 0, 0, 0, 0, null, true);
+            w.spawnParticle(Particle.EXPLOSION, ort, 2, 0.3, 0.3, 0.3, 0, null, true);
+            w.spawnParticle(Particle.DUST, ort, 40, 0.6, 0.6, 0.6, 0, new Particle.DustOptions(VIOLETT, 2.2f), true);
+            w.playSound(ort, Sound.ENTITY_WARDEN_SONIC_BOOM, org.bukkit.SoundCategory.PLAYERS, 3.0f, 1.5f);
+            w.playSound(ort, Sound.ENTITY_GENERIC_EXPLODE, org.bukkit.SoundCategory.PLAYERS, 2.0f, 1.8f);
+            w.playSound(ort, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST_FAR, org.bukkit.SoundCategory.PLAYERS, 4.0f, 0.6f);
+            Particle.DustOptions weiss = new Particle.DustOptions(Color.fromRGB(0xF4F0FF), 2.4f);
+            Particle.DustOptions lila = new Particle.DustOptions(VIOLETT2, 2.0f);
+            // Schockwelle: drei Ringe quer zur Flugrichtung, die 9 Ticks lang nach außen wachsen und stehen bleiben
+            new org.bukkit.scheduler.BukkitRunnable() {
+                int k;
+
+                @Override
+                public void run() {
+                    if (++k > 9 || ort.getWorld() == null) {
+                        cancel();
+                        return;
+                    }
+                    for (int ring = 0; ring < 3; ring++) {
+                        double r = 0.8 + k * (0.55 + ring * 0.25);
+                        Location mitte = ort.clone().subtract(vor.clone().multiply(ring * 1.4 + k * 0.15));
+                        int n = (int) Math.min(64, 18 + r * 7);
+                        for (int i = 0; i < n; i++) {
+                            double t = Math.PI * 2 * i / n;
+                            Location at = mitte.clone().add(q1.clone().multiply(Math.cos(t) * r)).add(q2.clone().multiply(Math.sin(t) * r));
+                            w.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, ring == 1 ? lila : weiss, true);
+                            if (ring == 0 && k <= 3 && i % 3 == 0) w.spawnParticle(Particle.END_ROD, at, 1, 0, 0, 0, 0.01, null, true);
+                            if (ring == 2 && i % 4 == 0) w.spawnParticle(Particle.CLOUD, at, 1, 0, 0, 0, 0.01, null, true);
+                        }
+                    }
                 }
-            }
-            w.spawnParticle(Particle.DUST, pos, 24, 0.4, 0.4, 0.4, 0, new Particle.DustOptions(VIOLETT, 1.6f), true);
-            w.playSound(pos, Sound.ENTITY_WARDEN_SONIC_BOOM, org.bukkit.SoundCategory.PLAYERS, 2.2f, 1.6f);
-            w.playSound(pos, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST_FAR, org.bukkit.SoundCategory.PLAYERS, 3.0f, 0.6f);
+            }.runTaskTimer(plugin, 0L, 1L);
         }
 
         /** Tempo jetzt: Stufe 3 steigt sanft an (erst langsam, zum Ende steil), sonst gleich. */

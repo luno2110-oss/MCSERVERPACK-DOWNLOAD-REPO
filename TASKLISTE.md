@@ -438,6 +438,10 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Menüs immer noch kaputt** (21.12., Luca mit Screenshots von Boss-Halle und RTP): Ursache waren Kästen in
+  Karten auf derselben Ebene (`Z_BOX`); die Karten-Mitte überdeckte sie. Jetzt `Z_BOX + 1`. „Kämpfen“-Knopf hell
+  (`GOLD_ON`), RTP-Texte gekürzt. **Überschallknall**: kam nie, weil das Testziel (~30 Blöcke) vor 40 Blöcken/s
+  getroffen war; jetzt ab 28 Blöcken/s (neuer Schlüssel `knall-tempo`), Ringe größer und 9 Ticks wachsend.
 - [x] **Seelenbogen III beschleunigt** (21.12., Luca: „von langsam zu schnell, Short Range eine Chance, Long Range
   weiter unter Druck“): Geschoss startet mit `seelenbogen.stufe3.start-tempo` (12 Blöcke/s) und steigt in
   `anlauf` (20 = 2 s) quadratisch auf das End-Tempo (52). Lenkung skaliert mit dem Tempo (langsam = weniger wendig).

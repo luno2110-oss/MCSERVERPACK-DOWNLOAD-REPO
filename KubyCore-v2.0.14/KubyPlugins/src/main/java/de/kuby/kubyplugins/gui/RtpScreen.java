@@ -47,7 +47,7 @@ public final class RtpScreen {
             Card k = cards.get(i);
             int x = i * (cw + 4);
             c.box(x, y, cw, ch, k.box());
-            c.box(x + 5, y + 5, cw - 10, 78, k.picture());
+            c.box(x + 5, y + 5, cw - 10, 78, k.picture(), Canvas.Z_BOX + 1);   // Bildkasten in der Karte: eine Ebene höher
             c.sprite(x + cw / 2 - k.icon().width / 2, y + 44 - k.icon().height / 2, k.icon());
             c.textCenter(x + cw / 2, y + 90, Canvas.fit(k.name(), true, cw - 12), k.color(), true);
             c.textCenter(x + cw / 2, y + 106, Canvas.fit(k.line1(), false, cw - 12), WHITE, false);
@@ -81,9 +81,9 @@ public final class RtpScreen {
         return switch (d) {
             case OVERWORLD -> new Card("Oberwelt", "Wälder, Berge, Meere", "bis " + num(r) + " Blöcke weit", KitData.Sprite.HB_IS_BIOM,
                     KitData.Box.MEADOW, KitData.Box.MOSS, KitData.Button.GREEN, TextColor.color(0xB8F08A), go);
-            case NETHER -> new Card("Nether", "Festungen und Bastionen", "bis " + num(nr) + " Blöcke weit", KitData.Sprite.HB_ST_NETHER,
+            case NETHER -> new Card("Nether", "Festungen, Bastionen", "bis " + num(nr) + " Blöcke weit", KitData.Sprite.HB_ST_NETHER,
                     KitData.Box.EMBER_CARD, KitData.Box.BRICK, KitData.Button.RED, TextColor.color(0xFF9A6A), go);
-            case END -> new Card("End", "Endstädte mit Elytren", "Landung neben einer Stadt", KitData.Sprite.HB_ST_END,
+            case END -> new Card("End", "Endstädte mit Elytren", "Landung an der Stadt", KitData.Sprite.HB_ST_END,
                     KitData.Box.PLUM_CARD, KitData.Box.PLUM, KitData.Button.PURPLE, TextColor.color(0xE0B8FF), go);
         };
     }
