@@ -107,7 +107,7 @@ public final class CasinoRules {
                         + ", Buy-in bis " + de.kuby.kubyplugins.casino.TableTier.GRUEN.maxBet(plugin) + "), rot (" + de.kuby.kubyplugins.casino.TableTier.ROT.minBet(plugin) + " / "
                         + de.kuby.kubyplugins.casino.TableTier.ROT.maxBet(plugin) + ") und violett (" + de.kuby.kubyplugins.casino.TableTier.VIOLETT.minBet(plugin) + " / " + de.kuby.kubyplugins.casino.TableTier.VIOLETT.maxBet(plugin)
                         + "). Deinen Stack nimmst du beim Aufstehen wieder mit.",
-                "Das Casino gibt es nur in Survival.",
+                "Das Casino gibt es in Survival und SMP, jeder Modus hat sein eigenes Chip-Konto.",
                 "Schleichen + Rechtsklick auf einen Tisch zeigt die Regeln dieses Spiels.");
         List<String[]> commands = List.of(
                 new String[]{"/casino", "Ins Casino"},

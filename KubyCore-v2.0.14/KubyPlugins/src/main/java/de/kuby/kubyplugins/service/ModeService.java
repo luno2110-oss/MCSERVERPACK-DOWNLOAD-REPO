@@ -236,6 +236,10 @@ public final class ModeService {
             return null;
         }
         if (busy(p)) return "Du kannst den Modus gerade nicht wechseln.";
+        // Chip-Konten sind je Modus getrennt: im Casino kein Wechsel, sonst landen offene Gewinne im anderen Modus
+        if (plugin.casino() != null && plugin.casino().inAnyCasino(p.getLocation()) && !p.hasPermission("kuby.admin")) {
+            return "Verlass erst das Casino (/spawn), dann kannst du den Modus wechseln.";
+        }
 
         plugin.edit().forget(p);
         // offene Fenster zuerst schließen (Bug-Suche 14.12.2026): Endertruhe, Rucksack oder Totenkiste speichern beim

@@ -132,8 +132,8 @@ public final class CasinoVip {
 
     /** Barkeeper angeklickt: einmal am Tag Chips für VIPs. */
     public synchronized void serve(Player p) {
-        if (!SURVIVAL.equals(plugin.modes().modeOf(p.getUniqueId()))) {
-            Msg.send(p, "<red>Der Barkeeper bedient nur in Survival.");
+        if (!plugin.casino().casinoMode(plugin.modes().modeOf(p.getUniqueId()))) {
+            Msg.send(p, "<red>Der Barkeeper bedient nur in Survival und SMP.");
             return;
         }
         if (!allowed(p)) {

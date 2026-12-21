@@ -3,7 +3,13 @@ Zurück: [[🏠 Start]] · Spiele: [[Roulette]] · [[Blackjack]] · [[Slots]] ·
 [[Losbude]] · [[Plinko und Pferderennen]] · [[Billard]] · [[Kasse und Chip-Shop]] · [[Technobunker]]
 
 ## Zweck und Mechanik
-- **Nur Survival**, für Bedrock gesperrt (`casino.bedrock-gesperrt: true`). Region `casino`, VIP-Lounge `casino-vip`,
+- **Survival und SMP** (SMP seit 21.12.2026, Luca: „Gleiches Gebäude“): **Chip-Konten je Modus getrennt**
+  (casino.yml `chips` = Survival, `chips-smp` = SMP; `CasinoService.acct()` wählt nach aktuellem Modus), Tische,
+  Jackpot und Regeln gemeinsam. SMP-Spieler behalten ihr SMP-Inventar und bleiben auf dem Casino-Gelände
+  (`casino/SmpCasinoGuard.java`: Grenze stoppt, draußen → Casino-Eingang; zurück mit /spawn). Im Casino kein
+  Moduswechsel (`ModeService.switchTo`), damit offene Gewinne nicht im anderen Modus landen. Poker, Barkeeper und
+  Goldene-Zeit-Ansage gelten für beide Modi.
+- Für Bedrock gesperrt (`casino.bedrock-gesperrt: true`). Region `casino`, VIP-Lounge `casino-vip`,
   Test-Casino `casino-test` (Beta).
 - Grundprinzip (Ordnergruppe 1): **keine GUI-Spiele**, sondern physische Tische/Automaten aus Anzeigen (ItemDisplay),
   Dealer-NPCs; Menüs nur zum Setzen (Dialog-Kit).

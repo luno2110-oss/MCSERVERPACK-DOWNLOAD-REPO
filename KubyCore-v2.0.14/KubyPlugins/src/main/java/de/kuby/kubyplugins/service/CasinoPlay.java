@@ -271,7 +271,7 @@ public final class CasinoPlay {
         if (g != goldenWas) {
             goldenWas = g;
             for (Player p : Bukkit.getOnlinePlayers()) {
-                if (!"survival".equals(plugin.modes().modeOf(p.getUniqueId()))) continue;
+                if (!plugin.casino().casinoMode(plugin.modes().modeOf(p.getUniqueId()))) continue;
                 if (g) {
                     p.sendMessage(Msg.parse("<gradient:#FFE066:#F2A900><b>GOLDENE ZEIT</b></gradient> <dark_gray>▶ <white>Bis "
                             + goldenEnd() + " Uhr zahlt das Casino <gold><b>doppelte Gewinne</b></gold>!"));

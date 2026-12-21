@@ -6682,3 +6682,12 @@ Rentiergeweih	Reindeer antlers
 Hasenohren	Bunny ears
 Herz-Haarreif	Heart headband
 Kleeblatt-Haarreif	Clover headband
+<red>Das Casino gibt es nur in Survival und SMP. Wechsle erst den Modus.	<red>The casino only exists in Survival and SMP. Switch the mode first.
+Das Casino gibt es nur in Survival und SMP.	The casino only exists in Survival and SMP.
+<red>Der Barkeeper bedient nur in Survival und SMP.	<red>The bartender only serves in Survival and SMP.
+Poker gibt es nur in Survival und SMP.	Poker only exists in Survival and SMP.
+Verlass erst das Casino (/spawn), dann kannst du den Modus wechseln.	Leave the casino first (/spawn), then you can switch modes.
+Das Casino gibt es in Survival und SMP, jeder Modus hat sein eigenes Chip-Konto.	The casino exists in Survival and SMP, each mode has its own chip account.
+Zum Casino teleportieren (Survival und SMP)	Teleport to the casino (Survival and SMP)
+<red>Am Spawn kannst du nichts fallen lassen.	<red>You can't drop items at spawn.
+<#F0A050><b>CASINO</b> <dark_gray>▶ <gray>Als SMP-Spieler bleibst du im Casino. Zurück ins SMP: <click:run_command:'/spawn'><white><u>/spawn</u></white></click>	<#F0A050><b>CASINO</b> <dark_gray>▶ <gray>As an SMP player you stay in the casino. Back to SMP: <click:run_command:'/spawn'><white><u>/spawn</u></white></click>

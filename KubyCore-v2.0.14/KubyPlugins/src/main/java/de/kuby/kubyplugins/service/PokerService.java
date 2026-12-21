@@ -283,7 +283,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         if (t == null) return "Der Poker-Tisch ist noch nicht eingerichtet.";
         String closed = plugin.casino().closedMessage(p.getLocation());
         if (closed != null) return closed;
-        if (!SURVIVAL.equals(plugin.modes().modeOf(id))) return "Poker gibt es nur in Survival.";
+        if (!plugin.casino().casinoMode(plugin.modes().modeOf(id))) return "Poker gibt es nur in Survival und SMP.";
         if (!plugin.casinoVip().allowed(p)) return plugin.casinoVip().denyMessage();
         if (!near(p, t)) return "Geh näher an den Poker-Tisch.";
         if (seat(id) != null) return "Du sitzt schon am Tisch.";
@@ -523,7 +523,7 @@ public final class PokerService implements de.kuby.kubyplugins.casino.Placeable,
         for (Seat s : new ArrayList<>(seats)) {
             if (s.leaving || de.kuby.kubyplugins.casino.CasinoBots.isBot(s.id)) continue;
             Player p = Bukkit.getPlayer(s.id);
-            if (p == null || t == null || !near(p, t) || !SURVIVAL.equals(plugin.modes().modeOf(s.id))) {
+            if (p == null || t == null || !near(p, t) || !plugin.casino().casinoMode(plugin.modes().modeOf(s.id))) {
                 stand(s.id);
             }
         }

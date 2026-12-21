@@ -438,6 +438,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Casino auch im SMP** (21.12., Luca: „Gleiches Gebäude“): /casino auch aus dem SMP, SMP-Spieler behalten ihr
+  Inventar und haben ein eigenes Chip-Konto (`chips-smp` in casino.yml), bleiben auf dem Casino-Gelände
+  (`SmpCasinoGuard`, zurück mit /spawn); im Casino kein Moduswechsel; Poker und Barkeeper für beide Modi.
 - [x] **Am Spawn keine Item-Drops** (21.12., Luca 13.12.: „nicht das man als normaler spieler Items am Spawn Dropen
   kann“): Q-Drops gesperrt in Spawnwelten, Lobby und im Radius `spawn.drop-radius` (40, 0 = aus, Kadmin ›
   Einstellungen › Kampf) um jeden Modus-Spawn; Team (`kuby.admin`, `kuby.staff`) ausgenommen, Tod-Drops bleiben.

@@ -13,6 +13,18 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21e"
+    datum: "21.12.2026"
+    titel: "Casino auch im SMP"
+    abschnitte:
+      - name: "Casino im SMP"
+        farbe: gold
+        punkte:
+          - "Mit /casino kommst du auch aus dem SMP rein"
+          - "SMP hat ein eigenes Chip-Konto"
+          - "Du behältst dein SMP-Inventar"
+          - "Zurück ins SMP mit /spawn"
+          - "Im Casino kein Moduswechsel"
   - id: "2026-12-21d"
     datum: "21.12.2026"
     titel: "Spawn ohne Item-Drops"

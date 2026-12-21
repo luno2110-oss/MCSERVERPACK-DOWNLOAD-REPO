@@ -37,10 +37,12 @@ Vitalität, Pfeilschutz, Blutstiller, Standfest, Dornenhaut, Erholung, Feuerseel
 je 3 Stufen mit Gesamtgrenze über die ganze Rüstung; Stufe 1 XP, 2 Coins, 3 XP+Coins oder Juwelen; nicht in Duellen.
 Offen: welche Modi, Effekte für Waffen, Preise, Rezept. Luca: „erstmal verschieben“.
 
-## Casino auch im SMP (13.12.2026, später)
+## ~~Casino auch im SMP~~ (umgesetzt 21.12.2026, Luca prüft im Spiel)
 Luca: „das Casino soll es auch in SMP geben. Es soll kein Survival Only ding bleiben die Konten von Survival und SMP
 teilen sich nicht. aber nur konten.“ Also: Casino im SMP spielbar, **Chip-Konten je Modus getrennt** (Survival und SMP
-teilen sich kein Konto), alles andere (Tische, Regeln, Einstellungen) gemeinsam. Siehe [[Casino]].
+teilen sich kein Konto), alles andere (Tische, Regeln, Einstellungen) gemeinsam. Luca 21.12.: „Gleiches Gebäude“ → umgesetzt: SMP-Spieler
+kommen mit /casino ins selbe Casino, eigenes Konto `chips-smp` in casino.yml, bleiben auf dem Gelände
+(`casino/SmpCasinoGuard.java`), im Casino kein Moduswechsel. Siehe [[Casino]].
 
 ## ~~Am Spawn keine Items droppen~~ (umgesetzt 21.12.2026, Luca prüft im Spiel)
 Luca: „ich möchte nicht das man als normaler spieler Items am Spawn Dropen kann. aber das soll etwas für später

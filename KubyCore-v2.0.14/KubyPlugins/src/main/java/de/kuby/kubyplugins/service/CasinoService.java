@@ -32,7 +32,11 @@ public final class CasinoService {
     private final KubyPlugins plugin;
     private final File file;
     private final NamespacedKey tag;
+    /** Chip-Konten Survival (Luca 13.12.: „die Konten von Survival und SMP teilen sich nicht. aber nur konten.“). */
     private final Map<UUID, Long> chips = new HashMap<>();
+    /** Chip-Konten SMP: getrennt von Survival, alles andere (Tische, Jackpot, Regeln) ist gemeinsam. */
+    private final Map<UUID, Long> chipsSmp = new HashMap<>();
+    private static final String SMP = de.kuby.kubyplugins.service.ModeService.SMP;
     private long jackpot;
     private String kasse;
     private String tisch;
@@ -51,6 +55,15 @@ public final class CasinoService {
             for (String key : s.getKeys(false)) {
                 try {
                     chips.put(UUID.fromString(key), s.getLong(key));
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+        }
+        ConfigurationSection sm = yml.getConfigurationSection("chips-smp");
+        if (sm != null) {
+            for (String key : sm.getKeys(false)) {
+                try {
+                    chipsSmp.put(UUID.fromString(key), sm.getLong(key));
                 } catch (IllegalArgumentException ignored) {
                 }
             }
@@ -101,8 +114,18 @@ public final class CasinoService {
     /** Ein Chip ist einen Coin wert (wie im Referenz-Clip). */
     public static final long CHIP_VALUE = 1;
 
+    /** Chip-Konto des Modus, in dem der Spieler gerade ist (SMP oder sonst Survival). */
+    private Map<UUID, Long> acct(UUID id) {
+        return SMP.equals(plugin.modes().modeOf(id)) ? chipsSmp : chips;
+    }
+
+    /** Darf in diesem Modus ins Casino: Survival und SMP. */
+    public boolean casinoMode(String mode) {
+        return SURVIVAL.equals(mode) || SMP.equals(mode);
+    }
+
     public synchronized long chips(UUID id) {
-        return chips.getOrDefault(id, 0L);
+        return acct(id).getOrDefault(id, 0L);
     }
 
     public synchronized long jackpot() {
@@ -126,14 +149,13 @@ public final class CasinoService {
 
     /** Prüft nur den Modus (Survival). Gibt null bei Erfolg zurück, sonst eine Meldung. */
     public String checkMode(Player p) {
-        return SURVIVAL.equals(plugin.modes().modeOf(p.getUniqueId())) ? null : "Das Casino gibt es nur in Survival.";
+        return casinoMode(plugin.modes().modeOf(p.getUniqueId())) ? null : "Das Casino gibt es nur in Survival und SMP.";
     }
 
     /** Prüft Modus und Kassentisch. Gibt null bei Erfolg zurück, sonst eine Meldung. */
     public String checkUse(Player p) {
-        if (!SURVIVAL.equals(plugin.modes().modeOf(p.getUniqueId()))) {
-            return "Das Casino gibt es nur in Survival.";
-        }
+        String m = checkMode(p);
+        if (m != null) return m;
         if (!nearKasse(p.getLocation())) {
             return "Geh zum Kassentisch, um Chips zu tauschen.";
         }
@@ -163,6 +185,12 @@ public final class CasinoService {
         if (l == null) return false;
         de.kuby.kubyplugins.service.RegionService.Region r = plugin.regions().find(id);
         return r != null && r.contains(l);
+    }
+
+    /** Irgendwo auf dem Casino-Gelände (Casino, Test-Casino, VIP-Lounge). */
+    public boolean inAnyCasino(Location l) {
+        return inRegion(REGION, l) || inRegion(TEST_REGION, l)
+                || inRegion(plugin.getConfig().getString("casino.vip.region", "casino-vip"), l);
     }
 
     /** Im Casino, das gerade offen ist (für Musik, Scoreboard, Goldene Zeit). */
@@ -196,7 +224,7 @@ public final class CasinoService {
     public synchronized String buy(Player p, long count) {
         String closed = closedMessage(p.getLocation());
         if (closed != null) return closed;
-        // Chips sind Survival-Geld: Tausch nur in Survival (sonst Coins zwischen den Modi verschieben)
+        // Chips gehören zum Modus: Tausch nur in Survival oder SMP, jeweils mit eigenem Konto
         String mode = checkMode(p);
         if (mode != null) return mode;
         if (count <= 0) return "Die Anzahl muss größer als 0 sein.";
@@ -204,7 +232,7 @@ public final class CasinoService {
         if (!plugin.economy().withdraw(p.getUniqueId(), cost)) {
             return "So viele Coins hast du nicht.";
         }
-        chips.merge(p.getUniqueId(), count, Long::sum);
+        acct(p.getUniqueId()).merge(p.getUniqueId(), count, Long::sum);
         save();
         plugin.casinoLog().exchange(p.getUniqueId(), count, 0);
         return null;
@@ -217,9 +245,10 @@ public final class CasinoService {
         if (count <= 0) return "Die Anzahl muss größer als 0 sein.";
         long have = chips(p.getUniqueId());
         if (have < count) return "So viele Chips hast du nicht.";
-        chips.put(p.getUniqueId(), have - count);
+        acct(p.getUniqueId()).put(p.getUniqueId(), have - count);
         long tax = tax(p, count);
-        plugin.modes().depositIn(p.getUniqueId(), SURVIVAL, count * CHIP_VALUE - tax);
+        String cur = plugin.modes().modeOf(p.getUniqueId());
+        plugin.modes().depositIn(p.getUniqueId(), SMP.equals(cur) ? SMP : SURVIVAL, count * CHIP_VALUE - tax);
         save();
         plugin.casinoLog().exchange(p.getUniqueId(), -count, tax);
         return null;
@@ -245,7 +274,7 @@ public final class CasinoService {
     public synchronized boolean takeChips(UUID id, long count) {
         long have = chips(id);
         if (count <= 0 || have < count) return false;
-        chips.put(id, have - count);
+        acct(id).put(id, have - count);
         save();
         if (plugin.jackpotDraw() != null) plugin.jackpotDraw().join(id);
         return true;
@@ -255,7 +284,7 @@ public final class CasinoService {
     public synchronized boolean spendChips(UUID id, long count) {
         long have = chips(id);
         if (count <= 0 || have < count) return false;
-        chips.put(id, have - count);
+        acct(id).put(id, have - count);
         save();
         return true;
     }
@@ -263,7 +292,7 @@ public final class CasinoService {
     /** Gibt Chips zurück, etwa eine Auszahlung. */
     public synchronized void giveChips(UUID id, long count) {
         if (count <= 0) return;
-        chips.merge(id, count, Long::sum);
+        acct(id).merge(id, count, Long::sum);
         save();
     }
 
@@ -334,8 +363,8 @@ public final class CasinoService {
     }
 
     public void travel(Player p) {
-        if (!SURVIVAL.equals(plugin.modes().modeOf(p.getUniqueId()))) {
-            Msg.send(p, "<red>Das Casino gibt es nur in Survival. Wechsle erst den Modus.");
+        if (!casinoMode(plugin.modes().modeOf(p.getUniqueId()))) {
+            Msg.send(p, "<red>Das Casino gibt es nur in Survival und SMP. Wechsle erst den Modus.");
             return;
         }
         if (bedrockBlocked(p)) {
@@ -452,6 +481,9 @@ public final class CasinoService {
         YamlConfiguration out = new YamlConfiguration();
         for (Map.Entry<UUID, Long> e : chips.entrySet()) {
             out.set("chips." + e.getKey(), e.getValue());
+        }
+        for (Map.Entry<UUID, Long> e : chipsSmp.entrySet()) {
+            out.set("chips-smp." + e.getKey(), e.getValue());
         }
         out.set("jackpot", jackpot);
         out.set("chip-unit", 1);

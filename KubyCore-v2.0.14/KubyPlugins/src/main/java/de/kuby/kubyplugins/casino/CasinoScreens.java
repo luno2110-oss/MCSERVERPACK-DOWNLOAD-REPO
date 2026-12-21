@@ -1026,7 +1026,7 @@ public final class CasinoScreens {
         head(c, v.icon(), v.title(), v.sub());
         int hw = Canvas.width("Hinreisen", true) + 14;
         c.smallButton(378 - hw, 9, hw, KitData.Small.GOLD, "Hinreisen", GOLD_SOFT, true);
-        c.action(378 - hw, 9, hw, 16, a.travel(), "Zum Casino teleportieren (nur in Survival)");
+        c.action(378 - hw, 9, hw, 16, a.travel(), "Zum Casino teleportieren (Survival und SMP)");
         // Reiter über die ganze Breite: der Rest wird gleichmäßig als Innenabstand verteilt. Passen sie nicht in eine
         // Reihe (auch nicht ohne Fettschrift), kommen sie in zwei Reihen.
         int n = v.tabs().size(), gap = 2, ty = 55;
