@@ -24,4 +24,4 @@ Zurück: [[🏠 Start]] · Liste: [[Menü-Übersicht]] · Wunsch: [[Offene Wüns
 - Code: `gui/*` (83 Klassen), `ui/*`, `service/UiPackService.java`, `MenuSounds`.
 - Prüfen: `python3 tools/check_fonts.py`, `/kp selftest` („LAYOUT 0 Auffälligkeiten“).
 
-Verwandt: [[Pack-Aufbau]] · [[Grafik-Stil]]
+Verwandt: [[Pack-Aufbau]] · [[Grafik-Stil]] · Neue UI: [[UI-Neu Start]] (Maße und Grenzen: [[UI-Technik für das Archiv]])

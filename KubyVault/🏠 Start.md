@@ -23,6 +23,8 @@ In Obsidian: Strg/Cmd + G. Farben: 🟡 Start · 🔵 Features · 🩵 Menüs ·
 - [[Changelog und Einführung]] · [[Kino-Engine]] · [[Cookie Clicker und Börse]] · [[Bedrock]] · [[Beta]] · [[Admin]]
 
 ## Menüs
+- **Zwischenphase neue UI (ab 21.12.2026): [[UI-Neu Start]]**: [[UI-Technik für das Archiv]] · [[UI-Inventar]] ·
+  [[Archiv-Import-Plan]] · [[Anforderungen an das Archiv (für ChatGPT)]]
 - [[Menü-System]] (Regeln) · [[Menü-Übersicht]] (alle Menüs) · [[Hauptmenü]] · [[Einstellungen]] ·
   [[Hilfe und Guide]] · [[Juwelenshop-Dialog]]
 

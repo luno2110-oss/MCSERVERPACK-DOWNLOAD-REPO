@@ -447,6 +447,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Schwelle bleibt bei 28 Blöcken/s.
 - [x] **Pulsive Boost und FE-15 Elytra wieder entfernt** (21.12., Luca): Bücher, Heronite-Raketen, Rezept, `/boss
   pulsiv`, `/boss fe15`, XP-Shop- und Kisten-Einträge raus. Flares bleibt. Kisten-Gewichte mit Komma bleiben möglich.
+- [x] **Zwischenphase neue UI vorbereitet** (21.12., Luca: ChatGPT baut ein komplettes UI-Archiv): Vault-Bereich
+  `KubyVault/UI-Neu/` mit Technik und Maßen (`UI-Technik für das Archiv`), automatisch erzeugtem Inventar aller 73
+  Dialog-Dateien, 155 Bildschirme und 80 Truhen (`tools/ui_inventar.py` → `UI-Inventar.md`), Import-Plan mit Prüfliste
+  und Benennung, Kurzfassung der Anforderungen für ChatGPT und Vorlage `Archiv-Inhalt.md`.
+- [ ] **Neues UI-Archiv einbauen**: sobald es da ist, nach `KubyVault/UI-Neu/Archiv-Import-Plan.md` (Pilot-Menü zuerst,
+  alles erst nach Lucas Freigabe ins Pack).
 - [x] **Kadmin: Custom Waffen** (21.12., Luca): Kachel „Custom Waffen“ unter Verwaltung und `/waffe menu`. Listet alle
   eigenen Waffen und Teile (4 legendäre, Herobrines Streitkolben, Seelenbogen I–III, Seelenpfeile, Heiliges Schwert,
   Flares-Buch, Orb, Hero Ingots) mit „Mir geben“. Oben „Für: …“ wählt einen

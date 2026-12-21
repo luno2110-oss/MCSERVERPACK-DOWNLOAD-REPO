@@ -1,0 +1,28 @@
+# UI-Neu: Zwischenphase
+Zurück: [[🏠 Start]]
+
+**Stand 21.12.2026:** ChatGPT baut eine komplett neue UI als Archiv (Icons, Designs, Maße für alles). Bis es da ist,
+bauen wir keine neuen Menü-Grafiken; danach wird Menü für Menü umgestellt.
+
+## Was ein Agent vorher wissen muss
+1. [[UI-Technik für das Archiv]]: wie unsere Menüs technisch entstehen und welche Maße und Grenzen gelten (390 × 288
+   bzw. 330 px, Teile ≤ 256 px, Knöpfe 22 und 16 px, Balken 7 px, Icons 16 und 32 px, kein Hover, kein Scrollen).
+2. [[UI-Inventar]]: jedes Menü im Code mit Bildschirmen, Maßen, Kästen, Knöpfen, Icons und Beschriftungen. Es wird
+   automatisch erzeugt: `python3 tools/ui_inventar.py` (nach Änderungen neu laufen lassen).
+3. [[Menü-Übersicht]]: Befehle, Modus und Farbwelt jedes Spieler-Menüs. [[Menü-System]]: die Regeln.
+4. [[Archiv-Import-Plan]]: Schritt für Schritt, was nach Ankunft des Archivs passiert, plus Prüfliste und Benennung.
+5. [[Anforderungen an das Archiv (für ChatGPT)]]: Kurzfassung zum Weitergeben an ChatGPT, damit alles passt.
+6. [[Archiv-Inhalt]]: wird beim Sichten des Archivs gefüllt.
+
+## Zahlen (Code, 21.12.2026)
+- 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.
+- 80 Truhen-Menüs (`GuiMenu`).
+- Bausteine im Einsatz: 288 Kasten-Stile, 20 große und 14 kleine Knopf-Stile, 9 Balken, 102 Icons, 77 Mini-Icons,
+  389 Sprites, 15 Streifen.
+
+## Feste Regeln (Luca)
+- Neue Grafik erst nach **Freigabe durch Luca** ins Pack.
+- Neue Menüs sind immer unsere Canvas-Dialoge; Truhen nur, wo Items hinein und heraus müssen.
+- Kein Scrollen, „‹ Zurück“ überall, jede Familie mit eigener Farbwelt, Stil variieren (siehe [[Vorlieben]]).
+
+Verwandt: [[Pack-Aufbau]] · [[Grafik-Stil]] · [[Lektionen]]
