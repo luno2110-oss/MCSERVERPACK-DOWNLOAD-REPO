@@ -16,6 +16,17 @@ Ablauf für den Agenten, sobald das neue UI-Archiv von ChatGPT da ist (Zwischenp
 - **Ein Menü nach dem anderen**, nicht alles auf einmal. Nach jedem Menü: Server-Test, SELFTEST mit 0 Fehlern,
   LAYOUT ohne Auffälligkeiten, `tools/check_fonts.py`.
 
+## Es darf sich viel ändern (Luca, 21.12.)
+Das Archiv ist nicht nur ein neuer Anstrich. Aufteilung, Knöpfe, Farbwelten und ganze Menüs dürfen anders werden.
+Dabei gilt:
+- **Keine Funktion geht verloren.** Jeder Knopf und jede Klickfläche aus [[UI-Inventar]] braucht im neuen Entwurf
+  einen Platz, oder Luca entscheidet ausdrücklich, dass sie wegfällt. Das kommt als Abgleich in [[Archiv-Inhalt]].
+- **Der Code richtet sich nach dem Entwurf, nicht umgekehrt.** Wo die neue Aufteilung mehr verlangt (neue Seiten,
+  andere Reiter), wird der Bildschirm im Code umgebaut. Nur technische Grenzen (Abschnitt 1 in
+  [[UI-Technik für das Archiv]]) sind fest.
+- **Alte Bausteine bleiben, bis kein Menü sie mehr braucht.** Danach räumen wir `KitData` und das Pack auf.
+- Das Inventar ist eine Momentaufnahme. Nach jedem Umbau `python3 tools/ui_inventar.py` neu laufen lassen.
+
 ## Schritte
 1. **Archiv sichten:** Ordner auflisten, je Datei Größe in px, Zweck und Menü notieren. Das Ergebnis kommt nach
    `KubyVault/UI-Neu/Archiv-Inhalt.md` (Tabelle: Datei, Größe, Art, Menü, passt ja/nein, Grund).
