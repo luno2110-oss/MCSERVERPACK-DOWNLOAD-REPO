@@ -29,6 +29,13 @@ versionen:
           - "/boss herobrine reset <was> [Spieler|alle]"
           - "hammer, enderschwert: Beute wieder frei"
           - "besiegt, streitkolben, stats, alles"
+      - name: "Spieler-Inventare"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/invsee <Spieler>: Inventar, Items nehmen"
+          - "/endersee <Spieler>: Enderchest, auch offline"
+          - "Akte im Team-Menü: Enderchest bearbeitbar"
   - id: "2026-12-21j"
     datum: "21.12.2026"
     titel: "Börse ohne Deckel"

@@ -245,6 +245,7 @@ public final class ModeService {
         // offene Fenster zuerst schließen (Bug-Suche 14.12.2026): Endertruhe, Rucksack oder Totenkiste speichern beim
         // Schließen, sonst landete ihr Inhalt nach dem Wechsel im neuen Modus; das Item am Mauszeiger kommt ins Inventar
         p.closeInventory();
+        plugin.enderchests().closeAdmin(id);   // Admin-Ansicht der Endertruhe vor dem Tausch speichern (sonst Doppel)
         capture(p, from);
         current.put(id, target);
         Bukkit.getScheduler().runTask(plugin, () -> { if (p.isOnline()) p.updateCommands(); });   // Befehle des neuen Modus vorschlagen

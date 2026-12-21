@@ -55,9 +55,10 @@ public final class GuiHoldersListener implements Listener {
         Player p = (Player) e.getWhoClicked();
         if (e.getClickedInventory() == null || !e.getClickedInventory().equals(top)) return;
         int slot = e.getRawSlot();
-        if (slot < EnderChestService.SIZE && plugin.enderchests().isUnlocked(p.getUniqueId(), slot)) return;
+        if (slot < EnderChestService.SIZE && plugin.enderchests().isUnlocked(h.owner, slot)) return;
 
         e.setCancelled(true);
+        if (h.admin) return;   // Admin-Ansicht: nur Items, keine Käufe oder Sortieren
         if (slot == EnderChestService.SORT_SLOT) {
             plugin.enderchests().sort(p.getUniqueId(), top);
             Sfx.play(plugin, p, Sfx.Kind.CLICK);
@@ -91,7 +92,7 @@ public final class GuiHoldersListener implements Listener {
             for (int raw : e.getRawSlots()) {
                 if (raw >= top.getSize()) continue;
                 boolean free = raw < EnderChestService.SIZE
-                        && plugin.enderchests().isUnlocked(e.getWhoClicked().getUniqueId(), raw);
+                        && plugin.enderchests().isUnlocked(((EnderChestService.Holder) top.getHolder()).owner, raw);
                 if (!free) {
                     e.setCancelled(true);
                     return;

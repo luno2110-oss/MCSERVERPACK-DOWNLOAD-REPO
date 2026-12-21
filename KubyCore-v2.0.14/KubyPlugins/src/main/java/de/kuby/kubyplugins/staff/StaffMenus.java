@@ -527,6 +527,11 @@ public final class StaffMenus implements CommandExecutor, TabCompleter, Listener
             }
             case "ec" -> {
                 if (!mod) return;
+                if (mine == Role.ADMIN) {
+                    UiDialog.close(p);
+                    p.openInventory(plugin.enderchests().openAdmin(id, name));
+                    return;
+                }
                 ItemStack[] stored = plugin.enderchests().exportState(id).items();
                 new View(plugin, "Enderkiste von " + name, Arrays.asList(stored), pl -> akte(pl, id)).open(p);
             }

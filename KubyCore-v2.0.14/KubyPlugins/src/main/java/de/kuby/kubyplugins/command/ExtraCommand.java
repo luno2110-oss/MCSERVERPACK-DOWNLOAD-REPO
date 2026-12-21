@@ -32,6 +32,51 @@ public final class ExtraCommand implements CommandExecutor {
         this.plugin = plugin;
     }
 
+    /**
+     * /invsee und /endersee (nur Admins, Luca 21.12.2026): Inventar (nur online, live, mit Rüstung und Zweithand) bzw.
+     * Endertruhe (auch offline) eines anderen Spielers öffnen; Items lassen sich herausnehmen und hineinlegen.
+     * Gezeigt wird jeweils der Modus, in dem der Spieler gerade ist. Jede Öffnung landet im Log.
+     */
+    private void see(Player p, boolean inv, String[] args) {
+        if (!p.hasPermission("kuby.admin")) {
+            Msg.send(p, "<red>Nur für Admins.");
+            return;
+        }
+        if (args.length < 1) {
+            Msg.send(p, "<gray>/" + (inv ? "invsee" : "endersee") + " <Spieler>");
+            return;
+        }
+        Player t = org.bukkit.Bukkit.getPlayerExact(args[0]);
+        java.util.UUID id;
+        String name;
+        if (t != null) {
+            id = t.getUniqueId();
+            name = t.getName();
+        } else {
+            org.bukkit.OfflinePlayer op = org.bukkit.Bukkit.getOfflinePlayerIfCached(args[0]);
+            if (op == null) {
+                Msg.send(p, "<red>Spieler „" + Msg.escape(args[0]) + "“ ist unbekannt.");
+                return;
+            }
+            id = op.getUniqueId();
+            name = op.getName() == null ? args[0] : op.getName();
+        }
+        if (inv && t == null) {
+            Msg.send(p, "<red>" + Msg.escape(name) + " ist offline. <gray>Das Inventar geht nur bei Spielern, die online sind; die Enderchest mit <white>/endersee " + Msg.escape(name));
+            return;
+        }
+        if (inv && t.equals(p)) {
+            Msg.send(p, "<gray>Das ist dein eigenes Inventar.");
+            return;
+        }
+        String mode = de.kuby.kubyplugins.service.ModeService.label(plugin.modes().modeOf(id));
+        if (inv) p.openInventory(t.getInventory());
+        else p.openInventory(plugin.enderchests().openAdmin(id, name));
+        Msg.send(p, "<gray>" + (inv ? "Inventar" : "Enderchest") + " von <white>" + Msg.escape(name) + " <dark_gray>(" + mode
+                + ")<gray>: Items herausnehmen oder hineinlegen.");
+        plugin.getLogger().info("[Admin] " + p.getName() + " öffnet " + (inv ? "Inventar" : "Enderchest") + " von " + name + " (" + mode + ")");
+    }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player p)) {
@@ -50,6 +95,7 @@ public final class ExtraCommand implements CommandExecutor {
             case "gluecksrad" -> plugin.wheel().open(p);
             case "verify" -> verify(p);
             case "enderchest" -> p.openInventory(plugin.enderchests().open(p));
+            case "invsee", "endersee" -> see(p, command.getName().toLowerCase(Locale.ROOT).equals("invsee"), args);
             case "kristaltrade" -> de.kuby.kubyplugins.gui.KristalTradeScreen.open(plugin, p);
             case "investments" -> new de.kuby.kubyplugins.gui.ExtraScreens(plugin).investments(p);
             case "quizvote" -> new de.kuby.kubyplugins.gui.ExtraScreens(plugin).quiz(p);

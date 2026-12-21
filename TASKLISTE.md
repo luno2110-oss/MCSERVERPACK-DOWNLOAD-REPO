@@ -438,6 +438,10 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Admin: Items aus fremdem Inventar und Enderchest** (21.12., Luca): `/invsee <Spieler>` (online, live) und
+  `/endersee <Spieler>` (auch offline, `EnderChestService.openAdmin`); in der Spieler-Akte öffnet „Enderkiste“ für
+  Admins dasselbe. Immer nur ein Fenster je Truhe (Besitzer öffnet oder wechselt Modus → Admin-Ansicht schließt und
+  speichert), Log-Eintrag je Öffnung.
 - [x] **Boss-System zurücksetzen** (21.12., Luca: „Götterhammer wieder für den nächsten Spieler verfügbar … Stats
   und Fortschritt zurücksetzen“): `/boss herobrine reset <hammer|enderschwert|besiegt|streitkolben|stats|alles>
   [Spieler|alle] [bestaetigen]` (`BossArena.zuruecksetzen`, `BossStats.zuruecksetzen`). Das alte Hammer-Item bleibt

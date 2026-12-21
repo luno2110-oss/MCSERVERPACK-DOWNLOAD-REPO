@@ -16,3 +16,4 @@ Zurück: [[🏠 Start]]
 - Regel: neue Befehle müssen in `/befehle` stehen (HelpCommand-Prüfung).
 
 Verwandt: [[Befehle und Rechte]] · [[Server und Deploy]] · [[Beta]]
+- `/invsee` und `/endersee` (21.12.2026): Admins nehmen Items aus fremdem Inventar (online) und Enderchest (auch offline). Schutz gegen Doppel: Besitzer-Öffnen und Moduswechsel schließen die Admin-Ansicht vorher (`EnderChestService.closeAdmin`). Klick-Prüfung nutzt `Holder.owner`, nicht den Klickenden.

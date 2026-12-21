@@ -40,10 +40,17 @@ public final class EnderChestService {
 
     public static final class Holder implements InventoryHolder {
         public final UUID owner;
+        /** Admin-Ansicht einer fremden Endertruhe (Items nehmen/legen, keine Käufe, kein Sortieren). */
+        public final boolean admin;
         Inventory inv;
 
         public Holder(UUID owner) {
+            this(owner, false);
+        }
+
+        public Holder(UUID owner, boolean admin) {
             this.owner = owner;
+            this.admin = admin;
         }
 
         @Override
@@ -125,8 +132,44 @@ public final class EnderChestService {
     private long stage3Xp() { return plugin.getConfig().getLong("enderchest.stage3-xp", 50000); }
     private long xpOf(UUID id) { return plugin.stats().get(id).xp; }
 
+    /**
+     * Admin öffnet die Endertruhe eines anderen Spielers (Luca 21.12.2026: „Items aus Inventar und Enderchest anderer
+     * Spieler entnehmen“). Immer nur ein Fenster je Truhe: hat der Besitzer seine offen, wird sie vorher geschlossen
+     * (und gespeichert); öffnet der Besitzer sie, während ein Admin drin ist, schließt das Admin-Fenster zuerst. So kann
+     * nichts doppelt entstehen. Gezeigt wird die Truhe des Modus, in dem der Spieler gerade ist.
+     */
+    public synchronized Inventory openAdmin(UUID owner, String name) {
+        Player t = Bukkit.getPlayer(owner);
+        if (t != null && t.getOpenInventory().getTopInventory().getHolder() instanceof Holder oh && oh.owner.equals(owner)) {
+            t.closeInventory();
+        }
+        closeAdmin(owner);
+        Holder h = new Holder(owner, true);
+        h.inv = Bukkit.createInventory(h, 54, Msg.parse("<dark_red>Admin <dark_gray>· Enderchest von " + Msg.escape(name)));
+        fill(owner, h.inv);
+        return h.inv;
+    }
+
+    /** Offene Admin-Fenster dieser Truhe schließen (speichert über das Schließen-Ereignis). */
+    public void closeAdmin(UUID owner) {
+        for (Player a : Bukkit.getOnlinePlayers()) {
+            if (a.getOpenInventory().getTopInventory().getHolder() instanceof Holder ah && ah.admin && ah.owner.equals(owner)) {
+                a.closeInventory();
+                a.sendMessage(Msg.parse("<gray>Enderchest-Ansicht geschlossen: der Besitzer hat sie geöffnet oder den Modus gewechselt."));
+            }
+        }
+    }
+
+    private void fill(UUID id, Inventory inv) {
+        boolean[] u = unlockedOf(id);
+        ItemStack[] items = stored.computeIfAbsent(id, k -> new ItemStack[SIZE]);
+        for (int slot = 0; slot < SIZE; slot++) inv.setItem(slot, u[slot] ? items[slot] : lockedItem(id, slot));
+        for (int slot = SIZE; slot < 54; slot++) inv.setItem(slot, filler());
+    }
+
     public synchronized Inventory open(Player p) {
         UUID id = p.getUniqueId();
+        closeAdmin(id);
         Holder h = new Holder(id);
         h.inv = Bukkit.createInventory(h, 54, Msg.parse("<dark_gray>Enderchest"));
         boolean[] u = unlockedOf(id);

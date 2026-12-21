@@ -219,6 +219,15 @@ commands:
   enderchest:
     description: "Deine Enderchest öffnen"
     aliases: [ec]
+  invsee:
+    description: "Admin: Inventar eines Spielers öffnen und Items entnehmen"
+    usage: "/invsee <Spieler>"
+    permission: kuby.admin
+  endersee:
+    description: "Admin: Enderchest eines Spielers öffnen und Items entnehmen"
+    usage: "/endersee <Spieler>"
+    aliases: [ecsee]
+    permission: kuby.admin
   kristaltrade:
     description: "Ancient Debris gegen End-Kristalle tauschen"
   investments:
