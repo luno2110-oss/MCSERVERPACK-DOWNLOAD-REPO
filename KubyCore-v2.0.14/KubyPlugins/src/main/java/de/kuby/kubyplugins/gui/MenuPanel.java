@@ -253,7 +253,7 @@ public final class MenuPanel {
             center(c, mid, 101, fit(tr(s.title()) + " · " + s.tiles().size(), FIGURE, tw - 10), on ? TAB_ON : TAB_OFF);
             if (on) {
                 String mark = pager ? "marke_kurz" : "marke";
-                c.ui2Art(mid - MenuArt.get(mark).w() / 2, 98, mark, Canvas.Z_LINE);
+                c.ui2Art(mid - MenuArt.get(mark).w() / 2, 98, mark, Canvas.Z_LINE, false);
             } else {
                 if (s.tiles().stream().anyMatch(MainScreen.Tile::alert)) c.ui2Art(x0 + tw - 18, 81, "hinweis", Canvas.Z_LINE + 1);
                 if (v.go() != null) c.auroraHit(x0, 81, tw, 27, v.go().apply(i, 0), tr(s.title()));

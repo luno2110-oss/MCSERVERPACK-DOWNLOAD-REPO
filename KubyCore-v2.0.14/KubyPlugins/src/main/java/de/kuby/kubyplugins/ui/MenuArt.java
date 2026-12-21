@@ -35,13 +35,13 @@ public final class MenuArt {
     static {
         put(new Art("rahmen", true, 0xF500, 360, 288, 6, 60, 36, new int[]{61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61}, new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36}));
         put(new Art("tabs", true, 0xF530, 348, 25, 6, 58, 25, new int[]{59, 59, 59, 59, 59, 57}, new int[]{2, 2, 2, 2, 2, 2}, new int[]{25, 25, 25, 25, 25, 25}));
-        put(new Art("tabs_kurz", true, 0xF536, 288, 25, 4, 72, 25, new int[]{73, 73, 73, 71}, new int[]{2, 2, 2, 2}, new int[]{25, 25, 25, 25}));
-        put(new Art("marke", true, 0xF53A, 104, 9, 2, 52, 9, new int[]{53, 53}, new int[]{0, 0}, new int[]{9, 9}));
-        put(new Art("marke_kurz", true, 0xF53C, 84, 9, 1, 84, 9, new int[]{85}, new int[]{0}, new int[]{9}));
-        put(new Art("pager", true, 0xF53D, 64, 25, 1, 64, 25, new int[]{63}, new int[]{2}, new int[]{25}));
-        put(new Art("taste", true, 0xF53E, 88, 29, 2, 44, 29, new int[]{45, 43}, new int[]{2, 2}, new int[]{29, 29}));
-        put(new Art("karte", true, 0xF540, 72, 69, 1, 72, 69, new int[]{71}, new int[]{2}, new int[]{68}));
-        put(new Art("schliessen", true, 0xF541, 26, 25, 1, 26, 25, new int[]{25}, new int[]{2}, new int[]{25}));
+        put(new Art("tabs_kurz", true, 0xF536, 288, 25, 6, 48, 25, new int[]{49, 49, 49, 49, 49, 47}, new int[]{2, 2, 2, 2, 2, 2}, new int[]{25, 25, 25, 25, 25, 25}));
+        put(new Art("marke", true, 0xF53C, 104, 9, 2, 52, 9, new int[]{53, 53}, new int[]{0, 0}, new int[]{9, 9}));
+        put(new Art("marke_kurz", true, 0xF53E, 84, 9, 1, 84, 9, new int[]{85}, new int[]{0}, new int[]{9}));
+        put(new Art("pager", true, 0xF53F, 64, 25, 2, 32, 25, new int[]{33, 31}, new int[]{2, 2}, new int[]{25, 25}));
+        put(new Art("taste", true, 0xF541, 88, 29, 2, 44, 29, new int[]{45, 43}, new int[]{2, 2}, new int[]{29, 29}));
+        put(new Art("karte", true, 0xF543, 72, 69, 1, 72, 69, new int[]{71}, new int[]{2}, new int[]{68}));
+        put(new Art("schliessen", true, 0xF544, 26, 25, 1, 26, 25, new int[]{25}, new int[]{2}, new int[]{25}));
         put(new Art("schwerter", false, 0xEB00, 43, 41, 1, 43, 41, new int[]{42}, new int[]{1}, new int[]{40}));
         put(new Art("titel_de_0", false, 0xEB01, 66, 22, 1, 66, 22, new int[]{67}, new int[]{3}, new int[]{22}));
         put(new Art("titel_de_1", false, 0xEB02, 66, 22, 1, 66, 22, new int[]{67}, new int[]{0}, new int[]{22}));

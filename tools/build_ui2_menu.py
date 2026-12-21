@@ -31,7 +31,9 @@ BG_BASE, HEAD_BASE = 0xF500, 0xEB00
 B_MAX, H_MAX = 53, 8
 
 # Name, Spalten (Teile nebeneinander), Zeilen. Reihenfolge = Codepunkte (nicht umsortieren, sonst ändern sich die Zeichen).
-BG = [("rahmen", 6, 8), ("tabs", 6, 1), ("tabs_kurz", 4, 1), ("marke", 2, 1), ("marke_kurz", 1, 1), ("pager", 1, 1),
+# Teilung so, dass jedes Teil mit seiner Mitte in genau einer Klickfläche liegt (Reiter, Blättern links/rechts):
+# der Client (ab 1.21.9) nimmt Klicks nur auf gezeichneten Zeichen an, die Bilder tragen darum selbst den Klick.
+BG = [("rahmen", 6, 8), ("tabs", 6, 1), ("tabs_kurz", 6, 1), ("marke", 2, 1), ("marke_kurz", 1, 1), ("pager", 2, 1),
       ("taste", 2, 1), ("karte", 1, 1), ("schliessen", 1, 1)]
 HEAD = ["schwerter", "titel_de_0", "titel_de_1", "titel_en_0", "titel_en_1", "gold", "juwelen", "ui_schliessen",
         "spawn", "wildnis", "homes", "enderchest", "guide", "regeln", "support", "einstellungen", "hinweis", "links",

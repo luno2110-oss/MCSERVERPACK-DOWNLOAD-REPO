@@ -52,7 +52,7 @@ public final class Canvas {
         final int top, bottom;
         int line;
         Region region;
-        /** Ohne eigenen Klick (UI-2.0-Grafiken: Klicks nur über die Leerzeichen-Flächen, keine zusätzlichen Ziele). */
+        /** Ohne eigenen Klick (Rahmen der UI-2.0-Menüs, liegt unter allem). */
         boolean inert;
         /** Lesbarer Text bei Titel- und Überschrift-Schriften (für die Bedrock-Formulare). */
         String plain;
@@ -176,7 +176,7 @@ public final class Canvas {
     /** Rahmen des Hauptmenüs: 6 × 8 Zellen zu 60 × 36, außen durchsichtige Stufen, wie {@link #auroraSurface()} (ohne Klick). */
     public void ui2Frame() {
         if (width!=Aurora.WIDTH) throw new IllegalStateException("Menu width");
-        ui2Art(0,0,"rahmen",-1);
+        ui2Art(0,0,"rahmen",-1,false);
     }
 
     /**
@@ -184,6 +184,15 @@ public final class Canvas {
      * bestehen aus mehreren Zeichen nebeneinander; jedes bekommt seinen tatsächlichen Vorschub aus MenuArt.
      */
     public void ui2Art(int x,int y,String name,int z) {
+        ui2Art(x,y,name,z,true);
+    }
+
+    /**
+     * clickable: das Bild bekommt den Klick der Fläche, in der seine Mitte liegt (wie Texte). Wichtig, weil der Client
+     * (ab 1.21.9) Klicks nur auf gezeichneten Zeichen annimmt: unsichtbare Leerzeichen allein reichen nicht, dann
+     * ließe sich nur die Schrift anklicken (Luca, 22.12.2026).
+     */
+    public void ui2Art(int x,int y,String name,int z,boolean clickable) {
         MenuArt.Art a=MenuArt.get(name);
         if(a==null) throw new IllegalArgumentException("UI 2.0 Grafik fehlt: "+name);
         if(x<0||y<0||x+a.w()>width||y+a.h()>Aurora.HEIGHT) throw new IllegalArgumentException("UI 2.0 Grafik außerhalb: "+name);
@@ -192,7 +201,7 @@ public final class Canvas {
             Glyph g=new Glyph(a.bg()?Kind.BG:Kind.HEAD,gx,gy,a.pw(),a.ph(),a.adv()[i],z,
                 String.valueOf((char)(a.code()+i)),NamedTextColor.WHITE,false,0,a.bg()?KitData.B_MAX:8,
                 gy+a.top()[i],gy+Math.max(a.top()[i],a.bot()[i]));
-            g.inert=true;
+            g.inert=!clickable;
             glyphs.add(g);
         }
     }
