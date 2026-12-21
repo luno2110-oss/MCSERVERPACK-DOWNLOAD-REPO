@@ -123,6 +123,26 @@ jobs:
             echo "kubytest bug Kamera belohnung" >&3
             sleep 6
             DISPLAY=$D import -window root "shots/belohnung_$NAME.png"; echo "Bild $NAME"
+            # GUI 4 / Auto bei Full HD: Fenster ist zu niedrig, also ganz nach unten scrollen (Goldecken unten)
+            unten() {
+              if [ "$HH" = "1080" ] && { [ "$SC" = "4" ] || [ "$SC" = "0" ]; }; then
+                DISPLAY=$D xdotool mousemove $((WW/2)) $((HH/2)); sleep 1
+                for k in $(seq 1 15); do DISPLAY=$D xdotool click 5; sleep 0.2; done
+                sleep 2; DISPLAY=$D import -window root "shots/belohnung_${NAME}_$1.png"; echo "Bild ${NAME}_$1"
+              fi
+            }
+            unten unten
+            # Vor dunklem Stein: Umgebung sichern (clone nach oben), Steinkasten um die Kamera, danach zurück
+            echo "execute as Kamera at @s run clone ~-5 ~-1 ~-5 ~5 ~5 ~5 ~-5 ~100 ~-5" >&3
+            echo "execute as Kamera at @s run fill ~-5 ~-1 ~-5 ~5 ~5 ~5 stone hollow" >&3
+            sleep 3
+            echo "kubytest bug Kamera belohnung" >&3
+            sleep 6
+            DISPLAY=$D import -window root "shots/belohnung_${NAME}_dunkel.png"; echo "Bild ${NAME}_dunkel"
+            unten dunkel_unten
+            echo "execute as Kamera at @s run clone ~-5 ~100 ~-5 ~5 ~106 ~5 ~-5 ~-1 ~-5" >&3
+            echo "execute as Kamera at @s run fill ~-5 ~100 ~-5 ~5 ~106 ~5 air" >&3
+            sleep 2
             grep -iE "resource ?pack|Ressourcenpaket" client_$NAME.log | tail -3 || true
             kill $CPID 2>/dev/null || true
             for i in $(seq 1 30); do kill -0 $CPID 2>/dev/null || break; sleep 1; done
