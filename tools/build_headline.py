@@ -231,6 +231,9 @@ def main():
     # UI 2.0 (Belohnungen): fertige Teile aus dem Archiv an b- und h-Schriften hängen (build_kit hat die Ordner geleert)
     import build_aurora  # noqa: E402
     build_aurora.apply(PACK)
+    # UI 2.0 Hauptmenü (SMP): Grafiken als Zeichen, Code-Seite ui/MenuArt.java (wird mit erzeugt)
+    import build_ui2_menu  # noqa: E402
+    build_ui2_menu.apply(PACK)
 
 
 if __name__ == "__main__":

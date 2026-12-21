@@ -1,0 +1,14 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+quick.0	10	54	82	27	View.quick[0].click	Spawn
+quick.1	96	54	82	27	View.quick[1].click	Wildnis
+quick.2	182	54	82	27	View.quick[2].click	Homes
+quick.3	268	54	82	27	View.quick[3].click	Enderchest
+tab.0	9	81	94	27	View.go(0,0)	SMP · 9
+tab.2	197	81	94	27	View.go(2,0)	Fortschritt · 7
+prev	293	81	18	27	View.go(1,0)	Zurück
+tile.10	147	108	66	63	sections[1].tiles[10].click	Test 11
+footer.0	10	252	82	27	View.footer[0].click	Guide
+footer.1	96	252	82	27	View.footer[1].click	Regeln
+footer.2	182	252	82	27	View.footer[2].click	Support
+footer.3	268	252	82	27	View.footer[3].click	Einstellungen

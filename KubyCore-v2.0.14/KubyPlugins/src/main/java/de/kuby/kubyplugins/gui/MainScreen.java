@@ -153,7 +153,11 @@ public final class MainScreen {
                     TAB.put(pl.getUniqueId(), new int[]{t, pg});
                     open(pl);
                 });
-        UiDialog.show(p, canvas(v), 288);
+        View shown = v;
+        // UI 2.0 (Testzweig ui2-menu): SMP im neuen Hauptmenü, die anderen Modi bis zu eigener Gestaltung wie bisher
+        Canvas c = "SMP".equals(v.mode()) && MenuPanel.fits(v)
+                ? de.kuby.kubyplugins.util.I18n.as(p, () -> MenuPanel.render(shown)) : canvas(v);
+        UiDialog.show(p, c, 288);
     }
 
     /** Erst den Dialog schließen, dann öffnen (Truhen und andere Dialoge). */
