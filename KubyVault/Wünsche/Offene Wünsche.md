@@ -104,3 +104,6 @@ Konzept abstimmen.
 ## Weiter offen (älter)
 Beta-Willkommen + Rundgang im Aufgabenbereich, Einführung, Cosmetics überarbeiten, Scrollbalken mit Funken,
 Kisten-Animationen, Dungeons (Survival), Menü-Icon Beta-Kappe.
+
+- RTP-Menü-Bilder (21.12.2026): Entwurf `tools/build_rtp_art.py` → `tools/assets/rtp/` (Oberwelt, Nether, End-Stadt,
+  je 112 x 72 px, Bogen `rtp_bogen.png`). Wartet auf Lucas Freigabe; danach als Sprites ins Pack und in `RtpScreen`.
