@@ -256,6 +256,7 @@ xp-shop:
         - "totem;Totem der Unsterblichkeit|Totem of undying;ITEM;TOTEM_OF_UNDYING;2500;TOTEM_OF_UNDYING;Rettet dich einmal vor dem Tod|Saves you from death once"
         - "goldapfel;8 Goldene Äpfel|8 golden apples;ITEM;GOLDEN_APPLE:8;1800;GOLDEN_APPLE;Regeneration im Kampf|Regeneration in combat"
         - "flares;Flares (Elytra);COMMAND;boss flares %player%;7500;ENCHANTED_BOOK;Lenkt Seelenbogen-III-Geschosse ab|Diverts Soulbow III missiles"
+        - "pulsiv;Pulsive Boost (Elytra);COMMAND;boss pulsiv %player%;7500;ENCHANTED_BOOK;Überschall-Stoß mit Heronite-Raketen|Sonic boost with Heronite rockets"
         - "notch;Verzauberter Goldapfel|Enchanted golden apple;ITEM;ENCHANTED_GOLDEN_APPLE;6000;ENCHANTED_GOLDEN_APPLE;Absorption IV, Resistenz, Feuerschutz|Absorption IV, Resistance, Fire Resistance"
         - "perlen;16 Enderperlen|16 ender pearls;ITEM;ENDER_PEARL:16;1000;ENDER_PEARL;Zum Flüchten und Verfolgen|To flee and chase"
       bauen:
@@ -1872,6 +1873,7 @@ crates:
         - "7;cosmetic:k_totem"
         - "6;item:ELYTRA:1;Elytren"
         - "5;cmd:boss flares %player%;Verzauberung: Flares (Elytra)"
+        - "5;cmd:boss pulsiv %player%;Verzauberung: Pulsive Boost (Elytra)"
         - "5;cosmetic:k_kill_blitz"
         - "4;item:BEACON:1;Leuchtfeuer"
         - "3;cosmetic:hut_heiligenschein"

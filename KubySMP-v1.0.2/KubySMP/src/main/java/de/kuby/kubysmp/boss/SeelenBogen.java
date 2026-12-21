@@ -275,44 +275,8 @@ public final class SeelenBogen implements Listener {
          * Überschallknall: Schockwelle als Ring quer zur Flugrichtung, Dampfkegel nach hinten, Knall weit hörbar.
          */
         private void ueberschall() {
-            World w = pos.getWorld();
-            if (w == null || vel.lengthSquared() < 1e-6) return;
-            Vector vor = vel.clone().normalize();
-            Vector a = Math.abs(vor.getY()) > 0.9 ? new Vector(1, 0, 0) : new Vector(0, 1, 0);
-            Vector q1 = vor.clone().crossProduct(a).normalize(), q2 = vor.clone().crossProduct(q1).normalize();
-            Location ort = pos.clone();
-            w.spawnParticle(Particle.SONIC_BOOM, ort, 1, 0, 0, 0, 0, null, true);
-            w.spawnParticle(Particle.EXPLOSION, ort, 2, 0.3, 0.3, 0.3, 0, null, true);
-            w.spawnParticle(Particle.DUST, ort, 40, 0.6, 0.6, 0.6, 0, new Particle.DustOptions(VIOLETT, 2.2f), true);
-            w.playSound(ort, Sound.ENTITY_WARDEN_SONIC_BOOM, org.bukkit.SoundCategory.PLAYERS, 3.0f, 1.5f);
-            w.playSound(ort, Sound.ENTITY_GENERIC_EXPLODE, org.bukkit.SoundCategory.PLAYERS, 2.0f, 1.8f);
-            w.playSound(ort, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST_FAR, org.bukkit.SoundCategory.PLAYERS, 4.0f, 0.6f);
-            Particle.DustOptions weiss = new Particle.DustOptions(Color.fromRGB(0xF4F0FF), 2.4f);
-            Particle.DustOptions lila = new Particle.DustOptions(VIOLETT2, 2.0f);
-            // Schockwelle: drei Ringe quer zur Flugrichtung, die 9 Ticks lang nach außen wachsen und stehen bleiben
-            new org.bukkit.scheduler.BukkitRunnable() {
-                int k;
-
-                @Override
-                public void run() {
-                    if (++k > 9 || ort.getWorld() == null) {
-                        cancel();
-                        return;
-                    }
-                    for (int ring = 0; ring < 3; ring++) {
-                        double r = 0.8 + k * (0.55 + ring * 0.25);
-                        Location mitte = ort.clone().subtract(vor.clone().multiply(ring * 1.4 + k * 0.15));
-                        int n = (int) Math.min(64, 18 + r * 7);
-                        for (int i = 0; i < n; i++) {
-                            double t = Math.PI * 2 * i / n;
-                            Location at = mitte.clone().add(q1.clone().multiply(Math.cos(t) * r)).add(q2.clone().multiply(Math.sin(t) * r));
-                            w.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, ring == 1 ? lila : weiss, true);
-                            if (ring == 0 && k <= 3 && i % 3 == 0) w.spawnParticle(Particle.END_ROD, at, 1, 0, 0, 0, 0.01, null, true);
-                            if (ring == 2 && i % 4 == 0) w.spawnParticle(Particle.CLOUD, at, 1, 0, 0, 0, 0.01, null, true);
-                        }
-                    }
-                }
-            }.runTaskTimer(plugin, 0L, 1L);
+            if (pos.getWorld() == null || vel.lengthSquared() < 1e-6) return;
+            schockwelle(plugin, pos.clone(), vel.clone().normalize(), 1.0);
         }
 
         /** Tempo jetzt: Stufe 3 steigt sanft an (erst langsam, zum Ende steil), sonst gleich. */
@@ -597,6 +561,48 @@ public final class SeelenBogen implements Listener {
         if (e.getItem().getType().getEquipmentSlot() == EquipmentSlot.CHEST) e.setCancelled(true);
     }
 
+    /**
+     * Überschallknall (Seelenbogen III und Pulsive Boost): Schallwelle, Knall und drei Ringe quer zur Flugrichtung, die
+     * 9 Ticks lang nach außen wachsen und an der Stelle stehen bleiben. groesse skaliert die Ringe.
+     */
+    public static void schockwelle(JavaPlugin plugin, Location ort, Vector vor, double groesse) {
+        World w = ort.getWorld();
+        if (w == null) return;
+        Vector a = Math.abs(vor.getY()) > 0.9 ? new Vector(1, 0, 0) : new Vector(0, 1, 0);
+        Vector q1 = vor.clone().crossProduct(a).normalize(), q2 = vor.clone().crossProduct(q1).normalize();
+        w.spawnParticle(Particle.SONIC_BOOM, ort, 1, 0, 0, 0, 0, null, true);
+        w.spawnParticle(Particle.EXPLOSION, ort, 2, 0.3, 0.3, 0.3, 0, null, true);
+        w.spawnParticle(Particle.DUST, ort, 40, 0.6, 0.6, 0.6, 0, new Particle.DustOptions(VIOLETT, 2.2f), true);
+        w.playSound(ort, Sound.ENTITY_WARDEN_SONIC_BOOM, org.bukkit.SoundCategory.PLAYERS, 3.0f, 1.5f);
+        w.playSound(ort, Sound.ENTITY_GENERIC_EXPLODE, org.bukkit.SoundCategory.PLAYERS, 2.0f, 1.8f);
+        w.playSound(ort, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST_FAR, org.bukkit.SoundCategory.PLAYERS, 4.0f, 0.6f);
+        Particle.DustOptions weiss = new Particle.DustOptions(Color.fromRGB(0xF4F0FF), 2.4f);
+        Particle.DustOptions lila = new Particle.DustOptions(VIOLETT2, 2.0f);
+        new org.bukkit.scheduler.BukkitRunnable() {
+            int k;
+
+            @Override
+            public void run() {
+                if (++k > 9 || ort.getWorld() == null) {
+                    cancel();
+                    return;
+                }
+                for (int ring = 0; ring < 3; ring++) {
+                    double r = (0.8 + k * (0.55 + ring * 0.25)) * groesse;
+                    Location mitte = ort.clone().subtract(vor.clone().multiply((ring * 1.4 + k * 0.15) * groesse));
+                    int n = (int) Math.min(64, 18 + r * 7);
+                    for (int i = 0; i < n; i++) {
+                        double t = Math.PI * 2 * i / n;
+                        Location at = mitte.clone().add(q1.clone().multiply(Math.cos(t) * r)).add(q2.clone().multiply(Math.sin(t) * r));
+                        w.spawnParticle(Particle.DUST, at, 1, 0, 0, 0, 0, ring == 1 ? lila : weiss, true);
+                        if (ring == 0 && k <= 3 && i % 3 == 0) w.spawnParticle(Particle.END_ROD, at, 1, 0, 0, 0, 0.01, null, true);
+                        if (ring == 2 && i % 4 == 0) w.spawnParticle(Particle.CLOUD, at, 1, 0, 0, 0, 0.01, null, true);
+                    }
+                }
+            }
+        }.runTaskTimer(plugin, 0L, 1L);
+    }
+
     // ---------- Flares (Luca 21.12.2026) ----------
     // Verzauberung für die Elytra (Buch aus dem XP-Shop oder der Legendären Kiste, auf die Elytra ziehen). Wird man
     // von einem Seelenbogen-III-Geschoss anvisiert, zündet jedes F im Flug eine Flare (wie beim Kampfjet, so viele
@@ -653,6 +659,11 @@ public final class SeelenBogen implements Listener {
         if (!(e.getWhoClicked() instanceof Player p)) return;
         if (hatFlares(ziel)) {
             p.sendActionBar(mm.deserialize("<gray>Diese Elytra hat schon Flares."));
+            return;
+        }
+        if (PulsivBoost.hatPulsiv(ziel)) {
+            p.sendActionBar(mm.deserialize("<red>Nur eins geht: <white>Flares</white> oder <white>Pulsive Boost</white>. Diese Elytra hat Pulsive Boost."));
+            p.playSound(p.getLocation(), Sound.BLOCK_DISPENSER_FAIL, 0.6f, 1.4f);
             return;
         }
         ItemMeta m = ziel.getItemMeta();

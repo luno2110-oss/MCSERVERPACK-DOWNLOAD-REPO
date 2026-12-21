@@ -438,6 +438,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Pulsive Boost** (21.12., Luca): zweite Elytra-Verzauberung neben Flares, nur eine von beiden pro Elytra.
+  Im Flug Rechtsklick mit einer **Heronite-Rakete** = ein Überschall-Stoß (Schockwelle wie beim Seelenbogen III,
+  68 Blöcke/s Anfangstempo, 3 Ticks gehalten, dann freies Gleiten, kein Dauerantrieb). 1:30 Abklingzeit, höchstens 3
+  Raketen im Inventar (Überschuss fällt vor die Füße, Aufheben gesperrt). Rezept: 8 Feuerwerksraketen um einen
+  Spectrical Orb = 3 Raketen. Buch: `/boss pulsiv <Spieler>`, XP-Shop (7500) und Legendäre Kiste wie Flares.
+  Werte `pulsiv.cooldown-sekunden`, `pulsiv.max-raketen`, `pulsiv.staerke`. `PulsivBoost.java`.
 - [x] **Quiz: über 1300 Fragen** (21.12., Spielerwunsch „mindestens 1100“): `quiz_questions.txt` von 241 auf 1342
   Fragen (Physik 164, Mathe 226, Deutsch 192, Geografie 187, Chemie 196, Minecraft 199, Zufall 178). Die Fragen aus
   dem Plugin werden jetzt immer geladen (vorher blieb die alte Datei im Server-Ordner liegen), eigene Zeilen im

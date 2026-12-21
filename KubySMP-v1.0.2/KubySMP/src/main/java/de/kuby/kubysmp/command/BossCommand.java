@@ -54,15 +54,16 @@ public final class BossCommand implements TabExecutor {
             else Msg.send(s, "<gray>/boss raketentest abschiessen <dark_gray>· selbst auf ein Testziel schießen\n<gray>/boss raketentest ziel <dark_gray>· selbst beschossen werden (Elytra)");
             return true;
         }
-        // /boss flares <Spieler> [Anzahl]: Flares-Buch (für XP-Shop und Legendäre Kiste als Konsolen-Befehl, Luca 21.12.2026)
-        if (args.length >= 1 && args[0].equalsIgnoreCase("flares")) {
+        // /boss flares|pulsiv <Spieler> [Anzahl]: Verzauberungsbuch für die Elytra (XP-Shop, Legendäre Kiste, Luca 21.12.2026)
+        if (args.length >= 1 && (args[0].equalsIgnoreCase("flares") || args[0].equalsIgnoreCase("pulsiv"))) {
+            boolean pulsiv = args[0].equalsIgnoreCase("pulsiv");
             if (s instanceof Player pl && !pl.hasPermission("kuby.admin")) {
                 Msg.send(s, "<red>Keine Berechtigung.");
                 return true;
             }
             Player ziel = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : (s instanceof Player pl ? pl : null);
             if (ziel == null) {
-                Msg.send(s, "<gray>/boss flares <Spieler> [Anzahl]");
+                Msg.send(s, "<gray>/boss " + (pulsiv ? "pulsiv" : "flares") + " <Spieler> [Anzahl]");
                 return true;
             }
             int n = 1;
@@ -70,11 +71,12 @@ public final class BossCommand implements TabExecutor {
                 if (args.length > 2) n = Math.max(1, Math.min(64, Integer.parseInt(args[2])));
             } catch (NumberFormatException ignored) {
             }
-            org.bukkit.inventory.ItemStack buch = de.kuby.kubysmp.boss.SeelenBogen.flaresBuch();
+            org.bukkit.inventory.ItemStack buch = pulsiv ? de.kuby.kubysmp.boss.PulsivBoost.pulsivBuch() : de.kuby.kubysmp.boss.SeelenBogen.flaresBuch();
             buch.setAmount(n);
             arena.core().abholbox().give(ziel, buch);
-            Msg.send(ziel, "<#FFB02E>Du hast " + (n == 1 ? "ein Verzauberungsbuch" : n + " Verzauberungsbücher") + " <b>Flares</b> bekommen. <gray>Zieh es auf deine Elytra.");
-            if (!s.equals(ziel)) Msg.send(s, "<green>Flares-Buch an " + ziel.getName() + " gegeben.");
+            String nm = pulsiv ? "<#8A6BFF><b>Pulsive Boost</b>" : "<#FFB02E><b>Flares</b>";
+            Msg.send(ziel, "<gray>Du hast " + (n == 1 ? "ein Verzauberungsbuch" : n + " Verzauberungsbücher") + " " + nm + " <gray>bekommen. Zieh es auf deine Elytra (nur Flares <i>oder</i> Pulsive Boost).");
+            if (!s.equals(ziel)) Msg.send(s, "<green>" + (pulsiv ? "Pulsive-Boost" : "Flares") + "-Buch an " + ziel.getName() + " gegeben.");
             return true;
         }
         if (s instanceof Player mp && args.length >= 1 && args[0].equalsIgnoreCase("versammlung")) {
@@ -255,7 +257,7 @@ public final class BossCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] args) {
         List<String> out = new ArrayList<>();
-        if (args.length == 1) out.addAll(List.of("herobrine", "menu", "versammlung", "beitreten", "raketentest", "flares"));
+        if (args.length == 1) out.addAll(List.of("herobrine", "menu", "versammlung", "beitreten", "raketentest", "flares", "pulsiv"));
         if (args.length == 2 && args[0].equalsIgnoreCase("raketentest")) out.addAll(List.of("abschiessen", "ziel"));
         else if (args.length == 2 && args[0].equalsIgnoreCase("beitreten"))
             for (de.kuby.kubysmp.boss.Versammlung.Runde r : arena.versammlung().offen()) out.add(r.name());
