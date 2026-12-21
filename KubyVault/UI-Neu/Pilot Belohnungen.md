@@ -6,7 +6,7 @@ Vorgabe von Luca: Grafiken, Schriften, Positionen und Maße **unverändert** üb
 keine kleinere Auflösung, Spiellogik und Werte bleiben, nur auf einer getrennten Testinstanz, nichts am Live-Server.
 
 ## Wo es liegt
-- **Zweig `ui2-belohnungen`** (nicht `main`): das Release „latest“ und damit der Live-Server bleiben unberührt.
+- Seit 21.12.2026 in **`main`** (vorher Testzweig `ui2-belohnungen`, damit „latest“ und der Live-Server unberührt blieben).
 - Code: `beta/RewardPanel.java`, `ui/Aurora.java` (beide unverändert aus dem Archiv), `ui/KubyType.java`
   (Buchstaben-Tabelle aus „Kuby UI 1.5“; im Archiv nur als fertige Klasse im Test-Jar, nachgebaut und gegen das
   Original geprüft: alle 80 Zeichen, Breiten und Codes gleich), `ui/Canvas.java` (+ `auroraSurface`, `auroraLabel`,
@@ -52,5 +52,8 @@ keine kleinere Auflösung, Spiellogik und Werte bleiben, nur auf einer getrennte
   dazu Bilder vor dunklem Stein (Steinkasten um die Kamera, Umgebung per `clone` gesichert) und bei GUI 4/Auto
   ganz nach unten gescrollt (`xdotool`). Lokaler Testserver: Ordner `Dokumente\Kuby-Testserver` auf Lucas PC
   (nicht im Repo, `Start.bat`, `pack-url: auto`; nur KubyCore).
-- Noch offen: Sichtprüfung durch Luca, Klicks im Spiel von Hand, englische Texte, Zustand nach Auszahlung,
+- 21.12.2026: Luca hat auf dem lokalen Testserver selbst geprüft („passt, merge es in main“). Zweig
+  `ui2-belohnungen` nach `main` gemergt, Changelog `2026-12-21t`. Der Workflow `UI2-Skalen` bleibt für künftige
+  Zweige `ui2-*` (Bilder je GUI-Größe, vor Himmel und Stein).
+- Danach noch offen (kein Hindernis für den Merge): Klicks im Spiel von Hand, englische Texte, Zustand nach Auszahlung,
   Juwelen 0 / 1.234.567. Erst danach Merge nach `main` und Verfahren auf weitere Menüs übertragen.

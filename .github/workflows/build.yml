@@ -94,10 +94,22 @@ jobs:
           (cd dist && zip -q KubyPlugins.zip *.jar INSTALLATION.txt PLUGINS.md BETA.md BEDROCK.md KubyUI-Pack.zip KubyBedrock.mcpack KubyBedrock-Items.json)
           ls -la dist
 
+      # Test-Zweige der UI 2.0 (ui2-*): Pack unter seiner SHA-1 in "ui-packs" ablegen, damit ein Test-Server mit
+      # pack-url "auto" das passende Pack findet. "latest" (Live-Stand) bleibt unberührt.
+      - name: UI-Pack eines ui2-Test-Zweigs ablegen
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/ui2-')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp dist/KubyUI-Pack.zip "dist/KubyUI-${UI_SHA::12}.zip"
+          gh release upload ui-packs "dist/KubyUI-${UI_SHA::12}.zip" --clobber
+
       - uses: actions/upload-artifact@v4
         with:
           name: kuby-plugins
-          path: dist/*.jar
+          path: |
+            dist/*.jar
+            dist/KubyPlugins.zip
 
       # Fester Download-Link: Release "latest" mit allen Jars, wird bei jedem Push auf main ersetzt.
       - name: Release "latest" aktualisieren

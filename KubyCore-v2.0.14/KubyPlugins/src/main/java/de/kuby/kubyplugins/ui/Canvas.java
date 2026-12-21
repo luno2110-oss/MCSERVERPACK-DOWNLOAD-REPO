@@ -122,6 +122,38 @@ public final class Canvas {
         this.width = width;
     }
 
+    // ---- UI 2.0 (Archiv „Kuby-UI-2.0-Belohnungen“, unverändert übernommen): Bild-Fläche, Schrift, Symbole, Klickflächen ----
+    /** 6 x 8 independently positioned bitmap glyphs. The art has three texels per GUI unit. */
+    public void auroraSurface() {
+        if (width!=Aurora.WIDTH) throw new IllegalStateException("Rewards width");
+        for(int j=0;j<8;j++)for(int i=0;i<6;i++) {
+            int x=i*60,y=j*36;
+            glyphs.add(new Glyph(Kind.BG,x,y,60,36,61,-1,String.valueOf((char)(Aurora.TILE+6*j+i)),
+                NamedTextColor.WHITE,false,0,KitData.B_MAX,y,y+36));
+        }
+    }
+
+    public void auroraLabel(int x,int y,int w,int h,String run,String plain,TextColor color){
+        Glyph g=new Glyph(Kind.HEAD,x,y,w,h,w,Z_TEXT,run,color,false,0,8,y,y+h);
+        g.plain=plain;
+        glyphs.add(g);
+    }
+
+    public void auroraSymbol(int x,int y,int idx){
+        int w=Aurora.ICON_W[idx],h=Aurora.ICON_H[idx];
+        glyphs.add(new Glyph(Kind.HEAD,x,y,w,h,w+1,Z_ICON,String.valueOf((char)(Aurora.ICON+idx)),
+            NamedTextColor.WHITE,false,0,8,y,y+h));
+    }
+
+    /** Two rows of spacing glyphs match the native nine-pixel dialog lines. */
+    public void auroraHit(int x,int y,int w,Consumer<Player> click,String tooltip){
+        if(y%LINE!=0||x<0||x+w>width) throw new IllegalArgumentException("Rewards hitbox");
+        for(int top=y;top<y+18;top+=LINE)
+            glyphs.add(new Glyph(Kind.BG,x,top,w,LINE,w,Z_BUTTON,Ui.spaceChars(w),NamedTextColor.WHITE,
+                false,0,0,top,top+LINE));
+        action(x,y,w,18,click,tooltip);
+    }
+
     public int width() {
         return width;
     }
@@ -1218,7 +1250,8 @@ public final class Canvas {
         UiClicks.Session session = viewer == null ? null : UiClicks.newSession(viewer);
         for (Region r : regions) tokens.add(session == null || r.onClick() == null ? null : session.register(r.onClick()));
         for (Glyph g : glyphs) {
-            if (g.kind == Kind.FX) continue;
+            if (g.kind == Kind.FX || (g.kind == Kind.BG && g.z == -1 && g.chars.charAt(0) >= Aurora.TILE
+                    && g.chars.charAt(0) < Aurora.TILE + 48)) continue;
             for (int i = regions.size() - 1; i >= 0; i--) {
                 if (regions.get(i).contains(g)) {
                     g.region = regions.get(i);
