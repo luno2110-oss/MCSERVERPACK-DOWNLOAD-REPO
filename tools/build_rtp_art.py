@@ -240,22 +240,85 @@ def plants(img, isl, rows, pal, ink, accent):
 # ---------------------------------------------------------------- Oberwelt
 
 def overworld():
+    """Echte Oberwelt bei Tag (Luca: Konsistenz mit der Dimension selbst): eckige Sonne, flache Block-Wolken,
+    Schneeberge, Eichenwald, ein Dorfhaus, Fluss, Grasblöcke mit Mohn und Löwenzahn."""
     img = Image.new('RGBA', (W, H), hx('#000000'))
-    bands(img, 0, H, ['#1A2448', '#243262', '#34427A', '#54548A', '#8A6488', '#C87A6E'])
-    points(img, 12, 8, ['#C8D0F0', '#8E9CD0'], 26)
-    # Abendsonne hinter dem Dorf: warmes Glühen aus der Mitte
-    glow(img, 58, 34, (46, 32), '#FFB050', 0.6)
-    far_island(img, '#7A8A6A', '#3E4A50')
-    # Dorf: Stein-Türme mit Spitzdach (rot), warme Fenster
-    towers(img, ['#7A7C86', '#868892', '#6C6E78', '#7A7C86'], '#A8AAB4', '#55565E', None, '#FFD27A', '#3A3440',
-           roof=['#A8382E', '#C8503A', '#E8846A'])
-    isl = ground(img, '#9AD25A', '#7CC24A', '#5EA23A', ['#6E5233', '#7A5C3A', '#5E4429', '#8A6A44'])
-    # Blumen: Stängel grün, Blüte rot/gelb
-    flower = ["..r.r..", "..RyR..", "g.rRr.g", "GgGgGgG", "..gGg..", "...G...", "...g...", "...G..."]
-    plants(img, isl, flower, {'r': '#B8302A', 'R': '#E8584A', 'y': '#FFD84A', 'g': '#3E7A2E', 'G': '#5EA23A'},
-           '#0E1A08', '#FFF0A0')
-    for x, y, big in ((36, 22, True), (78, 34, False), (24, 30, False), (96, 40, False)):
-        sparkle(img, x, y, '#FFFBE0', '#FFC24A', big)
+    bands(img, 0, 46, ['#4E7FD0', '#5A8EDA', '#6A9EE2', '#7CAEE8', '#90BEEC', '#A8CEF0'])
+    px = img.load()
+    d = ImageDraw.Draw(img)
+    # Sonne: Minecraft-Quadrat mit Schein
+    glow(img, 20, 11, (26, 20), '#FFF0B0', 0.6)
+    d.rectangle([16, 7, 23, 14], fill=hx('#FFE27A'))
+    d.rectangle([18, 9, 21, 12], fill=hx('#FFF6D0'))
+    # flache Block-Wolken (gleiche Dicke, eine kürzer)
+    for x, y, w in ((40, 9, 18), (70, 6, 22), (92, 15, 12)):
+        d.rectangle([x, y, x + w, y + 2], fill=hx('#F4F8FC'))
+        d.line([x, y + 3, x + w, y + 3], fill=hx('#C8D8E8'))
+    # ferne Berge mit Schnee
+    far = ridge(3, 33, 10, 0.55)
+    fill_ridge(img, far, ['#8EA4BE', '#7A90AE', '#6C82A2', '#607496'])
+    for x, y in enumerate(far):
+        if y < 29:
+            for yy in range(y, min(y + 3, 30)):
+                px[x, yy] = hx('#F4F8FC' if yy == y else '#D8E4EE')
+    # Waldhügel
+    mid = ridge(11, 42, 4, 0.5)
+    fill_ridge(img, mid, ['#5E9A46', '#4C843C', '#3E7034', '#335E2C'])
+    # Eichen: Blätter-Quadrate in gleichem Abstand, eine größer
+    def oak(x, y, big=False):
+        s = 7 if big else 5
+        for yy in range(y, y + s):
+            for xx in range(x, x + s):
+                px[xx, yy] = hx(block_tex(xx, yy, ['#3E7A30', '#4A8A38', '#336828', '#58983F'], 2, 6))
+        d.line([x, y, x + s - 1, y], fill=hx('#6AAA4A'))
+        d.line([x + s // 2, y + s, x + s // 2, y + s + 3], fill=hx('#6A4A2A'))
+    for i, x in enumerate((8, 18, 28, 92, 102)):
+        oak(x, 34 - (1 if i == 2 else 0), big=(i == 2))
+    # Dorfhaus: Bruchstein-Sockel, Eichenbretter, Stamm-Ecken, Glasfenster, Treppen-Dach
+    hx0, hy0 = 50, 30
+    for yy in range(hy0, hy0 + 14):
+        for xx in range(hx0, hx0 + 18):
+            if yy >= hy0 + 10:
+                c = block_tex(xx, yy, ['#7C7C7C', '#8E8E8E', '#6A6A6A', '#9A9A9A'], 2, 7)
+            else:
+                c = '#B08A52' if (yy - hy0) % 3 else '#94703E'
+            px[xx, yy] = hx(c)
+    for xx in (hx0, hx0 + 17):
+        d.line([xx, hy0, xx, hy0 + 9], fill=hx('#6A4A2A'))
+    d.rectangle([hx0 + 4, hy0 + 3, hx0 + 6, hy0 + 5], fill=hx('#A8D8F0'))
+    d.rectangle([hx0 + 11, hy0 + 3, hx0 + 13, hy0 + 5], fill=hx('#A8D8F0'))
+    px[hx0 + 4, hy0 + 3] = hx('#E8F6FF')
+    d.rectangle([hx0 + 8, hy0 + 6, hx0 + 9, hy0 + 13], fill=hx('#6A4A2A'))
+    for i in range(6):
+        d.line([hx0 - 1 + i * 2, hy0 - 1 - i, hx0 + 18 - i * 2, hy0 - 1 - i], fill=hx('#7A5A34' if i % 2 else '#94703E'))
+    # Fluss
+    d.rectangle([60, 46, W - 1, 53], fill=hx('#3A6EC0'))
+    d.line([60, 46, W - 1, 46], fill=hx('#7EAEE6'))
+    for i, x in enumerate(range(64, W - 4, 8)):
+        if i != 2:
+            d.line([x, 49 + i % 2 * 2, x + 3, 49 + i % 2 * 2], fill=hx('#6A9EE0'))
+    # Vordergrund: Grasblöcke mit Erde
+    fg = [54 + (1 if 34 < x < 66 else 0) - (1 if x > 92 else 0) for x in range(W)]
+    for x, y in enumerate(fg):
+        if x > 60 and y > 53:
+            pass
+        for yy in range(y, H):
+            dd = yy - y
+            c = ('#8ACB4E' if x < 50 else '#79BA44') if dd == 0 else '#5EA23A' if dd == 1 else \
+                block_tex(x, yy, ['#7A5A3A', '#8A6A44', '#6A4C30', '#946E48'], 4, 1)
+            px[x, yy] = hx(c)
+    # Blumen: Mohn und Löwenzahn, Gras-Büschel
+    for x, petal in ((12, '#D8302A'), (26, '#F4D030'), (44, '#D8302A'), (88, '#F4D030'), (100, '#D8302A')):
+        y = fg[x]
+        px[x, y - 3] = hx(petal)
+        px[x - 1, y - 2], px[x + 1, y - 2] = hx(petal), hx(petal)
+        px[x, y - 2] = hx('#2A1A10' if petal == '#D8302A' else '#E8A020')
+        px[x, y - 1] = hx('#3E8A2E')
+    for x in (6, 34, 70, 80):
+        y = fg[x]
+        px[x, y - 1], px[x + 1, y - 2], px[x + 2, y - 1] = hx('#5EA23A'), hx('#4A8A30'), hx('#5EA23A')
+    for x, y in ((74, 48), (96, 51)):
+        sparkle(img, x, y, '#FFFFFF', '#CFE8FA')
     frame(img, ['#3A2614', '#5A3C20', '#7A5530', '#A07444'], '#1E1208', ['#6E5A2A', '#A8873E', '#E0C26A', '#FFF2B8'])
     return img
 
@@ -263,24 +326,76 @@ def overworld():
 # ---------------------------------------------------------------- Nether
 
 def nether():
+    """Echter Nether: Netherrack-Decke mit Glowstone, Lavameer und Lavafall, Netherfestung aus Netherziegeln,
+    Karmesinwald (Pilz mit Netherwarzen-Kappe und Schroomlight), Ghast in der Ferne, aufsteigende Glut."""
     img = Image.new('RGBA', (W, H), hx('#000000'))
-    bands(img, 0, H, ['#14040A', '#1E060E', '#2C0A12', '#3E1014', '#561814', '#702414'])
-    points(img, 18, 9, ['#8A4A40', '#B0603A', '#5A2A2A'], 44)
-    # Lava-Glühen hinter der Festung
-    glow(img, 58, 32, (46, 32), '#FF6A1A', 0.6)
-    far_island(img, '#8A4A3A', '#3A1C22')
-    # Festung: Netherziegel mit Zinnen, Lava-Fenster, ein Lavafall
-    towers(img, ['#3A1418', '#46181E', '#2E1014', '#3A1418'], '#5E2430', '#220A0E', ['#46181E', '#6A2A34'],
-           '#FFB04A', '#1A0608')
+    bands(img, 0, 52, ['#2A0606', '#3A0A08', '#4E1008', '#64180A', '#7A220C', '#8E2E10'])
+    px = img.load()
     d = ImageDraw.Draw(img)
-    d.line([75, 30, 75, 49], fill=hx('#FF8A2A'))
-    d.line([76, 31, 76, 49], fill=hx('#FFC24A'))
-    isl = ground(img, '#D0685A', '#C45A4A', '#9A3A34', ['#7A2A2A', '#8A3230', '#62201F', '#9A3A34'])
-    # Karmesin-Pilze
-    fungus = ["..rrr..", ".rRRRr.", "rRyRRRr", ".r.r.r.", "..sSs..", "...s...", "...S...", "...s..."]
-    plants(img, isl, fungus, {'r': '#8E1B22', 'R': '#C2303A', 'y': '#FFB04A', 's': '#6A2A3A', 'S': '#8A3A4E'},
-           '#1A0406', '#FFD08A')
-    for x, y, big in ((36, 22, True), (78, 34, False), (24, 30, False), (96, 40, False)):
+    glow(img, 56, 66, (74, 34), '#FF7A1A', 0.7)
+    # Decke aus Netherrack mit Glowstone-Trauben
+    roof = [5 + int(2 * math.sin(x / 4.0)) + (3 if 36 < x < 50 else 0) for x in range(W)]
+    for x, y in enumerate(roof):
+        for yy in range(0, y):
+            px[x, yy] = hx(block_tex(x, yy, ['#6A2222', '#7A2A28', '#5A1C1C', '#8A3230'], 3, 8))
+    for x in (20, 44, 86):
+        yy = roof[x]
+        stamp(img, x - 2, yy, ["gGGg", "GgGG", ".gG."], {'g': '#C8902A', 'G': '#FFD870'})
+        glow(img, x, yy + 1, (11, 9), '#FFC860', 0.5)
+    # ferne Netherrack-Klippen
+    far = ridge(7, 38, 9, 0.6)
+    fill_ridge(img, far, ['#6A2426', '#561C20', '#46161A', '#381216'])
+    # Ghast rechts oben: weißer Würfel mit Tentakeln
+    stamp(img, 88, 14, ["wwwwwww", "wWWWWWw", "wkWWWkw", "wWWkWWw", "wwwwwww", ".s.s.s.", ".s...s.", "...s..."],
+          {'w': '#D8D8D8', 'W': '#F2F2F2', 'k': '#5A5A5A', 's': '#C0C0C0'})
+    # Netherfestung: Brücke aus Netherziegeln mit Pfeilern, ein Pfeiler gebrochen, Turm mit Fenster
+    def brick(x, y):
+        row = y // 2
+        return '#2A0E12' if y % 2 == 0 or (x + (row % 2) * 2) % 4 == 0 else '#46181E'
+    for yy in range(28, 32):
+        for xx in range(8, 104):
+            px[xx, yy] = hx(brick(xx, yy))
+    d.line([8, 27, 103, 27], fill=hx('#5E2430'))
+    for xx in range(8, 104, 3):
+        px[xx, 26] = hx('#46181E')
+    for i, x in enumerate(range(14, 100, 13)):
+        bottom = 38 if i == 3 else 52
+        for yy in range(32, bottom):
+            for xx in range(x, x + 3):
+                px[xx, yy] = hx(brick(xx, yy))
+    for yy in range(16, 28):
+        for xx in range(64, 74):
+            px[xx, yy] = hx(brick(xx, yy))
+    for xx in range(64, 74, 2):
+        px[xx, 15] = hx('#46181E')
+    d.rectangle([68, 20, 69, 22], fill=hx('#FF9A3A'))
+    # Lavameer in harten Stufen, Wellen-Muster mit Bruch
+    for yy in range(52, H):
+        k = min(3, (yy - 52) // 3)
+        c = ['#FFD35A', '#FFA42A', '#F0741C', '#C94A12'][k]
+        for x in range(W):
+            px[x, yy] = hx(c)
+    for i, x in enumerate(range(40, W, 9)):
+        if i != 3:
+            d.line([x, 55, x + 4, 55], fill=hx('#FFF0A0'))
+    # Lavafall aus der rechten Klippe
+    d.line([96, 30, 96, 52], fill=hx('#FF8A2A'))
+    d.line([97, 30, 97, 52], fill=hx('#FFC24A'))
+    # Vordergrund links: Netherrack mit Karmesin-Nyliumdecke, Karmesinpilz (Riesenpilz)
+    left = [42 + max(0, x - 10) // 2 if x < 36 else H for x in range(W)]
+    for x in range(W):
+        for yy in range(left[x], H):
+            dd = yy - left[x]
+            c = '#B8242C' if dd == 0 else '#8A1A22' if dd == 1 else block_tex(x, yy, ['#7A2A2A', '#8A3230', '#62201F', '#9A3A34'], 4, 2)
+            px[x, yy] = hx(c)
+    stamp(img, 6, 17, ["..wwwwwww..", ".wWWWWWWWw.", "wWWlWWWWWWw", "wWWWWWWlWWw", "wwwwwwwwwww", ".w.w.ss.w.w",
+                        "......ss...", ".....sS....", ".....sS....", ".....ss....", ".....sS....", ".....ss....",
+                        ".....sS...."],
+          {'w': '#8A1418', 'W': '#B01E24', 'l': '#FFB870', 's': '#7A2A44', 'S': '#9A3A5A'})
+    stamp(img, 24, 40, [".r.", "rRr", ".s."], {'r': '#8A1418', 'R': '#C02A30', 's': '#7A2A44'})
+    cols = {hx(c)[:3] for c in ('#8A1418', '#B01E24', '#FFB870', '#7A2A44', '#9A3A5A', '#C02A30')}
+    outline(img, lambda x, y: px[x, y][:3] in cols, '#1A0406')
+    for x, y, big in ((34, 44, False), (52, 40, True), (64, 47, False), (82, 42, False), (46, 22, False)):
         sparkle(img, x, y, '#FFF0A0', '#FF8A2A', big)
     frame(img, ['#2A0C0E', '#4A1416', '#6A1E1E', '#8E2A26'], '#120304', ['#5A3A1A', '#9A6A2A', '#D8A040', '#FFE08A'])
     return img
