@@ -242,6 +242,16 @@ public final class TradingService {
         return plugin.getConfig().getBoolean("trading.spieler-bewegen", true);
     }
 
+    /**
+     * Obergrenze für Kursbewegungen durch Spieler (Besitzer 19.12.: „so hoch treiben, wie er möchte“). Standard 0 =
+     * keine; nur eine technische Grenze (1 Billion) gegen Zahlenüberlauf. Die Marktsimulation bleibt bei
+     * trading.kurs.obergrenze.
+     */
+    private double playerCap(Ticker t) {
+        double f = cfg("spieler-obergrenze", 0);
+        return f > 0 ? Math.max(t.cap, t.base * f) : 1e12;
+    }
+
     private double sim(String key, double def) {
         return plugin.getConfig().getDouble("trading.kurs." + key, def);
     }
@@ -313,8 +323,9 @@ public final class TradingService {
                     seed(t, -1);
                     tickers.put(it.id(), t);
                     dirty = true;
-                } else if (t.price < t.floor || t.price > t.cap) {
-                    t.price = Math.max(t.floor, Math.min(t.cap, t.price));
+                } else if (t.price < t.floor || t.price > playerCap(t)) {
+                    // über der Sim-Obergrenze bleibt ein von Spielern hochgetriebener Kurs stehen
+                    t.price = Math.max(t.floor, Math.min(playerCap(t), t.price));
                 }
             }
         }
@@ -556,7 +567,9 @@ public final class TradingService {
                 out.add(new News(now, t.symbol, t.name + ": " + (up ? UP : DOWN)[rnd.nextInt(UP.length)], pct));
             }
         }
-        t.price = Math.max(t.floor > 0 ? t.floor : t.base * 0.2, Math.min(t.cap > 0 ? t.cap : t.base * 5.0, t.price * Math.exp(r)));
+        // Simulation: nie über die Obergrenze; liegt der Kurs durch Spieler schon darüber, darf er nur fallen
+        double simCap = Math.max(t.cap > 0 ? t.cap : t.base * 5.0, t.price);
+        t.price = Math.max(t.floor > 0 ? t.floor : t.base * 0.2, Math.min(simCap, t.price * Math.exp(r)));
         candle(t, now, 0);
     }
 
@@ -654,7 +667,7 @@ public final class TradingService {
         double impact = cfg("nachfrage-wirkung", 0.02) * units / (target / 7.0);
         impact = Math.max(-0.08, Math.min(0.08, sign * impact));
         t.factor = Math.max(0.3, Math.min(3.0, t.factor * (1 + impact)));
-        t.price = Math.max(t.floor, Math.min(t.cap, t.price * (1 + impact * 0.5)));
+        t.price = Math.max(t.floor, Math.min(playerCap(t), t.price * (1 + impact * 0.5)));
         candle(t, System.currentTimeMillis(), units);
         dirty = true;
     }
@@ -709,7 +722,7 @@ public final class TradingService {
         if (playerInfluence()) {
             double liq = Math.max(1000, cfg("liquiditaet", 250_000));
             double move = Math.min(0.08, coins / liq);
-            t.price = Math.max(t.floor, Math.min(t.cap, t.price * (1 + sign * move)));
+            t.price = Math.max(t.floor, Math.min(playerCap(t), t.price * (1 + sign * move)));
             // ein Teil bleibt als Nachfrage (fairer Preis verschiebt sich), der Rest läuft mit der Zeit zurück
             t.factor = Math.max(0.3, Math.min(3.0, t.factor * (1 + sign * move * 0.3)));
         }

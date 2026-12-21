@@ -1278,12 +1278,13 @@ trading:
     nachrichten-pro-tag: 0.2 # Kurssprünge durch Nachrichten je Wert und Tag (ab 5 % Meldung an Spieler mit Position)
     nachrichten-staerke: 0.07
     markt-ereignisse-pro-tag: 0.1  # Nachrichten für den ganzen Markt
-    untergrenze: 0.35        # Kurs bleibt zwischen 35 % und 300 % des Grundpreises
-    obergrenze: 3.0
+    untergrenze: 0.35        # die Simulation hält den Kurs zwischen 35 % und 300 % des Grundpreises
+    obergrenze: 3.0          # gilt nur für Zufall und Muster; Spieler können den Kurs darüber treiben
     seltenheit: {frequent: 0.8, common: 1.0, rare: 1.2, very_rare: 1.4, unique: 1.6}  # seltene Items schwanken mehr
   # Spieler bewegen den Kurs: Long (kaufen) und Short-Schließen heben ihn, Verkaufen und Short senken ihn, ebenso
   # Shop-Käufe und Verkäufe an den Server. Ausgeführt wird zum Mittelkurs, schnelles Hin und Her bringt keinen Gewinn.
   spieler-bewegen: true
+  spieler-obergrenze: 0      # 0 = keine Grenze für Spieler (Besitzer 19.12.); z. B. 10 = höchstens 1000 % des Grundpreises
   liquiditaet: 250000        # eine Order bewegt den Kurs um Betrag / Liquidität (höchstens 8 %), 30 % davon bleiben
   nachfrage-wirkung: 0.02    # wie stark Shop-Käufe/-Verkäufe die Nachfrage bewegen
   nachfrage-abbau: 0.0005    # Nachfrage kehrt je Schritt so weit zu 1 zurück

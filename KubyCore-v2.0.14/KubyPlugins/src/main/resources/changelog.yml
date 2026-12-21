@@ -13,6 +13,20 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21j"
+    datum: "21.12.2026"
+    titel: "Börse ohne Deckel"
+    abschnitte:
+      - name: "Börse"
+        farbe: gruen
+        punkte:
+          - "Spieler können Kurse jetzt beliebig hoch treiben (Käufe, Verkäufe, Shorts, Shop)"
+          - "Der Zufallsmarkt bleibt wie bisher in seinem Rahmen"
+      - name: "Börse"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Optionale Grenze für Spieler: trading.spieler-obergrenze (0 = keine)"
   - id: "2026-12-21i"
     datum: "21.12.2026"
     titel: "RTP-Menü"

@@ -620,6 +620,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   stellt `WheelService` beim Start einmal von 24 auf 6 um (`gluecksrad.zeit-stand: 2`, eigene Werte bleiben). Hilfe und
   Hauptmenü-Kachel nennen jetzt 6 h (Kachel liest den Wert aus der config). Serie (48 h), Gold-Dreh (jeder 7.) und
   Gewinne unverändert; Legend 3 Drehs je 6 h. Changelog 2026-12-13b
+- [x] **Börse ohne Deckel für Spieler** (21.12., Luca): Spieler-Orders und Shop-Nachfrage dürfen den Kurs über die
+  Sim-Obergrenze treiben (`trading.spieler-obergrenze`, 0 = keine). Offen: im Spiel beobachten, ob Shop-Preise kippen.
 - [x] **Bug-Jäger-Bestenliste** (13.12.): Top 10 nach Juwelen im /bug-Fenster (Knopf „Bestenliste“) und als Hologramm
   (`/kp beta bestenliste hier|aus`, `beta.bestenliste-ort`). Beim offiziellen Start werden die Top 3 festgehalten und
   bekommen Titel „Epic Tester“, LuckPerms-Gruppe epic_tester und `beta.epic-tester-geld` (150.000) im aktuellen Modus.

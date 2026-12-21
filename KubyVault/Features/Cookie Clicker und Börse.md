@@ -8,6 +8,11 @@ Zurück: [[🏠 Start]]
   Luca zu alten Icons: „zu generisch und zu spitz“.
 
 ## Börse „KubyTrade“
+
+- **21.12. (Luca: „so hoch treiben, wie er möchte“):** Spielerkäufe/-verkäufe (Long, Short, Shop, Verkauf an den
+  Server) bewegen den Kurs **ohne Obergrenze** (`trading.spieler-obergrenze: 0`; technische Grenze 1 Billion). Die
+  Simulation (Zufall, Muster, Nachrichten) bleibt bei `trading.kurs.obergrenze` (300 %); liegt der Kurs darüber, kann
+  die Simulation ihn nur senken. Risiko: Shop-Preise hängen am Kurs, ein hochgetriebener Kurs verteuert das Item für alle.
 - `/investments`: jedes Shop-Item ein Wert mit Kürzel, Kurs alle 10–20 s, simulierter Verlauf mit Chart-Mustern,
   Long/Short, Live-Aktualisierung im offenen Menü. Schalter `trading.*`.
 - Stand: Test im Spiel offen.
