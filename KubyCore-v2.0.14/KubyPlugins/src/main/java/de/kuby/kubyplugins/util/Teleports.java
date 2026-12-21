@@ -128,12 +128,86 @@ public final class Teleports {
         delayed(plugin, player, target, "Spawn");
     }
 
+    /** Dimensionen für das RTP-Menü (/rtp, Luca 21.12.2026). */
+    public enum Dim { OVERWORLD, NETHER, END }
+
+    /** Welt der Dimension im Modus des Spielers (Oberwelt = Modus-Welt, Nether/End = Welt wie smp_nether); null = gibt es nicht. */
+    public static World dimWorld(KubyPlugins plugin, Player player, Dim d) {
+        String base = plugin.modes().worldOf(plugin.modes().modeOf(player.getUniqueId()));
+        if (base == null) return null;
+        if (d == Dim.OVERWORLD) return Bukkit.getWorld(base);
+        World.Environment env = d == Dim.NETHER ? World.Environment.NETHER : World.Environment.THE_END;
+        World best = null;
+        for (World w : Bukkit.getWorlds()) {
+            if (w.getEnvironment() != env || !w.getName().startsWith(base)) continue;
+            if (best == null || w.getName().length() < best.getName().length()) best = w;
+        }
+        return best;
+    }
+
+    /**
+     * RTP in eine gewählte Dimension. Im End landet man bei einer Endstadt (Luca: „Der RTP im End wäre dann bei den End
+     * Citys“): zufällige Richtung in den äußeren Inseln, nächste Endstadt suchen, daneben auf Endstein landen.
+     */
+    public static void randomTeleport(KubyPlugins plugin, Player player, Dim d) {
+        World world = dimWorld(plugin, player, d);
+        if (world == null) {
+            Msg.send(player, "<red>Diese Dimension gibt es in deinem Modus nicht.");
+            return;
+        }
+        if (d == Dim.END) {
+            player.sendActionBar(Msg.parse("<#C9A6FF>Suche eine Endstadt …"));
+            Location loc = findEndCity(world, plugin.getConfig().getInt("rtp.end-city-radius", 4000));
+            if (loc == null) {
+                Msg.send(player, "<red>Keine Endstadt gefunden, versuch es nochmal.");
+                return;
+            }
+            delayed(plugin, player, loc, "Endstadt");
+            return;
+        }
+        randomTeleport(plugin, player, world);
+    }
+
+    /** Endstadt suchen und daneben einen sicheren Platz auf Endstein (nicht auf dem Turm) nehmen. */
+    static Location findEndCity(World world, int radius) {
+        java.util.concurrent.ThreadLocalRandom r = ThreadLocalRandom.current();
+        for (int attempt = 0; attempt < 4; attempt++) {
+            double a = r.nextDouble(Math.PI * 2);
+            int dist = r.nextInt(1300, Math.max(1400, radius));
+            Location origin = new Location(world, Math.cos(a) * dist, 64, Math.sin(a) * dist);
+            org.bukkit.util.StructureSearchResult res = world.locateNearestStructure(origin,
+                    org.bukkit.generator.structure.Structure.END_CITY, 24, false);
+            if (res == null) continue;
+            Location c = res.getLocation();
+            Location fallback = null;
+            for (int ring = 14; ring <= 42; ring += 7) {
+                for (int k = 0; k < 12; k++) {
+                    double b = k * Math.PI / 6 + ring;
+                    int x = c.getBlockX() + (int) Math.round(Math.cos(b) * ring), z = c.getBlockZ() + (int) Math.round(Math.sin(b) * ring);
+                    Location loc = findSafe(world, x, z);
+                    if (loc == null) continue;
+                    if (world.getType(loc.getBlockX(), loc.getBlockY() - 1, loc.getBlockZ()) == Material.END_STONE) {
+                        loc.setDirection(c.toVector().subtract(loc.toVector()).setY(0));
+                        return loc;
+                    }
+                    if (fallback == null) fallback = loc;
+                }
+            }
+            if (fallback != null) return fallback;
+        }
+        return null;
+    }
+
     public static void randomTeleport(KubyPlugins plugin, Player player) {
         World world = rtpWorld(plugin, player);
         if (world == null) {
             Msg.send(player, "<red>Welt nicht gefunden.");
             return;
         }
+        randomTeleport(plugin, player, world);
+    }
+
+    private static void randomTeleport(KubyPlugins plugin, Player player, World world) {
         boolean nether = world.getEnvironment() == World.Environment.NETHER, end = world.getEnvironment() == World.Environment.THE_END;
         int radius = nether ? plugin.getConfig().getInt("rtp.nether-radius", 1000)
                 : end ? plugin.getConfig().getInt("rtp.end-radius", 1500) : plugin.getConfig().getInt("rtp.radius", 5000);

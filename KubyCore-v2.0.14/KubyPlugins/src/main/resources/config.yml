@@ -17,12 +17,13 @@ homes:
     spawn-radius: 80            # kein Home so nah am Survival-Spawn
     blocked-regions: [casino, casino-test]   # Regionen ohne Homes (/kp region)
 
-# /rtp sucht in der Dimension, in der man steht (Nether/End des Modus), sonst in der Oberwelt des Modus.
+# /rtp öffnet das Menü (Oberwelt, Nether, End-Städte), /rtp <oberwelt|nether|end> geht direkt.
 rtp:
   world: world
   radius: 5000
   nether-radius: 1000
   end-radius: 1500
+  end-city-radius: 4000      # RTP ins End: Suche nach Endstädten in so vielen Blöcken um die Mitte (ab 1300)
 
 daily:
   base-reward: 500

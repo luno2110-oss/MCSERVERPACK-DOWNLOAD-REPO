@@ -188,7 +188,7 @@ public final class MainScreen {
             quick.add(new Quick("Insel", KitData.Icon.GRASS_BLOCK, KitData.Sprite.HB_S_HOMES, KitData.Button.GREEN, cmd("insel home")));
             quick.add(new Quick("Top-Inseln", KitData.Icon.GOLD_INGOT, KitData.Sprite.QU_S_RANK, KitData.Button.PURPLE, cmd("insel top")));
         } else if (!hub) {
-            quick.add(new Quick("Wildnis", KitData.Icon.ENDER_PEARL, KitData.Button.GREEN, go(pl -> Teleports.randomTeleport(plugin, pl))));
+            quick.add(new Quick("Wildnis", KitData.Icon.ENDER_PEARL, KitData.Button.GREEN, pl -> RtpScreen.open(plugin, pl)));
             quick.add(new Quick("Homes", KitData.Icon.RED_BED, KitData.Button.PURPLE, go(pl -> new HomesScreen(plugin).open(pl))));
         } else {
             quick.add(new Quick("Modus wählen", KitData.Icon.COMPASS, KitData.Sprite.QU_COMPASS, KitData.Button.GREEN,

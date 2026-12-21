@@ -40,3 +40,4 @@ Verwandt: [[Scoreboard und Info-Leiste]] · [[NPCs und Personal]] · [[Admin]]
   (`ModeService.crossesMode`, geprüft in `Teleports.delayed`). Moduswechsel schließt zuerst offene Fenster. Vote-Coins
   werden in der Lobby erst beim nächsten Moduswechsel ausgezahlt; /daily und Quiz zahlen in der Lobby nach Survival.
 - Befehle anderer Modi (config `modus-befehle`) werden in der Befehls-Vorschlagsliste ausgeblendet, samt Aliasen und `plugin:befehl`-Einträgen (21.12.2026, Luca: „in SMP kann man /angeln nicht einmal sehen“). `ModeCommandListener.onSend`, Auffrischen beim Moduswechsel und Betreten. Befehle ohne Rang-Recht blendet Minecraft selbst aus.
+- RTP-Menü (21.12.2026): `/rtp` öffnet `RtpScreen` mit Oberwelt, Nether, End; `/rtp <dimension>` direkt. End: `Teleports.findEndCity` sucht mit `locateNearestStructure` eine Endstadt (1300 bis `rtp.end-city-radius` Blöcke) und landet daneben auf Endstein. Große Dimensions-Bilder warten auf Freigabe.

@@ -47,7 +47,7 @@ public final class MainMenu extends GuiMenu {
         list.add(new Entry(Material.CHEST, "Markt", "Items kaufen und verkaufen", p -> new MarketMenu(plugin).open(p)));
         list.add(new Entry(Material.ENDER_PEARL, "Wildnis", "Zufalls-Teleport in die Kuby-Welt", p -> {
             p.closeInventory();
-            Teleports.randomTeleport(plugin, p);
+            RtpScreen.open(plugin, p);
         }));
         list.add(new Entry(Material.COMPASS, "Spawn", "Zurück zum Spawn", p -> {
             p.closeInventory();

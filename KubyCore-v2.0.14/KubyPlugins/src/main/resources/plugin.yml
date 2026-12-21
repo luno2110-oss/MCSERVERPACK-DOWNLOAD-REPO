@@ -71,7 +71,8 @@ commands:
   daily:
     description: "Tageskalender öffnen"
   rtp:
-    description: "Zufalls-Teleport in die Wildnis"
+    description: "Zufalls-Teleport: Menü mit Oberwelt, Nether und End"
+    usage: "/rtp [oberwelt|nether|end]"
   spawn:
     description: "Zurück zum Spawn"
   team:

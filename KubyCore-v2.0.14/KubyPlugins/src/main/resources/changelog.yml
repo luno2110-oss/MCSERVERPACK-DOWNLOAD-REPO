@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21i"
+    datum: "21.12.2026"
+    titel: "RTP-Menü"
+    abschnitte:
+      - name: "Neu"
+        farbe: blau
+        punkte:
+          - "/rtp öffnet ein Menü: Oberwelt, Nether, End"
+          - "End-RTP landet direkt neben einer Endstadt"
+          - "Schnell: /rtp nether oder /rtp end"
   - id: "2026-12-21h"
     datum: "21.12.2026"
     titel: "Killserie, Befehle und Kisten"

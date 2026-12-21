@@ -438,6 +438,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **RTP-Menü** (21.12., Luca: „RTP-Menü … zwischen Overworld, Nether und End wählen … im End bei den End Citys …
+  Custom UI … jedes mit Bild der Dimension“): `/rtp` öffnet `RtpScreen` (Truhe ohne Pack), `/rtp nether|end` direkt;
+  `Teleports.dimWorld`/`findEndCity` (locateNearestStructure END_CITY, Landung auf Endstein daneben).
+  **Offen:** große Dimensions-Bilder (tiefe Details, scharf, farbenfroh) als Entwurf zeichnen und nach Freigabe ins
+  Pack; bis dahin zeigen die Karten die Hub-Bildchen.
 - [x] **SMP-Killserie** (21.12., Luca: „Killstreak von 5 … Stärke 2 für 1:30 und Regeneration 2 für 5 Sekunden“):
   `KubySMP CombatListener.streak`, config `pvp.killstreak.*`, Einstellungen „Kampf & Trophäen“.
 - [x] **Nur Befehle des eigenen Modus sichtbar** (21.12.): `ModeCommandListener.onSend` blendet `modus-befehle` anderer

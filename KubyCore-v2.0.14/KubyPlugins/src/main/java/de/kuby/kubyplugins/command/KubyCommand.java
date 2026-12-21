@@ -57,7 +57,16 @@ public final class KubyCommand implements CommandExecutor, TabCompleter {
             }
             case "homes" -> new de.kuby.kubyplugins.gui.HomesScreen(plugin).open(player);
             case "daily" -> new de.kuby.kubyplugins.gui.DailyScreens(plugin).calendar(player);
-            case "rtp" -> Teleports.randomTeleport(plugin, player);
+            case "rtp" -> {
+                Teleports.Dim d = args.length == 0 ? null : switch (args[0].toLowerCase(java.util.Locale.ROOT)) {
+                    case "oberwelt", "overworld", "welt", "world" -> Teleports.Dim.OVERWORLD;
+                    case "nether", "hoelle", "hölle" -> Teleports.Dim.NETHER;
+                    case "end", "ende", "endstadt" -> Teleports.Dim.END;
+                    default -> null;
+                };
+                if (d != null) Teleports.randomTeleport(plugin, player, d);
+                else de.kuby.kubyplugins.gui.RtpScreen.open(plugin, player);
+            }
             case "spawn" -> Teleports.spawn(plugin, player);
             default -> { return false; }
         }
