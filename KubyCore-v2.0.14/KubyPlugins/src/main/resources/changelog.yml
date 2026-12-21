@@ -13,6 +13,15 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21k"
+    datum: "21.12.2026"
+    titel: "Boss-Halle repariert"
+    abschnitte:
+      - name: "Verbessert"
+        farbe: gruen
+        punkte:
+          - "Boss-Halle: Kacheln und Knopf richtig"
+          - "Schwierigkeit per Klick auf die Kachel"
   - id: "2026-12-21j"
     datum: "21.12.2026"
     titel: "Börse ohne Deckel"

@@ -438,6 +438,10 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Boss-Halle kaputt** (21.12., Luca mit Bild): Klickfläche über der ganzen Herobrine-Karte verschob Kästen und
+  Knopf; jetzt nur Knopf und Schwierigkeits-Kacheln klickbar (`BossScreens`).
+- [x] **RTP-Bilder einheitlich** (21.12., Luca: „Nether und Overworld neu und auf Konsistenz achten“): alle drei im
+  Aufbau des End-Bilds (`tools/build_rtp_art.py`). Weiter offen: Freigabe, dann ins Pack.
 - [x] **RTP-Menü** (21.12., Luca: „RTP-Menü … zwischen Overworld, Nether und End wählen … im End bei den End Citys …
   Custom UI … jedes mit Bild der Dimension“): `/rtp` öffnet `RtpScreen` (Truhe ohne Pack), `/rtp nether|end` direkt;
   `Teleports.dimWorld`/`findEndCity` (locateNearestStructure END_CITY, Landung auf Endstein daneben).

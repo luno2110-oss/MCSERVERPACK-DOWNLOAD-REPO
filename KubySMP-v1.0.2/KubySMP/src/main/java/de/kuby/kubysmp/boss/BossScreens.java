@@ -100,11 +100,14 @@ public final class BossScreens {
             c.textCenter(x + cw / 2, ry + 5, Canvas.fit(d.name, true, cw - 8), farbe(d), true);
             c.textCenter(x + cw / 2, ry + 16, s.siege(id, BOSS, d) + "× besiegt", CREME, false);
             c.textCenter(x + cw / 2, ry + 26, "Bestzeit " + BossStats.zeit(s.bestzeit(id, BOSS, d)), ASCHE, false);
+            c.action(x, ry, cw, 36, pl -> wahl(pl, arena, altar, d), d.name + " wählen");
         }
         c.text(10, y + h - 15, "Rage überstanden: " + s.rage(id, BOSS) + "× · Versuche: " + s.versuche(id, BOSS), ASCHE, false);
         c.smallButton(W - 120, y + 10, 110, darf ? KitData.Small.GOLD : KitData.Small.DARK, darf ? "Kämpfen ›" : "Schwierigkeit ›",
                 darf ? SCHWARZ : CREME, true);
-        c.action(0, y, W, h, pl -> wahl(pl, arena, altar, Schwierigkeit.MITTEL), "Schwierigkeit wählen und kämpfen");
+        // Nur Knopf und Kacheln sind klickbar: eine Klickfläche über die ganze Karte verschob in Minecraft die Kästen
+        // darin (Luca 21.12.2026, Bild der Boss-Halle)
+        c.action(W - 120, y + 10, 110, KitData.SMALL_H, pl -> wahl(pl, arena, altar, Schwierigkeit.MITTEL), "Schwierigkeit wählen und kämpfen");
         y += h + 6;
 
         // Kacheln: Versammlung | Bestenliste

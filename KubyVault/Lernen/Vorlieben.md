@@ -38,3 +38,4 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
 - Luca will neue Kampf-Mechaniken selbst ausprobieren können: Testmodus mitliefern (z. B. `/boss raketentest`), ohne echten Schaden (21.12.2026).
 - Abläufe so kurz wie möglich (Luca 21.12.2026, Markt): Menge ergibt sich aus dem, was man reinlegt, nur noch der Preis
   wird abgefragt. Keine Zwischenschritte, die der Spieler nicht braucht.
+- RTP-Bilder (21.12.2026, Luca: „auf Konsistenz achten“): alle drei im gleichen Aufbau wie das End-Bild (Stufen-Himmel, Glühen hinter drei Türmen, ferne Insel links, Block-Insel vorn mit drei umrandeten Pflanzen, vier Funkeln, Rahmen mit Nieten). Bei Bild-Sätzen einen Aufbau festlegen und nur Farben/Motive tauschen.

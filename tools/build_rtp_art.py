@@ -162,69 +162,100 @@ def ground_shadow(img, y, color, a=90):
     img.alpha_composite(over)
 
 
+# ---------------------------------------------------------------- gemeinsamer Aufbau (wie End)
+#
+# Alle drei Bilder folgen demselben Aufbau, damit sie nebeneinander als Satz wirken (Luca: „auf Konsistenz achten“):
+# Himmel in harten Stufen, Sterne/Asche als Einzelpunkte, Glühen hinter dem Bauwerk in der Bildmitte, links eine ferne
+# Insel, in der Mitte drei Türme (hoch, mittel, niedrig) mit Fensterreihen (ein Fenster dunkel), vorne eine Block-Insel
+# mit gleichem Umriss, drei umrandete Pflanzen, vier Funkeln, Rahmen mit Nieten.
+
+def island_line():
+    return [50 + int(2 * math.sin(x / 9.0)) + (0 if 20 < x < 96 else 6) for x in range(W)]
+
+
+def points(img, n, seed, colors, y1=40):
+    px = img.load()
+    rnd = random.Random(seed)
+    for _ in range(n):
+        x, y = rnd.randrange(4, W - 4), rnd.randrange(4, y1)
+        px[x, y] = hx(rnd.choice(colors))
+
+
+def far_island(img, top, side):
+    d = ImageDraw.Draw(img)
+    d.polygon([(4, 44), (30, 40), (38, 46), (20, 50)], fill=hx(side))
+    d.line([(4, 44), (30, 40)], fill=hx(top))
+
+
+def towers(img, wall, light, dark_edge, cap, window, window_off, roof=None):
+    """Drei Türme an denselben Stellen wie die Endstadt; roof: Dachfarben (Spitzdach) statt flacher Kappe."""
+    px = img.load()
+    d = ImageDraw.Draw(img)
+    def tower(x, y, w, h, gap):
+        for yy in range(y, y + h):
+            for xx in range(x, x + w):
+                px[xx, yy] = hx(block_tex(xx - x, yy, wall, 3, 4))
+        d.line([x, y, x, y + h - 1], fill=hx(light))
+        d.line([x + w - 1, y, x + w - 1, y + h - 1], fill=hx(dark_edge))
+        if roof:
+            for i in range(w // 2 + 2):
+                d.line([x - 1 + i, y - 1 - i, x + w - i, y - 1 - i], fill=hx(roof[0] if i % 3 else roof[1]))
+            d.line([x - 1, y - 1, x + w // 2, y - w // 2 - 2], fill=hx(roof[2]))
+        else:
+            d.rectangle([x - 1, y - 2, x + w, y - 1], fill=hx(cap[0]))
+            d.line([x - 1, y - 2, x + w, y - 2], fill=hx(cap[1]))
+            for xx in range(x - 1, x + w + 1, 2):
+                px[xx, y - 3] = hx(cap[0])
+        for i, yy in enumerate(range(y + 3, y + h - 2, 5)):
+            for xx in range(x + 2, x + w - 2, 3):
+                px[xx, yy] = hx(window_off if (gap and i == 1 and xx == x + 2) else window)
+    tower(52, 12, 11, 38, True)
+    tower(66, 22, 9, 28, False)
+    tower(41, 25, 9, 25, False)
+    d.line([63, 30, 65, 30], fill=hx(light))
+    d.line([50, 34, 51, 34], fill=hx(light))
+
+
+def ground(img, top_light, top, under, tex):
+    px = img.load()
+    isl = island_line()
+    for x, y in enumerate(isl):
+        for yy in range(y, H):
+            dd = yy - y
+            c = top_light if dd == 0 and x < 60 else top if dd == 0 else under if dd < 2 else block_tex(x, yy, tex, 4, 3)
+            px[x, yy] = hx(c)
+    return isl
+
+
+def plants(img, isl, rows, pal, ink, accent):
+    px = img.load()
+    for i, x in enumerate((14, 30, 82)):
+        r = rows if i != 1 else rows[2:]
+        stamp(img, x, isl[x + 3] - len(r), r, pal)
+        px[x + 3, isl[x + 3] - len(r)] = hx(accent)
+    cols = {hx(c)[:3] for c in list(pal.values()) + [accent]}
+    outline(img, lambda x, y: px[x, y][:3] in cols, ink)
+
+
 # ---------------------------------------------------------------- Oberwelt
 
 def overworld():
     img = Image.new('RGBA', (W, H), hx('#000000'))
-    bands(img, 0, 44, ['#3E7BC4', '#4C8ED4', '#5FA2DE', '#78B6E6', '#93C8EC', '#B4DCEF'])
-    # Sonne oben links, warmes Licht
-    glow(img, 24, 12, (30, 22), '#FFE9A8', 0.7)
-    stamp(img, 19, 7, [".ggg.", "gGGGg", "gGWGg", "gGGGg", ".ggg."],
-          {'g': '#F7C24A', 'G': '#FBE27A', 'W': '#FFF8D8'})
-    # Wolken (Muster: drei gleiche, eine gebrochen kleiner)
-    cloud = ["..ww....", ".wWWw.w.", "wWWWWWWw", "ssssssss"]
-    for (x, y), rows in (((50, 8), cloud), ((80, 13), cloud), ((36, 20), cloud[1:])):
-        stamp(img, x, y, rows, {'w': '#E6F2F8', 'W': '#FFFFFF', 's': '#B9D3E6'})
-    # ferne Berge (kühl, blass), Schneekappen
-    far = ridge(3, 34, 9, 0.55)
-    fill_ridge(img, far, ['#8FA9C6', '#7892B2', '#6A84A6', '#5D769A'])
-    px = img.load()
-    for x, y in enumerate(far):
-        if y < 30:
-            for yy in range(y, min(y + 3, 31)):
-                px[x, yy] = hx('#F2F6FA' if yy == y else '#D3E0EC')
-    # mittlere Hügel (Grün kühl)
-    mid = ridge(11, 44, 5, 0.5)
-    fill_ridge(img, mid, ['#5E9A4A', '#4A7F3C', '#3B6A33', '#2F562B'])
-    # See mit Spiegelung
-    d = ImageDraw.Draw(img)
-    d.rectangle([58, 48, W - 1, 57], fill=hx('#3C79B8'))
-    for i, x in enumerate(range(60, W - 2, 7)):
-        if i != 3:
-            d.line([x, 51 + (i % 2) * 3, x + 3, 51 + (i % 2) * 3], fill=hx('#7FB6E2'))
-    d.line([58, 48, W - 1, 48], fill=hx('#9ACDEB'))
-    # Wald: Tannen in gleichem Abstand, eine gebrochen (größer, versetzt)
-    pine = ["...d...", "..dDd..", ".dDDDd.", "..dDd..", ".dDDDd.", "dDDDDDd", "...t..."]
-    pal = {'d': '#2C5A2E', 'D': '#3F7A3A', 't': '#5A3A22'}
-    for i, x in enumerate(range(6, 58, 8)):
-        y = 39 + (i % 2)
-        if i == 4:
-            stamp(img, x - 1, y - 3, ["...d...", "..dDd.."] + pine, pal)
-        else:
-            stamp(img, x, y, pine, pal)
-    # Vordergrund: Grasblock-Kante (Licht oben links), Erde mit Steinen
-    fg = [56 + (1 if 30 < x < 70 else 0) - (1 if x > 90 else 0) for x in range(W)]
-    for x, y in enumerate(fg):
-        for yy in range(y, H):
-            dd = yy - y
-            if dd == 0:
-                c = '#9AD25A' if x < 50 else '#86C24C'
-            elif dd < 3:
-                c = '#6BAA3E' if dd == 1 else '#4F8A33'
-            elif dd < 5:
-                c = '#8A6A44'
-            else:
-                c = block_tex(x, yy, ['#6E5233', '#7A5C3A', '#5E4429', '#8A6A44'], 4, 1)
-            px[x, yy] = hx(c)
-    # Blumen (Rot, Gelb) und ein Stein
-    for x, col in ((14, '#E84A3C'), (27, '#F4D03F'), (41, '#E84A3C'), (84, '#F4D03F')):
-        y = fg[x] - 1
-        px[x, y] = hx(col)
-        px[x, y + 1] = hx('#3F7A3A')
-    stamp(img, 96, fg[96] - 2, [".kk.", "kKKk"], {'k': '#6F7680', 'K': '#9AA2AC'})
-    # Funkeln über dem See
-    sparkle(img, 74, 50, '#FFFFFF', '#CFE8FA')
-    sparkle(img, 98, 53, '#FFFFFF', '#CFE8FA')
+    bands(img, 0, H, ['#1A2448', '#243262', '#34427A', '#54548A', '#8A6488', '#C87A6E'])
+    points(img, 12, 8, ['#C8D0F0', '#8E9CD0'], 26)
+    # Abendsonne hinter dem Dorf: warmes Glühen aus der Mitte
+    glow(img, 58, 34, (46, 32), '#FFB050', 0.6)
+    far_island(img, '#7A8A6A', '#3E4A50')
+    # Dorf: Stein-Türme mit Spitzdach (rot), warme Fenster
+    towers(img, ['#7A7C86', '#868892', '#6C6E78', '#7A7C86'], '#A8AAB4', '#55565E', None, '#FFD27A', '#3A3440',
+           roof=['#A8382E', '#C8503A', '#E8846A'])
+    isl = ground(img, '#9AD25A', '#7CC24A', '#5EA23A', ['#6E5233', '#7A5C3A', '#5E4429', '#8A6A44'])
+    # Blumen: Stängel grün, Blüte rot/gelb
+    flower = ["..r.r..", "..RyR..", "g.rRr.g", "GgGgGgG", "..gGg..", "...G...", "...g...", "...G..."]
+    plants(img, isl, flower, {'r': '#B8302A', 'R': '#E8584A', 'y': '#FFD84A', 'g': '#3E7A2E', 'G': '#5EA23A'},
+           '#0E1A08', '#FFF0A0')
+    for x, y, big in ((36, 22, True), (78, 34, False), (24, 30, False), (96, 40, False)):
+        sparkle(img, x, y, '#FFFBE0', '#FFC24A', big)
     frame(img, ['#3A2614', '#5A3C20', '#7A5530', '#A07444'], '#1E1208', ['#6E5A2A', '#A8873E', '#E0C26A', '#FFF2B8'])
     return img
 
@@ -233,63 +264,23 @@ def overworld():
 
 def nether():
     img = Image.new('RGBA', (W, H), hx('#000000'))
-    bands(img, 0, 50, ['#1A0608', '#26090B', '#350D0E', '#4A1210', '#621912', '#7E2314'])
-    # Glühen aus der Tiefe (Lavasee unten Mitte)
-    glow(img, 56, 62, (70, 34), '#FF7A1A', 0.75)
-    # Decke mit Glowstone
-    px = img.load()
-    roof = [6 + int(3 * math.sin(x / 5.0)) + (2 if 40 < x < 52 else 0) for x in range(W)]
-    for x, y in enumerate(roof):
-        for yy in range(0, y):
-            px[x, yy] = hx('#3A0D0D' if yy < y - 1 else '#5E1A16')
-    for x in (18, 47, 88):
-        stamp(img, x - 2, roof[x] - 1, ["gGg", ".g."], {'g': '#E8B04A', 'G': '#FFE58A'})
-        glow(img, x, roof[x], (10, 8), '#FFD070', 0.45)
-    # ferne Klippen (kühl-dunkel)
-    far = ridge(7, 40, 10, 0.6)
-    fill_ridge(img, far, ['#5A1E22', '#47171C', '#3A1318', '#2E0F14'])
-    # Festung: Brücke mit Bögen (Muster gleich, ein Bogen eingestürzt)
+    bands(img, 0, H, ['#14040A', '#1E060E', '#2C0A12', '#3E1014', '#561814', '#702414'])
+    points(img, 18, 9, ['#8A4A40', '#B0603A', '#5A2A2A'], 44)
+    # Lava-Glühen hinter der Festung
+    glow(img, 58, 32, (46, 32), '#FF6A1A', 0.6)
+    far_island(img, '#8A4A3A', '#3A1C22')
+    # Festung: Netherziegel mit Zinnen, Lava-Fenster, ein Lavafall
+    towers(img, ['#3A1418', '#46181E', '#2E1014', '#3A1418'], '#5E2430', '#220A0E', ['#46181E', '#6A2A34'],
+           '#FFB04A', '#1A0608')
     d = ImageDraw.Draw(img)
-    d.rectangle([10, 30, 101, 33], fill=hx('#2A1016'))
-    d.line([10, 30, 101, 30], fill=hx('#4A1C24'))
-    for i, x in enumerate(range(14, 100, 12)):
-        if i == 4:
-            d.rectangle([x, 34, x + 2, 38], fill=hx('#2A1016'))
-            continue
-        d.rectangle([x, 34, x + 2, 46], fill=hx('#2A1016'))
-        d.line([x, 34, x, 46], fill=hx('#3E1820'))
-    # Turm mit Fenster (Glühen)
-    d.rectangle([70, 20, 78, 30], fill=hx('#2A1016'))
-    for x in range(70, 79, 2):
-        px[x, 19] = hx('#2A1016')
-    d.line([70, 20, 70, 30], fill=hx('#3E1820'))
-    px[74, 24], px[74, 25] = hx('#FFB04A'), hx('#E87A2A')
-    # Lavasee mit harten Stufen und Wellen-Muster
-    for yy in range(52, H):
-        k = min(3, (yy - 52) // 3)
-        c = ['#FFD35A', '#FFA42A', '#F0741C', '#C94A12'][k]
-        for x in range(W):
-            px[x, yy] = hx(c)
-    for i, x in enumerate(range(4, W, 9)):
-        if i != 6:
-            d.line([x, 55, x + 4, 55], fill=hx('#FFF0A0'))
-    # Vordergrund: Netherrack-Klippen links und rechts, Karmesin-Pilz links
-    left = [40 + max(0, x - 12) // 2 if x < 34 else H for x in range(W)]
-    right = [H if x < 84 else 47 + (W - x) // 4 for x in range(W)]
-    for x in range(W):
-        for top in (left[x], right[x]):
-            for yy in range(top, H):
-                dd = yy - top
-                c = '#C45A4A' if dd == 0 else '#9A3A34' if dd < 2 else block_tex(x, yy, ['#7A2A2A', '#8A3230', '#62201F', '#9A3A34'], 4, 2)
-                px[x, yy] = hx(c)
-    stamp(img, 4, 25, ["...rrrrr...", ".rrRRRRRrr.", "rRRRyRRRRRr", "rRRRRRRyRRr", ".r.r...r.r.", "....ss.....",
-                        "....ss.....", "....ss.....", "....sS.....", "....sS.....", "....ss....."],
-          {'r': '#8E1B22', 'R': '#C2303A', 'y': '#FFB04A', 's': '#6A2A3A', 'S': '#8A3A4E'})
-    outline(img, lambda x, y: px[x, y][:3] in (hx('#8E1B22')[:3], hx('#C2303A')[:3], hx('#FFB04A')[:3], hx('#6A2A3A')[:3],
-                                              hx('#8A3A4E')[:3]),
-            '#1A0406')
-    # Glut-Funken steigen auf
-    for x, y, big in ((30, 44, False), (52, 40, True), (64, 46, False), (80, 38, False), (44, 26, False)):
+    d.line([75, 30, 75, 49], fill=hx('#FF8A2A'))
+    d.line([76, 31, 76, 49], fill=hx('#FFC24A'))
+    isl = ground(img, '#D0685A', '#C45A4A', '#9A3A34', ['#7A2A2A', '#8A3230', '#62201F', '#9A3A34'])
+    # Karmesin-Pilze
+    fungus = ["..rrr..", ".rRRRr.", "rRyRRRr", ".r.r.r.", "..sSs..", "...s...", "...S...", "...s..."]
+    plants(img, isl, fungus, {'r': '#8E1B22', 'R': '#C2303A', 'y': '#FFB04A', 's': '#6A2A3A', 'S': '#8A3A4E'},
+           '#1A0406', '#FFD08A')
+    for x, y, big in ((36, 22, True), (78, 34, False), (24, 30, False), (96, 40, False)):
         sparkle(img, x, y, '#FFF0A0', '#FF8A2A', big)
     frame(img, ['#2A0C0E', '#4A1416', '#6A1E1E', '#8E2A26'], '#120304', ['#5A3A1A', '#9A6A2A', '#D8A040', '#FFE08A'])
     return img
