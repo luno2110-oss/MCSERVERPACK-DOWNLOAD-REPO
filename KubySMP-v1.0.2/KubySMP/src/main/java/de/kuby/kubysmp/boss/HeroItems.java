@@ -60,7 +60,7 @@ public final class HeroItems implements Listener {
         rPfeil = new NamespacedKey(plugin, "hero_pfeil");
         rStufe2 = new NamespacedKey(plugin, "hero_bogen_stufe2");
         rStufe3 = new NamespacedKey(plugin, "hero_bogen_stufe3");
-        eigene = new java.util.HashSet<>(Set.of(rVorlage, rStab, rPfeil, rStufe2, rStufe3));
+        eigene = Set.of(rVorlage, rStab, rPfeil, rStufe2, rStufe3);
         rezepte();
     }
 
@@ -162,16 +162,13 @@ public final class HeroItems implements Listener {
             case "bogen3" -> testBogen(3);
             case "streitkolben" -> BossArena.streitkolben();     // Test, zählt nicht zum „nur einmal“
             case "flares" -> SeelenBogen.flaresBuch();
-            case "pulsiv" -> PulsivBoost.pulsivBuch();
-            case "rakete" -> PulsivBoost.rakete(1);
-            case "fe15" -> PulsivBoost.fe15(0);
             default -> null;
         };
-        if (it != null && !name.startsWith("bogen") && !name.equals("streitkolben") && !name.equals("fe15")) it.setAmount(Math.max(1, Math.min(64, n)));
+        if (it != null && !name.startsWith("bogen") && !name.equals("streitkolben")) it.setAmount(Math.max(1, Math.min(64, n)));
         return it;
     }
 
-    public static final List<String> TEST_ITEMS = List.of("alles", "ingot", "orb", "stab", "vorlage", "pfeil", "bogen1", "bogen2", "bogen3", "streitkolben", "flares", "pulsiv", "rakete", "fe15");
+    public static final List<String> TEST_ITEMS = List.of("alles", "ingot", "orb", "stab", "vorlage", "pfeil", "bogen1", "bogen2", "bogen3", "streitkolben", "flares");
 
     ItemStack bogen(int stufe, String bid) {
         String name = switch (stufe) {
@@ -250,11 +247,6 @@ public final class HeroItems implements Listener {
                 new RecipeChoice.MaterialChoice(Material.BOW), new RecipeChoice.ExactChoice(barren(1))));
         Bukkit.addRecipe(new SmithingTransformRecipe(rStufe3, bogen(3, "x"), new RecipeChoice.ExactChoice(vorlage()),
                 new RecipeChoice.MaterialChoice(Material.BOW), new RecipeChoice.ExactChoice(orb())));
-    }
-
-    /** Rezept eines anderen Teils (z. B. Heronite-Rakete) darf Hero-Items verwenden. */
-    public void erlaubeRezept(NamespacedKey k) {
-        eigene.add(k);
     }
 
     private boolean eigen(Recipe r) {
