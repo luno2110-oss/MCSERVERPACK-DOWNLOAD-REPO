@@ -36,6 +36,54 @@ public final class ModeCommandListener implements Listener {
         if (changed) plugin.saveConfig();
     }
 
+    /**
+     * Nur Befehle des eigenen Modus und Rangs vorschlagen (Luca 21.12.2026: „in SMP kann man /angeln nicht einmal sehen,
+     * wenn man es eintippt“). Befehle ohne Recht blendet Minecraft schon aus; hier fallen dazu die Befehle anderer Modi
+     * (modus-befehle, samt Aliasen) und die doppelten „plugin:befehl“-Einträge weg. Admins sehen alles.
+     */
+    @EventHandler
+    public void onSend(org.bukkit.event.player.PlayerCommandSendEvent e) {
+        if (e.getPlayer().hasPermission("kuby.admin")) return;
+        e.getCommands().removeIf(c -> c.indexOf(':') >= 0);
+        ConfigurationSection s = plugin.getConfig().getConfigurationSection("modus-befehle");
+        if (s == null) return;
+        String mode = plugin.modes().modeOf(e.getPlayer().getUniqueId());
+        java.util.Set<String> hide = new java.util.HashSet<>();
+        for (String label : s.getKeys(false)) {
+            List<String> modes = s.getStringList(label);
+            if (modes.isEmpty() || modes.contains(mode)) continue;
+            hide.add(label.toLowerCase(Locale.ROOT));
+            org.bukkit.command.Command cmd = org.bukkit.Bukkit.getCommandMap().getCommand(label);
+            if (cmd != null && !anyAllowed(s, cmd, mode)) {
+                hide.add(cmd.getName().toLowerCase(Locale.ROOT));
+                for (String a : cmd.getAliases()) hide.add(a.toLowerCase(Locale.ROOT));
+            }
+        }
+        e.getCommands().removeIf(c -> hide.contains(c.toLowerCase(Locale.ROOT)));
+    }
+
+    /** Ein Alias desselben Befehls ist im Modus erlaubt (dann den Befehl nicht ganz ausblenden). */
+    private static boolean anyAllowed(ConfigurationSection s, org.bukkit.command.Command cmd, String mode) {
+        List<String> names = new ArrayList<>(cmd.getAliases());
+        names.add(cmd.getName());
+        for (String n : names) {
+            String k = n.toLowerCase(Locale.ROOT);
+            if (!s.contains(k)) continue;
+            List<String> modes = s.getStringList(k);
+            if (modes.isEmpty() || modes.contains(mode)) return true;
+        }
+        return false;
+    }
+
+    /** Nach dem Betreten (Modus steht dann fest) die Vorschläge neu schicken. */
+    @EventHandler
+    public void onJoin(org.bukkit.event.player.PlayerJoinEvent e) {
+        org.bukkit.entity.Player p = e.getPlayer();
+        org.bukkit.Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (p.isOnline()) p.updateCommands();
+        }, 40L);
+    }
+
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onCommand(PlayerCommandPreprocessEvent e) {
         ConfigurationSection s = plugin.getConfig().getConfigurationSection("modus-befehle");

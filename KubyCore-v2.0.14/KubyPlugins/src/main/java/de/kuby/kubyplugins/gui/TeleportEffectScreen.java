@@ -58,7 +58,7 @@ public final class TeleportEffectScreen {
             c.icon(8, y + 9, r.icon(), false);
             int nameW = c.text(30, y + 5, Canvas.fit(r.name(), true, 130), on ? GOLD : STAR, true);
             c.text(30 + nameW + 6, y + 5, Canvas.fit(r.rarity(), false, Math.max(10, 150 - nameW)), r.rarityColor(), false);
-            c.text(30, y + 18, List.of(Canvas.Span.bold(r.shape(), VIOLET), Canvas.Span.of(" · " + r.description(), DIM)), 210);
+            c.text(30, y + 18, List.of(Canvas.Span.bold(r.shape(), VIOLET), Canvas.Span.of(" · " + r.description(), DIM)), 202);
             // rechts: Vorschau und Kaufen/Anlegen
             int pw = 54, sw = 92, sx = W - 8 - sw, px = sx - 4 - pw;
             if (r.preview() != null) {

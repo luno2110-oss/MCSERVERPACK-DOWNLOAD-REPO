@@ -80,6 +80,8 @@ public final class SettingsMenu extends GuiMenu {
                     i("pvp.newbie-minutes", "PvP: Neulingsschutz", 0, 600, 5, "Minuten nach dem Beitritt"),
                     i("pvp.spawn-radius", "PvP: Spawn-Schutz", 0, 500, 5, "Radius um den Spawn"),
                     i("spawn.drop-radius", "Spawn: Drop-Sperre", 0, 500, 5, "Radius ohne Item-Drops (0 = aus)"),
+                    b("pvp.killstreak.aktiv", "SMP: Killserien-Bonus", "Stärke II und Regeneration II pro Kill"),
+                    i("pvp.killstreak.ab", "SMP: Killserie ab", 1, 50, 1, "Danach gibt jeder Kill den Bonus (Test: 1)"),
                     i("xp.per-kill", "XP pro Kill", 0, 10000, 5, "Basis-XP"))),
             new Category("Duelle & Turnier", Material.TOTEM_OF_UNDYING, List.of(
                     i("duel.tax-percent", "Duell: Steuer", 0, 50, 1, "Steuer auf den Pot in %"),

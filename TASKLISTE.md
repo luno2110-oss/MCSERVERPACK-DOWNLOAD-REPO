@@ -438,6 +438,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **SMP-Killserie** (21.12., Luca: „Killstreak von 5 … Stärke 2 für 1:30 und Regeneration 2 für 5 Sekunden“):
+  `KubySMP CombatListener.streak`, config `pvp.killstreak.*`, Einstellungen „Kampf & Trophäen“.
+- [x] **Nur Befehle des eigenen Modus sichtbar** (21.12.): `ModeCommandListener.onSend` blendet `modus-befehle` anderer
+  Modi samt Aliasen und `plugin:befehl` aus; Auffrischen bei Moduswechsel und Betreten.
+- [x] **Kisten zittern nach dem Öffnen** (21.12.): Quaternion-Vorzeichen in `CrateRigs` festgehalten.
 - [x] **Teleport-Wartezeit und Effekte** (21.12., Luca: „3 Sekunden interaktiv ablaufen hören mit Zahnrad-Klacken …
   jeder Teleport-Effekt eigene Dichte, Menge, Form und Animation“): `Teleports.delayed` tickt jetzt jeden Tick
   (Klacken immer schneller, Leiste in der Aktionsleiste, Bewegen/Kampf bricht sofort ab, am Ende Dur-Akkord);

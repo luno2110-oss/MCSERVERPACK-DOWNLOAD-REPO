@@ -62,6 +62,7 @@ public final class CombatListener implements Listener {
         KubySMP.get().combat().clear(victim.getUniqueId());
         StatsService.Stats vs = plugin.stats().get(victim.getUniqueId());
         vs.deaths++;
+        endStreak(victim);
 
         Player killer = victim.getKiller();
         if (killer == null || killer.equals(victim)) return;
@@ -84,6 +85,7 @@ public final class CombatListener implements Listener {
             if (victim != null) plugin.questProgress(killer, "pvp", victim, 1);
             if (at != null) plugin.cosmetics().onKill(killer, at);
             Msg.send(killer, "<green>+" + res.gained() + " Trophäen <gray>für den Kill auf <white>" + victimName);
+            streak(killer);
         } else {
             Msg.send(killer, "<gray>Keine Wertung: Du hast <white>" + victimName + " <gray>gerade erst erledigt.");
         }
@@ -105,6 +107,39 @@ public final class CombatListener implements Listener {
         Sfx.play(plugin, killer, Sfx.Kind.KILL);
     }
 
+    /** Killserie je Spieler im SMP (nur gewertete Kills; Tod, Kampf-Logout und Ausloggen setzen sie zurück). */
+    private final java.util.Map<UUID, Integer> streaks = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Killserie (Luca 21.12.2026): „ab einer Killstreak von 5 Kills geben alle folgenden Kills Stärke 2 für 1:30 und
+     * Regeneration 2 für 5 Sekunden“. config pvp.killstreak.* (ab = Serie, ab der es losgeht; zum Testen 1).
+     */
+    private void streak(Player killer) {
+        int n = streaks.merge(killer.getUniqueId(), 1, Integer::sum);
+        if (!plugin.getConfig().getBoolean("pvp.killstreak.aktiv", true)) return;
+        int from = Math.max(1, plugin.getConfig().getInt("pvp.killstreak.ab", 5));
+        if (n == from) {
+            Msg.send(killer, "<#FF8A3D><b>🔥 Killserie " + n + "!</b> <gray>Ab jetzt gibt jeder Kill <red>Stärke II <gray>und <light_purple>Regeneration II<gray>.");
+            killer.playSound(killer.getLocation(), org.bukkit.Sound.ENTITY_BLAZE_SHOOT, 0.8f, 0.7f);
+            plugin.notifications().send("notify.broadcast", "<#FF8A3D>🔥 <white>" + killer.getName() + " <gray>hat eine Killserie von <#FF8A3D>" + n + "<gray>!");
+            return;
+        }
+        if (n < from) return;
+        int str = plugin.getConfig().getInt("pvp.killstreak.staerke-sekunden", 90);
+        int reg = plugin.getConfig().getInt("pvp.killstreak.regeneration-sekunden", 5);
+        killer.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.STRENGTH, str * 20, 1, false, true, true));
+        killer.addPotionEffect(new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.REGENERATION, reg * 20, 1, false, true, true));
+        killer.sendActionBar(Msg.parse("<#FF8A3D>🔥 Serie " + n + " <gray>· <red>Stärke II <gray>" + str + "s · <light_purple>Regeneration II <gray>" + reg + "s"));
+        killer.playSound(killer.getLocation(), org.bukkit.Sound.ENTITY_BLAZE_SHOOT, 0.7f, 1.1f);
+    }
+
+    private void endStreak(Player p) {
+        Integer n = streaks.remove(p.getUniqueId());
+        if (n != null && n >= Math.max(1, plugin.getConfig().getInt("pvp.killstreak.ab", 5))) {
+            Msg.send(p, "<gray>Deine Killserie von <#FF8A3D>" + n + " <gray>ist vorbei.");
+        }
+    }
+
     /** LOW: vor dem Speichern des Inventars durch den Kern (der speichert beim Ausloggen erst ganz zum Schluss). */
     @EventHandler(priority = EventPriority.LOW)
     public void onQuit(PlayerQuitEvent e) {
@@ -112,6 +147,7 @@ public final class CombatListener implements Listener {
         KubySMP.get().duels().handleQuit(p);
         plugin.rtpQueue().onQuit(p.getUniqueId());
         KubySMP.get().tournaments().onQuit(p.getUniqueId());
+        streaks.remove(p.getUniqueId());
         if (KubySMP.get().combat().inCombat(p.getUniqueId())) {
             UUID attackerId = KubySMP.get().combat().lastAttacker(p.getUniqueId());
             // Logout im Kampf zählt als Tod: Inventar fällt zu Boden

@@ -196,6 +196,21 @@ public final class CrateRigs {
         l.player.play(l.rig.anim(l.rig.idle), now(), 0, CLOSE_BLEND);
     }
 
+    /**
+     * Zittern nach dem Öffnen (Luca 21.12.2026): q und -q sind dieselbe Drehung, der Client blendet aber zwischen den
+     * Zahlen. Steht ein Deckel weit offen (nahe 180°), springt die berechnete Drehung von Tick zu Tick zwischen q und -q,
+     * und das Teil dreht sich dazwischen einmal ganz herum. Deshalb immer das Vorzeichen nehmen, das zur letzten Drehung
+     * passt.
+     */
+    static org.bukkit.util.Transformation sameHemisphere(org.bukkit.util.Transformation old, org.bukkit.util.Transformation now) {
+        org.joml.Quaternionf l = new org.joml.Quaternionf(now.getLeftRotation()), r = new org.joml.Quaternionf(now.getRightRotation());
+        if (old != null) {
+            if (old.getLeftRotation().dot(l) < 0) l.mul(-1f);
+            if (old.getRightRotation().dot(r) < 0) r.mul(-1f);
+        }
+        return new org.bukkit.util.Transformation(now.getTranslation(), l, now.getScale(), r);
+    }
+
     private void pose(Live l, boolean smooth) {
         pose(l, smooth, STEP);
     }
@@ -211,7 +226,7 @@ public final class CrateRigs {
                 e.setInterpolationDelay(0);
                 e.setInterpolationDuration(dur);
             }
-            e.setTransformation(RigData.transform(m));
+            e.setTransformation(sameHemisphere(e.getTransformation(), RigData.transform(m)));
             Location pl = e.getLocation();
             if (pl.distanceSquared(at) > 1e-6 || Math.abs(Location.normalizeYaw(pl.getYaw() - at.getYaw())) > 0.01f) e.teleport(at);
         }

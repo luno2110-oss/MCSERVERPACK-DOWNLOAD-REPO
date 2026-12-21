@@ -39,3 +39,4 @@ Verwandt: [[Scoreboard und Info-Leiste]] · [[NPCs und Personal]] · [[Admin]]
 - Bug-Suche 14.12.: Teleporte (/home, /tpa, Freund, Partner, Warp) gehen nie in die Welt eines anderen Modus
   (`ModeService.crossesMode`, geprüft in `Teleports.delayed`). Moduswechsel schließt zuerst offene Fenster. Vote-Coins
   werden in der Lobby erst beim nächsten Moduswechsel ausgezahlt; /daily und Quiz zahlen in der Lobby nach Survival.
+- Befehle anderer Modi (config `modus-befehle`) werden in der Befehls-Vorschlagsliste ausgeblendet, samt Aliasen und `plugin:befehl`-Einträgen (21.12.2026, Luca: „in SMP kann man /angeln nicht einmal sehen“). `ModeCommandListener.onSend`, Auffrischen beim Moduswechsel und Betreten. Befehle ohne Rang-Recht blendet Minecraft selbst aus.

@@ -247,6 +247,7 @@ public final class ModeService {
         p.closeInventory();
         capture(p, from);
         current.put(id, target);
+        Bukkit.getScheduler().runTask(plugin, () -> { if (p.isOnline()) p.updateCommands(); });   // Befehle des neuen Modus vorschlagen
         apply(p, target);
         Snap ts = snaps.getOrDefault(id, Map.of()).get(target);
         if (ts == null || ts.extras() == null || !ts.extras().containsKey(VANILLA_XP.key())) {

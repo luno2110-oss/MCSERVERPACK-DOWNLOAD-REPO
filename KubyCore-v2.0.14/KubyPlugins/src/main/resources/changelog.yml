@@ -13,6 +13,25 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21h"
+    datum: "21.12.2026"
+    titel: "Killserie, Befehle und Kisten"
+    abschnitte:
+      - name: "SMP"
+        farbe: rot
+        punkte:
+          - "Killserie: ab 5 Kills ohne Tod gibt"
+          - "jeder Kill Stärke II (1:30) und Regen II"
+      - name: "Verbessert"
+        farbe: gruen
+        punkte:
+          - "Du siehst nur Befehle deines Modus"
+          - "Kisten zittern nach dem Öffnen nicht mehr"
+      - name: "Admin"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Killserie in /einstellungen (Kampf)"
   - id: "2026-12-21g"
     datum: "21.12.2026"
     titel: "Teleport-Effekte und Kit-Vorschau"

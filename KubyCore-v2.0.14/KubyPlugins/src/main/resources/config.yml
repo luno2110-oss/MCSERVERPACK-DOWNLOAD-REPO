@@ -133,6 +133,11 @@ pvp:
   newbie-minutes: 30
   spawn-radius: 30                 # Schutz um den SMP-Spawn
   kill-sperre-minuten: 10          # derselbe Killer bekommt für dasselbe Opfer höchstens so oft Trophäen/XP (gegen Farmen)
+  killstreak:                      # SMP-Killserie: nach "ab" gewerteten Kills ohne Tod gibt jeder weitere Kill Stärke II und Regeneration II
+    aktiv: true
+    ab: 5
+    staerke-sekunden: 90
+    regeneration-sekunden: 5
 
 trophies:
   base: 20
