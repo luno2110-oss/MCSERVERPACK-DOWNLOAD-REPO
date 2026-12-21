@@ -1,0 +1,155 @@
+# UI 2.0 (Archiv von ChatGPT): getrennter Testlauf für Zweige ui2-*. Baut KubyCore und das KubyUI-Pack aus dem Zweig,
+# startet einen eigenen Paper-Server (nur KubyCore, nichts vom Live-Server) und einen echten Vanilla-Client 1.21.11
+# unter Xvfb, öffnet /bug → Belohnungen und nimmt die Seite mit GUI-Größe 2, 3, 4 und Auto auf (1920 × 1080), dazu
+# GUI 4 bei 2560 × 1440 (bei 1080 Zeilen ist das Fenster in GUI 4 nur 270 GUI-Pixel hoch). Ergebnis: Artefakt
+# "ui2-skalen" (PNG je Größe, client/server-Logs).
+name: UI2-Skalen
+
+on:
+  push:
+    branches: ['ui2-*']
+  workflow_dispatch:
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Werkzeuge
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick xdotool \
+            libxrandr2 libxinerama1 libxcursor1 libxi6 libxxf86vm1 libxtst6 > /dev/null
+          pip install -q pillow pyyaml
+
+      - name: Pack packen und KubyCore bauen
+        run: |
+          python3 tools/check_fonts.py resourcepack/KubyUI
+          find resourcepack/KubyUI -exec touch -d '2026-01-01 00:00:00' {} +
+          mkdir -p dist
+          (cd resourcepack/KubyUI && find . -type f | sort | zip -X -q -@ ../../dist/KubyUI-Pack.zip)
+          SHA=$(sha1sum dist/KubyUI-Pack.zip | cut -c1-40)
+          echo "sha1=$SHA" > KubyCore-v2.0.14/KubyPlugins/src/main/resources/ui-pack.properties
+          echo "UI-Pack $SHA"
+          (cd KubyCore-v2.0.14/KubyPlugins && mvn -B -ntp -q package)
+          cp $(ls KubyCore-v2.0.14/KubyPlugins/target/KubyPlugins-*.jar | grep -v sources | head -1) dist/KubyCore.jar
+
+      - name: Client-Dateien aus dem Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            client/libraries
+            client/versions
+            client/assets
+          key: mc-client-1.21.11-v1
+
+      - name: Minecraft-Client holen (Vanilla 1.21.11)
+        run: python3 tools/clientshot/prepare.py 1.21.11 "$PWD/client" localhost:25565
+
+      - name: Paper holen und einrichten
+        run: |
+          mkdir -p server/plugins && cd server
+          UA="KubyPlugins-CI (github.com/${GITHUB_REPOSITORY})"
+          curl -sSf -A "$UA" https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds -o builds.json
+          URL=$(python3 -c "import json;b=json.load(open('builds.json'));print(b[0]['downloads']['server:default']['url'])")
+          curl -sSfL -A "$UA" "$URL" -o paper.jar
+          cp ../dist/KubyCore.jar plugins/
+          echo "eula=true" > eula.txt
+          printf "online-mode=false\nspawn-protection=0\nview-distance=4\nsimulation-distance=4\n" > server.properties
+          mkfifo console
+          java -Xmx3G -jar paper.jar --nogui < console > first.log 2>&1 &
+          PID=$!
+          exec 3>console
+          for i in $(seq 1 300); do grep -q "Done (" first.log && break; kill -0 $PID 2>/dev/null || break; sleep 1; done
+          sleep 5; echo "stop" >&3
+          for i in $(seq 1 60); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          kill $PID 2>/dev/null || true; rm console
+          python3 - <<'PY'
+          import yaml
+          p = "plugins/KubyCore/config.yml"
+          c = yaml.safe_load(open(p, encoding="utf-8"))
+          c.setdefault("beta", {})["alle-tester"] = True
+          c.setdefault("kubytest", {})["erlaubt"] = True
+          c.setdefault("einfuehrung", {})["aktiv"] = False
+          c.setdefault("ui", {})["pack-url"] = "http://127.0.0.1:18429/KubyUI-Pack.zip"
+          c["ui"]["custom-textures"] = "auto"
+          yaml.safe_dump(c, open(p, "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
+          PY
+
+      - name: Server und Client, Bilder je GUI-Größe
+        working-directory: server
+        run: |
+          mkdir -p shots
+          (cd ../dist && python3 -m http.server 18429 --bind 127.0.0.1 > ../server/http.log 2>&1 &)
+          mkfifo console
+          java -Xmx3G -jar paper.jar --nogui < console > server.log 2>&1 &
+          PID=$!
+          exec 3>console
+          for i in $(seq 1 300); do grep -q "Done (" server.log && break; kill -0 $PID 2>/dev/null || break; sleep 1; done
+          # Selbsttest mit dem Code dieses Zweigs (der Server-Test prüft nur "latest")
+          echo "kp selftest" >&3
+          for i in $(seq 1 120); do grep -qE "SELFTEST (OK|FEHLER)" server.log && break; sleep 1; done
+          sleep 3
+          grep -E "SELFTEST|\[Scrollen\]" server.log | tail -30 || true
+          grep -q "SELFTEST OK" server.log || echo "::warning::Selbsttest nicht OK"
+          export LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+          n=0
+          # Breite Höhe GUI-Größe (0 = Auto) Name
+          for run in "1920 1080 2 gui2" "1920 1080 3 gui3" "1920 1080 4 gui4" "1920 1080 0 gui_auto" "2560 1440 4 gui4_1440p"; do
+            set -- $run; WW=$1; HH=$2; SC=$3; NAME=$4; n=$((n+1)); D=":$((90+n))"
+            Xvfb $D -screen 0 ${WW}x${HH}x24 -nolisten tcp > xvfb_$NAME.log 2>&1 &
+            XPID=$!
+            sleep 2
+            sed -i "s/^guiScale:.*/guiScale:$SC/" ../client/game/options.txt
+            sed "s/'--width' '[0-9]*' '--height' '[0-9]*'/'--width' '$WW' '--height' '$HH'/" ../client/launch.sh > ../client/launch_run.sh
+            chmod +x ../client/launch_run.sh
+            JOINS=$(grep -c "Kamera joined the game" server.log || true)
+            DISPLAY=$D ../client/launch_run.sh > client_$NAME.log 2>&1 &
+            CPID=$!
+            for i in $(seq 1 360); do
+              [ "$(grep -c "Kamera joined the game" server.log || true)" -gt "$JOINS" ] && break
+              kill -0 $CPID 2>/dev/null || break; sleep 1
+            done
+            # Pack laden lassen (Software-Grafik ist langsam), dann Belohnungen öffnen
+            sleep 45
+            echo "kubytest bug Kamera belohnung" >&3
+            sleep 6
+            DISPLAY=$D import -window root "shots/belohnung_$NAME.png"; echo "Bild $NAME"
+            grep -iE "resource ?pack|Ressourcenpaket" client_$NAME.log | tail -3 || true
+            kill $CPID 2>/dev/null || true
+            for i in $(seq 1 30); do kill -0 $CPID 2>/dev/null || break; sleep 1; done
+            kill -9 $CPID 2>/dev/null || true
+            kill $XPID 2>/dev/null || true
+            sleep 5
+          done
+          echo "stop" >&3
+          for i in $(seq 1 60); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          kill $PID 2>/dev/null || true
+          grep -E "UI-Pack|Kamera|Exception" server.log | tail -40 || true
+
+      - name: Auswerten
+        if: always()
+        working-directory: server
+        run: |
+          python3 - <<'PY'
+          import glob, os
+          from PIL import Image, ImageStat
+          for f in sorted(glob.glob("shots/*.png")):
+              im = Image.open(f).convert("RGB"); st = ImageStat.Stat(im)
+              print("%s: %dx%d, Helligkeit %.0f, Kontrast %.0f" % (os.path.basename(f), im.width, im.height, sum(st.mean) / 3, sum(st.stddev) / 3))
+          PY
+          cp *.log shots/ 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui2-skalen
+          path: server/shots/

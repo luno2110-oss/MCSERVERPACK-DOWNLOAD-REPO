@@ -228,6 +228,9 @@ def main():
         f.write("    static final String[] PALETTES = {%s};\n" % ", ".join('"%s"' % p[0] for p in PALETTES))
         f.write("}\n")
     print("ok Titel:", len(ORDER), "Zeichen,", len(PALETTES), "Farben, Schriften k/h%d..k/h8" % (7 - CELL_H))
+    # UI 2.0 (Belohnungen): fertige Teile aus dem Archiv an b- und h-Schriften hängen (build_kit hat die Ordner geleert)
+    import build_aurora  # noqa: E402
+    build_aurora.apply(PACK)
 
 
 if __name__ == "__main__":

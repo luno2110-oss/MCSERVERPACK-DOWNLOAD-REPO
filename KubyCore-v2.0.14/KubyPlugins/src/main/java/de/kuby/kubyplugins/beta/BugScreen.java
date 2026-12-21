@@ -399,62 +399,9 @@ public final class BugScreen {
     // Belohnungen
     // =================================================================================================================
 
-    /** Seite „Belohnungen“ (öffentlich für den Selbsttest): Stufen als Kacheln, Boni, Abzeichen, Preis der Top 3. */
+    /** Seite „Belohnungen“ in der UI 2.0 (Archiv „Kuby-UI-2.0-Belohnungen“): 360 × 288, siehe {@link RewardPanel}. */
     public static Canvas rewards(View v, long money, Function<Tab, Consumer<Player>> nav) {
-        Canvas c = frame(v, "Belohnungen", "Juwelen je bestätigtem Bug", Tab.BELOHNUNG, nav);
-        int y = BODY_Y;
-        List<BugBounty.Severity> tiers = BugBounty.Severity.tiers();
-        int gap = 4, tw = (W - gap * (tiers.size() - 1)) / tiers.size();
-        for (int i = 0; i < tiers.size(); i++) {
-            BugBounty.Severity s = tiers.get(i);
-            int x = i * (tw + gap);
-            TextColor col = TextColor.fromHexString(s.color);
-            c.box(x, y, tw, 40, KitData.Box.NAVY);
-            c.line(x + 6, y + 4, tw - 12, col);
-            c.textCenter(x + tw / 2, y + 9, Canvas.fit(s.label, true, tw - 6), col, true);
-            String val = num(i < v.rewards().length ? v.rewards()[i] : s.def);
-            int vw = Canvas.width(val, true) + 12;
-            int vx = x + (tw - vw) / 2;
-            c.sprite(vx, y + 21, KitData.Sprite.IB_HUD_GEM);
-            c.text(vx + 12, y + 23, val, WHITE, true);
-        }
-        y += 46;
-        // Boni und Regeln in einer Zeile
-        List<Canvas.Span> extra = new ArrayList<>();
-        if (v.areaBonus() > 0) {
-            extra.add(Canvas.Span.bold("+" + num(v.areaBonus()), CYAN));
-            extra.add(Canvas.Span.of(" in deiner Aufgabe", LIGHT));
-            extra.add(Canvas.Span.of("  ·  ", DIM));
-        }
-        extra.add(Canvas.Span.bold("+" + v.dup(), TextColor.color(0xACA48E)));
-        extra.add(Canvas.Span.of(" Dank für Doppelfunde", LIGHT));
-        if (v.cap() > 0) {
-            extra.add(Canvas.Span.of("  ·  ", DIM));
-            extra.add(Canvas.Span.of("höchstens " + num(v.cap()), GRAY));
-        }
-        c.text(2, y, extra, W - 4);
-        String roles = v.roles().isEmpty() ? "noch keine" : String.join(", ", v.roles().stream().map(BugBounty::areaLabel).toList());
-        c.text(2, y + 12, Canvas.fit("Deine Aufgabe: " + roles, false, W - 4), GRAY, false);
-        y += 30;
-        // Abzeichen für alle Tester
-        int bh = 56;
-        c.box(0, y, W, bh, KitData.Box.PURPLE);
-        c.glow(0, y, W, bh, Canvas.Fx.RING_VIOLET);
-        c.text(10, y + 6, Canvas.caps(v.live() ? "Deine Abzeichen" : "Abzeichen für alle Tester"), VIOLET, true);
-        c.textRight(W - 10, y + 6, v.live() ? "erhalten" : "gibt es nie wieder", GRAY, false);
-        String[][] badges = {{"Beta-Tester", "Titel"}, {"Beta-Kappe", "Hut"}, {"Beta-Funken", "Spur"}};
-        int bw = (W - 20 - 2 * 6) / 3;
-        for (int i = 0; i < badges.length; i++) {
-            int x = 10 + i * (bw + 6);
-            c.smallButton(x, y + 20, bw, KitData.Small.TECH);
-            c.textCenter(x + bw / 2, y + 24, badges[i][0], CYAN, true);
-            c.textCenter(x + bw / 2, y + 40, badges[i][1], GRAY, false);
-        }
-        y += bh + 2 * GLOW;
-        // Preis der Top 3
-        c.box(0, y, W, 22, KitData.Box.GOLD);
-        c.textCenter(W / 2, y + 7, Canvas.fit("Top 3 der Bug-Jäger: Titel Epic Tester und " + num(money) + " $", true, W - 16), GOLD, true);
-        return c;
+        return RewardPanel.render(v, money, nav);
     }
 
     // =================================================================================================================
