@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21c"
+    datum: "21.12.2026"
+    titel: "Seelenbogen III: Lock-on"
+    abschnitte:
+      - name: "Seelenbogen III"
+        farbe: blau
+        punkte:
+          - "Ziel in der Mitte halten, bis LOCK steht"
+          - "Ohne Lock fliegt das Geschoss geradeaus"
+          - "Ziel wird schon beim Aufschalten gewarnt"
+          - "Das Geschoss ist etwas langsamer"
+      - name: "Für Admins"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/boss raketentest abschiessen oder ziel"
   - id: "2026-12-21b"
     datum: "21.12.2026"
     titel: "Enderschwert und Flares"

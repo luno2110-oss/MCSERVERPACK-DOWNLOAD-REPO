@@ -39,6 +39,20 @@ public final class BossCommand implements TabExecutor {
             else de.kuby.kubysmp.boss.BossMenu.oeffnen(mp, arena, altar);
             return true;
         }
+        // /boss raketentest abschiessen|ziel: Seelenbogen III ausprobieren (Luca 21.12.2026)
+        if (args.length >= 1 && args[0].equalsIgnoreCase("raketentest")) {
+            if (!(s instanceof Player pl) || !pl.hasPermission("kuby.admin")) {
+                Msg.send(s, "<red>Nur für Admins im Spiel.");
+                return true;
+            }
+            de.kuby.kubysmp.boss.SeelenBogen sb = de.kuby.kubysmp.boss.SeelenBogen.get();
+            String was = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
+            if (sb == null) Msg.send(s, "<red>Seelenbogen nicht geladen.");
+            else if (was.startsWith("ab")) sb.testAbschiessen(pl);
+            else if (was.startsWith("ziel") || was.startsWith("abgeschossen")) sb.testZiel(pl);
+            else Msg.send(s, "<gray>/boss raketentest abschiessen <dark_gray>· selbst auf ein Testziel schießen\n<gray>/boss raketentest ziel <dark_gray>· selbst beschossen werden (Elytra)");
+            return true;
+        }
         // /boss flares <Spieler> [Anzahl]: Flares-Buch (für XP-Shop und Legendäre Kiste als Konsolen-Befehl, Luca 21.12.2026)
         if (args.length >= 1 && args[0].equalsIgnoreCase("flares")) {
             if (s instanceof Player pl && !pl.hasPermission("kuby.admin")) {
@@ -187,7 +201,8 @@ public final class BossCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] args) {
         List<String> out = new ArrayList<>();
-        if (args.length == 1) out.addAll(List.of("herobrine", "menu", "versammlung", "beitreten"));
+        if (args.length == 1) out.addAll(List.of("herobrine", "menu", "versammlung", "beitreten", "raketentest", "flares"));
+        if (args.length == 2 && args[0].equalsIgnoreCase("raketentest")) out.addAll(List.of("abschiessen", "ziel"));
         else if (args.length == 2 && args[0].equalsIgnoreCase("beitreten"))
             for (de.kuby.kubysmp.boss.Versammlung.Runde r : arena.versammlung().offen()) out.add(r.name());
         else if (args.length == 2) {

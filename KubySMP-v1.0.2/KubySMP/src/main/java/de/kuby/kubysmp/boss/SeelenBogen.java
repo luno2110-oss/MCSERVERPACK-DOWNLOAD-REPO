@@ -65,6 +65,7 @@ public final class SeelenBogen implements Listener {
         this.plugin = plugin;
         this.hero = hero;
         this.keyElytra = new NamespacedKey(plugin, "hero_elytra");
+        starteLock();
     }
 
     private boolean aktiv(Player p) {
@@ -100,6 +101,17 @@ public final class SeelenBogen implements Listener {
         double kraft = Math.max(0.35, Math.min(1, e.getForce()));
         Location start = p.getEyeLocation();
         Vector dir = start.getDirection();
+        if (stufe == 3) {                       // Stinger-Prinzip: nur mit Lock lenkt das Geschoss
+            LivingEntity lock = gelockt(p);
+            Geschoss g = schiesse(p, start, dir, stufe, kraft);
+            if (lock != null) g.festZiel(lock);
+            else {
+                g.lockModus = true;
+                p.sendActionBar(mm.deserialize("<gray>Kein Lock · das Geschoss fliegt geradeaus"));
+            }
+            p.updateInventory();
+            return;
+        }
         schiesse(p, start, dir, stufe, kraft);
         if (stufe == 2 && ThreadLocalRandom.current().nextDouble() < 0.25) {
             Vector zweiter = dir.clone().rotateAroundY(Math.toRadians(ThreadLocalRandom.current().nextBoolean() ? 9 : -9));
@@ -131,7 +143,7 @@ public final class SeelenBogen implements Listener {
         schiesse(p, start, dir, stufe, 1.0);
     }
 
-    private void schiesse(Player p, Location start, Vector dir, int stufe, double kraft) {
+    private Geschoss schiesse(Player p, Location start, Vector dir, int stufe, double kraft) {
         World w = start.getWorld();
         switch (stufe) {
             case 2 -> {
@@ -147,7 +159,9 @@ public final class SeelenBogen implements Listener {
                 w.playSound(start, Sound.PARTICLE_SOUL_ESCAPE, 1.4f, 1f);
             }
         }
-        new Geschoss(p, start.clone().add(dir.clone().multiply(0.8)), dir, stufe, kraft).runTaskTimer(plugin, 1L, 1L);
+        Geschoss g = new Geschoss(p, start.clone().add(dir.clone().multiply(0.8)), dir, stufe, kraft);
+        g.runTaskTimer(plugin, 1L, 1L);
+        return g;
     }
 
     /** Ein Verfolgungs-Geschoss wie bei Herobrine: lenkt zum Ziel, trifft das erste Lebewesen im Weg. */
@@ -163,6 +177,13 @@ public final class SeelenBogen implements Listener {
         private Location koeder;   // Flares: folgt diesem Punkt statt dem Ziel
         private UUID getaeuscht;   // ... und trifft diesen Spieler dann nicht mehr
         private int flareGeprueft;  // Nummer der letzten Flare, gegen die schon gewürfelt wurde
+        boolean lockModus;          // Stinger: nur das gelockte Ziel, sonst geradeaus (kein Suchen)
+        boolean test;               // Raketen-Test: kein Schaden, Elytra bleibt heil
+
+        void festZiel(LivingEntity z) {
+            ziel = z;
+            lockModus = true;
+        }
 
         Geschoss(Player schuetze, Location pos, Vector dir, int stufe, double kraft) {
             this.schuetze = schuetze;
@@ -177,7 +198,7 @@ public final class SeelenBogen implements Listener {
                     leben = 70;
                 }
                 case 3 -> {
-                    tempo = 3.0;
+                    tempo = 2.6;            // Luca 21.12.2026: ein wenig langsamer (vorher 3,0)
                     lenk = 0.4;
                     schaden = 14 * kraft;
                     reichweite = 72;
@@ -196,11 +217,11 @@ public final class SeelenBogen implements Listener {
 
         @Override
         public void run() {
-            if (--leben < 0 || !schuetze.isOnline() || pos.getWorld() == null || !pos.isChunkLoaded()) {
+            if (--leben < 0 || (schuetze != null && !schuetze.isOnline()) || pos.getWorld() == null || !pos.isChunkLoaded()) {
                 verpuffen();
                 return;
             }
-            if (koeder == null && !gueltig(ziel)) ziel = suche();
+            if (koeder == null && !gueltig(ziel)) ziel = lockModus ? null : suche();
             // Flares (Luca 21.12.2026): je Flare folgt das Geschoss mit 7 zu 8 der Flare, 1 zu 8 trifft trotzdem
             if (koeder == null && stufe == 3 && ziel instanceof Player q && flaresAktiv(q) && flareNr(q) != flareGeprueft
                     && (flareGeprueft = flareNr(q)) > 0 && ThreadLocalRandom.current().nextInt(8) != 0) {
@@ -237,7 +258,8 @@ public final class SeelenBogen implements Listener {
                 for (Entity e : w.getNearbyEntities(pos, 0.7, 0.9, 0.7)) {
                     if (!(e instanceof LivingEntity le) || e.equals(schuetze) || e instanceof ArmorStand || le.isDead()) continue;
                     if (getaeuscht != null && e.getUniqueId().equals(getaeuscht)) continue;
-                    if (e instanceof Player q && (q.getGameMode() == GameMode.SPECTATOR || q.getGameMode() == GameMode.CREATIVE)) continue;
+                    if (e instanceof Player q && (q.getGameMode() == GameMode.SPECTATOR || q.getGameMode() == GameMode.CREATIVE)
+                            && !(test && e.equals(ziel))) continue;
                     einschlag(le);
                     return;
                 }
@@ -263,6 +285,7 @@ public final class SeelenBogen implements Listener {
 
         private boolean gueltig(LivingEntity e) {
             if (e == null || !e.isValid() || e.isDead() || !e.getWorld().equals(pos.getWorld())) return false;
+            if (testZiele.contains(e.getUniqueId())) return true;
             if (stufe == 3) return e instanceof Player q && q.isGliding();
             return true;
         }
@@ -273,7 +296,9 @@ public final class SeelenBogen implements Listener {
             Vector blick = vel.clone().normalize();
             for (Entity e : pos.getWorld().getNearbyEntities(pos, reichweite, reichweite, reichweite)) {
                 if (!(e instanceof LivingEntity le) || e.equals(schuetze) || le.isDead()) continue;
-                if (stufe == 3) {
+                if (testZiele.contains(e.getUniqueId())) {
+                    // Testziele zählen immer
+                } else if (stufe == 3) {
                     if (!(e instanceof Player q) || !q.isGliding()) continue;
                 } else if (!(e instanceof Enemy) && !(e instanceof Player)) continue;
                 if (e instanceof Player q && (q.getGameMode() == GameMode.SPECTATOR || q.getGameMode() == GameMode.CREATIVE)) continue;
@@ -315,7 +340,20 @@ public final class SeelenBogen implements Listener {
             w.spawnParticle(Particle.DUST_COLOR_TRANSITION, pos, 24, 0.4, 0.4, 0.4, 0, new Particle.DustTransition(a, b, 1.8f), true);
             w.spawnParticle(stufe == 2 ? Particle.FLAME : stufe == 3 ? Particle.END_ROD : Particle.SOUL_FIRE_FLAME, pos, 14, 0.3, 0.3, 0.3, 0.06, null, true);
             w.playSound(pos, stufe == 2 ? Sound.ENTITY_GENERIC_EXPLODE : Sound.ENTITY_BREEZE_WIND_BURST, 0.7f, stufe == 3 ? 1.6f : 1.2f);
+            if (test && getaeuscht != null && plugin.getServer().getPlayer(getaeuscht) instanceof Player g)
+                g.showTitle(net.kyori.adventure.title.Title.title(mm.deserialize("<#FFB02E><b>AUSGEWICHEN</b>"), mm.deserialize("<gray>Das Geschoss ist der Flare gefolgt")));
             if (le == null) return;
+            if (testZiele.contains(le.getUniqueId())) {
+                testTreffer(le, schuetze);
+                return;
+            }
+            if (test) {
+                if (le instanceof Player q) {
+                    q.showTitle(net.kyori.adventure.title.Title.title(mm.deserialize("<#FF3A3A><b>GETROFFEN</b>"), mm.deserialize("<gray>Im Ernstfall wäre deine Elytra jetzt zerbrochen")));
+                    q.playSound(q.getLocation(), Sound.ITEM_SHIELD_BREAK, 1f, 0.8f);
+                }
+                return;
+            }
             boolean flog = le instanceof Player q && q.isGliding();
             le.damage(schaden, schuetze);
             if (stufe == 2) le.setFireTicks(Math.max(le.getFireTicks(), 80));
@@ -575,5 +613,287 @@ public final class SeelenBogen implements Listener {
         long rest = flaresCd.getOrDefault(q.getUniqueId(), 0L) - jetzt;
         q.sendActionBar(mm.deserialize(n <= 0 ? "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <gray>Flares leer, " + (rest + 999) / 1000 + " s"
                 : "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <#FFB02E>[F] Flare <gray>(" + n + "/" + FLARES_ANZAHL + ")"));
+    }
+
+    // ---------- Lock-on wie beim Stinger in GTA 5 (Luca 21.12.2026) ----------
+    // Seelenbogen III spannen und einen Elytra-Flieger (bis 80 Blöcke) in der Bildmitte halten: in 1,5 s baut sich
+    // der Lock auf (ruhiges, schneller werdendes Ticken), dann ein durchgehender Ton. Nur mit Lock verfolgt das
+    // Geschoss genau dieses Ziel, ohne Lock fliegt es geradeaus. Das Ziel hört schon beim Aufschalten die Warnung.
+
+    static final int LOCK_TICKS = 30;
+    private static final double LOCK_WEITE = 80, LOCK_WINKEL = Math.toRadians(5), HALTE_WINKEL = Math.toRadians(11);
+    private static SeelenBogen instanz;
+    private final java.util.Map<UUID, Lock> locks = new java.util.HashMap<>();
+    private final Set<UUID> testZiele = new HashSet<>();
+    private final java.util.Map<UUID, Integer> testTreffer = new java.util.HashMap<>();
+    private long takt;
+
+    private static final class Lock {
+        UUID ziel;
+        int fortschritt, verloren, ohneBogen, ton, warn;
+    }
+
+    public static SeelenBogen get() {
+        return instanz;
+    }
+
+    void starteLock() {
+        instanz = this;
+        plugin.getServer().getScheduler().runTaskTimer(plugin, this::lockTakt, 20L, 1L);
+    }
+
+    private boolean lockZiel(Player schuetze, Entity e) {
+        if (!(e instanceof LivingEntity le) || e.equals(schuetze) || le.isDead() || !le.isValid()) return false;
+        if (testZiele.contains(e.getUniqueId())) return true;
+        if (!(e instanceof Player q) || !q.isGliding()) return false;
+        return q.getGameMode() != GameMode.SPECTATOR && q.getGameMode() != GameMode.CREATIVE;
+    }
+
+    private double winkel(Player p, Entity e) {
+        Vector hin = e.getLocation().add(0, e.getHeight() * 0.5, 0).toVector().subtract(p.getEyeLocation().toVector());
+        return hin.lengthSquared() < 0.01 ? Math.PI : p.getEyeLocation().getDirection().angle(hin);
+    }
+
+    private void lockTakt() {
+        takt++;
+        for (Player p : plugin.getServer().getOnlinePlayers()) {
+            boolean spannt = p.isHandRaised() && hero.stufe(p.getActiveItem()) == 3 && aktiv(p);
+            Lock l = locks.get(p.getUniqueId());
+            if (!spannt) {
+                if (l != null && ++l.ohneBogen > 10) locks.remove(p.getUniqueId());   // kurz nach dem Schuss noch gültig
+                continue;
+            }
+            if (l == null) {
+                l = new Lock();
+                locks.put(p.getUniqueId(), l);
+            }
+            l.ohneBogen = 0;
+            Entity aktuell = l.ziel == null ? null : plugin.getServer().getEntity(l.ziel);
+            boolean halten = aktuell != null && lockZiel(p, aktuell) && aktuell.getWorld().equals(p.getWorld())
+                    && aktuell.getLocation().distanceSquared(p.getLocation()) < LOCK_WEITE * LOCK_WEITE
+                    && winkel(p, aktuell) < HALTE_WINKEL && p.hasLineOfSight(aktuell);
+            if (halten) {
+                l.verloren = 0;
+                if (l.fortschritt < LOCK_TICKS) l.fortschritt++;
+            } else {
+                if (aktuell != null && ++l.verloren < 8) {        // kurz aus dem Fadenkreuz: Lock hält noch
+                    anzeige(p, l, aktuell);
+                    continue;
+                }
+                // neues Ziel in der Bildmitte suchen
+                Entity best = null;
+                double bw = LOCK_WINKEL;
+                for (Entity e : p.getNearbyEntities(LOCK_WEITE, LOCK_WEITE, LOCK_WEITE)) {
+                    if (!lockZiel(p, e)) continue;
+                    double w = winkel(p, e);
+                    if (w < bw && p.hasLineOfSight(e)) {
+                        bw = w;
+                        best = e;
+                    }
+                }
+                l.ziel = best == null ? null : best.getUniqueId();
+                l.fortschritt = 0;
+                l.verloren = 0;
+                aktuell = best;
+                if (best == null) {
+                    if (takt % 10 == 0) p.sendActionBar(mm.deserialize("<dark_gray>[ <gray>Ziel suchen <dark_gray>]"));
+                    continue;
+                }
+            }
+            anzeige(p, l, aktuell);
+        }
+    }
+
+    /** Töne und Zeichen für Schütze und Ziel während des Aufschaltens. */
+    private void anzeige(Player p, Lock l, Entity ziel) {
+        boolean fest = l.fortschritt >= LOCK_TICKS;
+        // Schütze: weiches Ticken, schneller werdend, gelockt ein durchgehender heller Ton
+        if (--l.ton <= 0) {
+            if (fest) {
+                l.ton = 2;
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, org.bukkit.SoundCategory.PLAYERS, 0.28f, 1.68f);
+            } else {
+                l.ton = Math.max(3, 9 - l.fortschritt / 5);
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, org.bukkit.SoundCategory.PLAYERS, 0.3f, 1.0f);
+            }
+        }
+        int balken = Math.min(5, l.fortschritt * 5 / LOCK_TICKS);
+        p.sendActionBar(mm.deserialize(fest ? "<#FF3A3A><b>[ LOCK ]</b> <gray>" + ziel.getName() + " <dark_gray>· <white>schießen"
+                : "<#FFD23A>[ " + "▮".repeat(balken) + "<dark_gray>" + "▯".repeat(5 - balken) + "<#FFD23A> ] <gray>aufschalten"));
+        // Zeichen am Ziel, nur für den Schützen: gelb zieht sich zusammen, rot = Lock
+        if (takt % 2 == 0) {
+            Location c = ziel.getLocation().add(0, ziel.getHeight() * 0.5, 0);
+            double r = fest ? 1.0 : 2.6 - 1.6 * l.fortschritt / (double) LOCK_TICKS;
+            Particle.DustOptions farbe = new Particle.DustOptions(fest ? Color.fromRGB(0xFF3A3A) : Color.fromRGB(0xFFD23A), 0.9f);
+            Vector rechts = p.getEyeLocation().getDirection().crossProduct(new Vector(0, 1, 0));
+            if (rechts.lengthSquared() < 0.01) rechts = new Vector(1, 0, 0);
+            rechts.normalize();
+            Vector hoch = rechts.clone().crossProduct(p.getEyeLocation().getDirection()).normalize();
+            for (int i = 0; i < 4; i++) {          // vier Ecken eines Rahmens
+                double sx = (i % 2 == 0 ? 1 : -1) * r, sy = (i < 2 ? 1 : -1) * r;
+                Location ecke = c.clone().add(rechts.clone().multiply(sx)).add(hoch.clone().multiply(sy));
+                p.spawnParticle(Particle.DUST, ecke, 1, 0, 0, 0, 0, farbe);
+                p.spawnParticle(Particle.DUST, ecke.clone().add(rechts.clone().multiply(-Math.signum(sx) * 0.35)), 1, 0, 0, 0, 0, farbe);
+                p.spawnParticle(Particle.DUST, ecke.clone().add(hoch.clone().multiply(-Math.signum(sy) * 0.35)), 1, 0, 0, 0, 0, farbe);
+            }
+        }
+        // Ziel: Warnung schon beim Aufschalten (weich, wie die Raketen-Warnung)
+        if (ziel instanceof Player q && --l.warn <= 0) {
+            l.warn = fest ? 5 : 12;
+            q.playSound(q.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, org.bukkit.SoundCategory.PLAYERS, 0.4f, fest ? 1.41f : 1.06f);
+            q.sendActionBar(mm.deserialize(fest ? "<#FF5A5A>⚠ Du wirst anvisiert <dark_gray>· <gray>LOCK" : "<#FFB02E>⚠ Jemand schaltet auf dich auf"));
+        }
+    }
+
+    /** Ziel des fertigen Locks dieses Schützen (oder null). */
+    private LivingEntity gelockt(Player p) {
+        Lock l = locks.remove(p.getUniqueId());
+        if (l == null || l.fortschritt < LOCK_TICKS || l.ziel == null) return null;
+        Entity e = plugin.getServer().getEntity(l.ziel);
+        return e instanceof LivingEntity le && lockZiel(p, e) ? le : null;
+    }
+
+    // ---------- Testmodus (Luca 21.12.2026): selbst abschießen oder abgeschossen werden ----------
+
+    /** Abschießen üben: ein Testziel kreist 90 s lang über dir, jeder Treffer zählt, kein echter Schaden. */
+    public void testAbschiessen(Player p) {
+        if (p.getInventory().firstEmpty() >= 0) {
+            ItemStack bogen = hero.testItem("bogen3", 1);
+            boolean hat = false;
+            for (ItemStack it : p.getInventory().getContents()) if (hero.stufe(it) == 3) hat = true;
+            if (!hat && bogen != null) p.getInventory().addItem(bogen);
+            ItemStack pf = hero.testItem("pfeil", 1);
+            if (pf != null) {
+                pf.setAmount(32);
+                p.getInventory().addItem(pf);
+            }
+        }
+        testTreffer.put(p.getUniqueId(), 0);
+        p.showTitle(net.kyori.adventure.title.Title.title(mm.deserialize("<#8A6BFF><b>RAKETEN-TEST</b>"),
+                mm.deserialize("<gray>Spann den Seelenbogen III und halte das Ziel in der Mitte")));
+        p.sendMessage(mm.deserialize("<#8A6BFF>Raketen-Test</#8A6BFF> <dark_gray>▶ <gray>Ein Testziel kreist 90 s über dir. Bogen spannen, Ziel in der Bildmitte halten, bis <#FF3A3A>[ LOCK ]</#FF3A3A> steht, dann loslassen. Ohne Lock fliegt der Schuss geradeaus."));
+        Location mitte = p.getLocation().clone().add(0, 16, 0);
+        long ende = System.currentTimeMillis() + 90_000;
+        spawnTestZiel(p, mitte, ende);
+    }
+
+    private void spawnTestZiel(Player p, Location mitte, long ende) {
+        if (!p.isOnline() || System.currentTimeMillis() > ende) {
+            testEnde(p);
+            return;
+        }
+        double start = ThreadLocalRandom.current().nextDouble(Math.PI * 2);
+        double radius = 26 + ThreadLocalRandom.current().nextDouble(10);
+        boolean links = ThreadLocalRandom.current().nextBoolean();
+        Location sp = mitte.clone().add(Math.cos(start) * radius, 0, Math.sin(start) * radius);
+        org.bukkit.entity.Phantom ph = mitte.getWorld().spawn(sp, org.bukkit.entity.Phantom.class, x -> {
+            x.setAI(false);
+            x.setSilent(true);
+            x.setInvulnerable(true);
+            x.setPersistent(false);
+            x.setShouldBurnInDay(false);
+            x.setGlowing(true);
+            x.setSize(2);
+            x.customName(mm.deserialize("<#FFD23A>Testziel"));
+            x.setCustomNameVisible(true);
+        });
+        testZiele.add(ph.getUniqueId());
+        new BukkitRunnable() {
+            double a = start;
+            int t = 0;
+
+            @Override
+            public void run() {
+                if (!ph.isValid() || !p.isOnline() || System.currentTimeMillis() > ende) {
+                    testZiele.remove(ph.getUniqueId());
+                    boolean getroffen = !ph.isValid();
+                    if (ph.isValid()) ph.remove();
+                    if (System.currentTimeMillis() > ende || !p.isOnline()) testEnde(p);
+                    else if (getroffen)            // neues Testziel nach 3 s
+                        plugin.getServer().getScheduler().runTaskLater(plugin, () -> spawnTestZiel(p, mitte, ende), 60L);
+                    cancel();
+                    return;
+                }
+                t++;
+                double schritt = 0.85 / radius;              // etwa 17 Blöcke pro Sekunde, wie eine Elytra im Gleitflug
+                a += links ? schritt : -schritt;
+                Location l = mitte.clone().add(Math.cos(a) * radius, Math.sin(t * 0.05) * 3, Math.sin(a) * radius);
+                Vector tang = new Vector(-Math.sin(a), 0, Math.cos(a)).multiply(links ? 1 : -1);
+                l.setDirection(tang);
+                ph.teleport(l);
+            }
+        }.runTaskTimer(plugin, 1L, 1L);
+    }
+
+    private void testTreffer(LivingEntity ziel, Player schuetze) {
+        testZiele.remove(ziel.getUniqueId());
+        Location l = ziel.getLocation();
+        ziel.getWorld().spawnParticle(Particle.EXPLOSION, l, 3, 0.5, 0.5, 0.5, 0, null, true);
+        ziel.getWorld().playSound(l, Sound.ENTITY_GENERIC_EXPLODE, 1f, 1.3f);
+        ziel.remove();
+        if (schuetze == null) return;
+        int n = testTreffer.merge(schuetze.getUniqueId(), 1, Integer::sum);
+        schuetze.showTitle(net.kyori.adventure.title.Title.title(mm.deserialize("<#FF3A3A><b>TREFFER</b>"), mm.deserialize("<gray>" + n + " im Test")));
+        schuetze.playSound(schuetze.getLocation(), Sound.ENTITY_PLAYER_LEVELUP, 0.6f, 1.6f);
+    }
+
+    private void testEnde(Player p) {
+        Integer n = testTreffer.remove(p.getUniqueId());
+        if (n != null && p.isOnline())
+            p.sendMessage(mm.deserialize("<#8A6BFF>Raketen-Test</#8A6BFF> <dark_gray>▶ <gray>Vorbei. Treffer: <white>" + n));
+    }
+
+    /**
+     * Abgeschossen werden: ein unsichtbarer Test-Schütze schaltet auf dich auf, sobald du mit der Elytra fliegst, und
+     * schießt drei Seelenbogen-III-Geschosse (7 s Abstand). Kein Schaden, die Elytra bleibt heil; Flares wirken.
+     */
+    public void testZiel(Player p) {
+        p.showTitle(net.kyori.adventure.title.Title.title(mm.deserialize("<#8A6BFF><b>RAKETEN-TEST</b>"),
+                mm.deserialize("<gray>Flieg mit der Elytra los, gleich wird auf dich geschossen")));
+        p.sendMessage(mm.deserialize("<#8A6BFF>Raketen-Test</#8A6BFF> <dark_gray>▶ <gray>Starte mit der Elytra. Ein Test-Schütze schaltet auf dich auf und schießt 3 Geschosse. Kein Schaden. "
+                + (hatFlares(p.getInventory().getChestplate()) ? "Zünde mit <white>F</white> deine Flares." : "Tipp: mit Flares auf der Elytra (<white>/boss flares</white>) kannst du ausweichen.")));
+        new BukkitRunnable() {
+            int t = 0, schuesse = 0, lock = 0, warn = 0;
+
+            @Override
+            public void run() {
+                t++;
+                if (!p.isOnline() || p.isDead() || t > 20 * 60 || schuesse >= 3) {
+                    if (p.isOnline() && schuesse >= 3)
+                        plugin.getServer().getScheduler().runTaskLater(plugin, () -> p.sendMessage(mm.deserialize("<#8A6BFF>Raketen-Test</#8A6BFF> <dark_gray>▶ <gray>Fertig.")), 100L);
+                    cancel();
+                    return;
+                }
+                if (!p.isGliding()) {
+                    lock = 0;
+                    if (t % 40 == 0) p.sendActionBar(mm.deserialize("<gray>Flieg mit der Elytra los ..."));
+                    return;
+                }
+                if (lock < LOCK_TICKS + 20) {                // erst 1 s Pause, dann aufschalten
+                    lock++;
+                    if (lock > 20 && --warn <= 0) {
+                        boolean fest = lock >= LOCK_TICKS + 20;
+                        warn = fest ? 5 : 12;
+                        p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, org.bukkit.SoundCategory.PLAYERS, 0.4f, fest ? 1.41f : 1.06f);
+                        p.sendActionBar(mm.deserialize(fest ? "<#FF5A5A>⚠ Du wirst anvisiert <dark_gray>· <gray>LOCK" : "<#FFB02E>⚠ Jemand schaltet auf dich auf"));
+                    }
+                    return;
+                }
+                // Schuss aus 55 Blöcken schräg hinter dir
+                Vector hinten = p.getLocation().getDirection().setY(0);
+                if (hinten.lengthSquared() < 0.01) hinten = new Vector(0, 0, 1);
+                hinten.normalize().multiply(-1).rotateAroundY(Math.toRadians(ThreadLocalRandom.current().nextBoolean() ? 35 : -35));
+                Location start = p.getLocation().clone().add(hinten.multiply(55)).add(0, -6, 0);
+                Vector dir = p.getLocation().toVector().subtract(start.toVector()).normalize();
+                start.getWorld().spawnParticle(Particle.END_ROD, start, 30, 0.6, 0.6, 0.6, 0.15, null, true);
+                Geschoss g = new Geschoss(null, start, dir, 3, 1.0);
+                g.festZiel(p);
+                g.test = true;
+                g.runTaskTimer(plugin, 1L, 1L);
+                start.getWorld().playSound(start, Sound.ENTITY_BREEZE_SHOOT, 1.5f, 0.6f);
+                schuesse++;
+                lock = LOCK_TICKS + 20 - 140;               // 7 s bis zum nächsten Schuss (inkl. neuem Aufschalten)
+            }
+        }.runTaskTimer(plugin, 20L, 1L);
     }
 }
