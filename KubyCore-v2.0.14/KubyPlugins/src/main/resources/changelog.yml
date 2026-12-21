@@ -13,6 +13,25 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21f"
+    datum: "21.12.2026"
+    titel: "Markt, Abholbox und Wochen-Meta"
+    abschnitte:
+      - name: "Markt"
+        farbe: gold
+        punkte:
+          - "Anbieten: Items reinlegen, Preis tippen"
+          - "Die Menge im Fenster ist die Menge im Angebot"
+      - name: "Abholbox"
+        farbe: braun
+        punkte:
+          - "Neues Fenster wie ein Paketlager"
+          - "Abholen, Verkaufen und neue Seiten unten"
+      - name: "Wochen-Meta"
+        farbe: gruen
+        punkte:
+          - "Neues Fenster mit Siegerpodest"
+          - "Zeigt, wann die nächste Wahl startet"
   - id: "2026-12-21e"
     datum: "21.12.2026"
     titel: "Casino auch im SMP"

@@ -36,3 +36,5 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
 - Warn- und Signaltöne (20.12.2026): angenehm wie in GTA 5, kein schrilles Piepen (Note-Block „Bit“ allein ist zu hart), lieber weiches Pling, leise, gleiche Tonhöhe, nur das Tempo steigt.
 - Legendäre Waffen bleiben immer am Spieler: kein Container, und wer eine im Inventar hat, ist markiert, nicht erst in der Hand (Luca 21.12.2026).
 - Luca will neue Kampf-Mechaniken selbst ausprobieren können: Testmodus mitliefern (z. B. `/boss raketentest`), ohne echten Schaden (21.12.2026).
+- Abläufe so kurz wie möglich (Luca 21.12.2026, Markt): Menge ergibt sich aus dem, was man reinlegt, nur noch der Preis
+  wird abgefragt. Keine Zwischenschritte, die der Spieler nicht braucht.

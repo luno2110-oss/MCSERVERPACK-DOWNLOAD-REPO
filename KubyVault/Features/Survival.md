@@ -11,6 +11,8 @@ Ruhiger Farm-Modus mit wenig Geld. Addon **KubySurvival** + Kern. Hilfe `/hilfe`
 - **Grundstücke** `/claim`: Claim-Axt (Links Ecke 1, Rechts Ecke 2, `/claim ok`), Kosten = Fläche, 500 Startblöcke
   +100/h, max 10 Claims, Seite 5–128. Wiesen-Optik.
 - **Markt** `/markt` (Auktionshaus), **Aufträge** `/orders`, **Abholbox** `/abholbox`, **Handel** `/trade`
+  - Anbieten (21.12.2026): Fenster „Im Markt anbieten“ (`MarketListMenu`), Items reinlegen = Menge, Preis per
+    Eingabe-Dialog. Abholbox hat ein eigenes Fenster (`AbholboxScreen`), Truhe nur ohne Pack.
   (Handelstisch mit Waage, Geld anbieten +100/+1.000/+10.000, 5-s-Countdown) – je Modus getrennt.
 - **Spieler-Warps** `/sw` (50.000/150.000/500.000 Coins), **Kistenläden** `/chestshop` (max 20).
 - **Farmwelt** `/farmwelt` (Grenze 6.000, Montag 4 Uhr neu).

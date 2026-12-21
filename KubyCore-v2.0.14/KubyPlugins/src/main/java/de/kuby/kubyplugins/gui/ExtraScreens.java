@@ -60,7 +60,8 @@ public final class ExtraScreens {
     /** Wochen-Meta (v2.07): ein Item je Kandidat mit Stimmen, eigene Stimme, aktives Meta. */
     public record MetaItem(org.bukkit.Material item, String name, int votes, boolean mine, boolean active, Consumer<Player> vote) {}
 
-    public record Meta(String active, List<MetaItem> items) {}
+    /** active/activeItem = Meta dieser Woche (null = keins), timeLeft = bis zur nächsten Wahl, back = zurück zum Menü. */
+    public record Meta(String active, org.bukkit.Material activeItem, String timeLeft, List<MetaItem> items, Consumer<Player> back) {}
 
     private final KubyPlugins plugin;
 
@@ -331,7 +332,19 @@ public final class ExtraScreens {
                 meta(pl);
             }));
         }
-        UiDialog.show(p, meta(new Meta(active == null ? null : prettyItem(active), items)), 300);
+        UiDialog.show(p, meta(new Meta(active == null ? null : prettyItem(active), active, timeLeft(),
+                items, pl -> new MainScreen(plugin).open(pl))), 300);
+    }
+
+    /** Zeit bis zur nächsten Wahl (Montag 00:05 Berliner Zeit), z. B. „3 T 4 Std“. */
+    static String timeLeft() {
+        java.time.ZonedDateTime now = java.time.ZonedDateTime.now(java.time.ZoneId.of("Europe/Berlin"));
+        java.time.ZonedDateTime next = now.with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.MONDAY))
+                .withHour(0).withMinute(5).withSecond(0).withNano(0);
+        if (!next.isAfter(now)) next = next.plusWeeks(1);
+        long min = java.time.Duration.between(now, next).toMinutes();
+        long d = min / 1440, h = (min % 1440) / 60, m = min % 60;
+        return d > 0 ? d + " T " + h + " Std" : h > 0 ? h + " Std " + m + " Min" : m + " Min";
     }
 
     static String prettyItem(org.bukkit.Material m) {
@@ -339,37 +352,84 @@ public final class ExtraScreens {
         return n != null ? n : cap(m.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' '));
     }
 
-    /** Zwei Spalten mit Item-Karten: Bild, Name, Stimmen als Balken, „wählen“ bzw. „✔ du“; das aktive Meta leuchtet golden. */
+    static final TextColor WOOD_LIGHT = TextColor.color(0xF6E2B8), WOOD_DIM = TextColor.color(0xC9A57A),
+            HARVEST = TextColor.color(0xF2C94C), INK = TextColor.color(0x4A3420), INK_DIM = TextColor.color(0x7A5E40);
+
+    /**
+     * Wochen-Meta als Markt-Wahltafel (neu 21.12.2026, Luca 14.12.: „das Meta menü sieht sehr Unpassend aus“): Holzbrett
+     * oben mit Zurück, ein Papier-Aushang mit dem Meta dieser Woche und der Zeit bis zur nächsten Wahl, darunter das
+     * Siegerpodest (die drei Items mit den meisten Stimmen, Platz 1 in der Mitte und höher) und die übrigen Kandidaten als
+     * Holz-Kacheln in vier Spalten. Die eigene Stimme ist golden, ein Klick auf ein anderes Item stimmt um.
+     */
     public static Canvas meta(Meta v) {
-        Canvas c = new Canvas(W).heading("Wochen-Meta", TextColor.color(0xF2C94C));
-        c.box(0, 0, W, 54, KitData.Box.EMBER);
-        c.icon(10, 11, KitData.Icon.GOLD_INGOT, true);
-        c.headline(50, 12, "Wochen-Meta", TextColor.color(0xFFE0A0));
-        c.text(50, 36, "Welches Item bringt nächste Woche +25 % beim Verkaufen?", TextColor.color(0xE8C8A0), false);
-        int y = 60;
-        c.box(0, y, W, 22, KitData.Box.EMBER_CARD);
-        c.text(8, y + 7, Canvas.fit(v.active() == null ? "Gerade ist kein Meta aktiv · neue Wahl jeden Montag um 00:05"
-                : "Aktiv: " + v.active() + " (+25 % Verkaufspreis) · neue Wahl montags 00:05", false, W - 16), TextColor.color(0xFFE0A0), false);
-        y += 26;
+        Canvas c = new Canvas(W).heading("Wochen-Meta", HARVEST);
+        // Kopf: Holzbrett
+        c.box(0, 0, W, 50, KitData.Box.WOOD);
+        c.icon(10, 9, KitData.Icon.HAY_BLOCK, true);
+        c.headline(48, 10, "Wochen-Meta", WOOD_LIGHT);
+        c.text(48, 33, "Die Wahl entscheidet: +25 % Verkaufspreis", WOOD_DIM, false);
+        int bw = Canvas.width("‹ Zurück", true) + 14;
+        c.smallButton(W - 10 - bw, 9, bw, KitData.Small.GOLD, "‹ Zurück", TextColor.color(0xF2DA90), true);
+        if (v.back() != null) c.action(W - 10 - bw, 9, bw, KitData.SMALL_H, v.back(), "Zum Menü");
+        c.textRight(W - 10, 33, "Neue Wahl in " + v.timeLeft(), WOOD_LIGHT, false);
+
+        // Aushang: Meta dieser Woche und eigene Stimme
+        int y = 54;
+        MetaItem mine = null;
         int total = 0;
-        for (MetaItem it : v.items()) total += it.votes();
-        int cw = (W - 4) / 2;
-        for (int i = 0; i < v.items().size() && i < 14; i++) {
-            MetaItem it = v.items().get(i);
-            int x = (i % 2) * (cw + 4), ry = y + (i / 2) * 30;
-            c.box(x, ry, cw, 28, it.mine() ? KitData.Box.GOLD : it.active() ? KitData.Box.BRONZE_CARD : KitData.Box.EMBER_CARD);
-            c.item(x + 6, ry + 6, it.item(), false, KitData.Icon.PAPER);
-            c.text(x + 27, ry + 4, Canvas.fit(it.name(), true, cw - 31 - 40), it.mine() ? GOLD : TextColor.color(0xFFE0A0), true);
-            double f = total == 0 ? 0 : it.votes() / (double) total;
-            c.bar(x + 27, ry + 17, cw - 31 - 44, f, it.mine() ? KitData.Fill.GOLD : KitData.Fill.GREEN);
-            c.textRight(x + cw - 6, ry + 4, String.valueOf(it.votes()), TextColor.color(0xE8C8A0), true);
-            if (it.mine()) {
-                c.textRight(x + cw - 6, ry + 16, "✔ du", GREEN, true);
-            } else {
-                c.textRight(x + cw - 6, ry + 16, "wählen", TextColor.color(0xE8C8A0), false);
-                c.action(x, ry, cw, 28, it.vote(), "Für " + it.name() + " stimmen (" + it.votes() + (it.votes() == 1 ? " Stimme)" : " Stimmen)"));
-            }
+        for (MetaItem it : v.items()) {
+            total += it.votes();
+            if (it.mine()) mine = it;
         }
+        c.box(0, y, W, 40, KitData.Box.PAPER);
+        if (v.activeItem() != null) c.item(9, y + 6, v.activeItem(), true, KitData.Icon.WHEAT);
+        else c.icon(9, y + 6, KitData.Icon.BARRIER, true);
+        c.text(44, y + 7, Canvas.caps("Diese Woche im Meta"), INK_DIM, true);
+        c.text(44, y + 21, Canvas.fit(v.active() == null ? "Noch keins, die erste Wahl läuft" : v.active() + "  ·  +25 %",
+                true, 190), INK, true);
+        c.textRight(W - 10, y + 7, Canvas.caps("Deine Stimme"), INK_DIM, true);
+        c.textRight(W - 10, y + 21, Canvas.fit(mine == null ? "noch keine, klick ein Item" : mine.name(), true, 150),
+                mine == null ? INK_DIM : INK, true);
+
+        // Siegerpodest: die drei mit den meisten Stimmen (Platz 2 links, 1 Mitte, 3 rechts)
+        List<MetaItem> sorted = new ArrayList<>(v.items());
+        sorted.sort((x, z) -> Integer.compare(z.votes(), x.votes()));
+        y += 44;
+        int pw = (W - 8) / 3;
+        int[] order = {1, 0, 2};
+        int[] lift = {10, 0, 16};
+        KitData.Box[] pods = {KitData.Box.QU_POD_SILVER, KitData.Box.QU_POD_GOLD, KitData.Box.QU_POD_BRONZE};
+        String[] place = {"2.", "1.", "3."};
+        for (int k = 0; k < 3; k++) {
+            int idx = order[k];
+            if (idx >= sorted.size()) continue;
+            MetaItem it = sorted.get(idx);
+            int x = k * (pw + 4), py = y + lift[k], ph = 58 - lift[k];
+            c.box(x, py, pw, ph, it.mine() ? KitData.Box.GOLD : pods[k]);
+            c.text(x + 7, py + 6, place[k], it.mine() ? GOLD : WHITE, true);
+            c.item(x + pw / 2 - 8, py + 5, it.item(), false, KitData.Icon.PAPER);
+            c.textCenter(x + pw / 2, py + 24, Canvas.fit(it.name(), true, pw - 12), WHITE, true);
+            String votes = it.votes() + (it.votes() == 1 ? " Stimme" : " Stimmen");
+            c.textCenter(x + pw / 2, py + ph - 13, it.mine() ? "✔ du · " + votes : votes, it.mine() ? GREEN : WOOD_LIGHT, it.mine());
+            if (!it.mine()) c.action(x, py, pw, ph, it.vote(), "Für " + it.name() + " stimmen (" + votes + ")");
+        }
+
+        // Übrige Kandidaten: Holz-Kacheln in vier Spalten
+        y += 62;
+        int cols = 4, tw = (W - 3 * 4) / cols, n = 0;
+        for (int i = 3; i < sorted.size() && i < 3 + 16; i++, n++) {
+            MetaItem it = sorted.get(i);
+            int x = (n % cols) * (tw + 4), ty = y + (n / cols) * 28;
+            c.box(x, ty, tw, 26, it.mine() ? KitData.Box.GOLD : KitData.Box.WOOD_CARD);
+            c.item(x + 5, ty + 5, it.item(), false, KitData.Icon.PAPER);
+            c.text(x + 25, ty + 4, Canvas.fit(it.name(), false, tw - 29), it.mine() ? GOLD : WOOD_LIGHT, false);
+            double f = total == 0 ? 0 : it.votes() / (double) total;
+            c.barFlat(x + 25, ty + 15, tw - 46, f, it.mine() ? KitData.Fill.GOLD : KitData.Fill.GREEN);
+            c.textRight(x + tw - 5, ty + 14, it.mine() ? "✔" : String.valueOf(it.votes()), it.mine() ? GREEN : WOOD_DIM, true);
+            if (!it.mine()) c.action(x, ty, tw, 26, it.vote(), "Für " + it.name() + " stimmen (" + it.votes()
+                    + (it.votes() == 1 ? " Stimme)" : " Stimmen)"));
+        }
+        if (v.items().isEmpty()) c.text(4, y, "Gerade gibt es keine Kandidaten.", WOOD_DIM, false);
         return c;
     }
 
@@ -383,8 +443,9 @@ public final class ExtraScreens {
         for (int i = 0; i < ms.length; i++) {
             items.add(new MetaItem(ms[i], i == 3 ? "W".repeat(40) : prettyItem(ms[i]), i * 37, i == 2, i == 5, p -> { }));
         }
-        reg.accept("Wochen-Meta", () -> meta(new Meta("Kürbis", items)));
-        reg.accept("Wochen-Meta ohne", () -> meta(new Meta(null, items.subList(0, 3))));
+        reg.accept("Wochen-Meta", () -> meta(new Meta("Kürbis", org.bukkit.Material.PUMPKIN, "3 T 4 Std", items, p -> { })));
+        reg.accept("Wochen-Meta ohne", () -> meta(new Meta(null, null, "12 Min", items.subList(0, 3), null)));
+        reg.accept("Wochen-Meta eins", () -> meta(new Meta(null, null, "6 T 23 Std", items.subList(0, 1), p -> { })));
     }
 
     private static String cap(String s) {

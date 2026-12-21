@@ -177,7 +177,7 @@ public final class ShopItemScreen {
                 pg > 0 ? go(pl -> reopen(pl, sec, title, query, pgf - 1)) : null,
                 pg < pages - 1 ? go(pl -> reopen(pl, sec, title, query, pgf + 1)) : null,
                 go(pl -> plugin.prompts().ask(pl, "Name, ID, Material oder Nummer eingeben:", text -> search(pl, text))),
-                go(pl -> new AbholboxMenu(plugin).open(pl)),
+                go(pl -> AbholboxScreen.open(plugin, pl, 0)),
                 go(pl -> SellMenu.open(plugin, pl)), extraLabel, extra)), 330);
     }
 

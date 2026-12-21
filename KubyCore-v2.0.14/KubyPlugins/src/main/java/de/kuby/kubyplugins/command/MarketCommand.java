@@ -23,7 +23,11 @@ public final class MarketCommand implements CommandExecutor {
             sender.sendMessage("Nur Spieler können diesen Befehl nutzen.");
             return true;
         }
-        if (args.length > 0 && args[0].equalsIgnoreCase("sell")) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("sell") && args.length < 2) {
+            de.kuby.kubyplugins.gui.MarketListMenu.open(plugin, p);
+        } else if (args.length > 0 && (args[0].equalsIgnoreCase("anbieten") || args[0].equalsIgnoreCase("list"))) {
+            de.kuby.kubyplugins.gui.MarketListMenu.open(plugin, p);
+        } else if (args.length > 0 && args[0].equalsIgnoreCase("sell")) {
             sell(p, args);
         } else {
             new de.kuby.kubyplugins.gui.TradeScreens(plugin).market(p);

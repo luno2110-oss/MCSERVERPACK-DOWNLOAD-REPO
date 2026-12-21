@@ -72,6 +72,10 @@ haben einen Kauf-Befehl. **Offen:** welche Ränge Luca meint (Screenshot erbeten
 **14.12. (Luca, wörtlich):** „Dem Sellmulti fehlt noch ein Menü und das Meta menü sieht sehr Unpassend aus“ → zuerst
 diese beiden: Sell-Multi bekommt ein eigenes **Custom-UI-Fenster im Kuby-Stil** (Präzisierung Luca: „Dem Sellmulti fehlt noch ein Custom UI menü“; **erledigt 14.12.2026, lokale Session: `gui/SellMultiScreen.java`**), Wochenmeta-Menü neu gestalten (passend zum Rest).
 
+**21.12.2026 (lokale Session):** Wochen-Meta neu als Markt-Wahltafel mit Siegerpodest (`ExtraScreens.meta`),
+Abholbox als Paketlager-Fenster (`gui/AbholboxScreen.java`). Noch ohne eigenes Fenster: Kit-Vorschau,
+Teleport-Effekte, /worth, Markt-Aufträge, Casino-Kasse, Admin-Menüs (Turnier-Admin, Editoren).
+
 Alte Features ohne eigene Oberfläche bekommen eine: **Sell-Multiplikator (erledigt 14.12.2026: `SellMultiScreen`), Wochenmeta** und weitere (erst Liste aller
 Standard-Truhen-Menüs erstellen). **Nicht zu wiederholter Stil – variieren.** Manche Menüs als „normale“ UI, siehe
 [[Referenzen#Normale Menüs]].
@@ -83,6 +87,18 @@ Luca hat neue Referenzen, die er zeigen möchte – nach der Beta-Vorbereitung. 
 Luca: Der Server ist erstmal Java-only (Geyser/Floodgate entfernt), weil wir Simple Voice Chat nutzen und keine
 Komplikationen wollen. In Zukunft eine Verbindung beider Seiten ansteuern, zusammen mit Simple Voice Chat und dem
 Server. Offen: wie Geyser und Voice Chat nebeneinander laufen (exaroton hat nur einen UDP-Port). Siehe [[Bedrock]].
+
+## Hardcore-SMP (21.12.2026, Zukunft)
+Luca: „Hardcore SMP: Tot = 24H Ban“. Eigener Modus, wer stirbt, ist 24 Stunden gesperrt. Offen: eigene Welt oder
+neben dem SMP, was mit Inventar/Konto passiert, ob Ränge den Bann verkürzen.
+
+## Drei kleine Minigames (21.12.2026, Zukunft)
+Luca: „3 kleine Minigames: Bedwars / Buildbattle / Murder Mystery“. Eigene Arenen, Warteschlange, Belohnungen.
+Offen: Lobby-NPCs, Spielerzahl, Belohnungen (Coins/XP), ob auch für Bedrock.
+
+## Kuby RPG – ein MMORPG (21.12.2026, Zukunft)
+Luca: „Kuby RPG - Ein MMORPG“. Großes eigenes Projekt (Klassen, Quests, Dungeons, Level). Vor dem Start mit Luca ein
+Konzept abstimmen.
 
 ## Weiter offen (älter)
 Beta-Willkommen + Rundgang im Aufgabenbereich, Einführung, Cosmetics überarbeiten, Scrollbalken mit Funken,

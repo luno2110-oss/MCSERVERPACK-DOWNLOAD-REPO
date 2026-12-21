@@ -53,7 +53,7 @@ public final class ShopMenu extends GuiMenu {
                 e -> plugin.prompts().ask(p, "Name, ID, Material oder Nummer eingeben:", text ->
                         new ShopSectionMenu(plugin, "Suche", "search", plugin.shop().search(text), 0).open(p)));
         set(24, Items.make(Material.CHEST, "<gold>" + SmallCaps.of("Abholbox"), List.of("<gray>Gekaufte Items abholen")),
-                e -> new AbholboxMenu(plugin).open(p));
+                e -> AbholboxScreen.open(plugin, p, 0));
         if (p.hasPermission("kuby.admin")) {
             set(22, Items.make(Material.COMMAND_BLOCK, "<red>" + SmallCaps.of("Shop bearbeiten"), List.of("<gray>Nur Admins")),
                     e -> new ShopEditorMenu(plugin).open(p));

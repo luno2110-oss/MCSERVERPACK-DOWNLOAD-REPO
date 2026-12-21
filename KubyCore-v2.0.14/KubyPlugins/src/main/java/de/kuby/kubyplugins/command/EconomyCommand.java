@@ -59,7 +59,7 @@ public final class EconomyCommand implements CommandExecutor {
                 if (args.length > 0 && args[0].equalsIgnoreCase("add")) addOrder(p, args);
                 else new OrdersMenu(plugin).open(p);
             }
-            case "abholbox" -> new AbholboxMenu(plugin).open(p);
+            case "abholbox" -> de.kuby.kubyplugins.gui.AbholboxScreen.open(plugin, p, 0);
             case "abholen" -> AbholboxMenu.claim(plugin, p);
             default -> { return false; }
         }

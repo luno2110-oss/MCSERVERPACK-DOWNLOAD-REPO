@@ -75,7 +75,7 @@ public final class TradeScreens {
                 new Card(KitData.Sprite.HB_WIRTSCHAFT, "Verkaufen", "Items verkaufen", null, go(pl -> SellMenu.open(plugin, pl))),
                 new Card(KitData.Sprite.HB_C_SUCHE, "Suche", "Name, ID oder Material", null, go(pl -> plugin.prompts().ask(pl,
                         "Name, ID, Material oder Nummer eingeben:", text -> items.search(pl, text)))),
-                new Card(KitData.Sprite.QU_BOX_HEAD, "Abholbox", "Gekaufte Items", null, go(pl -> new AbholboxMenu(plugin).open(pl))),
+                new Card(KitData.Sprite.QU_BOX_HEAD, "Abholbox", "Gekaufte Items", null, go(pl -> AbholboxScreen.open(plugin, pl, 0))),
                 new Card(KitData.Sprite.HB_BOERSE, "Börse", "Kurse und Anteile", null, go(pl -> new ExtraScreens(plugin).investments(pl)))));
         if (p.hasPermission("kuby.admin")) {
             tools.add(new Card(KitData.Sprite.HB_JOBS, "Bearbeiten", "Nur Admins", null, go(pl -> new ShopEditorMenu(plugin).open(pl))));
@@ -137,7 +137,7 @@ public final class TradeScreens {
         List<Card> cards = List.of(
                 new Card(KitData.Sprite.HB_MARKT, "Angebote", "Items anderer Spieler kaufen", all.size() + " Angebote",
                         go(pl -> new MarketMenu(plugin).open(pl))),
-                new Card(KitData.Sprite.HB_WIRTSCHAFT, "Verkaufen", "Item in der Hand anbieten", null, go(this::sell)),
+                new Card(KitData.Sprite.HB_WIRTSCHAFT, "Anbieten", "Items reinlegen, Preis tippen", null, go(this::sell)),
                 new Card(KitData.Sprite.HB_TITEL, "Meine Angebote", "Klick im Markt zieht zurück", mine + " aktiv",
                         go(pl -> new MarketMenu(plugin).open(pl))),
                 new Card(KitData.Sprite.QU_T_SIDE, "Aufträge", "Gesuche: liefern und kassieren", null, go(pl -> pl.performCommand("orders"))));
@@ -158,16 +158,18 @@ public final class TradeScreens {
         return l.item().getAmount() + "x " + n;
     }
 
-    /** Item in der Hand anbieten: Preis eingeben, dann /markt sell. */
+    /** Anbieten (Luca 21.12.): Items ins Fenster legen, Menge = Angebotsmenge, dann Preis eintippen. */
     private void sell(Player p) {
-        if (p.getInventory().getItemInMainHand().getType().isAir()) {
-            Msg.send(p, "<red>Nimm das Item, das du verkaufen willst, in die Hand.");
-            return;
+        MarketListMenu.open(plugin, p);
+    }
+
+    /** Name eines Items ohne Farben: eigener Name oder deutscher Item-Name. */
+    public static String plainName(org.bukkit.inventory.ItemStack it) {
+        var meta = it.getItemMeta();
+        if (meta != null && meta.hasDisplayName()) {
+            return net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(meta.displayName());
         }
-        CasinoInput.amount(p, "Verkaufen", List.of("<gray>Preis für das Item in deiner Hand:",
-                        "<white>" + p.getInventory().getItemInMainHand().getAmount() + "x "
-                                + p.getInventory().getItemInMainHand().getType().name().toLowerCase().replace('_', ' ')),
-                1, 1_000_000_000L, "Anbieten", (pl, price) -> pl.performCommand("markt sell " + price), this::market);
+        return ExtraScreens.prettyItem(it.getType());
     }
 
     public static Canvas market(long coins, int count, List<Card> cards, List<Offer> latest, Consumer<Player> browse,
@@ -200,7 +202,7 @@ public final class TradeScreens {
         y += KitData.SMALL_H + 3;
         if (latest.isEmpty()) {
             c.box(0, y, W, 26, KitData.Box.WOOD_CARD);
-            c.text(10, y + 9, "Noch keine Angebote. Sei der Erste: Item in die Hand, „Verkaufen“.", SAND, false);
+            c.text(10, y + 9, "Noch keine Angebote. Sei der Erste: „Anbieten“.", SAND, false);
             y += 26 + 4;
         }
         for (Offer o : latest.subList(0, Math.min(4, latest.size()))) {

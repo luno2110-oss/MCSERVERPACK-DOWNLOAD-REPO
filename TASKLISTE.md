@@ -438,6 +438,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Markt: einfacher anbieten** (21.12., Luca: „44 Diamanten … Item reinlegen … Preis per Text UI“): Fenster
+  „Im Markt anbieten“ (`gui/MarketListMenu.java`, auch `/markt anbieten` und `/markt sell` ohne Preis): Items
+  reinlegen (eine Sorte, max. ein Stapel), Weiter, Preis für alles eintippen. Items warten sicher beim Server, bei
+  Abbruch/Escape (1 Min)/Verlassen zurück.
+- [x] **Abholbox und Wochen-Meta mit eigener UI** (21.12.): Abholbox als Paketlager (`AbholboxScreen`), Wochen-Meta
+  neu als Markt-Wahltafel mit Siegerpodest und Zeit bis zur nächsten Wahl.
 - [x] **Casino auch im SMP** (21.12., Luca: „Gleiches Gebäude“): /casino auch aus dem SMP, SMP-Spieler behalten ihr
   Inventar und haben ein eigenes Chip-Konto (`chips-smp` in casino.yml), bleiben auf dem Casino-Gelände
   (`SmpCasinoGuard`, zurück mit /spawn); im Casino kein Moduswechsel; Poker und Barkeeper für beide Modi.

@@ -32,7 +32,23 @@ public final class GuiHoldersListener implements Listener {
             enderClick(e, top, h);
         } else if (top.getHolder() instanceof SellMenu.Holder) {
             sellClick(e, top);
+        } else if (top.getHolder() instanceof de.kuby.kubyplugins.gui.MarketListMenu.Holder) {
+            Player p = (Player) e.getWhoClicked();
+            if (e.getClickedInventory() != null && e.getClickedInventory().equals(top)
+                    && e.getRawSlot() >= de.kuby.kubyplugins.gui.MarketListMenu.ITEMS) {
+                e.setCancelled(true);
+                if (e.getRawSlot() == de.kuby.kubyplugins.gui.MarketListMenu.CONFIRM) {
+                    de.kuby.kubyplugins.gui.MarketListMenu.confirm(plugin, p, top);
+                }
+                return;
+            }
+            plugin.getServer().getScheduler().runTask(plugin, () -> de.kuby.kubyplugins.gui.MarketListMenu.refresh(plugin, top));
         }
+    }
+
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent e) {
+        de.kuby.kubyplugins.gui.MarketListMenu.giveBack(plugin, e.getPlayer().getUniqueId());
     }
 
     private void enderClick(InventoryClickEvent e, Inventory top, EnderChestService.Holder h) {
@@ -89,6 +105,14 @@ public final class GuiHoldersListener implements Listener {
                 }
             }
             plugin.getServer().getScheduler().runTask(plugin, () -> SellMenu.refresh(plugin, top));
+        } else if (top.getHolder() instanceof de.kuby.kubyplugins.gui.MarketListMenu.Holder) {
+            for (int raw : e.getRawSlots()) {
+                if (raw < top.getSize() && raw >= de.kuby.kubyplugins.gui.MarketListMenu.ITEMS) {
+                    e.setCancelled(true);
+                    return;
+                }
+            }
+            plugin.getServer().getScheduler().runTask(plugin, () -> de.kuby.kubyplugins.gui.MarketListMenu.refresh(plugin, top));
         }
     }
 
@@ -99,6 +123,8 @@ public final class GuiHoldersListener implements Listener {
             plugin.enderchests().save(h.owner, inv);
         } else if (inv.getHolder() instanceof SellMenu.Holder) {
             SellMenu.returnItems(plugin, (Player) e.getPlayer(), inv);
+        } else if (inv.getHolder() instanceof de.kuby.kubyplugins.gui.MarketListMenu.Holder) {
+            de.kuby.kubyplugins.gui.MarketListMenu.returnItems(plugin, (Player) e.getPlayer(), inv);
         }
     }
 
