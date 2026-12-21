@@ -122,15 +122,22 @@ public final class SmpAdminScreens {
         if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN, 14);
         if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE, 150);
         if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL, 60);
+        if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_START)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_START, 12);
+        if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_ANLAUF)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_ANLAUF, 20);
         if (k() == null || !plugin.uiPack().active(p)) {
-            Msg.send(p, "<gray>Seelenbogen III: Tempo <white>" + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO)
+            Msg.send(p, "<gray>Seelenbogen III: Tempo <white>" + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_START) + " → "
+                    + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO)
                     + "</white> Blöcke/s, Schaden <white>" + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN)
                     + "</white>, Reichweite <white>" + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE)
                     + "</white> Blöcke. Zum Ändern das Kuby-Pack aktivieren.");
             return;
         }
         List<Row> rows = new ArrayList<>();
-        rows.add(k().numberRow(p, Material.FEATHER, "Tempo", "Blöcke pro Sekunde (Elytra mit Raketen etwa 33)",
+        rows.add(k().numberRow(p, Material.SLIME_BALL, "Start-Tempo", "Blöcke pro Sekunde direkt nach dem Schuss",
+                de.kuby.kubysmp.boss.SeelenBogen.CFG_START, 4, 120, this::seelenbogen));
+        rows.add(k().numberRow(p, Material.CLOCK, "Anlauf", "Zehntelsekunden bis zum vollen Tempo (0 = sofort)",
+                de.kuby.kubysmp.boss.SeelenBogen.CFG_ANLAUF, 0, 100, this::seelenbogen));
+        rows.add(k().numberRow(p, Material.FEATHER, "End-Tempo", "Blöcke pro Sekunde (Elytra mit Raketen etwa 33)",
                 de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO, 10, 120, this::seelenbogen));
         rows.add(k().numberRow(p, Material.NETHERITE_SWORD, "Schaden", "Lebenspunkte je Treffer, 2 = 1 Herz",
                 de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN, 0, 100, this::seelenbogen));
@@ -139,7 +146,9 @@ public final class SmpAdminScreens {
         rows.add(k().numberRow(p, Material.COMPASS, "Abriss-Winkel", "Grad: ist die Kurve zum Ziel schärfer, reißt der Lock ab",
                 de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL, 10, 180, this::seelenbogen));
         List<Btn> top = new ArrayList<>();
-        top.add(new Btn("Standard", false, pl -> k().confirm(pl, "Standardwerte", "Tempo 52, Schaden 14, Reichweite 150, Abriss-Winkel 60.", "Zurücksetzen", q -> {
+        top.add(new Btn("Standard", false, pl -> k().confirm(pl, "Standardwerte", "Start 12, Anlauf 2 s, End-Tempo 52, Schaden 14, Reichweite 150, Abriss-Winkel 60.", "Zurücksetzen", q -> {
+            plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_START, 12);
+            plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_ANLAUF, 20);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO, 52);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN, 14);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE, 150);

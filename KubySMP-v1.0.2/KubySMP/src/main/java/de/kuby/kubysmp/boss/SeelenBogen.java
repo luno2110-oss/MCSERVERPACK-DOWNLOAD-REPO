@@ -70,11 +70,27 @@ public final class SeelenBogen implements Listener {
         core.getConfig().addDefault(CFG_SCHADEN, 14L);
         core.getConfig().addDefault(CFG_WEITE, 150L);
         core.getConfig().addDefault(CFG_WINKEL, 60L);
+        core.getConfig().addDefault(CFG_START, 12L);
+        core.getConfig().addDefault(CFG_ANLAUF, 20L);
         starteLock();
     }
 
     public static final String CFG_TEMPO = "seelenbogen.stufe3.tempo", CFG_SCHADEN = "seelenbogen.stufe3.schaden",
-            CFG_WEITE = "seelenbogen.stufe3.reichweite", CFG_WINKEL = "seelenbogen.stufe3.abriss-winkel";
+            CFG_WEITE = "seelenbogen.stufe3.reichweite", CFG_WINKEL = "seelenbogen.stufe3.abriss-winkel",
+            CFG_START = "seelenbogen.stufe3.start-tempo", CFG_ANLAUF = "seelenbogen.stufe3.anlauf";
+
+    /**
+     * Luca 21.12.2026: das Geschoss wird immer schneller (langsam zu schnell), damit man auf kurze Distanz eine Chance hat
+     * und auf weite Distanz weiter unter Druck steht. Start-Tempo in Blöcken pro Sekunde.
+     */
+    private double startTempo3() {
+        return Math.max(4, Math.min(120, core.getConfig().getLong(CFG_START, 12))) / 20.0;
+    }
+
+    /** Anlauf bis zum vollen Tempo in Ticks (Einstellung in Zehntelsekunden). */
+    private int anlauf3() {
+        return (int) Math.max(0, Math.min(100, core.getConfig().getLong(CFG_ANLAUF, 20))) * 2;
+    }
 
     /** Ab diesem Winkel (Grad) zwischen Flugrichtung und Ziel reißt der Lock ab. */
     private double abrissWinkel3() {
@@ -197,6 +213,9 @@ public final class SeelenBogen implements Listener {
         private Vector vel;
         private final int stufe;
         private final double tempo, lenk, schaden, reichweite;
+        private final double startTempo;   // Stufe 3: beginnt langsam und beschleunigt bis tempo
+        private final int anlauf;          // Ticks bis zum vollen Tempo
+        private int flug;                  // Ticks seit dem Abschuss (für die Beschleunigung)
         private int leben;
         private LivingEntity ziel;
         private int piep;          // Ticks bis zum nächsten Warnton
@@ -229,7 +248,7 @@ public final class SeelenBogen implements Listener {
                     lenk = 0.4;
                     schaden = schaden3() * kraft;
                     reichweite = weite3();
-                    leben = (int) Math.max(90, reichweite / tempo * 1.6 + 20);
+                    leben = (int) Math.max(90, reichweite / tempo * 1.6 + 20) + anlauf3();
                 }
                 default -> {
                     tempo = 0.95 * (0.6 + kraft * 0.4);
@@ -239,7 +258,21 @@ public final class SeelenBogen implements Listener {
                     leben = 70;
                 }
             }
-            this.vel = dir.clone().normalize().multiply(tempo);
+            this.anlauf = stufe == 3 ? anlauf3() : 0;
+            this.startTempo = stufe == 3 ? Math.min(startTempo3(), tempo) : tempo;
+            this.vel = dir.clone().normalize().multiply(aktTempo());
+        }
+
+        /** Tempo jetzt: Stufe 3 steigt sanft an (erst langsam, zum Ende steil), sonst gleich. */
+        private double aktTempo() {
+            if (anlauf <= 0 || flug >= anlauf) return tempo;
+            double t = (double) flug / anlauf;
+            return startTempo + (tempo - startTempo) * t * t;
+        }
+
+        /** Lenkung passt zum Tempo: langsam heißt auch weniger wendig, sonst wäre es auf kurze Distanz schärfer statt fairer. */
+        private double aktLenk() {
+            return tempo <= 0 ? lenk : Math.max(0.12, lenk * aktTempo() / tempo);
         }
 
         @Override
@@ -249,6 +282,8 @@ public final class SeelenBogen implements Listener {
                 return;
             }
             if (koeder == null && !gueltig(ziel)) ziel = lockModus ? null : suche();
+            flug++;
+            double tempo = aktTempo(), lenk = aktLenk();
             // Flares (Luca 21.12.2026): je Flare folgt das Geschoss mit 7 zu 8 der Flare, 1 zu 8 trifft trotzdem
             if (koeder == null && stufe == 3 && ziel instanceof Player q && flaresAktiv(q) && flareNr(q) != flareGeprueft
                     && (flareGeprueft = flareNr(q)) > 0 && ThreadLocalRandom.current().nextInt(8) != 0) {
@@ -279,6 +314,7 @@ public final class SeelenBogen implements Listener {
                     vel = vel.clone().normalize().multiply(1 - lenk).add(hin.normalize().multiply(lenk)).normalize().multiply(tempo);
                 warnton(hin.length());
             }
+            if (vel.lengthSquared() > 1e-6) vel = vel.clone().normalize().multiply(tempo);
             int schritte = stufe == 3 ? 5 : 2;
             Vector schritt = vel.clone().multiply(1.0 / schritte);
             World w = pos.getWorld();
