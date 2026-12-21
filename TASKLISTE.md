@@ -460,7 +460,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   `tools/build_scroller.py` prüft das beim Bauen.
 - [~] **UI 2.0 Hauptmenü SMP** (22.12., Archiv `Kuby-Menu-Test.zip`): auf Zweig `ui2-menu` eingebaut (`gui/MenuPanel.java`,
   Pack-Teile über `tools/build_ui2_menu.py`), lokal gegen alle 8 Referenzbilder und 157 Klickflächen geprüft. Test im
-  Spiel: `/menu` im SMP oder `/kubytest menu2 <Spieler> [Zustand]`. Wartet auf Lucas Test, dann Merge nach `main`.
+  Spiel: `/menu` im SMP oder `/kubytest menu2 <Spieler> [Zustand]`. 22.12.: nur die Schrift war klickbar (Client nimmt
+  Klicks nur auf gezeichneten Zeichen an), jetzt tragen die Knopf-Grafiken den Klick. Wartet auf Lucas Test, dann Merge.
   Details: `KubyVault/UI-Neu/Pilot Hauptmenü.md`.
 - [ ] **Neues UI-Archiv einbauen**: sobald es da ist, nach `KubyVault/UI-Neu/Archiv-Import-Plan.md` (Pilot-Menü zuerst,
   alles erst nach Lucas Freigabe ins Pack).

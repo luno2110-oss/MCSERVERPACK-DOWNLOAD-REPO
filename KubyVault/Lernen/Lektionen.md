@@ -172,3 +172,7 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   folgen (höchstens 53 px Verschiebung) und liegt am Ende über der Karte. Lösung: je Teil nur die sichtbaren Zeilen als
   `top/bottom` angeben (aus dem Bild berechnet, `MenuArt`). Prüfen lässt sich so etwas lokal ohne Client: Canvas als
   JSON ausgeben und in 3-facher Dichte nachzeichnen, dann Pixel für Pixel gegen das Referenzbild vergleichen.
+- 22.12.2026 – **Klicks in Dialog-Texten nur auf gezeichneten Zeichen (1.21.9+):** Unsichtbare Klickflächen aus
+  Leerzeichen (Space-Provider) nimmt der Client nicht an, nur Zeichen mit Bild. Im UI-2.0-Hauptmenü war darum nur die
+  Schrift klickbar. Lösung: die Knopf-Grafiken selbst bekommen den Klick (Canvas-Region über die Mitte des Zeichens)
+  und große Bilder so teilen, dass jedes Teil mit seiner Mitte in genau einer Fläche liegt.

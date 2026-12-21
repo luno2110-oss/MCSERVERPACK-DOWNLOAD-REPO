@@ -30,8 +30,11 @@ Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, In
 - Beträge rechtsbündig bis x = 321 (74 breit): FIGURE, dann COMPACT, SMALL, sonst Kurzform mit Tooltip.
 - Tasten (Schnellzugriff y 54, Fußleiste y 249): Bild und Text als Gruppe mittig, Abstand 3, wenn knapp 1, sonst
   schmalere Schrift (Enderchest: Abstand 1; Einstellungen: COMPACT mit Abstand 1).
-- Klickflächen 27 bzw. 63 hoch = 3 bzw. 7 Dialogzeilen aus Leerzeichen, ganz vorn in ihrer Zeile; die Grafiken selbst
-  haben keine eigenen Klickziele (sonst entstünden Ziele neben den Knöpfen).
+- Klickflächen: Die **Bilder selbst** (Karten, Tasten, Reiter-Teile, Blättern, X, Symbole) und die Texte tragen den
+  Klick der Fläche, in der ihre Mitte liegt; nur Rahmen und Reiter-Marke haben keinen. Der Client (ab 1.21.9) nimmt
+  Klicks nur auf gezeichneten Zeichen an, unsichtbare Leerzeichen zählen nicht (erster Stand: nur die Schrift war
+  klickbar, Luca 22.12.). Darum ist die kurze Reiterleiste in 6 Teile zu 48 und das Blätter-Feld in 2 Teile zu 32
+  geteilt: jedes Teil gehört genau einer Fläche. Die Leerzeichen-Reihen (3 bzw. 7 Zeilen) bleiben zusätzlich drin.
 
 ## Technische Einschränkungen
 1. Wie bei [[Pilot Belohnungen]]: 360 breit (andere Menüs 390), dreifache Dichte nur bei GUI 3/6 pixelgenau, 288 hoch
@@ -45,6 +48,10 @@ Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, In
 ## Stand
 - 22.12.2026: eingebaut auf `ui2-menu` (Commit 414c0ae5). Lokal mit eigenem 3-fach-Renderer geprüft: alle 8
   Referenzbilder ohne Abweichung bei Toleranz 2 (bei Toleranz 1 bleiben 19 Pixel im Blätter-Feld: Rundung beim
-  Überblenden zweier halbdurchsichtiger Teile), alle 157 Klickflächen gleich. Wartet auf Lucas Test.
+  Überblenden zweier halbdurchsichtiger Teile), alle 157 Klickflächen gleich.
+- 22.12.2026: Luca: „man kann nur die Schrift anklicken“. Behoben (Commit cc5f2347, Bilder tragen den Klick).
+  Nachgerechnet mit den Zeichen-Rechtecken: 97,9 % der Klickflächen-Pixel treffen, Karten, Tasten und Fußleiste
+  ganz; bei den Reitern fehlen 1 bis 3 px Randstreifen (Schatten der Nachbarknöpfe). Wartet auf Lucas Test.
+- Offen: Auf der Belohnungs-Seite (`main`) sind Reiter und X ebenfalls nur Leerzeichen-Flächen, dort gilt dasselbe.
 
 Verwandt: [[Lektionen]] · [[Vorlieben]]
