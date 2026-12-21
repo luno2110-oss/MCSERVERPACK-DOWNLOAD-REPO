@@ -13,6 +13,14 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21s"
+    datum: "21.12.2026"
+    titel: "Absturz behoben"
+    abschnitte:
+      - name: "Fix"
+        farbe: rot
+        punkte:
+          - "Server-Absturz beim Tages- oder Wochenwechsel der Quests behoben"
   - id: "2026-12-21r"
     datum: "21.12.2026"
     titel: "Scrollbalken repariert"

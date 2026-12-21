@@ -436,8 +436,9 @@ public final class QuestService {
         Data d = players.computeIfAbsent(id, k -> new Data());
         String today = today();
         if (!today.equals(d.day)) {
-            payLeftovers(id, d, "d:");
+            // Tag zuerst umstellen: pay() ruft data() auf, sonst endlose Schleife (Absturz 21.12., StackOverflow)
             d.day = today;
+            payLeftovers(id, d, "d:");
             d.daily = pick(daily, dailyCount, id.hashCode() * 31L + today.hashCode());
         }
         // Farmpass: weitere Tages-Quests (gleicher Zufall, die ersten bleiben dieselben; auch wenn der Pass mitten am
@@ -451,9 +452,9 @@ public final class QuestService {
         }
         String week = week();
         if (!week.equals(d.week)) {
+            d.week = week;
             payLeftovers(id, d, "w:");
             payLeftovers(id, d, "t:");
-            d.week = week;
             d.weekly = pick(weekly, weeklyCount, id.hashCode() * 17L + week.hashCode());
         }
         return d;
