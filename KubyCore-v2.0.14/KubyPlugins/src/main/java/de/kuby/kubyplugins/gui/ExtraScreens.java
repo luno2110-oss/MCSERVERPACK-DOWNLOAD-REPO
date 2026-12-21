@@ -397,7 +397,7 @@ public final class ExtraScreens {
         y += 44;
         int pw = (W - 8) / 3;
         int[] order = {1, 0, 2};
-        int[] lift = {10, 0, 16};
+        int[] lift = {8, 0, 12};
         KitData.Box[] pods = {KitData.Box.QU_POD_SILVER, KitData.Box.QU_POD_GOLD, KitData.Box.QU_POD_BRONZE};
         String[] place = {"2.", "1.", "3."};
         for (int k = 0; k < 3; k++) {
@@ -408,9 +408,9 @@ public final class ExtraScreens {
             c.box(x, py, pw, ph, it.mine() ? KitData.Box.GOLD : pods[k]);
             c.text(x + 7, py + 6, place[k], it.mine() ? GOLD : WHITE, true);
             c.item(x + pw / 2 - 8, py + 5, it.item(), false, KitData.Icon.PAPER);
-            c.textCenter(x + pw / 2, py + 24, Canvas.fit(it.name(), true, pw - 12), WHITE, true);
+            c.textCenter(x + pw / 2, py + 22, Canvas.fit(it.name(), true, pw - 12), WHITE, true);
             String votes = it.votes() + (it.votes() == 1 ? " Stimme" : " Stimmen");
-            c.textCenter(x + pw / 2, py + ph - 13, it.mine() ? "✔ du · " + votes : votes, it.mine() ? GREEN : WOOD_LIGHT, it.mine());
+            c.textCenter(x + pw / 2, py + ph - 11, it.mine() ? "✔ du · " + votes : votes, it.mine() ? GREEN : WOOD_LIGHT, it.mine());
             if (!it.mine()) c.action(x, py, pw, ph, it.vote(), "Für " + it.name() + " stimmen (" + votes + ")");
         }
 

@@ -78,7 +78,13 @@ public final class AbholboxScreen {
 
         // Pakete: 9 x 5 Kacheln
         int y = 54, tw = (W - (COLS - 1) * 2) / COLS, th = 28;
-        for (int i = 0; i < PER; i++) {
+        if (v.parcels().isEmpty()) {
+            c.box(0, y, W, ROWS * (th + 2) - 2, KitData.Box.QU_CARD_TAN);
+            c.icon(W / 2 - 16, y + 40, KitData.Icon.CHEST_BLOCK, true);
+            c.textCenter(W / 2, y + 80, "Leer", TextColor.color(0x5A3E22), true);
+            c.textCenter(W / 2, y + 94, "Käufe, XP-Shop und Lieferungen landen hier", TextColor.color(0x7A5E40), false);
+        }
+        for (int i = 0; i < PER && !v.parcels().isEmpty(); i++) {
             int x = (i % COLS) * (tw + 2), ty = y + (i / COLS) * (th + 2);
             if (i < v.parcels().size()) {
                 Parcel pc = v.parcels().get(i);
@@ -90,9 +96,6 @@ public final class AbholboxScreen {
                 boolean locked = v.page() * PER + i >= v.capacity();
                 c.box(x, ty, tw, th, locked ? KitData.Box.GRAY : KitData.Box.QU_CARD_BROWN);
             }
-        }
-        if (v.parcels().isEmpty()) {
-            c.textCenter(W / 2, y + 2 * (th + 2) + 10, "Leer · Käufe, XP-Shop und Lieferungen landen hier", CARTON, true);
         }
 
         // Unten: Blättern, Abholen, Verkaufen, Seiten freischalten
@@ -111,8 +114,9 @@ public final class AbholboxScreen {
             c.smallButton(10, by, w1, KitData.Small.GOLD_GRAY, "Alles abholen", GRAY, true);
             c.action(10, by, w1, KitData.SMALL_H, null, "Nichts abzuholen");
         }
-        String sell = v.armed() ? "Wirklich? " + Msg.coins(v.worth()) + "$" : "Verkaufen · " + Msg.coins(v.worth()) + "$";
-        int w2 = Math.max(110, Canvas.width(sell, true) + 14);
+        int w2 = 124;
+        String sell = Canvas.fit(v.armed() ? "Wirklich? " + Msg.coins(v.worth()) + "$" : "Verkaufen · " + Msg.coins(v.worth()) + "$",
+                true, w2 - 12);
         if (v.worth() > 0) {
             c.smallButton(10 + w1 + gap, by, w2, v.armed() ? KitData.Small.GOLD_ON : KitData.Small.GOLD, sell,
                     TextColor.color(0xF2DA90), true);
@@ -124,11 +128,11 @@ public final class AbholboxScreen {
         }
         if (v.unlocked() < v.maxPages()) {
             int rx = 10 + w1 + gap + w2 + gap, rest = W - 10 - rx, half = (rest - gap) / 2;
-            String xp = "+ XP", jw = "+ Juwelen";
-            c.smallButton(rx, by, half, KitData.Small.TECH, xp, CYAN, true);
+            String xp = "+XP", jw = Canvas.fit("+Juwelen", false, half - 10);
+            c.smallButton(rx, by, half, KitData.Small.TECH, xp, CYAN, false);
             c.action(rx, by, half, KitData.SMALL_H, a.unlockXp(), "Seite " + (v.unlocked() + 1) + " für " + Msg.coins(v.xpCost())
                     + " XP (+" + PER + " Plätze, alle Modi)");
-            c.smallButton(rx + half + gap, by, half, KitData.Small.VIOLET, jw, JEWEL, true);
+            c.smallButton(rx + half + gap, by, half, KitData.Small.VIOLET, jw, JEWEL, false);
             c.action(rx + half + gap, by, half, KitData.SMALL_H, a.unlockJewels(), "Seite " + (v.unlocked() + 1) + " für "
                     + Msg.coins(v.jewelCost()) + " Juwelen (+" + PER + " Plätze, alle Modi)");
         }
