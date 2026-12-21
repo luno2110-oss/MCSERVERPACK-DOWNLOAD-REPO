@@ -184,7 +184,7 @@ public final class KubySMP extends JavaPlugin {
                 p -> new de.kuby.kubysmp.gui.SmpAdminScreens(core).combat(p)));
         core.registerAdminButton(new KubyPlugins.AdminButton(21, Material.TOTEM_OF_UNDYING, "Turnier", "Turnier steuern",
                 p -> new de.kuby.kubysmp.gui.SmpAdminScreens(core).tournament(p)));
-        core.registerAdminButton(new KubyPlugins.AdminButton(23, Material.BOW, "Seelenbogen", "Tempo, Schaden, Reichweite",
+        core.registerAdminButton(new KubyPlugins.AdminButton(23, Material.BOW, "Seelenbogen", "Tempo, Schaden, Reichweite, Winkel",
                 p -> new de.kuby.kubysmp.gui.SmpAdminScreens(core).seelenbogen(p)));
 
         getLogger().info("KubySMP aktiv.");

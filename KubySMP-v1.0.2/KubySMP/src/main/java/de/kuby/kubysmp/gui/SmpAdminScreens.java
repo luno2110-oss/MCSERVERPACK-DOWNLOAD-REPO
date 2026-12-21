@@ -121,6 +121,7 @@ public final class SmpAdminScreens {
         if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO, 52);
         if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN, 14);
         if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE, 150);
+        if (!plugin.getConfig().isSet(de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL)) plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL, 60);
         if (k() == null || !plugin.uiPack().active(p)) {
             Msg.send(p, "<gray>Seelenbogen III: Tempo <white>" + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO)
                     + "</white> Blöcke/s, Schaden <white>" + plugin.getConfig().getLong(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN)
@@ -135,11 +136,14 @@ public final class SmpAdminScreens {
                 de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN, 0, 100, this::seelenbogen));
         rows.add(k().numberRow(p, Material.SPYGLASS, "Reichweite", "Blöcke für Lock-on und Geschoss",
                 de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE, 20, 300, this::seelenbogen));
+        rows.add(k().numberRow(p, Material.COMPASS, "Abriss-Winkel", "Grad: ist die Kurve zum Ziel schärfer, reißt der Lock ab",
+                de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL, 10, 180, this::seelenbogen));
         List<Btn> top = new ArrayList<>();
-        top.add(new Btn("Standard", false, pl -> k().confirm(pl, "Standardwerte", "Tempo 52, Schaden 14, Reichweite 150.", "Zurücksetzen", q -> {
+        top.add(new Btn("Standard", false, pl -> k().confirm(pl, "Standardwerte", "Tempo 52, Schaden 14, Reichweite 150, Abriss-Winkel 60.", "Zurücksetzen", q -> {
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_TEMPO, 52);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_SCHADEN, 14);
             plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WEITE, 150);
+            plugin.getConfig().set(de.kuby.kubysmp.boss.SeelenBogen.CFG_WINKEL, 60);
             plugin.saveConfig();
             Sfx.play(plugin, q, Sfx.Kind.SUCCESS);
             seelenbogen(q);

@@ -23,13 +23,13 @@ versionen:
           - "Bis 150 Blöcke anvisieren, bis LOCK steht"
           - "Ohne Lock fliegt das Geschoss geradeaus"
           - "Ziel wird schon beim Aufschalten gewarnt"
-          - "Das Geschoss ist etwas langsamer"
+          - "Zu scharfe Kurve: der Lock reißt ab"
       - name: "Für Admins"
         farbe: grau
         admin: true
         punkte:
           - "/boss raketentest abschiessen oder ziel"
-          - "Kadmin › Seelenbogen: Tempo, Schaden, Reichweite"
+          - "Kadmin › Seelenbogen: Tempo, Schaden, Weite, Winkel"
   - id: "2026-12-21b"
     datum: "21.12.2026"
     titel: "Enderschwert und Flares"

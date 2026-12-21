@@ -69,11 +69,17 @@ public final class SeelenBogen implements Listener {
         core.getConfig().addDefault(CFG_TEMPO, 52L);
         core.getConfig().addDefault(CFG_SCHADEN, 14L);
         core.getConfig().addDefault(CFG_WEITE, 150L);
+        core.getConfig().addDefault(CFG_WINKEL, 60L);
         starteLock();
     }
 
     public static final String CFG_TEMPO = "seelenbogen.stufe3.tempo", CFG_SCHADEN = "seelenbogen.stufe3.schaden",
-            CFG_WEITE = "seelenbogen.stufe3.reichweite";
+            CFG_WEITE = "seelenbogen.stufe3.reichweite", CFG_WINKEL = "seelenbogen.stufe3.abriss-winkel";
+
+    /** Ab diesem Winkel (Grad) zwischen Flugrichtung und Ziel reißt der Lock ab. */
+    private double abrissWinkel3() {
+        return Math.max(10, Math.min(180, core.getConfig().getLong(CFG_WINKEL, 60)));
+    }
 
     /** Tempo in Blöcken pro Tick. */
     private double tempo3() {
@@ -199,6 +205,7 @@ public final class SeelenBogen implements Listener {
         private int flareGeprueft;  // Nummer der letzten Flare, gegen die schon gewürfelt wurde
         boolean lockModus;          // Stinger: nur das gelockte Ziel, sonst geradeaus (kein Suchen)
         boolean test;               // Raketen-Test: kein Schaden, Elytra bleibt heil
+        private int alter;          // Ticks seit dem Abschuss
 
         void festZiel(LivingEntity z) {
             ziel = z;
@@ -261,6 +268,13 @@ public final class SeelenBogen implements Listener {
                 vel = vel.clone().normalize().multiply(1 - lenk).add(hin.normalize().multiply(lenk)).normalize().multiply(tempo);
             } else if (ziel != null) {
                 Vector hin = ziel.getLocation().add(0, ziel.getHeight() * 0.5, 0).toVector().subtract(pos.toVector());
+                // Luca 21.12.2026, wie in GTA 5: ist die Kurve zum Ziel zu scharf, reißt der Lock ab und das Geschoss
+                // fliegt geradeaus weiter (Winkel im Kadmin einstellbar)
+                if (lockModus && stufe == 3 && ++alter > 4 && hin.lengthSquared() > 9 && vel.lengthSquared() > 1e-4
+                        && Math.toDegrees(vel.angle(hin)) > abrissWinkel3()) {
+                    lockAbriss();
+                    return;
+                }
                 if (hin.lengthSquared() > 1e-4)
                     vel = vel.clone().normalize().multiply(1 - lenk).add(hin.normalize().multiply(lenk)).normalize().multiply(tempo);
                 warnton(hin.length());
@@ -378,6 +392,21 @@ public final class SeelenBogen implements Listener {
             le.damage(schaden, schuetze);
             if (stufe == 2) le.setFireTicks(Math.max(le.getFireTicks(), 80));
             if (stufe == 3 && flog && le instanceof Player q && !le.isDead()) zerbrich(q);
+        }
+
+        /** Lock abgeschüttelt: Geschoss fliegt geradeaus weiter, Ziel und Schütze erfahren es. */
+        private void lockAbriss() {
+            LivingEntity alt = ziel;
+            ziel = null;
+            pos.getWorld().spawnParticle(Particle.SMOKE, pos, 8, 0.2, 0.2, 0.2, 0.02, null, true);
+            if (alt instanceof Player q) {
+                q.playSound(q.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, org.bukkit.SoundCategory.PLAYERS, 0.5f, 0.7f);
+                if (test) q.showTitle(net.kyori.adventure.title.Title.title(mm.deserialize("<#6BF07A><b>AUSGEWICHEN</b>"),
+                        mm.deserialize("<gray>Kurve zu scharf, der Lock ist abgerissen")));
+                else q.sendActionBar(mm.deserialize("<#6BF07A>Lock abgeschüttelt <dark_gray>· <gray>Kurve zu scharf"));
+            }
+            if (schuetze != null && schuetze.isOnline())
+                schuetze.sendActionBar(mm.deserialize("<#FF5A5A>Lock verloren <dark_gray>· <gray>das Ziel hat zu scharf eingelenkt"));
         }
 
         private void verpuffen() {
