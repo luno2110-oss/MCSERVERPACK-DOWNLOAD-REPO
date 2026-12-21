@@ -129,6 +129,9 @@ sellmulti:
   base-cost: 500
   max-level: 10
 
+adminmodus:
+  mute-minuten: 30              # Mute-Rute und /mute ohne Zeit: so lange stumm in Chat und Simple Voice Chat
+
 pvp:
   modi: [smp, skyblock]         # nur hier dürfen Spieler sich schaden (Survival und Lobby: kein PvP)
   newbie-minutes: 30

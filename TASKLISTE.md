@@ -438,6 +438,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Admin-Modus: Streitkolben bannt, Lohenrute schaltet stumm** (21.12., Luca): Bann-Werkzeug ist jetzt ein
+  Streitkolben (Slot 9, wie vorher 1 Tag Bann). Die Lohenrute ist die Mute-Rute (Slot 8): Treffer = stumm für
+  `adminmodus.mute-minuten` (30, in /settings), nochmal schlagen hebt auf. Stumm heißt: kein Chat, keine /msg, /r, /me
+  usw. und in Simple Voice Chat kein Sprechen (Berechtigung `voicechat.speak` per Anhang entzogen, keine Bibliothek
+  nötig). Dazu `/mute <Spieler> [Minuten]` und `/unmute <Spieler>`; Mutes stehen in `mutes.yml` und überstehen
+  Neustarts. Alte Bann-Ruten verschwinden beim nächsten Einloggen.
 - [x] **Admin: Items aus fremdem Inventar und Enderchest** (21.12., Luca): `/invsee <Spieler>` (online, live) und
   `/endersee <Spieler>` (auch offline, `EnderChestService.openAdmin`); in der Spieler-Akte öffnet „Enderkiste“ für
   Admins dasselbe. Immer nur ein Fenster je Truhe (Besitzer öffnet oder wechselt Modus → Admin-Ansicht schließt und

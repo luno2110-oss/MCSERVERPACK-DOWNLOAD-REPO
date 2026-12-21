@@ -151,10 +151,18 @@ commands:
     description: "Münzwurf um Coins"
     usage: "/coinflip <Betrag>"
   adminmodus:
-    description: "Admin-Modus: ADMIN über dem Namen, Fliegen, Godmode, Bann-Rute (1 Tag Bann je Treffer)"
+    description: "Admin-Modus: ADMIN über dem Namen, Fliegen, Godmode, Bann-Streitkolben (1 Tag Bann), Mute-Rute"
     permission: kuby.admin
     aliases: [amodus]
     usage: "/adminmodus [an|aus|rute]"
+  mute:
+    description: "Admin: Spieler im Chat und Voice Chat stummschalten"
+    permission: kuby.admin
+    usage: "/mute <Spieler> [Minuten]"
+  unmute:
+    description: "Admin: Stummschaltung aufheben"
+    permission: kuby.admin
+    usage: "/unmute <Spieler>"
   kadmin:
     description: "Admin-Panel öffnen (mit Grafik-Pack als Dialog, /kadmin truhe für die Truhe)"
     permission: kuby.admin

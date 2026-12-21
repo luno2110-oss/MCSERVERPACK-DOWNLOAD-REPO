@@ -427,11 +427,11 @@ public final class KubyPlugins extends JavaPlugin {
             if (pc != null) pc.setTabCompleter(staffMenus);
         }
         getServer().getPluginManager().registerEvents(staffMenus, this);
-        // Admin-Modus (v2.07): ADMIN über dem Namen, Fliegen, Godmode, Bann-Rute
+        // Admin-Modus (v2.07): ADMIN über dem Namen, Fliegen, Godmode, Bann-Streitkolben, Mute-Rute
         adminMode = new de.kuby.kubyplugins.staff.AdminMode(this);
-        setAll(adminMode, "adminmodus");
-        {
-            PluginCommand pc = getCommand("adminmodus");
+        setAll(adminMode, "adminmodus", "mute", "unmute");
+        for (String c : List.of("adminmodus", "mute", "unmute")) {
+            PluginCommand pc = getCommand(c);
             if (pc != null) pc.setTabCompleter(adminMode);
         }
         getServer().getPluginManager().registerEvents(adminMode, this);

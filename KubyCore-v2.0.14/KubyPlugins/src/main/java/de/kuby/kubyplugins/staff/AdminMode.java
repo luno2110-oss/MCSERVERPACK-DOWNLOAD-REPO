@@ -45,6 +45,7 @@ import org.joml.Vector3f;
 
 import java.time.Duration;
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -54,7 +55,7 @@ import java.util.UUID;
 
 /**
  * Admin-Modus (v2.07, Wunsch des Besitzers): „ADMIN“ fett über dem Namen, Fliegen auch in Survival, Godmode und die
- * Bann-Rute. Wer mit der Rute geschlagen wird, ist 1 Tag gebannt (Teammitglieder nicht). Nach dem Bann kommt im Chat
+ * Bann-Streitkolben (bis 21.12.2026 eine Lohenrute; seitdem ist die Rute die Mute-Rute, siehe unten). Wer mit dem Streitkolben geschlagen wird, ist 1 Tag gebannt (Teammitglieder nicht). Nach dem Bann kommt im Chat
  * „Rückgängig“; jeder Bann steht im Team-Feed. An und aus: {@code /adminmodus} oder die Kachel im Kadmin.
  *
  * <p>Der Modus bleibt bis zum Ausschalten, auch über Weltwechsel und neu Einloggen (nicht über einen Neustart). Das
@@ -69,6 +70,12 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
 
     private final KubyPlugins plugin;
     private final NamespacedKey rodKey;
+    /** Mute-Rute (Luca 21.12.2026): stumm im Spielerchat und in Simple Voice Chat. */
+    private final NamespacedKey muteKey;
+    /** Stumm bis (Ziel → Zeitpunkt in ms), gespeichert in mutes.yml, übersteht Neustarts. */
+    private final Map<UUID, Long> mutes = new HashMap<>();
+    private final Map<UUID, org.bukkit.permissions.PermissionAttachment> voiceBlocks = new HashMap<>();
+    private final java.io.File muteFile;
     private final Set<UUID> active = new HashSet<>();
     private final Map<UUID, TextDisplay> tags = new HashMap<>();
     /** Zuletzt gebannt (Ziel → Zeit), gegen doppelte Treffer in derselben Sekunde. */
@@ -77,6 +84,9 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
     public AdminMode(KubyPlugins plugin) {
         this.plugin = plugin;
         this.rodKey = new NamespacedKey(plugin, "bann_rute");
+        this.muteKey = new NamespacedKey(plugin, "mute_rute");
+        this.muteFile = new java.io.File(plugin.getDataFolder(), "mutes.yml");
+        loadMutes();
         // Fliegen und Schild jede Sekunde nachziehen: andere Teile (Modus-Wechsel, Kampf, Welten) können Fliegen abstellen
         plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
     }
@@ -105,7 +115,7 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
         p.playSound(p.getLocation(), Sound.BLOCK_BEACON_ACTIVATE, 0.8f, 1.4f);
         p.getWorld().spawnParticle(Particle.END_ROD, p.getLocation().add(0, 1, 0), 24, 0.4, 0.8, 0.4, 0.02);
         Msg.send(p, "<#FF3B3B><b>Admin-Modus an</b> <gray>· Fliegen, unverwundbar, <white>ADMIN</white> über deinem Namen. "
-                + "Bann-Rute im Inventar: Treffer = 1 Tag Bann. Aus: <yellow>/adminmodus");
+                + "Bann-Streitkolben: Treffer = 1 Tag Bann. Mute-Rute: Treffer = stumm in Chat und Voice. Aus: <yellow>/adminmodus");
         if (plugin.staff() != null) plugin.staff().event("info", p.getName() + " ist jetzt im Admin-Modus");
     }
 
@@ -120,7 +130,7 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
         }
         if (tell) {
             p.playSound(p.getLocation(), Sound.BLOCK_BEACON_DEACTIVATE, 0.8f, 1.2f);
-            Msg.send(p, "<gray>Admin-Modus <red>aus</red>. Fliegen und Godmode sind beendet, die Bann-Rute ist weg.");
+            Msg.send(p, "<gray>Admin-Modus <red>aus</red>. Fliegen und Godmode sind beendet, Streitkolben und Rute sind weg.");
         }
     }
 
@@ -187,6 +197,7 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
             }
         }
         recent.values().removeIf(t -> System.currentTimeMillis() - t > 5000);
+        expireMutes();
     }
 
     public void shutdown() {
@@ -194,13 +205,13 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
     }
 
     // =================================================================================================================
-    // Bann-Rute
+    // Bann-Streitkolben und Mute-Rute
     // =================================================================================================================
 
     public ItemStack rod() {
-        ItemStack it = new ItemStack(Material.BLAZE_ROD);
+        ItemStack it = new ItemStack(Material.MACE);
         ItemMeta m = it.getItemMeta();
-        m.displayName(Msg.item("<#FF3B3B><b>Bann-Rute"));
+        m.displayName(Msg.item("<#FF3B3B><b>Bann-Streitkolben"));
         m.lore(List.of(Msg.item("<gray>Schlag einen Spieler: <white>1 Tag Bann"),
                 Msg.item("<gray>Teammitglieder sind geschützt."),
                 Msg.item("<dark_gray>Nur im Admin-Modus")));
@@ -212,55 +223,99 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
     }
 
     public boolean isRod(ItemStack it) {
-        return it != null && it.getType() == Material.BLAZE_ROD && it.hasItemMeta()
+        return it != null && it.getType() == Material.MACE && it.hasItemMeta()
                 && it.getItemMeta().getPersistentDataContainer().has(rodKey, PersistentDataType.BYTE);
     }
 
+    /** Alle Admin-Werkzeuge, auch die alte Bann-Rute (Lohenrute) aus früheren Versionen. */
+    private boolean isTool(ItemStack it) {
+        if (it == null || !it.hasItemMeta()) return false;
+        var pdc = it.getItemMeta().getPersistentDataContainer();
+        return pdc.has(rodKey, PersistentDataType.BYTE) || pdc.has(muteKey, PersistentDataType.BYTE);
+    }
+
+    public ItemStack muteRod() {
+        ItemStack it = new ItemStack(Material.BLAZE_ROD);
+        ItemMeta m = it.getItemMeta();
+        m.displayName(Msg.item("<#F2B829><b>Mute-Rute"));
+        m.lore(List.of(Msg.item("<gray>Schlag einen Spieler: <white>" + muteMinutes() + " Min. stumm"),
+                Msg.item("<gray>im Chat und im Voice Chat."),
+                Msg.item("<gray>Nochmal schlagen: <white>Stumm aufheben"),
+                Msg.item("<dark_gray>Nur im Admin-Modus")));
+        m.addEnchant(Enchantment.UNBREAKING, 1, true);
+        m.addItemFlags(ItemFlag.HIDE_ENCHANTS, ItemFlag.HIDE_ATTRIBUTES);
+        m.getPersistentDataContainer().set(muteKey, PersistentDataType.BYTE, (byte) 1);
+        it.setItemMeta(m);
+        return it;
+    }
+
+    public boolean isMuteRod(ItemStack it) {
+        return it != null && it.getType() == Material.BLAZE_ROD && it.hasItemMeta()
+                && it.getItemMeta().getPersistentDataContainer().has(muteKey, PersistentDataType.BYTE);
+    }
+
     private void giveRod(Player p) {
-        for (ItemStack it : p.getInventory().getContents()) if (isRod(it)) return;
-        ItemStack rod = rod();
-        if (p.getInventory().getItem(8) == null) p.getInventory().setItem(8, rod);
-        else if (!p.getInventory().addItem(rod).isEmpty()) Msg.send(p, "<red>Inventar voll: keine Bann-Rute. Platz machen und /adminmodus neu.");
+        ItemStack[] inv = p.getInventory().getContents();
+        boolean ban = false, mute = false;
+        for (int i = 0; i < inv.length; i++) {
+            if (isRod(inv[i])) ban = true;
+            else if (isMuteRod(inv[i])) mute = true;
+            else if (isTool(inv[i])) p.getInventory().setItem(i, null);   // alte Bann-Rute (Lohenrute) weg
+        }
+        if (!ban) give(p, rod(), 8, "Bann-Streitkolben");
+        if (!mute) give(p, muteRod(), 7, "Mute-Rute");
+    }
+
+    private void give(Player p, ItemStack it, int slot, String name) {
+        if (p.getInventory().getItem(slot) == null) p.getInventory().setItem(slot, it);
+        else if (!p.getInventory().addItem(it).isEmpty()) Msg.send(p, "<red>Inventar voll: kein " + name + ". Platz machen und /adminmodus rute.");
     }
 
     private void takeRods(Player p) {
         ItemStack[] inv = p.getInventory().getContents();
-        for (int i = 0; i < inv.length; i++) if (isRod(inv[i])) p.getInventory().setItem(i, null);
-        if (isRod(p.getItemOnCursor())) p.setItemOnCursor(null);
+        for (int i = 0; i < inv.length; i++) if (isTool(inv[i])) p.getInventory().setItem(i, null);
+        if (isTool(p.getItemOnCursor())) p.setItemOnCursor(null);
     }
 
     /** Treffer mit der Rute (auch in Schutzzonen, deshalb früh und auch bei schon abgebrochenem Schaden). */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onHit(EntityDamageByEntityEvent e) {
         if (!(e.getDamager() instanceof Player admin) || !(e.getEntity() instanceof Player target)) return;
-        if (!isRod(admin.getInventory().getItemInMainHand())) return;
+        ItemStack hand = admin.getInventory().getItemInMainHand();
+        boolean muteRod = isMuteRod(hand);
+        if (!isRod(hand) && !muteRod) return;
         e.setCancelled(true);
         if (!isActive(admin) || !admin.hasPermission(PERM)) {
-            Msg.send(admin, "<red>Die Bann-Rute geht nur im Admin-Modus.");
+            Msg.send(admin, "<red>" + (muteRod ? "Die Mute-Rute" : "Der Bann-Streitkolben") + " geht nur im Admin-Modus.");
             return;
         }
         Long last = recent.get(target.getUniqueId());
         if (last != null && System.currentTimeMillis() - last < 3000) return;
         if (target.hasPermission("kuby.staff") || target.hasPermission(PERM) || target.hasPermission("kuby.support.team")) {
-            Msg.send(admin, "<red>" + target.getName() + " ist im Team und kann nicht mit der Rute gebannt werden.");
+            Msg.send(admin, "<red>" + target.getName() + " ist im Team und kann nicht " + (muteRod ? "stummgeschaltet" : "gebannt") + " werden.");
             Sfx.play(plugin, admin, Sfx.Kind.ERROR);
             return;
         }
         recent.put(target.getUniqueId(), System.currentTimeMillis());
-        ban(admin, target);
+        if (muteRod) {
+            if (isMuted(target.getUniqueId())) unmute(admin, target.getUniqueId(), target.getName());
+            else mute(admin, target, muteMinutes());
+        } else {
+            ban(admin, target);
+        }
     }
 
     private void ban(Player admin, Player target) {
         String name = target.getName();
         UUID id = target.getUniqueId();
-        String reason = "Bann-Rute von " + admin.getName() + " (1 Tag)";
+        String reason = "Bann-Streitkolben von " + admin.getName() + " (1 Tag)";
         target.getWorld().strikeLightningEffect(target.getLocation());
         target.getWorld().spawnParticle(Particle.FLAME, target.getLocation().add(0, 1, 0), 40, 0.4, 0.8, 0.4, 0.05);
         target.ban(reason, BAN, admin.getName(), false);
         target.kick(Msg.parse("<#FF3B3B><b>Du bist für 1 Tag gebannt.</b>\n\n<gray>Von: <white>" + Msg.escape(admin.getName())
                 + "\n<gray>Einspruch: im Discord ein Ticket öffnen."));
-        plugin.getLogger().info("[Admin-Modus] " + admin.getName() + " bannt " + name + " für 1 Tag (Bann-Rute)");
-        if (plugin.staff() != null) plugin.staff().event("strafe", admin.getName() + " bannt " + name + " für 1 Tag (Bann-Rute)",
+        plugin.getLogger().info("[Admin-Modus] " + admin.getName() + " bannt " + name + " für 1 Tag (Bann-Streitkolben)");
+        if (plugin.staff() != null) plugin.staff().event("strafe", admin.getName() + " bannt " + name + " für 1 Tag (Bann-Streitkolben)",
                 "/tb spieler " + name, true);
         admin.playSound(admin.getLocation(), Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0.6f, 1.4f);
         Component undo = Msg.parse("<#6DE288><b>[Rückgängig]</b>")
@@ -280,10 +335,192 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
 
     @EventHandler(ignoreCancelled = true)
     public void onDrop(PlayerDropItemEvent e) {
-        if (isRod(e.getItemDrop().getItemStack())) {
+        if (isTool(e.getItemDrop().getItemStack())) {
             e.setCancelled(true);
-            Msg.actionBar(e.getPlayer(), "<red>Die Bann-Rute kann man nicht wegwerfen.");
+            Msg.actionBar(e.getPlayer(), "<red>Admin-Werkzeuge kann man nicht wegwerfen.");
         }
+    }
+
+    // =================================================================================================================
+    // Stummschalten (Mute-Rute, /mute, /unmute): Spielerchat, private Nachrichten und Simple Voice Chat
+    // =================================================================================================================
+
+    /** Befehle, mit denen Stumme trotzdem schreiben könnten. */
+    private static final Set<String> CHAT_COMMANDS = Set.of("msg", "tell", "w", "whisper", "r", "reply", "me", "say",
+            "minecraft:msg", "minecraft:tell", "minecraft:w", "minecraft:me", "minecraft:say", "teammsg", "tm", "minecraft:teammsg");
+
+    private int muteMinutes() {
+        return Math.max(1, plugin.getConfig().getInt("adminmodus.mute-minuten", 30));
+    }
+
+    public synchronized boolean isMuted(UUID id) {
+        Long until = mutes.get(id);
+        return until != null && until > System.currentTimeMillis();
+    }
+
+    private synchronized long minutesLeft(UUID id) {
+        Long until = mutes.get(id);
+        return until == null ? 0 : Math.max(1, (until - System.currentTimeMillis() + 59_999) / 60_000);
+    }
+
+    public void mute(CommandSender by, Player target, int minutes) {
+        UUID id = target.getUniqueId();
+        synchronized (this) {
+            mutes.put(id, System.currentTimeMillis() + minutes * 60_000L);
+        }
+        saveMutes();
+        voice(target);
+        String name = target.getName();
+        Msg.send(target, "<#F2B829><b>Du bist für " + minutes + " Minuten stummgeschaltet</b> <gray>(Chat und Voice Chat). Von: <white>"
+                + Msg.escape(by.getName()));
+        target.playSound(target.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.6f);
+        target.getWorld().spawnParticle(Particle.SMOKE, target.getLocation().add(0, 2.1, 0), 14, 0.2, 0.1, 0.2, 0.01);
+        plugin.getLogger().info("[Admin-Modus] " + by.getName() + " schaltet " + name + " für " + minutes + " Min. stumm");
+        if (plugin.staff() != null) plugin.staff().event("strafe", by.getName() + " schaltet " + name + " für " + minutes + " Min. stumm",
+                "/tb spieler " + name, false);
+        if (by instanceof Player admin) {
+            admin.playSound(admin.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.6f, 1.2f);
+            Component undo = Msg.parse("<#6DE288><b>[Aufheben]</b>")
+                    .hoverEvent(HoverEvent.showText(Msg.parse("<gray>Stumm von " + Msg.escape(name) + " sofort aufheben")))
+                    .clickEvent(ClickEvent.callback(a -> {
+                        if (a instanceof Player pl && pl.hasPermission(PERM)) unmute(pl, id, name);
+                    }, ClickCallback.Options.builder().uses(1).lifetime(Duration.ofMinutes(30)).build()));
+            Msg.send(admin, Msg.parse("<#F2B829>" + Msg.escape(name) + " ist " + minutes + " Min. stumm (Chat und Voice). ").append(undo));
+        } else {
+            Msg.send(by, "<#F2B829>" + Msg.escape(name) + " ist " + minutes + " Min. stumm (Chat und Voice).");
+        }
+    }
+
+    public void unmute(CommandSender by, UUID id, String name) {
+        boolean was;
+        synchronized (this) {
+            was = mutes.remove(id) != null;
+        }
+        saveMutes();
+        Player t = Bukkit.getPlayer(id);
+        if (t != null) {
+            voice(t);
+            Msg.send(t, "<#6DE288>Du kannst wieder schreiben und sprechen.");
+        }
+        Msg.send(by, was ? "<green>Stumm von " + Msg.escape(name) + " aufgehoben." : "<gray>" + Msg.escape(name) + " war nicht stumm.");
+        if (by instanceof Player pl) Sfx.play(plugin, pl, Sfx.Kind.SUCCESS);
+        if (was && plugin.staff() != null) plugin.staff().event("strafe", by.getName() + " hebt das Stumm von " + name + " auf",
+                "/tb spieler " + name, false);
+    }
+
+    /**
+     * Simple Voice Chat fragt bei jedem Sprach-Paket die Berechtigung „voicechat.speak“ ab. Ein Anhang mit false nimmt
+     * sie Stummen weg (keine Bibliothek nötig; ohne Voice-Chat-Plugin bleibt es wirkungslos).
+     */
+    private void voice(Player p) {
+        org.bukkit.permissions.PermissionAttachment old = voiceBlocks.remove(p.getUniqueId());
+        if (old != null) {
+            try {
+                p.removeAttachment(old);
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+        if (isMuted(p.getUniqueId())) {
+            voiceBlocks.put(p.getUniqueId(), p.addAttachment(plugin, "voicechat.speak", false));
+        }
+        p.recalculatePermissions();
+    }
+
+    /** Läuft jede Sekunde mit: abgelaufene Mutes aufheben. */
+    private void expireMutes() {
+        List<UUID> done = new ArrayList<>();
+        synchronized (this) {
+            long now = System.currentTimeMillis();
+            mutes.entrySet().removeIf(en -> {
+                if (en.getValue() > now) return false;
+                done.add(en.getKey());
+                return true;
+            });
+        }
+        if (done.isEmpty()) return;
+        saveMutes();
+        for (UUID id : done) {
+            Player t = Bukkit.getPlayer(id);
+            if (t == null) continue;
+            voice(t);
+            Msg.send(t, "<#6DE288>Dein Stumm ist abgelaufen. Du kannst wieder schreiben und sprechen.");
+        }
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST)
+    public void onChat(io.papermc.paper.event.player.AsyncChatEvent e) {
+        UUID id = e.getPlayer().getUniqueId();
+        if (!isMuted(id)) return;
+        e.setCancelled(true);
+        Msg.send(e.getPlayer(), "<#F2B829>Du bist stummgeschaltet. <gray>Noch " + minutesLeft(id) + " Min.");
+    }
+
+    @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
+    public void onChatCommand(org.bukkit.event.player.PlayerCommandPreprocessEvent e) {
+        if (!isMuted(e.getPlayer().getUniqueId())) return;
+        String cmd = e.getMessage().length() > 1 ? e.getMessage().substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT) : "";
+        if (!CHAT_COMMANDS.contains(cmd)) return;
+        e.setCancelled(true);
+        Msg.send(e.getPlayer(), "<#F2B829>Du bist stummgeschaltet. <gray>Noch " + minutesLeft(e.getPlayer().getUniqueId()) + " Min.");
+    }
+
+    private synchronized void loadMutes() {
+        org.bukkit.configuration.file.YamlConfiguration y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(muteFile);
+        for (String k : y.getKeys(false)) {
+            try {
+                mutes.put(UUID.fromString(k), y.getLong(k));
+            } catch (IllegalArgumentException ignored) {
+            }
+        }
+    }
+
+    private synchronized void saveMutes() {
+        org.bukkit.configuration.file.YamlConfiguration y = new org.bukkit.configuration.file.YamlConfiguration();
+        mutes.forEach((k, v) -> y.set(k.toString(), v));
+        try {
+            plugin.getDataFolder().mkdirs();
+            y.save(muteFile);
+        } catch (java.io.IOException ex) {
+            plugin.getLogger().warning("mutes.yml konnte nicht gespeichert werden: " + ex.getMessage());
+        }
+    }
+
+    /** /mute <Spieler> [Minuten] und /unmute <Spieler> (Admins). */
+    public boolean muteCommand(CommandSender s, boolean on, String[] args) {
+        if (!s.hasPermission(PERM)) {
+            Msg.send(s, "<red>Nur für Admins.");
+            return true;
+        }
+        if (args.length < 1) {
+            Msg.send(s, on ? "<gray>/mute <Spieler> [Minuten]" : "<gray>/unmute <Spieler>");
+            return true;
+        }
+        if (!on) {
+            org.bukkit.OfflinePlayer op = Bukkit.getOfflinePlayerIfCached(args[0]);
+            if (op == null) Msg.send(s, "<red>Spieler „" + Msg.escape(args[0]) + "“ ist unbekannt.");
+            else unmute(s, op.getUniqueId(), op.getName() == null ? args[0] : op.getName());
+            return true;
+        }
+        Player t = Bukkit.getPlayerExact(args[0]);
+        if (t == null) {
+            Msg.send(s, "<red>" + Msg.escape(args[0]) + " ist nicht online.");
+            return true;
+        }
+        if (t.hasPermission("kuby.staff") || t.hasPermission(PERM) || t.hasPermission("kuby.support.team")) {
+            Msg.send(s, "<red>" + t.getName() + " ist im Team und kann nicht stummgeschaltet werden.");
+            return true;
+        }
+        int min = muteMinutes();
+        if (args.length > 1) {
+            try {
+                min = Math.max(1, Math.min(10080, Integer.parseInt(args[1])));
+            } catch (NumberFormatException ex) {
+                Msg.send(s, "<red>Minuten als Zahl, z. B. /mute " + t.getName() + " 30");
+                return true;
+            }
+        }
+        mute(s, t, min);
+        return true;
     }
 
     // =================================================================================================================
@@ -325,6 +562,7 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
+        if (isMuted(p.getUniqueId())) voice(p);
         if (!isActive(p)) {
             takeRods(p);   // alte Rute aus einer früheren Sitzung weg
             return;
@@ -344,6 +582,7 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         removeTag(e.getPlayer().getUniqueId());
+        voiceBlocks.remove(e.getPlayer().getUniqueId());
     }
 
     /** Mitfahrer, die beim Absteigen (z. B. Teleport) übrig bleiben, nicht als Weltobjekt liegen lassen. */
@@ -357,6 +596,8 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
 
     @Override
     public boolean onCommand(CommandSender sender, Command cmd, String label, String[] args) {
+        String cn = cmd.getName().toLowerCase(Locale.ROOT);
+        if (cn.equals("mute") || cn.equals("unmute")) return muteCommand(sender, cn.equals("mute"), args);
         if (!(sender instanceof Player p)) {
             sender.sendMessage("Nur im Spiel.");
             return true;
@@ -384,6 +625,14 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
 
     @Override
     public List<String> onTabComplete(CommandSender sender, Command cmd, String alias, String[] args) {
+        String cn = cmd.getName().toLowerCase(Locale.ROOT);
+        if (cn.equals("mute") || cn.equals("unmute")) {
+            if (!sender.hasPermission(PERM)) return List.of();
+            if (args.length == 2 && cn.equals("mute")) return List.of("10", "30", "60", "1440");
+            if (args.length != 1) return List.of();
+            return Bukkit.getOnlinePlayers().stream().filter(p -> !cn.equals("unmute") || isMuted(p.getUniqueId()))
+                    .map(Player::getName).filter(n -> n.toLowerCase(Locale.ROOT).startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
+        }
         if (args.length == 1) return List.of("an", "aus", "rute").stream().filter(s -> s.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
         return List.of();
     }

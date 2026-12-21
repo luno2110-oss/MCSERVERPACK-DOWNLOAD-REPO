@@ -17,3 +17,4 @@ Zurück: [[🏠 Start]]
 
 Verwandt: [[Befehle und Rechte]] · [[Server und Deploy]] · [[Beta]]
 - `/invsee` und `/endersee` (21.12.2026): Admins nehmen Items aus fremdem Inventar (online) und Enderchest (auch offline). Schutz gegen Doppel: Besitzer-Öffnen und Moduswechsel schließen die Admin-Ansicht vorher (`EnderChestService.closeAdmin`). Klick-Prüfung nutzt `Holder.owner`, nicht den Klickenden.
+- Admin-Modus (21.12.2026): Bann = Streitkolben (Key `bann_rute`), Mute-Rute = Lohenrute (Key `mute_rute`). Mute sperrt Chat, Flüster-Befehle und Simple Voice Chat über einen PermissionAttachment `voicechat.speak=false` (SVC prüft die Berechtigung je Sprach-Paket). `/mute`, `/unmute`, Dauer `adminmodus.mute-minuten`, Speicher `mutes.yml`.

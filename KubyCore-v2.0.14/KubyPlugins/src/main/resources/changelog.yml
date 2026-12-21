@@ -36,6 +36,12 @@ versionen:
           - "/invsee <Spieler>: Inventar, Items nehmen"
           - "/endersee <Spieler>: Enderchest, auch offline"
           - "Akte im Team-Menü: Enderchest bearbeitbar"
+      - name: "Admin-Modus"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Bann jetzt per Streitkolben (1 Tag)"
+          - "Mute-Rute, /mute: stumm in Chat und Voice"
   - id: "2026-12-21j"
     datum: "21.12.2026"
     titel: "Börse ohne Deckel"
