@@ -20,7 +20,7 @@ versionen:
       - name: "Seelenbogen III"
         farbe: blau
         punkte:
-          - "Ziel in der Mitte halten, bis LOCK steht"
+          - "Bis 150 Blöcke anvisieren, bis LOCK steht"
           - "Ohne Lock fliegt das Geschoss geradeaus"
           - "Ziel wird schon beim Aufschalten gewarnt"
           - "Das Geschoss ist etwas langsamer"

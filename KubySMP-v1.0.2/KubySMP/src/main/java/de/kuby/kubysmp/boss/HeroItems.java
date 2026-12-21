@@ -180,7 +180,8 @@ public final class HeroItems implements Listener {
             case 2 -> new String[]{"<gray>Stufe 2: <#FF8A1F>Feuer-Geschosse</#FF8A1F>, schneller, mehr", "<gray>Schaden, 25 % Chance auf einen Doppelschuss.",
                     "", "<dark_gray>Upgrade: Vorlage + Spectrical Orb", "<dark_gray>Jeder Schuss: 1 Seelenpfeil und 1 Hungerkeule."};
             case 3 -> new String[]{"<gray>Stufe 3: <#8A6BFF>jagt nur Elytra-Flieger</#8A6BFF>, extrem", "<gray>schnell. Treffer zerbrechen die Elytra,",
-                    "<gray>bis der Getroffene landet.", "", "<dark_gray>Jeder Schuss: 1 Seelenpfeil und 1 Hungerkeule."};
+                    "<gray>bis der Getroffene landet.", "<gray>Spannen und Ziel in der Mitte halten bis",
+                    "<#FF3A3A>[ LOCK ]<gray>, Reichweite 150 Blöcke. Ohne Lock geradeaus.", "", "<dark_gray>Jeder Schuss: 1 Seelenpfeil und 1 Hungerkeule."};
             default -> new String[]{"<gray>Stufe 1: <#14FFF7>Verfolgungs-Geschosse</#14FFF7> wie", "<gray>Herobrines Luftangriff.",
                     "", "<dark_gray>Upgrade: Vorlage + Hero Ingot", "<dark_gray>Jeder Schuss: 1 Seelenpfeil und 1 Hungerkeule.", "<dark_gray>Es gibt höchstens " + MAX_BOEGEN + " Stück."};
         };

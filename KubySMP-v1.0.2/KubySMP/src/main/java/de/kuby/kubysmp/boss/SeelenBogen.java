@@ -201,8 +201,8 @@ public final class SeelenBogen implements Listener {
                     tempo = 2.6;            // Luca 21.12.2026: ein wenig langsamer (vorher 3,0)
                     lenk = 0.4;
                     schaden = 14 * kraft;
-                    reichweite = 72;
-                    leben = 90;
+                    reichweite = 150;       // Luca 21.12.2026: 150 Blöcke (vorher 72)
+                    leben = 140;
                 }
                 default -> {
                     tempo = 0.95 * (0.6 + kraft * 0.4);
@@ -616,12 +616,12 @@ public final class SeelenBogen implements Listener {
     }
 
     // ---------- Lock-on wie beim Stinger in GTA 5 (Luca 21.12.2026) ----------
-    // Seelenbogen III spannen und einen Elytra-Flieger (bis 80 Blöcke) in der Bildmitte halten: in 1,5 s baut sich
+    // Seelenbogen III spannen und einen Elytra-Flieger (bis 150 Blöcke) in der Bildmitte halten: in 1,5 s baut sich
     // der Lock auf (ruhiges, schneller werdendes Ticken), dann ein durchgehender Ton. Nur mit Lock verfolgt das
     // Geschoss genau dieses Ziel, ohne Lock fliegt es geradeaus. Das Ziel hört schon beim Aufschalten die Warnung.
 
     static final int LOCK_TICKS = 30;
-    private static final double LOCK_WEITE = 80, LOCK_WINKEL = Math.toRadians(5), HALTE_WINKEL = Math.toRadians(11);
+    private static final double LOCK_WEITE = 150, LOCK_WINKEL = Math.toRadians(5), HALTE_WINKEL = Math.toRadians(11);
     private static SeelenBogen instanz;
     private final java.util.Map<UUID, Lock> locks = new java.util.HashMap<>();
     private final Set<UUID> testZiele = new HashSet<>();
@@ -671,7 +671,7 @@ public final class SeelenBogen implements Listener {
             Entity aktuell = l.ziel == null ? null : plugin.getServer().getEntity(l.ziel);
             boolean halten = aktuell != null && lockZiel(p, aktuell) && aktuell.getWorld().equals(p.getWorld())
                     && aktuell.getLocation().distanceSquared(p.getLocation()) < LOCK_WEITE * LOCK_WEITE
-                    && winkel(p, aktuell) < HALTE_WINKEL && p.hasLineOfSight(aktuell);
+                    && winkel(p, aktuell) < HALTE_WINKEL && sicht(p, aktuell);
             if (halten) {
                 l.verloren = 0;
                 if (l.fortschritt < LOCK_TICKS) l.fortschritt++;
@@ -686,7 +686,7 @@ public final class SeelenBogen implements Listener {
                 for (Entity e : p.getNearbyEntities(LOCK_WEITE, LOCK_WEITE, LOCK_WEITE)) {
                     if (!lockZiel(p, e)) continue;
                     double w = winkel(p, e);
-                    if (w < bw && p.hasLineOfSight(e)) {
+                    if (w < bw && sicht(p, e)) {
                         bw = w;
                         best = e;
                     }
@@ -702,6 +702,15 @@ public final class SeelenBogen implements Listener {
             }
             anzeige(p, l, aktuell);
         }
+    }
+
+    /** Freie Sicht auch über 128 Blöcke (hasLineOfSight gibt dort immer false). */
+    private boolean sicht(Player p, Entity e) {
+        Location von = p.getEyeLocation();
+        Vector hin = e.getLocation().add(0, e.getHeight() * 0.5, 0).toVector().subtract(von.toVector());
+        double d = hin.length();
+        if (d < 0.5) return true;
+        return p.getWorld().rayTraceBlocks(von, hin.normalize(), d, org.bukkit.FluidCollisionMode.NEVER, true) == null;
     }
 
     /** Töne und Zeichen für Schütze und Ziel während des Aufschaltens. */
@@ -723,8 +732,9 @@ public final class SeelenBogen implements Listener {
         // Zeichen am Ziel, nur für den Schützen: gelb zieht sich zusammen, rot = Lock
         if (takt % 2 == 0) {
             Location c = ziel.getLocation().add(0, ziel.getHeight() * 0.5, 0);
-            double r = fest ? 1.0 : 2.6 - 1.6 * l.fortschritt / (double) LOCK_TICKS;
-            Particle.DustOptions farbe = new Particle.DustOptions(fest ? Color.fromRGB(0xFF3A3A) : Color.fromRGB(0xFFD23A), 0.9f);
+            double k = Math.max(1, c.distance(p.getEyeLocation()) / 30);   // weit weg größer zeichnen
+            double r = (fest ? 1.0 : 2.6 - 1.6 * l.fortschritt / (double) LOCK_TICKS) * k;
+            Particle.DustOptions farbe = new Particle.DustOptions(fest ? Color.fromRGB(0xFF3A3A) : Color.fromRGB(0xFFD23A), (float) Math.min(4, 0.9 * k));
             Vector rechts = p.getEyeLocation().getDirection().crossProduct(new Vector(0, 1, 0));
             if (rechts.lengthSquared() < 0.01) rechts = new Vector(1, 0, 0);
             rechts.normalize();
@@ -732,9 +742,9 @@ public final class SeelenBogen implements Listener {
             for (int i = 0; i < 4; i++) {          // vier Ecken eines Rahmens
                 double sx = (i % 2 == 0 ? 1 : -1) * r, sy = (i < 2 ? 1 : -1) * r;
                 Location ecke = c.clone().add(rechts.clone().multiply(sx)).add(hoch.clone().multiply(sy));
-                p.spawnParticle(Particle.DUST, ecke, 1, 0, 0, 0, 0, farbe);
-                p.spawnParticle(Particle.DUST, ecke.clone().add(rechts.clone().multiply(-Math.signum(sx) * 0.35)), 1, 0, 0, 0, 0, farbe);
-                p.spawnParticle(Particle.DUST, ecke.clone().add(hoch.clone().multiply(-Math.signum(sy) * 0.35)), 1, 0, 0, 0, 0, farbe);
+                p.spawnParticle(Particle.DUST, ecke, 1, 0, 0, 0, 0, farbe, true);
+                p.spawnParticle(Particle.DUST, ecke.clone().add(rechts.clone().multiply(-Math.signum(sx) * 0.35 * k)), 1, 0, 0, 0, 0, farbe, true);
+                p.spawnParticle(Particle.DUST, ecke.clone().add(hoch.clone().multiply(-Math.signum(sy) * 0.35 * k)), 1, 0, 0, 0, 0, farbe, true);
             }
         }
         // Ziel: Warnung schon beim Aufschalten (weich, wie die Raketen-Warnung)
