@@ -162,7 +162,7 @@ public final class SeelenBogen implements Listener {
         private int piep;          // Ticks bis zum nächsten Warnton
         private Location koeder;   // Flares: folgt diesem Punkt statt dem Ziel
         private UUID getaeuscht;   // ... und trifft diesen Spieler dann nicht mehr
-        private final Set<UUID> geprueft = new HashSet<>();
+        private int flareGeprueft;  // Nummer der letzten Flare, gegen die schon gewürfelt wurde
 
         Geschoss(Player schuetze, Location pos, Vector dir, int stufe, double kraft) {
             this.schuetze = schuetze;
@@ -201,9 +201,9 @@ public final class SeelenBogen implements Listener {
                 return;
             }
             if (koeder == null && !gueltig(ziel)) ziel = suche();
-            // Flares (Luca 21.12.2026): 7 zu 8 folgt das Geschoss den Flares, 1 zu 8 trifft trotzdem
-            if (koeder == null && stufe == 3 && ziel instanceof Player q && flaresAktiv(q) && geprueft.add(q.getUniqueId())
-                    && ThreadLocalRandom.current().nextInt(8) != 0) {
+            // Flares (Luca 21.12.2026): je Flare folgt das Geschoss mit 7 zu 8 der Flare, 1 zu 8 trifft trotzdem
+            if (koeder == null && stufe == 3 && ziel instanceof Player q && flaresAktiv(q) && flareNr(q) != flareGeprueft
+                    && (flareGeprueft = flareNr(q)) > 0 && ThreadLocalRandom.current().nextInt(8) != 0) {
                 Location k = SeelenBogen.this.koeder(q);
                 if (k != null) {
                     koeder = k;
@@ -418,12 +418,15 @@ public final class SeelenBogen implements Listener {
 
     // ---------- Flares (Luca 21.12.2026) ----------
     // Verzauberung für die Elytra (Buch aus dem XP-Shop oder der Legendären Kiste, auf die Elytra ziehen). Wird man
-    // von einem Seelenbogen-III-Geschoss anvisiert, zündet F im Flug 8 Flares: jedes Geschoss, das dich gerade jagt
-    // (oder in den nächsten 3 s aufschaltet), folgt mit 7 zu 8 den Flares, 1 zu 8 trifft trotzdem. Abklingzeit 30 s.
+    // von einem Seelenbogen-III-Geschoss anvisiert, zündet jedes F im Flug eine Flare (wie beim Kampfjet, so viele
+    // man will): jedes Geschoss, das dich jagt, folgt je Flare mit 7 zu 8 der Flare, 1 zu 8 trifft trotzdem.
+    // 16 Flares, 60 s nach der letzten ist das Magazin wieder voll.
 
     public static final NamespacedKey KEY_FLARES = new NamespacedKey("kubysmp", "flares");
     public static final NamespacedKey KEY_FLARES_BUCH = new NamespacedKey("kubysmp", "flares_buch");
-    static final int FLARES_CD = 30, FLARES_ANZAHL = 8;
+    static final int FLARES_CD = 60, FLARES_ANZAHL = 16;
+    private final java.util.Map<UUID, Integer> flaresVorrat = new java.util.HashMap<>();
+    private final java.util.Map<UUID, Integer> flaresNr = new java.util.HashMap<>();
     private final java.util.Map<UUID, Long> flaresBis = new java.util.HashMap<>();
     private final java.util.Map<UUID, Long> flaresCd = new java.util.HashMap<>();
     private final java.util.Map<UUID, List<Location>> flarePunkte = new java.util.HashMap<>();
@@ -437,9 +440,9 @@ public final class SeelenBogen implements Listener {
         m.displayName(mm.deserialize("<!i><#FFB02E><b>Verzauberung: Flares"));
         m.lore(List.of(mm.deserialize("<!i><gray>Zieh das Buch auf eine <white>Elytra</white>."),
                 mm.deserialize("<!i><gray>Wirst du vom <#8A6BFF>Seelenbogen III</#8A6BFF> anvisiert,"),
-                mm.deserialize("<!i><gray>zündest du im Flug mit <white>F</white> 8 Flares."),
-                mm.deserialize("<!i><gray>Das Geschoss folgt mit 7 zu 8 den Flares."),
-                mm.deserialize("<!i><dark_gray>Abklingzeit 30 s")));
+                mm.deserialize("<!i><gray>zündet jedes <white>F</white> im Flug eine Flare."),
+                mm.deserialize("<!i><gray>Je Flare folgt das Geschoss mit 7 zu 8 der Flare."),
+                mm.deserialize("<!i><dark_gray>16 Flares · 1 min nach der letzten wieder voll")));
         m.setEnchantmentGlintOverride(true);
         m.getPersistentDataContainer().set(KEY_FLARES_BUCH, PersistentDataType.BYTE, (byte) 1);
         it.setItemMeta(m);
@@ -482,41 +485,44 @@ public final class SeelenBogen implements Listener {
         p.setItemOnCursor(buch.getAmount() <= 0 ? null : buch);
         p.playSound(p.getLocation(), Sound.BLOCK_ENCHANTMENT_TABLE_USE, 1f, 1.2f);
         p.playSound(p.getLocation(), Sound.BLOCK_ANVIL_USE, 0.5f, 1.4f);
-        p.sendMessage(mm.deserialize("<#FFB02E>Flares</#FFB02E> <gray>auf die Elytra gebracht. Im Flug mit <white>F</white> zünden, wenn dich ein Seelenbogen III anvisiert."));
+        p.sendMessage(mm.deserialize("<#FFB02E>Flares</#FFB02E> <gray>auf die Elytra gebracht. Im Flug zündet jedes <white>F</white> eine Flare (16 Stück), wenn dich ein Seelenbogen III anvisiert."));
     }
 
-    /** F im Flug: Flares zünden (vor allen anderen F-Belegungen). */
+    /** F im Flug: eine Flare zünden, wie beim Kampfjet nacheinander (Luca 21.12.2026: 16 Stück, 1 min Nachladen). */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onFlares(org.bukkit.event.player.PlayerSwapHandItemsEvent e) {
         Player p = e.getPlayer();
         if (!p.isGliding() || !hatFlares(p.getInventory().getChestplate())) return;
         e.setCancelled(true);
+        UUID id = p.getUniqueId();
         long jetzt = System.currentTimeMillis();
-        long rest = flaresCd.getOrDefault(p.getUniqueId(), 0L) - jetzt;
-        if (rest > 0) {
-            p.sendActionBar(mm.deserialize("<gray>Flares in <white>" + (rest + 999) / 1000 + " s"));
+        int vorrat = vorrat(p, jetzt);
+        if (vorrat <= 0) {
+            long rest = flaresCd.getOrDefault(id, 0L) - jetzt;
+            p.sendActionBar(mm.deserialize("<gray>Flares leer · nachgeladen in <white>" + (rest + 999) / 1000 + " s"));
+            p.playSound(p.getLocation(), Sound.BLOCK_DISPENSER_FAIL, 0.6f, 1.6f);
             return;
         }
-        flaresCd.put(p.getUniqueId(), jetzt + FLARES_CD * 1000L);
-        flaresBis.put(p.getUniqueId(), jetzt + 3000);
+        vorrat--;
+        flaresVorrat.put(id, vorrat);
+        flaresCd.put(id, jetzt + FLARES_CD * 1000L);         // 60 s nach der letzten Flare wieder voll
+        flaresBis.put(id, jetzt + 1500);
+        flaresNr.merge(id, 1, Integer::sum);
+        int nr = flaresNr.get(id);
         World w = p.getWorld();
-        w.playSound(p.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.5f, 0.8f);
-        w.playSound(p.getLocation(), Sound.ITEM_FIRECHARGE_USE, 1f, 1.6f);
-        p.sendActionBar(mm.deserialize("<#FFB02E><b>FLARES</b> <gray>gezündet"));
-        Vector flug = p.getVelocity().clone();
+        w.playSound(p.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.2f, 1.3f);
+        w.playSound(p.getLocation(), Sound.ITEM_FIRECHARGE_USE, 0.7f, 1.8f);
+        p.sendActionBar(mm.deserialize("<#FFB02E><b>FLARE</b> <gray>· noch <white>" + vorrat + "</white>/" + FLARES_ANZAHL));
+        // abwechselnd links und rechts nach hinten ausstoßen
         Vector hinten = p.getLocation().getDirection().multiply(-1);
-        List<Location> pos = new java.util.ArrayList<>();
-        List<Vector> vel = new java.util.ArrayList<>();
-        ThreadLocalRandom r = ThreadLocalRandom.current();
-        for (int i = 0; i < FLARES_ANZAHL; i++) {
-            double seite = (i % 2 == 0 ? 1 : -1) * (0.25 + (i / 2) * 0.12);
-            Vector quer = hinten.clone().crossProduct(new Vector(0, 1, 0));
-            if (quer.lengthSquared() < 0.01) quer = new Vector(1, 0, 0);
-            quer.normalize();
-            pos.add(p.getLocation().clone().add(0, 0.5, 0));
-            vel.add(flug.clone().multiply(0.4).add(hinten.clone().multiply(0.35)).add(quer.multiply(seite)).add(new Vector(0, 0.15 + r.nextDouble() * 0.1, 0)));
-        }
-        flarePunkte.put(p.getUniqueId(), pos);
+        Vector quer = hinten.clone().crossProduct(new Vector(0, 1, 0));
+        if (quer.lengthSquared() < 0.01) quer = new Vector(1, 0, 0);
+        quer.normalize().multiply(nr % 2 == 0 ? 0.35 : -0.35);
+        Location l = p.getLocation().clone().add(0, 0.5, 0);
+        Vector v = p.getVelocity().clone().multiply(0.4).add(hinten.multiply(0.35)).add(quer)
+                .add(new Vector(0, 0.15 + ThreadLocalRandom.current().nextDouble() * 0.1, 0));
+        List<Location> liste = flarePunkte.computeIfAbsent(id, k -> new java.util.ArrayList<>());
+        liste.add(l);
         Particle.DustOptions weiss = new Particle.DustOptions(Color.fromRGB(0xFFF2C0), 1.6f);
         Particle.DustOptions orange = new Particle.DustOptions(Color.fromRGB(0xFFB02E), 1.3f);
         new BukkitRunnable() {
@@ -525,30 +531,38 @@ public final class SeelenBogen implements Listener {
             @Override
             public void run() {
                 if (t++ > 60) {
-                    flarePunkte.remove(p.getUniqueId());
+                    liste.remove(l);
                     cancel();
                     return;
                 }
-                for (int i = 0; i < pos.size(); i++) {
-                    Location l = pos.get(i);
-                    Vector v = vel.get(i);
-                    v.multiply(0.93).add(new Vector(0, -0.025, 0));
-                    l.add(v);
-                    w.spawnParticle(Particle.DUST, l, 2, 0.05, 0.05, 0.05, 0, weiss, true);
-                    w.spawnParticle(Particle.DUST, l, 1, 0.1, 0.1, 0.1, 0, orange, true);
-                    if (t % 2 == 0) w.spawnParticle(Particle.FLAME, l, 1, 0.02, 0.02, 0.02, 0.01, null, true);
-                    if (t % 4 == 0) w.spawnParticle(Particle.FIREWORK, l, 1, 0, 0, 0, 0.02, null, true);
-                }
-                if (t % 10 == 0) w.playSound(pos.get(0), Sound.BLOCK_FIRE_AMBIENT, 1f, 1.6f);
+                v.multiply(0.93).add(new Vector(0, -0.025, 0));
+                l.add(v);
+                w.spawnParticle(Particle.DUST, l, 2, 0.05, 0.05, 0.05, 0, weiss, true);
+                w.spawnParticle(Particle.DUST, l, 1, 0.1, 0.1, 0.1, 0, orange, true);
+                if (t % 2 == 0) w.spawnParticle(Particle.FLAME, l, 1, 0.02, 0.02, 0.02, 0.01, null, true);
+                if (t % 4 == 0) w.spawnParticle(Particle.FIREWORK, l, 1, 0, 0, 0, 0.02, null, true);
+                if (t % 15 == 0) w.playSound(l, Sound.BLOCK_FIRE_AMBIENT, 0.8f, 1.6f);
             }
         }.runTaskTimer(plugin, 1L, 1L);
     }
 
-    /** Ein Köder-Punkt der Flares (oder null, wenn keine mehr fliegen). */
+    /** Aktueller Vorrat; 60 s nach der letzten Flare ist das Magazin wieder voll. */
+    private int vorrat(Player p, long jetzt) {
+        UUID id = p.getUniqueId();
+        if (flaresCd.getOrDefault(id, 0L) <= jetzt) flaresVorrat.put(id, FLARES_ANZAHL);
+        return flaresVorrat.getOrDefault(id, FLARES_ANZAHL);
+    }
+
+    /** Nummer der letzten Flare (jede neue Flare gibt jedem Geschoss einen neuen 7-zu-8-Wurf). */
+    private int flareNr(Player p) {
+        return flaresNr.getOrDefault(p.getUniqueId(), 0);
+    }
+
+    /** Ein Köder-Punkt der Flares (die neueste, oder null, wenn keine mehr fliegt). */
     private Location koeder(Player p) {
         List<Location> l = flarePunkte.get(p.getUniqueId());
         if (l == null || l.isEmpty()) return null;
-        return l.get(ThreadLocalRandom.current().nextInt(l.size()));
+        return l.get(l.size() - 1);
     }
 
     /** Hinweis bei der Raketen-Warnung (höchstens jede Sekunde). */
@@ -557,8 +571,9 @@ public final class SeelenBogen implements Listener {
         long jetzt = System.currentTimeMillis();
         if (warnHinweis.getOrDefault(q.getUniqueId(), 0L) > jetzt) return;
         warnHinweis.put(q.getUniqueId(), jetzt + 1000);
+        int n = vorrat(q, jetzt);
         long rest = flaresCd.getOrDefault(q.getUniqueId(), 0L) - jetzt;
-        q.sendActionBar(mm.deserialize(rest > 0 ? "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <gray>Flares in " + (rest + 999) / 1000 + " s"
-                : "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <#FFB02E>[F] Flares zünden"));
+        q.sendActionBar(mm.deserialize(n <= 0 ? "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <gray>Flares leer, " + (rest + 999) / 1000 + " s"
+                : "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <#FFB02E>[F] Flare <gray>(" + n + "/" + FLARES_ANZAHL + ")"));
     }
 }

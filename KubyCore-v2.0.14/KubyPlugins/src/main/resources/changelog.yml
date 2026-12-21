@@ -28,8 +28,8 @@ versionen:
         farbe: gold
         punkte:
           - "Buch aus XP-Shop (PvP) oder Legendärer Kiste"
-          - "F im Flug: 8 Flares gegen Seelenbogen III"
-          - "Trifft nur noch 1 zu 8 · Abklingzeit 30 s"
+          - "Jedes F im Flug zündet eine Flare (16 Stück)"
+          - "Je Flare trifft Seelenbogen III nur 1 zu 8"
       - name: "Legendäre Waffen"
         farbe: rot
         punkte:
