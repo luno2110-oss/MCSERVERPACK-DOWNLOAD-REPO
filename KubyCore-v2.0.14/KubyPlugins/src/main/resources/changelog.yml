@@ -23,11 +23,12 @@ versionen:
           - "Geschoss startet langsam, wird immer schneller"
           - "Nah: Zeit zum Ausweichen"
           - "Weit: so gefährlich wie bisher"
+          - "Überschallknall, sobald es schnell wird"
       - name: "Einstellungen"
         farbe: grau
         admin: true
         punkte:
-          - "Kadmin: Start-Tempo und Anlauf einstellbar"
+          - "Kadmin: Start-Tempo, Anlauf, Knall-Tempo"
   - id: "2026-12-21k"
     datum: "21.12.2026"
     titel: "Boss-Halle repariert"

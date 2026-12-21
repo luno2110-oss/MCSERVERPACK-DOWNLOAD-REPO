@@ -72,12 +72,19 @@ public final class SeelenBogen implements Listener {
         core.getConfig().addDefault(CFG_WINKEL, 60L);
         core.getConfig().addDefault(CFG_START, 12L);
         core.getConfig().addDefault(CFG_ANLAUF, 20L);
+        core.getConfig().addDefault(CFG_BOOM, 40L);
         starteLock();
     }
 
     public static final String CFG_TEMPO = "seelenbogen.stufe3.tempo", CFG_SCHADEN = "seelenbogen.stufe3.schaden",
             CFG_WEITE = "seelenbogen.stufe3.reichweite", CFG_WINKEL = "seelenbogen.stufe3.abriss-winkel",
-            CFG_START = "seelenbogen.stufe3.start-tempo", CFG_ANLAUF = "seelenbogen.stufe3.anlauf";
+            CFG_START = "seelenbogen.stufe3.start-tempo", CFG_ANLAUF = "seelenbogen.stufe3.anlauf",
+            CFG_BOOM = "seelenbogen.stufe3.boom-tempo";
+
+    /** Ab diesem Tempo (Blöcke/s) gibt es einmal den Überschallknall (Luca 21.12.2026). */
+    private double boomTempo3() {
+        return Math.max(4, Math.min(120, core.getConfig().getLong(CFG_BOOM, 40))) / 20.0;
+    }
 
     /**
      * Luca 21.12.2026: das Geschoss wird immer schneller (langsam zu schnell), damit man auf kurze Distanz eine Chance hat
@@ -216,6 +223,7 @@ public final class SeelenBogen implements Listener {
         private final double startTempo;   // Stufe 3: beginnt langsam und beschleunigt bis tempo
         private final int anlauf;          // Ticks bis zum vollen Tempo
         private int flug;                  // Ticks seit dem Abschuss (für die Beschleunigung)
+        private boolean knall;             // Überschallknall schon passiert
         private int leben;
         private LivingEntity ziel;
         private int piep;          // Ticks bis zum nächsten Warnton
@@ -263,6 +271,34 @@ public final class SeelenBogen implements Listener {
             this.vel = dir.clone().normalize().multiply(aktTempo());
         }
 
+        /**
+         * Überschallknall: Schockwelle als Ring quer zur Flugrichtung, Dampfkegel nach hinten, Knall weit hörbar.
+         */
+        private void ueberschall() {
+            World w = pos.getWorld();
+            if (w == null || vel.lengthSquared() < 1e-6) return;
+            Vector vor = vel.clone().normalize();
+            Vector a = Math.abs(vor.getY()) > 0.9 ? new Vector(1, 0, 0) : new Vector(0, 1, 0);
+            Vector q1 = vor.clone().crossProduct(a).normalize(), q2 = vor.clone().crossProduct(q1).normalize();
+            w.spawnParticle(Particle.SONIC_BOOM, pos, 1, 0, 0, 0, 0, null, true);
+            w.spawnParticle(Particle.EXPLOSION, pos, 1, 0, 0, 0, 0, null, true);
+            for (int ring = 0; ring < 3; ring++) {
+                double r = 0.9 + ring * 0.7;
+                Location mitte = pos.clone().subtract(vor.clone().multiply(ring * 0.9));
+                for (int i = 0; i < 28; i++) {
+                    double t = Math.PI * 2 * i / 28;
+                    Vector off = q1.clone().multiply(Math.cos(t) * r).add(q2.clone().multiply(Math.sin(t) * r));
+                    Location at = mitte.clone().add(off);
+                    Vector raus = off.clone().normalize().multiply(0.12);
+                    w.spawnParticle(ring == 0 ? Particle.END_ROD : Particle.CLOUD, at, 0, raus.getX(), raus.getY(), raus.getZ(),
+                            ring == 0 ? 1.4 : 1.0, null, true);
+                }
+            }
+            w.spawnParticle(Particle.DUST, pos, 24, 0.4, 0.4, 0.4, 0, new Particle.DustOptions(VIOLETT, 1.6f), true);
+            w.playSound(pos, Sound.ENTITY_WARDEN_SONIC_BOOM, org.bukkit.SoundCategory.PLAYERS, 2.2f, 1.6f);
+            w.playSound(pos, Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST_FAR, org.bukkit.SoundCategory.PLAYERS, 3.0f, 0.6f);
+        }
+
         /** Tempo jetzt: Stufe 3 steigt sanft an (erst langsam, zum Ende steil), sonst gleich. */
         private double aktTempo() {
             if (anlauf <= 0 || flug >= anlauf) return tempo;
@@ -284,6 +320,12 @@ public final class SeelenBogen implements Listener {
             if (koeder == null && !gueltig(ziel)) ziel = lockModus ? null : suche();
             flug++;
             double tempo = aktTempo(), lenk = aktLenk();
+            if (stufe == 3 && anlauf > 0 && !knall && flug > 1 && tempo >= Math.min(boomTempo3(), this.tempo)) {
+                knall = true;
+                ueberschall();
+            }
+            if (knall && flug % 2 == 0 && pos.getWorld() != null)   // Kondensstreifen nach dem Knall
+                pos.getWorld().spawnParticle(Particle.CLOUD, pos, 1, 0.05, 0.05, 0.05, 0.0, null, true);
             // Flares (Luca 21.12.2026): je Flare folgt das Geschoss mit 7 zu 8 der Flare, 1 zu 8 trifft trotzdem
             if (koeder == null && stufe == 3 && ziel instanceof Player q && flaresAktiv(q) && flareNr(q) != flareGeprueft
                     && (flareGeprueft = flareNr(q)) > 0 && ThreadLocalRandom.current().nextInt(8) != 0) {

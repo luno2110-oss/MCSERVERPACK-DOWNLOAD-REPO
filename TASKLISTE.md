@@ -442,6 +442,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   weiter unter Druck“): Geschoss startet mit `seelenbogen.stufe3.start-tempo` (12 Blöcke/s) und steigt in
   `anlauf` (20 = 2 s) quadratisch auf das End-Tempo (52). Lenkung skaliert mit dem Tempo (langsam = weniger wendig).
   Beide Werte im Kadmin unter Seelenbogen III, Lebensdauer um den Anlauf verlängert.
+  Dazu der **Überschallknall** (Luca): ab `boom-tempo` (40 Blöcke/s, Kadmin) einmal Schockwellen-Ringe quer zur
+  Flugrichtung, Warden-Schallwelle, Explosion, weiter Knall; danach Kondensstreifen.
 - [x] **Admin-Modus: Streitkolben bannt, Lohenrute schaltet stumm** (21.12., Luca): Bann-Werkzeug ist jetzt ein
   Streitkolben (Slot 9, wie vorher 1 Tag Bann). Die Lohenrute ist die Mute-Rute (Slot 8): Treffer = stumm für
   `adminmodus.mute-minuten` (30, in /settings), nochmal schlagen hebt auf. Stumm heißt: kein Chat, keine /msg, /r, /me
