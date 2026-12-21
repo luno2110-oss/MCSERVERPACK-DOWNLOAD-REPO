@@ -143,8 +143,6 @@ public final class KubySMP extends JavaPlugin {
         getServer().getPluginManager().registerEvents(bossArena.hero(), this);
         de.kuby.kubysmp.boss.SeelenBogen seelenBogen = new de.kuby.kubysmp.boss.SeelenBogen(core, this, bossArena.hero());
         getServer().getPluginManager().registerEvents(seelenBogen, this);
-        // Überschallknall, wenn man mit der Elytra schnell genug fliegt (Luca 21.12.2026)
-        new de.kuby.kubysmp.boss.ElytraKnall(core, this).start();
         // Herobrines Streitkolben: Seelen-Geschosse, Himmelssprung mit Blitz, Ult Rage (Luca 21.12.2026)
         getServer().getPluginManager().registerEvents(new de.kuby.kubysmp.boss.HeroStreitkolben(core, this, seelenBogen), this);
         command("boss", new de.kuby.kubysmp.command.BossCommand(bossArena, stalker, altar));

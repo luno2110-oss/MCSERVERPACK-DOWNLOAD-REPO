@@ -15,21 +15,14 @@
 versionen:
   - id: "2026-12-21q"
     datum: "21.12.2026"
-    titel: "Elytra-Überschall"
+    titel: "Custom Waffen im Kadmin"
     abschnitte:
-      - name: "Elytra"
-        farbe: lila
-        punkte:
-          - "Schnell genug geflogen: Überschallknall"
-          - "Schallwelle und Ringe wie beim Seelenbogen"
-          - "Dampfspur, solange du so schnell bleibst"
       - name: "Admin"
         farbe: grau
         admin: true
         punkte:
           - "Kadmin: Custom Waffen ansehen und geben"
           - "/waffe menu · Empfänger frei wählbar"
-          - "Kadmin Seelenbogen: Elytra-Knall ab"
           - "Kisten-Gewichte jetzt auch mit Komma"
   - id: "2026-12-21n"
     datum: "21.12.2026"

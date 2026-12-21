@@ -438,7 +438,7 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
-- [x] **Elytra-Überschall** (21.12., Luca): wer mit der Elytra schneller als 38 Blöcke/s fliegt (Rakete geradeaus ≈ 33,
+- [x] ~~**Elytra-Überschall**~~ (21.12., Luca, am selben Tag wieder entfernt: „stört nur“): wer mit der Elytra schneller als 38 Blöcke/s fliegt (Rakete geradeaus ≈ 33,
   also mit Sturzflug), bekommt Knall, Schallwelle und Ringe wie beim Seelenbogen III, dazu eine Dampfspur, solange er
   so schnell bleibt. Neu knallen erst unter 80 % des Tempos und nach 3 s. Wert im Kadmin unter Seelenbogen
   („Elytra: Knall ab“, `elytra-knall.tempo`, aus mit `elytra-knall.an: false`). `boss/ElytraKnall.java`.

@@ -39,3 +39,4 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
 - Abläufe so kurz wie möglich (Luca 21.12.2026, Markt): Menge ergibt sich aus dem, was man reinlegt, nur noch der Preis
   wird abgefragt. Keine Zwischenschritte, die der Spieler nicht braucht.
 - RTP-Bilder (21.12.2026): „Konsistenz“ meinte Treue zur Dimension selbst (echte Oberwelt: eckige Sonne, Block-Wolken, Eichen, Dorfhaus; echter Nether: Glowstone-Decke, Lavameer, Netherfestung, Karmesinpilz, Ghast), nicht gleicher Bildaufbau. Bei Minecraft-Motiven nah am Original bleiben.
+- 21.12.2026: Elytra-Überschallknall (automatisch ab einem Tempo) wieder entfernt, „stört nur“. Dauernde Effekte beim normalen Fliegen nicht ungefragt einbauen; Pulsive Boost und FE-15 Elytra hat Luca am selben Tag auch verworfen.
