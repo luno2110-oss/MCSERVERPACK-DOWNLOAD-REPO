@@ -169,10 +169,7 @@ public final class ProgressScreens {
                 Sfx.play(plugin, pl, err == null ? Sfx.Kind.SUCCESS : Sfx.Kind.ERROR);
                 Msg.send(pl, err == null ? "<green>" + kit.name() + " abgeholt!" : "<red>" + err);
                 kits(pl, page);
-            }, pl -> {
-                de.kuby.kubyplugins.ui.UiDialog.close(pl);
-                new KitPreviewMenu(plugin, kit.id()).open(pl);
-            }));
+            }, pl -> KitPreviewScreen.open(plugin, pl, kit.id())));
         }
         Consumer<Player> edit = p.hasPermission("kuby.admin") ? pl -> {
             de.kuby.kubyplugins.ui.UiDialog.close(pl);

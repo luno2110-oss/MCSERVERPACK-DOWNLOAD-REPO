@@ -438,6 +438,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Teleport-Wartezeit und Effekte** (21.12., Luca: „3 Sekunden interaktiv ablaufen hören mit Zahnrad-Klacken …
+  jeder Teleport-Effekt eigene Dichte, Menge, Form und Animation“): `Teleports.delayed` tickt jetzt jeden Tick
+  (Klacken immer schneller, Leiste in der Aktionsleiste, Bewegen/Kampf bricht sofort ab, am Ende Dur-Akkord);
+  `TeleportEffectService` mit 7 Formen (Ring, Doppel-Helix, Blitzschlag, Drachen-Wellen, Seelen-Sog, Funkelkugel,
+  Münzring) je nach Effekt-Partikel. Fenster `TeleportEffectScreen` mit Vorschau; `KitPreviewScreen` für Kits.
 - [x] **Markt: einfacher anbieten** (21.12., Luca: „44 Diamanten … Item reinlegen … Preis per Text UI“): Fenster
   „Im Markt anbieten“ (`gui/MarketListMenu.java`, auch `/markt anbieten` und `/markt sell` ohne Preis): Items
   reinlegen (eine Sorte, max. ein Stapel), Weiter, Preis für alles eintippen. Items warten sicher beim Server, bei

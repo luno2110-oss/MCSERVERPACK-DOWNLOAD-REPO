@@ -13,6 +13,23 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21g"
+    datum: "21.12.2026"
+    titel: "Teleport-Effekte und Kit-Vorschau"
+    abschnitte:
+      - name: "Teleport"
+        farbe: lila
+        punkte:
+          - "Die Wartezeit klackt wie ein Zahnrad"
+          - "Am Ende ein heller Ton, dann der Sprung"
+          - "Partikel fliegen in der Wartezeit um dich"
+          - "Jeder Effekt hat eigene Form und Animation"
+          - "Bewegen bricht sofort hörbar ab"
+      - name: "Fenster"
+        farbe: blau
+        punkte:
+          - "Teleport-Effekte mit Vorschau-Knopf"
+          - "Kit-Vorschau mit Anzahl und Verzauberungen"
   - id: "2026-12-21f"
     datum: "21.12.2026"
     titel: "Markt, Abholbox und Wochen-Meta"

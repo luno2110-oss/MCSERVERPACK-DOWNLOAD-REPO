@@ -64,7 +64,12 @@ public final class CosmeticsScreen {
     }
 
     private final KubyPlugins plugin;
-    private final Map<UUID, String> armed = new HashMap<>();
+    /** Erster Klick auf „Kaufen“ (zweiter kauft); gemeinsam mit dem Teleport-Effekt-Fenster. */
+    private static final Map<UUID, String> armed = new java.util.concurrent.ConcurrentHashMap<>();
+
+    static String armedOf(UUID id) {
+        return armed.get(id);
+    }
 
     public CosmeticsScreen(KubyPlugins plugin) {
         this.plugin = plugin;
@@ -85,7 +90,7 @@ public final class CosmeticsScreen {
         }
     }
 
-    private static String price(Item it) {
+    static String price(Item it) {
         if (it.currency() == Currency.CRATE) return "nur aus Kisten";
         if (it.currency() == Currency.EVENT) return "nur im Event-Shop";
         if (it.currency() == Currency.CASINO) return "nur im Chip-Shop";
@@ -133,6 +138,10 @@ public final class CosmeticsScreen {
             public Consumer<Player> tab(String kind) {
                 return pl -> {
                     armed.remove(pl.getUniqueId());
+                    if ("TELEPORT".equals(kind)) {
+                        TeleportEffectScreen.open(plugin, pl);   // eigenes Fenster mit Formen und Vorschau
+                        return;
+                    }
                     show(pl, kind, 0);
                 };
             }
@@ -157,7 +166,7 @@ public final class CosmeticsScreen {
         }), HEIGHT);
     }
 
-    private void handle(Player p, String id) {
+    void handle(Player p, String id) {
         UUID me = p.getUniqueId();
         CosmeticService cs = plugin.cosmetics();
         Item it = cs.find(id);

@@ -28,23 +28,66 @@ public final class Teleports {
             Msg.send(player, "<red>Im Duell kannst du nicht teleportieren.");
             return;
         }
-        int delay = plugin.getConfig().getInt("homes.teleport-delay-seconds", 3);
+        int delay = Math.max(0, plugin.getConfig().getInt("homes.teleport-delay-seconds", 3));
         Location start = player.getLocation();
-        Msg.send(player, "<gray>Teleport zu <white>" + label + " <gray>in <white>" + delay
-                + "s<gray>, bleib stehen...");
-
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
-            if (!player.isOnline()) return;
-            if (plugin.pvp().inCombat(player.getUniqueId()) || plugin.pvp().isDueling(player.getUniqueId())) {
+        int total = delay * 20;
+        // Wartezeit hörbar und sichtbar (Luca 21.12.): Zahnrad-Klacken, Partikel in der Form des Effekts, Leiste
+        java.util.UUID id = player.getUniqueId();
+        Integer old = RUNNING.remove(id);
+        if (old != null) Bukkit.getScheduler().cancelTask(old);
+        int[] tick = {0};
+        int task = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            Integer me = RUNNING.get(id);
+            if (!player.isOnline()) {
+                stop(id, me);
+                return;
+            }
+            if (plugin.pvp().inCombat(id) || plugin.pvp().isDueling(id)) {
+                stop(id, me);
+                plugin.teleportFx().cancelSound(player);
+                player.sendActionBar(Msg.parse("<red>Teleport abgebrochen: Kampf"));
                 Msg.send(player, "<red>Teleport abgebrochen, du bist in einen Kampf geraten.");
                 return;
             }
             Location now = player.getLocation();
-            boolean moved = start.getWorld() != now.getWorld() || start.distanceSquared(now) > 0.25;
-            if (moved) {
-                Msg.send(player, "<red>Teleport abgebrochen, du hast dich bewegt.");
+            if (start.getWorld() != now.getWorld() || start.distanceSquared(now) > 0.25) {
+                stop(id, me);
+                plugin.teleportFx().cancelSound(player);
+                player.sendActionBar(Msg.parse("<red>Teleport abgebrochen: du hast dich bewegt"));
                 return;
             }
+            int t = tick[0]++;
+            if (t < total) {
+                plugin.teleportFx().charge(player, start, t, total);
+                if (t % 2 == 0) player.sendActionBar(Msg.parse(bar(label, t, total)));
+                return;
+            }
+            stop(id, me);
+            plugin.teleportFx().chime(player);
+            finish(plugin, player, where);
+        }, 0L, 1L).getTaskId();
+        RUNNING.put(id, task);
+    }
+
+    /** Laufende Wartezeiten je Spieler (ein neuer Teleport ersetzt den alten). */
+    private static final java.util.Map<java.util.UUID, Integer> RUNNING = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static void stop(java.util.UUID id, Integer task) {
+        if (task == null) return;
+        RUNNING.remove(id, task);
+        Bukkit.getScheduler().cancelTask(task);
+    }
+
+    /** „Teleport zu Home  ■■■■■□□□□□  1,4 s“ */
+    private static String bar(String label, int t, int total) {
+        int n = 12, full = (int) Math.round(n * t / (double) total);
+        String left = String.format(java.util.Locale.GERMANY, "%.1f", (total - t) / 20.0);
+        return "<gray>Teleport zu <white>" + Msg.escape(label) + "  <#7FE6E0>" + "■".repeat(full) + "<dark_gray>"
+                + "■".repeat(n - full) + "  <white>" + left + " s <dark_gray>· bleib stehen";
+    }
+
+    private static void finish(KubyPlugins plugin, Player player, java.util.function.Supplier<Location> where) {
+        {
             Location target = where.get();
             if (target == null) return;
             if (plugin.modes().crossesMode(player.getUniqueId(), target.getWorld())) {
@@ -59,9 +102,9 @@ public final class Teleports {
                 }
                 plugin.teleportFx().play(player, before);
                 plugin.teleportFx().play(player, target);
-                Msg.send(player, "<green>Teleportiert!");
+                player.sendActionBar(Msg.parse("<green>Teleportiert!"));
             });
-        }, delay * 20L);
+        }
     }
 
     /**

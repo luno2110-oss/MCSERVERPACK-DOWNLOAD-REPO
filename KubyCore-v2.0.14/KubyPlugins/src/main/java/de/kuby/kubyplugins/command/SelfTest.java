@@ -323,6 +323,8 @@ final class SelfTest {
             de.kuby.kubyplugins.gui.KristalTradeScreen.samples(canvas);
             de.kuby.kubyplugins.gui.SellMultiScreen.samples(canvas);
             de.kuby.kubyplugins.gui.AbholboxScreen.samples(canvas);
+            de.kuby.kubyplugins.gui.TeleportEffectScreen.samples(canvas);
+            de.kuby.kubyplugins.gui.KitPreviewScreen.samples(canvas);
             de.kuby.kubyplugins.gui.TechnoScreen.samples(canvas);
             de.kuby.kubyplugins.beta.BugScreen.samples(canvas);
             de.kuby.kubyplugins.gui.ExtraScreens.metaSamples(canvas);

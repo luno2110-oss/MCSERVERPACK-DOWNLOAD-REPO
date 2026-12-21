@@ -3,6 +3,7 @@ Zurück: [[🏠 Start]]
 
 ## Cosmetics
 - `/cosmetics`: Dialog mit Reitern Hüte, Trails, Teleport, im SMP Kill-Effekte; „Haustiere ›“. Daten je Modus.
+- Teleport-Effekte (21.12.2026): Form folgt aus dem Partikel (`TeleportEffectService.Style`: PORTAL Doppel-Helix, FLASH Blitzschlag, DRAGON_BREATH Drachen-Wellen, SOUL Seelen-Sog, GLOW Funkelkugel, ELECTRIC_SPARK Münzring, ohne Effekt steigender Ring). Wartezeit mit Zahnrad-Klacken und Dur-Akkord (`Teleports.delayed`). Reiter „Teleport“ öffnet `TeleportEffectScreen` mit Vorschau.
 - config `cosmetics` (Format `id;TYP;modell;Name;SELTENHEIT;WÄHRUNG;Preis;…`): **45 Hüte, 27 Trails, 10 Teleport-
   Effekte, 8 Kill-Effekte**. Preise Juwelen 30 (Common) / 60 (Rare) / 100 (Epic), manche nur aus Kisten (CRATE),
   Beta-Abzeichen Währung BETA. Dazu `cosmetics-casino`, `cosmetics-modes`.

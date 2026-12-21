@@ -58,7 +58,7 @@ public final class CosmeticsMenu extends GuiMenu {
         String killName = nameOf(plugin.cosmetics().activeId(id, "KILL"));
         set(47, Items.make(Material.ENDER_PEARL, "<light_purple>Teleport-Effekte", List.of(
                 "<gray>Effekte für jeden Teleport")),
-                e -> new TeleportEffectMenu(plugin).open(p));
+                e -> TeleportEffectScreen.open(plugin, p));
         set(49, Items.make(Material.BOOK, "<gold>Aktiv", List.of(
                 "<gray>Spur: <white>" + trailName,
                 "<gray>Kill-Effekt: <white>" + killName)), null);
