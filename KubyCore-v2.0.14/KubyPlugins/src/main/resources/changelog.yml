@@ -31,6 +31,8 @@ versionen:
         punkte:
           - "/boss fe15 <Spieler> · /boss fe15 info"
           - "Kisten-Gewichte jetzt auch mit Komma"
+          - "Kadmin: Custom Waffen ansehen und geben"
+          - "/waffe menu · Empfänger frei wählbar"
   - id: "2026-12-21o"
     datum: "21.12.2026"
     titel: "Pulsive Boost für die Elytra"

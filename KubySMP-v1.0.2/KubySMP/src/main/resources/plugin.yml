@@ -32,5 +32,5 @@ commands:
     usage: "/boss [menu|versammlung|beitreten <Spieler>] · /boss herobrine [start|stop|arena|tp|stalker|give|reset|verlassen]"
   waffe:
     description: "Legendäre Waffen im SMP: wer trägt die Drachenklinge, Ausgabe für Admins"
-    usage: "/waffe [gib <drachenklinge|hammer|kraftschwert> [Spieler]]"
+    usage: "/waffe [menu | gib <drachenklinge|hammer|kraftschwert|enderschwert> [Spieler]]"
     aliases: [waffen, artefakt]

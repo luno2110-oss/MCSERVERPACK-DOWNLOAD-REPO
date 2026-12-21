@@ -438,6 +438,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Kadmin: Custom Waffen** (21.12., Luca): Kachel „Custom Waffen“ unter Verwaltung und `/waffe menu`. Listet alle
+  eigenen Waffen und Teile (4 legendäre, Herobrines Streitkolben, Seelenbogen I–III, Seelenpfeile, Heiliges Schwert,
+  FE-15, Heronite-Raketen, Flares- und Pulsiv-Buch, Orb, Hero Ingots) mit „Mir geben“. Oben „Für: …“ wählt einen
+  anderen Spieler als Empfänger, „Wer hat was?“ zeigt Drachenklingen-Träger und FE-15-Liste. Die 4 legendären fragen
+  nach (altes Stück wird wirkungslos), der Rest sind Test-Stücke, die nicht mitzählen. `gui/WaffenMenu.java`.
 - [x] **FE-15 Elytra** (21.12., Luca): Elytra mit Flares **und** Pulsive Boost, 22 Flares, 5 Heronite-Raketen (wer sie
   dabei hat), gleiche Abklingzeiten. Nur 5 auf dem Server (Zähler und Liste in `plugins/KubySMP/fe15.yml`, zählt auch
   verlorene). Legendäre Kiste: Gewicht 0.1 (etwa 1 zu 2000, Kisten-Gewichte dürfen jetzt Kommazahlen sein); sind alle 5

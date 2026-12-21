@@ -20,6 +20,9 @@ import java.util.Locale;
  */
 public final class WaffeCommand implements TabExecutor {
 
+    /** Kadmin-Menü „Custom Waffen“ (wird in KubySMP gesetzt). */
+    public static java.util.function.Consumer<Player> menu;
+
     private final Waffen waffen;
     private final WaffenListener listener;
 
@@ -33,6 +36,14 @@ public final class WaffeCommand implements TabExecutor {
         if (args.length == 0 || args[0].equalsIgnoreCase("info")) {
             Msg.send(s, "<#E01E2E><b>LEGENDÄRE WAFFEN</b> <dark_gray>▶ <gray>" + listener.info());
             Msg.send(s, "<gray>Drachenklinge, Götterhammer und Kraftschwert gibt es je nur einmal auf dem Server (nur SMP).");
+            return true;
+        }
+        if (args[0].equalsIgnoreCase("menu") || args[0].equalsIgnoreCase("menü")) {
+            if (!s.hasPermission("kuby.admin") || !(s instanceof Player p) || menu == null) {
+                Msg.send(s, "<red>Nur Admins im Spiel.");
+                return true;
+            }
+            menu.accept(p);
             return true;
         }
         if (args[0].equalsIgnoreCase("test")) {
@@ -77,7 +88,7 @@ public final class WaffeCommand implements TabExecutor {
         List<String> out = new ArrayList<>();
         String a = args[args.length - 1].toLowerCase(Locale.ROOT);
         if (args.length == 1) {
-            for (String x : List.of("info", "gib", "test")) if (x.startsWith(a)) out.add(x);
+            for (String x : List.of("info", "gib", "test", "menu")) if (x.startsWith(a)) out.add(x);
         } else if (args.length == 2 && args[0].equalsIgnoreCase("test")) {
             for (String x : List.of("lastpunish", "lichtstrahl", "rotstrahl", "ult", "reset")) if (x.startsWith(a)) out.add(x);
         } else if (args.length == 2 && s.hasPermission("kuby.admin")) {

@@ -188,6 +188,11 @@ public final class KubySMP extends JavaPlugin {
                 p -> new de.kuby.kubysmp.gui.SmpAdminScreens(core).tournament(p)));
         core.registerAdminButton(new KubyPlugins.AdminButton(23, Material.BOW, "Seelenbogen", "Tempo, Schaden, Reichweite, Winkel",
                 p -> new de.kuby.kubysmp.gui.SmpAdminScreens(core).seelenbogen(p)));
+        // Custom Waffen ansehen und geben (Luca 21.12.2026), auch /waffe menu
+        de.kuby.kubysmp.gui.WaffenMenu waffenMenu = new de.kuby.kubysmp.gui.WaffenMenu(core, waffen, bossArena.hero());
+        de.kuby.kubysmp.command.WaffeCommand.menu = waffenMenu::open;
+        core.registerAdminButton(new KubyPlugins.AdminButton(43, Material.NETHERITE_SWORD, "Custom Waffen", "Alle eigenen Waffen ansehen und geben",
+                waffenMenu::open));
 
         getLogger().info("KubySMP aktiv.");
     }
