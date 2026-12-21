@@ -133,6 +133,13 @@ public final class BossStats {
         return sek <= 0 ? "–" : (sek / 60) + ":" + String.format("%02d", sek % 60);
     }
 
+    /** Statistik löschen (Siege, Bestzeiten, Versuche, Rage); id null = alle Spieler. Admin-Reset. */
+    public void zuruecksetzen(UUID id) {
+        if (id == null) y.set("spieler", null);
+        else y.set("spieler." + id, null);
+        speichern();
+    }
+
     private void speichern() {
         try {
             y.save(datei);

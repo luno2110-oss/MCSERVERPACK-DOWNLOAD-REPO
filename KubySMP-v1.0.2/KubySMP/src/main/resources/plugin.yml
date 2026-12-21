@@ -29,7 +29,7 @@ commands:
     usage: "/versichern [liste]"
   boss:
     description: "Herobrine-Bosskampf: Altar im SMP, Admin-Steuerung, Arena verlassen"
-    usage: "/boss [menu|versammlung|beitreten <Spieler>] · /boss herobrine [start|stop|arena|tp|stalker|give|verlassen]"
+    usage: "/boss [menu|versammlung|beitreten <Spieler>] · /boss herobrine [start|stop|arena|tp|stalker|give|reset|verlassen]"
   waffe:
     description: "Legendäre Waffen im SMP: wer trägt die Drachenklinge, Ausgabe für Admins"
     usage: "/waffe [gib <drachenklinge|hammer|kraftschwert> [Spieler]]"

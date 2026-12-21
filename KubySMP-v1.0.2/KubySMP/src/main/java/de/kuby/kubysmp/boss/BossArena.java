@@ -369,6 +369,46 @@ public final class BossArena {
         }
     }
 
+    /**
+     * Admin-Reset (Luca 21.12.2026: „Status vom Boss-System zurücksetzen, damit der Götterhammer wieder für den nächsten
+     * Spieler verfügbar ist, und allgemein Stats und Fortschritt“). Einmalige Beute: hammer, enderschwert. Listen je
+     * Spieler: besiegt (Altar-Freigabe, Stalker), streitkolben; id null = alle. Gibt eine kurze Meldung zurück.
+     */
+    public String zuruecksetzen(String was, UUID id) {
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(stateFile);
+        String out;
+        switch (was) {
+            case "hammer" -> {
+                y.set("erster-sieg", null);
+                y.set("erster-sieger", null);
+                out = "Götterhammer ist wieder Beute beim nächsten Sieg";
+            }
+            case "enderschwert" -> {
+                y.set("enderschwert", null);
+                y.set("enderschwert-sieger", null);
+                out = "Enderschwert ist wieder Beute beim nächsten Rage-Sieg";
+            }
+            case "besiegt", "streitkolben" -> {
+                if (id == null) y.set(was, null);
+                else {
+                    List<String> l = new ArrayList<>(y.getStringList(was));
+                    l.remove(id.toString());
+                    y.set(was, l);
+                }
+                out = (was.equals("besiegt") ? "Altar-Freigabe" : "Streitkolben-Sperre") + " gelöscht";
+            }
+            default -> {
+                return null;
+            }
+        }
+        try {
+            y.save(stateFile);
+        } catch (IOException ex) {
+            return "Fehler beim Speichern: " + ex.getMessage();
+        }
+        return out;
+    }
+
     /** Hat der Spieler schon einmal Herobrines Streitkolben bekommen? Jeder nur einmal (Luca 21.12.2026). */
     public boolean hatStreitkolben(UUID id) {
         return YamlConfiguration.loadConfiguration(stateFile).getStringList("streitkolben").contains(id.toString());

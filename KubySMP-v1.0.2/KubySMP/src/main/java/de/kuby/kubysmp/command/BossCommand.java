@@ -13,6 +13,7 @@ import org.bukkit.entity.Player;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 
 /**
  * /boss herobrine: Herobrine-Bosskampf (Luca 20.12.2026). Spieler starten ihn über den Altar, Admins hier:
@@ -177,6 +178,7 @@ public final class BossCommand implements TabExecutor {
                 arena.core().abholbox().give(p, items.toArray(new org.bukkit.inventory.ItemStack[0]));
                 Msg.send(s, "<green>Hero-Beute (" + was + ") an " + p.getName() + " gegeben. <dark_gray>Bögen zählen nicht zum Limit.");
             }
+            case "reset" -> reset(s, args);
             case "stalker" -> {
                 Player p = args.length > 2 ? Bukkit.getPlayerExact(args[2]) : (s instanceof Player pl ? pl : null);
                 if (p == null) {
@@ -192,10 +194,62 @@ public final class BossCommand implements TabExecutor {
                         "Phase " + k.phaseName() + ", Leben " + (int) k.hp() + "/" + (int) k.maxHp() + ", Kämpfer " + arena.teilnehmer().size()));
                 Msg.send(s, "<gray>Arena-Datei: " + (arena.arenaDatei().isFile() ? "<green>da" : "<red>fehlt") + "<gray>, gesetzt: "
                         + (arena.arenaGesetzt() ? "<green>ja" : "<yellow>nein") + "<gray>, Welt: <white>" + arena.weltName());
-                Msg.send(s, "<gray>/boss (Menü) · /boss herobrine start [leicht|mittel|schwer|unmoeglich] [Spieler…] · stop · arena · tp · stalker <Spieler> [Art] · give <Item|alles> [Anzahl] [Spieler] · verlassen · herausfordern");
+                Msg.send(s, "<gray>/boss (Menü) · /boss herobrine start [leicht|mittel|schwer|unmoeglich] [Spieler…] · stop · arena · tp · stalker <Spieler> [Art] · give <Item|alles> [Anzahl] [Spieler] · reset <was> [Spieler|alle] · verlassen · herausfordern");
             }
         }
         return true;
+    }
+
+    /**
+     * /boss herobrine reset <hammer|enderschwert|besiegt|streitkolben|stats|alles> [Spieler|alle] [bestaetigen]
+     * „alles“ für einen Spieler: besiegt, streitkolben, stats. „alles alle“ dazu Götterhammer und Enderschwert. Alles,
+     * was alle Spieler betrifft, braucht „bestaetigen“ am Ende.
+     */
+    private void reset(CommandSender s, String[] args) {
+        List<String> arten = List.of("hammer", "enderschwert", "besiegt", "streitkolben", "stats", "alles");
+        String was = args.length > 2 ? args[2].toLowerCase(Locale.ROOT) : "";
+        if (!arten.contains(was)) {
+            Msg.send(s, "<gray>/boss herobrine reset <white><hammer|enderschwert|besiegt|streitkolben|stats|alles> [Spieler|alle] [bestaetigen]");
+            Msg.send(s, "<dark_gray>hammer/enderschwert: Beute wieder frei · besiegt: Altar-Freigabe · streitkolben: Sperre · stats: Siege, Zeiten, Versuche");
+            return;
+        }
+        boolean global = was.equals("hammer") || was.equals("enderschwert");
+        String wer = args.length > 3 ? args[3] : global ? "alle" : null;
+        if (wer == null) {
+            Msg.send(s, "<red>Für wen? <gray>/boss herobrine reset " + was + " <Spieler|alle>");
+            return;
+        }
+        UUID id = null;
+        String name = "alle Spieler";
+        if (!wer.equalsIgnoreCase("alle")) {
+            if (global) {
+                Msg.send(s, "<red>" + was + " gibt es nur einmal auf dem Server: <gray>/boss herobrine reset " + was);
+                return;
+            }
+            org.bukkit.OfflinePlayer op = Bukkit.getOfflinePlayerIfCached(wer);
+            if (op == null) {
+                Msg.send(s, "<red>Spieler „" + wer + "“ ist unbekannt.");
+                return;
+            }
+            id = op.getUniqueId();
+            name = op.getName() == null ? wer : op.getName();
+        } else if (!global && !(args.length > 4 && args[4].equalsIgnoreCase("bestaetigen"))) {
+            Msg.send(s, "<yellow>Das betrifft alle Spieler. <gray>Zum Ausführen: <white>/boss herobrine reset " + was + " alle bestaetigen");
+            return;
+        }
+        List<String> done = new ArrayList<>();
+        List<String> teile = was.equals("alles") ? (id == null ? List.of("hammer", "enderschwert", "besiegt", "streitkolben", "stats")
+                : List.of("besiegt", "streitkolben", "stats")) : List.of(was);
+        for (String t : teile) {
+            if (t.equals("stats")) {
+                arena.stats().zuruecksetzen(id);
+                done.add("Statistik gelöscht");
+            } else {
+                done.add(arena.zuruecksetzen(t, id));
+            }
+        }
+        Msg.send(s, "<green>Boss-Reset (" + name + "): <gray>" + String.join(", ", done) + ".");
+        arena.plugin().getLogger().info("[Boss] Reset " + was + " für " + name + " durch " + s.getName());
     }
 
     @Override
@@ -208,7 +262,14 @@ public final class BossCommand implements TabExecutor {
         else if (args.length == 2) {
             out.add("verlassen");
             out.add("herausfordern");
-            if (s.hasPermission("kuby.admin")) out.addAll(List.of("start", "stop", "arena", "tp", "stalker", "give", "info"));
+            if (s.hasPermission("kuby.admin")) out.addAll(List.of("start", "stop", "arena", "tp", "stalker", "give", "info", "reset"));
+        } else if (args.length == 3 && s.hasPermission("kuby.admin") && args[1].equalsIgnoreCase("reset")) {
+            out.addAll(List.of("hammer", "enderschwert", "besiegt", "streitkolben", "stats", "alles"));
+        } else if (args.length == 4 && s.hasPermission("kuby.admin") && args[1].equalsIgnoreCase("reset")) {
+            out.add("alle");
+            for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());
+        } else if (args.length == 5 && s.hasPermission("kuby.admin") && args[1].equalsIgnoreCase("reset")) {
+            out.add("bestaetigen");
         } else if (args.length >= 3 && s.hasPermission("kuby.admin") && args[1].equalsIgnoreCase("start")) {
             out.addAll(List.of("leicht", "mittel", "schwer", "unmoeglich"));
             for (Player p : Bukkit.getOnlinePlayers()) out.add(p.getName());

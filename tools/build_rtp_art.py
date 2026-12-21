@@ -388,11 +388,13 @@ def nether():
             dd = yy - left[x]
             c = '#B8242C' if dd == 0 else '#8A1A22' if dd == 1 else block_tex(x, yy, ['#7A2A2A', '#8A3230', '#62201F', '#9A3A34'], 4, 2)
             px[x, yy] = hx(c)
-    stamp(img, 6, 17, ["..wwwwwww..", ".wWWWWWWWw.", "wWWlWWWWWWw", "wWWWWWWlWWw", "wwwwwwwwwww", ".w.w.ss.w.w",
-                        "......ss...", ".....sS....", ".....sS....", ".....ss....", ".....sS....", ".....ss....",
-                        ".....sS...."],
+    # Karmesinpilz steht auf der Klippe: Stamm endet im Nylium (Luca 21.12.: „sitzt falsch“)
+    cap = ["..wwwwwww..", ".wWWWWWWWw.", "wWWlWWWWWWw", "wWWWWWWlWWw", "wwwwwwwwwww", ".w.w.ss.w.w"]
+    stem_x, ground_y = 6 + 5, left[6 + 5]
+    top = ground_y - len(cap) - 8
+    stamp(img, 6, top, cap + [".....s" + ("S" if i % 2 else "s") + "...." for i in range(8)],
           {'w': '#8A1418', 'W': '#B01E24', 'l': '#FFB870', 's': '#7A2A44', 'S': '#9A3A5A'})
-    stamp(img, 24, 40, [".r.", "rRr", ".s."], {'r': '#8A1418', 'R': '#C02A30', 's': '#7A2A44'})
+    stamp(img, 24, left[25] - 3, [".r.", "rRr", ".s."], {'r': '#8A1418', 'R': '#C02A30', 's': '#7A2A44'})
     cols = {hx(c)[:3] for c in ('#8A1418', '#B01E24', '#FFB870', '#7A2A44', '#9A3A5A', '#C02A30')}
     outline(img, lambda x, y: px[x, y][:3] in cols, '#1A0406')
     for x, y, big in ((34, 44, False), (52, 40, True), (64, 47, False), (82, 42, False), (46, 22, False)):
