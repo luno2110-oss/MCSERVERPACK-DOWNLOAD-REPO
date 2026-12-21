@@ -44,6 +44,9 @@ public final class PulsivBoost implements Listener {
     public static final NamespacedKey KEY_PULSIV = new NamespacedKey("kubysmp", "pulsiv");
     public static final NamespacedKey KEY_PULSIV_BUCH = new NamespacedKey("kubysmp", "pulsiv_buch");
     public static final NamespacedKey KEY_RAKETE = new NamespacedKey("kubysmp", "heronite_rakete");
+    /** FE-15 Elytra (Luca 21.12.2026): Flares und Pulsive Boost zusammen, 22 Flares, 5 Raketen, nur 5 auf dem Server. */
+    public static final NamespacedKey KEY_FE15 = new NamespacedKey("kubysmp", "fe15");
+    public static final int FE15_MAX = 5, FE15_FLARES = 22, FE15_RAKETEN = 5;
     static final String CFG_CD = "pulsiv.cooldown-sekunden", CFG_MAX = "pulsiv.max-raketen", CFG_STAERKE = "pulsiv.staerke";
 
     private static final MiniMessage MM = MiniMessage.miniMessage();
@@ -78,6 +81,13 @@ public final class PulsivBoost implements Listener {
 
     private int maxRaketen() {
         return (int) Math.max(1, Math.min(64, core.getConfig().getLong(CFG_MAX, 3)));
+    }
+
+    /** 3 Raketen, wer eine FE-15 Elytra dabei hat (angezogen oder im Inventar): 5. */
+    private int maxRaketen(Player p) {
+        if (istFe15(p.getInventory().getChestplate())) return Math.max(maxRaketen(), FE15_RAKETEN);
+        for (ItemStack it : p.getInventory().getContents()) if (istFe15(it)) return Math.max(maxRaketen(), FE15_RAKETEN);
+        return maxRaketen();
     }
 
     /** Stoß in Blöcken pro Sekunde geteilt durch 20 (34 = 68 Blöcke/s Anfangstempo). */
@@ -129,6 +139,57 @@ public final class PulsivBoost implements Listener {
     public static boolean hatPulsiv(ItemStack it) {
         return it != null && it.getType() == Material.ELYTRA && it.hasItemMeta()
                 && it.getItemMeta().getPersistentDataContainer().has(KEY_PULSIV, PersistentDataType.BYTE);
+    }
+
+    public static boolean istFe15(ItemStack it) {
+        return it != null && it.getType() == Material.ELYTRA && it.hasItemMeta()
+                && it.getItemMeta().getPersistentDataContainer().has(KEY_FE15, PersistentDataType.STRING);
+    }
+
+    // ---------- FE-15 Elytra (nur 5 auf dem Server) ----------
+
+    /** Die FE-15 Elytra mit Seriennummer (1 bis 5; 0 = Admin-Test, zählt nicht). */
+    public static ItemStack fe15(int nr) {
+        ItemStack it = new ItemStack(Material.ELYTRA);
+        ItemMeta m = it.getItemMeta();
+        m.displayName(MM.deserialize("<!i><gradient:#FF3B3B:#FFB02E><b>FE-15 Elytra</b></gradient>"));
+        m.lore(List.of(MM.deserialize("<!i><#FFB02E>Flares <dark_gray>· <gray>22 Stück"),
+                MM.deserialize("<!i><#8A6BFF>Pulsive Boost <dark_gray>· <gray>5 Heronite-Raketen"),
+                MM.deserialize("<!i><gray>Beides zusammen, nur auf dieser Elytra."),
+                MM.deserialize(nr > 0 ? "<!i><dark_gray>Nr. " + nr + " von " + FE15_MAX + " auf dem Server" : "<!i><dark_gray>Test-Exemplar")));
+        m.setEnchantmentGlintOverride(true);
+        m.addEnchant(org.bukkit.enchantments.Enchantment.UNBREAKING, 3, true);
+        m.addItemFlags(org.bukkit.inventory.ItemFlag.HIDE_ENCHANTS);
+        m.getPersistentDataContainer().set(SeelenBogen.KEY_FLARES, PersistentDataType.BYTE, (byte) 1);
+        m.getPersistentDataContainer().set(KEY_PULSIV, PersistentDataType.BYTE, (byte) 1);
+        m.getPersistentDataContainer().set(KEY_FE15, PersistentDataType.STRING, nr + ":" + UUID.randomUUID());
+        it.setItemMeta(m);
+        return it;
+    }
+
+    /** Wie viele FE-15 sind schon ausgegeben? */
+    public static int fe15Ausgegeben(JavaPlugin plugin) {
+        return org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.File(plugin.getDataFolder(), "fe15.yml")).getInt("ausgegeben", 0);
+    }
+
+    /**
+     * Neue FE-15 ausgeben (Kiste, später zweiter End-Boss), wenn noch eine der 5 frei ist; sonst null. Wird gezählt und mit
+     * Spieler und Grund in fe15.yml notiert, auch wenn eine verloren geht.
+     */
+    public static synchronized ItemStack neueFe15(JavaPlugin plugin, String spieler, String grund) {
+        java.io.File f = new java.io.File(plugin.getDataFolder(), "fe15.yml");
+        org.bukkit.configuration.file.YamlConfiguration y = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(f);
+        int n = y.getInt("ausgegeben", 0);
+        if (n >= FE15_MAX) return null;
+        y.set("ausgegeben", n + 1);
+        y.set("liste." + (n + 1), spieler + " · " + grund + " · " + java.time.LocalDate.now());
+        try {
+            y.save(f);
+        } catch (java.io.IOException e) {
+            return null;
+        }
+        plugin.getLogger().info("[FE-15] Elytra " + (n + 1) + "/" + FE15_MAX + " an " + spieler + " (" + grund + ")");
+        return fe15(n + 1);
     }
 
     // ---------- Buch auf die Elytra ----------
@@ -233,7 +294,7 @@ public final class PulsivBoost implements Listener {
     @EventHandler(ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent e) {
         if (!(e.getEntity() instanceof Player p) || !istRakete(e.getItem().getItemStack())) return;
-        int frei = maxRaketen() - anzahl(p);
+        int frei = maxRaketen(p) - anzahl(p);
         ItemStack stack = e.getItem().getItemStack();
         if (frei <= 0) {
             e.setCancelled(true);
@@ -249,7 +310,7 @@ public final class PulsivBoost implements Listener {
     }
 
     private void kappen(Player p) {
-        int zuviel = anzahl(p) - maxRaketen();
+        int zuviel = anzahl(p) - maxRaketen(p);
         if (zuviel <= 0) return;
         int weg = zuviel;
         ItemStack[] inv = p.getInventory().getContents();
@@ -269,7 +330,7 @@ public final class PulsivBoost implements Listener {
         }
         int gedroppt = weg - zuviel;
         if (gedroppt > 0) p.getWorld().dropItemNaturally(p.getLocation(), rakete(gedroppt));
-        p.sendActionBar(MM.deserialize("<gray>Du kannst höchstens <white>" + maxRaketen() + "</white> Heronite-Raketen tragen."));
+        p.sendActionBar(MM.deserialize("<gray>Du kannst höchstens <white>" + maxRaketen(p) + "</white> Heronite-Raketen tragen."));
     }
 
     @EventHandler

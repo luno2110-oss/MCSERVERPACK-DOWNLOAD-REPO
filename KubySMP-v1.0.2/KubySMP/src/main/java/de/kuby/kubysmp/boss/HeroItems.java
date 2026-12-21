@@ -164,13 +164,14 @@ public final class HeroItems implements Listener {
             case "flares" -> SeelenBogen.flaresBuch();
             case "pulsiv" -> PulsivBoost.pulsivBuch();
             case "rakete" -> PulsivBoost.rakete(1);
+            case "fe15" -> PulsivBoost.fe15(0);
             default -> null;
         };
-        if (it != null && !name.startsWith("bogen") && !name.equals("streitkolben")) it.setAmount(Math.max(1, Math.min(64, n)));
+        if (it != null && !name.startsWith("bogen") && !name.equals("streitkolben") && !name.equals("fe15")) it.setAmount(Math.max(1, Math.min(64, n)));
         return it;
     }
 
-    public static final List<String> TEST_ITEMS = List.of("alles", "ingot", "orb", "stab", "vorlage", "pfeil", "bogen1", "bogen2", "bogen3", "streitkolben", "flares", "pulsiv", "rakete");
+    public static final List<String> TEST_ITEMS = List.of("alles", "ingot", "orb", "stab", "vorlage", "pfeil", "bogen1", "bogen2", "bogen3", "streitkolben", "flares", "pulsiv", "rakete", "fe15");
 
     ItemStack bogen(int stufe, String bid) {
         String name = switch (stufe) {

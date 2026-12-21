@@ -79,6 +79,45 @@ public final class BossCommand implements TabExecutor {
             if (!s.equals(ziel)) Msg.send(s, "<green>" + (pulsiv ? "Pulsive-Boost" : "Flares") + "-Buch an " + ziel.getName() + " gegeben.");
             return true;
         }
+        // /boss fe15 <Spieler> [grund]: eine der 5 FE-15 Elytren (Legendäre Kiste, später zweiter End-Boss); ausverkauft =
+        // Ersatz: beide Verzauberungsbücher. /boss fe15 info: wer hat welche
+        if (args.length >= 1 && args[0].equalsIgnoreCase("fe15")) {
+            if (s instanceof Player pl && !pl.hasPermission("kuby.admin")) {
+                Msg.send(s, "<red>Keine Berechtigung.");
+                return true;
+            }
+            org.bukkit.plugin.java.JavaPlugin smp = org.bukkit.plugin.java.JavaPlugin.getProvidingPlugin(getClass());
+            if (args.length > 1 && args[1].equalsIgnoreCase("info")) {
+                org.bukkit.configuration.file.YamlConfiguration y = org.bukkit.configuration.file.YamlConfiguration
+                        .loadConfiguration(new java.io.File(smp.getDataFolder(), "fe15.yml"));
+                Msg.send(s, "<gradient:#FF3B3B:#FFB02E><b>FE-15</b></gradient> <gray>ausgegeben: <white>" + y.getInt("ausgegeben", 0) + "/"
+                        + de.kuby.kubysmp.boss.PulsivBoost.FE15_MAX);
+                org.bukkit.configuration.ConfigurationSection l = y.getConfigurationSection("liste");
+                if (l != null) for (String k : l.getKeys(false)) Msg.send(s, "<dark_gray>Nr. " + k + " <gray>" + Msg.escape(l.getString(k, "")));
+                return true;
+            }
+            Player ziel = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : (s instanceof Player pl ? pl : null);
+            if (ziel == null) {
+                Msg.send(s, "<gray>/boss fe15 <Spieler> [Grund] <dark_gray>· <gray>/boss fe15 info");
+                return true;
+            }
+            String grund = args.length > 2 ? String.join(" ", java.util.Arrays.copyOfRange(args, 2, args.length)) : (s instanceof Player ? "Admin " + s.getName() : "Kiste");
+            org.bukkit.inventory.ItemStack fe = de.kuby.kubysmp.boss.PulsivBoost.neueFe15(smp, ziel.getName(), grund);
+            if (fe == null) {
+                arena.core().abholbox().give(ziel, de.kuby.kubysmp.boss.SeelenBogen.flaresBuch());
+                arena.core().abholbox().give(ziel, de.kuby.kubysmp.boss.PulsivBoost.pulsivBuch());
+                Msg.send(ziel, "<gray>Alle 5 <gradient:#FF3B3B:#FFB02E><b>FE-15 Elytren</b></gradient> <gray>sind schon vergeben. Als Ersatz bekommst du die Bücher <#FFB02E>Flares</#FFB02E> und <#8A6BFF>Pulsive Boost</#8A6BFF>.");
+                if (!s.equals(ziel)) Msg.send(s, "<yellow>FE-15 ausverkauft, " + ziel.getName() + " bekam die beiden Bücher.");
+                return true;
+            }
+            arena.core().abholbox().give(ziel, fe);
+            int nr = de.kuby.kubysmp.boss.PulsivBoost.fe15Ausgegeben(smp);
+            Bukkit.broadcast(net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().deserialize("<gradient:#FF3B3B:#FFB02E><b>FE-15 ELYTRA!</b></gradient> <white>"
+                    + Msg.escape(ziel.getName()) + " <gray>hat die <white>Nr. " + nr + "</white> von " + de.kuby.kubysmp.boss.PulsivBoost.FE15_MAX + " bekommen!"));
+            for (Player o : Bukkit.getOnlinePlayers()) o.playSound(o.getLocation(), org.bukkit.Sound.UI_TOAST_CHALLENGE_COMPLETE, 1f, 1.1f);
+            if (!s.equals(ziel)) Msg.send(s, "<green>FE-15 Nr. " + nr + " an " + ziel.getName() + " gegeben.");
+            return true;
+        }
         if (s instanceof Player mp && args.length >= 1 && args[0].equalsIgnoreCase("versammlung")) {
             de.kuby.kubysmp.boss.BossMenu.versammlung(mp, arena, altar);
             return true;
@@ -257,7 +296,7 @@ public final class BossCommand implements TabExecutor {
     @Override
     public List<String> onTabComplete(CommandSender s, Command cmd, String label, String[] args) {
         List<String> out = new ArrayList<>();
-        if (args.length == 1) out.addAll(List.of("herobrine", "menu", "versammlung", "beitreten", "raketentest", "flares", "pulsiv"));
+        if (args.length == 1) out.addAll(List.of("herobrine", "menu", "versammlung", "beitreten", "raketentest", "flares", "pulsiv", "fe15"));
         if (args.length == 2 && args[0].equalsIgnoreCase("raketentest")) out.addAll(List.of("abschiessen", "ziel"));
         else if (args.length == 2 && args[0].equalsIgnoreCase("beitreten"))
             for (de.kuby.kubysmp.boss.Versammlung.Runde r : arena.versammlung().offen()) out.add(r.name());

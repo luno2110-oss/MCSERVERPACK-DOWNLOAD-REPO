@@ -131,7 +131,7 @@ public final class CrateScreens {
             Msg.send(p, "<#F0A050><b>" + Msg.escape(c.name()) + "</b> <dark_gray>▶ <gray>Du hast " + keys + " Schlüssel. Inhalt:");
             for (Reward r : c.rewards()) {
                 Msg.send(p, "<dark_gray>• <" + CrateService.colorOf(c.chance(r)).asHexString() + ">" + Msg.escape(r.name())
-                        + " <dark_gray>" + String.format(Locale.GERMANY, "%.1f", c.chance(r)) + " %");
+                        + " <dark_gray>" + String.format(Locale.GERMANY, c.chance(r) < 1 ? "%.2f" : "%.1f", c.chance(r)) + " %");
             }
             return;
         }

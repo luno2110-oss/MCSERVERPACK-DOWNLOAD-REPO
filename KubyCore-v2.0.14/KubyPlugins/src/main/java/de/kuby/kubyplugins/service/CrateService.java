@@ -53,11 +53,11 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class CrateService implements Listener {
 
     /** Ein Gewinn: Gewicht, Art (coins, tokens, jewels, key, cosmetic, pet, furniture, item, cmd), Wert, Menge, Name. */
-    public record Reward(int weight, String kind, String value, long amount, String name) {}
+    public record Reward(double weight, String kind, String value, long amount, String name) {}
 
     public record Crate(String mode, String id, String name, String key, List<Reward> rewards) {
-        public int total() {
-            int t = 0;
+        public double total() {
+            double t = 0;
             for (Reward r : rewards) t += r.weight();
             return t;
         }
@@ -237,7 +237,8 @@ public final class CrateService implements Listener {
             String[] p = raw.split(";", 3);
             if (p.length < 2) continue;
             try {
-                Reward r = parse(Integer.parseInt(p[0].trim()), p[1].trim(), p.length > 2 ? p[2].trim() : null);
+                // Gewicht darf eine Kommazahl sein (z. B. 0.1 für extrem seltene Gewinne wie die FE-15 Elytra)
+                Reward r = parse(Double.parseDouble(p[0].trim().replace(',', '.')), p[1].trim(), p.length > 2 ? p[2].trim() : null);
                 if (r != null) rewards.add(r);
             } catch (NumberFormatException e) {
                 plugin.getLogger().warning("Ungültiger Kisten-Gewinn: " + raw);
@@ -246,7 +247,7 @@ public final class CrateService implements Listener {
         return new Crate(mode, id, c.getString("name", id), c.getString("key", id).toLowerCase(Locale.ROOT), rewards);
     }
 
-    private Reward parse(int weight, String s, String name) {
+    private Reward parse(double weight, String s, String name) {
         String[] p = s.split(":");
         String kind = p[0].toLowerCase(Locale.ROOT);
         String value = p.length > 1 ? p[1] : "";
@@ -789,7 +790,7 @@ public final class CrateService implements Listener {
     private Reward roll(Crate c) {
         // Währungen, die es im Modus der Kiste nicht gibt (Tokens außerhalb von Survival), werden nicht gezogen (v2.05)
         List<Reward> pool = new ArrayList<>();
-        int total = 0;
+        double total = 0;
         for (Reward w : c.rewards()) {
             if (("tokens".equals(w.kind()) || "xp".equals(w.kind())) && !ModeService.hasCurrency(c.mode(), w.kind())) continue;
             if ("booster".equals(w.kind()) && w.value().startsWith("xp:") && !ModeService.hasCurrency(c.mode(), "xp")) continue;
@@ -797,7 +798,7 @@ public final class CrateService implements Listener {
             total += w.weight();
         }
         if (pool.isEmpty()) pool = c.rewards();
-        int r = ThreadLocalRandom.current().nextInt(Math.max(1, total));
+        double r = ThreadLocalRandom.current().nextDouble() * (total > 0 ? total : 1);
         for (Reward w : pool) {
             r -= w.weight();
             if (r < 0) return w;

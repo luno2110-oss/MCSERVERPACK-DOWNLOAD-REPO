@@ -13,6 +13,24 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21p"
+    datum: "21.12.2026"
+    titel: "FE-15 Elytra"
+    abschnitte:
+      - name: "FE-15 Elytra"
+        farbe: rot
+        punkte:
+          - "Flares und Pulsive Boost zusammen"
+          - "22 Flares und 5 Heronite-Raketen"
+          - "Nur 5 Stück auf dem ganzen Server"
+          - "Extrem selten in der Legendären Kiste"
+          - "Später Belohnung für den 2. End-Boss"
+      - name: "Admin"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/boss fe15 <Spieler> · /boss fe15 info"
+          - "Kisten-Gewichte jetzt auch mit Komma"
   - id: "2026-12-21o"
     datum: "21.12.2026"
     titel: "Pulsive Boost für die Elytra"

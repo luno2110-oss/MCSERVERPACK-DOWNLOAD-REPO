@@ -704,7 +704,7 @@ public final class SeelenBogen implements Listener {
         World w = p.getWorld();
         w.playSound(p.getLocation(), Sound.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.2f, 1.3f);
         w.playSound(p.getLocation(), Sound.ITEM_FIRECHARGE_USE, 0.7f, 1.8f);
-        p.sendActionBar(mm.deserialize("<#FFB02E><b>FLARE</b> <gray>· noch <white>" + vorrat + "</white>/" + FLARES_ANZAHL));
+        p.sendActionBar(mm.deserialize("<#FFB02E><b>FLARE</b> <gray>· noch <white>" + vorrat + "</white>/" + flaresMax(p)));
         // abwechselnd links und rechts nach hinten ausstoßen
         Vector hinten = p.getLocation().getDirection().multiply(-1);
         Vector quer = hinten.clone().crossProduct(new Vector(0, 1, 0));
@@ -741,8 +741,13 @@ public final class SeelenBogen implements Listener {
     /** Aktueller Vorrat; 60 s nach der letzten Flare ist das Magazin wieder voll. */
     private int vorrat(Player p, long jetzt) {
         UUID id = p.getUniqueId();
-        if (flaresCd.getOrDefault(id, 0L) <= jetzt) flaresVorrat.put(id, FLARES_ANZAHL);
-        return flaresVorrat.getOrDefault(id, FLARES_ANZAHL);
+        if (flaresCd.getOrDefault(id, 0L) <= jetzt) flaresVorrat.put(id, flaresMax(p));
+        return flaresVorrat.getOrDefault(id, flaresMax(p));
+    }
+
+    /** 16 Flares, mit der FE-15 Elytra 22 (Luca 21.12.2026). */
+    private static int flaresMax(Player p) {
+        return PulsivBoost.istFe15(p.getInventory().getChestplate()) ? PulsivBoost.FE15_FLARES : FLARES_ANZAHL;
     }
 
     /** Nummer der letzten Flare (jede neue Flare gibt jedem Geschoss einen neuen 7-zu-8-Wurf). */
@@ -766,7 +771,7 @@ public final class SeelenBogen implements Listener {
         int n = vorrat(q, jetzt);
         long rest = flaresCd.getOrDefault(q.getUniqueId(), 0L) - jetzt;
         q.sendActionBar(mm.deserialize(n <= 0 ? "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <gray>Flares leer, " + (rest + 999) / 1000 + " s"
-                : "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <#FFB02E>[F] Flare <gray>(" + n + "/" + FLARES_ANZAHL + ")"));
+                : "<#FF5A5A>⚠ Raketen-Warnung <dark_gray>· <#FFB02E>[F] Flare <gray>(" + n + "/" + flaresMax(q) + ")"));
     }
 
     // ---------- Lock-on wie beim Stinger in GTA 5 (Luca 21.12.2026) ----------

@@ -1874,6 +1874,7 @@ crates:
         - "6;item:ELYTRA:1;Elytren"
         - "5;cmd:boss flares %player%;Verzauberung: Flares (Elytra)"
         - "5;cmd:boss pulsiv %player%;Verzauberung: Pulsive Boost (Elytra)"
+        - "0.1;cmd:boss fe15 %player% Legendäre Kiste;FE-15 Elytra (nur 5 auf dem Server)"
         - "5;cosmetic:k_kill_blitz"
         - "4;item:BEACON:1;Leuchtfeuer"
         - "3;cosmetic:hut_heiligenschein"

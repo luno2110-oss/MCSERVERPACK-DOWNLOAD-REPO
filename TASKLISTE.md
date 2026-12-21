@@ -438,6 +438,13 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **FE-15 Elytra** (21.12., Luca): Elytra mit Flares **und** Pulsive Boost, 22 Flares, 5 Heronite-Raketen (wer sie
+  dabei hat), gleiche Abklingzeiten. Nur 5 auf dem Server (Zähler und Liste in `plugins/KubySMP/fe15.yml`, zählt auch
+  verlorene). Legendäre Kiste: Gewicht 0.1 (etwa 1 zu 2000, Kisten-Gewichte dürfen jetzt Kommazahlen sein); sind alle 5
+  vergeben, gibt es beide Bücher als Ersatz. `/boss fe15 <Spieler> [Grund]`, `/boss fe15 info`, Test-Exemplar
+  `/boss herobrine give fe15` (zählt nicht). Bei jeder echten FE-15 eine Server-Nachricht.
+- [ ] **FE-15 als Belohnung für den zweiten End-Boss**: den Boss gibt es noch nicht; beim Bau `PulsivBoost.neueFe15(...)`
+  bzw. `/boss fe15 <Spieler> End-Boss` aufrufen.
 - [x] **Pulsive Boost** (21.12., Luca): zweite Elytra-Verzauberung neben Flares, nur eine von beiden pro Elytra.
   Im Flug Rechtsklick mit einer **Heronite-Rakete** = ein Überschall-Stoß (Schockwelle wie beim Seelenbogen III,
   68 Blöcke/s Anfangstempo, 3 Ticks gehalten, dann freies Gleiten, kein Dauerantrieb). 1:30 Abklingzeit, höchstens 3
