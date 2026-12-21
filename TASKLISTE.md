@@ -438,6 +438,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
     `tools/icon_db/server_neu/im_pack.png`
 - [~] Test: dickere schwarze Kontur (2 px) an 10 Juwelenshop-Grafiken (`tools/bold_outline.py`, Vorschau gezeigt, nicht im Pack; die Analyse zeigt: die Referenzen haben 1 px, 2 px nur wo Schatten anschließt)
 
+- [x] **Quiz: über 1300 Fragen** (21.12., Spielerwunsch „mindestens 1100“): `quiz_questions.txt` von 241 auf 1342
+  Fragen (Physik 164, Mathe 226, Deutsch 192, Geografie 187, Chemie 196, Minecraft 199, Zufall 178). Die Fragen aus
+  dem Plugin werden jetzt immer geladen (vorher blieb die alte Datei im Server-Ordner liegen), eigene Zeilen im
+  Server-Ordner kommen dazu. Die letzten 300 Fragen werden nicht wiederholt.
+- [x] **Börsen-Fix in main?** Ja: Commit 217ad207 (Cloud-Session) ist in main und im Release enthalten.
 - [x] **Menüs immer noch kaputt** (21.12., Luca mit Screenshots von Boss-Halle und RTP): Ursache waren Kästen in
   Karten auf derselben Ebene (`Z_BOX`); die Karten-Mitte überdeckte sie. Jetzt `Z_BOX + 1`. „Kämpfen“-Knopf hell
   (`GOLD_ON`), RTP-Texte gekürzt. **Überschallknall**: kam nie, weil das Testziel (~30 Blöcke) vor 40 Blöcken/s

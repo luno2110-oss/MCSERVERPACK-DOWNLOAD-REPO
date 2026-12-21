@@ -22,7 +22,9 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Chat-Quiz. Fragen kommen aus quiz_questions.txt im Datenordner (bearbeitbar).
+ * Chat-Quiz. Fragen kommen aus quiz_questions.txt im Plugin (kommt mit jedem Update neu, über 1300 Fragen seit
+ * 21.12.2026) plus eigenen Zeilen in quiz_questions.txt im Datenordner (bearbeitbar, doppelte Fragen zählen einmal).
+ * Die letzten 300 Fragen kommen nicht noch einmal dran.
  * Jede Woche stimmen Spieler über eine Kategorie ab, die Gewinnerkategorie gilt in der nächsten Woche (80 % der Fragen).
  */
 public final class QuizService {
@@ -42,6 +44,8 @@ public final class QuizService {
     private final File questionFile;
     private final File stateFile;
     private final List<Question> questions = new ArrayList<>();
+    private static final int RECENT_MAX = 300;
+    private final java.util.ArrayDeque<String> recent = new java.util.ArrayDeque<>();
     private final Map<UUID, String> votes = new HashMap<>();
     private String activeCategory;
     private String resetKey = "";
@@ -65,8 +69,20 @@ public final class QuizService {
 
     private void loadQuestions() {
         questions.clear();
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        List<String> lines = new ArrayList<>();
+        try (java.io.InputStream in = plugin.getResource("quiz_questions.txt")) {
+            if (in != null) lines.addAll(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines().toList());
+        } catch (IOException e) {
+            plugin.getLogger().warning("quiz_questions.txt im Plugin nicht lesbar: " + e.getMessage());
+        }
         try {
-            for (String line : Files.readAllLines(questionFile.toPath(), StandardCharsets.UTF_8)) {
+            if (questionFile.exists()) lines.addAll(Files.readAllLines(questionFile.toPath(), StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            plugin.getLogger().warning("quiz_questions.txt konnte nicht gelesen werden: " + e.getMessage());
+        }
+        {
+            for (String line : lines) {
                 String t = line.trim();
                 if (t.isEmpty() || t.startsWith("#")) continue;
                 String[] p = t.split("[|]");
@@ -76,15 +92,16 @@ public final class QuizService {
                     for (String a : p[2].split("/")) {
                         if (!a.isBlank()) answers.add(a.trim());
                     }
+                    String key = p[1].trim().toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]", "");
+                    if (!seen.add(key)) continue;
                     questions.add(new Question(p[0].trim().toLowerCase(Locale.ROOT), p[1].trim(),
                             answers, Long.parseLong(p[3].trim())));
                 } catch (NumberFormatException ignored) {
                     plugin.getLogger().warning("Ungültige Quizfrage: " + t);
                 }
             }
-        } catch (IOException e) {
-            plugin.getLogger().warning("quiz_questions.txt konnte nicht gelesen werden: " + e.getMessage());
         }
+        plugin.getLogger().info("Quiz: " + questions.size() + " Fragen geladen");
     }
 
     private synchronized void loadState() {
@@ -235,7 +252,17 @@ public final class QuizService {
             }
             if (!inCat.isEmpty()) pool = inCat;
         }
+        // keine der letzten Fragen wiederholen (bei kleinen Pools höchstens die Hälfte sperren)
+        List<Question> frisch = new ArrayList<>();
+        int sperre = Math.min(RECENT_MAX, pool.size() / 2);
+        java.util.Set<String> gesperrt = new java.util.HashSet<>();
+        int n = 0;
+        for (java.util.Iterator<String> it = recent.descendingIterator(); it.hasNext() && n < sperre; n++) gesperrt.add(it.next());
+        for (Question x : pool) if (!gesperrt.contains(x.text())) frisch.add(x);
+        if (!frisch.isEmpty()) pool = frisch;
         Question q = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
+        recent.addLast(q.text());
+        while (recent.size() > RECENT_MAX) recent.pollFirst();
         stopTicker();
         synchronized (this) {
             startMult = startMultiplier(q);

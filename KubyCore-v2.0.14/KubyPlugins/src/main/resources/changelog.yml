@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-21n"
+    datum: "21.12.2026"
+    titel: "Über 1300 Quizfragen"
+    abschnitte:
+      - name: "Chat-Quiz"
+        farbe: tuerkis
+        punkte:
+          - "1342 Fragen statt 241"
+          - "Alle 7 Kategorien je über 160 Fragen"
+          - "Keine Wiederholung der letzten 300"
   - id: "2026-12-21m"
     datum: "21.12.2026"
     titel: "Menüs repariert"

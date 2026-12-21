@@ -21,6 +21,149 @@ physik|Wer formulierte die Relativitätstheorie?|Einstein|150
 physik|Was misst ein Thermometer?|Temperatur|100
 physik|Welche Kraft zieht Körper zur Erde?|Schwerkraft/Gravitation|150
 physik|Welche Einheit hat die magnetische Flussdichte?|Tesla|300
+physik|Welcher Physiker entdeckte die Röntgenstrahlen?|Röntgen/Roentgen/Wilhelm Conrad Röntgen|250
+physik|Bei wie viel Grad Celsius siedet Wasser auf Meereshöhe?|100|100
+physik|Bei wie viel Grad Celsius gefriert Wasser?|0|100
+physik|Wie nennt man die tiefste mögliche Temperatur?|absoluter Nullpunkt/Nullpunkt|250
+physik|Wie viel Grad Celsius sind 0 Kelvin ungefähr?|-273/-273,15|300
+physik|Welche Einheit hat der Druck?|Pascal|150
+physik|Wie nennt man Bewegungsenergie mit dem Fachwort?|kinetische Energie/kinetisch|200
+physik|Was bündelt eine Sammellinse: Licht oder Schall?|Licht|100
+physik|Welcher Planet ist der Sonne am nächsten?|Merkur|150
+physik|Wie viele Minuten braucht das Sonnenlicht ungefähr bis zur Erde?|8/acht|250
+physik|Welche Einheit hat die elektrische Ladung?|Coulomb|200
+physik|Welche Einheit hat die Kapazität eines Kondensators?|Farad|250
+physik|Welche Einheit hat die Induktivität?|Henry|300
+physik|Welche Einheit hat die Lichtstärke im SI-System?|Candela|300
+physik|Welche Einheit hat die Temperatur im SI-System?|Kelvin|150
+physik|Welche Einheit hat die Stoffmenge im SI-System?|Mol|200
+physik|Welche Einheit hat die Länge im SI-System?|Meter|100
+physik|Wie viele Basiseinheiten hat das SI-System?|7/sieben|250
+physik|Wer stellte die drei Bewegungsgesetze auf?|Newton/Isaac Newton|150
+physik|Wer entwickelte die Relativitätstheorie?|Einstein/Albert Einstein|100
+physik|Welche Formel ist Einsteins berühmteste? (E = ...)|mc²/mc2/m*c²/m*c^2/mc^2|200
+physik|Wer entdeckte das Gesetz der Gravitation am Apfel?|Newton/Isaac Newton|100
+physik|Wer beobachtete als Erster mit dem Fernrohr die Jupitermonde?|Galilei/Galileo/Galileo Galilei|250
+physik|Wer entdeckte die Radioaktivität?|Becquerel/Henri Becquerel|300
+physik|Welche Forscherin bekam zwei Nobelpreise in Physik und Chemie?|Marie Curie/Curie|200
+physik|Wer erfand die Glühbirne in ihrer bekannten Form?|Edison/Thomas Edison|150
+physik|Nach wem ist die Einheit der Frequenz benannt?|Hertz/Heinrich Hertz|200
+physik|Nach wem ist die Einheit der Leistung benannt?|Watt/James Watt|200
+physik|Wie lautet das Ohmsche Gesetz? (U = ...)|R*I/RI/R·I|200
+physik|Wie lautet die Formel für die Kraft? (F = ...)|m*a/ma/m·a|150
+physik|Wie lautet die Formel für die elektrische Leistung? (P = ...)|U*I/UI/U·I|200
+physik|Wie groß ist die Erdbeschleunigung ungefähr in m/s²?|9,81/9.81/9,8/9.8/10|200
+physik|Wie nennt man die Kraft, die alles zur Erde zieht?|Schwerkraft/Gravitation|100
+physik|Wie nennt man die Kraft, die Bewegung zwischen zwei Flächen bremst?|Reibung/Reibungskraft|150
+physik|Wie nennt man gespeicherte Energie durch Höhe?|Lageenergie/potentielle Energie/potenzielle Energie|200
+physik|Wie nennt man die Energie aus der Sonne mit einem Wort?|Sonnenenergie/Solarenergie|100
+physik|Wie nennt man ein Gerät, das Strom misst?|Amperemeter/Strommessgerät/Multimeter|200
+physik|Wie nennt man ein Gerät, das Spannung misst?|Voltmeter/Spannungsmessgerät/Multimeter|200
+physik|Wie nennt man Materialien, die Strom gut leiten?|Leiter|150
+physik|Wie nennt man Materialien, die Strom nicht leiten?|Isolatoren/Isolator/Nichtleiter|150
+physik|Leitet Kupfer Strom gut oder schlecht?|gut|100
+physik|Leitet Gummi Strom gut oder schlecht?|schlecht|100
+physik|Wie viele Pole hat ein Magnet?|2/zwei|100
+physik|Wie heißen die beiden Pole eines Magneten? (einer reicht: N...)|Nordpol/Südpol/Nord/Süd|100
+physik|Ziehen sich gleiche Magnetpole an oder stoßen sie sich ab?|abstoßen/stoßen sich ab/ab|150
+physik|Ziehen sich ungleiche Ladungen an oder stoßen sie sich ab?|anziehen/ziehen sich an/an|150
+physik|Welches Metall wird von einem Magneten angezogen: Eisen oder Kupfer?|Eisen|100
+physik|Wie nennt man den Teil des Atoms, in dem Protonen und Neutronen sitzen?|Atomkern/Kern|150
+physik|Welche Teilchen im Atomkern sind ungeladen?|Neutronen/Neutron|150
+physik|Welche Teilchen im Atomkern sind positiv geladen?|Protonen/Proton|150
+physik|Wie nennt man die Spaltung schwerer Atomkerne?|Kernspaltung|200
+physik|Wie nennt man die Verschmelzung leichter Atomkerne?|Kernfusion/Fusion|200
+physik|Welcher Prozess lässt die Sonne leuchten: Kernspaltung oder Kernfusion?|Kernfusion/Fusion|200
+physik|Wie heißt die Zeit, nach der die Hälfte radioaktiver Kerne zerfallen ist?|Halbwertszeit|250
+physik|Wie viele Farben hat ein Regenbogen nach klassischer Zählung?|7/sieben|100
+physik|Welche Farbe hat Licht mit der längsten Wellenlänge im sichtbaren Bereich?|Rot|200
+physik|Welche Farbe hat Licht mit der kürzesten Wellenlänge im sichtbaren Bereich?|Violett/Lila|200
+physik|Wie nennt man unsichtbares Licht jenseits von Violett?|Ultraviolett/UV/UV-Licht|200
+physik|Wie nennt man unsichtbare Wärmestrahlung jenseits von Rot?|Infrarot/IR/Infrarotstrahlung|200
+physik|Wie nennt man die Brechung von Licht in seine Farben durch ein Prisma?|Dispersion/Spektrum|300
+physik|Was ist schneller: Licht oder Schall?|Licht|100
+physik|Wie schnell ist Schall in Luft ungefähr in m/s?|340/343/330|250
+physik|Kann sich Schall im Vakuum ausbreiten?|nein|150
+physik|Wie nennt man Schall über 20.000 Hertz?|Ultraschall|200
+physik|Wie nennt man Schall unter 20 Hertz?|Infraschall|250
+physik|In welcher Einheit misst man die Lautstärke?|Dezibel/dB|150
+physik|Wie nennt man die Rückkehr von Schall von einer Wand?|Echo|100
+physik|Welches Tier orientiert sich mit Ultraschall im Dunkeln?|Fledermaus/Fledermäuse|150
+physik|Wie nennt man ein Gerät, das Wärme in Bewegung umwandelt?|Wärmekraftmaschine/Motor/Dampfmaschine|250
+physik|Bei wie viel Grad Celsius schmilzt Eis?|0|100
+physik|Was dehnt sich beim Gefrieren aus: Wasser oder Öl?|Wasser|200
+physik|Bei welcher Temperatur hat Wasser seine größte Dichte in Grad Celsius?|4|300
+physik|Wie viel Kelvin sind 0 Grad Celsius ungefähr?|273/273,15/273.15|250
+physik|Wie viel Grad Fahrenheit sind 0 Grad Celsius?|32|250
+physik|Wie viel Grad Fahrenheit sind 100 Grad Celsius?|212|300
+physik|Welches Thermometer-Element ist in alten Thermometern flüssig und silbern?|Quecksilber|150
+physik|Wie nennt man den Druck der Luft auf Meereshöhe?|Luftdruck/Normaldruck|150
+physik|Wie viel Hektopascal hat der normale Luftdruck ungefähr?|1013|300
+physik|Steigt warme Luft nach oben oder sinkt sie nach unten?|oben/nach oben/steigt|100
+physik|Was schwimmt auf Wasser: Holz oder Stein?|Holz|100
+physik|Wie heißt das Prinzip vom Auftrieb in Flüssigkeiten nach seinem Entdecker?|Archimedes/archimedisches Prinzip|250
+physik|Welcher Grieche rief angeblich Heureka in der Badewanne?|Archimedes|200
+physik|Wie nennt man die Bahn eines geworfenen Balls?|Parabel/Wurfparabel|200
+physik|Wie viele Planeten hat unser Sonnensystem?|8/acht|100
+physik|Welcher Planet hat die auffälligsten Ringe?|Saturn|100
+physik|Welcher Planet ist der Sonne am fernsten?|Neptun|150
+physik|Welcher Planet ist der heißeste im Sonnensystem?|Venus|250
+physik|Welcher Planet dreht sich fast liegend auf der Seite?|Uranus|250
+physik|Wie heißt der größte Mond des Saturn?|Titan|250
+physik|Wie heißt der größte Mond im Sonnensystem?|Ganymed|300
+physik|Wie heißt unsere Galaxie?|Milchstraße/Milchstrasse|100
+physik|Wie heißt die Nachbargalaxie der Milchstraße mit A?|Andromeda/Andromedagalaxie|200
+physik|Wie lange braucht die Erde für eine Runde um die Sonne in Tagen? (gerundet)|365|100
+physik|Wie lange braucht der Mond ungefähr für eine Erdumrundung in Tagen?|27/28/29/30|250
+physik|Wie heißt der nächste Stern zur Erde?|Sonne|150
+physik|Wie heißt der nächste Stern nach der Sonne?|Proxima Centauri/Proxima|300
+physik|Wie nennt man die Entfernung, die Licht in einem Jahr zurücklegt?|Lichtjahr|150
+physik|Wie nennt man ein Objekt, aus dem nicht einmal Licht entkommt?|Schwarzes Loch|150
+physik|Wie nennt man einen explodierenden Stern?|Supernova|200
+physik|Wie heißt der erste Mensch im Weltraum?|Gagarin/Juri Gagarin|200
+physik|Wie hieß der erste Mensch auf dem Mond?|Armstrong/Neil Armstrong|150
+physik|Wie nennt man die Kraft, die bei einer Drehung nach außen drückt?|Fliehkraft/Zentrifugalkraft|200
+physik|Wie nennt man das Bestreben eines Körpers, in Bewegung zu bleiben?|Trägheit|200
+physik|Wie nennt man eine Kraft-Arm-Maschine zum Heben schwerer Lasten?|Hebel|150
+physik|Wie nennt man ein Rad mit Seil zum Heben von Lasten?|Rolle/Flaschenzug|150
+physik|In welcher Einheit misst man Arbeit?|Joule|200
+physik|Wie viele Watt sind ein Kilowatt?|1000|100
+physik|Wie nennt man Strom, der ständig die Richtung wechselt?|Wechselstrom|150
+physik|Wie nennt man Strom, der immer in eine Richtung fließt?|Gleichstrom|150
+physik|Mit welcher Frequenz arbeitet das Stromnetz in Deutschland in Hertz?|50|200
+physik|Wie viel Volt hat die normale Steckdose in Deutschland?|230|150
+physik|Wie viel Volt hat eine normale AA-Batterie?|1,5/1.5|150
+physik|Welches Bauteil speichert elektrische Ladung?|Kondensator|200
+physik|Welches Bauteil lässt Strom nur in eine Richtung durch?|Diode|200
+physik|Wie nennt man ein Bauteil, das Spannung umwandelt?|Transformator/Trafo|200
+physik|Welches Bauteil begrenzt den Stromfluss?|Widerstand|150
+physik|Wie nennt man eine Schaltung, bei der Bauteile hintereinander liegen?|Reihenschaltung/Serienschaltung|200
+physik|Wie nennt man eine Schaltung, bei der Bauteile nebeneinander liegen?|Parallelschaltung|200
+physik|Wie nennt man ein Gerät, das Strom unterbricht, wenn er zu stark wird?|Sicherung|150
+physik|Wie nennt man eine Spule mit Eisenkern unter Strom?|Elektromagnet|200
+physik|Wer erfand das Telefon nach verbreiteter Ansicht?|Bell/Graham Bell/Alexander Graham Bell|200
+physik|Wie nennt man elektromagnetische Wellen fürs Radio?|Radiowellen|150
+physik|Welche Strahlung nutzt ein Arzt zum Durchleuchten von Knochen?|Röntgenstrahlung/Röntgen/Röntgenstrahlen|150
+physik|Welche Wellen nutzt eine Mikrowelle zum Erwärmen?|Mikrowellen|100
+physik|Wie nennt man den Brennpunkt einer Linse?|Brennpunkt/Fokus|150
+physik|Welche Linse ist in der Mitte dicker: Sammellinse oder Zerstreuungslinse?|Sammellinse|200
+physik|Wie nennt man die Umlenkung von Licht an einem Spiegel?|Reflexion|150
+physik|Wie nennt man die Knickung von Licht beim Übergang in Wasser?|Brechung/Lichtbrechung|200
+physik|Wie viele Kilometer misst der Erdumfang am Äquator ungefähr?|40000|250
+physik|Wie viele Meter pro Sekunde sind 36 km/h?|10|200
+physik|Wie viele km/h sind 10 m/s?|36|200
+physik|Wie nennt man den Weg, den ein Körper pro Zeit zurücklegt?|Geschwindigkeit|100
+physik|Wie nennt man die Änderung der Geschwindigkeit pro Zeit?|Beschleunigung|150
+physik|Wie nennt man die Masse pro Volumen?|Dichte|150
+physik|Was hat die größere Dichte: Eisen oder Holz?|Eisen|100
+physik|Welches Gas ist leichter als Luft und füllt Partyballons?|Helium|100
+physik|Wie nennt man den Zustand der Schwerelosigkeit im All?|Schwerelosigkeit|100
+physik|Was ist auf dem Mond kleiner als auf der Erde: Masse oder Gewicht?|Gewicht|250
+physik|Wie viel Prozent der Erdschwerkraft hat der Mond ungefähr?|17/16/16,6|300
+physik|Welche Größe misst ein Tachometer?|Geschwindigkeit|100
+physik|Was misst ein Seismograf?|Erdbeben/Erschütterungen|150
+physik|Was misst ein Hygrometer?|Luftfeuchtigkeit/Feuchtigkeit|200
+physik|Was misst ein Anemometer?|Windgeschwindigkeit/Wind|250
 mathe|Was ist 12 mal 12?|144|100
 mathe|Was ist die Quadratwurzel aus 81?|9|100
 mathe|Wie viele Seiten hat ein Sechseck?|6|100
@@ -48,6 +191,205 @@ mathe|Was ist der Umfang eines Quadrats mit 5 Zentimeter Seitenlänge?|20|150
 mathe|Wie viele Minuten hat ein Tag?|1440|200
 mathe|Wie nennt man das Ergebnis einer Addition?|Summe|100
 mathe|Was ist die Quadratzahl von 9?|81|100
+mathe|Was ist 13 mal 3?|39|100
+mathe|Was ist 25 Prozent von 80?|20|150
+mathe|Wie viele Seiten hat ein Achteck?|8|100
+mathe|Was ist 1000 geteilt durch 8?|125|150
+mathe|Was ist die Quadratwurzel aus 144?|12|150
+mathe|Wie viele Zentimeter hat ein Meter?|100|100
+mathe|Wie viele Gramm hat ein Kilogramm?|1000|100
+mathe|Was ist 5 Fakultät?|120|250
+mathe|Wie nennt man das Ergebnis einer Multiplikation?|Produkt|150
+mathe|Wie viele Grad hat ein rechter Winkel?|90|100
+mathe|Was ist 17 plus 28?|45|100
+mathe|Was ist 15 mal 15?|225|150
+mathe|Was ist 9 mal 7?|63|100
+mathe|Was ist 11 mal 11?|121|100
+mathe|Was ist 13 mal 13?|169|150
+mathe|Was ist 14 mal 6?|84|150
+mathe|Was ist 16 mal 4?|64|100
+mathe|Was ist 18 mal 5?|90|100
+mathe|Was ist 19 mal 3?|57|100
+mathe|Was ist 23 mal 4?|92|150
+mathe|Was ist 25 mal 25?|625|200
+mathe|Was ist 32 mal 3?|96|150
+mathe|Was ist 45 mal 2?|90|100
+mathe|Was ist 99 mal 3?|297|150
+mathe|Was ist 101 mal 7?|707|150
+mathe|Was ist 125 mal 8?|1000|150
+mathe|Was ist 250 mal 4?|1000|100
+mathe|Was ist 64 geteilt durch 4?|16|100
+mathe|Was ist 81 geteilt durch 9?|9|100
+mathe|Was ist 144 geteilt durch 12?|12|100
+mathe|Was ist 225 geteilt durch 15?|15|150
+mathe|Was ist 360 geteilt durch 6?|60|100
+mathe|Was ist 1000 geteilt durch 25?|40|150
+mathe|Was ist 512 geteilt durch 8?|64|150
+mathe|Was ist 96 geteilt durch 12?|8|100
+mathe|Was ist 37 plus 48?|85|100
+mathe|Was ist 199 plus 201?|400|100
+mathe|Was ist 456 plus 544?|1000|150
+mathe|Was ist 1234 plus 4321?|5555|150
+mathe|Was ist 83 minus 47?|36|100
+mathe|Was ist 1000 minus 357?|643|150
+mathe|Was ist 500 minus 123?|377|150
+mathe|Was ist 2 hoch 5?|32|150
+mathe|Was ist 2 hoch 8?|256|150
+mathe|Was ist 3 hoch 4?|81|150
+mathe|Was ist 5 hoch 3?|125|150
+mathe|Was ist 10 hoch 3?|1000|100
+mathe|Was ist 4 hoch 3?|64|150
+mathe|Was ist die Quadratwurzel aus 169?|13|150
+mathe|Was ist die Quadratwurzel aus 225?|15|150
+mathe|Was ist die Quadratwurzel aus 400?|20|150
+mathe|Was ist die Quadratwurzel aus 625?|25|200
+mathe|Was ist die Quadratwurzel aus 10000?|100|150
+mathe|Was ist die dritte Wurzel aus 27?|3|200
+mathe|Was ist die dritte Wurzel aus 1000?|10|200
+mathe|Was ist 4 Fakultät?|24|200
+mathe|Was ist 3 Fakultät?|6|150
+mathe|Was ist 6 Fakultät?|720|250
+mathe|Was ist 0 Fakultät?|1|300
+mathe|Was ist 10 Prozent von 250?|25|100
+mathe|Was ist 50 Prozent von 64?|32|100
+mathe|Was ist 20 Prozent von 150?|30|150
+mathe|Was ist 75 Prozent von 200?|150|150
+mathe|Was ist 1 Prozent von 5000?|50|150
+mathe|Was ist ein Drittel von 99?|33|100
+mathe|Was ist ein Viertel von 100?|25|100
+mathe|Was ist die Hälfte von 3,5? (mit Komma)|1,75/1.75|200
+mathe|Wie viel ist 0,5 plus 0,25? (mit Komma)|0,75/0.75|150
+mathe|Wie schreibt man ein Halb als Dezimalzahl?|0,5/0.5|100
+mathe|Wie schreibt man ein Viertel als Dezimalzahl?|0,25/0.25|100
+mathe|Wie schreibt man drei Viertel in Prozent?|75/75%/75 Prozent|100
+mathe|Wie viel Prozent ist ein Fünftel?|20/20%/20 Prozent|150
+mathe|Wie heißt die Zahl Pi auf zwei Nachkommastellen?|3,14/3.14|100
+mathe|Wie heißt die Eulersche Zahl auf zwei Nachkommastellen?|2,72/2.72/2,71/2.71|250
+mathe|Wie viele Grad hat ein Kreis?|360|100
+mathe|Wie viele Grad hat die Winkelsumme im Dreieck?|180|100
+mathe|Wie viele Grad hat die Winkelsumme im Viereck?|360|150
+mathe|Wie viele Grad hat ein gestreckter Winkel?|180|150
+mathe|Wie nennt man einen Winkel unter 90 Grad?|spitzer Winkel/spitz|150
+mathe|Wie nennt man einen Winkel zwischen 90 und 180 Grad?|stumpfer Winkel/stumpf|150
+mathe|Wie nennt man ein Dreieck mit drei gleich langen Seiten?|gleichseitig/gleichseitiges Dreieck|150
+mathe|Wie nennt man ein Dreieck mit zwei gleich langen Seiten?|gleichschenklig/gleichschenkliges Dreieck|150
+mathe|Wie nennt man die längste Seite im rechtwinkligen Dreieck?|Hypotenuse|200
+mathe|Wie heißen die beiden kürzeren Seiten im rechtwinkligen Dreieck?|Katheten/Kathete|200
+mathe|Nach welchem Griechen ist der Satz a²+b²=c² benannt?|Pythagoras|150
+mathe|Wie lang ist die Hypotenuse bei Katheten 3 und 4?|5|200
+mathe|Wie lang ist die Hypotenuse bei Katheten 6 und 8?|10|200
+mathe|Wie lang ist die Hypotenuse bei Katheten 5 und 12?|13|250
+mathe|Wie viele Seiten hat ein Fünfeck?|5|100
+mathe|Wie viele Seiten hat ein Zwölfeck?|12|100
+mathe|Wie heißt ein Viereck mit vier gleich langen Seiten und rechten Winkeln?|Quadrat|100
+mathe|Wie heißt ein Viereck mit genau einem Paar paralleler Seiten?|Trapez|200
+mathe|Wie heißt ein Viereck mit vier gleich langen Seiten, aber schiefen Winkeln?|Raute/Rhombus|200
+mathe|Wie viele Flächen hat ein Würfel?|6|100
+mathe|Wie viele Flächen hat ein Tetraeder?|4|200
+mathe|Wie viele Ecken hat eine Pyramide mit quadratischer Grundfläche?|5|200
+mathe|Wie heißt ein Körper, der rund ist wie ein Ball?|Kugel|100
+mathe|Wie heißt ein Körper wie eine Dose?|Zylinder|150
+mathe|Wie heißt ein Körper wie eine Eistüte?|Kegel|150
+mathe|Wie groß ist die Fläche eines Quadrats mit Seite 7?|49|100
+mathe|Wie groß ist der Umfang eines Quadrats mit Seite 7?|28|100
+mathe|Wie groß ist die Fläche eines Rechtecks mit 6 mal 9?|54|100
+mathe|Wie groß ist der Umfang eines Rechtecks mit 6 mal 9?|30|150
+mathe|Wie groß ist die Fläche eines Dreiecks mit Grundseite 10 und Höhe 6?|30|200
+mathe|Wie groß ist das Volumen eines Würfels mit Kante 3?|27|150
+mathe|Wie groß ist das Volumen eines Würfels mit Kante 5?|125|150
+mathe|Wie nennt man die Strecke vom Kreismittelpunkt zum Rand?|Radius/Halbmesser|100
+mathe|Wie nennt man die Strecke quer durch den Kreismittelpunkt?|Durchmesser|100
+mathe|Wie nennt man den Rand eines Kreises?|Kreislinie/Umfang/Kreisumfang|150
+mathe|Wie nennt man das Ergebnis einer Subtraktion?|Differenz|150
+mathe|Wie nennt man das Ergebnis einer Division?|Quotient|150
+mathe|Wie nennt man die Zahl über dem Bruchstrich?|Zähler/Zaehler|150
+mathe|Wie nennt man die Zahl unter dem Bruchstrich?|Nenner|150
+mathe|Wie nennt man eine Zahl, die nur durch 1 und sich selbst teilbar ist?|Primzahl|150
+mathe|Was ist die kleinste Primzahl?|2|150
+mathe|Ist 1 eine Primzahl?|nein|200
+mathe|Was ist die nächste Primzahl nach 7?|11|150
+mathe|Was ist die nächste Primzahl nach 13?|17|150
+mathe|Was ist die nächste Primzahl nach 23?|29|200
+mathe|Ist 51 eine Primzahl?|nein|250
+mathe|Ist 97 eine Primzahl?|ja|250
+mathe|Wie viele Primzahlen gibt es unter 20?|8|250
+mathe|Was ist der größte gemeinsame Teiler von 12 und 18?|6|200
+mathe|Was ist der größte gemeinsame Teiler von 24 und 36?|12|200
+mathe|Was ist das kleinste gemeinsame Vielfache von 4 und 6?|12|200
+mathe|Was ist das kleinste gemeinsame Vielfache von 3 und 5?|15|150
+mathe|Was ist das kleinste gemeinsame Vielfache von 6 und 8?|24|200
+mathe|Wie heißt die Zahl mit 6 Nullen?|Million/eine Million|100
+mathe|Wie heißt die Zahl mit 9 Nullen?|Milliarde/eine Milliarde|150
+mathe|Wie heißt die Zahl mit 12 Nullen?|Billion/eine Billion|200
+mathe|Wie viele Nullen hat eine Milliarde?|9|150
+mathe|Wie schreibt man 14 in römischen Zahlen?|XIV|200
+mathe|Wie schreibt man 50 in römischen Zahlen?|L|150
+mathe|Wie schreibt man 100 in römischen Zahlen?|C|150
+mathe|Wie schreibt man 500 in römischen Zahlen?|D|200
+mathe|Wie schreibt man 1000 in römischen Zahlen?|M|150
+mathe|Welche Zahl ist MMXXVI?|2026|250
+mathe|Welche Zahl ist XLII?|42|250
+mathe|Wie schreibt man 5 im Binärsystem?|101|200
+mathe|Wie schreibt man 8 im Binärsystem?|1000|200
+mathe|Welche Zahl ist 1111 im Binärsystem?|15|250
+mathe|Wie viele Bits hat ein Byte?|8|100
+mathe|Was kommt in der Folge 2, 4, 8, 16 als Nächstes?|32|100
+mathe|Was kommt in der Folge 1, 1, 2, 3, 5, 8 als Nächstes?|13|150
+mathe|Was kommt in der Folge 1, 4, 9, 16 als Nächstes?|25|150
+mathe|Was kommt in der Folge 3, 6, 9, 12 als Nächstes?|15|100
+mathe|Was kommt in der Folge 100, 90, 81, 73 als Nächstes?|66|250
+mathe|Was kommt in der Folge 1, 3, 6, 10 als Nächstes?|15|200
+mathe|Wie heißt die Folge 1, 1, 2, 3, 5, 8, 13?|Fibonacci/Fibonacci-Folge|200
+mathe|Wie viele Minuten sind 2,5 Stunden?|150|100
+mathe|Wie viele Sekunden sind 5 Minuten?|300|100
+mathe|Wie viele Stunden hat eine Woche?|168|150
+mathe|Wie viele Wochen hat ein Jahr ungefähr?|52|100
+mathe|Wie viele Millimeter hat ein Zentimeter?|10|100
+mathe|Wie viele Meter hat ein Kilometer?|1000|100
+mathe|Wie viele Quadratmeter hat ein Ar?|100|250
+mathe|Wie viele Quadratmeter hat ein Hektar?|10000|250
+mathe|Wie viele Milliliter hat ein Liter?|1000|100
+mathe|Wie viele Liter hat ein Kubikmeter?|1000|200
+mathe|Wie viele Kilogramm hat eine Tonne?|1000|100
+mathe|Was ist -5 mal -4?|20|150
+mathe|Was ist -3 plus 10?|7|100
+mathe|Was ist 7 minus 12?|-5|150
+mathe|Was ist 2 plus 3 mal 4?|14|150
+mathe|Was ist 10 minus 2 mal 3?|4|150
+mathe|Was ist 100 geteilt durch 4 mal 2?|50|200
+mathe|Löse: x plus 7 gleich 15. Was ist x?|8|100
+mathe|Löse: 3x gleich 21. Was ist x?|7|100
+mathe|Löse: 2x plus 4 gleich 20. Was ist x?|8|150
+mathe|Löse: x geteilt durch 5 gleich 6. Was ist x?|30|150
+mathe|Löse: x² gleich 49, x positiv. Was ist x?|7|150
+mathe|Löse: 5x minus 5 gleich 45. Was ist x?|10|150
+mathe|Wie viele Möglichkeiten gibt es, 3 Bücher nebeneinander zu stellen?|6|200
+mathe|Wie groß ist die Chance auf Kopf beim Münzwurf in Prozent?|50|100
+mathe|Wie viele Augen hat ein normaler Würfel insgesamt?|21|200
+mathe|Welche Zahl liegt auf einem Würfel gegenüber der 1?|6|150
+mathe|Wie viele Karten hat ein normales Skatblatt?|32|150
+mathe|Wie viele Karten hat ein Pokerblatt ohne Joker?|52|150
+mathe|Wie nennt man den Mittelwert aller Zahlen geteilt durch ihre Anzahl?|Durchschnitt/Mittelwert/arithmetisches Mittel|150
+mathe|Was ist der Durchschnitt von 2, 4 und 9?|5|150
+mathe|Was ist der Durchschnitt von 10, 20, 30 und 40?|25|150
+mathe|Wie nennt man den mittleren Wert einer sortierten Liste?|Median|250
+mathe|Wie heißt das Koordinatensystem mit x- und y-Achse nach einem Franzosen?|kartesisch/kartesisches Koordinatensystem/Descartes|300
+mathe|Wie nennt man den Punkt, an dem sich die Achsen kreuzen?|Ursprung/Nullpunkt|150
+mathe|Wie nennt man eine Gleichung der Form y = mx + b?|lineare Funktion/Gerade/linear|200
+mathe|Wie nennt man m in y = mx + b?|Steigung|200
+mathe|Wie nennt man die Kurve von y = x²?|Parabel|150
+mathe|Wie viele Ziffern hat das Dezimalsystem?|10|100
+mathe|Wie viele Ziffern hat das Binärsystem?|2|100
+mathe|Was ist 0,1 mal 0,1? (mit Komma)|0,01/0.01|200
+mathe|Was ist 1 geteilt durch 0,5?|2|200
+mathe|Was ist die Quersumme von 1234?|10|100
+mathe|Was ist die Quersumme von 999?|27|150
+mathe|Ist 123 durch 3 teilbar?|ja|150
+mathe|Ist 1001 durch 7 teilbar?|ja|250
+mathe|Was ist 1001 geteilt durch 7?|143|250
+mathe|Wie viele Diagonalen hat ein Viereck?|2|150
+mathe|Wie viele Diagonalen hat ein Fünfeck?|5|250
+mathe|Wie viele Diagonalen hat ein Sechseck?|9|300
 deutsch|Wie viele Fälle gibt es im Deutschen?|4|150
 deutsch|Wie lautet der Plural von Haus?|Häuser|150
 deutsch|Wie lautet der Plural von Kind?|Kinder|200
@@ -72,6 +414,174 @@ deutsch|Welches Fürwort steht in Er geht?|Er/Personalpronomen|200
 deutsch|Welches Wort ist kein Nomen: Tisch, Stuhl oder laufen?|laufen|150
 deutsch|Wie lautet der Plural von Mutter?|Mütter|200
 deutsch|Wie lautet der Dativ Singular von Mann?|dem Mann|200
+deutsch|Wie lautet der Plural von Maus?|Mäuse/Maeuse|100
+deutsch|Wie lautet der Plural von Buch?|Bücher/Buecher|100
+deutsch|Welcher Artikel gehört zu Mond?|der|100
+deutsch|Welcher Artikel gehört zu Mädchen?|das|100
+deutsch|Was ist das Gegenteil von schnell?|langsam|100
+deutsch|Wie nennt man die Zeitform von ich ging?|Präteritum/Praeteritum/Imperfekt|200
+deutsch|Wer schrieb Die Leiden des jungen Werthers?|Goethe|200
+deutsch|Wie nennt man ein Eigenschaftswort?|Adjektiv|150
+deutsch|Wie viele Buchstaben hat das Alphabet ohne Umlaute und ß?|26|150
+deutsch|Wer schrieb Die Physiker?|Dürrenmatt/Duerrenmatt|250
+deutsch|Wie nennt man einen Satz, der mit einem Fragezeichen endet?|Fragesatz|100
+deutsch|Wie lautet der Plural von Baum?|Bäume/Baeume|100
+deutsch|Wie lautet der Plural von Apfel?|Äpfel/Aepfel|100
+deutsch|Wie lautet der Plural von Zug?|Züge/Zuege|100
+deutsch|Wie lautet der Plural von Museum?|Museen|200
+deutsch|Wie lautet der Plural von Thema?|Themen|150
+deutsch|Wie lautet der Plural von Globus?|Globen/Globusse|250
+deutsch|Wie lautet der Plural von Atlas?|Atlanten/Atlasse|250
+deutsch|Wie lautet der Plural von Pizza?|Pizzen/Pizzas|150
+deutsch|Wie lautet der Plural von Kaktus?|Kakteen|200
+deutsch|Wie lautet der Plural von Visum?|Visa/Visen|250
+deutsch|Welcher Artikel gehört zu Butter?|die|100
+deutsch|Welcher Artikel gehört zu Messer?|das|100
+deutsch|Welcher Artikel gehört zu Gabel?|die|100
+deutsch|Welcher Artikel gehört zu Löffel?|der|100
+deutsch|Welcher Artikel gehört zu Joghurt? (der häufigste)|der/das|150
+deutsch|Welcher Artikel gehört zu Radio?|das|100
+deutsch|Welcher Artikel gehört zu Käse?|der|100
+deutsch|Welcher Artikel gehört zu Brötchen?|das|100
+deutsch|Welcher Artikel gehört zu Fenster?|das|100
+deutsch|Welcher Artikel gehört zu Liebe?|die|100
+deutsch|Was ist das Gegenteil von laut?|leise|100
+deutsch|Was ist das Gegenteil von alt?|jung/neu|100
+deutsch|Was ist das Gegenteil von teuer?|billig/günstig|100
+deutsch|Was ist das Gegenteil von leer?|voll|100
+deutsch|Was ist das Gegenteil von fleißig?|faul|100
+deutsch|Was ist das Gegenteil von mutig?|feige/ängstlich|150
+deutsch|Was ist das Gegenteil von Anfang?|Ende|100
+deutsch|Was ist das Gegenteil von Krieg?|Frieden|100
+deutsch|Was ist das Gegenteil von Liebe?|Hass|100
+deutsch|Was ist das Gegenteil von Ebbe?|Flut|100
+deutsch|Wie heißt die Steigerung von gut? (gut, besser, ...)|am besten/best/beste|100
+deutsch|Wie heißt die Steigerung von viel? (viel, mehr, ...)|am meisten/meisten/meiste|150
+deutsch|Wie heißt die erste Steigerungsform von gern?|lieber|150
+deutsch|Wie heißt die erste Steigerungsform von hoch?|höher/hoeher|100
+deutsch|Wie heißt das Präteritum von gehen? (ich ...)|ging|100
+deutsch|Wie heißt das Präteritum von sehen? (ich ...)|sah|100
+deutsch|Wie heißt das Präteritum von essen? (ich ...)|aß/ass|150
+deutsch|Wie heißt das Präteritum von trinken? (ich ...)|trank|150
+deutsch|Wie heißt das Präteritum von denken? (ich ...)|dachte|150
+deutsch|Wie heißt das Präteritum von bringen? (ich ...)|brachte|150
+deutsch|Wie heißt das Präteritum von schwimmen? (ich ...)|schwamm|150
+deutsch|Wie heißt das Partizip II von schreiben?|geschrieben|150
+deutsch|Wie heißt das Partizip II von fliegen?|geflogen|150
+deutsch|Wie heißt das Partizip II von sein?|gewesen|150
+deutsch|Wie heißt das Partizip II von wissen?|gewusst|200
+deutsch|Wie heißt das Partizip II von bitten?|gebeten|200
+deutsch|Wie nennt man ein Tunwort?|Verb/Zeitwort|100
+deutsch|Wie nennt man ein Namenwort?|Nomen/Substantiv/Hauptwort|100
+deutsch|Wie nennt man ein Fürwort?|Pronomen|150
+deutsch|Wie nennt man ein Verhältniswort wie auf, unter, neben?|Präposition/Praeposition|200
+deutsch|Wie nennt man ein Bindewort wie und, aber, weil?|Konjunktion|200
+deutsch|Wie nennt man ein Umstandswort wie heute, dort, gern?|Adverb|200
+deutsch|Wie nennt man ein Zahlwort?|Numerale/Zahlwort|250
+deutsch|Wie nennt man der, die, das als Wortart?|Artikel/Begleiter|100
+deutsch|Wie heißt der 1. Fall im Deutschen?|Nominativ|150
+deutsch|Wie heißt der 2. Fall im Deutschen?|Genitiv|150
+deutsch|Wie heißt der 3. Fall im Deutschen?|Dativ|150
+deutsch|Wie heißt der 4. Fall im Deutschen?|Akkusativ|150
+deutsch|Mit welcher Frage findet man den Dativ?|Wem/wem?|150
+deutsch|Mit welcher Frage findet man den Genitiv?|Wessen/wessen?|150
+deutsch|Mit welcher Frage findet man den Akkusativ (Sache)?|Was/wen|150
+deutsch|Wie viele Zeitformen hat das Deutsche?|6/sechs|200
+deutsch|Wie heißt die Zeitform von ich werde gehen?|Futur/Futur I/Futur 1|200
+deutsch|Wie heißt die Zeitform von ich bin gegangen?|Perfekt|150
+deutsch|Wie heißt die Zeitform von ich war gegangen?|Plusquamperfekt|200
+deutsch|Wie heißt die Zeitform von ich gehe?|Präsens/Praesens/Gegenwart|100
+deutsch|Wie nennt man den Satzteil, der sagt, wer etwas tut?|Subjekt/Satzgegenstand|150
+deutsch|Wie nennt man den Satzteil, der sagt, was jemand tut?|Prädikat/Praedikat/Satzaussage|150
+deutsch|Wie nennt man ein Wort mit gegenteiliger Bedeutung?|Antonym/Gegenteil|200
+deutsch|Wie nennt man ein Wort, das vorwärts und rückwärts gleich ist?|Palindrom|200
+deutsch|Nenne ein Palindrom mit vier Buchstaben, das ein Mädchenname ist.|Anna|150
+deutsch|Wie nennt man ein Wort aus den Anfangsbuchstaben, wie LKW?|Abkürzung/Akronym/Kurzwort|200
+deutsch|Wofür steht die Abkürzung z. B.?|zum Beispiel|100
+deutsch|Wofür steht die Abkürzung usw.?|und so weiter|100
+deutsch|Wofür steht die Abkürzung bzw.?|beziehungsweise|100
+deutsch|Wofür steht die Abkürzung d. h.?|das heißt/das heisst|100
+deutsch|Wofür steht die Abkürzung ca.?|circa/zirka|150
+deutsch|Wofür steht die Abkürzung LKW?|Lastkraftwagen|150
+deutsch|Wofür steht die Abkürzung PKW?|Personenkraftwagen|150
+deutsch|Wie viele Vokale hat das deutsche Alphabet ohne Umlaute?|5/fünf|150
+deutsch|Welche drei Buchstaben sind die deutschen Umlaute? (einer reicht)|ä/ö/ü|100
+deutsch|Wie nennt man einen Reim am Versende?|Endreim|200
+deutsch|Wie nennt man eine Gedichtstrophe mit 14 Zeilen?|Sonett|300
+deutsch|Wie nennt man eine kurze Erzählung mit Tieren und einer Moral?|Fabel|150
+deutsch|Wie nennt man eine Erzählung mit Hexen und Feen, die mit Es war einmal beginnt?|Märchen/Maerchen|100
+deutsch|Wie heißen die Brüder, die viele Märchen sammelten?|Grimm/Brüder Grimm/Gebrüder Grimm|100
+deutsch|Wer schrieb Faust?|Goethe|100
+deutsch|Wer schrieb Wilhelm Tell?|Schiller|200
+deutsch|Wer schrieb Max und Moritz?|Wilhelm Busch/Busch|150
+deutsch|Wer schrieb Emil und die Detektive?|Kästner/Erich Kästner/Kaestner|200
+deutsch|Wer schrieb Die unendliche Geschichte?|Michael Ende/Ende|200
+deutsch|Wer schrieb Momo?|Michael Ende/Ende|200
+deutsch|Wer schrieb Der Zauberberg?|Thomas Mann/Mann|250
+deutsch|Wer schrieb Die Buddenbrooks?|Thomas Mann/Mann|250
+deutsch|Wer schrieb Nathan der Weise?|Lessing|250
+deutsch|Wer schrieb Der Schimmelreiter?|Storm/Theodor Storm|250
+deutsch|Wer schrieb Woyzeck?|Büchner/Georg Büchner/Buechner|300
+deutsch|Wer schrieb Die Blechtrommel?|Grass/Günter Grass|250
+deutsch|Wer schrieb Der kleine Prinz im Original?|Saint-Exupéry/Saint-Exupery/Antoine de Saint-Exupéry|250
+deutsch|Wer übersetzte die Bibel ins Deutsche (1522)?|Luther/Martin Luther|150
+deutsch|Wie heißt das wichtigste Rechtschreibwörterbuch?|Duden|100
+deutsch|In welchem Jahr gab es die große Rechtschreibreform?|1996|300
+deutsch|Wie schreibt man nach der Reform: daß oder dass?|dass|100
+deutsch|Wird nach seit oder seid gefragt: Wir ... müde.|seid|150
+deutsch|Was ist richtig: wieder oder wider für erneut?|wieder|150
+deutsch|Was ist richtig: das oder dass in Ich hoffe, ... du kommst?|dass|100
+deutsch|Was ist richtig: Standart oder Standard?|Standard|150
+deutsch|Was ist richtig: Rhythmus oder Rythmus?|Rhythmus|150
+deutsch|Was ist richtig: Maschiene oder Maschine?|Maschine|100
+deutsch|Was ist richtig: Packet oder Paket?|Paket|100
+deutsch|Was ist richtig: nähmlich oder nämlich?|nämlich/naemlich|100
+deutsch|Was ist richtig: Vorraus oder voraus?|voraus|150
+deutsch|Was ist richtig: tod oder tot in Der Baum ist ...?|tot|150
+deutsch|Was ist richtig: endgültig oder entgültig?|endgültig/endgueltig|150
+deutsch|Was ist richtig: Lebkuchen mit b oder p?|b|100
+deutsch|Wie viele Buchstaben hat das Wort Schifffahrt?|11|200
+deutsch|Wie viele f hat Schifffahrt?|3/drei|150
+deutsch|Wie heißt die kleinste bedeutungstragende Einheit eines Wortes?|Morphem|300
+deutsch|Wie nennt man die Lehre vom Satzbau?|Syntax|250
+deutsch|Wie nennt man die Lehre von der Wortbedeutung?|Semantik|300
+deutsch|Was bedeutet das Sprichwort: Morgenstund hat ... im Mund?|Gold|100
+deutsch|Ergänze: Wer anderen eine Grube gräbt, fällt selbst ...|hinein|100
+deutsch|Ergänze: Der Apfel fällt nicht weit vom ...|Stamm|100
+deutsch|Ergänze: Reden ist Silber, Schweigen ist ...|Gold|100
+deutsch|Ergänze: Übung macht den ...|Meister|100
+deutsch|Ergänze: Wer zuletzt lacht, lacht am ...|besten|100
+deutsch|Ergänze: Lügen haben kurze ...|Beine|100
+deutsch|Ergänze: Aller guten Dinge sind ...|drei/3|100
+deutsch|Ergänze: Ohne Fleiß kein ...|Preis|100
+deutsch|Ergänze: Hunde, die bellen, ...|beißen nicht/beissen nicht|150
+deutsch|Was bedeutet die Redewendung: jemandem einen Bären aufbinden?|lügen/anlügen/flunkern|200
+deutsch|Was macht man, wenn man Tomaten auf den Augen hat? Man sieht ...|nichts|150
+deutsch|Was hat man, wenn man Schwein hat?|Glück|100
+deutsch|Was verliert man, wenn man den Faden verliert?|Gedanken/den Gedanken/Überblick|150
+deutsch|Wie viele Buchstaben hat das deutsche Alphabet mit Umlauten und ß?|30|200
+deutsch|Mit welchem Buchstaben beginnen alle Nomen im Deutschen?|Großbuchstaben/groß/gross|100
+deutsch|Welches Satzzeichen steht am Ende eines Ausrufs?|Ausrufezeichen|100
+deutsch|Welches Satzzeichen trennt Haupt- und Nebensatz?|Komma|100
+deutsch|Wie nennt man Satzzeichen, die wörtliche Rede einschließen?|Anführungszeichen/Gänsefüßchen|100
+deutsch|Wie heißt der Nebensatz, der mit weil beginnt?|Kausalsatz|250
+deutsch|Wie heißt der Nebensatz, der mit wenn beginnt (Bedingung)?|Konditionalsatz/Bedingungssatz|250
+deutsch|Wie nennt man ein Wort wie Haustür, das aus zwei Wörtern besteht?|Kompositum/zusammengesetztes Wort|200
+deutsch|Wie heißt die Mehrzahl mit dem Fachwort?|Plural|100
+deutsch|Wie heißt die Einzahl mit dem Fachwort?|Singular|100
+deutsch|Was ist ein Haiku: Gedicht aus welchem Land?|Japan|200
+deutsch|Wie viele Silben hat ein Haiku insgesamt?|17|250
+deutsch|Wie nennt man die Hauptfigur einer Geschichte?|Protagonist/Held/Hauptfigur|150
+deutsch|Wie nennt man den Gegenspieler der Hauptfigur?|Antagonist/Gegenspieler|200
+deutsch|Wie nennt man ein Theaterstück mit traurigem Ende?|Tragödie/Tragoedie/Trauerspiel|150
+deutsch|Wie nennt man ein Theaterstück mit lustigem Ende?|Komödie/Komoedie/Lustspiel|150
+deutsch|Wie heißt die Sprache, die in Österreich offiziell gesprochen wird?|Deutsch|100
+deutsch|In welchen vier Ländern ist Deutsch Amtssprache auf nationaler Ebene? Nenne eins außer Deutschland.|Österreich/Schweiz/Liechtenstein/Luxemburg|150
+deutsch|Wie sagt man in Bayern zu Brötchen?|Semmel/Semmeln|150
+deutsch|Wie sagt man in Berlin zu Brötchen?|Schrippe/Schrippen|200
+deutsch|Wie sagt man in Österreich zu Tomaten?|Paradeiser|250
+deutsch|Wie sagt man in der Schweiz zu Fahrrad?|Velo|250
+deutsch|Was bedeutet das Jugendwort lost?|ahnungslos/verloren/planlos|150
 geografie|Welcher Fluss fließt durch Berlin?|Spree|200
 geografie|Welcher Fluss fließt durch Wien?|Donau|150
 geografie|Was ist die Hauptstadt von Australien?|Canberra|200
@@ -96,6 +606,169 @@ geografie|In welchem Land liegt Timbuktu?|Mali|250
 geografie|Welches Meer liegt zwischen Italien und Griechenland?|Ionisches Meer/Ionisch|250
 geografie|Welcher Fluss ist der längste Europas?|Wolga|250
 geografie|Welche Stadt ist die Hauptstadt der Schweiz?|Bern|200
+geografie|Was ist die Hauptstadt von Frankreich?|Paris|100
+geografie|Was ist die Hauptstadt von Polen?|Warschau|150
+geografie|Was ist die Hauptstadt von Ägypten?|Kairo|150
+geografie|Was ist die Hauptstadt von Argentinien?|Buenos Aires|200
+geografie|Welcher Fluss fließt durch Hamburg?|Elbe|150
+geografie|Welcher Fluss fließt durch Köln?|Rhein|100
+geografie|Wie heißt der höchste Berg Deutschlands?|Zugspitze|150
+geografie|Auf welchem Kontinent liegt Kenia?|Afrika|100
+geografie|Wie heißt die Hauptstadt von Bayern?|München/Muenchen|100
+geografie|Welches Land hat die Form eines Stiefels?|Italien|100
+geografie|Wie heißt der längste Fluss der Welt?|Nil/Amazonas|200
+geografie|Was ist die Hauptstadt von Portugal?|Lissabon|150
+geografie|Was ist die Hauptstadt von Griechenland?|Athen|100
+geografie|Was ist die Hauptstadt von Österreich?|Wien|100
+geografie|Was ist die Hauptstadt der Schweiz?|Bern|150
+geografie|Was ist die Hauptstadt der Niederlande?|Amsterdam|150
+geografie|Was ist die Hauptstadt von Belgien?|Brüssel/Bruessel|100
+geografie|Was ist die Hauptstadt von Dänemark?|Kopenhagen|150
+geografie|Was ist die Hauptstadt von Schweden?|Stockholm|150
+geografie|Was ist die Hauptstadt von Finnland?|Helsinki|150
+geografie|Was ist die Hauptstadt von Island?|Reykjavík/Reykjavik|200
+geografie|Was ist die Hauptstadt von Irland?|Dublin|150
+geografie|Was ist die Hauptstadt von Großbritannien?|London|100
+geografie|Was ist die Hauptstadt von Tschechien?|Prag|150
+geografie|Was ist die Hauptstadt von Ungarn?|Budapest|150
+geografie|Was ist die Hauptstadt von Rumänien?|Bukarest|200
+geografie|Was ist die Hauptstadt von Bulgarien?|Sofia|200
+geografie|Was ist die Hauptstadt von Kroatien?|Zagreb|200
+geografie|Was ist die Hauptstadt von Serbien?|Belgrad|200
+geografie|Was ist die Hauptstadt der Slowakei?|Bratislava/Pressburg|200
+geografie|Was ist die Hauptstadt von Slowenien?|Ljubljana/Laibach|250
+geografie|Was ist die Hauptstadt der Ukraine?|Kiew/Kyjiw/Kyiv|150
+geografie|Was ist die Hauptstadt von Russland?|Moskau|100
+geografie|Was ist die Hauptstadt der Türkei?|Ankara|200
+geografie|Was ist die Hauptstadt von Litauen?|Vilnius/Wilna|250
+geografie|Was ist die Hauptstadt von Lettland?|Riga|250
+geografie|Was ist die Hauptstadt von Estland?|Tallinn/Reval|250
+geografie|Was ist die Hauptstadt von Luxemburg?|Luxemburg|150
+geografie|Was ist die Hauptstadt der USA?|Washington/Washington D.C.|100
+geografie|Was ist die Hauptstadt von Mexiko?|Mexiko-Stadt/Mexiko Stadt/Mexico City|150
+geografie|Was ist die Hauptstadt von Brasilien?|Brasília/Brasilia|200
+geografie|Was ist die Hauptstadt von Peru?|Lima|200
+geografie|Was ist die Hauptstadt von Chile?|Santiago/Santiago de Chile|200
+geografie|Was ist die Hauptstadt von Kolumbien?|Bogotá/Bogota|200
+geografie|Was ist die Hauptstadt von Kuba?|Havanna|150
+geografie|Was ist die Hauptstadt von China?|Peking/Beijing|100
+geografie|Was ist die Hauptstadt von Südkorea?|Seoul|150
+geografie|Was ist die Hauptstadt von Indien?|Neu-Delhi/Neu Delhi/New Delhi|150
+geografie|Was ist die Hauptstadt von Thailand?|Bangkok|150
+geografie|Was ist die Hauptstadt von Vietnam?|Hanoi|200
+geografie|Was ist die Hauptstadt von Indonesien?|Jakarta|200
+geografie|Was ist die Hauptstadt der Philippinen?|Manila|200
+geografie|Was ist die Hauptstadt von Neuseeland?|Wellington|250
+geografie|Was ist die Hauptstadt von Südafrika (Regierungssitz)?|Pretoria|250
+geografie|Was ist die Hauptstadt von Kenia?|Nairobi|200
+geografie|Was ist die Hauptstadt von Nigeria?|Abuja|300
+geografie|Was ist die Hauptstadt von Marokko?|Rabat|250
+geografie|Was ist die Hauptstadt von Äthiopien?|Addis Abeba|250
+geografie|Was ist die Hauptstadt von Saudi-Arabien?|Riad|250
+geografie|Was ist die Hauptstadt des Iran?|Teheran|200
+geografie|Was ist die Hauptstadt von Hessen?|Wiesbaden|200
+geografie|Was ist die Hauptstadt von Niedersachsen?|Hannover|150
+geografie|Was ist die Hauptstadt von Nordrhein-Westfalen?|Düsseldorf/Duesseldorf|150
+geografie|Was ist die Hauptstadt von Baden-Württemberg?|Stuttgart|150
+geografie|Was ist die Hauptstadt von Sachsen?|Dresden|150
+geografie|Was ist die Hauptstadt von Thüringen?|Erfurt|200
+geografie|Was ist die Hauptstadt von Sachsen-Anhalt?|Magdeburg|200
+geografie|Was ist die Hauptstadt von Brandenburg?|Potsdam|200
+geografie|Was ist die Hauptstadt von Mecklenburg-Vorpommern?|Schwerin|250
+geografie|Was ist die Hauptstadt von Schleswig-Holstein?|Kiel|200
+geografie|Was ist die Hauptstadt von Rheinland-Pfalz?|Mainz|200
+geografie|Was ist die Hauptstadt des Saarlandes?|Saarbrücken/Saarbruecken|200
+geografie|Welches ist das flächengrößte Bundesland?|Bayern|150
+geografie|Welches ist das kleinste Bundesland?|Bremen|200
+geografie|Welches Bundesland hat die meisten Einwohner?|Nordrhein-Westfalen/NRW|200
+geografie|An wie viele Länder grenzt Deutschland?|9/neun|200
+geografie|Welches Meer liegt im Norden Deutschlands neben der Nordsee?|Ostsee|100
+geografie|Wie heißt die größte deutsche Insel?|Rügen/Ruegen|150
+geografie|Wie heißt der größte See, der ganz in Deutschland liegt?|Müritz/Mueritz|300
+geografie|An welchem See liegen Deutschland, Österreich und die Schweiz?|Bodensee|150
+geografie|Welcher Fluss fließt durch Dresden?|Elbe|150
+geografie|Welcher Fluss fließt durch Frankfurt?|Main|150
+geografie|Welcher Fluss fließt durch München?|Isar|200
+geografie|Welcher Fluss fließt durch Paris?|Seine|150
+geografie|Welcher Fluss fließt durch London?|Themse|150
+geografie|Welcher Fluss fließt durch Rom?|Tiber|200
+geografie|Welcher Fluss fließt durch Budapest?|Donau|150
+geografie|Welcher Fluss ist der längste in Deutschland?|Rhein/Donau|200
+geografie|Wie heißt das Gebirge zwischen Europa und Asien?|Ural|200
+geografie|Wie heißt das höchste Gebirge der Welt?|Himalaya/Himalaja|100
+geografie|Wie heißt der höchste Berg der Welt?|Mount Everest/Everest|100
+geografie|Wie heißt der höchste Berg Afrikas?|Kilimandscharo/Kibo|150
+geografie|Wie heißt der höchste Berg der Alpen?|Mont Blanc|150
+geografie|Wie heißt der höchste Berg Europas, wenn man den Kaukasus mitzählt?|Elbrus|300
+geografie|Wie heißt das längste Gebirge der Welt an Land?|Anden|200
+geografie|Wie heißt die größte Wüste der Welt (Heiße Wüste)?|Sahara|150
+geografie|Wie heißt die Wüste in der Mongolei und China?|Gobi|200
+geografie|Wie heißt der größte Ozean?|Pazifik/Pazifischer Ozean/Stiller Ozean|100
+geografie|Wie heißt der zweitgrößte Ozean?|Atlantik/Atlantischer Ozean|150
+geografie|Wie viele Ozeane gibt es nach heutiger Zählung?|5/fünf|200
+geografie|Wie heißt der größte See der Welt?|Kaspisches Meer|250
+geografie|Wie heißt der tiefste See der Welt?|Baikalsee/Baikal|250
+geografie|Wie heißt die tiefste Stelle im Meer?|Marianengraben/Challengertief|200
+geografie|Wie heißt die größte Insel der Welt?|Grönland/Groenland|150
+geografie|Wie heißt das flächengrößte Land der Welt?|Russland|100
+geografie|Wie heißt das kleinste Land der Welt?|Vatikan/Vatikanstadt|150
+geografie|Welcher Kontinent ist der kälteste?|Antarktis|100
+geografie|Auf welchem Kontinent liegt Ägypten?|Afrika|100
+geografie|Auf welchem Kontinent liegt Peru?|Südamerika/Suedamerika|100
+geografie|Auf welchem Kontinent liegt die Mongolei?|Asien|100
+geografie|Welcher Fluss fließt durch den Grand Canyon?|Colorado|250
+geografie|Welcher Strom ist der wasserreichste der Welt?|Amazonas|200
+geografie|Wie heißt der größte Wasserfall an der Grenze USA–Kanada?|Niagarafälle/Niagara/Niagarafaelle|150
+geografie|Wie heißt der höchste Wasserfall der Welt?|Salto Ángel/Salto Angel/Angel Falls|300
+geografie|In welchem Land steht der Eiffelturm?|Frankreich|100
+geografie|In welchem Land steht die Freiheitsstatue?|USA/Vereinigte Staaten|100
+geografie|In welchem Land stehen die Pyramiden von Gizeh?|Ägypten/Aegypten|100
+geografie|In welchem Land liegt Machu Picchu?|Peru|200
+geografie|In welchem Land steht das Taj Mahal?|Indien|150
+geografie|In welchem Land steht die Chinesische Mauer?|China|100
+geografie|In welcher Stadt steht das Kolosseum?|Rom|100
+geografie|In welcher Stadt steht die Akropolis?|Athen|150
+geografie|In welcher Stadt steht der Schiefe Turm?|Pisa|100
+geografie|In welcher Stadt steht das Brandenburger Tor?|Berlin|100
+geografie|In welcher Stadt steht der Kölner Dom?|Köln/Koeln|100
+geografie|In welcher Stadt steht das Opernhaus mit Segeldach?|Sydney|150
+geografie|In welcher Stadt steht der Big Ben?|London|100
+geografie|In welcher Stadt fährt man mit Gondeln durch Kanäle?|Venedig|100
+geografie|Welche Stadt nennt man den Big Apple?|New York|150
+geografie|Welche Stadt nennt man die Ewige Stadt?|Rom|150
+geografie|Welche Stadt liegt auf zwei Kontinenten?|Istanbul|200
+geografie|Welche Währung hat Japan?|Yen|150
+geografie|Welche Währung hat Großbritannien?|Pfund/Pfund Sterling|150
+geografie|Welche Währung hat die Schweiz?|Franken/Schweizer Franken|150
+geografie|Welche Währung haben die USA?|Dollar/US-Dollar|100
+geografie|Welche Währung hat Polen?|Złoty/Zloty|200
+geografie|Welche Währung hat China?|Yuan/Renminbi|200
+geografie|Welche Farben hat die Flagge Frankreichs? (eine reicht: blau, weiß, ...)|rot/blau/weiß/weiss|100
+geografie|Welches Land hat ein Ahornblatt auf der Flagge?|Kanada|100
+geografie|Welches Land hat eine rote Sonne auf weißer Flagge?|Japan|100
+geografie|Welches Land hat einen Zedernbaum auf der Flagge?|Libanon|300
+geografie|Welche Linie teilt die Erde in Nord- und Südhalbkugel?|Äquator/Aequator|100
+geografie|Durch welche Stadt verläuft der Nullmeridian?|Greenwich/London|200
+geografie|Wie viele Zeitzonen hat Russland ungefähr?|11|300
+geografie|Wie heißt die Hauptstadt von Hawaii?|Honolulu|250
+geografie|Welcher US-Bundesstaat ist der größte?|Alaska|150
+geografie|Wie viele Bundesstaaten haben die USA?|50|100
+geografie|Wie heißt die Meerenge zwischen Spanien und Marokko?|Gibraltar/Straße von Gibraltar|200
+geografie|Wie heißt der Kanal zwischen Mittelmeer und Rotem Meer?|Sueskanal/Suezkanal|200
+geografie|Wie heißt der Kanal, der Atlantik und Pazifik verbindet?|Panamakanal|150
+geografie|Zu welchem Land gehört die Insel Mallorca?|Spanien|100
+geografie|Zu welchem Land gehört die Insel Sizilien?|Italien|100
+geografie|Zu welchem Land gehört die Insel Kreta?|Griechenland|100
+geografie|Zu welchem Land gehört Grönland?|Dänemark/Daenemark|200
+geografie|Zu welchem Land gehört Korsika?|Frankreich|150
+geografie|Zu welchem Land gehören die Kanarischen Inseln?|Spanien|150
+geografie|Wie heißt die Inselgruppe mit Tieren, die Darwin inspirierten?|Galápagos/Galapagos|200
+geografie|Wie heißt der aktive Vulkan auf Sizilien?|Ätna/Aetna/Etna|200
+geografie|Welcher Vulkan zerstörte Pompeji?|Vesuv|150
+geografie|Wie nennt man die Fjord-reiche Halbinsel mit Norwegen und Schweden?|Skandinavien/Skandinavische Halbinsel|150
+geografie|Welches Land besteht aus über 17.000 Inseln?|Indonesien|250
+geografie|Wie heißt das größte Korallenriff der Welt?|Great Barrier Reef/Großes Barriereriff|200
+geografie|Wie heißt der größte Regenwald der Welt?|Amazonas/Amazonas-Regenwald|100
 chemie|Welches chemische Zeichen hat Gold?|Au|150
 chemie|Welches Element hat das Symbol O?|Sauerstoff|100
 chemie|Welches Element hat das Symbol C?|Kohlenstoff|100
@@ -125,6 +798,173 @@ chemie|Wie nennt man den Übergang von fest zu gasförmig?|Sublimation|250
 chemie|Wie nennt man Stoffe, die Säuren neutralisieren?|Basen/Laugen/Base|250
 chemie|Wie viele Protonen hat ein Kohlenstoffatom?|6|250
 chemie|Wie viele Elektronen hat neutrales Helium?|2|200
+chemie|Welches Element hat das Symbol Ca?|Calcium/Kalzium|150
+chemie|Welches Element hat das Symbol S?|Schwefel|150
+chemie|Welches Element hat das Symbol Al?|Aluminium|150
+chemie|Welches Element hat das Symbol Si?|Silicium/Silizium|200
+chemie|Welches Element hat das Symbol U?|Uran|200
+chemie|Welches Edelgas leuchtet in Werbeschildern oft rot?|Neon|200
+chemie|Wie nennt man den Übergang von flüssig zu gasförmig?|Verdampfen/Verdampfung/Sieden|150
+chemie|Ist Zitronensaft sauer oder basisch?|sauer|100
+chemie|Welches Element hat die Ordnungszahl 6?|Kohlenstoff|150
+chemie|Was ist die chemische Formel von Sauerstoffgas?|O2|150
+chemie|Welches Element hat das Symbol Au?|Gold|150
+chemie|Welches Element hat das Symbol H?|Wasserstoff|100
+chemie|Welches Element hat das Symbol Cl?|Chlor|150
+chemie|Welches Element hat das Symbol Mg?|Magnesium|150
+chemie|Welches Element hat das Symbol P?|Phosphor|150
+chemie|Welches Element hat das Symbol Sn?|Zinn|250
+chemie|Welches Element hat das Symbol Hg?|Quecksilber|250
+chemie|Welches Element hat das Symbol Ni?|Nickel|150
+chemie|Welches Element hat das Symbol Pt?|Platin|200
+chemie|Welches Element hat das Symbol Ti?|Titan|200
+chemie|Welches Element hat das Symbol F?|Fluor|150
+chemie|Welches Element hat das Symbol I?|Iod/Jod|200
+chemie|Welches Element hat das Symbol Ar?|Argon|200
+chemie|Welches Element hat das Symbol Li?|Lithium|150
+chemie|Welches Element hat das Symbol Co?|Cobalt/Kobalt|200
+chemie|Welches Element hat das Symbol Mn?|Mangan|250
+chemie|Welches Element hat das Symbol Cr?|Chrom|200
+chemie|Welches Element hat das Symbol W?|Wolfram|250
+chemie|Welches Element hat das Symbol Ne?|Neon|150
+chemie|Welches Element hat das Symbol Br?|Brom|200
+chemie|Welches Element hat das Symbol B?|Bor|200
+chemie|Welches Element hat das Symbol Be?|Beryllium|250
+chemie|Welches Element hat das Symbol Kr?|Krypton|250
+chemie|Welches Element hat das Symbol Xe?|Xenon|250
+chemie|Welches Element hat das Symbol Rn?|Radon|250
+chemie|Welches Element hat das Symbol Pu?|Plutonium|250
+chemie|Welches Element hat das Symbol Bi?|Bismut/Wismut|300
+chemie|Welches Symbol hat Gold?|Au|150
+chemie|Welches Symbol hat Silber?|Ag|150
+chemie|Welches Symbol hat Eisen?|Fe|150
+chemie|Welches Symbol hat Kupfer?|Cu|150
+chemie|Welches Symbol hat Natrium?|Na|150
+chemie|Welches Symbol hat Kalium?|K|150
+chemie|Welches Symbol hat Blei?|Pb|200
+chemie|Welches Symbol hat Quecksilber?|Hg|200
+chemie|Welches Symbol hat Zinn?|Sn|200
+chemie|Welches Symbol hat Stickstoff?|N|100
+chemie|Welches Symbol hat Schwefel?|S|100
+chemie|Welches Element hat die Ordnungszahl 2?|Helium|150
+chemie|Welches Element hat die Ordnungszahl 3?|Lithium|200
+chemie|Welches Element hat die Ordnungszahl 7?|Stickstoff|200
+chemie|Welches Element hat die Ordnungszahl 10?|Neon|200
+chemie|Welches Element hat die Ordnungszahl 11?|Natrium|250
+chemie|Welches Element hat die Ordnungszahl 26?|Eisen|250
+chemie|Welches Element hat die Ordnungszahl 79?|Gold|300
+chemie|Welches Element hat die Ordnungszahl 92?|Uran|250
+chemie|Welche Ordnungszahl hat Kohlenstoff?|6|150
+chemie|Welche Ordnungszahl hat Sauerstoff?|8|150
+chemie|Welche Ordnungszahl hat Helium?|2|150
+chemie|Wie viele Elemente hat das Periodensystem heute?|118|200
+chemie|Wer gilt als Vater des Periodensystems?|Mendelejew/Mendeleev|200
+chemie|Wie nennt man die senkrechten Spalten im Periodensystem?|Gruppen/Hauptgruppen|200
+chemie|Wie nennt man die waagerechten Zeilen im Periodensystem?|Perioden|200
+chemie|Wie nennt man die Elemente der 8. Hauptgruppe?|Edelgase|150
+chemie|Wie nennt man die Elemente der 1. Hauptgruppe (ohne Wasserstoff)?|Alkalimetalle|200
+chemie|Wie nennt man die Elemente der 7. Hauptgruppe?|Halogene|200
+chemie|Wie nennt man die Elemente der 2. Hauptgruppe?|Erdalkalimetalle|250
+chemie|Welches Edelgas ist das leichteste?|Helium|150
+chemie|Welches Gas macht etwa 78 Prozent der Luft aus?|Stickstoff|150
+chemie|Wie viel Prozent der Luft ist ungefähr Sauerstoff?|21/20|150
+chemie|Welches Gas atmen wir aus, das Pflanzen brauchen?|Kohlendioxid/CO2|100
+chemie|Was ist die chemische Formel von Ozon?|O3|200
+chemie|Was ist die chemische Formel von Salzsäure?|HCl|200
+chemie|Was ist die chemische Formel von Schwefelsäure?|H2SO4|250
+chemie|Was ist die chemische Formel von Kohlenmonoxid?|CO|200
+chemie|Was ist die chemische Formel von Wasserstoffperoxid?|H2O2|250
+chemie|Was ist die chemische Formel von Natronlauge?|NaOH|250
+chemie|Was ist die chemische Formel von Traubenzucker (Glucose)?|C6H12O6|300
+chemie|Was ist die chemische Formel von Kalk (Calciumcarbonat)?|CaCO3|300
+chemie|Was ist die chemische Formel von Ethanol?|C2H5OH/C2H6O|300
+chemie|Wie heißt der Stoff mit der Formel NaCl umgangssprachlich?|Salz/Kochsalz|100
+chemie|Wie heißt der Alkohol in Getränken chemisch?|Ethanol|200
+chemie|Wie heißt die Säure im Essig?|Essigsäure/Essigsaeure|150
+chemie|Wie heißt die Säure im Magen?|Salzsäure/Salzsaeure|200
+chemie|Wie heißt die Säure in Zitronen?|Zitronensäure/Citronensäure|150
+chemie|Wie heißt die Säure in Ameisen?|Ameisensäure/Ameisensaeure|150
+chemie|Wie heißt die Säure in Cola, die mit P beginnt?|Phosphorsäure/Phosphorsaeure|250
+chemie|Welchen pH-Wert hat eine Säure: unter oder über 7?|unter|100
+chemie|Welchen pH-Wert hat eine Lauge: unter oder über 7?|über/ueber|100
+chemie|Welche Farbe bekommt Universalindikator bei Säure?|rot|150
+chemie|Welche Farbe bekommt Universalindikator bei Lauge?|blau/violett/lila|150
+chemie|Wie nennt man die Reaktion von Säure und Lauge?|Neutralisation|200
+chemie|Welches Salz entsteht aus Salzsäure und Natronlauge?|Natriumchlorid/Kochsalz/NaCl|200
+chemie|Wie nennt man die Reaktion eines Stoffes mit Sauerstoff?|Oxidation/Verbrennung|150
+chemie|Wie nennt man Abgabe von Sauerstoff oder Aufnahme von Elektronen?|Reduktion|200
+chemie|Wie nennt man rotbraunes Eisenoxid umgangssprachlich?|Rost|100
+chemie|Welches Gas entsteht, wenn Natrium mit Wasser reagiert?|Wasserstoff|200
+chemie|Welches Gas entsteht bei der Knallgasprobe?|Wasserstoff|200
+chemie|Mit welcher Probe weist man Sauerstoff nach?|Glimmspanprobe/Glimmspan|200
+chemie|Mit welcher Probe weist man Kohlendioxid nach?|Kalkwasserprobe/Kalkwasser|250
+chemie|Wie nennt man ein Gemisch aus Metallen?|Legierung|150
+chemie|Aus welchen zwei Metallen besteht Bronze?|Kupfer und Zinn/Kupfer/Zinn|200
+chemie|Aus welchen zwei Metallen besteht Messing?|Kupfer und Zink/Kupfer/Zink|200
+chemie|Aus welchem Element besteht Diamant?|Kohlenstoff|150
+chemie|Aus welchem Element besteht Graphit?|Kohlenstoff|150
+chemie|Welches Metall ist das häufigste in der Erdkruste?|Aluminium|250
+chemie|Welches Element ist das häufigste in der Erdkruste?|Sauerstoff|250
+chemie|Welches Metall leitet Strom am besten?|Silber|250
+chemie|Welches Metall hat den höchsten Schmelzpunkt?|Wolfram|300
+chemie|Welches Metall ist bei Raumtemperatur flüssig?|Quecksilber|150
+chemie|Welches Nichtmetall ist bei Raumtemperatur flüssig?|Brom|300
+chemie|Wie nennt man die kleinsten Teilchen eines Elements?|Atome/Atom|100
+chemie|Wie nennt man mehrere verbundene Atome?|Molekül/Molekuel/Moleküle|100
+chemie|Wie nennt man ein geladenes Atom?|Ion|150
+chemie|Wie nennt man ein positiv geladenes Ion?|Kation|200
+chemie|Wie nennt man ein negativ geladenes Ion?|Anion|200
+chemie|Wie nennt man Atome gleicher Protonenzahl mit unterschiedlicher Neutronenzahl?|Isotope/Isotop|250
+chemie|Wie nennt man die äußersten Elektronen eines Atoms?|Valenzelektronen/Außenelektronen|250
+chemie|Wie viele Valenzelektronen haben Edelgase (außer Helium)?|8/acht|250
+chemie|Wie nennt man die Bindung in Kochsalz?|Ionenbindung|250
+chemie|Wie nennt man die Bindung in Wasser zwischen H und O?|Elektronenpaarbindung/kovalente Bindung/Atombindung|250
+chemie|Wie nennt man die Bindung in Metallen?|Metallbindung|200
+chemie|Wie viele Atome hat ein Wassermolekül?|3/drei|100
+chemie|Wie nennt man den Übergang von gasförmig zu flüssig?|Kondensation/Kondensieren|150
+chemie|Wie nennt man den Übergang von flüssig zu fest?|Erstarren/Gefrieren|150
+chemie|Wie nennt man den Übergang von fest zu flüssig?|Schmelzen|100
+chemie|Wie nennt man den Übergang von gasförmig zu fest?|Resublimation/Deposition|300
+chemie|Wie viele klassische Aggregatzustände gibt es?|3/drei|100
+chemie|Wie nennt man den vierten Aggregatzustand aus ionisiertem Gas?|Plasma|200
+chemie|Wie nennt man einen Stoff, der eine Reaktion beschleunigt, ohne verbraucht zu werden?|Katalysator|200
+chemie|Wie nennt man Reaktionen, die Wärme abgeben?|exotherm|200
+chemie|Wie nennt man Reaktionen, die Wärme aufnehmen?|endotherm|200
+chemie|Wie nennt man das Trennen eines Gemisches durch ein Sieb mit Papier?|Filtration/Filtrieren|150
+chemie|Wie nennt man das Trennen durch Verdampfen und Kondensieren?|Destillation/Destillieren|200
+chemie|Wie nennt man das Absetzen von festen Teilchen in einer Flüssigkeit?|Sedimentation/Sedimentieren/Dekantieren|250
+chemie|Wie nennt man eine Lösung, die nichts mehr lösen kann?|gesättigt/gesaettigt/gesättigte Lösung|200
+chemie|Wie nennt man die Einheit der Stoffmenge?|Mol|200
+chemie|Wie heißt die Zahl 6,022 mal 10 hoch 23?|Avogadro-Konstante/Avogadro/Avogadrozahl|300
+chemie|Wie nennt man Kohlenwasserstoffe mit nur Einfachbindungen?|Alkane|250
+chemie|Wie heißt das einfachste Alkan?|Methan|200
+chemie|Wie heißt das Gas in Feuerzeugen mit vier Kohlenstoffatomen?|Butan|250
+chemie|Wie heißt das Gas mit drei Kohlenstoffatomen in Grillflaschen?|Propan|250
+chemie|Aus welchem Rohstoff wird Benzin gewonnen?|Erdöl/Erdoel|100
+chemie|Woraus besteht Kunststoff meistens chemisch? (Fachwort)|Polymere/Polymer|250
+chemie|Wofür steht die Abkürzung PET bei Flaschen? (Poly...)|Polyethylenterephthalat|300
+chemie|Wie heißt das Gas, das Lachen auslöst?|Lachgas/Distickstoffmonoxid|200
+chemie|Welches giftige Gas riecht nach faulen Eiern?|Schwefelwasserstoff/H2S|250
+chemie|Welches Gas ist geruchlos und sehr giftig beim Autoabgas?|Kohlenmonoxid/CO|200
+chemie|Welches Element wird ins Trinkwasser gegeben, um Keime zu töten?|Chlor|150
+chemie|Welches Element ist wichtig für gesunde Zähne und steckt in Zahnpasta?|Fluor/Fluorid|150
+chemie|Welches Element braucht der Körper für rote Blutkörperchen?|Eisen|150
+chemie|Welches Element macht Knochen stark?|Calcium/Kalzium|150
+chemie|Welches radioaktive Element entdeckte Marie Curie mit P?|Polonium|250
+chemie|Welches Element ist nach Einstein benannt?|Einsteinium|200
+chemie|Welches Element ist nach Deutschland benannt?|Germanium|200
+chemie|Welches Element ist nach Frankreich benannt?|Francium/Gallium|250
+chemie|Welches Element leuchtet im Dunkeln grünlich und steckt in Streichhölzern (rot)?|Phosphor|200
+chemie|Woraus besteht die Hülle eines Atoms?|Elektronen|150
+chemie|Wie nennt man Stoffe, die Wasser lieben?|hydrophil|250
+chemie|Wie nennt man Stoffe, die Wasser abstoßen?|hydrophob|250
+chemie|Warum mischt sich Öl nicht mit Wasser? Öl ist ...|unpolar/hydrophob|300
+chemie|Wie nennt man das Lösen von Fett mit Seife chemisch?|Emulgieren/Emulsion|300
+chemie|Wie heißt der Zucker in Milch?|Laktose/Lactose/Milchzucker|200
+chemie|Wie heißt der Zucker in Früchten?|Fruktose/Fructose/Fruchtzucker|200
+chemie|Wie heißt der normale Haushaltszucker chemisch?|Saccharose/Sucrose|250
+chemie|Wie heißt der Stoff, der Pflanzen grün macht?|Chlorophyll|150
+chemie|Welches Gas brauchen Pflanzen für die Fotosynthese?|Kohlendioxid/CO2|100
 minecraft|Welches Erz braucht man für Netherit?|Ancient Debris|150
 minecraft|Wie viele Herzen hat ein Spieler standardmäßig?|10|150
 minecraft|Welcher Mob explodiert, wenn er einen Spieler nahe kommt?|Creeper|100
@@ -147,6 +987,183 @@ minecraft|Wie heißt das Dorf-Handelsmob?|Dorfbewohner|100
 minecraft|Wie viele Items passen in einen Stapel Steine?|64|150
 minecraft|Welches Material hat der Piglin als Währung?|Goldbarren/Gold|150
 minecraft|Welcher Block entsteht aus vier Glowstone-Staub?|Glowstone/Leuchtstein|250
+minecraft|Welcher Boss lebt im End?|Enderdrache/Ender-Drache/Drache|150
+minecraft|Woraus craftet man eine Werkbank?|Holzbretter/Bretter/Planken|100
+minecraft|Welchen Block braucht man, um Tränke zu brauen?|Braustand|150
+minecraft|Welcher Mob lässt Enderperlen fallen?|Enderman|100
+minecraft|Welches Erz im Nether liefert Quarz?|Netherquarzerz/Netherquarz/Quarzerz|200
+minecraft|Wie viele Obsidian braucht man mindestens für ein Nether-Portal ohne Ecken?|10|200
+minecraft|Welcher Mob schießt mit Pfeil und Bogen?|Skelett|100
+minecraft|Welches Tier kann man mit Knochen zähmen?|Wolf|100
+minecraft|Welches Item zeigt zum Weltspawn?|Kompass|150
+minecraft|Womit zündet man einen Creeper an, damit er explodiert?|Feuerzeug/Feuerstein und Stahl|200
+minecraft|Wie viele Level braucht man für die beste Verzauberung am Zaubertisch?|30|200
+minecraft|Wie viele Eisenbarren braucht man für einen Eisenblock?|9|100
+minecraft|Wie viele Diamanten braucht man für eine Diamantspitzhacke?|3|100
+minecraft|Wie viele Diamanten braucht man für einen Diamantbrustpanzer?|8|150
+minecraft|Wie viele Diamanten braucht man für eine volle Diamantrüstung?|24|200
+minecraft|Wie viele Holzbretter gibt ein Holzstamm?|4|100
+minecraft|Wie viele Stöcke gibt es aus zwei Brettern?|4|100
+minecraft|Wie viele Obsidian braucht man für einen Zaubertisch?|4|200
+minecraft|Wie viele Bücherregale braucht man maximal für den Zaubertisch?|15|150
+minecraft|Woraus craftet man ein Bücherregal? (neben Brettern)|Bücher/Buecher/Buch|150
+minecraft|Wie viele Eisenbarren braucht man für einen Amboss (inklusive Blöcke)?|31|300
+minecraft|Wie viele Wolle braucht man für ein Bett?|3|100
+minecraft|Wie viele Bretter braucht man für eine Kiste?|8|100
+minecraft|Wie viele Bruchsteine braucht man für einen Ofen?|8|100
+minecraft|Welches Erz gibt Redstone?|Redstone-Erz/Redstoneerz/Redstone|100
+minecraft|Welches Erz gibt Lapislazuli?|Lapislazuli-Erz/Lapiserz/Lapis|100
+minecraft|Mit welchem Item verzaubert man am Zaubertisch zusätzlich?|Lapislazuli/Lapis|150
+minecraft|Welches Item braucht man, um Netherit-Ausrüstung herzustellen (neben Netheritbarren)?|Schmiedevorlage/Netherit-Aufwertung|200
+minecraft|An welchem Block wertet man Diamant zu Netherit auf?|Schmiedetisch|200
+minecraft|Wie viele Netheritplatten braucht man für einen Netheritbarren?|4|200
+minecraft|Wie viele Goldbarren braucht man für einen Netheritbarren?|4|200
+minecraft|Was braucht man zum Abbauen von Obsidian mindestens?|Diamantspitzhacke/Diamant|150
+minecraft|Welcher Mob droppt Lohenruten?|Lohe/Blaze|100
+minecraft|Welcher Mob droppt Schleimbälle?|Schleim/Slime|100
+minecraft|Welcher Mob droppt Phantomhaut?|Phantom|100
+minecraft|Welcher Mob droppt Schießpulver?|Creeper|100
+minecraft|Welcher Mob droppt den Dreizack?|Ertrunkener|200
+minecraft|Welcher Mob droppt einen Totem der Unsterblichkeit?|Magier/Evoker|200
+minecraft|Welcher Mob droppt Shulkerschalen?|Shulker|150
+minecraft|Welcher Mob droppt Federn?|Huhn|100
+minecraft|Welcher Mob droppt Tintenbeutel?|Tintenfisch|100
+minecraft|Welcher Mob droppt Kaninchenpfoten?|Kaninchen|150
+minecraft|Welcher Mob droppt Spinnenaugen?|Spinne/Höhlenspinne/Hexe|100
+minecraft|Welcher Mob droppt Magmacreme?|Magmawürfel/Magmawuerfel|150
+minecraft|Welcher Boss droppt den Netherstern?|Wither|150
+minecraft|Welcher Boss droppt das Drachenei?|Enderdrache/Drache|150
+minecraft|Welcher Mob wohnt in der tiefen Dunkelheit und ist blind?|Wärter/Warden/Waerter|150
+minecraft|In welchem Biom findet man den Wärter?|Tiefe Dunkelheit/Deep Dark|200
+minecraft|Welcher Block ruft den Wärter, wenn er dreimal ausgelöst wird?|Sculk-Kreischer/Sculkkreischer/Kreischer|250
+minecraft|Welcher Mob bringt dir Items, wenn du ihm eins gibst?|Hilfsgeist/Allay|200
+minecraft|Welcher Mob kann einen Spieler mit Schnee angreifen?|Schneegolem|150
+minecraft|Woraus baut man einen Eisengolem?|Eisenblöcke und Kürbis/Eisenblöcke/Eisenblock|150
+minecraft|Woraus baut man einen Schneegolem?|Schneeblöcke und Kürbis/Schneeblöcke/Schnee|150
+minecraft|Was braucht man für den Wither außer Seelensand?|Witherskelettschädel/Wither-Skelett-Köpfe/Schädel|200
+minecraft|Wie viele Witherskelettschädel braucht man für den Wither?|3|150
+minecraft|Wie viele Endkristalle braucht man zum Wiederbeleben des Enderdrachens?|4|200
+minecraft|Welcher Mob verwandelt sich durch Blitz in eine Hexe?|Dorfbewohner|200
+minecraft|Welcher Mob verwandelt sich durch Blitz in einen Zombifizierten Piglin?|Schwein|200
+minecraft|Was wird ein Creeper, wenn ihn ein Blitz trifft?|geladener Creeper/geladen|150
+minecraft|Welcher Mob schwimmt im Lavasee des Nethers?|Schreiter/Strider|200
+minecraft|Welches Item lässt dich einen Schreiter steuern?|Wirrpilz an einer Angel/Wirrpilzrute|300
+minecraft|Welcher Mob greift dich nur an, wenn du keine Goldrüstung trägst?|Piglin|150
+minecraft|Welcher Mob im Nether hat Stoßzähne und ist feindlich?|Hoglin|150
+minecraft|Was scheut ein Hoglin?|Wirrpilz/Wirrpilze|250
+minecraft|Welches Tier kann man mit Weizen züchten (Hornträger)?|Kuh/Schaf|100
+minecraft|Womit züchtet man Schweine? (eins reicht)|Karotten/Kartoffeln/Rote Bete|100
+minecraft|Womit zähmt man eine Katze?|Fisch/roher Kabeljau/roher Lachs|100
+minecraft|Womit züchtet man Pferde? (eins reicht)|goldene Äpfel/goldene Karotten|150
+minecraft|Womit züchtet man Hühner?|Samen/Weizenkörner|100
+minecraft|Womit züchtet man Axolotl?|Tropenfischeimer/Tropenfisch|250
+minecraft|Womit zähmt man einen Papagei?|Samen|150
+minecraft|Welches Tier bekommt man mit einem Eimer aus dem Wasser und es hilft beim Kämpfen?|Axolotl|150
+minecraft|Welches Tier frisst Bambus?|Panda|100
+minecraft|Welches Tier gibt Milch außer der Kuh?|Ziege/Mooshroom|150
+minecraft|Was bekommt man, wenn man eine Mooshroom mit einer Schüssel melkt?|Pilzsuppe|150
+minecraft|Was verbessert die Verzauberung Effizienz?|Abbaugeschwindigkeit/Abbautempo|100
+minecraft|Was macht die Verzauberung Glück auf einer Spitzhacke?|mehr Drops/mehr Erze|150
+minecraft|Was macht die Verzauberung Behutsamkeit?|Block bleibt ganz/Block droppen/Blöcke selbst droppen|150
+minecraft|Was macht die Verzauberung Reparatur?|repariert mit Erfahrung/Erfahrung repariert|150
+minecraft|Welche Verzauberung lässt dich auf Wasser gehen?|Frostläufer/Frostlaeufer|150
+minecraft|Welche Verzauberung lässt dich unter Wasser länger atmen?|Atmung|150
+minecraft|Welche Verzauberung zündet Ziele mit dem Schwert an?|Verbrennung|150
+minecraft|Welche Verzauberung macht Pfeile unendlich?|Unendlichkeit|100
+minecraft|Welche Verzauberung holt den Dreizack zurück?|Treue|200
+minecraft|Welche Verzauberung zieht dich mit dem Dreizack durch den Regen?|Sog|250
+minecraft|Welche Verzauberung kann man nicht mit Unendlichkeit kombinieren?|Reparatur|200
+minecraft|Was ist die höchste Stufe von Schärfe?|5/V|150
+minecraft|Was ist die höchste Stufe von Schutz?|4/IV|150
+minecraft|Welche Verzauberung gibt es nur für den Streitkolben und verstärkt Fallschaden? (Dichte...)|Dichte|250
+minecraft|Welchen Effekt gibt ein goldener Apfel neben Regeneration?|Absorption|150
+minecraft|Welche Zutat braucht fast jeder Trank als Basis (seltsamer Trank)?|Netherwarze/Netherwarzen|150
+minecraft|Was macht einen Trank zum Wurftrank?|Schwarzpulver/Schießpulver|150
+minecraft|Was macht einen Trank zum Verweiltrank?|Drachenatem|200
+minecraft|Mit welcher Zutat braut man Nachtsicht?|goldene Karotte/Goldene Karotte|150
+minecraft|Mit welcher Zutat braut man Feuerresistenz?|Magmacreme|150
+minecraft|Mit welcher Zutat braut man Unsichtbarkeit aus Nachtsicht?|fermentiertes Spinnenauge|200
+minecraft|Mit welcher Zutat braut man Wasseratmung?|Kugelfisch|200
+minecraft|Mit welcher Zutat braut man Schnelligkeit?|Zucker|150
+minecraft|Mit welcher Zutat braut man Stärke?|Lohenstaub|200
+minecraft|Mit welcher Zutat verlängert man die Dauer eines Tranks?|Redstone|150
+minecraft|Mit welcher Zutat verstärkt man einen Trank auf Stufe II?|Glowstonestaub/Glowstone/Leuchtsteinstaub|150
+minecraft|Womit wird der Braustand befeuert?|Lohenstaub|150
+minecraft|Wie lange dauert ein Minecraft-Tag in Echtzeit-Minuten?|20|100
+minecraft|Ab welcher Lichtstufe spawnen Monster im Dunkeln (seit 1.18)?|0|300
+minecraft|Was ist die maximale Bauhöhe in der Oberwelt (Y)?|319/320|250
+minecraft|Was ist die tiefste Höhe der Oberwelt (Y)?|-64|200
+minecraft|Auf welcher Höhe findet man Diamanten am häufigsten ungefähr?|-58/-59/-60|250
+minecraft|Wie viele Blöcke in der Oberwelt entsprechen einem Block im Nether?|8|150
+minecraft|Welches Item lässt dich mit der Elytra schneller fliegen?|Feuerwerksrakete/Rakete|100
+minecraft|Wo findet man Elytren?|Endstadt/Endschiff/Endschiffe|150
+minecraft|Welcher Block entsteht, wenn Wasser auf Lava-Quelle fließt?|Obsidian|100
+minecraft|Welcher Block entsteht, wenn Lava auf fließendes Wasser trifft?|Bruchstein/Stein|150
+minecraft|Welcher Block entsteht aus Lava über Seelenerde neben Blaueis?|Basalt|300
+minecraft|Was macht man mit einem Leuchtfeuer-Fundament aus Blöcken?|Effekte/Effekt/Statuseffekte|150
+minecraft|Wie viele Stufen hat ein volles Leuchtfeuer-Fundament?|4|200
+minecraft|Was braucht man in der Mitte eines Leuchtfeuers zum Craften?|Netherstern|150
+minecraft|Welches Item braucht man, um einen Ender-Kristall zu craften neben Glas?|Enderauge/Ghastträne|250
+minecraft|Mit welchem Block setzt man einen Respawnpunkt im Nether?|Seelenanker/Respawnanker|200
+minecraft|Womit lädt man einen Seelenanker auf?|Leuchtstein/Glowstone|200
+minecraft|Was passiert, wenn man im Nether in einem Bett schläft?|Explosion/es explodiert|100
+minecraft|Was zeigt eine Uhr in Minecraft an?|Tageszeit/Zeit|100
+minecraft|Was zeigt eine Karte, wenn man sie benutzt?|Gegend/Umgebung/Landschaft|100
+minecraft|Woraus craftet man Papier?|Zuckerrohr|100
+minecraft|Woraus craftet man ein Buch?|Papier und Leder/Papier/Leder|100
+minecraft|Was braucht man für eine Fackel außer Stock?|Kohle/Holzkohle|100
+minecraft|Was braucht man für Seelenfeuer-Fackeln zusätzlich?|Seelensand/Seelenerde|150
+minecraft|Womit baut man Amethyst-Cluster ab, ohne sie zu zerstören?|Behutsamkeit/Spitzhacke mit Behutsamkeit|250
+minecraft|Was craftet man aus Amethyst-Scherben und Kupfer?|Fernrohr|200
+minecraft|Was passiert mit Kupferblöcken mit der Zeit?|oxidieren/werden grün/Oxidation|150
+minecraft|Womit verhindert man das Oxidieren von Kupfer?|Honigwabe/Wachs|200
+minecraft|Was gewinnt man aus einem Bienennest mit einer Glasflasche?|Honig/Honigflasche|100
+minecraft|Was gewinnt man aus einem Bienennest mit einer Schere?|Honigwaben/Honigwabe|150
+minecraft|Was braucht man unter dem Bienennest, damit Bienen nicht angreifen?|Lagerfeuer/Feuer/Rauch|200
+minecraft|Welcher Block lässt dich nicht runterfallen, aber langsam an Wänden rutschen?|Honigblock|200
+minecraft|Welcher Block lässt dich hoch springen?|Schleimblock|100
+minecraft|Welcher Block macht dich langsamer, wenn du drüber läufst?|Seelensand|150
+minecraft|Welcher Block zieht dich unter Wasser nach unten?|Magmablock|200
+minecraft|Welcher Block zieht dich unter Wasser nach oben?|Seelensand|200
+minecraft|Welches Item lässt dich in Lava schwimmen ohne Schaden?|Feuerresistenztrank/Trank der Feuerresistenz|150
+minecraft|Wie heißt die neue Waffe aus Version 1.21, die bei Fall mehr Schaden macht?|Streitkolben/Mace|150
+minecraft|Woraus craftet man den Streitkolben?|schwerer Kern und Windrute/schwerer Kern/Windrute|250
+minecraft|Welcher Mob droppt Windruten?|Böe/Breeze/Boee|200
+minecraft|Wo findet man die Böe?|Prüfungskammer/Trial Chambers/Prüfungskammern|200
+minecraft|Was braucht man, um einen Prüfungstresor zu öffnen?|Prüfungsschlüssel/Schlüssel|200
+minecraft|Welche Kreatur aus 1.21.4 lebt im Blassen Garten?|Knarz/Creaking|250
+minecraft|Welcher Mob schwebt in 1.21.6 und lässt sich reiten (glücklich)?|Glücklicher Ghast/Happy Ghast/Ghastling|300
+minecraft|Was droppt ein Schaf, wenn man es schert?|Wolle|100
+minecraft|Was droppt eine Kuh beim Tod außer Leder?|Rindfleisch/Fleisch|100
+minecraft|Welches Werkzeug baut Spinnweben am schnellsten ab?|Schwert/Schere|150
+minecraft|Welches Werkzeug baut Blätter mit Behutsamkeit wie gewollt ab? (ohne Verzauberung)|Schere|150
+minecraft|Welches Werkzeug braucht man für Erde am schnellsten?|Schaufel|100
+minecraft|Welches Werkzeug braucht man für Holz am schnellsten?|Axt|100
+minecraft|Welches Werkzeug macht Erde zu Ackerboden?|Hacke/Harke|100
+minecraft|Wie heißt der Händler-Dorfbewohner, der Bücher verkauft?|Bibliothekar|150
+minecraft|Welcher Arbeitsblock macht einen Dorfbewohner zum Bauern?|Komposter|150
+minecraft|Welcher Arbeitsblock macht einen Dorfbewohner zum Rüstungsschmied?|Hochofen|200
+minecraft|Welcher Arbeitsblock macht einen Dorfbewohner zum Kartografen?|Kartentisch|200
+minecraft|Welcher Arbeitsblock macht einen Dorfbewohner zum Pfeilmacher?|Bognertisch|200
+minecraft|Welches Erz handelt der Dorfbewohner gegen Waren?|Smaragd/Smaragde|100
+minecraft|Wie heißt der Mob, der Dörfer überfällt und eine Armbrust trägt?|Plünderer/Pluenderer|150
+minecraft|Welchen Effekt bekommt man nach dem Töten eines Plünderer-Hauptmanns?|Böses Omen/Omen|200
+minecraft|Welchen Effekt bekommt das Dorf, wenn man einen Überfall gewinnt?|Held des Dorfes|200
+minecraft|In welchem Jahr erschien Minecraft offiziell (1.0)?|2011|150
+minecraft|Wer erfand Minecraft?|Notch/Markus Persson|100
+minecraft|Welche Firma kaufte Mojang 2014?|Microsoft|100
+minecraft|Wie heißt die Hauptfigur mit blauem Shirt?|Steve|100
+minecraft|Wie heißt die zweite Standardfigur mit orangen Haaren?|Alex|100
+minecraft|Wie heißt die Musik-Scheibe, die man durch einen Creeper bekommt, der von einem Skelett getötet wird? (Oberbegriff)|Schallplatte/Platte|150
+minecraft|Welche Schallplatte findet man in Bastionen mit dem Namen einer Schweinestadt?|Pigstep|250
+minecraft|Wie viele verschiedene Holzarten gibt es mit Kirsche und Mangrove ungefähr (ohne Nether)?|9|300
+minecraft|Welcher Baum wächst im Kirschblütenhain?|Kirschbaum/Kirsche|100
+minecraft|Welcher Baum wächst im Sumpf mit Wurzeln im Wasser?|Mangrove|150
+minecraft|Welche Nether-Pflanze wächst im Karmesinwald?|Karmesinpilz/Karmesin|200
+minecraft|Welche Nether-Pflanze wächst im Wirrwald?|Wirrpilz/Wirrpilze|200
+minecraft|Welche Farbe hat ein Axolotl, der am seltensten ist?|blau|200
+minecraft|Was isst man, um sofort zu teleportieren?|Chorusfrucht/Chorus|150
+minecraft|Welches Item gibt die meisten Sättigungspunkte?|Goldene Karotte/goldene Karotten|250
 zufall|Welches Tier ist das größte Säugetier?|Blauwal|150
 zufall|Wie viele Herzen hat ein Oktopus?|3|300
 zufall|Was ist das schnellste Landtier?|Gepard|150
@@ -167,70 +1184,6 @@ zufall|Welches Gemüse ist botanisch eine Frucht?|Tomate|250
 zufall|Wie viele Saiten hat eine Gitarre standardmäßig?|6|150
 zufall|Welche Sprache spricht man in Brasilien?|Portugiesisch|150
 zufall|Welcher taube Komponist schrieb die Neunte Sinfonie?|Beethoven|200
-physik|Welcher Physiker entdeckte die Röntgenstrahlen?|Röntgen/Roentgen/Wilhelm Conrad Röntgen|250
-physik|Bei wie viel Grad Celsius siedet Wasser auf Meereshöhe?|100|100
-physik|Bei wie viel Grad Celsius gefriert Wasser?|0|100
-physik|Wie nennt man die tiefste mögliche Temperatur?|absoluter Nullpunkt/Nullpunkt|250
-physik|Wie viel Grad Celsius sind 0 Kelvin ungefähr?|-273/-273,15|300
-physik|Welche Einheit hat der Druck?|Pascal|150
-physik|Wie nennt man Bewegungsenergie mit dem Fachwort?|kinetische Energie/kinetisch|200
-physik|Was bündelt eine Sammellinse: Licht oder Schall?|Licht|100
-physik|Welcher Planet ist der Sonne am nächsten?|Merkur|150
-physik|Wie viele Minuten braucht das Sonnenlicht ungefähr bis zur Erde?|8/acht|250
-mathe|Was ist 13 mal 3?|39|100
-mathe|Was ist 25 Prozent von 80?|20|150
-mathe|Wie viele Seiten hat ein Achteck?|8|100
-mathe|Was ist 1000 geteilt durch 8?|125|150
-mathe|Was ist die Quadratwurzel aus 144?|12|150
-mathe|Wie viele Zentimeter hat ein Meter?|100|100
-mathe|Wie viele Gramm hat ein Kilogramm?|1000|100
-mathe|Was ist 5 Fakultät?|120|250
-mathe|Wie nennt man das Ergebnis einer Multiplikation?|Produkt|150
-mathe|Wie viele Grad hat ein rechter Winkel?|90|100
-mathe|Was ist 17 plus 28?|45|100
-deutsch|Wie lautet der Plural von Maus?|Mäuse/Maeuse|100
-deutsch|Wie lautet der Plural von Buch?|Bücher/Buecher|100
-deutsch|Welcher Artikel gehört zu Mond?|der|100
-deutsch|Welcher Artikel gehört zu Mädchen?|das|100
-deutsch|Was ist das Gegenteil von schnell?|langsam|100
-deutsch|Wie nennt man die Zeitform von ich ging?|Präteritum/Praeteritum/Imperfekt|200
-deutsch|Wer schrieb Die Leiden des jungen Werthers?|Goethe|200
-deutsch|Wie nennt man ein Eigenschaftswort?|Adjektiv|150
-deutsch|Wie viele Buchstaben hat das Alphabet ohne Umlaute und ß?|26|150
-deutsch|Wer schrieb Die Physiker?|Dürrenmatt/Duerrenmatt|250
-deutsch|Wie nennt man einen Satz, der mit einem Fragezeichen endet?|Fragesatz|100
-geografie|Was ist die Hauptstadt von Frankreich?|Paris|100
-geografie|Was ist die Hauptstadt von Polen?|Warschau|150
-geografie|Was ist die Hauptstadt von Ägypten?|Kairo|150
-geografie|Was ist die Hauptstadt von Argentinien?|Buenos Aires|200
-geografie|Welcher Fluss fließt durch Hamburg?|Elbe|150
-geografie|Welcher Fluss fließt durch Köln?|Rhein|100
-geografie|Wie heißt der höchste Berg Deutschlands?|Zugspitze|150
-geografie|Auf welchem Kontinent liegt Kenia?|Afrika|100
-geografie|Wie heißt die Hauptstadt von Bayern?|München/Muenchen|100
-geografie|Welches Land hat die Form eines Stiefels?|Italien|100
-geografie|Wie heißt der längste Fluss der Welt?|Nil/Amazonas|200
-chemie|Welches Element hat das Symbol Ca?|Calcium/Kalzium|150
-chemie|Welches Element hat das Symbol S?|Schwefel|150
-chemie|Welches Element hat das Symbol Al?|Aluminium|150
-chemie|Welches Element hat das Symbol Si?|Silicium/Silizium|200
-chemie|Welches Element hat das Symbol U?|Uran|200
-chemie|Welches Edelgas leuchtet in Werbeschildern oft rot?|Neon|200
-chemie|Wie nennt man den Übergang von flüssig zu gasförmig?|Verdampfen/Verdampfung/Sieden|150
-chemie|Ist Zitronensaft sauer oder basisch?|sauer|100
-chemie|Welches Element hat die Ordnungszahl 6?|Kohlenstoff|150
-chemie|Was ist die chemische Formel von Sauerstoffgas?|O2|150
-minecraft|Welcher Boss lebt im End?|Enderdrache/Ender-Drache/Drache|150
-minecraft|Woraus craftet man eine Werkbank?|Holzbretter/Bretter/Planken|100
-minecraft|Welchen Block braucht man, um Tränke zu brauen?|Braustand|150
-minecraft|Welcher Mob lässt Enderperlen fallen?|Enderman|100
-minecraft|Welches Erz im Nether liefert Quarz?|Netherquarzerz/Netherquarz/Quarzerz|200
-minecraft|Wie viele Obsidian braucht man mindestens für ein Nether-Portal ohne Ecken?|10|200
-minecraft|Welcher Mob schießt mit Pfeil und Bogen?|Skelett|100
-minecraft|Welches Tier kann man mit Knochen zähmen?|Wolf|100
-minecraft|Welches Item zeigt zum Weltspawn?|Kompass|150
-minecraft|Womit zündet man einen Creeper an, damit er explodiert?|Feuerzeug/Feuerstein und Stahl|200
-minecraft|Wie viele Level braucht man für die beste Verzauberung am Zaubertisch?|30|200
 zufall|Wie viele Kontinente gibt es?|7/sieben|100
 zufall|Welcher Planet ist der größte im Sonnensystem?|Jupiter|150
 zufall|Wie viele Zähne hat ein erwachsener Mensch normalerweise?|32|200
@@ -241,3 +1194,151 @@ zufall|In welchem Jahr landeten Menschen zum ersten Mal auf dem Mond?|1969|200
 zufall|Welche Farbe entsteht aus Blau und Gelb?|Grün/Gruen|100
 zufall|Wie viele Minuten dauert ein Fußballspiel ohne Nachspielzeit?|90|100
 zufall|Welches ist das größte Organ des Menschen?|Haut|200
+zufall|Wie viele Beine hat ein Insekt?|6/sechs|100
+zufall|Wie viele Beine hat ein Krebs?|10/zehn|200
+zufall|Wie viele Arme hat ein Oktopus?|8/acht|100
+zufall|Welches Tier hat den längsten Hals?|Giraffe|100
+zufall|Welches Tier ist das größte Landtier?|Afrikanischer Elefant/Elefant|100
+zufall|Welcher Vogel ist der größte der Welt?|Strauß/Strauss|150
+zufall|Welcher Vogel kann rückwärts fliegen?|Kolibri|200
+zufall|Welches Tier schläft im Stehen und ist ein Haustier auf Höfen?|Pferd|100
+zufall|Welches Säugetier kann fliegen?|Fledermaus|100
+zufall|Welches Säugetier legt Eier?|Schnabeltier/Ameisenigel|200
+zufall|Wie nennt man ein Babykänguru?|Joey|250
+zufall|Wie nennt man ein junges Pferd?|Fohlen|100
+zufall|Wie nennt man ein junges Schaf?|Lamm|100
+zufall|Wie nennt man einen männlichen Hühnervogel?|Hahn|100
+zufall|Wie nennt man die Larve eines Schmetterlings?|Raupe|100
+zufall|Wie nennt man die Larve eines Froschs?|Kaulquappe|100
+zufall|Welches Tier hat schwarz-weiße Streifen und lebt in Afrika?|Zebra|100
+zufall|Welches Tier hat einen Panzer und lebt sehr lange?|Schildkröte/Schildkroete|100
+zufall|Welcher Fisch ist der größte der Welt?|Walhai|200
+zufall|Welches Meerestier hat keinen Knochen, aber acht Arme?|Oktopus/Krake|100
+zufall|Wie viele Herzkammern hat das menschliche Herz?|4/vier|150
+zufall|Wie heißt das Organ, das Blut filtert und Urin bildet?|Niere/Nieren|150
+zufall|Welches Organ pumpt das Blut?|Herz|100
+zufall|Welches Organ nutzt man zum Atmen?|Lunge|100
+zufall|Wie heißt der größte Knochen im Körper?|Oberschenkelknochen/Femur|200
+zufall|Wie heißt der kleinste Knochen im Körper?|Steigbügel|250
+zufall|Welche Blutgruppe gilt als Universalspender?|0 negativ/0-/0 neg/Null negativ|250
+zufall|Wie viele Liter Blut hat ein Erwachsener ungefähr?|5/fünf/6|150
+zufall|Welches Vitamin bildet der Körper durch Sonnenlicht?|Vitamin D/D|150
+zufall|In welchem Obst steckt viel Vitamin C und ist orange?|Orange/Apfelsine|100
+zufall|Wie viele Sinne hat der Mensch klassisch?|5/fünf|100
+zufall|Wie viele Stunden hat ein Tag?|24|100
+zufall|Wie viele Tage hat der Februar in einem Schaltjahr?|29|100
+zufall|Welcher Monat hat die wenigsten Tage?|Februar|100
+zufall|Mit welchem Monat beginnt der Herbst kalendarisch?|September|100
+zufall|Welcher Tag kommt nach Mittwoch?|Donnerstag|100
+zufall|Welches Sternzeichen ist ein Löwe auf Latein?|Leo|200
+zufall|Wie viele Sternzeichen gibt es?|12/zwölf|100
+zufall|Welches Sternzeichen hat Wasserträger?|Wassermann|150
+zufall|Wie heißt das chinesische Neujahrsfest umgangssprachlich?|Frühlingsfest/Chinesisches Neujahr|200
+zufall|An welchem Tag ist Heiligabend im Dezember?|24/24.|100
+zufall|An welchem Tag ist Silvester?|31. Dezember/31.12./31|100
+zufall|Wie viele Kerzen hat ein Adventskranz meistens?|4/vier|100
+zufall|Wie heißt der Mann, der an Weihnachten Geschenke bringt (rot)?|Weihnachtsmann/Santa Claus/Nikolaus|100
+zufall|Welches Tier bringt an Ostern die Eier?|Hase/Osterhase|100
+zufall|Wie heißt das Fest im Oktober in München?|Oktoberfest/Wiesn|100
+zufall|Welche Sportart spielt man in Wimbledon?|Tennis|100
+zufall|Wie viele Spieler hat eine Basketballmannschaft auf dem Feld?|5/fünf|150
+zufall|Wie viele Spieler hat eine Volleyballmannschaft auf dem Feld?|6/sechs|150
+zufall|Wie viele Punkte zählt ein Touchdown im American Football?|6|200
+zufall|Wie lang ist ein Marathon in Kilometern ungefähr?|42/42,195|150
+zufall|Alle wie viele Jahre finden Olympische Sommerspiele statt?|4/vier|100
+zufall|In welchem Land fanden die ersten modernen Olympischen Spiele statt?|Griechenland|150
+zufall|Wie oft war Deutschland (Männer) Fußball-Weltmeister?|4/vier|150
+zufall|In welchem Jahr gewann Deutschland zuletzt die Fußball-WM der Männer?|2014|150
+zufall|Wie heißt die höchste Hand beim Poker?|Royal Flush|200
+zufall|Wie viele Felder hat ein Schachbrett?|64|100
+zufall|Welche Schachfigur kann springen?|Springer/Pferd|100
+zufall|Welche Schachfigur ist die stärkste?|Dame|100
+zufall|Wie heißt der Zug, bei dem König und Turm tauschen?|Rochade|200
+zufall|Wie viele Figuren hat ein Spieler beim Schach zu Beginn?|16|150
+zufall|Wie viele Steine hat ein Domino-Spiel klassisch (Doppel-Sechs)?|28|300
+zufall|Welche Farben haben die Felder beim Mensch ärgere dich nicht? (eine)|rot/gelb/grün/blau|100
+zufall|Wie heißt der italienische Teig mit Tomate und Käse aus dem Ofen?|Pizza|100
+zufall|Aus welchem Land kommt Sushi?|Japan|100
+zufall|Aus welchem Land kommt Paella?|Spanien|150
+zufall|Aus welchem Land kommt Gulasch ursprünglich?|Ungarn|150
+zufall|Woraus macht man Pommes?|Kartoffeln/Kartoffel|100
+zufall|Woraus macht man Popcorn?|Mais|100
+zufall|Woraus macht man Schokolade?|Kakao/Kakaobohnen|100
+zufall|Woraus macht man Guacamole?|Avocado|150
+zufall|Welches Getränk macht man aus Hopfen und Malz?|Bier|100
+zufall|Welche Frucht ist gelb und krumm?|Banane|100
+zufall|Welches Gemüse lässt einen beim Schneiden weinen?|Zwiebel|100
+zufall|Wie viele Farben hat eine Ampel?|3/drei|100
+zufall|Welche Farbe hat ein Stoppschild?|rot|100
+zufall|Welche Form hat ein Stoppschild?|Achteck|150
+zufall|Wie heißt die Notrufnummer in Deutschland für Feuerwehr und Rettung?|112|100
+zufall|Wie heißt die Notrufnummer der Polizei in Deutschland?|110|100
+zufall|Wie viele Tasten hat eine normale Computer-Maus mindestens (links, rechts)?|2|100
+zufall|Wofür steht die Abkürzung CPU auf Deutsch? (Haupt...)|Hauptprozessor/Prozessor|150
+zufall|Wofür steht WWW?|World Wide Web|100
+zufall|Wer gründete Microsoft zusammen mit Paul Allen?|Bill Gates/Gates|150
+zufall|Wer gründete Apple zusammen mit Steve Wozniak?|Steve Jobs/Jobs|150
+zufall|Wer gründete Facebook?|Mark Zuckerberg/Zuckerberg|150
+zufall|Welche Firma stellt die PlayStation her?|Sony|100
+zufall|Welche Firma stellt die Switch her?|Nintendo|100
+zufall|Welche Firma stellt die Xbox her?|Microsoft|100
+zufall|Wie heißt der Klempner von Nintendo mit roter Mütze?|Mario|100
+zufall|Wie heißt Marios Bruder?|Luigi|100
+zufall|Wie heißt das gelbe Pokémon von Ash?|Pikachu|100
+zufall|Wie viele Felder hat Tetris in der Breite klassisch?|10|300
+zufall|Wie heißt der blaue Igel von Sega?|Sonic|100
+zufall|Wie heißt der Schöpfer der Mona Lisa?|Leonardo da Vinci/da Vinci/Leonardo|100
+zufall|Wer malte die Sternennacht?|van Gogh/Vincent van Gogh|150
+zufall|Welcher Maler schnitt sich ein Ohr ab?|van Gogh/Vincent van Gogh|150
+zufall|Wer komponierte die Zauberflöte?|Mozart/Wolfgang Amadeus Mozart|150
+zufall|In welcher Stadt wurde Mozart geboren?|Salzburg|200
+zufall|Wie viele Saiten hat eine Geige?|4/vier|150
+zufall|Welches Instrument hat Pedale und Saiten und wird gezupft (groß)?|Harfe|200
+zufall|Welche Band sang Yellow Submarine?|Beatles/The Beatles|150
+zufall|Wie heißt die Zauberschule von Harry Potter?|Hogwarts|100
+zufall|Wie heißt Harry Potters Eule?|Hedwig|150
+zufall|Wie heißt der Zauberer in Der Herr der Ringe mit grauem Mantel?|Gandalf|150
+zufall|Wie heißt der Ring-Träger im Herrn der Ringe?|Frodo|150
+zufall|Wie heißt der grüne Oger aus dem Film?|Shrek|100
+zufall|Wie heißt der Schneemann in Die Eiskönigin?|Olaf|100
+zufall|Wie heißt die Maus von Disney?|Micky/Micky Maus/Mickey|100
+zufall|Welcher Superheld kommt vom Planeten Krypton?|Superman|100
+zufall|Wie heißt Batmans Stadt?|Gotham/Gotham City|150
+zufall|Welcher Superheld wird von einer Spinne gebissen?|Spider-Man/Spiderman|100
+zufall|Welcher Planet ist der Erde am nächsten?|Venus|200
+zufall|Wie heißt der Erdtrabant?|Mond|100
+zufall|Wie viele Monde hat der Mars?|2/zwei|200
+zufall|Wie heißt die amerikanische Raumfahrtbehörde?|NASA|100
+zufall|Wie heißt die europäische Raumfahrtbehörde?|ESA|150
+zufall|Welche Farbe hat der Himmel auf dem Mars bei Tag?|rötlich/orange/rot/braun|250
+zufall|Was ist die größte Wüste der Welt (auch Kältewüste)?|Antarktis|250
+zufall|Welches Wetterphänomen hat ein Auge?|Hurrikan/Wirbelsturm/Taifun/Zyklon|150
+zufall|Wie heißt die Skala für Erdbeben?|Richterskala/Richter|150
+zufall|Wie heißt die Skala für Windstärke?|Beaufort/Beaufortskala|250
+zufall|Wie viele Farben hat ein Zauberwürfel?|6/sechs|100
+zufall|Wie viele Felder hat eine Seite eines normalen Zauberwürfels?|9/neun|100
+zufall|Wer erfand den Zauberwürfel?|Rubik/Ernő Rubik/Erno Rubik|200
+zufall|Aus welchem Land kommt LEGO?|Dänemark/Daenemark|150
+zufall|Welches Spielzeug hat einen Faden und rollt hoch und runter?|Jo-Jo/JoJo/Yo-Yo|100
+zufall|Wie heißt das Kartenspiel mit Zahlen, Farben und Aussetzen?|UNO|100
+zufall|Welche Farbe hat ein Rubin?|rot|100
+zufall|Welche Farbe hat ein Smaragd?|grün/gruen|100
+zufall|Welche Farbe hat ein Saphir meistens?|blau|100
+zufall|Welcher Edelstein ist der härteste?|Diamant|100
+zufall|Wie viele Karat hat reines Gold?|24|200
+zufall|Wie viele Gramm hat eine Unze ungefähr (Feinunze)?|31/31,1|300
+zufall|Wie viele Zentimeter hat ein Zoll ungefähr?|2,54/2.54/2,5|200
+zufall|Wie viele Meter hat eine Meile (Landmeile) ungefähr?|1609/1600|250
+zufall|Was misst man in Kalorien?|Energie/Brennwert|150
+zufall|Welche Sprache hat die meisten Muttersprachler?|Chinesisch/Mandarin|200
+zufall|In welcher Sprache sagt man Gracias für Danke?|Spanisch|100
+zufall|In welcher Sprache sagt man Merci für Danke?|Französisch/Franzoesisch|100
+zufall|In welcher Sprache sagt man Arigato für Danke?|Japanisch|150
+zufall|In welcher Sprache sagt man Grazie für Danke?|Italienisch|100
+zufall|Was heißt Hallo auf Spanisch?|Hola|100
+zufall|Was bedeutet das englische Wort Butterfly?|Schmetterling|100
+zufall|Was bedeutet das englische Wort Squirrel?|Eichhörnchen/Eichhoernchen|150
+zufall|Was bedeutet das englische Wort Turtle?|Schildkröte/Schildkroete|100
+zufall|Wie viele Zeichen hatte ein Tweet früher maximal?|140|200
+zufall|Wie heißt der Zeichenkopf @ im Deutschen umgangssprachlich?|Klammeraffe/At|150
+zufall|Welches Zeichen nennt man Hashtag?|#/Raute|100
