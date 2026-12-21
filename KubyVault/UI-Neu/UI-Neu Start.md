@@ -12,7 +12,8 @@ bauen wir keine neuen Menü-Grafiken; danach wird Menü für Menü umgestellt.
 3. [[Menü-Übersicht]]: Befehle, Modus und Farbwelt jedes Spieler-Menüs. [[Menü-System]]: die Regeln.
 4. [[Archiv-Import-Plan]]: Schritt für Schritt, was nach Ankunft des Archivs passiert, plus Prüfliste und Benennung.
 5. [[Anforderungen an das Archiv (für ChatGPT)]]: Kurzfassung zum Weitergeben an ChatGPT, damit alles passt.
-6. [[Archiv-Inhalt]]: wird beim Sichten des Archivs gefüllt.
+6. [[Archiv-Inhalt]]: was in jedem Archiv steckt und was davon passt.
+7. [[Pilot Belohnungen]]: erstes Menü aus dem Archiv (Zweig `ui2-belohnungen`), mit allen technischen Einschränkungen.
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

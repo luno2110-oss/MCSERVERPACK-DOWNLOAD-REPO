@@ -451,6 +451,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   `KubyVault/UI-Neu/` mit Technik und Maßen (`UI-Technik für das Archiv`), automatisch erzeugtem Inventar aller 73
   Dialog-Dateien, 155 Bildschirme und 80 Truhen (`tools/ui_inventar.py` → `UI-Inventar.md`), Import-Plan mit Prüfliste
   und Benennung, Kurzfassung der Anforderungen für ChatGPT und Vorlage `Archiv-Inhalt.md`.
+- [ ] **UI 2.0 Pilot Belohnungen** (21.12., Archiv `Kuby-UI-2.0-Belohnungen.zip`): auf Zweig `ui2-belohnungen` eingebaut
+  (Code und Pack-Teile unverändert, KubyType nachgebaut), Workflow `UI2-Skalen` macht Bilder mit GUI 2/3/4/Auto.
+  Offen: Lucas Vergleich mit der Vorschau, dann Merge nach `main`. Einschränkungen: `KubyVault/UI-Neu/Pilot Belohnungen.md`.
+- [x] **Scrollbalken lila-schwarz** (21.12., Luca „Ja, beheben“): `widget/scroller` hatte 9-Slice-Rand 3 bei 6 px Breite,
+  1.21.11 lehnt das ab („no horizontal center slice“) und zeigt die Fehltextur. Ränder jetzt je Seite (2/3/2/5),
+  `tools/build_scroller.py` prüft das beim Bauen.
 - [ ] **Neues UI-Archiv einbauen**: sobald es da ist, nach `KubyVault/UI-Neu/Archiv-Import-Plan.md` (Pilot-Menü zuerst,
   alles erst nach Lucas Freigabe ins Pack).
 - [x] **Kadmin: Custom Waffen** (21.12., Luca): Kachel „Custom Waffen“ unter Verwaltung und `/waffe menu`. Listet alle

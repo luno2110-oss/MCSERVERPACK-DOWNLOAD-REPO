@@ -24,6 +24,12 @@ TRACK_SHADOW = (22, 15, 7)
 TRACK_EDGE = (58, 42, 20)
 W, H = 6, 32
 CAP = 3
+# 9-Slice-Ränder je Seite. Seit 1.21.x lehnt der Client einen Sprite ohne Mitte ab („Nine-sliced texture has no
+# horizontal center slice: 3 + 3 >= 6“) und zeichnet dann die lila-schwarze Fehltextur. Darum links/rechts nur 2 px
+# (Kontur + Licht bzw. Schatten + Kontur), oben die Kappe (3), unten 5, damit die Mitte (Zeilen 3..26) genau
+# 6 Kerben-Perioden zu 4 px hat und sich nahtlos wiederholt.
+HANDLE_BORDER = {"left": 2, "top": CAP, "right": 2, "bottom": 5}
+TRACK_BORDER = 2
 
 
 def handle():
@@ -69,7 +75,9 @@ def track():
 def write(pack):
     d = os.path.join(pack, "assets", "minecraft", "textures", "gui", "sprites", "widget")
     os.makedirs(d, exist_ok=True)
-    for name, img, border in (("scroller", handle(), CAP), ("scroller_background", track(), 2)):
+    for name, img, border in (("scroller", handle(), HANDLE_BORDER), ("scroller_background", track(), TRACK_BORDER)):
+        b = border if isinstance(border, dict) else {"left": border, "top": border, "right": border, "bottom": border}
+        assert b["left"] + b["right"] < W and b["top"] + b["bottom"] < H, f"9-Slice ohne Mitte: {name} {b}"
         img.save(os.path.join(d, name + ".png"))
         meta = {"gui": {"scaling": {"type": "nine_slice", "width": W, "height": H, "border": border,
                                     "stretch_inner": False}}}
