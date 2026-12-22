@@ -26,9 +26,9 @@ versionen:
       - name: "Behoben"
         farbe: gruen
         punkte:
-          - "Gekaufte Home-Plätze zählen jetzt auch"
-          - "mit Rang dazu, z. B. 30 + 3 = 33"
-          - "Schon gekaufte Plätze gelten sofort"
+          - "Home-Plätze aus Kauf, Voten und /verify"
+          - "zählen jetzt auch mit Rang dazu"
+          - "Legend: 30 + 7 = bis zu 37 Homes"
   - id: "2026-12-22a"
     datum: "22.12.2026"
     titel: "Neues Hauptmenü im SMP"

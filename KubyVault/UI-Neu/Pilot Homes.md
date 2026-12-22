@@ -27,6 +27,6 @@ als Java-Klasse mitliefert (`HomesLayout`): eine Vorlage, die Seiten entstehen a
   markiert, Survival, Englisch) gleich mit dem Aufbau aus den Einzelbildern, alle Klickflächen zu 100 %.
 - 22.12.2026 (abends): Luca: „passt overall“. Nach `main` gemergt, Changelog `2026-12-22b`. Live-Server: noch nicht.
 - Dabei gefunden (Luca): Mit Rang 30 plus 3 gekauften Plätzen blieb es bei 30. `HomeService.limit` nahm den höheren Wert
-  aus Rang und Grundplatz + Bonus. Jetzt `HomeService.total`: höherer Wert aus Grundplätzen (mit Voten, /verify) und
-  Rang, **dazu immer** gekaufte Plätze und Farmpass (SMP und Skyblock).
-- Offene Frage an Luca: Voten (+1) und /verify (+3) bringen mit Rang weiterhin nichts, stehen aber im Kasten.
+  aus Rang und Grundplatz + Bonus. Jetzt `HomeService.total`: Grundplätze oder Rang (der höhere Wert), **dazu
+  immer** Voten (+1), /verify (+3), gekaufte Plätze (bis 3) und Farmpass (+2), in SMP und Skyblock. Luca: „Ja, auch
+  dazuzählen“. Legend kommt so auf 37, mit Farmpass 39; `HomesMenu` (ohne Pack) hat dafür 6 Reihen.

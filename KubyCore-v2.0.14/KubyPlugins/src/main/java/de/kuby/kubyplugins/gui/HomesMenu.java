@@ -13,22 +13,22 @@ import org.bukkit.entity.Player;
 import java.util.List;
 import java.util.Map;
 
-/** Homes: bis zu 30 Plätze, unten neues Home, Platz kaufen und Zurück. Shift-Klick löscht. */
+/** Homes: bis zu 45 Plätze (Legend mit allen Boni: 39), unten neues Home, Platz kaufen und Zurück. Shift-Klick löscht. */
 public final class HomesMenu extends GuiMenu {
 
     public HomesMenu(KubyPlugins plugin) {
-        super(plugin, Msg.parse("<dark_gray>" + SmallCaps.of("meine homes")), 5);
+        super(plugin, Msg.parse("<dark_gray>" + SmallCaps.of("meine homes")), 6);
     }
 
     @Override
     protected void build(Player p) {
-        for (int i = 0; i < 45; i++) {
+        for (int i = 0; i < 54; i++) {
             set(i, Items.make(Material.GRAY_STAINED_GLASS_PANE, " ", List.of()), null);
         }
         Map<String, Location> list = plugin.homes().homes(p.getUniqueId());
         int slot = 0;
         for (Map.Entry<String, Location> entry : list.entrySet()) {
-            if (slot >= 36) break;
+            if (slot >= 45) break;
             String name = entry.getKey();
             Location loc = entry.getValue();
             set(slot++, Items.make(Material.RED_BED, "<red>" + SmallCaps.of(name), List.of(
@@ -64,15 +64,15 @@ public final class HomesMenu extends GuiMenu {
 
         int used = list.size();
         int limit = plugin.homes().limit(p);
-        set(36, Items.make(Material.ARROW, "<gray>Zurück zum Menü", List.of()),
+        set(45, Items.make(Material.ARROW, "<gray>Zurück zum Menü", List.of()),
                 e -> new MainScreen(plugin).open(p));
-        set(40, Items.make(Material.LIME_DYE, "<green>Neues Home", List.of(
+        set(49, Items.make(Material.LIME_DYE, "<green>Neues Home", List.of(
                 "<gray>Speichert deine Position",
                 "<gray>Belegt: <white>" + used + " <dark_gray>/ <white>" + limit)), e -> newHome(p));
         boolean survival = de.kuby.kubyplugins.service.ModeService.SURVIVAL.equals(plugin.modes().modeOf(p.getUniqueId()));
         if (survival) {
             List<String> ranks = plugin.getConfig().getStringList("homes.survival.ranks");
-            set(44, Items.make(Material.BOOK, "<gold>Homes in Survival", List.of(
+            set(53, Items.make(Material.BOOK, "<gold>Homes in Survival", List.of(
                     "<gray>Jeder hat <white>" + plugin.getConfig().getInt("homes.survival.base", 1) + "<gray> Home.",
                     "<gray>Ab " + (ranks.isEmpty() ? "Platin" : cap(ranks.get(0))) + ": <white>+1 je Rang",
                     "<gray>Discord verlinken (/verify): <white>+" + plugin.getConfig().getInt("homes.survival.discord-bonus", 1),
@@ -81,7 +81,7 @@ public final class HomesMenu extends GuiMenu {
             return;
         }
         int bought = plugin.homes().extraBought(p.getUniqueId());
-        set(42, Items.make(Material.EXPERIENCE_BOTTLE, "<aqua>Platz kaufen", List.of(
+        set(51, Items.make(Material.EXPERIENCE_BOTTLE, "<aqua>Platz kaufen", List.of(
                 "<gray>Erweiterungen: <white>" + bought + " <dark_gray>/ <white>" + de.kuby.kubyplugins.service.HomeService.MAX_BOUGHT,
                 bought >= de.kuby.kubyplugins.service.HomeService.MAX_BOUGHT
                         ? "<green>Alle Erweiterungen gekauft"
@@ -92,7 +92,7 @@ public final class HomesMenu extends GuiMenu {
             Msg.send(p, err == null ? "<green>Ein Homeplatz mehr!" : "<red>" + err);
             open(p);
         });
-        set(44, Items.make(Material.BOOK, "<gold>Homes", List.of(
+        set(53, Items.make(Material.BOOK, "<gold>Homes", List.of(
                 "<gray>Grundplätze: <white>" + plugin.getConfig().getInt("homes.default-limit", 1),
                 "<gray>Voten: <white>+1 Platz",
                 "<gray>/verify mit Discord: <white>+3 Plätze",
