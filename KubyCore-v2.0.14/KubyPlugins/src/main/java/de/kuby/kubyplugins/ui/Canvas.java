@@ -164,10 +164,15 @@ public final class Canvas {
         hitRows(x,y,w,h,Z_HIT,click,tooltip);
     }
 
+    /**
+     * Klickreihen: Leerzeichen zwischen zwei durchsichtigen Bild-Zeichen ({@link MenuArt#HIT}). Der Client (1.21.11,
+     * ActiveTextCollector.findElementUnderCursor) prüft Leerzeichen nur innerhalb des Rechtecks, das die Bild-Zeichen
+     * derselben Zeile aufspannen; ohne die Ränder war nur der Bereich um die Schrift klickbar (Luca, 22.12.2026).
+     */
     private void hitRows(int x,int y,int w,int h,int z,Consumer<Player> click,String tooltip){
-        if(y%LINE!=0||h%LINE!=0||h<=0||x<0||x+w>width) throw new IllegalArgumentException("Rewards hitbox");
+        if(y%LINE!=0||h%LINE!=0||h<=0||w<2||x<0||x+w>width) throw new IllegalArgumentException("Rewards hitbox");
         for(int top=y;top<y+h;top+=LINE)
-            glyphs.add(new Glyph(Kind.BG,x,top,w,LINE,w,z,Ui.spaceChars(w),NamedTextColor.WHITE,
+            glyphs.add(new Glyph(Kind.BG,x,top,w,LINE,w,z,MenuArt.HIT+Ui.spaceChars(w-2)+MenuArt.HIT,NamedTextColor.WHITE,
                 false,0,0,top,top+LINE));
         action(x,y,w,h,click,tooltip);
     }
@@ -188,9 +193,8 @@ public final class Canvas {
     }
 
     /**
-     * clickable: das Bild bekommt den Klick der Fläche, in der seine Mitte liegt (wie Texte). Wichtig, weil der Client
-     * (ab 1.21.9) Klicks nur auf gezeichneten Zeichen annimmt: unsichtbare Leerzeichen allein reichen nicht, dann
-     * ließe sich nur die Schrift anklicken (Luca, 22.12.2026).
+     * clickable: das Bild bekommt den Klick der Fläche, in der seine Mitte liegt (wie Texte), zusätzlich zu den
+     * Klickreihen aus {@link #auroraHit(int, int, int, int, Consumer, String)}.
      */
     public void ui2Art(int x,int y,String name,int z,boolean clickable) {
         MenuArt.Art a=MenuArt.get(name);

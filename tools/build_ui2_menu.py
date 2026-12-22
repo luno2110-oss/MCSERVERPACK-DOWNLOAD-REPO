@@ -6,6 +6,10 @@ und als Bitmap-Zeichen eingebunden:
 - große Flächen (Rahmen, Reiterleiste, Tasten, Karten, Blätter-Feld, Schließen-Feld) in k/b0..b53 ab U+F500,
   Teile mit höchstens 256 Bildpunkten Breite je Zeichen (der Rahmen als 6 × 8 Zellen wie die Belohnungs-Seite)
 - Symbole, Titel und Kachel-Bilder in k/h0..h8 ab U+EB00
+Dazu ein durchsichtiges Zeichen von 1 × 9 px (U+F5FF, nur k/b0) als Rand der unsichtbaren Klickreihen: der Client
+wertet Leerzeichen nur innerhalb des Rechtecks aus, das die Bild-Zeichen derselben Zeile aufspannen
+(ActiveTextCollector.findElementUnderCursor). Canvas.auroraHit setzt es links und rechts in jede Reihe; das gilt für
+das Hauptmenü und die Belohnungs-Seite.
 Die Schrift (Texte) kommt von der Belohnungs-Seite (tools/build_aurora.py) und wird nur mitbenutzt.
 
 Der tatsächliche Vorschub jedes Zeichens hängt an der letzten nicht durchsichtigen Spalte (Minecraft:
@@ -29,10 +33,11 @@ JAVA = os.path.join(ROOT, "KubyCore-v2.0.14", "KubyPlugins", "src", "main", "jav
 TEX = "k/ui2menu"
 BG_BASE, HEAD_BASE = 0xF500, 0xEB00
 B_MAX, H_MAX = 53, 8
+HIT = 0xF5FF  # durchsichtiges Rand-Zeichen der Klickreihen
 
 # Name, Spalten (Teile nebeneinander), Zeilen. Reihenfolge = Codepunkte (nicht umsortieren, sonst ändern sich die Zeichen).
 # Teilung so, dass jedes Teil mit seiner Mitte in genau einer Klickfläche liegt (Reiter, Blättern links/rechts):
-# der Client (ab 1.21.9) nimmt Klicks nur auf gezeichneten Zeichen an, die Bilder tragen darum selbst den Klick.
+# auch die Bilder tragen den Klick der Fläche, in der ihre Mitte liegt.
 BG = [("rahmen", 6, 8), ("tabs", 6, 1), ("tabs_kurz", 6, 1), ("marke", 2, 1), ("marke_kurz", 1, 1), ("pager", 2, 1),
       ("taste", 2, 1), ("karte", 1, 1), ("schliessen", 1, 1)]
 HEAD = ["schwerter", "titel_de_0", "titel_de_1", "titel_en_0", "titel_en_1", "gold", "juwelen", "ui_schliessen",
@@ -59,7 +64,7 @@ def _sprites():
     for name, cols, rows in BG:
         out.append(dict(name=name, bg=True, cols=cols, rows=rows, code=code))
         code += cols * rows
-    if code > 0xF600:
+    if code > HIT:
         raise SystemExit("zu viele Flächen-Zeichen")
     code = HEAD_BASE
     for name in HEAD:
@@ -123,6 +128,9 @@ public final class MenuArt {
     /** Erstes Zeichen des Rahmens (6 × 8 Zellen zu 60 × 36, wie die Fläche der Belohnungs-Seite). */
     public static final int FRAME = 0x%04X;
 
+    /** Durchsichtiges Zeichen (1 × 9 px, Vorschub 1, nur k/b0): spannt die unsichtbaren Klickreihen auf. */
+    public static final char HIT = 0x%04X;
+
     /**
      * Grafik: Fläche (Schrift k/b, verschiebbar bis 53 px) oder Symbol (k/h, bis 8 px); erstes Zeichen; Größe; Teile
      * nebeneinander (cols) und deren Größe (pw × ph); je Teil (Zeile für Zeile) der Vorschub und die erste und letzte
@@ -154,7 +162,7 @@ public final class MenuArt {
         return ART;
     }
 }
-""" % (BG_BASE, "\n".join(lines))
+""" % (BG_BASE, HIT, "\n".join(lines))
 
 
 def apply(pack, write_java=True):
@@ -163,6 +171,7 @@ def apply(pack, write_java=True):
     os.makedirs(tex, exist_ok=True)
     for s in sprites:
         shutil.copyfile(os.path.join(SRC, s["name"] + ".png"), os.path.join(tex, s["name"] + ".png"))
+    Image.new("RGBA", (1, 9), (0, 0, 0, 0)).save(os.path.join(tex, "klick.png"))
     fdir = os.path.join(pack, "assets/kuby/font/k")
     fonts = [("b%d" % i, i, True) for i in range(B_MAX + 1)] + [("h%d" % i, i, False) for i in range(H_MAX + 1)]
     for name, shift, bg in fonts:
@@ -187,6 +196,11 @@ def apply(pack, write_java=True):
                 raise SystemExit("%s: Zeichen doppelt belegt: %s" % (name, sorted("%04X" % ord(c) for c in clash)[:8]))
             extra.append({"type": "bitmap", "file": "kuby:%s/%s.png" % (TEX, s["name"]), "height": s["ph"],
                           "ascent": 7 - shift, "chars": rows})
+        if name == "b0":
+            if chr(HIT) in used:
+                raise SystemExit("b0: Klick-Zeichen doppelt belegt")
+            extra.append({"type": "bitmap", "file": "kuby:%s/klick.png" % TEX, "height": 9, "ascent": 7,
+                          "chars": [chr(HIT)]})
         data["providers"] = keep + extra
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=True, separators=(",", ":"))
