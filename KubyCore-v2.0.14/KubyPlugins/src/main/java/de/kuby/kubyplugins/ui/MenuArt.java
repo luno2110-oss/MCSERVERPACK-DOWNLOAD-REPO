@@ -4,8 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Zeichen der UI-2.0-Grafiken des Hauptmenüs (Archiv „Kuby-Menu-Test“). ERZEUGT von tools/build_ui2_menu.py aus
- * tools/assets/ui2/menu/assets/, nicht von Hand ändern: Codepunkte, Größen in GUI-Pixeln und der tatsächliche Vorschub
+ * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz) und Homes („homes/…“). ERZEUGT von
+ * tools/build_ui2_menu.py aus tools/assets/ui2/, nicht von Hand ändern: Codepunkte, Größen in GUI-Pixeln und der tatsächliche Vorschub
  * je Teil (letzte deckende Spalte) passen genau zu den Schriften im Pack.
  */
 public final class MenuArt {
@@ -45,6 +45,19 @@ public final class MenuArt {
         put(new Art("taste", true, 0xF541, 88, 29, 2, 44, 29, new int[]{45, 43}, new int[]{2, 2}, new int[]{29, 29}));
         put(new Art("karte", true, 0xF543, 72, 69, 1, 72, 69, new int[]{71}, new int[]{2}, new int[]{68}));
         put(new Art("schliessen", true, 0xF544, 26, 25, 1, 26, 25, new int[]{25}, new int[]{2}, new int[]{25}));
+        put(new Art("homes/home", true, 0xF545, 174, 37, 3, 58, 37, new int[]{59, 59, 57}, new int[]{1, 1, 1}, new int[]{37, 37, 37}));
+        put(new Art("homes/home_rot", true, 0xF548, 174, 37, 3, 58, 37, new int[]{59, 59, 57}, new int[]{1, 1, 1}, new int[]{37, 37, 37}));
+        put(new Art("homes/frei", true, 0xF54B, 174, 37, 3, 58, 37, new int[]{59, 59, 57}, new int[]{1, 1, 1}, new int[]{37, 37, 37}));
+        put(new Art("homes/neu", true, 0xF54E, 174, 27, 3, 58, 27, new int[]{59, 59, 57}, new int[]{1, 1, 1}, new int[]{27, 27, 27}));
+        put(new Art("homes/kaufen", true, 0xF551, 174, 27, 3, 58, 27, new int[]{59, 59, 57}, new int[]{1, 1, 1}, new int[]{27, 27, 27}));
+        put(new Art("homes/neu_breit", true, 0xF554, 350, 27, 5, 70, 27, new int[]{71, 71, 71, 71, 66}, new int[]{1, 1, 1, 1, 1}, new int[]{27, 27, 27, 27, 27}));
+        put(new Art("homes/meer", true, 0xF559, 345, 72, 5, 69, 36, new int[]{70, 70, 70, 70, 66, 70, 70, 70, 70, 66}, new int[]{1, 1, 1, 1, 1, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36}));
+        put(new Art("homes/pfeil", true, 0xF563, 28, 16, 1, 28, 16, new int[]{29}, new int[]{0}, new int[]{16}));
+        put(new Art("homes/aus", true, 0xF564, 28, 16, 1, 28, 16, new int[]{29}, new int[]{0}, new int[]{16}));
+        put(new Art("homes/edit", true, 0xF565, 14, 14, 1, 14, 14, new int[]{15}, new int[]{0}, new int[]{14}));
+        put(new Art("homes/loeschen", true, 0xF566, 14, 14, 1, 14, 14, new int[]{15}, new int[]{0}, new int[]{14}));
+        put(new Art("homes/sicher", true, 0xF567, 14, 14, 1, 14, 14, new int[]{15}, new int[]{0}, new int[]{14}));
+        put(new Art("homes/fassung", true, 0xF568, 82, 8, 1, 82, 8, new int[]{83}, new int[]{0}, new int[]{8}));
         put(new Art("schwerter", false, 0xEB00, 43, 41, 1, 43, 41, new int[]{42}, new int[]{1}, new int[]{40}));
         put(new Art("titel_de_0", false, 0xEB01, 66, 22, 1, 66, 22, new int[]{67}, new int[]{3}, new int[]{22}));
         put(new Art("titel_de_1", false, 0xEB02, 66, 22, 1, 66, 22, new int[]{67}, new int[]{0}, new int[]{22}));
@@ -90,9 +103,24 @@ public final class MenuArt {
         put(new Art("statistik", false, 0xEB2A, 58, 47, 1, 58, 47, new int[]{53}, new int[]{3}, new int[]{46}));
         put(new Art("cookie_clicker", false, 0xEB2B, 58, 47, 1, 58, 47, new int[]{53}, new int[]{2}, new int[]{46}));
         put(new Art("erfolge", false, 0xEB2C, 58, 47, 1, 58, 47, new int[]{49}, new int[]{2}, new int[]{47}));
+        put(new Art("homes/homes", false, 0xEB2D, 46, 42, 1, 46, 42, new int[]{45}, new int[]{2}, new int[]{42}));
+        put(new Art("homes/titel", false, 0xEB2E, 74, 22, 1, 74, 22, new int[]{75}, new int[]{3}, new int[]{22}));
+        put(new Art("homes/ui_bett", false, 0xEB2F, 30, 30, 1, 30, 30, new int[]{30}, new int[]{1}, new int[]{30}));
+        put(new Art("homes/ui_frei", false, 0xEB30, 28, 28, 1, 28, 28, new int[]{28}, new int[]{1}, new int[]{28}));
+        put(new Art("homes/ui_plus", false, 0xEB31, 17, 17, 1, 17, 17, new int[]{18}, new int[]{0}, new int[]{17}));
+        put(new Art("homes/ui_xp", false, 0xEB32, 18, 20, 1, 18, 20, new int[]{18}, new int[]{0}, new int[]{20}));
+        put(new Art("homes/ui_stift", false, 0xEB33, 11, 11, 1, 11, 11, new int[]{11}, new int[]{0}, new int[]{11}));
+        put(new Art("homes/ui_papierkorb", false, 0xEB34, 11, 11, 1, 11, 11, new int[]{11}, new int[]{0}, new int[]{11}));
+        put(new Art("homes/hinweis", false, 0xEB35, 11, 11, 1, 11, 11, new int[]{11}, new int[]{0}, new int[]{11}));
+        put(new Art("homes/ui_zurueck", false, 0xEB36, 9, 12, 1, 9, 12, new int[]{10}, new int[]{0}, new int[]{12}));
+        put(new Art("homes/ui_zurueck_inaktiv", false, 0xEB37, 9, 12, 1, 9, 12, new int[]{10}, new int[]{0}, new int[]{12}));
+        put(new Art("homes/ui_weiter", false, 0xEB38, 9, 12, 1, 9, 12, new int[]{9}, new int[]{0}, new int[]{12}));
+        put(new Art("homes/ui_weiter_inaktiv", false, 0xEB39, 9, 12, 1, 9, 12, new int[]{10}, new int[]{0}, new int[]{12}));
+        put(new Art("homes/gold", false, 0xEB3A, 1, 7, 1, 1, 7, new int[]{2}, new int[]{0}, new int[]{4}));
+        put(new Art("homes/kerbe", false, 0xEB3B, 1, 7, 1, 1, 7, new int[]{2}, new int[]{0}, new int[]{4}));
     }
 
-    /** Grafik nach Dateiname (ohne .png), null wenn unbekannt. */
+    /** Grafik nach Dateiname (ohne .png, weitere Menüs mit Vorsatz wie „homes/“), null wenn unbekannt. */
     public static Art get(String name) {
         return ART.get(name);
     }

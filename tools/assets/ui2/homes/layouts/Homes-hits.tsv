@@ -1,0 +1,14 @@
+key	x	y	w	h	action	index	tip
+close	326	18	20	18	CLOSE	-1	Schließen
+create	9	54	169	27	ADD	-1	Neues Home hier
+buy	182	54	169	27	BUY	-1	Platz kaufen · 1.500 XP
+cell.0	9	81	126	36	TELEPORT	6	home1 · Oberwelt · 182469, 63, 206968
+cell.0.rename	136	81	18	18	RENAME	6	Umbenennen · home1
+cell.0.delete	156	81	18	18	DELETE	6	Löschen · home1
+cell.1	182	81	126	36	TELEPORT	7	FakeStash · Oberwelt · 984415, -22, 533627
+cell.1.rename	309	81	18	18	RENAME	7	Umbenennen · FakeStash
+cell.1.delete	329	81	18	18	DELETE	7	Löschen · FakeStash
+cell.2	9	117	126	36	TELEPORT	8	Raid · Oberwelt · 895761, 183, 915494
+cell.2.rename	136	117	18	18	RENAME	8	Umbenennen · Raid
+cell.2.delete	156	117	18	18	DELETE	8	Löschen · Raid
+prev	101	189	28	18	PAGE	0	Zurück

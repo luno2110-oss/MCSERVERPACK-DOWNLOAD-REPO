@@ -107,6 +107,11 @@ public final class LoadTestCommand implements CommandExecutor {
                 }
                 if (mp != null) de.kuby.kubyplugins.gui.MenuPanel.showTest(mp, state, -1, 0);
             }
+            case "homes2" -> {
+                // /kubytest homes2 <Spieler>: Homes-Seite der UI 2.0 mit den Beispieldaten des Archivs (Klicks im Server-Log)
+                Player hp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;
+                if (hp != null) de.kuby.kubyplugins.gui.HomesPanel.showTest(hp, 1, -1);
+            }
             case "zeige" -> {
                 // /kubytest zeige <Spieler> <pakete|raenge|kisten|chipshop[:kategorie]|losbude|rubbellos>: Menü für Bilder im echten Client
                 Player zp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;
