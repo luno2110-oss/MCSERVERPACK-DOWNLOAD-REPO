@@ -62,7 +62,7 @@ public final class QuestSamples {
         long big = 999_999_999L;
         QuestPanel.Head full = new QuestPanel.Head(w, w, big, big, 1, 9999), fresh = new QuestPanel.Head("Neuling", "Lehrling", 0, 15, 0, 0);
         List<QuestPanel.Tile> tiles = new ArrayList<>();
-        for (String icon : List.of("event", "daily", "weekly", "main", "mile", "team", "secret", "cup"))
+        for (String icon : List.of("event", "daily", "weekly", "main", "mile", "team", "geheim", "cup"))
             tiles.add(new QuestPanel.Tile(icon, w, w, w, 0xFFFFFF, true, NO));
         List<QuestPanel.Card> cards = new ArrayList<>();
         for (QuestPanel.State s : QuestPanel.State.values())

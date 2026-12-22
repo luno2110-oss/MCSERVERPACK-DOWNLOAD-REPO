@@ -22,6 +22,8 @@ Abholbox, Hilfe).
 2. **Große Symbole und Teilung:** Die unterste Reihe einer hohen Fläche darf kein Symbol berühren, das weit oben beginnt,
    sonst liegt der Rahmen darüber. Deshalb eigene Teilungen in `SPLIT` (`tools/build_ui2_menu.py`).
 3. **Item-Bilder brauchen immer einen Ersatz:** `Canvas.item` mit Ersatz `null` stürzt ab, wenn das Bild fehlt.
+4. **Dateinamen mit „secret“ gehen nicht ins Repo** (Schutzregel in `.gitignore`, gegen Zugangsdaten). Die Symbole heißen
+   deshalb `geheim24` und `geheim30`. Vor dem Push `git status --ignored` ansehen.
 
 ## Abweichungen von der Vorlage
 - Meilensteine lassen sich jetzt verfolgen (Taste gab es im Entwurf, vorher nicht im Code). Spielzeit zählt in Stunden.

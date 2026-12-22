@@ -101,7 +101,7 @@ final class QuestSmp {
                         open(Area.MILE)),
                 new Tile("team", "Team", percent(q, id, team) + " %", team == null ? "Kein Team" : "Wochenquest", team == null ? Ui2.SOFT : Ui2.AQUA,
                         has(ready, "t:"), open(Area.TEAM)),
-                new Tile("secret", "Geheim", q.secretsFound(id).size() + " / " + q.secretCount() + " gefunden", "Im Chat ansehen", Ui2.PINK,
+                new Tile("geheim", "Geheim", q.secretsFound(id).size() + " / " + q.secretCount() + " gefunden", "Im Chat ansehen", Ui2.PINK,
                         has(ready, "x:"), dialogs::sides),
                 new Tile("cup", "Rangliste", place > 0 ? "Platz " + place : "Top 10", "Monatswertung", Ui2.GOLD, false, p -> dialogs.ranking(p, true)));
     }
@@ -265,7 +265,7 @@ final class QuestSmp {
             case "duel" -> d.id().equals("s4") ? "team" : "swords";
             case "turnier" -> "event";
             case "turnier_sieg" -> "crown";
-            case "kopfgeld" -> "secret";
+            case "kopfgeld" -> "geheim";
             case "enchant" -> "star";
             case "playtime" -> "rad_uhr";
             case "kill" -> switch (arg) {
@@ -361,7 +361,7 @@ final class QuestSmp {
                             + " neue Wochenquests."),
                     new Info("main", "Hauptquests", "Schließe alle " + q.storySize() + " Aufgaben der Reihe nach ab."),
                     new Info("team", "Team und Meilensteine", "Spiele mit dem Team und sammle dauerhafte Fortschritte."),
-                    new Info("secret", "Geheime Quests", "Unter Geheim siehst du deine Entdeckungen im Chat."));
+                    new Info("geheim", "Geheime Quests", "Unter Geheim siehst du deine Entdeckungen im Chat."));
             case 2 -> List.of(new Info("gold", "Coins und Tokens", "Coins landen auf deinem Konto. Tokens zählen für den Rang."),
                     new Info("daily", "Tagesbonus", bonusTip(q, true)), new Info("weekly", "Wochenbonus", bonusTip(q, false)),
                     new Info("fire", "Serie", "Schau unter Serie nach deiner nächsten Belohnung."));
