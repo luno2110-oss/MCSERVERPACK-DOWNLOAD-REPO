@@ -4,12 +4,11 @@ import de.kuby.kubyplugins.KubyPlugins;
 import de.kuby.kubyplugins.service.HomeService;
 import de.kuby.kubyplugins.service.ModeService;
 import de.kuby.kubyplugins.ui.Canvas;
-import de.kuby.kubyplugins.ui.KitData;
 import de.kuby.kubyplugins.ui.UiDialog;
+import de.kuby.kubyplugins.util.I18n;
 import de.kuby.kubyplugins.util.Msg;
 import de.kuby.kubyplugins.util.Sfx;
 import de.kuby.kubyplugins.util.Teleports;
-import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -21,17 +20,10 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * /homes als Dialog in warmer Ziegel-Optik: Kopf mit belegten Plätzen, Knöpfe „Neues Home hier“ und (außer Survival)
- * „Platz kaufen“, Homes als Karten in zwei Spalten (Klick teleportiert, „×“ löscht nach Nachfrage), freie Plätze als
- * leere Karten und unten, wie man mehr Homes bekommt. Ohne Pack: HomesMenu.
+ * /homes: Daten und Klicks (Teleport, Umbenennen, Löschen mit Nachfrage, neues Home, Platz kaufen). Das Aussehen kommt
+ * aus {@link HomesPanel} (UI 2.0, Archiv „Kuby-Homes“). Ohne Pack: HomesMenu.
  */
 public final class HomesScreen {
-
-    static final int W = 390;
-    static final TextColor BRICK = TextColor.color(0xF09A7A), CREAM = TextColor.color(0xF6E6DA),
-            ROSE = TextColor.color(0xC09080), WHITE = TextColor.color(0xF4F4F4), GOLD = TextColor.color(0xF8D35A),
-            RED = TextColor.color(0xFF7A7A), DARK = TextColor.color(0x1E0C08), DIM = TextColor.color(0x7E5E54),
-            XP = TextColor.color(0x7FE8FF);
 
     /** Home: Name, Welt, Position, Löschen angefragt, Klicks. */
     public record Home(String name, String world, int x, int y, int z, boolean armed, Consumer<Player> teleport,
@@ -48,9 +40,6 @@ public final class HomesScreen {
             this(homes, limit, add, buy, buyClick, info, Canvas.Paging.FIRST);
         }
     }
-
-    /** Karten je Seite: drei Reihen zu zwei passen mit Knöpfen und Hinweis-Kasten ohne Scrollen ins Fenster. */
-    static final int PER_PAGE = 6;
 
     private final KubyPlugins plugin;
     /** Home, dessen Löschen gerade nachgefragt wird. */
@@ -69,7 +58,8 @@ public final class HomesScreen {
             new HomesMenu(plugin).open(p);
             return;
         }
-        UiDialog.show(p, canvas(view(p, page)), 330);
+        View v = view(p, page);
+        UiDialog.show(p, I18n.as(p, () -> canvas(v)), 288);
     }
 
     private View view(Player p, int page) {
@@ -165,88 +155,8 @@ public final class HomesScreen {
         open(p);
     }
 
+    /** Fenster in der UI 2.0 ({@link HomesPanel}). */
     public static Canvas canvas(View v) {
-        Canvas c = new Canvas(W).heading("Homes", BRICK);
-        c.box(0, 0, W, 54, KitData.Box.BRICK);
-        c.icon(10, 11, KitData.Icon.RED_BED, true);
-        c.headline(50, 12, "Homes", BRICK);
-        c.text(50, 36, "Klick auf ein Home bringt dich hin", ROSE, false);
-        String used = v.homes().size() + " / " + v.limit();
-        c.textRight(378, 12, used, CREAM, true);
-        c.textRight(378, 24, Canvas.caps("Plätze belegt"), ROSE, false);
-        // Plätze als kleine Punkte (höchstens 15)
-        int dots = Math.min(15, v.limit());
-        for (int i = 0; i < dots; i++) {
-            int dx = 378 - (dots - i) * 7;
-            c.line(dx, 38, 5, i < v.homes().size() ? BRICK : DIM);
-            c.line(dx, 39, 5, i < v.homes().size() ? BRICK : DIM);
-        }
-
-        int y = 60;
-        int n = v.buy() == null ? 1 : 2;
-        int bw = (W - (n - 1) * 3) / n;
-        c.button(0, y, bw, KitData.Button.GREEN);
-        int gw = 16 + 4 + Canvas.width("Neues Home hier", true);
-        c.icon((bw - gw) / 2, y + 3, KitData.Icon.LIME_DYE, false);
-        c.textFlat((bw - gw) / 2 + 20, y + 7, "Neues Home hier", DARK, true);
-        c.action(0, y, bw, 22, v.add(), "Speichert deine Position als neues Home");
-        if (v.buy() != null) {
-            c.button(bw + 3, y, bw, KitData.Button.TEAL);
-            String label = Canvas.fit(v.buy(), true, bw - 30);
-            gw = 16 + 4 + Canvas.width(label, true);
-            c.icon(bw + 3 + (bw - gw) / 2, y + 3, KitData.Icon.EXPERIENCE, false);
-            c.textFlat(bw + 3 + (bw - gw) / 2 + 20, y + 7, label, DARK, true);
-            c.action(bw + 3, y, bw, 22, v.buyClick(), v.buy());
-        }
-        y += 22 + 8;
-
-        int cw = (W - 4) / 2, ch = 36;
-        List<Home> hs = v.homes();
-        int free = Math.max(0, v.limit() - hs.size());
-        int shownFree = Math.min(free, hs.size() % 2 == 1 ? 3 : 2);
-        int cells = hs.size() + shownFree;
-        int page = v.paging() == null ? 0 : v.paging().page(cells, PER_PAGE), first = page * PER_PAGE;
-        int onPage = Math.max(0, Math.min(PER_PAGE, cells - first));
-        for (int k = 0; k < onPage; k++) {
-            int i = first + k;
-            int x = (k % 2) * (cw + 4), hy = y + (k / 2) * (ch + 4);
-            if (i >= hs.size()) {
-                c.box(x, hy, cw, ch, KitData.Box.GRAY);
-                c.text(x + 10, hy + 9, "Freier Platz", DIM, true);
-                c.text(x + 10, hy + 21, "„Neues Home hier“ oder /sethome", DIM, false);
-                continue;
-            }
-            Home h = hs.get(i);
-            c.box(x, hy, cw, ch, h.armed() ? KitData.Box.RED : KitData.Box.BRICK_CARD);
-            c.icon(x + 7, hy + 10, KitData.Icon.RED_BED, false);
-            c.text(x + 29, hy + 8, Canvas.fit(Canvas.lit(h.name()), true, cw - 29 - 48), CREAM, true);
-            c.text(x + 29, hy + 20, Canvas.fit(h.world() + " · " + h.x() + ", " + h.y() + ", " + h.z(), false, cw - 29 - 8), ROSE, false);
-            c.action(x, hy, cw - 44, ch, h.teleport(), "Zu " + h.name() + " teleportieren");
-            c.smallButton(x + cw - 40, hy + 4, 16, KitData.Small.DARK, "✎", CREAM, true);
-            if (h.rename() != null) c.action(x + cw - 40, hy + 4, 16, KitData.SMALL_H, h.rename(), "Umbenennen");
-            String del = h.armed() ? "?" : "×";
-            c.smallButton(x + cw - 22, hy + 4, 16, h.armed() ? KitData.Small.GOLD_ON : KitData.Small.DARK, del,
-                    h.armed() ? DARK : RED, true);
-            c.action(x + cw - 22, hy + 4, 16, KitData.SMALL_H, h.delete(), h.armed() ? "Nochmal klicken: wirklich löschen" : "Löschen");
-        }
-        y += ((onPage + 1) / 2) * (ch + 4);
-        y += c.pager(y, v.paging(), cells, PER_PAGE, CREAM, ROSE);
-        if (hs.isEmpty() && free == 0) {
-            c.text(4, y, "Du hast gerade keinen Platz für ein Home.", RED, false);
-            y += 12;
-        }
-        // so bekommst du mehr
-        y += 4;
-        int ih = 24 + 10 * v.info().size();
-        c.box(0, y, W, ih, KitData.Box.BRICK_CARD);
-        c.text(9, y + 7, Canvas.caps("Mehr Homes"), BRICK, true);
-        // freie Plätze stehen im Kasten statt in einer eigenen Zeile (spart Höhe)
-        if (free > shownFree) c.textRight(W - 9, y + 7, "+" + (free - shownFree) + " weitere freie Plätze", DIM, false);
-        int ty = y + 19;
-        for (String line : v.info()) {
-            c.text(9, ty, Canvas.fit(line, false, W - 18), ROSE, false);
-            ty += 10;
-        }
-        return c;
+        return HomesPanel.render(v);
     }
 }

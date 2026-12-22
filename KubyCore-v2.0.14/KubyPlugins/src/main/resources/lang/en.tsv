@@ -217,7 +217,6 @@ $ zum Gründen	$ to found
 +{} je Stunde Spielzeit	+{} per hour played
 +{} pro Monat	+{} per month
 +{} weitere	+{} more
-+{} weitere freie Plätze	+{} more free slots
 -10 % Wartezeit	-10 % waiting time
 -Anzeige	 display
 -Paket	 bundle
@@ -4050,6 +4049,7 @@ Kaum geholfen	Barely helped
 Kein Angler-Job: mit dem Angler-Job mehr Glück und Preis	No angler job: the angler job gives more luck and price
 Kein Event	No event
 Kein Freund ist gerade in Survival. Sonst: /marry propose <Spieler>	No friend is in Survival right now. Otherwise: /marry propose <player>
+Kein Home-Platz verfügbar	No home slot available
 Kein Job	No job
 Kein Konto mit diesem Namen. Deine Konten: /bank	No account with this name. Your accounts: /bank
 Kein Köder aktiv	No bait active
@@ -4119,7 +4119,6 @@ Kleiderschrank	Wardrobe
 Kleiderstange {}	Clothes Rack {}
 Kleine Geschichten bei Figuren	Little stories at figures
 Klick	Click
-Klick auf ein Home bringt dich hin	Click a home to go there
 Klick hier: so verlinkst du deinen Account (/verify).	Click here: how to link your account (/verify).
 Klick oder Schlag	Click or hit
 Klick zum Freischalten	Click to unlock
@@ -4313,6 +4312,8 @@ Läuft noch {} Min., wird verlängert	Running {} more min., will be extended
 Läuft · Runde 	Running · round 
 Löschen	Delete
 Löschen (Shift)	Delete (shift)
+Löschen bestätigen	Confirm delete
+Löschen? Erneut klicken	Delete? Click again
 MODUS WÄHLEN:	CHOOSE MODE:
 MYTHISCH!	MYTHIC!
 Mach dein Grundstück bereit für Halloween: Schnitz Kürbisse mit der Schere und stell Laternen und Kerzen auf.	Get your claim ready for Halloween: carve pumpkins with shears and put up lanterns and candles.
@@ -4409,6 +4410,7 @@ Mit /bossbar suchst du aus, was dort stehen soll. Auch die Uhrzeit kannst du daz
 Mit /friend add schickst du einem Spieler eine Freundschaftsanfrage. Nimmt er sie an, seid ihr Freunde.	With /friend add you send a player a friend request. If they accept it, you are friends.
 Mit /grab siehst du alle deine Gräber mit Welt, Koordinaten und Restzeit.	With /grab you see all your graves with world, coordinates and time left.
 Mit /regeln und einer Zahl springst du direkt hin, zum Beispiel /regeln 3.	Use /regeln and a number to jump there, e.g. /regeln 3.
+Mit /sethome belegen	Set one with /sethome
 Mit /sit setzt du dich auf den Boden, mit /lay legst du dich hin. Wer liegt, zählt beim Überspringen der Nacht mit.	With /sit you sit on the ground, with /lay you lie down. Whoever lies down counts for skipping the night.
 Mit /stats siehst du unter anderem deine Spielzeit, wie viel du abgebaut hast und wie oft du gestorben bist.	With /stats you see, among other things, your playtime, how much you mined and how often you died.
 Mit <white>/bank</white> eröffnet ihr ein Ehe-Konto, mit <white>/marry tp</white> springst du zu deinem Schatz.	With <white>/bank</white> you open a marriage account, with <white>/marry tp</white> you jump to your sweetheart.
@@ -5692,6 +5694,7 @@ Zum Start teleportieren	Teleport to the start
 Zum Store	To the store
 Zum Teamhome reisen	Travel to the team home
 Zum Teamhome teleportieren	Teleport to the team home
+Zum Teleportieren anklicken	Click to teleport
 Zum Ziel teleportieren	Teleport to the finish
 Zum Öffnen brauchst du den passenden Schlüssel. Schlüssel gibt es beim Voten, für Spielzeit, bei Events und im Juwelenshop.	You need the matching key to open it. You get keys for voting, for playtime, at events and in the jewel shop.
 Zur Angel-Zone	To the fishing zone
@@ -5853,6 +5856,8 @@ von {} · 	from {} ·
 vor 	ago 
 vor {} Min.	{} min. ago
 wartet auf Antwort	waiting for an answer
+weitere freie Plätze	more free slots
+weiterer freier Platz	more free slot
 wieder in 	again in 
 wird gesucht …	searching …
 wählen	vote
@@ -5902,7 +5907,6 @@ zweiter Beruf	second job
 über 21	over 21
 überall	anywhere
 „Letzte Runden“	“Last rounds”
-„Neues Home hier“ oder /sethome	“New home here” or /sethome
 „{}“ wirklich löschen? Die Coins gibt es nicht zurück.	Really delete “{}”? You won't get the coins back.
 ‹ Zurück	‹ Back
 → Geschenk für 	→ Gift for 

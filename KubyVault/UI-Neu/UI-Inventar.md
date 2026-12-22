@@ -1,31 +1,31 @@
 # UI-Inventar (automatisch)
 Zurück: [[UI-Neu Start]] · Erzeugt von `tools/ui_inventar.py` aus dem Code (nicht von Hand ändern, neu erzeugen). Stand: 21.12.2026.
 
-**73 Dateien mit Dialog-Menüs** (Canvas, Grafik-Pack) mit **155 Bildschirm-Methoden**, dazu **80 Truhen-Menüs** (GuiMenu). Der Server-Test baut daraus 786 Dialog-Varianten.
+**75 Dateien mit Dialog-Menüs** (Canvas, Grafik-Pack) mit **156 Bildschirm-Methoden**, dazu **80 Truhen-Menüs** (GuiMenu). Der Server-Test baut daraus 786 Dialog-Varianten.
 
 Spalten: *Bildschirme* = Methoden, die ein Canvas bauen (in Klammern die Überschrift, wenn fest im Code). *Maße* = Breite/Höhe-Konstanten und Dialog-Höhen aus `UiDialog.show`. *Klickflächen* = Anzahl `action(...)` im Code. Stil-Namen = Einträge in `KitData` (siehe [[UI-Technik für das Archiv]]).
 
 ## Verwendung der Bausteine über alle Menüs
-- **Kästen** (288 verschiedene): GOLD×45, CASINO_DARK×34, GRAY×33, NAVY×27, WOOD_CARD×25, CLOUD_CARD×24, PURPLE×23, STEEL_CARD×18, WOOD×16, STEEL×14, JS_GRAY×12, CLOUD×12, QU_CARD_BROWN×11, JS_GOLD×10, JS_GREEN×9, TEAL×9, RED×9, FELT×8, GREEN×8, FIELD_RED×7, TERMINAL_ROW×7, EMBER_CARD×7, CV_CARD×7, MOSS×7, FIELD_BLACK×6, CASINO×6, SU_GREEN×6, QU_CARD_GOLD×6, TERMINAL×5, FR_CARD×5, JSS_KB×5, QU_HEAD×5, FIELD_GREEN×4, RG_GREEN×4, RG_NAV×4, PAPER×4, CLOVER×4, JS_HEAD×4, PLUM_CARD×4, CV_HEAD×4 … (+248)
-- **Knöpfe** (20 verschiedene): DARK×22, GREEN×20, GOLD×19, PURPLE×15, TEAL×9, RED_LINE×9, RED×8, GOLD_LINE×7, H_NAV×5, H_GOLD×2, PURPLE_LINE×2, H_RED, H_GREEN, H_ORANGE, H_GRAY, H_BLUE, H_PINK, TEAL_LINE, BROWN_LINE, GREEN_LINE
-- **Kleine Knöpfe** (14 verschiedene): DARK×193, GOLD×87, GREEN×61, GOLD_ON×33, VIOLET×23, GOLD_GRAY×16, TECH×12, TECH_ON×6, SET_BLUE×5, SET_TEAL×3, SET_ORANGE×3, SET_VIOLET×3, SET_GRAY×2, SET_GOLD×2
+- **Kästen** (287 verschiedene): GOLD×44, CASINO_DARK×34, GRAY×32, NAVY×27, WOOD_CARD×25, CLOUD_CARD×24, PURPLE×23, STEEL_CARD×18, WOOD×16, STEEL×14, JS_GRAY×12, CLOUD×12, QU_CARD_BROWN×11, JS_GOLD×10, JS_GREEN×9, TEAL×9, RED×9, FELT×8, GREEN×8, FIELD_RED×7, TERMINAL_ROW×7, EMBER_CARD×7, CV_CARD×7, MOSS×7, FIELD_BLACK×6, CASINO×6, SU_GREEN×6, QU_CARD_GOLD×6, TERMINAL×5, FR_CARD×5, JSS_KB×5, QU_HEAD×5, FIELD_GREEN×4, RG_GREEN×4, RG_NAV×4, PAPER×4, CLOVER×4, JS_HEAD×4, PLUM_CARD×4, CV_HEAD×4 … (+247)
+- **Knöpfe** (20 verschiedene): DARK×23, GREEN×19, GOLD×19, PURPLE×15, RED_LINE×9, RED×8, TEAL×8, GOLD_LINE×8, H_NAV×5, H_GOLD×2, PURPLE_LINE×2, H_RED, H_GREEN, H_ORANGE, H_GRAY, H_BLUE, H_PINK, TEAL_LINE, BROWN_LINE, GREEN_LINE
+- **Kleine Knöpfe** (14 verschiedene): DARK×191, GOLD×87, GREEN×61, GOLD_ON×32, VIOLET×23, GOLD_GRAY×16, TECH×11, TECH_ON×6, SET_BLUE×5, SET_TEAL×3, SET_ORANGE×3, SET_VIOLET×3, SET_GRAY×2, SET_GOLD×2
 - **Balken** (9 verschiedene): GOLD×21, CYAN×10, GREEN×10, RED×3, BP_GREEN×2, BP_VIOLET, SP_SKY, BP_GOLD, PURPLE
-- **Icons** (102 verschiedene): STAR×31, PAPER×17, EXPERIENCE×16, EMERALD×16, NAME_TAG×15, GRASS_BLOCK×13, GOLD_INGOT×11, BOOK×10, BUNDLE×10, CHEST×9, BELL×9, ROULETTE_WHEEL×8, CHEST_BLOCK×8, COMPASS×8, CLOCK×7, GOLD_NUGGET×7, IRON_SWORD×7, BOOK_PLAIN×7, WRITABLE×6, IRON_CHESTPLATE×6, COMPARATOR×6, BARRIER×5, RED_BED×5, FEATHER×5, CHIP_GREEN×5, ROD×5, AMETHYST×4, TOTEM×4, SPIDER_EYE×4, DIAMOND_SWORD×4, LILY×4, DIAMOND×3, SPYGLASS×3, SLOT_BIG×3, TRIAL_KEY×3, LEAD×3, OAK_DOOR×3, ENDER_CHEST×3, WHITE_BANNER×3, WRITTEN_BOOK×3 … (+62)
+- **Icons** (101 verschiedene): STAR×33, PAPER×17, EMERALD×16, EXPERIENCE×15, NAME_TAG×15, GRASS_BLOCK×13, GOLD_INGOT×11, BOOK×10, BUNDLE×10, COMPASS×10, CHEST×9, BELL×9, ROULETTE_WHEEL×8, CHEST_BLOCK×8, CLOCK×7, GOLD_NUGGET×7, IRON_SWORD×7, BOOK_PLAIN×7, WRITABLE×6, IRON_CHESTPLATE×6, COMPARATOR×6, BARRIER×5, FEATHER×5, CHIP_GREEN×5, ROD×5, AMETHYST×4, TOTEM×4, SPIDER_EYE×4, DIAMOND_SWORD×4, LILY×4, DIAMOND×3, SPYGLASS×3, SLOT_BIG×3, TRIAL_KEY×3, LEAD×3, OAK_DOOR×3, RED_BED×3, ENDER_CHEST×3, WHITE_BANNER×3, WRITTEN_BOOK×3 … (+61)
 - **Mini-Icons** (77 verschiedene): S_CHIP_RED×6, H_RINGS×5, H_PEOPLE×4, S_STAR×3, S_COIN×3, S_CHIP_PINK×3, H_CHEST×3, SET_GEAR×3, H_GRAVE×3, S_NOTE_GOLD×2, H_HAT×2, SET_ENVELOPE×2, SET_BELL×2, SET_EYE×2, SET_OFF_EN_L×2, SET_OFF_L×2, SET_OFF_EN_R×2, SET_OFF_R×2, H_CHART×2, H_REGELN×2, H_COINS×2, S_CHIP_GOLD, S_NOTE, S_MUTE, C_PINK, SET_CHAT, SET_CHAT_SECTION, SET_ON_BLUE_L, SET_ON_BLUE_R, SET_ON_EN_BLUE_L, SET_ON_EN_BLUE_R, SET_ON_ORANGE_L, SET_ON_ORANGE_R, SET_ON_EN_ORANGE_L, SET_ON_EN_ORANGE_R, SET_ON_GOLD_L, SET_ON_GOLD_R, SET_ON_EN_GOLD_L, SET_ON_EN_GOLD_R, SET_ON_TEAL_L … (+37)
-- **Sprites** (389 verschiedene): HB_ST_NETHER×7, HB_ONEBLOCK×7, QU_COMPASS×7, QU_MEDAL_S×7, CK_COOKIE×6, CK_M_UPGRADES×6, CK_M_AUFSTIEG×6, HB_INSEL×6, QU_RANK_HEAD×6, HB_SHOP×6, HB_MARKT×6, GN_ERZ×6, IB_HUD_GEM×5, CK_M_KLICK×5, JS_EMERALD_PRICE×5, SU_CHECK×5, QU_SHOVEL×5, QU_GIFT×5, HB_MITGLIEDER×5, QU_T_SIDE×4, QU_M_GOLD×4, QU_S_RANK×4, PT_GIFT×4, JSS_BACK×4, JSS_EMERALD_PRICE×4, QU_COIN×4, QU_BACK×4, GN_GELD×4, HB_IS_LIMITS×4, JS_BACK×3, JS_GIFT×3, HB_ALERT_S×3, FR_MAIL×3, IB_EL_JEWELS×3, HB_WIRTSCHAFT×3, QU_T_WEEKLY×3, QU_T_TEAM×3, HB_DUO_RTP×3, QU_BOX_HEAD×3, HB_S_HOMES×3 … (+349)
+- **Sprites** (389 verschiedene): HB_ST_NETHER×7, HB_ONEBLOCK×7, QU_COMPASS×7, QU_MEDAL_S×7, CK_COOKIE×6, CK_M_UPGRADES×6, CK_M_AUFSTIEG×6, HB_INSEL×6, QU_RANK_HEAD×6, HB_SHOP×6, HB_MARKT×6, GN_ERZ×6, CK_M_KLICK×5, JS_EMERALD_PRICE×5, SU_CHECK×5, QU_SHOVEL×5, QU_GIFT×5, HB_MITGLIEDER×5, IB_HUD_GEM×4, QU_T_SIDE×4, QU_M_GOLD×4, QU_S_RANK×4, PT_GIFT×4, JSS_BACK×4, JSS_EMERALD_PRICE×4, QU_COIN×4, QU_BACK×4, GN_GELD×4, HB_IS_LIMITS×4, JS_BACK×3, JS_GIFT×3, HB_ALERT_S×3, FR_MAIL×3, IB_EL_JEWELS×3, HB_WIRTSCHAFT×3, QU_T_WEEKLY×3, QU_T_TEAM×3, HB_DUO_RTP×3, QU_BOX_HEAD×3, HB_S_HOMES×3 … (+349)
 - **Streifen** (15 verschiedene): QU_BAR×3, IB_BODY_WALD, IB_BODY_KRISTALL, IB_BODY_KRONE, IB_BODY_FROST, IBS_BODY_INSEL, IBS_BODY_WOLKE, IBS_BODY_NETHER, IBS_BODY_ENDE, PT_GOLD, QU_FILL_GOLD, QU_FILL_CREAM, PF_BAR, PF_FILL_GOLD, PF_FILL_GREEN
 
-## Dialog-Menüs: KubyCore (47 Dateien)
+## Dialog-Menüs: KubyCore (49 Dateien)
 
 ### `de/kuby/kubyplugins/beta/BugScreen.java`
 /bug als Fenster mit vier Reitern (v2.07, poliert 13.12.2026, Besitzer: „ich weiß es soll nur einen technischen Nutzen erfüllen, aber ich hasse unfertige Dinge“).
 - Bildschirme (1): frame
 - Maße: W = 390, PER_PAGE = 5
-- Klickflächen: 1 · Blättern, Reiter · 505 Zeilen Code
-- Kästen: NAVY×4, GOLD×3, PURPLE×2, GRAY, WOOD_CARD
-- Kleine Knöpfe: TECH×2, TECH_ON
+- Klickflächen: 1 · Blättern, Reiter · 452 Zeilen Code
+- Kästen: NAVY×3, GOLD×2, PURPLE, GRAY, WOOD_CARD
+- Kleine Knöpfe: TECH_ON, TECH
 - Icons: CLOCK, SMITHING_TABLE, PAPER, BARRIER, DIAMOND, SPYGLASS
-- Sprites: IB_HUD_GEM×4
+- Sprites: IB_HUD_GEM×3
 
 ### `de/kuby/kubyplugins/beta/FeedbackDialog.java`
 Beta-Feedback als Minecraft-Dialog: je Seite ein Kopf (Kit-Grafik: Titel, Seite x von 7, Fortschritt) und darunter die Fragen.
@@ -35,6 +35,10 @@ Beta-Feedback als Minecraft-Dialog: je Seite ein Kopf (Kit-Grafik: Titel, Seite 
 - Kästen: NAVY
 - Balken: GOLD
 - Icons: BOOK
+
+### `de/kuby/kubyplugins/beta/RewardPanel.java`
+360 x 288 GUI units, origin at the upper left gold corner.
+- Klickflächen: 1 · 110 Zeilen Code
 
 ### `de/kuby/kubyplugins/casino/CasinoScreens.java`
 Casino-Dialoge im Stil der Referenz-Clips: roter Kopf mit Goldrand und großer Goldschrift, grüner Filz, dunkle Kästen mit Goldrand, kleine Knöpfe.
@@ -183,16 +187,11 @@ Guide (SMP-Hilfe) auf dem Dialog-Kit wie in der Referenz: Kopf mit Buch, „GUID
 - Kästen: GD_HEAD, GD_NAV_ON, GD_NAV, GD_CONTENT
 - Sprites: GD_BOOK, GD_NAV00, GD_NAV01, GD_NAV02, GD_NAV03, GD_NAV04, GD_NAV05, GD_NAV06, GD_NAV07, GD_NAV08, GD_NAV09, GD_NAV10, GD_NAV11
 
-### `de/kuby/kubyplugins/gui/HomesScreen.java`
-/homes als Dialog in warmer Ziegel-Optik: Kopf mit belegten Plätzen, Knöpfe „Neues Home hier“ und (außer Survival) „Platz kaufen“, Homes als Karten in zwei Spalten (Klick teleportiert, „×“ löscht nach Nachfrage), freie P
-- Bildschirme (1): canvas („Homes“, „Homes“)
-- Maße: W = 390 · Dialog-Höhe 330
-- Klickflächen: 5 · Blättern · 252 Zeilen Code
-- Kästen: BRICK_CARD×2, BRICK, GRAY, RED
-- Knöpfe: GREEN, TEAL
-- Kleine Knöpfe: DARK×2, GOLD_ON
-- Icons: RED_BED×2, LIME_DYE, EXPERIENCE
-- Knöpfe: „✎“
+### `de/kuby/kubyplugins/gui/HomesPanel.java`
+Homes-Seite in der UI 2.0 (Archiv „Kuby-Homes“, ChatGPT 22.12.2026): 360 × 288 GUI-Pixel.
+- Bildschirme (1): render („Homes“)
+- Maße: Dialog-Höhe 288
+- Klickflächen: 1 · 119 Zeilen Code
 
 ### `de/kuby/kubyplugins/gui/InfoBarScreen.java`
 /bossbar mit Grafik-Pack nach der Referenz „Neue-referenzen“: Kopf mit Schild und „Leiste An/Aus“, Bereich „Design“ mit Standard und Leiste aus-/einblenden, je Design ein Knopf und eine Vorschau der Leiste mit den eigene
@@ -236,12 +235,21 @@ Kristall-Tausch als eigenes Fenster (v2.07, Wunsch des Besitzers: „Custom-UIs 
 Hauptmenü (/menu) als Dialog im Stil eines App-Starters: Kopf mit goldenem Titel auf Nachtblau, Coins und Juwelen, vier Schnellknöpfe (Spawn, Wildnis, Homes, Enderchest), darunter Bereiche mit großen Kacheln (Icon und Na
 - Bildschirme (1): canvas („Hauptmenü“, „Menü“)
 - Maße: W = 390, TW = 95, TH = 46, GAP = 3 · Dialog-Höhe 288
-- Klickflächen: 4 · Blättern, Reiter · 351 Zeilen Code
+- Klickflächen: 4 · Blättern, Reiter · 355 Zeilen Code
 - Kästen: RED, TEAL, GREEN, NAVY, PURPLE, HUB
 - Knöpfe: GOLD_LINE×5, GREEN×4, TEAL×2, PURPLE×2, DARK
 - Kleine Knöpfe: GOLD_ON, DARK
 - Icons: GOLD_INGOT×3, EMERALD×3, COMPASS×2, EXPERIENCE×2, GRASS_BLOCK, ENDER_PEARL, RED_BED, ENDER_CHEST, STAR, BOOK, FIRE_CHARGE, FEATHER, CHEST_BLOCK, CLOCK … (+12)
 - Sprites: HB_GRUNDSTUECKE×2, HB_INSEL×2, QU_RANK_HEAD×2, HB_DUELLE×2, QU_COMPASS×2, HB_S_HOMES×2, HB_MENU×2, HB_ALERT×2, HB_ANGELN, HB_JOBS, QU_LOGO, HB_HAUSTIERE, JSS_FP_ICON, HB_PORTAL … (+32)
+
+### `de/kuby/kubyplugins/gui/MenuPanel.java`
+Hauptmenü im SMP in der UI 2.0 (Archiv „Kuby-Menu-Test“, ChatGPT 22.12.2026): 360 × 288 GUI-Pixel, Ursprung links oben im Panel, Grafiken in dreifacher Dichte (tools/assets/ui2/menu, Pack: tools/build_ui2_menu.py).
+- Bildschirme (1): render
+- Maße: Dialog-Höhe TEST_ART
+- Klickflächen: 1 · Blättern, Reiter · 358 Zeilen Code
+- Kästen: RED, NAVY, PURPLE
+- Knöpfe: DARK, GOLD_LINE
+- Icons: STAR×2, COMPASS×2
 
 ### `de/kuby/kubyplugins/gui/ModeSelectScreen.java`
 Modus-Wahl als Dialog (Kompass in der Lobby, Modus-NPCs): drei Karten nebeneinander mit Bild, Name, kurzer Beschreibung, Spielern im Modus und „Betreten“.

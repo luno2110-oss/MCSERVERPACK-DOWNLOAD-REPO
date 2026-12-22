@@ -1,0 +1,97 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	16	6	46	42	homes	-	-
+png	header.title	66	11	74	22	titel	-	-
+text	header.hint	68	35	143	12	LABEL	c4d1e4	Zum Teleportieren anklicken
+text	counter	260	9	31	12	FIGURE	ffdb70	9 / 30
+text	capacity	242	20	67	12	LABEL	c4d1e4	Plätze belegt
+png	meter	234	34	82	8	fassung	-	-
+png	meter.0	236	36	1	4	gold	-	-
+png	meter.1	237	36	1	4	gold	-	-
+png	meter.2	238	36	1	4	gold	-	-
+png	meter.3	239	36	1	4	gold	-	-
+png	meter.4	240	36	1	4	gold	-	-
+png	meter.5	241	36	1	4	gold	-	-
+png	meter.6	242	36	1	4	gold	-	-
+png	meter.7	243	36	1	4	gold	-	-
+png	meter.8	244	36	1	4	kerbe	-	-
+png	meter.9	245	36	1	4	gold	-	-
+png	meter.10	246	36	1	4	gold	-	-
+png	meter.11	247	36	1	4	gold	-	-
+png	meter.12	248	36	1	4	gold	-	-
+png	meter.13	249	36	1	4	gold	-	-
+png	meter.14	250	36	1	4	gold	-	-
+png	meter.15	251	36	1	4	gold	-	-
+png	meter.16	252	36	1	4	kerbe	-	-
+png	meter.17	253	36	1	4	gold	-	-
+png	meter.18	254	36	1	4	gold	-	-
+png	meter.19	255	36	1	4	gold	-	-
+png	meter.20	256	36	1	4	gold	-	-
+png	meter.21	257	36	1	4	gold	-	-
+png	meter.22	258	36	1	4	gold	-	-
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	create	7	55	173	27	neu	-	-
+png	create.icon	41	60	17	17	ui_plus	-	-
+text	create.label	63	63	82	12	FIGURE	d9ffce	Neues Home hier
+png	buy	180	55	173	27	kaufen	-	-
+png	buy.icon	196	58	18	20	ui_xp	-	-
+text	buy.label	218	63	118	12	FIGURE	c2faff	Platz kaufen · 1.500 XP
+png	cell.0	7	81	173	37	home	-	-
+png	cell.0.art	13	84	30	30	ui_bett	-	-
+text	cell.0.name	51	87	31	12	FIGURE	fff3d9	home1
+text	cell.0.world	51	102	30	9	SMALL	88dffa	Oberwelt
+text	cell.0.bar	83	102	2	9	SMALL	8097b7	|
+text	cell.0.xyz0	87	101	33	11	REGULAR	d1dcef	182469,
+text	cell.0.xyz1	122	101	13	11	REGULAR	d1dcef	63,
+text	cell.0.xyz2	137	101	30	11	REGULAR	d1dcef	206968
+png	cell.0.rename	138	85	14	14	edit	-	-
+png	cell.0.pencil	140	87	11	11	ui_stift	-	-
+png	cell.0.delete	158	85	14	14	loeschen	-	-
+png	cell.0.delete.icon	160	87	11	11	ui_papierkorb	-	-
+png	cell.1	180	81	173	37	home	-	-
+png	cell.1.art	186	84	30	30	ui_bett	-	-
+text	cell.1.name	224	87	52	12	FIGURE	fff3d9	FakeStash
+text	cell.1.world	224	102	30	9	SMALL	88dffa	Oberwelt
+text	cell.1.bar	256	102	2	9	SMALL	8097b7	|
+text	cell.1.xyz0	260	101	33	11	REGULAR	d1dcef	984415,
+text	cell.1.xyz1	295	101	17	11	REGULAR	d1dcef	-22,
+text	cell.1.xyz2	314	101	30	11	REGULAR	d1dcef	533627
+png	cell.1.rename	311	85	14	14	edit	-	-
+png	cell.1.pencil	313	87	11	11	ui_stift	-	-
+png	cell.1.delete	331	85	14	14	loeschen	-	-
+png	cell.1.delete.icon	333	87	11	11	ui_papierkorb	-	-
+png	cell.2	7	117	173	37	home	-	-
+png	cell.2.art	13	120	30	30	ui_bett	-	-
+text	cell.2.name	51	123	21	12	FIGURE	fff3d9	Raid
+text	cell.2.world	51	138	30	9	SMALL	88dffa	Oberwelt
+text	cell.2.bar	83	138	2	9	SMALL	8097b7	|
+text	cell.2.xyz0	87	137	33	11	REGULAR	d1dcef	895761,
+text	cell.2.xyz1	122	137	18	11	REGULAR	d1dcef	183,
+text	cell.2.xyz2	142	137	30	11	REGULAR	d1dcef	915494
+png	cell.2.rename	138	121	14	14	edit	-	-
+png	cell.2.pencil	140	123	11	11	ui_stift	-	-
+png	cell.2.delete	158	121	14	14	loeschen	-	-
+png	cell.2.delete.icon	160	123	11	11	ui_papierkorb	-	-
+png	cell.3	180	117	173	37	frei	-	-
+png	cell.3.art	187	121	28	28	ui_frei	-	-
+text	cell.3.name	224	123	60	12	FIGURE	b5c4db	Freier Platz
+text	cell.3.hint	224	137	93	11	REGULAR	9baec9	Mit /sethome belegen
+png	cell.4	7	153	173	37	frei	-	-
+png	cell.4.art	14	157	28	28	ui_frei	-	-
+text	cell.4.name	51	159	60	12	FIGURE	b5c4db	Freier Platz
+text	cell.4.hint	51	173	93	11	REGULAR	9baec9	Mit /sethome belegen
+png	cell.5	180	153	173	37	frei	-	-
+png	cell.5.art	187	157	28	28	ui_frei	-	-
+text	cell.5.name	224	159	60	12	FIGURE	b5c4db	Freier Platz
+text	cell.5.hint	224	173	93	11	REGULAR	9baec9	Mit /sethome belegen
+text	page	153	193	55	12	FIGURE	fff3d9	Seite 2 / 2
+png	prev	101	190	28	16	pfeil	-	-
+png	prev.arrow	111	192	9	12	ui_zurueck	-	-
+png	next	231	190	28	16	aus	-	-
+png	next.arrow	241	192	9	12	ui_weiter_inaktiv	-	-
+png	info	9	207	342	72	meer	-	-
+text	info.heading	21	215	57	12	FIGURE	ffdb70	Mehr Homes
+text	info.free	97	216	108	11	REGULAR	74e9ff	+18 weitere freie Plätze
+text	info.0	21	237	223	11	REGULAR	e3e9f8	Grundplätze: 1 · Voten: +1 · /verify mit Discord: +3
+text	info.1	21	252	161	11	REGULAR	e3e9f8	Ränge: bis 30 Plätze · gekauft: 2 / 3

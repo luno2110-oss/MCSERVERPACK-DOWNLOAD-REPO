@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-22b"
+    datum: "22.12.2026"
+    titel: "Neues Homes-Menü"
+    abschnitte:
+      - name: "Homes"
+        farbe: blau
+        punkte:
+          - "/homes im neuen Design, in allen Modi"
+          - "Belegte Plätze auf einen Blick"
+          - "Stift: umbenennen, Papierkorb: löschen"
+      - name: "Behoben"
+        farbe: gruen
+        punkte:
+          - "Gekaufte Home-Plätze zählen jetzt auch"
+          - "mit Rang dazu, z. B. 30 + 3 = 33"
+          - "Schon gekaufte Plätze gelten sofort"
   - id: "2026-12-22a"
     datum: "22.12.2026"
     titel: "Neues Hauptmenü im SMP"

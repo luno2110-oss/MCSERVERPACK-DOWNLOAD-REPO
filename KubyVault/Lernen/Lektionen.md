@@ -188,3 +188,6 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   `explorer.exe "<Ordner>\Start.bat"`: dann gehört das Fenster zu Windows, Luca kann dort `stop` eintippen.
 - 22.12.2026 – **Laufende Programme nie mit voller Befehlszeile ausgeben:** die des Minecraft-Clients enthält das
   Anmelde-Token. Nur Id, Name und Startzeit abfragen oder gezielt nach dem Server-Jar filtern.
+- 22.12.2026 – **Käufe nie in ein „höherer Wert gilt“ stecken:** Gekaufte Home-Plätze verschwanden mit Rang hinter
+  `Math.max(Grundwert + Bonus, Rang)`. Was Spieler bezahlen, immer obendrauf rechnen, und bei Menüs mit Kauf-Knopf auch
+  den Fall „höchster Rang und alles gekauft“ prüfen.

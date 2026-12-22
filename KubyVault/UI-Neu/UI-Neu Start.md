@@ -32,7 +32,7 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
 6. [[Archiv-Inhalt]]: was in jedem Archiv steckt und was davon passt.
 7. [[Pilot Belohnungen]]: erstes Menü aus dem Archiv (seit 21.12. in `main`), mit allen technischen Einschränkungen.
 8. [[Pilot Hauptmenü]]: `/menu` im SMP aus dem Archiv „Kuby-Menu-Test“ (seit 22.12. in `main`).
-9. [[Pilot Homes]]: `/homes` aus dem Archiv „Kuby-Homes“ (Testzweig `ui2-homes`, wartet auf Lucas Test).
+9. [[Pilot Homes]]: `/homes` aus dem Archiv „Kuby-Homes“ (seit 22.12. in `main`).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

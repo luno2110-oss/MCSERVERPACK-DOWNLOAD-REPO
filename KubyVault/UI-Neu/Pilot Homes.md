@@ -5,7 +5,7 @@ Drittes Menü von ChatGPT Astra: `Kuby-Homes.zip` (22.12.2026), `/homes` in alle
 als Java-Klasse mitliefert (`HomesLayout`): eine Vorlage, die Seiten entstehen aus den Daten.
 
 ## Wo es liegt
-- Testzweig `ui2-homes` (noch nicht in `main`).
+- Seit 22.12.2026 in `main` (vorher Zweig `ui2-homes`, von Luca auf dem lokalen Testserver geprüft).
 - `gui/HomesScreen` (Daten und Klicks wie vorher), `gui/HomesLayout` (Anordnung aus dem Archiv, nur Package ergänzt),
   `gui/HomesPanel` (zeichnet die Ebenen und hängt die Klicks an). Ohne Pack weiter `HomesMenu`.
 - Pack: `tools/assets/ui2/homes/pack/`, eingebaut von `tools/build_ui2_menu.py`. Neue Menüs kommen dort als weiterer
@@ -25,4 +25,8 @@ als Java-Klasse mitliefert (`HomesLayout`): eine Vorlage, die Seiten entstehen a
 ## Stand
 - 22.12.2026: eingebaut (Commit da642485). Lokal geprüft: 9 Zustände (0, 5, 9, 30 Homes, kein Platz, lange Namen, Löschen
   markiert, Survival, Englisch) gleich mit dem Aufbau aus den Einzelbildern, alle Klickflächen zu 100 %.
-- Offen: Test durch Luca, dann Merge und Changelog.
+- 22.12.2026 (abends): Luca: „passt overall“. Nach `main` gemergt, Changelog `2026-12-22b`. Live-Server: noch nicht.
+- Dabei gefunden (Luca): Mit Rang 30 plus 3 gekauften Plätzen blieb es bei 30. `HomeService.limit` nahm den höheren Wert
+  aus Rang und Grundplatz + Bonus. Jetzt `HomeService.total`: höherer Wert aus Grundplätzen (mit Voten, /verify) und
+  Rang, **dazu immer** gekaufte Plätze und Farmpass (SMP und Skyblock).
+- Offene Frage an Luca: Voten (+1) und /verify (+3) bringen mit Rang weiterhin nichts, stehen aber im Kasten.

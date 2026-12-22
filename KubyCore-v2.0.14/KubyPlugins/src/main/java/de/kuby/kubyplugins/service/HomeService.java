@@ -16,7 +16,7 @@ import java.util.UUID;
 
 /**
  * Homes: Grundanzahl plus Bonus. Bonus durch XP-Kauf (bis 3), Voten (+1), /verify (+3).
- * Ränge geben eine feste Obergrenze: der höhere Wert gilt.
+ * Ränge ersetzen Grundanzahl, Voten und /verify, wenn sie mehr geben; gekaufte Plätze und Farmpass kommen immer dazu.
  */
 public final class HomeService implements ModeData {
 
@@ -100,13 +100,20 @@ public final class HomeService implements ModeData {
         yml.set(id + "." + sanitize(rawName), null);
     }
 
-    /** Maximale Anzahl Homes: Grundwert plus Bonus, mindestens der Rang-Wert. */
+    /**
+     * Plätze in SMP und Skyblock: der höhere Wert aus Grundplätzen (mit Voten, /verify) und Rang, dazu immer die
+     * gekauften Plätze und der Farmpass (vorher gingen gekaufte Plätze mit Rang verloren, Luca 22.12.2026).
+     */
+    public static int total(int base, int rank, int bought, int farmpass) {
+        return Math.max(base, rank) + bought + farmpass;
+    }
+
+    /** Maximale Anzahl Homes, siehe {@link #total}; Survival rechnet eigen. */
     public int limit(Player player) {
         UUID id = player.getUniqueId();
         if (ModeService.SURVIVAL.equals(plugin.modes().modeOf(id))) return survivalLimit(player);
-        int base = plugin.getConfig().getInt("homes.default-limit", 2);
-        int bonus = extraBought(id) + (voted(id) ? 1 : 0) + (verified(id) ? 3 : 0)
-                + (plugin.hasPerk("farmpass", id) ? plugin.getConfig().getInt("farmpass.extra-homes", 2) : 0);
+        int base = plugin.getConfig().getInt("homes.default-limit", 2) + (voted(id) ? 1 : 0) + (verified(id) ? 3 : 0);
+        int farmpass = plugin.hasPerk("farmpass", id) ? plugin.getConfig().getInt("farmpass.extra-homes", 2) : 0;
         int rank = 0;
         ConfigurationSection ranks = plugin.getConfig().getConfigurationSection("homes.ranks");
         if (ranks != null) {
@@ -114,7 +121,7 @@ public final class HomeService implements ModeData {
                 if (player.hasPermission("kuby.rank." + r)) rank = Math.max(rank, ranks.getInt(r));
             }
         }
-        return Math.max(base + bonus, rank + (plugin.hasPerk("farmpass", id) ? plugin.getConfig().getInt("farmpass.extra-homes", 2) : 0));
+        return total(base, rank, extraBought(id), farmpass);
     }
 
     /** Survival: Grundwert, +1 je Rang ab Platin, +1 für Discord, dazu Farmpass. */
