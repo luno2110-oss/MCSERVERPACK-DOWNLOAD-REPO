@@ -31,10 +31,10 @@ Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, In
 - Tasten (Schnellzugriff y 54, Fußleiste y 249): Bild und Text als Gruppe mittig, Abstand 3, wenn knapp 1, sonst
   schmalere Schrift (Enderchest: Abstand 1; Einstellungen: COMPACT mit Abstand 1).
 - Klickflächen: Die **Bilder selbst** (Karten, Tasten, Reiter-Teile, Blättern, X, Symbole) und die Texte tragen den
-  Klick der Fläche, in der ihre Mitte liegt; nur Rahmen und Reiter-Marke haben keinen. Der Client (ab 1.21.9) nimmt
-  Klicks nur auf gezeichneten Zeichen an, unsichtbare Leerzeichen zählen nicht (erster Stand: nur die Schrift war
-  klickbar, Luca 22.12.). Darum ist die kurze Reiterleiste in 6 Teile zu 48 und das Blätter-Feld in 2 Teile zu 32
-  geteilt: jedes Teil gehört genau einer Fläche. Die Leerzeichen-Reihen (3 bzw. 7 Zeilen) bleiben zusätzlich drin.
+  Klick der Fläche, in der ihre Mitte liegt; nur Rahmen und Reiter-Marke haben keinen. Die kurze Reiterleiste ist in 6 Teile
+  zu 48 und das Blätter-Feld in 2 Teile zu 32 geteilt: jedes Teil gehört genau einer Fläche. Dazu liegen über jeder
+  Fläche unsichtbare Klickreihen (3 bzw. 7 Zeilen Leerzeichen, `Canvas.auroraHit`) mit je einem durchsichtigen
+  1 × 9-Zeichen links und rechts (`MenuArt.HIT`, U+F5FF); warum, steht in [[Lektionen]] (22.12., Klicks in Dialog-Texten).
 
 ## Technische Einschränkungen
 1. Wie bei [[Pilot Belohnungen]]: 360 breit (andere Menüs 390), dreifache Dichte nur bei GUI 3/6 pixelgenau, 288 hoch
@@ -51,7 +51,9 @@ Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, In
   Überblenden zweier halbdurchsichtiger Teile), alle 157 Klickflächen gleich.
 - 22.12.2026: Luca: „man kann nur die Schrift anklicken“. Behoben (Commit cc5f2347, Bilder tragen den Klick).
   Nachgerechnet mit den Zeichen-Rechtecken: 97,9 % der Klickflächen-Pixel treffen, Karten, Tasten und Fußleiste
-  ganz; bei den Reitern fehlen 1 bis 3 px Randstreifen (Schatten der Nachbarknöpfe). Wartet auf Lucas Test.
-- Offen: Auf der Belohnungs-Seite (`main`) sind Reiter und X ebenfalls nur Leerzeichen-Flächen, dort gilt dasselbe.
+  ganz; bei den Reitern fehlen 1 bis 3 px Randstreifen (Schatten der Nachbarknöpfe).
+- 22.12.2026 (später, Commit d5342fde): Klickreihen mit durchsichtigen Rand-Zeichen, damit gilt der Fix auch für die
+  Belohnungs-Seite (Luca: „Ja, auch beheben“). Mit einem Nachbau der Klick-Suche des Clients gerechnet: Karten vorher
+  21-29 %, jetzt 100 %, Reiter und Blättern 98,8-100 %. Selbsttest OK. Wartet auf Lucas Test.
 
 Verwandt: [[Lektionen]] · [[Vorlieben]]

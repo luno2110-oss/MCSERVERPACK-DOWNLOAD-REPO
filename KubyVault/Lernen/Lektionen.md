@@ -172,7 +172,14 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   folgen (höchstens 53 px Verschiebung) und liegt am Ende über der Karte. Lösung: je Teil nur die sichtbaren Zeilen als
   `top/bottom` angeben (aus dem Bild berechnet, `MenuArt`). Prüfen lässt sich so etwas lokal ohne Client: Canvas als
   JSON ausgeben und in 3-facher Dichte nachzeichnen, dann Pixel für Pixel gegen das Referenzbild vergleichen.
-- 22.12.2026 – **Klicks in Dialog-Texten nur auf gezeichneten Zeichen (1.21.9+):** Unsichtbare Klickflächen aus
-  Leerzeichen (Space-Provider) nimmt der Client nicht an, nur Zeichen mit Bild. Im UI-2.0-Hauptmenü war darum nur die
-  Schrift klickbar. Lösung: die Knopf-Grafiken selbst bekommen den Klick (Canvas-Region über die Mitte des Zeichens)
-  und große Bilder so teilen, dass jedes Teil mit seiner Mitte in genau einer Fläche liegt.
+- 22.12.2026 – **Unsichtbare Klickflächen in Dialog-Texten (1.21.11, im Client-Code nachgelesen):** Der Client prüft
+  Leerzeichen (Space-Provider) sehr wohl, aber je Textzeile nur innerhalb des Rechtecks, das die **Bild-Zeichen**
+  dieser Zeile aufspannen (`ActiveTextCollector.findElementUnderCursor`, `Font.PreparedTextBuilder.bounds`). Eine Zeile
+  nur aus Leerzeichen ist nie klickbar, eine mit Schrift nur auf deren Höhe und Breite. Im UI-2.0-Hauptmenü und auf der
+  Belohnungs-Seite ließ sich darum fast nur die Schrift anklicken. Lösung: links und rechts in jede Klickreihe ein
+  durchsichtiges Bild-Zeichen (1 × 9 px, `MenuArt.HIT`). Bei mehreren Treffern gewinnt die spätere Zeile, in einer Zeile
+  das Leerzeichen vor dem Bild.
+- 22.12.2026 – **Ursache erst belegen, dann als sicher melden:** Die erste Erklärung („Leerzeichen zählen gar nicht“) war
+  nur aus Lucas Test geschlossen und falsch, stand aber schon in Vault und Commit. Verhalten des Clients im Release
+  `client-sources` (dekompilierte Klassen) nachlesen und den Nachbau zuerst am kaputten Stand prüfen: er muss den
+  gemeldeten Fehler zeigen.
