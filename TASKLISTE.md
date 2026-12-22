@@ -465,7 +465,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Luca: „Passt, mergen“, am 22.12. nach `main` gemergt (Changelog `2026-12-22a`), noch nicht auf dem Live-Server.
   Details: `KubyVault/UI-Neu/Pilot Hauptmenü.md`.
 - [~] **Menüs mit ChatGPT Astra** (22.12., Luca: „das ist ein stabiler Kreis“): Astra entwirft, Claude schreibt den
-  Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP. Nächstes Menü nennt Luca. Ablauf:
+  Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP. Homes liegt
+  auf `ui2-homes` und wartet auf Lucas Test. Ablauf:
   `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
 - [x] **Kadmin: Custom Waffen** (21.12., Luca): Kachel „Custom Waffen“ unter Verwaltung und `/waffe menu`. Listet alle
   eigenen Waffen und Teile (4 legendäre, Herobrines Streitkolben, Seelenbogen I–III, Seelenpfeile, Heiliges Schwert,

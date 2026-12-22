@@ -20,6 +20,8 @@ Mitgeben: `tools/assets/ui2/menu/` (Bilder, Schrift, Maßblätter, Referenzbilde
   Haupttitel, dann je einmal Deutsch und Englisch.
 - Flächen nicht unnötig übereinanderlegen; durchsichtige Ränder dürfen sich überlappen, sichtbare möglichst nicht.
 - Zustände als eigene Bilder: aktiv, inaktiv, gesperrt.
+- Jedes Bild mindestens 7 Einheiten hoch (sonst unten durchsichtig auffüllen). Flächen über 50 Einheiten Höhe in Reihen
+  teilbar anlegen.
 
 **Schrift**
 - Nur die mitgelieferte Schrift (`font/metrics.tsv`, acht Schnitte: TITLE, FEATURE, STRONG, REGULAR, COMPACT, SMALL,
@@ -48,6 +50,7 @@ Mitgeben: `tools/assets/ui2/menu/` (Bilder, Schrift, Maßblätter, Referenzbilde
 | `layouts/<Zustand>.tsv` | Ebenen von hinten nach vorn: `kind key x y w h asset_or_face tint content` |
 | `layouts/<Zustand>-hits.tsv` | Klickflächen: `key x y w h action label` |
 | `refs/<Zustand>.png` | fertiges Gesamtbild je Zustand, 1080 × 864, nur aus den Einzelbildern gebaut |
+| `<Menü>Layout.java` | gern dazu, wie bei Homes: der Aufbau als Java ohne Bukkit, dann gilt eine Vorlage für alle Zustände |
 | `font/` | nur wenn sich an der Schrift etwas ändert |
 | `Claude.md` | Regeln, die man den Bildern nicht ansieht (Mitte, Abstände, Rundung, Kürzen, Raster je Anzahl) |
 
