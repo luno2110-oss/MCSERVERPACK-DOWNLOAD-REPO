@@ -892,9 +892,9 @@ final class SelfTest {
         // Homes: volle Liste mit langen Namen, Kauf-Knopf; leer ohne Platz
         {
             // Boni zählen auch mit Rang: 30 + 1 (Voten) + 3 (/verify) + 3 (gekauft) = 37, ohne Rang 1 + 1 + 3 + 3 = 8
-            if (de.kuby.kubyplugins.service.HomeService.total(1, 30, true, true, 3, 0) != 37
-                    || de.kuby.kubyplugins.service.HomeService.total(1, 0, true, true, 3, 0) != 8
-                    || de.kuby.kubyplugins.service.HomeService.total(1, 30, false, false, 3, 2) != 35) fails.add("Homes: Plätze falsch gerechnet");
+            if (de.kuby.kubyplugins.service.HomeService.total(1, 30, true, true, 3) != 37
+                    || de.kuby.kubyplugins.service.HomeService.total(1, 0, true, true, 3) != 8
+                    || de.kuby.kubyplugins.service.HomeService.total(1, 30, false, false, 3) != 33) fails.add("Homes: Plätze falsch gerechnet");
             List<de.kuby.kubyplugins.gui.HomesScreen.Home> hs = new ArrayList<>();
             for (int i = 0; i < 30; i++) {
                 hs.add(new de.kuby.kubyplugins.gui.HomesScreen.Home("WWWWWWWWWWWWWWWW", "WWWWWWWWWWWW", -29_999_999, 320, 29_999_999,

@@ -13,7 +13,7 @@ import org.bukkit.entity.Player;
 import java.util.List;
 import java.util.Map;
 
-/** Homes: bis zu 45 Plätze (Legend mit allen Boni: 39), unten neues Home, Platz kaufen und Zurück. Shift-Klick löscht. */
+/** Homes: bis zu 45 Plätze (Legend mit allen Boni: 37), unten neues Home, Platz kaufen und Zurück. Shift-Klick löscht. */
 public final class HomesMenu extends GuiMenu {
 
     public HomesMenu(KubyPlugins plugin) {

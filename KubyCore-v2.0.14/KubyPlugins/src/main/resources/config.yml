@@ -5,7 +5,7 @@ homes:
   max-limit: 5
   teleport-delay-seconds: 3
   xp-cost: 500                  # SMP/Skyblock: zusätzlicher Platz für XP (bis 3)
-  ranks:                        # SMP/Skyblock: Rang -> Homes (statt default-limit; Voten, /verify, Kauf, Farmpass dazu)
+  ranks:                        # SMP/Skyblock: Rang -> Homes (statt default-limit; Voten, /verify, Kauf dazu)
     vip: 10
     ultimate: 15
     warrior: 20
