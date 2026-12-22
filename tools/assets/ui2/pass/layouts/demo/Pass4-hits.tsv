@@ -1,0 +1,18 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+badge	230	9	90	18	bp2	Premium-Pass ansehen
+tab.1	124	54	111	27	bp1	Aufgaben
+tab.2	238	54	111	27	bp2	Premium
+premium.29	54	198	40	45	bp2	Stufe 29 · 870 × XP · Premium öffnen
+free.30	96	135	40	45	tip	Stufe 30 · 600 × XP · Noch gesperrt
+premium.30	96	198	40	45	bp2	Stufe 30 · 25 × Juwelen · Premium öffnen
+premium.31	138	198	40	45	bp2	Stufe 31 · 930 × XP · Premium öffnen
+free.32	180	135	40	45	tip	Stufe 32 · 1 × Keyall-Key · Noch gesperrt
+premium.32	180	198	40	45	bp2	Stufe 32 · 1 × Selten-Key · Premium öffnen
+premium.33	222	198	40	45	bp2	Stufe 33 · 1 × Kampf-Key · Premium öffnen
+free.34	264	135	40	45	tip	Stufe 34 · 680 × XP · Noch gesperrt
+premium.34	264	198	40	45	bp2	Stufe 34 · 1 × Diamantspitzhacke · Premium öffnen
+premium.35	306	198	40	45	bp2	Stufe 35 · 1.050 × XP · Premium öffnen
+prev	126	252	20	27	paging[3]	Vorherige Seite
+next	214	252	20	27	paging[5]	Nächste Seite
+claim	238	252	111	27	claimAll	Alle verfügbaren Belohnungen abholen

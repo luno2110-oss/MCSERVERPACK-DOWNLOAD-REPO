@@ -1,0 +1,18 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+badge	230	9	90	18	bp2	Premium-Pass ansehen
+tab.1	124	54	111	27	bp1	Aufgaben
+tab.2	238	54	111	27	bp2	Premium
+premium.43	54	198	40	45	tip	Stufe 43 · 1.290 × XP · Noch gesperrt
+free.44	96	135	40	45	tip	Stufe 44 · 1 × Kampf-Key · Noch gesperrt
+premium.44	96	198	40	45	tip	Stufe 44 · 1 × Selten-Key · Noch gesperrt
+premium.45	138	198	40	45	tip	Stufe 45 · 1.350 × XP · Noch gesperrt
+free.46	180	135	40	45	tip	Stufe 46 · 920 × XP · Noch gesperrt
+premium.46	180	198	40	45	tip	Stufe 46 · 1 × Kampf-Key · Noch gesperrt
+premium.47	222	198	40	45	tip	Stufe 47 · 1 × Episch-Key · Noch gesperrt
+free.48	264	135	40	45	tip	Stufe 48 · 1 × Keyall-Key · Noch gesperrt
+premium.48	264	198	40	45	tip	Stufe 48 · 1 × Diamantschwert · Noch gesperrt
+premium.49	306	198	40	45	tip	Stufe 49 · 1.470 × XP · Noch gesperrt
+prev	126	252	20	27	paging[5]	Vorherige Seite
+next	214	252	20	27	paging[7]	Nächste Seite
+claim	238	252	111	27	claimAll	Alle verfügbaren Belohnungen abholen

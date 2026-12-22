@@ -1,0 +1,8 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+tab.0	10	54	111	27	bp0	Belohnungen
+tab.1	124	54	111	27	bp1	Aufgaben
+subscribe	105	126	150	27	subscribe	Premium auch für bisherige Stufen · 1.000 Juwelen
+step.2	150	198	30	27	amount:1	+1 Stufen
+step.3	181	198	30	27	amount:5	+5 Stufen
+buy	216	198	126	27	buy	Stufen kaufen · 100 Juwelen

@@ -1,0 +1,98 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	17	7	43	40	battlepass	-	-
+png	title.left	65	10	74	22	titel_bp_0	-	-
+png	title.right	139	10	74	22	titel_bp_1	-	-
+text	subtitle	66	34	117	12	LABEL	ffd18c	Season 1 · noch 8 Tage
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	badge	227	6	96	22	btn_90_16_royal	-	-
+png	badge.icon	234	11	12	12	bp_premium12	-	-
+text	badge.text	248	12	67	12	LABEL	ffde69	Premium-Pass
+png	wallet.icon	232	29	13	15	juwelen	-	-
+text	wallet	303	30	18	12	FIGURE	70ffa1	250
+png	tab.0	7	53	117	29	btn_111_23_gold	-	-
+text	tab.0.text	34	62	63	11	STRONG	ffde69	Belohnungen
+png	tab.1	121	53	117	29	btn_111_23_dark	-	-
+text	tab.1.text	156	62	47	11	STRONG	fffeff	Aufgaben
+png	tab.2	235	53	117	29	btn_111_23_dark	-	-
+text	tab.2.text	274	62	40	11	STRONG	fffeff	Premium
+png	realm	6	79	348	57	row_vault_51	-	-
+text	level	151	87	59	15	FEATURE	ffff68	Stufe 12
+png	experience	105	105	150	6	rail_150	-	-
+png	experience.64	106	106	64	4	fill_ffae20_64	-	-
+png	experience.32	170	106	32	4	fill_ffae20_32	-	-
+png	experience.2	202	106	2	4	fill_ffae20_2	-	-
+text	experience.text	134	115	92	11	STRONG	fff5dc	165 / 250 Pass-XP
+png	lane.0	16	135	30	30	bp_free30	-	-
+text	lane.0.label	20	164	23	12	LABEL	dce9fc	Free
+png	lane.1	16	198	30	30	bp_premium30	-	-
+text	lane.1.label	12	227	40	12	LABEL	ffde69	Premium
+png	join.0	74	186	40	4	hline	-	-
+png	level.1	61	177	26	22	btn_20_16_blue	-	-
+text	level.1.n	72	183	6	12	LABEL	70eaff	1
+png	free.1	51	134	46	46	row_cell_40_off	-	-
+text	free.1.empty	72	151	6	11	STRONG	8293ab	–
+png	premium.1	51	197	46	46	row_cell_40_gold	-	-
+png	premium.1.item	62	203	24	24	ui_xp24	-	-
+text	premium.1.value	61	226	28	12	LABEL	ffde69	30 XP
+png	join.1	116	186	40	4	hline	-	-
+png	level.2	103	177	26	22	btn_20_16_blue	-	-
+text	level.2.n	114	183	6	12	LABEL	70eaff	2
+png	free.2	93	134	46	46	row_cell_40_green	-	-
+png	free.2.item	104	140	24	24	ui_xp24	-	-
+text	free.2.value	103	163	28	12	LABEL	70ffa1	40 XP
+png	free.2.status	125	138	10	10	check10	-	-
+png	premium.2	93	197	46	46	row_cell_40_gold	-	-
+png	premium.2.item	104	203	24	24	crate_selten24	-	-
+text	premium.2.value	114	226	6	12	LABEL	ffde69	1
+png	join.2	158	186	40	4	hline	-	-
+png	level.3	145	177	26	22	btn_20_16_blue	-	-
+text	level.3.n	156	183	6	12	LABEL	70eaff	3
+png	free.3	135	134	46	46	row_cell_40_off	-	-
+text	free.3.empty	156	151	6	11	STRONG	8293ab	–
+png	premium.3	135	197	46	46	row_cell_40_gold	-	-
+png	premium.3.item	146	203	24	24	ui_xp24	-	-
+text	premium.3.value	145	226	28	12	LABEL	ffde69	90 XP
+png	join.3	200	186	40	4	hline	-	-
+png	level.4	187	177	26	22	btn_20_16_blue	-	-
+text	level.4.n	198	183	6	12	LABEL	70eaff	4
+png	free.4	177	134	46	46	row_cell_40_green	-	-
+png	free.4.item	188	140	24	24	vote24	-	-
+text	free.4.value	198	163	6	12	LABEL	70ffa1	1
+png	free.4.status	209	138	10	10	check10	-	-
+png	premium.4	177	197	46	46	row_cell_40_gold	-	-
+png	premium.4.item	188	203	24	24	crate_kampf24	-	-
+text	premium.4.value	198	226	6	12	LABEL	ffde69	1
+png	join.4	242	186	40	4	hline	-	-
+png	level.5	229	177	26	22	btn_20_16_blue	-	-
+text	level.5.n	240	183	6	12	LABEL	70eaff	5
+png	free.5	219	134	46	46	row_cell_40_off	-	-
+text	free.5.empty	240	151	6	11	STRONG	8293ab	–
+png	premium.5	219	197	46	46	row_cell_40_gold	-	-
+png	premium.5.item	230	203	24	24	crate_episch24	-	-
+text	premium.5.value	240	226	6	12	LABEL	ffde69	1
+png	join.5	284	186	40	4	hline	-	-
+png	level.6	271	177	26	22	btn_20_16_blue	-	-
+text	level.6.n	282	183	6	12	LABEL	70eaff	6
+png	free.6	261	134	46	46	row_cell_40_green	-	-
+png	free.6.item	272	140	24	24	ui_xp24	-	-
+text	free.6.value	268	163	34	12	LABEL	70ffa1	120 XP
+png	free.6.status	293	138	10	10	check10	-	-
+png	premium.6	261	197	46	46	row_cell_40_gold	-	-
+png	premium.6.item	272	203	24	24	ironpick24	-	-
+text	premium.6.value	282	226	6	12	LABEL	ffde69	1
+png	level.7	313	177	26	22	btn_20_16_blue	-	-
+text	level.7.n	324	183	6	12	LABEL	70eaff	7
+png	free.7	303	134	46	46	row_cell_40_off	-	-
+text	free.7.empty	324	151	6	11	STRONG	8293ab	–
+png	premium.7	303	197	46	46	row_cell_40_gold	-	-
+png	premium.7.item	314	203	24	24	ui_xp24	-	-
+text	premium.7.value	310	226	34	12	LABEL	ffde69	210 XP
+text	range	15	260	56	12	LABEL	c5cfe3	Stufen 1–7
+text	page	154	260	54	11	REGULAR	c5cfe3	Seite 1 / 15
+png	next	211	254	26	22	btn_20_16_dark	-	-
+png	next.icon	220	260	8	11	rechts	-	-
+png	claim	235	251	117	29	btn_111_23_gold	-	-
+png	claim.icon	251	256	18	18	chest18	-	-
+text	claim.text	272	260	65	11	STRONG	ffde69	Abholen (14)

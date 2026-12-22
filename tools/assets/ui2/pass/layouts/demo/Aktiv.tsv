@@ -1,0 +1,44 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	17	7	43	40	battlepass	-	-
+png	title.left	65	10	74	22	titel_bp_0	-	-
+png	title.right	139	10	74	22	titel_bp_1	-	-
+text	subtitle	66	34	117	12	LABEL	ffd18c	Season 1 · noch 8 Tage
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	badge	227	6	96	22	btn_90_16_royal	-	-
+png	badge.icon	234	11	12	12	bp_premium12	-	-
+text	badge.text	248	12	67	12	LABEL	ffde69	Premium-Pass
+png	wallet.icon	232	29	13	15	juwelen	-	-
+text	wallet	303	30	18	12	FIGURE	70ffa1	250
+png	tab.0	7	53	117	29	btn_111_23_dark	-	-
+text	tab.0.text	34	62	63	11	STRONG	fffeff	Belohnungen
+png	tab.1	121	53	117	29	btn_111_23_dark	-	-
+text	tab.1.text	156	62	47	11	STRONG	fffeff	Aufgaben
+png	tab.2	235	53	117	29	btn_111_23_gold	-	-
+text	tab.2.text	274	62	40	11	STRONG	ffde69	Premium
+png	realm	6	79	348	86	row_vault_80	-	-
+text	premium.title	136	89	89	15	FEATURE	ffff68	Premium-Pass
+text	premium.perks	106	104	150	11	REGULAR	fff5dc	Ausrüstung, Spawner und Kosmetik
+text	premium.count	112	116	136	11	COMPACT	ffdbad	100 statt 50 Belohnungsstufen
+png	subscribe	102	125	156	29	btn_150_23_green	-	-
+png	subscribe.icon	138	133	12	12	check12	-	-
+text	subscribe.text	153	134	70	11	STRONG	70ffa1	Premium aktiv
+png	offer	6	167	348	76	row_342_70	-	-
+png	offer.icon	19	175	21	21	star21	-	-
+text	offer.title	45	179	73	11	STRONG	fff5dc	Stufen kaufen
+text	offer.price	225	179	115	12	LABEL	70ffa1	100 Juwelen pro Stufe
+png	step.0	14	197	36	29	btn_30_23_off	-	-
+text	step.0.text	27	206	11	11	STRONG	a7b4cb	-5
+png	step.1	45	197	36	29	btn_30_23_off	-	-
+text	step.1.text	58	206	11	11	STRONG	a7b4cb	-1
+png	step.2	147	197	36	29	btn_30_23_dark	-	-
+text	step.2.text	159	206	12	11	STRONG	fffeff	+1
+png	step.3	178	197	36	29	btn_30_23_dark	-	-
+text	step.3.text	190	206	12	11	STRONG	fffeff	+5
+text	qty	96	206	38	11	STRONG	ffde69	1 Stufe
+png	buy	213	197	132	29	btn_126_23_blue	-	-
+png	buy.icon	240	205	12	12	juwelen12	-	-
+text	buy.text	255	206	64	11	STRONG	fffeff	Kaufen · 100
+text	limit	73	225	215	11	COMPACT	c5cfe3	Heute noch 88 · Gekaufte Stufen geben keine XP
+text	confirm	62	260	237	12	LABEL	fff5dc	Premium gilt auch für bereits erreichte Stufen

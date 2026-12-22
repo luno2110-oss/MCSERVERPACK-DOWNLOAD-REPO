@@ -1,0 +1,39 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	18	7	41	40	quests	-	-
+png	title.left	65	10	45	22	titel_q_0	-	-
+png	title.right	110	10	45	22	titel_q_1	-	-
+text	subtitle	66	34	61	12	LABEL	ffde69	Hilfe · Start
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	head.fire	231	10	15	15	fire15	-	-
+text	head.streak	287	11	34	12	FIGURE	ffac60	8 Tage
+png	tokens.icon	231	29	15	15	token15	-	-
+text	tokens	264	30	57	12	FIGURE	70eaff	126 Tokens
+png	help.0	6	53	90	29	btn_84_23_gold	-	-
+text	help.0.text	38	62	27	11	STRONG	ffde69	Start
+png	help.1	92	53	90	29	btn_84_23_dark	-	-
+text	help.1.text	123	62	28	11	STRONG	fffeff	Arten
+png	help.2	178	53	90	29	btn_84_23_dark	-	-
+text	help.2.text	211	62	24	11	STRONG	fffeff	Lohn
+png	help.3	264	53	90	29	btn_84_23_dark	-	-
+text	help.3.text	297	62	24	11	STRONG	fffeff	Rang
+png	info.0	6	80	348	40	row_342_34	-	-
+png	info.0.icon	19	88	24	24	main24	-	-
+text	info.0.title	52	88	89	11	STRONG	fff5dc	Quests entdecken
+text	info.0.text	52	101	233	11	REGULAR	c5cfe3	Wähle einen Bereich und schau dir deine Aufgaben an.
+png	info.1	6	120	348	40	row_342_34	-	-
+png	info.1.icon	19	128	24	24	spawn24	-	-
+text	info.1.title	52	128	49	11	STRONG	fff5dc	Verfolgen
+text	info.1.text	52	141	179	11	REGULAR	c5cfe3	Dein Fortschritt erscheint oben im Spiel.
+png	info.2	6	160	348	40	row_342_34	-	-
+png	info.2.icon	19	168	24	24	pick24	-	-
+text	info.2.title	52	168	98	11	STRONG	fff5dc	Aufgaben erledigen
+text	info.2.text	52	181	211	11	REGULAR	c5cfe3	Viele Ziele zählen beim Spielen automatisch mit.
+png	info.3	6	200	348	40	row_342_34	-	-
+png	info.3.icon	19	208	24	24	chest24	-	-
+text	info.3.title	52	208	39	11	STRONG	fff5dc	Abholen
+text	info.3.text	52	221	193	11	REGULAR	c5cfe3	Klicke bei einer fertigen Quest auf Abholen.
+png	back	10	251	111	29	btn_105_23_dark	-	-
+png	back.icon	42	259	12	12	ui_zurueck	-	-
+text	back.text	57	260	33	11	STRONG	fff5dc	Quests

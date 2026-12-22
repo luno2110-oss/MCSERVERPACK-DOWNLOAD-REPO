@@ -9,6 +9,7 @@ import de.kuby.kubyplugins.ui.Canvas;
 import de.kuby.kubyplugins.ui.Canvas.Span;
 import de.kuby.kubyplugins.ui.KitData;
 import de.kuby.kubyplugins.ui.UiDialog;
+import de.kuby.kubyplugins.util.I18n;
 import de.kuby.kubyplugins.util.Msg;
 import de.kuby.kubyplugins.util.Sfx;
 import net.kyori.adventure.text.Component;
@@ -151,7 +152,8 @@ public final class BattlepassScreen {
             armedAt.remove(id);
         }
         if (!BattlepassService.enabled(plugin.modes().modeOf(id))) return;
-        UiDialog.show(p, canvas(view(p, tab), actions(tab)), HEIGHT);
+        View v = view(p, tab);
+        UiDialog.show(p, I18n.as(p, () -> canvas(v, actions(tab))), BattlepassPanel.fits(v) ? 288 : HEIGHT);
     }
 
     public void forget(UUID id) {
@@ -425,7 +427,9 @@ public final class BattlepassScreen {
         c.text(cx - (w + 1) / 2, y, text, color, bold);
     }
 
+    /** Battlepass in der UI 2.0 ({@link BattlepassPanel}), Skypass im eigenen Stil. */
     public static Canvas canvas(View v, Actions a) {
+        if (BattlepassPanel.fits(v)) return BattlepassPanel.render(v, a);
         Canvas c = new Canvas(W).heading(v.look().name(), SUB);
         head(c, v, a);
         tabs(c, v, a);
@@ -453,12 +457,26 @@ public final class BattlepassScreen {
         c.sprite(x + 3, 16, v.look().freepass());
         c.text(x + 28, 20, label, v.premium() ? GOLD : GRAY, false);
         if (a != null) {
-            c.action(x, 13, w, 22, a.tab(Tab.PREMIUM), v.premium()
-                    ? tip(label, en ? "You have the premium pass this season." : "Du hast den Premium-Pass in dieser Season.", null)
-                    : tip(label, en ? "You have the free pass. Premium gives a reward on every level."
-                    : "Du hast den Free-Pass. Premium gibt auf jeder Stufe eine Belohnung.",
-                    en ? "Click: get premium" : "Klick: Premium holen"));
+            c.action(x, 13, w, 22, a.tab(Tab.PREMIUM), passTip(v));
         }
+    }
+
+    static Component passTip(View v) {
+        boolean en = v.english();
+        String label = v.premium() ? "Premium-Pass" : "Free-Pass";
+        return v.premium()
+                ? tip(label, en ? "You have the premium pass this season." : "Du hast den Premium-Pass in dieser Season.", null)
+                : tip(label, en ? "You have the free pass. Premium gives a reward on every level."
+                : "Du hast den Free-Pass. Premium gibt auf jeder Stufe eine Belohnung.",
+                en ? "Click: get premium" : "Klick: Premium holen");
+    }
+
+    static String tabLabel(Tab t, boolean en) {
+        return switch (t) {
+            case REWARDS -> en ? "Rewards" : "Belohnungen";
+            case QUESTS -> en ? "Quests" : "Aufgaben";
+            case PREMIUM -> "Premium";
+        };
     }
 
     private static void tabs(Canvas c, View v, Actions a) {
@@ -466,11 +484,7 @@ public final class BattlepassScreen {
         int x = 0;
         for (Tab t : Tab.values()) {
             boolean on = v.tab() == t;
-            String label = switch (t) {
-                case REWARDS -> en ? "Rewards" : "Belohnungen";
-                case QUESTS -> en ? "Quests" : "Aufgaben";
-                case PREMIUM -> "Premium";
-            };
+            String label = tabLabel(t, en);
             Look l = v.look();
             KitData.Box style = t == Tab.PREMIUM ? (on ? KitData.Box.BP_TAB_GOLD_ON : KitData.Box.BP_TAB_GOLD)
                     : on ? l.tabOn() : l.tab();
@@ -515,9 +529,7 @@ public final class BattlepassScreen {
             c.box(x, 86, w, 22, KitData.Box.BP_BTN_GREEN, 1);
             c.text(x + 8, 93, label, GREEN, true);
             if (a != null) {
-                c.action(x, 86, w, 22, a.claim(), tip(en ? "Claim rewards" : "Belohnungen abholen",
-                        en ? "Claims all reached rewards of your tracks." : "Holt alle erreichten Belohnungen deiner Spuren ab.",
-                        en ? "Click: claim" : "Klick: abholen"));
+                c.action(x, 86, w, 22, a.claim(), claimTip(en));
             }
         } else {
             String label = en ? "All claimed" : "Alles abgeholt";
@@ -564,6 +576,12 @@ public final class BattlepassScreen {
         for (int i = 0; i < v.prem().size(); i++) slot(c, v, a, 49 + 48 * i, 214, v.prem().get(i), true);
     }
 
+    static Component claimTip(boolean en) {
+        return tip(en ? "Claim rewards" : "Belohnungen abholen",
+                en ? "Claims all reached rewards of your tracks." : "Holt alle erreichten Belohnungen deiner Spuren ab.",
+                en ? "Click: claim" : "Klick: abholen");
+    }
+
     private static void pager(Canvas c, View v, Actions a) {
         boolean en = v.english();
         int first = v.page() * PER_PAGE + 1;
@@ -603,6 +621,17 @@ public final class BattlepassScreen {
         if (cell.state() == Slot.CLAIMED) c.sprite(x + 27, y + 28, KitData.Sprite.BP_CHECK);
         if (cell.state() == Slot.NO_PREMIUM) c.sprite(x + 29, y + 27, KitData.Sprite.BP_LOCK);
         if (a == null) return;
+        Consumer<Player> click = switch (cell.state()) {
+            case READY -> a.claim();
+            case NO_PREMIUM -> a.tab(Tab.PREMIUM);
+            default -> null;
+        };
+        c.action(x, y, 46, 46, click != null ? click : pl -> { }, slotTip(v, cell, premium));
+    }
+
+    /** Alle Belohnungen eines Felds und was ein Klick macht. */
+    static Component slotTip(View v, Cell cell, boolean premium) {
+        boolean en = v.english();
         TextComponent.Builder b = Component.text();
         b.append(Component.text((en ? "Level " : "Stufe ") + cell.level() + " · " + (premium ? "Premium" : "Free"),
                 premium ? GOLD : v.look().freeColor()).decorate(TextDecoration.BOLD));
@@ -616,13 +645,7 @@ public final class BattlepassScreen {
             case NO_PREMIUM -> en ? "Needs the premium pass · Click: get premium" : "Braucht den Premium-Pass · Klick: Premium holen";
             default -> en ? "Reach level " + cell.level() + " to unlock" : "Ab Stufe " + cell.level();
         }, cell.state() == Slot.CLAIMED ? GREEN : TIP_CLICK));
-        Consumer<Player> click = switch (cell.state()) {
-            case READY -> a.claim();
-            case NO_PREMIUM -> a.tab(Tab.PREMIUM);
-            default -> null;
-        };
-        if (click != null) c.action(x, y, 46, 46, click, b.build());
-        else c.action(x, y, 46, 46, pl -> { }, b.build());
+        return b.build();
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -699,13 +722,7 @@ public final class BattlepassScreen {
             c.sprite(75, 135, KitData.Sprite.JS_EMERALD_PRICE);
             c.text(94, 139, label, v.look().dark(), true);
             if (a != null) {
-                boolean enough = v.jewels() >= v.premiumPrice();
-                c.action(66, 132, w, 22, a.premium(), tip(en ? "Premium pass" : "Premium-Pass",
-                        (en ? "Costs " : "Kostet ") + Msg.coins(v.premiumPrice()) + (en ? " jewels, valid for season " : " Juwelen, gilt für Season ")
-                                + v.season() + (en ? "." : ".") + (enough ? "" : en ? " You are missing " + Msg.coins(v.premiumPrice() - v.jewels()) + " jewels."
-                                : " Dir fehlen " + Msg.coins(v.premiumPrice() - v.jewels()) + " Juwelen."),
-                        armedNow ? (en ? "Click again: buy now" : "Nochmal klicken: jetzt kaufen")
-                                : en ? "Click: buy (then confirm)" : "Klick: kaufen (danach bestätigen)"));
+                c.action(66, 132, w, 22, a.premium(), premiumTip(v));
             }
         }
         // Stufen kaufen
@@ -738,18 +755,38 @@ public final class BattlepassScreen {
         c.sprite(bx + 9, 203, KitData.Sprite.JS_EMERALD_PRICE);
         c.text(bx + 28, 207, bl, v.look().dark(), true);
         if (a != null) {
-            long price = v.levelPrice() * amount;
-            String text = v.leftToday() <= 0 ? (en ? "No more levels can be bought today." : "Heute sind keine Stufen mehr kaufbar.")
-                    : v.jewels() < price ? (en ? "You are missing " + Msg.coins(price - v.jewels()) + " jewels."
-                    : "Dir fehlen " + Msg.coins(price - v.jewels()) + " Juwelen.")
-                    : (en ? "Levels " : "Stufen ") + (v.level() + 1) + "–" + Math.min(BattlepassService.MAX_LEVEL, v.level() + amount)
-                    + (en ? " for " : " für ") + Msg.coins(price) + (en ? " jewels." : " Juwelen.");
-            c.action(bx, 200, bw, 22, a.buy(), tip(en ? "Buy levels" : "Stufen kaufen", text,
-                    armedNow ? (en ? "Click again: buy now" : "Nochmal klicken: jetzt kaufen")
-                            : en ? "Click: buy (then confirm)" : "Klick: kaufen (danach bestätigen)"));
+            c.action(bx, 200, bw, 22, a.buy(), levelsTip(v));
         }
         c.text(9, 228, en ? Msg.coins(v.leftToday()) + " left today · Bought levels give no XP"
                 : "Heute noch " + Msg.coins(v.leftToday()) + " · Gekaufte Stufen geben keine XP", SUB, false);
+    }
+
+    static Component premiumTip(View v) {
+        boolean en = v.english(), enough = v.jewels() >= v.premiumPrice();
+        return tip(en ? "Premium pass" : "Premium-Pass",
+                (en ? "Costs " : "Kostet ") + Msg.coins(v.premiumPrice()) + (en ? " jewels, valid for season " : " Juwelen, gilt für Season ")
+                        + v.season() + "." + (enough ? "" : en ? " You are missing " + Msg.coins(v.premiumPrice() - v.jewels()) + " jewels."
+                        : " Dir fehlen " + Msg.coins(v.premiumPrice() - v.jewels()) + " Juwelen."),
+                "premium".equals(v.armed()) ? (en ? "Click again: buy now" : "Nochmal klicken: jetzt kaufen")
+                        : en ? "Click: buy (then confirm)" : "Klick: kaufen (danach bestätigen)");
+    }
+
+    static Component levelsTip(View v) {
+        boolean en = v.english();
+        long price = v.levelPrice() * v.amount();
+        String text = v.leftToday() <= 0 ? (en ? "No more levels can be bought today." : "Heute sind keine Stufen mehr kaufbar.")
+                : v.jewels() < price ? (en ? "You are missing " + Msg.coins(price - v.jewels()) + " jewels."
+                : "Dir fehlen " + Msg.coins(price - v.jewels()) + " Juwelen.")
+                : (en ? "Levels " : "Stufen ") + (v.level() + 1) + "–" + Math.min(BattlepassService.MAX_LEVEL, v.level() + v.amount())
+                + (en ? " for " : " für ") + Msg.coins(price) + (en ? " jewels." : " Juwelen.");
+        return tip(en ? "Buy levels" : "Stufen kaufen", text,
+                "levels".equals(v.armed()) ? (en ? "Click again: buy now" : "Nochmal klicken: jetzt kaufen")
+                        : en ? "Click: buy (then confirm)" : "Klick: kaufen (danach bestätigen)");
+    }
+
+    /** „ Stufe“ oder „ Stufen“. */
+    static String levels(int n, boolean en) {
+        return en ? n == 1 ? " level" : " levels" : n == 1 ? " Stufe" : " Stufen";
     }
 
     private static void step(Canvas c, Actions a, int x, String label, boolean on, int delta, boolean en) {

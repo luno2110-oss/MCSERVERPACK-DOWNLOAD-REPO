@@ -1,0 +1,66 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	18	7	41	40	quests	-	-
+png	title.left	65	10	45	22	titel_q_0	-	-
+png	title.right	110	10	45	22	titel_q_1	-	-
+text	subtitle	66	34	114	12	LABEL	ffde69	Rang Abenteurer · SMP
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	head.fire	231	10	15	15	fire15	-	-
+text	head.streak	287	11	34	12	FIGURE	ffac60	8 Tage
+png	tokens.icon	231	29	15	15	token15	-	-
+text	tokens	264	30	57	12	FIGURE	70eaff	126 Tokens
+png	journey	6	52	348	72	row_trail_66	-	-
+text	track	131	59	99	12	LABEL	ffde69	Hauptquest · 5 / 14
+text	task	146	70	68	15	FEATURE	fffeff	Diamanten
+text	summary	131	85	99	11	REGULAR	fff5dc	Baue 8 Diamanterze ab
+png	bar	111	99	108	6	rail_108	-	-
+png	bar.64	112	100	64	4	fill_22bbff_64	-	-
+png	bar.2	176	100	2	4	fill_22bbff_2	-	-
+text	count	225	97	25	11	STRONG	fffeff	5 / 8
+png	coin	128	107	10	10	gold10	-	-
+text	coins	141	107	31	11	COMPACT	ffde69	1.000 $
+png	pt	182	107	10	10	token10	-	-
+text	pt.v	194	107	39	11	COMPACT	70eaff	+1 Token
+png	tile.event	7	122	88	62	row_82_56	-	-
+png	tile.event.icon	36	127	30	30	event30	-	-
+text	tile.event.text	37	156	29	11	STRONG	fff5dc	Event
+text	tile.event.count	24	167	55	11	COMPACT	a7b4cb	Gerade keins
+png	tile.daily	93	122	88	62	row_82_56	-	-
+png	tile.daily.icon	122	127	30	30	daily30	-	-
+text	tile.daily.text	120	156	35	11	STRONG	fff5dc	Täglich
+text	tile.daily.count	107	167	61	11	COMPACT	ffde69	1 / 4 erledigt
+png	tile.daily.alert	166	127	11	11	hinweis	-	-
+png	tile.weekly	179	122	88	62	row_82_56	-	-
+png	tile.weekly.icon	208	127	30	30	weekly30	-	-
+text	tile.weekly.text	195	156	57	11	STRONG	fff5dc	Wöchentlich
+text	tile.weekly.count	193	167	61	11	COMPACT	70eaff	1 / 3 erledigt
+png	tile.main	265	122	88	62	row_82_56	-	-
+png	tile.main.icon	294	127	30	30	main30	-	-
+text	tile.main.text	279	156	62	11	STRONG	fff5dc	Hauptquests
+text	tile.main.count	277	167	66	11	COMPACT	70ffa1	4 / 14 erledigt
+png	tile.mile	7	182	88	62	row_82_56	-	-
+png	tile.mile.icon	36	187	30	30	mile30	-	-
+text	tile.mile.text	21	216	61	11	STRONG	fff5dc	Meilensteine
+text	tile.mile.count	22	227	60	11	COMPACT	ffc68c	5 / 26 Stufen
+png	tile.team	93	182	88	62	row_82_56	-	-
+png	tile.team.icon	122	187	30	30	team30	-	-
+text	tile.team.text	125	216	25	11	STRONG	fff5dc	Team
+text	tile.team.count	128	227	19	11	COMPACT	70eaff	64 %
+png	tile.secret	179	182	88	62	row_82_56	-	-
+png	tile.secret.icon	208	187	30	30	secret30	-	-
+text	tile.secret.text	207	216	34	11	STRONG	fff5dc	Geheim
+text	tile.secret.count	191	227	65	11	COMPACT	eba4ff	2 / 6 gefunden
+png	tile.cup	265	182	88	62	row_82_56	-	-
+png	tile.cup.icon	294	187	30	30	cup30	-	-
+text	tile.cup.text	287	216	46	11	STRONG	fff5dc	Rangliste
+text	tile.cup.count	294	227	31	11	COMPACT	ffde69	Platz 4
+png	box	9	251	117	29	btn_111_23_dark	-	-
+png	box.icon	35	256	18	18	chest18	-	-
+text	box.text	56	260	45	11	STRONG	fff5dc	Abholbox
+png	streak	122	251	117	29	btn_111_23_dark	-	-
+png	streak.icon	157	256	18	18	fire18	-	-
+text	streak.text	178	260	26	11	STRONG	fff5dc	Serie
+png	help	235	251	117	29	btn_111_23_dark	-	-
+png	help.icon	272	256	18	18	help18	-	-
+text	help.text	293	260	23	11	STRONG	fff5dc	Hilfe

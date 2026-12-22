@@ -51,6 +51,8 @@ public final class QuestDialogs {
     /** Spieler, die lieber das Truhen-Menü wollen (/quest gui). */
     private final Set<UUID> chest = new HashSet<>();
     private final Map<UUID, Integer> pages = new HashMap<>();
+    /** Im SMP eigene Seiten (UI 2.0). */
+    private final QuestSmp smp = new QuestSmp(this);
 
     public QuestDialogs(KubySurvival addon) {
         this.addon = addon;
@@ -109,7 +111,7 @@ public final class QuestDialogs {
     private final Map<UUID, Area> open = new HashMap<>();
 
     /** Quests des Modus, in dem der Spieler gerade ist (Lobby: Survival). */
-    private QuestService q(UUID id) {
+    QuestService q(UUID id) {
         QuestService q = addon.quests(id);
         return q != null ? q : addon.quests();
     }
@@ -139,7 +141,7 @@ public final class QuestDialogs {
         return false;
     }
 
-    private void reopen(Player p) {
+    void reopen(Player p) {
         Area a = open.get(p.getUniqueId());
         if (a == Area.SIDE) sides(p);
         else if (a != null) list(p, a, pages.getOrDefault(p.getUniqueId(), 0));
@@ -159,6 +161,10 @@ public final class QuestDialogs {
         QuestService q = q(id);
         q.checkStats(p);
         open.remove(id);
+        if (QuestSmp.on(q)) {
+            smp.overview(p, q);
+            return;
+        }
         long tokens = q.questTokens(id);
         int r = QuestService.rank(tokens);
         List<Map.Entry<String, Long>> ranks = QuestService.RANKS;
@@ -236,7 +242,7 @@ public final class QuestDialogs {
         return out;
     }
 
-    private int claimedCount(UUID id, String prefix, List<Def> defs) {
+    int claimedCount(UUID id, String prefix, List<Def> defs) {
         int n = 0;
         for (Def d : defs) if (q(id).isClaimed(id, prefix + d.id())) n++;
         return n;
@@ -327,6 +333,10 @@ public final class QuestDialogs {
         QuestService q = q(id);
         q.checkStats(p);
         open.put(id, a);
+        if (QuestSmp.on(q)) {
+            pages_put(id, smp.list(p, q, a, page));
+            return;
+        }
         List<Card> all = new ArrayList<>();
         String title = a.label, subtitle = "", count;
         String infoLabel = null, info = null;
@@ -562,7 +572,7 @@ public final class QuestDialogs {
     // =================================================================================================================
 
     /** [erreichte Stufen, Stufen gesamt] über alle Meilensteine. */
-    private int[] milestoneCount(UUID id) {
+    int[] milestoneCount(UUID id) {
         int done = 0, all = 0;
         for (Mile m : q(id).milestones()) {
             all += m.tiers().length;
@@ -583,7 +593,7 @@ public final class QuestDialogs {
         return best;
     }
 
-    private static String mileTask(Mile m, long goal) {
+    static String mileTask(Mile m, long goal) {
         String n = Msg.coins(goal);
         return switch (m.stat()) {
             case "player_level" -> "Erreiche Level " + n + ".";
@@ -798,6 +808,10 @@ public final class QuestDialogs {
 
     public void streak(Player p) {
         UUID id = p.getUniqueId();
+        if (QuestSmp.on(q(id))) {
+            smp.streak(p, q(id));
+            return;
+        }
         int days = q(id).streak(id);
         List<QuestScreen.Stage> st = stages(id);
         int nextIn = -1;
@@ -810,6 +824,10 @@ public final class QuestDialogs {
     }
 
     public void box(Player p) {
+        if (QuestSmp.on(q(p.getUniqueId()))) {
+            smp.box(p, q(p.getUniqueId()));
+            return;
+        }
         int free = 0;
         for (int i = 0; i < 36; i++) {
             ItemStack it = p.getInventory().getStorageContents()[i];
@@ -819,6 +837,10 @@ public final class QuestDialogs {
     }
 
     public void help(Player p, int page) {
+        if (QuestSmp.on(q(p.getUniqueId()))) {
+            smp.help(p, q(p.getUniqueId()), page);
+            return;
+        }
         List<Map.Entry<String, Long>> ranks = QuestService.RANKS;
         StringBuilder sb = new StringBuilder(ranks.get(0).getKey());
         for (int i = 1; i < ranks.size(); i++) {
@@ -849,6 +871,10 @@ public final class QuestDialogs {
     public void ranking(Player p, boolean month) {
         UUID id = p.getUniqueId();
         QuestService q = q(id);
+        if (QuestSmp.on(q)) {
+            smp.ranking(p, q, month);
+            return;
+        }
         List<Map.Entry<UUID, Long>> all = q.topTokens(month, 0);
         List<QuestScreen.Entry> top = new ArrayList<>();
         int place = 0;

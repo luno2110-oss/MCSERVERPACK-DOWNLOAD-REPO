@@ -1,0 +1,4 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+all	182	54	168	27	all	Gesamtwertung
+back	13	252	105	27	overview	Zur Questübersicht

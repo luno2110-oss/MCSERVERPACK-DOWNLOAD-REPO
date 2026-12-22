@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-23a"
+    datum: "23.12.2026"
+    titel: "Battlepass und SMP-Quests neu"
+    abschnitte:
+      - name: "Battlepass"
+        farbe: rot
+        punkte:
+          - "/battlepass im neuen Design"
+          - "Letzte Seite zeigt den Preis für Stufe 100"
+      - name: "Quests im SMP"
+        farbe: blau
+        punkte:
+          - "/quest im SMP im neuen Design"
+          - "Meilensteine kannst du jetzt verfolgen"
+          - "Serie zeigt alle sechs Stufen"
+          - "Rangliste mit deinem Platz"
   - id: "2026-12-22b"
     datum: "22.12.2026"
     titel: "Neues Homes-Menü"

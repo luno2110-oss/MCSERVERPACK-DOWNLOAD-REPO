@@ -56,7 +56,49 @@ public final class QuestSamples {
         return List.of(new Stage(3, SMALL, 99, reached), new Stage(7, 5, 2, reached), new Stage(14, 10, 4, false), new Stage(999, SMALL, 99, false));
     }
 
+    /** Quests im SMP (UI 2.0, QuestPanel): jede Seite mit übergroßen Werten und einmal leer. */
+    private static void smp(BiConsumer<String, Supplier<Canvas>> reg) {
+        String w = "W".repeat(40);
+        long big = 999_999_999L;
+        QuestPanel.Head full = new QuestPanel.Head(w, w, big, big, 1, 9999), fresh = new QuestPanel.Head("Neuling", "Lehrling", 0, 15, 0, 0);
+        List<QuestPanel.Tile> tiles = new ArrayList<>();
+        for (String icon : List.of("event", "daily", "weekly", "main", "mile", "team", "secret", "cup"))
+            tiles.add(new QuestPanel.Tile(icon, w, w, w, 0xFFFFFF, true, NO));
+        List<QuestPanel.Card> cards = new ArrayList<>();
+        for (QuestPanel.State s : QuestPanel.State.values())
+            cards.add(new QuestPanel.Card(w, w, s == QuestPanel.State.OPEN ? new QuestPanel.Pic(null, org.bukkit.Material.OAK_LOG)
+                    : QuestPanel.Pic.of("star"), big, big, big, big, s, NO));
+        QuestPanel.Tracked tracked = new QuestPanel.Tracked(w, w, w, big, big, big, big);
+        reg.accept("SMP-Quests Übersicht", () -> QuestPanel.overview(full, tracked, tiles, NO, NO, NO));
+        reg.accept("SMP-Quests Übersicht leer", () -> QuestPanel.overview(fresh, null, tiles, NO, NO, NO));
+        for (int i = 0; i < 6; i++) {
+            int at = i, per = i == 1 ? 2 : 3;
+            for (int from = 0; from < cards.size(); from += per) {
+                List<QuestPanel.Card> page = cards.subList(from, at == 5 ? from + 1 : Math.min(cards.size(), from + per));
+                reg.accept("SMP-Quests " + tiles.get(i).icon() + " " + from, () -> QuestPanel.list(new QuestPanel.ListView(full, tiles, at, page, per,
+                        1, 99, w, w, w), n -> NO, NO));
+            }
+            reg.accept("SMP-Quests " + tiles.get(i).icon() + " leer", () -> QuestPanel.list(new QuestPanel.ListView(fresh, tiles, at, List.of(), per,
+                    0, 1, null, w, "Kein Team"), n -> NO, NO));
+        }
+        List<QuestPanel.Stage> stages = new ArrayList<>();
+        for (int i = 1; i <= 6; i++) stages.add(new QuestPanel.Stage(i * 5_000, big, w));
+        reg.accept("SMP-Quests Serie", () -> QuestPanel.streak(full, 9999, stages, NO));
+        List<QuestPanel.Score> top = new ArrayList<>();
+        for (int i = 0; i < 10; i++) top.add(new QuestPanel.Score(W16, big));
+        reg.accept("SMP-Quests Rangliste", () -> QuestPanel.ranking(full, true, top, w, w, NO, NO, NO));
+        reg.accept("SMP-Quests Rangliste leer", () -> QuestPanel.ranking(fresh, false, List.of(), w, null, NO, NO, NO));
+        reg.accept("SMP-Quests Abholbox", () -> QuestPanel.box(full, 36, NO));
+        List<QuestPanel.Info> tips = List.of(new QuestPanel.Info("main", w, w + w), new QuestPanel.Info("spawn", w, w),
+                new QuestPanel.Info("pick", w, w), new QuestPanel.Info("chest", w, w));
+        for (int i = 0; i < 4; i++) {
+            int n = i;
+            reg.accept("SMP-Quests Hilfe " + (i + 1), () -> QuestPanel.help(full, n, tips, k -> NO, NO));
+        }
+    }
+
     public static void register(BiConsumer<String, Supplier<Canvas>> reg) {
+        smp(reg);
         Head head = new Head("Questmeister", "Legende", 0.5, 9999, BIG);
         Head top = new Head("Legende", null, 1, 0, 0);
         List<Tile> tiles = new ArrayList<>();

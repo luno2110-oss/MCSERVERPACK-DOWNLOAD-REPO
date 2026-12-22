@@ -1,0 +1,82 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	18	7	41	40	quests	-	-
+png	title.left	65	10	45	22	titel_q_0	-	-
+png	title.right	110	10	45	22	titel_q_1	-	-
+text	subtitle	66	34	106	12	LABEL	ffde69	Meilensteine · 6 Ziele
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	head.fire	231	10	15	15	fire15	-	-
+text	head.streak	287	11	34	12	FIGURE	ffac60	8 Tage
+png	tokens.icon	231	29	15	15	token15	-	-
+text	tokens	264	30	57	12	FIGURE	70eaff	126 Tokens
+png	nav.event	7	53	61	29	btn_55_23_dark	-	-
+text	nav.event.text	24	62	29	12	LABEL	c5cfe3	Event
+png	nav.daily	64	53	61	29	btn_55_23_dark	-	-
+text	nav.daily.text	78	62	35	12	LABEL	c5cfe3	Täglich
+png	nav.weekly	121	53	61	29	btn_55_23_dark	-	-
+text	nav.weekly.text	128	63	49	11	COMPACT	c5cfe3	Wöchentlich
+png	nav.main	178	53	61	29	btn_55_23_dark	-	-
+text	nav.main.text	189	63	42	9	SMALL	c5cfe3	Hauptquests
+png	nav.mile	235	53	61	29	btn_55_23_gold	-	-
+text	nav.mile.text	246	63	41	9	SMALL	ffde69	Meilensteine
+png	nav.team	292	53	61	29	btn_55_23_dark	-	-
+text	nav.team.text	311	62	25	12	LABEL	c5cfe3	Team
+png	q.kills.row	6	79	348	48	row_342_42	-	-
+png	q.kills.icon	20	88	30	30	swords30	-	-
+text	q.kills.title	59	86	49	11	STRONG	fff5dc	Krieger II
+text	q.kills.desc	59	97	80	11	REGULAR	c5cfe3	Besiege 50 Spieler
+png	q.kills.bar	59	111	96	6	rail_96	-	-
+png	q.kills.bar.64	60	112	64	4	fill_22bbff_64	-	-
+png	q.kills.bar.4	124	112	4	4	fill_22bbff_4	-	-
+png	q.kills.bar.2	128	112	2	4	fill_22bbff_2	-	-
+png	q.kills.bar.1	130	112	1	4	fill_22bbff_1	-	-
+text	q.kills.progress	178	108	24	11	COMPACT	fff5dc	38/50
+png	q.kills.coin	211	90	12	12	gold12	-	-
+text	q.kills.cash	226	91	37	12	LABEL	ffde69	1.000 $
+png	q.kills.token	211	104	12	12	token12	-	-
+text	q.kills.tokens	226	105	12	12	LABEL	70eaff	+4
+png	q.kills	267	89	78	29	btn_72_23_dark	-	-
+text	q.kills.text	282	98	49	11	STRONG	fffeff	Verfolgen
+png	q.trophy.row	6	124	348	48	row_342_42	-	-
+png	q.trophy.icon	20	133	30	30	cup30	-	-
+text	q.trophy.title	59	131	94	11	STRONG	fff5dc	Trophäensammler I
+text	q.trophy.desc	59	142	92	11	REGULAR	c5cfe3	Sammle 250 Trophäen
+png	q.trophy.bar	59	156	96	6	rail_96	-	-
+png	q.trophy.bar.32	60	157	32	4	fill_22bbff_32	-	-
+png	q.trophy.bar.16	92	157	16	4	fill_22bbff_16	-	-
+png	q.trophy.bar.8	108	157	8	4	fill_22bbff_8	-	-
+png	q.trophy.bar.4	116	157	4	4	fill_22bbff_4	-	-
+png	q.trophy.bar.1	120	157	1	4	fill_22bbff_1	-	-
+text	q.trophy.progress	168	153	34	11	COMPACT	fff5dc	163/250
+png	q.trophy.coin	211	135	12	12	gold12	-	-
+text	q.trophy.cash	226	136	28	12	LABEL	ffde69	500 $
+png	q.trophy.token	211	149	12	12	token12	-	-
+text	q.trophy.tokens	226	150	12	12	LABEL	70eaff	+2
+png	q.trophy	267	134	78	29	btn_72_23_dark	-	-
+text	q.trophy.text	282	143	49	11	STRONG	fffeff	Verfolgen
+png	q.xp.row	6	169	348	48	row_342_42	-	-
+png	q.xp.icon	20	178	30	30	ui_xp30	-	-
+text	q.xp.title	59	176	93	11	STRONG	fff5dc	Kampferfahrung II
+text	q.xp.desc	59	187	89	11	REGULAR	c5cfe3	Sammle 5.000 SMP-XP
+png	q.xp.bar	59	201	96	6	rail_96	-	-
+png	q.xp.bar.32	60	202	32	4	fill_22bbff_32	-	-
+png	q.xp.bar.8	92	202	8	4	fill_22bbff_8	-	-
+png	q.xp.bar.1	100	202	1	4	fill_22bbff_1	-	-
+text	q.xp.progress	163	199	39	9	SMALL	fff5dc	2.189/5.000
+png	q.xp.coin	211	180	12	12	gold12	-	-
+text	q.xp.cash	226	181	28	12	LABEL	ffde69	800 $
+png	q.xp.token	211	194	12	12	token12	-	-
+text	q.xp.tokens	226	195	12	12	LABEL	70eaff	+4
+png	q.xp	267	179	78	29	btn_72_23_dark	-	-
+text	q.xp.text	282	188	49	11	STRONG	fffeff	Verfolgen
+png	banner	6	216	348	30	row_342_24	-	-
+png	bonus.icon	22	222	18	18	chest18	-	-
+text	bonus.text	91	226	194	12	LABEL	ffde69	Jede erreichte Stufe zählt dauerhaft.
+png	back	10	251	111	29	btn_105_23_dark	-	-
+png	back.icon	42	259	12	12	ui_zurueck	-	-
+text	back.text	57	260	33	11	STRONG	fff5dc	Quests
+text	page	156	260	49	11	REGULAR	c5cfe3	Seite 1 / 2
+png	next	211	254	26	22	btn_20_16_dark	-	-
+png	next.icon	220	260	8	11	rechts	-	-
+text	total	272	260	69	11	STRONG	ffc68c	5 / 26 Stufen

@@ -6695,3 +6695,168 @@ Das Casino gibt es in Survival und SMP, jeder Modus hat sein eigenes Chip-Konto.
 Zum Casino teleportieren (Survival und SMP)	Teleport to the casino (Survival and SMP)
 <red>Am Spawn kannst du nichts fallen lassen.	<red>You can't drop items at spawn.
 <#F0A050><b>CASINO</b> <dark_gray>▶ <gray>Als SMP-Spieler bleibst du im Casino. Zurück ins SMP: <click:run_command:'/spawn'><white><u>/spawn</u></white></click>	<#F0A050><b>CASINO</b> <dark_gray>▶ <gray>As an SMP player you stay in the casino. Back to SMP: <click:run_command:'/spawn'><white><u>/spawn</u></white></click>
+Rang {} · SMP	Rank {} · SMP
+{} Tokens bis {}	{} tokens to {}
+Gerade keins	None right now
+Aktuell	Current
+{} / {} erledigt	{} / {} done
+{} / {} Stufen	{} / {} tiers
+{} / {} gefunden	{} / {} found
+Quest {} von {}	Quest {} of {}
+{} Ziele	{} goals
+Wochenquest	Weekly quest
+Tägliche Quest	Daily quest
+Teamquest	Team quest
+Geheime Quest	Secret quest
+Geheime Quests	Secret quests
+Meilenstein	Milestone
+Hauptquest · {} / {}	Main quest · {} / {}
+Geheim	Secret
+Im Chat ansehen	View in chat
+Monatswertung	Monthly ranking
+Gesamtwertung	Overall ranking
+Platz {}	Place {}
+Tagesbonus	Daily bonus
+Wochenbonus	Weekly bonus
+Tagesbonus · {}	Daily bonus · {}
+Wochenbonus · {}	Weekly bonus · {}
+Du schaltest die nächste Quest beim Abholen frei.	Claiming a quest unlocks the next one.
+Du hast alle Hauptquests geschafft.	You finished all main quests.
+Jede erreichte Stufe zählt dauerhaft.	Every tier you reach counts forever.
+Das gesamte Team trägt zum Fortschritt bei.	The whole team adds to the progress.
+Tritt einem SMP-Team bei, um Teamquests zu spielen.	Join an SMP team to play team quests.
+Zurzeit läuft kein Event.	There is no event right now.
+Gerade gibt es hier keine Quests.	There are no quests here right now.
+Erst die vorige Quest abholen	Claim the previous quest first
+Neue Aufgabe in {} Tagen	New task in {} days
+Neue Aufgabe in {} Tag	New task in {} day
+Neue Aufgabe in {} Std.	New task in {} h
+Neue Aufgabe in {} Min.	New task in {} min
+Neu in {} Tagen	New in {} days
+Neu in {} Tag	New in {} day
+Neu in {} Std.	New in {} h
+Neu in {} Min.	New in {} min
+Zurück zur Questübersicht	Back to the quest overview
+Abholbox öffnen	Open pickup box
+Deine tägliche Serie	Your daily streak
+Hilfe öffnen	Open help
+Tägliche Serie	Daily streak
+{} Tage in Folge	{} days in a row
+{} Tag in Folge	{} day in a row
+Dein Rekord · {} Tage	Your record · {} days
+Dein Rekord · {} Tag	Your record · {} day
+Erledige jeden Tag eine Quest	Finish a quest every day
+Erreicht	Reached
+Noch {} Tage	{} days left
+Noch {} Tag	{} day left
+Nächste Stufe in {} Tagen	Next tier in {} days
+Nächste Stufe in {} Tag	Next tier in {} day
+Noch frei	Still open
+Noch ohne Platz · {} Tokens	No place yet · {} tokens
+Noch ohne Platz · {} Token	No place yet · {} token
+Deine Abholbox ist leer	Your pickup box is empty
+Im Inventar ist noch 1 Platz frei.	Your inventory has 1 free slot left.
+Im Inventar sind noch {} Plätze frei.	Your inventory has {} free slots left.
+Quests entdecken	Discover quests
+Wähle einen Bereich und schau dir deine Aufgaben an.	Pick an area and look at your tasks.
+Die verfolgte Quest steht oben in der Übersicht.	The tracked quest is shown at the top of the overview.
+Aufgaben erledigen	Finish tasks
+Viele Ziele zählen beim Spielen automatisch mit.	Many goals count automatically while you play.
+Klicke bei einer fertigen Quest auf Abholen.	Click Claim on a finished quest.
+Täglich und wöchentlich	Daily and weekly
+Jeden Tag gibt es {} Aufträge, jeden Montag {} neue Wochenquests.	{} quests every day, {} new weekly quests every Monday.
+Schließe alle {} Aufgaben der Reihe nach ab.	Finish all {} tasks one after another.
+Team und Meilensteine	Team and milestones
+Spiele mit dem Team und sammle dauerhafte Fortschritte.	Play with your team and earn lasting progress.
+Unter Geheim siehst du deine Entdeckungen im Chat.	Secret shows your discoveries in chat.
+Coins und Tokens	Coins and tokens
+Coins landen auf deinem Konto. Tokens zählen für den Rang.	Coins go to your account. Tokens count for your rank.
+Alle {} Aufträge bringen zusammen noch {}.	Finishing all {} also gives {}.
+Zurzeit gibt es hier keinen Bonus.	There is no bonus here right now.
+Schau unter Serie nach deiner nächsten Belohnung.	See Streak for your next reward.
+Dein Rang	Your rank
+Erledigte Quests bringen dir Tokens für den Aufstieg.	Finished quests give you tokens to rank up.
+Neuling, Lehrling und Entdecker	Newbie, Apprentice and Explorer
+Du startest als Neuling. Mit {} und {} Tokens steigst du auf.	You start as Newbie. You rank up at {} and {} tokens.
+Abenteurer, Veteran und Held	Adventurer, Veteran and Hero
+Diese Ränge erreichst du mit {}, {} und {} Tokens.	You reach these ranks at {}, {} and {} tokens.
+Mit {} Tokens erreichst du den höchsten Rang.	You reach the highest rank at {} tokens.
+Selten-Key	Rare Key
+Kampf-Key	Combat Key
+Episch-Key	Epic Key
+Legendär-Key	Legendary Key
+Kopfjäger	Headhunter
+Duellant	Duelist
+Kein Krater	No crater
+Perlenjagd	Pearl hunt
+Rohstoffe	Raw materials
+Glitzer	Glitter
+Holz für Waffen	Wood for weapons
+Munition	Ammunition
+Goldreserve	Gold reserve
+Aufgerüstet	Upgraded
+Schmiede	Forge
+Im Einsatz	On duty
+Kriegsherr	Warlord
+Arena-Champion	Arena champion
+Turnierkämpfer	Tournament fighter
+Kopfgeldjäger	Bounty hunter
+Antiker Schutt	Ancient debris
+Frontkämpfer	Front-line fighter
+Bewaffnet	Armed
+Gepanzert	Armored
+Herausforderung	Challenge
+Notfallplan	Emergency plan
+Kopfgeld	Bounty
+Kampfmaschine	Fighting machine
+Netherit	Netherite
+Legende des SMP	Legend of the SMP
+Krieger {}	Warrior {}
+Trophäensammler {}	Trophy collector {}
+Kampferfahrung {}	Combat experience {}
+Stammgast {}	Regular {}
+Questmeister {}	Quest master {}
+Treue {}	Loyalty {}
+Kriegstrupp	War squad
+Gladiatoren	Gladiators
+Besiege {} Spieler	Defeat {} players
+Besiege {} Monster	Defeat {} monsters
+Besiege {} Creeper	Defeat {} creepers
+Besiege {} Enderman	Defeat {} endermen
+Gewinne {} Duelle	Win {} duels
+Baue {} Erze ab	Mine {} ores
+Baue {} Diamanterze ab	Mine {} diamond ores
+Baue {} antike Trümmer ab	Mine {} ancient debris
+Fälle {} Baumstämme	Chop {} logs
+Stelle {} Pfeile her	Craft {} arrows
+Stelle {} goldene Äpfel her	Craft {} golden apples
+Verzaubere {} Gegenstände	Enchant {} items
+Schmelze {} Gegenstände	Smelt {} items
+Spiele {} Minuten im SMP	Play {} minutes in the SMP
+Spiele {} Stunden im SMP	Play {} hours in the SMP
+Spiele {} Stunden (ohne AFK)	Play {} hours (without AFK)
+Gewinne {} Turnierrunden	Win {} tournament rounds
+Kassiere {} Kopfgelder	Collect {} bounties
+Stelle ein Eisenschwert her	Craft an iron sword
+Stelle einen Eisenbrustpanzer her	Craft an iron chestplate
+Besiege einen Spieler	Defeat a player
+Gewinne ein Duell (/duell)	Win a duel (/duell)
+Erreiche {} Trophäen	Reach {} trophies
+Kassiere ein Kopfgeld (/bounty)	Collect a bounty (/bounty)
+Gewinne eine Turnierrunde (/turnier)	Win a tournament round (/turnier)
+Besiege insgesamt {} Spieler	Defeat {} players in total
+Gewinne ein Turnier	Win a tournament
+Sammle {} Trophäen	Collect {} trophies
+Sammle {} XP im SMP	Collect {} XP in the SMP
+Schließe {} Quests ab	Finish {} quests
+Halte einen Streak von {} Tagen	Keep a streak of {} days
+Besiegt zusammen {} Spieler	Defeat {} players together
+Gewinnt zusammen {} Duelle	Win {} duels together
+Besiegt zusammen {} Monster	Defeat {} monsters together
+Baut zusammen {} Erze ab	Mine {} ores together
+Unzerstörbar	Unbreakable
+Stelle einen Netheritbarren her	Craft a netherite ingot
+Hattrick	Hat-trick
+Gewinne {} Turniere	Win {} tournaments
+Gefürchtet	Feared
+Hundert	Hundred

@@ -1,0 +1,81 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	18	7	41	40	quests	-	-
+png	title.left	65	10	45	22	titel_q_0	-	-
+png	title.right	110	10	45	22	titel_q_1	-	-
+text	subtitle	66	34	149	12	LABEL	ffde69	Hauptquests · Quest 5 von 14
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	head.fire	231	10	15	15	fire15	-	-
+text	head.streak	287	11	34	12	FIGURE	ffac60	8 Tage
+png	tokens.icon	231	29	15	15	token15	-	-
+text	tokens	264	30	57	12	FIGURE	70eaff	126 Tokens
+png	nav.event	7	53	61	29	btn_55_23_dark	-	-
+text	nav.event.text	24	62	29	12	LABEL	c5cfe3	Event
+png	nav.daily	64	53	61	29	btn_55_23_dark	-	-
+text	nav.daily.text	78	62	35	12	LABEL	c5cfe3	Täglich
+png	nav.weekly	121	53	61	29	btn_55_23_dark	-	-
+text	nav.weekly.text	128	63	49	11	COMPACT	c5cfe3	Wöchentlich
+png	nav.main	178	53	61	29	btn_55_23_gold	-	-
+text	nav.main.text	189	63	42	9	SMALL	ffde69	Hauptquests
+png	nav.mile	235	53	61	29	btn_55_23_dark	-	-
+text	nav.mile.text	246	63	41	9	SMALL	c5cfe3	Meilensteine
+png	nav.team	292	53	61	29	btn_55_23_dark	-	-
+text	nav.team.text	311	62	25	12	LABEL	c5cfe3	Team
+png	q.s1.row	6	79	348	48	row_342_42	-	-
+png	q.s1.icon	20	88	30	30	swords30	-	-
+text	q.s1.title	59	86	52	11	STRONG	70ffa1	Bewaffnet
+text	q.s1.desc	59	97	120	11	REGULAR	c5cfe3	Stelle ein Eisenschwert her
+png	q.s1.bar	59	111	96	6	rail_96	-	-
+png	q.s1.bar.64	60	112	64	4	fill_82e04a_64	-	-
+png	q.s1.bar.16	124	112	16	4	fill_82e04a_16	-	-
+png	q.s1.bar.8	140	112	8	4	fill_82e04a_8	-	-
+png	q.s1.bar.4	148	112	4	4	fill_82e04a_4	-	-
+png	q.s1.bar.2	152	112	2	4	fill_82e04a_2	-	-
+text	q.s1.progress	188	108	14	11	COMPACT	70ffa1	1/1
+png	q.s1.coin	211	97	12	12	gold12	-	-
+text	q.s1.cash	226	98	28	12	LABEL	ffde69	300 $
+png	q.s1.status	298	92	15	15	check15	-	-
+text	q.s1.flag	287	106	38	11	COMPACT	70ffa1	Abgeholt
+png	q.s2.row	6	124	348	48	row_342_42	-	-
+png	q.s2.icon	20	133	30	30	knight30	-	-
+text	q.s2.title	59	131	51	11	STRONG	70ffa1	Gepanzert
+text	q.s2.desc	59	142	148	11	REGULAR	c5cfe3	Stelle einen Eisenbrustpanzer her
+png	q.s2.bar	59	156	96	6	rail_96	-	-
+png	q.s2.bar.64	60	157	64	4	fill_82e04a_64	-	-
+png	q.s2.bar.16	124	157	16	4	fill_82e04a_16	-	-
+png	q.s2.bar.8	140	157	8	4	fill_82e04a_8	-	-
+png	q.s2.bar.4	148	157	4	4	fill_82e04a_4	-	-
+png	q.s2.bar.2	152	157	2	4	fill_82e04a_2	-	-
+text	q.s2.progress	188	153	14	11	COMPACT	70ffa1	1/1
+png	q.s2.coin	211	142	12	12	gold12	-	-
+text	q.s2.cash	226	143	28	12	LABEL	ffde69	400 $
+png	q.s2.status	298	137	15	15	check15	-	-
+text	q.s2.flag	287	151	38	11	COMPACT	70ffa1	Abgeholt
+png	q.s3.row	6	169	348	48	row_342_42	-	-
+png	q.s3.icon	20	178	30	30	blade30	-	-
+text	q.s3.title	59	176	56	11	STRONG	70ffa1	Erstes Blut
+text	q.s3.desc	59	187	93	11	REGULAR	c5cfe3	Besiege einen Spieler
+png	q.s3.bar	59	201	96	6	rail_96	-	-
+png	q.s3.bar.64	60	202	64	4	fill_82e04a_64	-	-
+png	q.s3.bar.16	124	202	16	4	fill_82e04a_16	-	-
+png	q.s3.bar.8	140	202	8	4	fill_82e04a_8	-	-
+png	q.s3.bar.4	148	202	4	4	fill_82e04a_4	-	-
+png	q.s3.bar.2	152	202	2	4	fill_82e04a_2	-	-
+text	q.s3.progress	188	198	14	11	COMPACT	70ffa1	1/1
+png	q.s3.coin	211	180	12	12	gold12	-	-
+text	q.s3.cash	226	181	28	12	LABEL	ffde69	600 $
+png	q.s3.token	211	194	12	12	token12	-	-
+text	q.s3.tokens	226	195	12	12	LABEL	70eaff	+1
+png	q.s3.status	298	182	15	15	check15	-	-
+text	q.s3.flag	287	196	38	11	COMPACT	70ffa1	Abgeholt
+png	banner	6	216	348	30	row_342_24	-	-
+png	bonus.icon	22	222	18	18	chest18	-	-
+text	bonus.text	62	226	251	12	LABEL	ffde69	Du schaltest die nächste Quest beim Abholen frei.
+png	back	10	251	111	29	btn_105_23_dark	-	-
+png	back.icon	42	259	12	12	ui_zurueck	-	-
+text	back.text	57	260	33	11	STRONG	fff5dc	Quests
+text	page	156	260	49	11	REGULAR	c5cfe3	Seite 1 / 5
+png	next	211	254	26	22	btn_20_16_dark	-	-
+png	next.icon	220	260	8	11	rechts	-	-
+text	total	266	260	75	11	STRONG	70ffa1	4 / 14 erledigt

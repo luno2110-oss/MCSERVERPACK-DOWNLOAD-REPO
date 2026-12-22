@@ -411,6 +411,10 @@ public final class QuestService {
         return milestones;
     }
 
+    synchronized int weeklyCount() {
+        return weeklyCount;
+    }
+
     public synchronized int dailyCount() {
         return dailyCount;
     }
@@ -943,6 +947,12 @@ public final class QuestService {
             d.tracked = null;
             key = null;
         }
+        if (key != null && key.startsWith("m:")) {
+            Track mt = mileTrack(id, key);
+            if (mt != null) return mt;
+            d.tracked = null;
+            key = null;
+        }
         if (key != null) {
             def = key.startsWith("t:") ? teamDef(id) : def(d, key);
             if (def == null || isDone(id, key) || (key.startsWith("d:") && !d.daily.contains(def.id()))
@@ -964,6 +974,29 @@ public final class QuestService {
             if (d.done.contains(key)) return null;
         }
         return def == null ? null : new Track(key, def, progressOf(id, key));
+    }
+
+    /** Verfolgte Meilenstein-Stufe („m:<id>:<Stufe>“); null, wenn sie erreicht oder nicht mehr die nächste ist. */
+    private Track mileTrack(UUID id, String key) {
+        for (Mile m : milestones) {
+            int tier = nextTier(id, m);
+            if (tier > m.tiers().length || !key.equals("m:" + m.id() + ":" + tier)) continue;
+            long have = stat(m.stat(), id);
+            return have >= m.tiers()[tier - 1] ? null : new Track(key, mileDef(m, tier), mileUnits(m, have));
+        }
+        return null;
+    }
+
+    /** Stufe eines Meilensteins als Quest: Name mit Stufe, Aufgabe, Ziel und Belohnung. Spielzeit zählt in Stunden. */
+    static Def mileDef(Mile m, int tier) {
+        long goal = m.tiers()[tier - 1];
+        String task = m.stat().equals("playtime") ? "Spiele " + Msg.coins(goal / 60) + " Stunden (ohne AFK)" : QuestDialogs.mileTask(m, goal);
+        return new Def(m.id(), m.name() + " " + roman(tier), task.endsWith(".") ? task.substring(0, task.length() - 1) : task, "stat", m.stat(),
+                mileUnits(m, goal), m.coins() * tier, m.tokens() * tier, 0);
+    }
+
+    static long mileUnits(Mile m, long value) {
+        return m.stat().equals("playtime") ? value / 60 : value;
     }
 
     // ---------- Rangliste ----------

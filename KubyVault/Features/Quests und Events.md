@@ -15,3 +15,6 @@ Zurück: [[🏠 Start]]
 - Offen: Gnadentag als Option; Event-Sammeln im Spiel prüfen.
 
 Verwandt: [[Survival]] · [[Kisten]] · [[Menü-Übersicht]]
+
+## UI 2.0 (23.12.2026)
+Im SMP neues Aussehen aus dem Archiv von Astra, siehe [[Pilot Battlepass und Quests]] (Zweig `ui2-battlepass`).

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """UI 2.0: Bauteile der Menüs aus den ChatGPT-Archiven ins KubyUI-Pack legen: Hauptmenü (/menu im SMP, Archiv
-„Kuby-Menu-Test“) und Homes (/homes, Archiv „Kuby-Homes“), beide 22.12.2026.
+„Kuby-Menu-Test“), Homes (/homes, Archiv „Kuby-Homes“), beide 22.12.2026, dazu Battlepass und Quests im SMP (Archiv
+„Kuby-Battlepass-Schatzkammer“, 23.12.2026).
 
 Die Grafiken aus tools/assets/ui2/menu/assets/ und tools/assets/ui2/homes/pack/ werden unverändert übernommen (dreifache Dichte, keine Neuberechnung)
 und als Bitmap-Zeichen eingebunden:
@@ -60,8 +61,45 @@ HOMES_BG = [("home", 3, 1), ("home_rot", 3, 1), ("frei", 3, 1), ("neu", 3, 1), (
 HOMES_HEAD = ["homes", "titel", "ui_bett", "ui_frei", "ui_plus", "ui_xp", "ui_stift", "ui_papierkorb", "hinweis",
               "ui_zurueck", "ui_zurueck_inaktiv", "ui_weiter", "ui_weiter_inaktiv", "gold", "kerbe"]
 
-# Vorsatz des Namens, Quelle unter tools/assets/ui2, Ordner im Pack, Flächen, Symbole
-SETS = [("", "menu/assets", "k/ui2menu", BG, HEAD), ("homes/", "homes/pack", "k/ui2homes", HOMES_BG, HOMES_HEAD)]
+
+
+def _flat(name):
+    return name.startswith(("row_", "btn_")) or name == "hline"
+
+
+# Diese Flächen anders teilen (Reihen, Höhe samt Rand): ein großes Symbol darf die unterste Reihe nicht berühren, sonst
+# muss sie in eine zu frühe Zeile und der Rahmen darunter schafft den Weg nicht mehr.
+SPLIT = {"row_204_102": (3, 123), "row_guild_66": (3, 72), "row_82_56": (2, 70), "row_111_55": (2, 92), "row_342_62": (2, 110)}
+
+
+def _split(w, h):
+    """Teilung einer Grafik (GUI-Pixel): Spalten bis 85 px (256 Bildpunkte), Reihen bis 50 px. Höher geht nicht: der Text
+    oben auf einer Fläche zieht sie in eine frühe Zeile, und der Rahmen darunter lässt sich nur 53 px verschieben (siehe
+    „meer“ bei den Homes). Geht die Höhe nicht auf, kommt unten durchsichtiger Rand dazu."""
+    cols = next(c for c in range(1, 20) if w % c == 0 and w // c <= 85)
+    rows = -(-h // 50)
+    return cols, rows, max(MIN_H, -(-h // rows) * rows)
+
+
+def _pass():
+    """Battlepass und SMP-Quests (Archiv „Kuby-Battlepass-Schatzkammer“, 243 Bilder): alle Dateien nach Namen sortiert."""
+    flats, icons = [], []
+    for f in sorted(os.listdir(os.path.join(UI2, "pass", "pack"))):
+        name = f[:-4]
+        with Image.open(os.path.join(UI2, "pass", "pack", f)) as img:
+            cols, rows, h = _split(img.width // 3, img.height // 3)
+        rows, h = SPLIT.get(name, (rows, h))
+        (flats if _flat(name) else icons).append((name, cols, rows, h))
+    return flats, icons
+
+
+# Vorsatz des Namens, Quelle unter tools/assets/ui2, Ordner im Pack, Flächen, Symbole, erstes Flächen-Zeichen (None =
+# nach dem vorigen Menü). U+F500 bis U+F5FE reicht für den Battlepass nicht, U+F600 bis U+F7AF ist in k/b* frei.
+# Bilder, die ein früheres Menü schon hat (gleiche Pixel), bekommen kein eigenes Zeichen, nur den Namen.
+SETS = [("", "menu/assets", "k/ui2menu", BG, HEAD, None), ("homes/", "homes/pack", "k/ui2homes", HOMES_BG, HOMES_HEAD, None),
+        ("pass/", "pass/pack", "k/ui2pass", *_pass(), 0xF600)]
+BG_END = 0xF7AF
+INK_ICONS = ("gold10", "check12", "juwelen12")  # stehen mit Text zusammen mittig (Ui2.start)
 
 
 def _ink(img, x0, y0, w, h):
@@ -76,26 +114,45 @@ def _ink(img, x0, y0, w, h):
 def _sprites():
     out = []
     code = BG_BASE
-    for prefix, src, tex, flats, _ in SETS:
-        for name, cols, rows in flats:
-            out.append(dict(name=prefix + name, src=os.path.join(UI2, src, name + ".png"), file="%s/%s.png" % (tex, name),
-                            bg=True, cols=cols, rows=rows, code=code))
-            code += cols * rows
-    if code > HIT:
-        raise SystemExit("zu viele Flächen-Zeichen")
-    code = HEAD_BASE
-    for prefix, src, tex, _, icons in SETS:
-        for name in icons:
-            out.append(dict(name=prefix + name, src=os.path.join(UI2, src, name + ".png"), file="%s/%s.png" % (tex, name),
-                            bg=False, cols=1, rows=1, code=code))
-            code += 1
+    head = HEAD_BASE
+    known = {}
+    for prefix, src, tex, flats, icons, base in SETS:
+        if base is not None:
+            code = base
+        for bg, group in ((True, flats), (False, icons)):
+            for entry in group:
+                if isinstance(entry, str):
+                    entry = (entry, 1, 1)
+                name, cols, rows = entry[:3]
+                path = os.path.join(UI2, src, name + ".png")
+                s = dict(name=prefix + name, src=path, file="%s/%s.png" % (tex, name), bg=bg, cols=cols, rows=rows,
+                         high=entry[3] if len(entry) > 3 else None)
+                with Image.open(path) as img:
+                    key = (img.size, img.convert("RGBA").tobytes())
+                twin = known.get(key) if base is not None else None
+                if twin is not None:
+                    out.append(dict(name=s["name"], twin=twin))
+                    continue
+                known.setdefault(key, s)
+                s["code"] = code if bg else head
+                if bg:
+                    code += cols * rows
+                else:
+                    head += cols * rows
+                out.append(s)
+        if code > (HIT if base is None else BG_END + 1):
+            raise SystemExit("zu viele Flächen-Zeichen")
     for s in out:
+        if "twin" in s:
+            continue
         img = Image.open(s["src"])
         if img.mode != "RGBA":
             raise SystemExit("%s: Alphakanal fehlt" % s["name"])
-        if img.height < 3 * MIN_H:
+        high = 3 * max(MIN_H, s["high"] or 0)
+        if img.height < high:
             # Minecraft lehnt Zeichen ab, deren ascent (bis 7) größer als die Höhe ist: unten durchsichtig auffüllen
-            tall = Image.new("RGBA", (img.width, 3 * MIN_H), (0, 0, 0, 0))
+            # (auch damit sich hohe Flächen in gleich hohe Reihen teilen lassen)
+            tall = Image.new("RGBA", (img.width, high), (0, 0, 0, 0))
             tall.paste(img, (0, 0))
             img = s["padded"] = tall
         pw, ph = img.width // s["cols"], img.height // s["rows"]
@@ -115,7 +172,65 @@ def _sprites():
                 top.append(box[1] // 3 if box else 0)
                 bot.append(-(-box[3] // 3) if box else 0)
         s.update(adv=adv, top=top, bot=bot)
+    for i, s in enumerate(out):
+        if "twin" in s:
+            out[i] = dict(s["twin"], name=s["name"], shared=True)
     return out
+
+
+def _ink_java():
+    """AuroraInk: sichtbarer Rand je Buchstabe (Bildpunkte, Deckung > 127 und Helligkeit >= 100), damit Überschriften nach dem
+    sichtbaren Schriftbild mittig stehen (bannerStart im Archiv). Zeichenkette je Schrift: links und rechts je Zeichen."""
+    fdir = os.path.join(UI2, "menu", "font")
+    faces, seen = [], {}
+    with open(os.path.join(fdir, "metrics.tsv"), encoding="utf-8") as f:
+        for line in f.read().splitlines()[1:]:
+            face, _, cell, index, code, _ = line.split("\t")
+            if face not in seen:
+                seen[face] = (int(cell), {})
+                faces.append(face)
+            seen[face][1][int(index)] = int(code)
+    rows = []
+    for i, face in enumerate(faces):
+        img = Image.open(os.path.join(fdir, "type%d.png" % i)).convert("RGBA")
+        cell, chars = seen[face]
+        gw, gh = img.width // 16, 3 * cell
+        out = []
+        for n in range(max(chars) + 1):
+            box = img.crop((n % 16 * gw, n // 16 * gh, n % 16 * gw + gw, n // 16 * gh + gh))
+            px = box.load()
+            xs = [x for x in range(gw) if any(px[x, y][3] > 127 and max(px[x, y][:3]) >= 100 for y in range(gh))]
+            out.append((min(xs), max(xs) + 1) if xs else (0, 0))
+        if max(b for _, b in out) > 90:
+            raise SystemExit("AuroraInk: Buchstabe zu breit")
+        text = "".join("\\u%04x" % (0x100 + v) for pair in out for v in pair)
+        rows.append('            "%s"' % text)
+    if faces != ["TITLE", "FEATURE", "STRONG", "REGULAR", "COMPACT", "SMALL", "FIGURE", "LABEL"]:
+        raise SystemExit("AuroraInk: Schriften vertauscht")
+    return """package de.kuby.kubyplugins.ui;
+
+/**
+ * Sichtbarer linker und rechter Rand jedes Buchstabens der UI-2.0-Schrift in Bildpunkten (ein Drittel GUI-Pixel). ERZEUGT von
+ * tools/build_ui2_menu.py aus den Schriftbildern, nicht von Hand ändern.
+ */
+final class AuroraInk {
+    private AuroraInk() {}
+
+    /** Je Schrift (Reihenfolge wie Aurora.Face) zwei Zeichen je Buchstabe: 0x100 + links, 0x100 + rechts. */
+    private static final String[] INK = {
+%s
+    };
+
+    static int left(Aurora.Face f, char ch) {
+        return INK[f.ordinal()].charAt(2 * Aurora.ABC.indexOf(ch)) - 0x100;
+    }
+
+    /** 0: leeres Zeichen. */
+    static int right(Aurora.Face f, char ch) {
+        return INK[f.ordinal()].charAt(2 * Aurora.ABC.indexOf(ch) + 1) - 0x100;
+    }
+}
+""" % ",\n".join(rows)
 
 
 def _chars(s):
@@ -130,8 +245,20 @@ def _mine(p):
 
 
 def _java(sprites):
-    lines = []
+    # je Menü eine Methode: ein einziger static-Block würde zu groß (64 KB Grenze der JVM)
+    lines, calls, last = [], [], None
+    inks = []
+    for name in INK_ICONS:
+        a = Image.open(os.path.join(UI2, "pass", "pack", name + ".png")).getchannel("A").point(lambda v: 255 if v > 127 else 0)
+        inks.append('            case "pass/%s" -> %d;' % (name, a.getbbox()[0]))
     for s in sprites:
+        part = s["name"].split("/")[0] if "/" in s["name"] else "menu"
+        if part != last:
+            if last is not None:
+                lines.append("    }\n")
+            lines.append("    private static void %s() {" % part)
+            calls.append("        %s();" % part)
+            last = part
         arr = lambda v: "new int[]{%s}" % ", ".join(str(a) for a in v)  # noqa: E731
         lines.append('        put(new Art("%s", %s, 0x%04X, %d, %d, %d, %d, %d, %s, %s, %s));'
                      % (s["name"], "true" if s["bg"] else "false", s["code"], s["w"], s["h"], s["cols"], s["pw"], s["ph"],
@@ -142,7 +269,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz) und Homes („homes/…“). ERZEUGT von
+ * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“). ERZEUGT von
  * tools/build_ui2_menu.py aus tools/assets/ui2/, nicht von Hand ändern: Codepunkte, Größen in GUI-Pixeln und der tatsächliche Vorschub
  * je Teil (letzte deckende Spalte) passen genau zu den Schriften im Pack.
  */
@@ -177,6 +304,9 @@ public final class MenuArt {
 %s
     }
 
+%s
+    }
+
     /** Grafik nach Dateiname (ohne .png, weitere Menüs mit Vorsatz wie „homes/“), null wenn unbekannt. */
     public static Art get(String name) {
         return ART.get(name);
@@ -185,14 +315,24 @@ public final class MenuArt {
     public static Map<String, Art> all() {
         return ART;
     }
+
+    /** Erster sichtbarer Bildpunkt (Drittel GUI-Pixel, Deckung > 127) der Symbole, die mit Text zusammen mittig stehen. */
+    static int ink(String name) {
+        return switch (name) {
+%s
+            default -> 0;
+        };
+    }
 }
-""" % (BG_BASE, HIT, "\n".join(lines))
+""" % (BG_BASE, HIT, "\n".join(calls), "\n".join(lines), "\n".join(inks))
 
 
 def apply(pack, write_java=True):
     sprites = _sprites()
     tex = os.path.join(pack, "assets/kuby/textures")
     for s in sprites:
+        if s.get("shared"):
+            continue
         os.makedirs(os.path.dirname(os.path.join(tex, s["file"])), exist_ok=True)
         if "padded" in s:
             s["padded"].save(os.path.join(tex, s["file"]))
@@ -215,7 +355,7 @@ def apply(pack, write_java=True):
             used |= set(p.get("advances", {}))
         extra = []
         for s in sprites:
-            if s["bg"] != bg:
+            if s["bg"] != bg or s.get("shared"):
                 continue
             rows = _chars(s)
             clash = used & set("".join(rows))
@@ -234,6 +374,8 @@ def apply(pack, write_java=True):
     if write_java:
         with open(JAVA, "w", encoding="utf-8", newline="\n") as f:
             f.write(_java(sprites))
+        with open(os.path.join(os.path.dirname(JAVA), "AuroraInk.java"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(_ink_java())
     print("ok UI 2.0 Menüs:", len(sprites), "Grafiken,", len(fonts), "Schriften")
 
 

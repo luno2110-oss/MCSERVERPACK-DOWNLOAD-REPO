@@ -1,0 +1,19 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+badge	230	9	90	18	bp2	Premium-Pass ansehen
+tab.1	124	54	111	27	bp1	Aufgaben
+tab.2	238	54	111	27	bp2	Premium
+free.64	54	135	40	45	tip	Stufe 64 · 1 × Keyall-Key · Noch gesperrt
+premium.64	54	198	40	45	bp2	Stufe 64 · 1.920 × XP · Premium öffnen
+premium.65	96	198	40	45	bp2	Stufe 65 · 1 × Selten-Key · Premium öffnen
+free.66	138	135	40	45	tip	Stufe 66 · 1.320 × XP · Noch gesperrt
+premium.66	138	198	40	45	bp2	Stufe 66 · 1.980 × XP · Premium öffnen
+premium.67	180	198	40	45	bp2	Stufe 67 · 1 × Kampf-Key · Premium öffnen
+free.68	222	135	40	45	tip	Stufe 68 · 1 × Vote-Key · Noch gesperrt
+premium.68	222	198	40	45	bp2	Stufe 68 · 1 × Episch-Key · Premium öffnen
+premium.69	264	198	40	45	bp2	Stufe 69 · 1 × Netheritspitzhacke · Premium öffnen
+free.70	306	135	40	45	tip	Stufe 70 · 1.400 × XP · Noch gesperrt
+premium.70	306	198	40	45	bp2	Stufe 70 · 25 × Juwelen · Premium öffnen
+prev	126	252	20	27	paging[8]	Vorherige Seite
+next	214	252	20	27	paging[10]	Nächste Seite
+claim	238	252	111	27	claimAll	Alle verfügbaren Belohnungen abholen

@@ -1,0 +1,11 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+nav.event	10	54	55	27	event	Event · Gerade keins
+nav.weekly	124	54	55	27	weekly	Wöchentlich · 1 / 3 erledigt
+nav.main	181	54	55	27	main	Hauptquests · 4 / 14 erledigt
+nav.mile	238	54	55	27	mile	Meilensteine · 5 / 26 Stufen
+nav.team	295	54	55	27	team	Team · 64 %
+q.monster	270	99	72	27	claim:monster	Abholen · Nachtwache
+q.diamant	270	171	72	27	track:diamant	Verfolgen · Glitzer
+back	13	252	105	27	overview	Zur Questübersicht
+next	214	252	20	27	paging[1]	Nächste Seite

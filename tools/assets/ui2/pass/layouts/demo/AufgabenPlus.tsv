@@ -1,0 +1,114 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	17	7	43	40	battlepass	-	-
+png	title.left	65	10	74	22	titel_bp_0	-	-
+png	title.right	139	10	74	22	titel_bp_1	-	-
+text	subtitle	66	34	117	12	LABEL	ffd18c	Season 1 · noch 8 Tage
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	badge	227	6	96	22	btn_90_16_royal	-	-
+png	badge.icon	234	11	12	12	bp_premium12	-	-
+text	badge.text	248	12	67	12	LABEL	ffde69	Premium-Pass
+png	wallet.icon	232	29	13	15	juwelen	-	-
+text	wallet	303	30	18	12	FIGURE	70ffa1	250
+png	tab.0	7	53	117	29	btn_111_23_dark	-	-
+text	tab.0.text	34	62	63	11	STRONG	fffeff	Belohnungen
+png	tab.1	121	53	117	29	btn_111_23_gold	-	-
+text	tab.1.text	156	62	47	11	STRONG	ffde69	Aufgaben
+png	tab.2	235	53	117	29	btn_111_23_dark	-	-
+text	tab.2.text	274	62	40	11	STRONG	fffeff	Premium
+png	group.icon.0	15	82	12	12	daily12	-	-
+text	group.0	31	83	76	11	STRONG	70eaff	Tagesaufgaben
+text	reset.0	288	83	57	11	COMPACT	c5cfe3	Neu in 5 Std.
+png	objective.0.0	7	93	174	32	row_168_26	-	-
+png	objective.0.0.art	16	100	18	18	swords18	-	-
+text	objective.0.0.title	38	98	73	12	LABEL	70ffa1	Spinnenfänger
+text	objective.0.0.xp	137	98	34	11	COMPACT	70ffa1	+100 XP
+png	objective.0.0.bar	38	111	84	6	rail_84	-	-
+png	objective.0.0.bar.64	39	112	64	4	fill_82e04a_64	-	-
+png	objective.0.0.bar.16	103	112	16	4	fill_82e04a_16	-	-
+png	objective.0.0.bar.2	119	112	2	4	fill_82e04a_2	-	-
+text	objective.0.0.pct	152	109	19	9	SMALL	70ffa1	20/20
+png	objective.0.1	179	93	174	32	row_168_26	-	-
+png	objective.0.1.art	188	100	18	18	ironpick18	-	-
+text	objective.0.1.title	210	98	48	12	LABEL	fffeff	Bergmann
+text	objective.0.1.xp	309	98	34	11	COMPACT	70eaff	+120 XP
+png	objective.0.1.bar	210	111	84	6	rail_84	-	-
+png	objective.0.1.bar.64	211	112	64	4	fill_22bbff_64	-	-
+text	objective.0.1.pct	324	109	19	9	SMALL	c5cfe3	31/40
+png	objective.0.2	7	120	174	32	row_168_26	-	-
+png	objective.0.2.art	16	127	18	18	skeleton18	-	-
+text	objective.0.2.title	38	125	80	12	LABEL	fffeff	Knochenbrecher
+text	objective.0.2.xp	137	125	34	11	COMPACT	70eaff	+100 XP
+png	objective.0.2.bar	38	138	84	6	rail_84	-	-
+png	objective.0.2.bar.32	39	139	32	4	fill_22bbff_32	-	-
+png	objective.0.2.bar.4	71	139	4	4	fill_22bbff_4	-	-
+png	objective.0.2.bar.1	75	139	1	4	fill_22bbff_1	-	-
+text	objective.0.2.pct	156	136	15	9	SMALL	c5cfe3	9/20
+png	objective.0.3	179	120	174	32	row_168_26	-	-
+png	objective.0.3.art	188	127	18	18	spawn18	-	-
+text	objective.0.3.title	210	125	46	12	LABEL	fffeff	Wanderer
+text	objective.0.3.xp	309	125	34	11	COMPACT	70eaff	+100 XP
+png	objective.0.3.bar	210	138	84	6	rail_84	-	-
+png	objective.0.3.bar.16	211	139	16	4	fill_22bbff_16	-	-
+png	objective.0.3.bar.8	227	139	8	4	fill_22bbff_8	-	-
+png	objective.0.3.bar.2	235	139	2	4	fill_22bbff_2	-	-
+png	objective.0.3.bar.1	237	139	1	4	fill_22bbff_1	-	-
+text	objective.0.3.pct	332	136	11	9	SMALL	c5cfe3	1/3
+png	group.icon.1	15	150	12	12	weekly12	-	-
+text	group.1	31	151	82	11	STRONG	ffde69	Wochenaufgaben
+text	reset.1	280	151	65	11	COMPACT	c5cfe3	Neu in 5 Tagen
+png	objective.1.0	7	161	174	32	row_168_26	-	-
+png	objective.1.0.art	16	168	18	18	enderman18	-	-
+text	objective.1.0.title	38	166	45	12	LABEL	fffeff	Endjäger
+text	objective.1.0.xp	137	166	34	11	COMPACT	ffde69	+700 XP
+png	objective.1.0.bar	38	179	84	6	rail_84	-	-
+png	objective.1.0.bar.32	39	180	32	4	fill_22bbff_32	-	-
+png	objective.1.0.bar.2	71	180	2	4	fill_22bbff_2	-	-
+text	objective.1.0.pct	148	177	23	9	SMALL	c5cfe3	42/100
+png	objective.1.1	179	161	174	32	row_168_26	-	-
+png	objective.1.1.art	188	168	18	18	blade18	-	-
+text	objective.1.1.title	210	166	41	12	LABEL	fffeff	Duellant
+text	objective.1.1.xp	309	166	34	11	COMPACT	ffde69	+800 XP
+png	objective.1.1.bar	210	179	84	6	rail_84	-	-
+png	objective.1.1.bar.32	211	180	32	4	fill_22bbff_32	-	-
+png	objective.1.1.bar.1	243	180	1	4	fill_22bbff_1	-	-
+text	objective.1.1.pct	332	177	11	9	SMALL	c5cfe3	2/5
+png	objective.1.2	7	188	174	32	row_168_26	-	-
+png	objective.1.2.art	16	195	18	18	pick18	-	-
+text	objective.1.2.title	38	193	56	12	LABEL	fffeff	Erz-Magnat
+text	objective.1.2.xp	137	193	34	11	COMPACT	ffde69	+700 XP
+png	objective.1.2.bar	38	206	84	6	rail_84	-	-
+png	objective.1.2.bar.32	39	207	32	4	fill_22bbff_32	-	-
+png	objective.1.2.bar.4	71	207	4	4	fill_22bbff_4	-	-
+png	objective.1.2.bar.1	75	207	1	4	fill_22bbff_1	-	-
+text	objective.1.2.pct	144	204	27	9	SMALL	c5cfe3	228/500
+png	objective.1.3	179	188	174	32	row_168_26	-	-
+png	objective.1.3.art	188	195	18	18	chest18	-	-
+text	objective.1.3.title	210	193	58	12	LABEL	fffeff	Kistenjäger
+text	objective.1.3.xp	309	193	34	11	COMPACT	ffde69	+600 XP
+png	objective.1.3.bar	210	206	84	6	rail_84	-	-
+png	objective.1.3.bar.32	211	207	32	4	fill_22bbff_32	-	-
+png	objective.1.3.bar.16	243	207	16	4	fill_22bbff_16	-	-
+png	objective.1.3.bar.8	259	207	8	4	fill_22bbff_8	-	-
+png	objective.1.3.bar.4	267	207	4	4	fill_22bbff_4	-	-
+text	objective.1.3.pct	324	204	19	9	SMALL	c5cfe3	11/15
+png	objective.1.4	7	215	174	32	row_168_26	-	-
+png	objective.1.4.art	16	222	18	18	ui_xp18	-	-
+text	objective.1.4.title	38	220	46	12	LABEL	fffeff	XP-Jäger
+text	objective.1.4.xp	137	220	34	11	COMPACT	ffde69	+700 XP
+png	objective.1.4.bar	38	233	84	6	rail_84	-	-
+png	objective.1.4.bar.32	39	234	32	4	fill_22bbff_32	-	-
+png	objective.1.4.bar.16	71	234	16	4	fill_22bbff_16	-	-
+png	objective.1.4.bar.8	87	234	8	4	fill_22bbff_8	-	-
+text	objective.1.4.pct	152	231	19	9	SMALL	c5cfe3	34/50
+png	objective.1.5	179	215	174	32	row_168_26	-	-
+png	objective.1.5.art	188	222	18	18	rad_uhr18	-	-
+text	objective.1.5.title	210	220	69	12	LABEL	fffeff	Dauerbrenner
+text	objective.1.5.xp	309	220	34	11	COMPACT	ffde69	+800 XP
+png	objective.1.5.bar	210	233	84	6	rail_84	-	-
+png	objective.1.5.bar.64	211	234	64	4	fill_22bbff_64	-	-
+png	objective.1.5.bar.1	275	234	1	4	fill_22bbff_1	-	-
+text	objective.1.5.pct	316	231	27	9	SMALL	c5cfe3	478/600
+png	quest.star	77	256	18	18	star18	-	-
+text	quest.auto	108	260	164	12	LABEL	fff5dc	Pass-XP erhältst du automatisch

@@ -191,3 +191,6 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - 22.12.2026 – **Käufe nie in ein „höherer Wert gilt“ stecken:** Gekaufte Home-Plätze verschwanden mit Rang hinter
   `Math.max(Grundwert + Bonus, Rang)`. Was Spieler bezahlen, immer obendrauf rechnen, und bei Menüs mit Kauf-Knopf auch
   den Fall „höchster Rang und alles gekauft“ prüfen.
+- 23.12.2026 – **Alle Zustände der Vorlage vergleichen, nicht nur die Bilder:** Das Battlepass-Archiv hatte 17 Bilder, aber 60
+  Aufbau-Listen (`layouts/*.tsv`). Der Vergleich mit allen fand falsche Ebenen, die man im Bild kaum sieht. Dazu echte
+  Aufgaben aus der yml und Extremwerte durchlaufen lassen: so fiel ein Absturz bei fehlendem Item-Bild auf.

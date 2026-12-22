@@ -469,6 +469,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   (`HomeService.total`, Selbsttest prüft es).
 - [~] **Menüs mit ChatGPT Astra** (22.12., Luca: „das ist ein stabiler Kreis“): Astra entwirft, Claude schreibt den
   Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP, Homes
+- [~] **Battlepass und SMP-Quests in UI 2.0** (23.12., Archiv „Kuby-Battlepass-Schatzkammer“): eingebaut auf Zweig
+  `ui2-battlepass`, 60 Ansichten pixelgleich zur Vorlage; wartet auf Lucas Test im Spiel
   (22.12.). Nächstes Menü nennt Luca. Ablauf:
   `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
 - [x] **Kadmin: Custom Waffen** (21.12., Luca): Kachel „Custom Waffen“ unter Verwaltung und `/waffe menu`. Listet alle

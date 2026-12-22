@@ -1,0 +1,107 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	17	7	43	40	battlepass	-	-
+png	title.left	65	10	74	22	titel_bp_0	-	-
+png	title.right	139	10	74	22	titel_bp_1	-	-
+text	subtitle	66	34	117	12	LABEL	ffd18c	Season 1 · noch 8 Tage
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	badge	227	6	96	22	btn_90_16_royal	-	-
+png	badge.icon	234	11	12	12	bp_premium12	-	-
+text	badge.text	248	12	67	12	LABEL	ffde69	Premium-Pass
+png	wallet.icon	232	29	13	15	juwelen	-	-
+text	wallet	303	30	18	12	FIGURE	70ffa1	250
+png	tab.0	7	53	117	29	btn_111_23_gold	-	-
+text	tab.0.text	34	62	63	11	STRONG	ffde69	Belohnungen
+png	tab.1	121	53	117	29	btn_111_23_dark	-	-
+text	tab.1.text	156	62	47	11	STRONG	fffeff	Aufgaben
+png	tab.2	235	53	117	29	btn_111_23_dark	-	-
+text	tab.2.text	274	62	40	11	STRONG	fffeff	Premium
+png	realm	6	79	348	57	row_vault_51	-	-
+text	level	151	87	59	15	FEATURE	ffff68	Stufe 12
+png	experience	105	105	150	6	rail_150	-	-
+png	experience.64	106	106	64	4	fill_ffae20_64	-	-
+png	experience.32	170	106	32	4	fill_ffae20_32	-	-
+png	experience.2	202	106	2	4	fill_ffae20_2	-	-
+text	experience.text	134	115	92	11	STRONG	fff5dc	165 / 250 Pass-XP
+png	lane.0	16	135	30	30	bp_free30	-	-
+text	lane.0.label	20	164	23	12	LABEL	dce9fc	Free
+png	lane.1	16	198	30	30	bp_premium30	-	-
+text	lane.1.label	12	227	40	12	LABEL	ffde69	Premium
+png	join.0	74	186	40	4	hline	-	-
+png	level.43	61	177	26	22	btn_20_16_dark	-	-
+text	level.43.n	69	183	12	12	LABEL	c5cfe3	43
+png	free.43	51	134	46	46	row_cell_40_off	-	-
+text	free.43.empty	72	151	6	11	STRONG	8293ab	–
+png	premium.43	51	197	46	46	row_cell_40_royal	-	-
+png	premium.43.item	62	203	24	24	ui_xp24	-	-
+text	premium.43.value	57	227	36	11	COMPACT	fff5dc	1.290 XP
+png	premium.43.status	84	202	9	9	ui_schloss	-	-
+png	join.1	116	186	40	4	hline	-	-
+png	level.44	103	177	26	22	btn_20_16_dark	-	-
+text	level.44.n	111	183	12	12	LABEL	c5cfe3	44
+png	free.44	93	134	46	46	row_cell_40_dark	-	-
+png	free.44.item	104	140	24	24	crate_kampf24	-	-
+text	free.44.value	114	163	6	12	LABEL	fff5dc	1
+png	free.44.status	126	139	9	9	ui_schloss	-	-
+png	premium.44	93	197	46	46	row_cell_40_royal	-	-
+png	premium.44.item	104	203	24	24	crate_selten24	-	-
+text	premium.44.value	114	226	6	12	LABEL	fff5dc	1
+png	premium.44.status	126	202	9	9	ui_schloss	-	-
+png	join.2	158	186	40	4	hline	-	-
+png	level.45	145	177	26	22	btn_20_16_dark	-	-
+text	level.45.n	153	183	12	12	LABEL	c5cfe3	45
+png	free.45	135	134	46	46	row_cell_40_off	-	-
+text	free.45.empty	156	151	6	11	STRONG	8293ab	–
+png	premium.45	135	197	46	46	row_cell_40_royal	-	-
+png	premium.45.item	146	203	24	24	ui_xp24	-	-
+text	premium.45.value	141	227	36	11	COMPACT	fff5dc	1.350 XP
+png	premium.45.status	168	202	9	9	ui_schloss	-	-
+png	join.3	200	186	40	4	hline	-	-
+png	level.46	187	177	26	22	btn_20_16_dark	-	-
+text	level.46.n	195	183	12	12	LABEL	c5cfe3	46
+png	free.46	177	134	46	46	row_cell_40_dark	-	-
+png	free.46.item	188	140	24	24	ui_xp24	-	-
+text	free.46.value	184	163	34	12	LABEL	fff5dc	920 XP
+png	free.46.status	210	139	9	9	ui_schloss	-	-
+png	premium.46	177	197	46	46	row_cell_40_royal	-	-
+png	premium.46.item	188	203	24	24	crate_kampf24	-	-
+text	premium.46.value	198	226	6	12	LABEL	fff5dc	1
+png	premium.46.status	210	202	9	9	ui_schloss	-	-
+png	join.4	242	186	40	4	hline	-	-
+png	level.47	229	177	26	22	btn_20_16_dark	-	-
+text	level.47.n	237	183	12	12	LABEL	c5cfe3	47
+png	free.47	219	134	46	46	row_cell_40_off	-	-
+text	free.47.empty	240	151	6	11	STRONG	8293ab	–
+png	premium.47	219	197	46	46	row_cell_40_royal	-	-
+png	premium.47.item	230	203	24	24	crate_episch24	-	-
+text	premium.47.value	240	226	6	12	LABEL	fff5dc	1
+png	premium.47.status	252	202	9	9	ui_schloss	-	-
+png	join.5	284	186	40	4	hline	-	-
+png	level.48	271	177	26	22	btn_20_16_dark	-	-
+text	level.48.n	279	183	12	12	LABEL	c5cfe3	48
+png	free.48	261	134	46	46	row_cell_40_dark	-	-
+png	free.48.item	272	140	24	24	keyall24	-	-
+text	free.48.value	282	163	6	12	LABEL	fff5dc	1
+png	free.48.status	294	139	9	9	ui_schloss	-	-
+png	premium.48	261	197	46	46	row_cell_40_royal	-	-
+png	premium.48.item	272	203	24	24	blade24	-	-
+text	premium.48.value	282	226	6	12	LABEL	fff5dc	1
+png	premium.48.status	294	202	9	9	ui_schloss	-	-
+png	level.49	313	177	26	22	btn_20_16_dark	-	-
+text	level.49.n	321	183	12	12	LABEL	c5cfe3	49
+png	free.49	303	134	46	46	row_cell_40_off	-	-
+text	free.49.empty	324	151	6	11	STRONG	8293ab	–
+png	premium.49	303	197	46	46	row_cell_40_royal	-	-
+png	premium.49.item	314	203	24	24	ui_xp24	-	-
+text	premium.49.value	309	227	36	11	COMPACT	fff5dc	1.470 XP
+png	premium.49.status	336	202	9	9	ui_schloss	-	-
+text	range	15	260	68	12	LABEL	c5cfe3	Stufen 43–49
+text	page	154	260	54	11	REGULAR	c5cfe3	Seite 7 / 15
+png	prev	123	254	26	22	btn_20_16_dark	-	-
+png	prev.icon	132	260	8	11	links	-	-
+png	next	211	254	26	22	btn_20_16_dark	-	-
+png	next.icon	220	260	8	11	rechts	-	-
+png	claim	235	251	117	29	btn_111_23_gold	-	-
+png	claim.icon	251	256	18	18	chest18	-	-
+text	claim.text	272	260	65	11	STRONG	ffde69	Abholen (14)

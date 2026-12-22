@@ -1,0 +1,6 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+help.0	9	54	84	27	help0	Start
+help.1	95	54	84	27	help1	Arten
+help.2	181	54	84	27	help2	Lohn
+back	13	252	105	27	overview	Zur Questübersicht

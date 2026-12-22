@@ -35,7 +35,7 @@ public final class Canvas {
 
     /** Ebenen: höher liegt oben. */
     /** Unsichtbare Klick-Leerzeichen der UI 2.0 (vor allem anderen in ihrer Zeile). */
-    public static final int Z_HIT = -2;
+    public static final int Z_HIT = -50;
     public static final int Z_BOX = 0, Z_BUTTON = 2, Z_FILL = 3, Z_ICON = 4, Z_TEXT = 5, Z_LINE = 6, Z_FX = 9;
 
     private static final int LINE = 9;
@@ -164,12 +164,21 @@ public final class Canvas {
         hitRows(x,y,w,h,Z_HIT,click,tooltip);
     }
 
+    /** Wie oben mit fertigem (mehrzeiligem) Tooltip. */
+    public void auroraHit(int x,int y,int w,int h,Consumer<Player> click,Component tooltip){
+        hitRows(x,y,w,h,Z_HIT,click,tooltip);
+    }
+
     /**
      * Klickreihen: Leerzeichen zwischen zwei durchsichtigen Bild-Zeichen ({@link MenuArt#HIT}). Der Client (1.21.11,
      * ActiveTextCollector.findElementUnderCursor) prüft Leerzeichen nur innerhalb des Rechtecks, das die Bild-Zeichen
      * derselben Zeile aufspannen; ohne die Ränder war nur der Bereich um die Schrift klickbar (Luca, 22.12.2026).
      */
     private void hitRows(int x,int y,int w,int h,int z,Consumer<Player> click,String tooltip){
+        hitRows(x,y,w,h,z,click,tooltip==null?null:Component.text(tooltip,NamedTextColor.GRAY));
+    }
+
+    private void hitRows(int x,int y,int w,int h,int z,Consumer<Player> click,Component tooltip){
         if(y%LINE!=0||h%LINE!=0||h<=0||w<2||x<0||x+w>width) throw new IllegalArgumentException("Rewards hitbox");
         for(int top=y;top<y+h;top+=LINE)
             glyphs.add(new Glyph(Kind.BG,x,top,w,LINE,w,z,MenuArt.HIT+Ui.spaceChars(w-2)+MenuArt.HIT,NamedTextColor.WHITE,
@@ -180,8 +189,12 @@ public final class Canvas {
     // ---- UI 2.0 Hauptmenü (Archiv „Kuby-Menu-Test“): Grafiken aus MenuArt (tools/build_ui2_menu.py) ----
     /** Rahmen des Hauptmenüs: 6 × 8 Zellen zu 60 × 36, außen durchsichtige Stufen, wie {@link #auroraSurface()} (ohne Klick). */
     public void ui2Frame() {
+        ui2Frame(-1);
+    }
+    /** Rahmen auf Ebene z (zwischen Z_HIT und allen anderen Bildern). */
+    void ui2Frame(int z) {
         if (width!=Aurora.WIDTH) throw new IllegalStateException("Menu width");
-        ui2Art(0,0,"rahmen",-1,false);
+        ui2Art(0,0,"rahmen",z,false);
     }
 
     /**
@@ -261,7 +274,7 @@ public final class Canvas {
         return I18n.ctx(text);
     }
 
-    private static boolean isLit(String text) {
+    static boolean isLit(String text) {
         return text != null && !text.isEmpty() && text.charAt(0) == LIT;
     }
 

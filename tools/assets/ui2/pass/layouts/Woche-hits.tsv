@@ -1,0 +1,10 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+nav.event	10	54	55	27	event	Event · Gerade keins
+nav.daily	67	54	55	27	daily	Täglich · 1 / 4 erledigt
+nav.main	181	54	55	27	main	Hauptquests · 4 / 14 erledigt
+nav.mile	238	54	55	27	mile	Meilensteine · 5 / 26 Stufen
+nav.team	295	54	55	27	team	Team · 64 %
+q.w_erz	270	135	72	27	track:w_erz	Verfolgen · Bergwerk
+q.w_monster	270	180	72	27	track:w_monster	Verfolgen · Monsterjäger
+back	13	252	105	27	overview	Zur Questübersicht

@@ -1,0 +1,59 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	18	7	41	40	quests	-	-
+png	title.left	65	10	45	22	titel_q_0	-	-
+png	title.right	110	10	45	22	titel_q_1	-	-
+text	subtitle	66	34	111	12	LABEL	ffde69	Täglich · Neu in 5 Std.
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	head.fire	231	10	15	15	fire15	-	-
+text	head.streak	287	11	34	12	FIGURE	ffac60	8 Tage
+png	tokens.icon	231	29	15	15	token15	-	-
+text	tokens	264	30	57	12	FIGURE	70eaff	126 Tokens
+png	nav.event	7	53	61	29	btn_55_23_dark	-	-
+text	nav.event.text	24	62	29	12	LABEL	c5cfe3	Event
+png	nav.daily	64	53	61	29	btn_55_23_gold	-	-
+text	nav.daily.text	78	62	35	12	LABEL	ffde69	Täglich
+png	nav.weekly	121	53	61	29	btn_55_23_dark	-	-
+text	nav.weekly.text	128	63	49	11	COMPACT	c5cfe3	Wöchentlich
+png	nav.main	178	53	61	29	btn_55_23_dark	-	-
+text	nav.main.text	189	63	42	9	SMALL	c5cfe3	Hauptquests
+png	nav.mile	235	53	61	29	btn_55_23_dark	-	-
+text	nav.mile.text	246	63	41	9	SMALL	c5cfe3	Meilensteine
+png	nav.team	292	53	61	29	btn_55_23_dark	-	-
+text	nav.team.text	311	62	25	12	LABEL	c5cfe3	Team
+png	q.duell.row	6	79	348	68	row_342_62	-	-
+png	q.duell.icon	16	94	39	39	swords39	-	-
+text	q.duell.title	59	89	41	11	STRONG	fff5dc	Duellant
+text	q.duell.desc	59	105	73	11	REGULAR	c5cfe3	Gewinne 2 Duelle
+png	q.duell.bar	59	125	96	6	rail_96	-	-
+text	q.duell.progress	188	122	14	11	COMPACT	fff5dc	0/2
+png	q.duell.coin	211	107	12	12	gold12	-	-
+text	q.duell.cash	226	108	28	12	LABEL	ffde69	600 $
+png	q.duell	267	98	78	29	btn_72_23_dark	-	-
+text	q.duell.text	282	107	49	11	STRONG	fffeff	Verfolgen
+png	q.apfel.row	6	151	348	68	row_342_62	-	-
+png	q.apfel.icon	16	166	39	39	apple39	-	-
+text	q.apfel.title	59	161	60	11	STRONG	fff5dc	Goldreserve
+text	q.apfel.desc	59	177	116	11	REGULAR	c5cfe3	Stelle 2 goldene Äpfel her
+png	q.apfel.bar	59	197	96	6	rail_96	-	-
+png	q.apfel.bar.32	60	198	32	4	fill_22bbff_32	-	-
+png	q.apfel.bar.8	92	198	8	4	fill_22bbff_8	-	-
+png	q.apfel.bar.4	100	198	4	4	fill_22bbff_4	-	-
+png	q.apfel.bar.2	104	198	2	4	fill_22bbff_2	-	-
+png	q.apfel.bar.1	106	198	1	4	fill_22bbff_1	-	-
+text	q.apfel.progress	188	194	14	11	COMPACT	fff5dc	1/2
+png	q.apfel.coin	211	179	12	12	gold12	-	-
+text	q.apfel.cash	226	180	28	12	LABEL	ffde69	500 $
+png	q.apfel	267	170	78	29	btn_72_23_dark	-	-
+text	q.apfel.text	282	179	49	11	STRONG	fffeff	Verfolgen
+png	banner	6	216	348	30	row_342_24	-	-
+png	bonus.icon	22	222	18	18	chest18	-	-
+text	bonus.text	75	226	226	12	LABEL	ffde69	Tagesbonus · 400 $ + 2 Tokens + 1 Vote-Key
+png	back	10	251	111	29	btn_105_23_dark	-	-
+png	back.icon	42	259	12	12	ui_zurueck	-	-
+text	back.text	57	260	33	11	STRONG	fff5dc	Quests
+text	page	156	260	49	11	REGULAR	c5cfe3	Seite 2 / 2
+png	prev	123	254	26	22	btn_20_16_dark	-	-
+png	prev.icon	132	260	8	11	links	-	-
+text	total	272	260	69	11	STRONG	ffde69	1 / 4 erledigt

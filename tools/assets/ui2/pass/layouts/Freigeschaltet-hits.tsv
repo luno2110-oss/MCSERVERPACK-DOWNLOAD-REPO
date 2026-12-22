@@ -1,0 +1,19 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+badge	230	9	90	18	bp2	Premium-Pass ansehen
+tab.1	124	54	111	27	bp1	Aufgaben
+tab.2	238	54	111	27	bp2	Premium
+free.8	54	135	40	45	tip	Stufe 8 · 1 × Selten-Key · Abgeholt
+premium.8	54	198	40	45	claimAll	Stufe 8 · 240 × XP · Alle abholen
+premium.9	96	198	40	45	claimAll	Stufe 9 · 1 × Kosmetik-Key · Alle abholen
+free.10	138	135	40	45	claimAll	Stufe 10 · 200 × XP · Alle abholen
+premium.10	138	198	40	45	claimAll	Stufe 10 · 25 × Juwelen · Alle abholen
+premium.11	180	198	40	45	claimAll	Stufe 11 · 1 × Selten-Key · Alle abholen
+free.12	222	135	40	45	claimAll	Stufe 12 · 1 × Kampf-Key · Alle abholen
+premium.12	222	198	40	45	claimAll	Stufe 12 · 1 × Kampf-Key · Alle abholen
+premium.13	264	198	40	45	tip	Stufe 13 · 4 × Goldener Apfel · Noch gesperrt
+free.14	306	135	40	45	tip	Stufe 14 · 280 × XP · Noch gesperrt
+premium.14	306	198	40	45	tip	Stufe 14 · 420 × XP · Noch gesperrt
+prev	126	252	20	27	paging[0]	Vorherige Seite
+next	214	252	20	27	paging[2]	Nächste Seite
+claim	238	252	111	27	claimAll	Alle verfügbaren Belohnungen abholen

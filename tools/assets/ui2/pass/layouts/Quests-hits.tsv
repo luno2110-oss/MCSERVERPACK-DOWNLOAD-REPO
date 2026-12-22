@@ -1,0 +1,13 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+tile.event	10	126	82	54	event	Event · Aktuell
+tile.daily	96	126	82	54	daily	Täglich · Neu in 5 Std.
+tile.weekly	182	126	82	54	weekly	Wöchentlich · Neu in 5 Tagen
+tile.main	268	126	82	54	main	Hauptquests · Quest 5 von 14
+tile.mile	10	180	82	63	mile	Meilensteine · 6 Ziele
+tile.team	96	180	82	63	team	Team · Wochenquest
+tile.secret	182	180	82	63	secret	Geheim · Im Chat ansehen
+tile.cup	268	180	82	63	cup	Rangliste · Monatswertung
+box	12	252	111	27	box	Abholbox öffnen
+streak	125	252	111	27	streak	Deine tägliche Serie
+help	238	252	111	27	help	Hilfe öffnen

@@ -1,0 +1,50 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	18	7	41	40	quests	-	-
+png	title.left	65	10	45	22	titel_q_0	-	-
+png	title.right	110	10	45	22	titel_q_1	-	-
+text	subtitle	66	34	71	12	LABEL	ffde69	Tägliche Serie
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	head.fire	231	10	15	15	fire15	-	-
+text	head.streak	287	11	34	12	FIGURE	ffac60	8 Tage
+png	tokens.icon	231	29	15	15	token15	-	-
+text	tokens	264	30	57	12	FIGURE	70eaff	126 Tokens
+png	streak.banner	6	52	348	72	row_trail_66	-	-
+text	streak.head	131	66	98	15	FEATURE	fffeff	8 Tage in Folge
+text	streak.best	132	84	96	11	REGULAR	ffde69	Dein Rekord · 12 Tage
+text	streak.tip	115	99	131	11	COMPACT	fff5dc	Erledige jeden Tag eine Quest
+png	stage.0	7	123	117	61	row_111_55	-	-
+png	stage.0.coin	18	138	30	30	token30	-	-
+text	stage.0.head	53	135	34	11	STRONG	70ffa1	3 Tage
+text	stage.0.count	53	148	39	11	COMPACT	70eaff	+1 Token
+text	stage.0.desc	53	162	27	9	SMALL	70ffa1	Erreicht
+png	stage.1	121	123	117	61	row_111_55	-	-
+png	stage.1.coin	132	138	30	30	token30	-	-
+text	stage.1.head	167	135	34	11	STRONG	70ffa1	7 Tage
+text	stage.1.count	167	148	43	11	COMPACT	70eaff	+3 Tokens
+text	stage.1.desc	167	162	27	9	SMALL	70ffa1	Erreicht
+png	stage.2	235	123	117	61	row_111_55	-	-
+png	stage.2.coin	246	138	30	30	token30	-	-
+text	stage.2.head	281	135	40	11	STRONG	ffde69	14 Tage
+text	stage.2.count	281	148	43	11	COMPACT	70eaff	+5 Tokens
+text	stage.2.desc	281	162	43	9	SMALL	a7b4cb	Noch 6 Tage
+png	stage.3	7	183	117	61	row_111_55	-	-
+png	stage.3.coin	18	198	30	30	token30	-	-
+text	stage.3.head	53	195	40	11	STRONG	fffeff	30 Tage
+text	stage.3.count	53	208	48	11	COMPACT	70eaff	+10 Tokens
+text	stage.3.desc	53	222	47	9	SMALL	a7b4cb	Noch 22 Tage
+png	stage.4	121	183	117	61	row_111_55	-	-
+png	stage.4.coin	132	198	30	30	token30	-	-
+text	stage.4.head	167	195	40	11	STRONG	fffeff	60 Tage
+text	stage.4.count	167	208	48	11	COMPACT	70eaff	+15 Tokens
+text	stage.4.desc	167	222	47	9	SMALL	a7b4cb	Noch 52 Tage
+png	stage.5	235	183	117	61	row_111_55	-	-
+png	stage.5.coin	246	198	30	30	token30	-	-
+text	stage.5.head	281	195	46	11	STRONG	fffeff	100 Tage
+text	stage.5.count	281	208	48	11	COMPACT	70eaff	+25 Tokens
+text	stage.5.desc	281	222	47	9	SMALL	a7b4cb	Noch 92 Tage
+png	back	10	251	111	29	btn_105_23_dark	-	-
+png	back.icon	42	259	12	12	ui_zurueck	-	-
+text	back.text	57	260	33	11	STRONG	fff5dc	Quests
+text	next	213	260	128	12	LABEL	ffde69	Nächste Stufe in 6 Tagen
