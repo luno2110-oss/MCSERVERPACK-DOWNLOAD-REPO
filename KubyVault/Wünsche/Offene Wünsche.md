@@ -69,6 +69,9 @@ Luca hat Ränge gesehen, die nicht zum Verkauf stehen. Geprüft: alle 8 Spieler-
 haben einen Kauf-Befehl. **Offen:** welche Ränge Luca meint (Screenshot erbeten).
 
 ## Alte Menüs mit eigener UI
+**22.12.2026:** Entwürfe kommen ab jetzt von ChatGPT Astra, Claude setzt um (Kreislauf in [[UI-Neu Start]]). Gilt auch
+für das Kisten-Menü und das RTP-Menü.
+
 **14.12. (Luca, wörtlich):** „Dem Sellmulti fehlt noch ein Menü und das Meta menü sieht sehr Unpassend aus“ → zuerst
 diese beiden: Sell-Multi bekommt ein eigenes **Custom-UI-Fenster im Kuby-Stil** (Präzisierung Luca: „Dem Sellmulti fehlt noch ein Custom UI menü“; **erledigt 14.12.2026, lokale Session: `gui/SellMultiScreen.java`**), Wochenmeta-Menü neu gestalten (passend zum Rest).
 
@@ -106,4 +109,5 @@ Beta-Willkommen + Rundgang im Aufgabenbereich, Einführung, Cosmetics überarbei
 Kisten-Animationen, Dungeons (Survival), Menü-Icon Beta-Kappe.
 
 - RTP-Menü-Bilder (21.12.2026): Entwurf `tools/build_rtp_art.py` → `tools/assets/rtp/` (Oberwelt, Nether, End-Stadt,
-  je 112 x 72 px, Bogen `rtp_bogen.png`). Wartet auf Lucas Freigabe; danach als Sprites ins Pack und in `RtpScreen`.
+  je 112 x 72 px, Bogen `rtp_bogen.png`). Luca fand sie gut, der Baum im Nether-Bild ist
+  korrigiert. Noch nicht im Pack; seit 22.12. offen, ob sie so ins alte RTP-Menü kommen oder Astra das Menü neu entwirft.

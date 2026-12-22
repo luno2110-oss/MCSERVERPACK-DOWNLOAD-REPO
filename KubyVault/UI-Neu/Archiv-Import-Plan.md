@@ -3,6 +3,10 @@ Zurück: [[UI-Neu Start]] · Technik: [[UI-Technik für das Archiv]] · Liste: [
 
 Ablauf für den Agenten, sobald das neue UI-Archiv von ChatGPT da ist (Zwischenphase ab 21.12.2026).
 
+**Seit 22.12.2026** liefert ChatGPT Astra Menü für Menü ein eigenes Archiv (Kreislauf in [[UI-Neu Start]], Maße in
+[[Anforderungen an das Archiv (für ChatGPT)]]: 360 × 288, dreifache Dichte). Einbau wie bei [[Pilot Hauptmenü]]; die
+Maße in Schritt 3 und die Prüfliste unten (390 breit, keine eigene Schrift) gelten nur noch für alte Menüs.
+
 ## Regeln
 - **Erst lesen, dann bauen.** Vor dem ersten Bild diese Notizen lesen: [[UI-Neu Start]], [[UI-Technik für das Archiv]],
   [[UI-Inventar]], [[Menü-System]], [[Menü-Übersicht]], [[Grafik-Stil]], [[Lektionen]], [[Vorlieben]].

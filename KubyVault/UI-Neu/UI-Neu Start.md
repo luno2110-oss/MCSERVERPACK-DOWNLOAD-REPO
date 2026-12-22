@@ -4,14 +4,31 @@ Zurück: [[🏠 Start]]
 **Stand 21.12.2026:** ChatGPT baut eine komplett neue UI als Archiv (Icons, Designs, Maße für alles). Bis es da ist,
 bauen wir keine neuen Menü-Grafiken; danach wird Menü für Menü umgestellt.
 
+## Der Kreislauf für Menüs (Luca, 22.12.2026)
+„Menüs machen wir in Zukunft jetzt mit ChatGPT Astra, weil er da einfach etwas stärker ist. Dafür setzt du alles um und
+machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler Kreis.“
+
+| Schritt | Wer | Was |
+|---|---|---|
+| 1. Wunsch | Luca | nennt das Menü |
+| 2. Steckbrief | Claude | Inhalt, Daten, Zustände und Klicks aus dem echten Code, dazu [[Anforderungen an das Archiv (für ChatGPT)]] |
+| 3. Entwurf | ChatGPT Astra | Archiv mit Bildern, Maßen, Klickflächen und Referenzbildern |
+| 4. Umsetzung | Claude | Testzweig `ui2-<menü>`, Grafik unverändert, Funktionen vollständig, Bild- und Klick-Vergleich, Testserver |
+| 5. Freigabe | Luca | testet; „passt“ → Merge nach `main`, sonst zurück zu Schritt 3 (Aussehen) oder 4 (Technik) |
+
+- Claude entwirft **keine Menü-Gestaltung** mehr selbst und ändert Astras Entwurf nicht eigenmächtig. Geht etwas
+  technisch nicht, wird es benannt und mit Luca geklärt.
+- Kleine Fehler in bestehenden Menüs (Text zu lang, Klick geht nicht) behebt Claude weiter direkt.
+
 ## Was ein Agent vorher wissen muss
-1. [[UI-Technik für das Archiv]]: wie unsere Menüs technisch entstehen und welche Maße und Grenzen gelten (390 × 288
+1. [[UI-Technik für das Archiv]]: wie unsere **alten** Menüs technisch entstehen (UI 2.0 hat andere Maße, siehe Punkt 5) (390 × 288
    bzw. 330 px, Teile ≤ 256 px, Knöpfe 22 und 16 px, Balken 7 px, Icons 16 und 32 px, kein Hover, kein Scrollen).
 2. [[UI-Inventar]]: jedes Menü im Code mit Bildschirmen, Maßen, Kästen, Knöpfen, Icons und Beschriftungen. Es wird
    automatisch erzeugt: `python3 tools/ui_inventar.py` (nach Änderungen neu laufen lassen).
 3. [[Menü-Übersicht]]: Befehle, Modus und Farbwelt jedes Spieler-Menüs. [[Menü-System]]: die Regeln.
 4. [[Archiv-Import-Plan]]: Schritt für Schritt, was nach Ankunft des Archivs passiert, plus Prüfliste und Benennung.
-5. [[Anforderungen an das Archiv (für ChatGPT)]]: Kurzfassung zum Weitergeben an ChatGPT, damit alles passt.
+5. [[Anforderungen an das Archiv (für ChatGPT)]]: Vorlage zum Weitergeben an ChatGPT, nach dem Muster
+   der ersten beiden Menüs (360 × 288, dreifache Dichte, eigene Schrift).
 6. [[Archiv-Inhalt]]: was in jedem Archiv steckt und was davon passt.
 7. [[Pilot Belohnungen]]: erstes Menü aus dem Archiv (seit 21.12. in `main`), mit allen technischen Einschränkungen.
 8. [[Pilot Hauptmenü]]: `/menu` im SMP aus dem Archiv „Kuby-Menu-Test“ (seit 22.12. in `main`).

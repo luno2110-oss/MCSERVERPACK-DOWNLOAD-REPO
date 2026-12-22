@@ -464,8 +464,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   die ganzen Knöpfe; derselbe Fehler auf der Belohnungs-Seite (Reiter, X) ist im selben Zweig behoben (Commit d5342fde).
   Luca: „Passt, mergen“, am 22.12. nach `main` gemergt (Changelog `2026-12-22a`), noch nicht auf dem Live-Server.
   Details: `KubyVault/UI-Neu/Pilot Hauptmenü.md`.
-- [ ] **Neues UI-Archiv einbauen**: sobald es da ist, nach `KubyVault/UI-Neu/Archiv-Import-Plan.md` (Pilot-Menü zuerst,
-  alles erst nach Lucas Freigabe ins Pack).
+- [~] **Menüs mit ChatGPT Astra** (22.12., Luca: „das ist ein stabiler Kreis“): Astra entwirft, Claude schreibt den
+  Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP. Nächstes Menü nennt Luca. Ablauf:
+  `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
 - [x] **Kadmin: Custom Waffen** (21.12., Luca): Kachel „Custom Waffen“ unter Verwaltung und `/waffe menu`. Listet alle
   eigenen Waffen und Teile (4 legendäre, Herobrines Streitkolben, Seelenbogen I–III, Seelenpfeile, Heiliges Schwert,
   Flares-Buch, Orb, Hero Ingots) mit „Mir geben“. Oben „Für: …“ wählt einen
@@ -609,8 +610,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   und Blick jetzt mit zwei Nachkommastellen), im Editor unter Welt → „Casino-Teile verschieben“. SELFTEST prüft das
   Zahlenlesen und ein Beispiel-Menü mit kleinstem Schritt. Changelog 2026-12-13e (nur Admins)
   - [ ] Derselbe Baustein ins Kisten-Menü (nächster Punkt)
-- [ ] **Casino auch im SMP** (13.12., später): Chip-Konten je Modus getrennt (Survival/SMP), sonst alles gemeinsam
-- [ ] **Am Spawn keine Items droppen** (13.12., später): für normale Spieler gesperrt
+- [x] **Casino auch im SMP** (13.12., umgesetzt 21.12.): Chip-Konten je Modus getrennt (Survival/SMP), sonst alles gemeinsam
+- [x] **Am Spawn keine Items droppen** (13.12., umgesetzt 21.12.): für normale Spieler gesperrt
 
 - [x] **Kisten öffnen sich richtig, alle Animationen genutzt** (13.12., Lucas Analyse `Claude-Animationsanalyse.md`
   aus PROBLEME.mp4: „Deckel läuft durch den Korpus“, Flügel mit Luft zur Halterung; „es gibt verschiedene Animationen

@@ -1,40 +1,65 @@
 # Anforderungen an das Archiv (für ChatGPT)
-Zurück: [[UI-Neu Start]] · Ausführlich: [[UI-Technik für das Archiv]]
+Zurück: [[UI-Neu Start]] · Alte Menüs: [[UI-Technik für das Archiv]]
 
-Zum Weitergeben an ChatGPT, damit das UI-Archiv ohne Umbau in unser Minecraft-Menüsystem passt. Kurz gefasst:
+Vorlage zum Weitergeben an ChatGPT Astra, **zusammen mit dem Steckbrief des Menüs** von Claude. Neu geschrieben am
+22.12.2026 nach den zwei Archiven, die ohne Umbau passten ([[Pilot Belohnungen]], [[Pilot Hauptmenü]]). Muster zum
+Mitgeben: `tools/assets/ui2/menu/` (Bilder, Schrift, Maßblätter, Referenzbilder, Prüfprogramm).
 
-**Technik**
-- Minecraft Java 1.21.11, Menüs als Paper-Dialog. Jede Grafik ist ein Schriftzeichen aus dem Resourcepack.
-- Es gibt **kein Hover, kein Scrollen, keine Verläufe zur Laufzeit, keine eigenen Schriftarten** (nur Minecraft-Schrift,
-  normal und fett; große Titel als Pixel-Bild).
-- **1 Bild-Pixel = 1 GUI-Pixel** (Minecraft vergrößert ×2 bis ×4). Pixel-Art mit harten Kanten, PNG mit RGBA,
-  keine weichen Kanten und kaum Halbtransparenz.
-- Kein einzelnes Bild größer als **256 × 256 px**. Größere Flächen als Bausteine liefern: Ecken + streckbare Mitte.
+**Fläche**
+- Minecraft Java 1.21.11. Das Panel misst **360 × 288 GUI-Einheiten**, Ursprung links oben.
+- Alle Bilder in **dreifacher Dichte**: 1 Einheit = 3 Bildpunkte, das Gesamtbild hat 1080 × 864. Breite und Höhe jedes
+  Bilds durch 3 teilbar, Positionen immer in ganzen Einheiten.
+- PNG, RGBA. Halbdurchsichtige Schatten und Ränder sind erlaubt.
+- Rahmen, Schließen-Feld und Schrift vom Hauptmenü wiederverwenden, damit alles zusammengehört. Jede Menü-Familie
+  bekommt trotzdem eine eigene Farbwelt.
 
-**Maße**
-- Menü-Fläche **390 × 288 px** (Startseiten) oder **390 × 330 px** (Listen, Verwaltung).
-- Kästen als **9-Slice-Vorlage**, z. B. 15 × 15 mit Ecken 7 × 7 und 1 px streckbarer Mitte (oder: Randfarben hell /
-  dunkel / Füllung als Hex). Kasten-Zeilen sind 9 px hoch.
-- Knöpfe **22 px** und **16 px** hoch, Breite streckbar (linker Rand, Mitte, rechter Rand), je Zustand normal,
-  aktiv, gesperrt.
-- Fortschrittsbalken **7 px** hoch (Hintergrund und Füllung).
-- Icons **16 × 16** und **32 × 32** (gern zusätzlich 64 × 64 als Quelle), 1 px dunkle Kontur, Licht von oben links,
-  3D-Körper in 3/4-Ansicht.
-- Truhen-Fenster (wo Items hinein und heraus) im Vanilla-Raster: **176 × (114 + 18 × Reihen)**, Slots 18 px,
-  erster Slot bei (7, 17).
+**Bilder**
+- Ein Zeichen im Pack ist höchstens **256 × 256 Bildpunkte** groß. Breitere Bilder so anlegen, dass sie sich in gleich
+  große Teile schneiden lassen und jedes Teil nur zu **einem** Knopf gehört.
+- Flächen (Rahmen, Karten, Tasten, Reiter) und Symbole als eigene Dateien, ohne eingebackenen Text. Ausnahme: fester
+  Haupttitel, dann je einmal Deutsch und Englisch.
+- Flächen nicht unnötig übereinanderlegen; durchsichtige Ränder dürfen sich überlappen, sichtbare möglichst nicht.
+- Zustände als eigene Bilder: aktiv, inaktiv, gesperrt.
 
-**Pro Menü bitte**
-- ein Gesamtbild in Originalgröße (390 × 288 oder 390 × 330)
-- ein Maßblatt mit x, y, Breite und Höhe jedes Teils sowie der Beschriftung und Funktion jedes Knopfs
-- die einzelnen Teile als eigene PNGs, benannt `<familie>_<teil>[_<zustand>].png` (z. B. `shop_btn_buy_on.png`)
-- eine Farbliste (Hex) für Ränder, Flächen, Text und Akzente
+**Schrift**
+- Nur die mitgelieferte Schrift (`font/metrics.tsv`, acht Schnitte: TITLE, FEATURE, STRONG, REGULAR, COMPACT, SMALL,
+  FIGURE, LABEL). Zeichen, die dort fehlen, erscheinen als „?“; neue Zeichen bitte ausdrücklich nennen.
+- Zu jedem Text die Höchstbreite und die Reihenfolge der schmaleren Schnitte angeben. Englisch ist oft länger.
 
-**Menü-Liste**
-Alle Menüs mit Befehlen stehen in [[Menü-Übersicht]]. Die Liste mit allen 155 Bildschirmen und ihren Knöpfen steht
-in [[UI-Inventar]].
+**Klickflächen**
+- y und Höhe jeder Klickfläche sind **Vielfache von 9** (Minecraft rechnet in 9 Einheiten hohen Textzeilen).
+- Klickflächen überlappen sich nicht. Die ganze Karte oder Taste ist die Fläche, nicht nur Text oder Symbol.
+
+**Geht nicht**
+- Hover-Effekte, Scrollen im Menü (lieber Seiten), laufende Animationen, freie Drehung oder Skalierung, Eingabefelder
+  mitten im Bild.
+- Punktgenau ist das Bild nur bei GUI-Größe 3 und 6. Bei GUI 4 und Full HD ist unten ein Teil erst nach Scrollen des
+  Dialogs sichtbar: Wichtiges nach oben.
+
+**Inhalt**
+- Keine Funktion aus dem Steckbrief weglassen. Zahlen, Namen, Listen, Rechte und Hinweise sind dynamisch.
+- Zustände mit entwerfen: leer, voll, eine Seite zu viel (Blättern), sehr lange Namen und Zahlen, gesperrt, mit und ohne
+  Hinweis. Welche es gibt, steht im Steckbrief.
+
+**Lieferung als ZIP**
+| Ordner | Inhalt |
+|---|---|
+| `assets/` | alle Einzelbilder, Namen klein, ohne Umlaute und Leerzeichen |
+| `layouts/<Zustand>.tsv` | Ebenen von hinten nach vorn: `kind key x y w h asset_or_face tint content` |
+| `layouts/<Zustand>-hits.tsv` | Klickflächen: `key x y w h action label` |
+| `refs/<Zustand>.png` | fertiges Gesamtbild je Zustand, 1080 × 864, nur aus den Einzelbildern gebaut |
+| `font/` | nur wenn sich an der Schrift etwas ändert |
+| `Claude.md` | Regeln, die man den Bildern nicht ansieht (Mitte, Abstände, Rundung, Kürzen, Raster je Anzahl) |
+
+Vor dem Abgeben prüfen: Aus `assets` und `layouts` zusammengesetzt ergibt sich exakt das Bild in `refs`.
 
 **Stil**
-Gefüllte Pixel-Art ohne verwaiste Einzelpixel. Farben aus Rampen mit 3 bis 5 Stufen, Lichter wärmer, Schatten kühler.
-Tiefe durch Ebenen, Glühen von innen, Funken und Nieten wie bei den Skyblock-Generator-Grafiken (Lieblingsstil).
-Jede Menü-Familie bekommt eine eigene Farbwelt, damit nicht alles gleich aussieht. **Keine fremden Marken, Logos
-oder Namen.**
+Gefüllte Pixel-Art ohne verwaiste Einzelpixel, Farben aus Rampen, Licht von oben links, Lichter wärmer, Schatten kühler,
+Tiefe durch Ebenen, Glühen von innen. Keine fremden Marken, Logos oder Namen.
+
+## Was Claude in den Steckbrief schreibt
+1. Menü, Befehl, Modus, wer es sehen darf; Bild des heutigen Standes.
+2. Jeder Text und jede Zahl mit echtem Beispiel, kürzestem und längstem Fall, Deutsch und Englisch.
+3. Jeder Knopf mit Wirkung, Zuständen und Tooltip; Listen mit möglicher Anzahl.
+4. Liste der Testzustände, die als `refs` gebraucht werden.
+5. Farbwelt der Familie und was Luca am heutigen Menü stört.
