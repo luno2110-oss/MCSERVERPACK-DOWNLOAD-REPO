@@ -85,7 +85,7 @@ public final class MarketMenu extends GuiMenu {
         Map<Integer, ItemStack> leftover = p.getInventory().addItem(l.item().clone());
         leftover.values().forEach(rest -> plugin.abholbox().add(p.getUniqueId(), rest));
 
-        int taxPercent = plugin.hasPerk("farmpass", l.seller()) ? 0 : plugin.getConfig().getInt("market.tax-percent", 5);
+        int taxPercent = plugin.farmpass(l.seller(), modeOfSold) ? 0 : plugin.getConfig().getInt("market.tax-percent", 5);
         long payout = l.price() - (l.price() / 100 * taxPercent + l.price() % 100 * taxPercent / 100);
         plugin.modes().depositIn(l.seller(), modeOfSold, payout);
 

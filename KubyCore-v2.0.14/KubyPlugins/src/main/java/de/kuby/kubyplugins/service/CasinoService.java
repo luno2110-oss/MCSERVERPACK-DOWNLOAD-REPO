@@ -254,9 +254,10 @@ public final class CasinoService {
         return null;
     }
 
-    /** Steuer in Prozent beim Auszahlen (Farmpass: steuerfrei). */
+    /** Steuer in Prozent beim Auszahlen (Farmpass: in Survival steuerfrei). */
     public int taxPercent(Player p) {
-        return plugin.hasPerk("farmpass", p.getUniqueId()) ? 0 : plugin.getConfig().getInt("casino.cashout-tax-percent", 5);
+        return plugin.farmpass(p.getUniqueId(), plugin.modes().modeOf(p.getUniqueId())) ? 0
+                : plugin.getConfig().getInt("casino.cashout-tax-percent", 5);
     }
 
     /** Steuer in Coins für eine Auszahlung (aufgerundet, ganze Coins). */

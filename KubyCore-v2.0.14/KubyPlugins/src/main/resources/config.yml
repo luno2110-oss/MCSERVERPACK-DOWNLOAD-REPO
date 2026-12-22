@@ -358,7 +358,7 @@ casino:
   # Bedrock-Spieler (Geyser) kommen vorerst nicht ins Casino: viele Casino-Grafiken fehlen dort noch (v2.02)
   bedrock-gesperrt: true
   # 1 Chip = 1 Coin (wie im Referenz-Clip). Alte Stände mit 100 Coins je Chip werden beim Start einmalig umgerechnet.
-  cashout-tax-percent: 5        # Steuer beim Rücktausch Chips -> Coins (Farmpass: keine)
+  cashout-tax-percent: 5        # Steuer beim Rücktausch Chips -> Coins (Farmpass: in Survival keine)
   jackpot-start: 10000
   jackpot-ticker:
     aktiv: true                 # Jackpot-Hologramm zählt sichtbar hoch, blinkt und zeigt „+N Chips“ beim Wachsen
@@ -1068,7 +1068,7 @@ farmpass:
   store-url: "https://store.example.net"   # Link im /farmpass-Menü
   price-text: "9,99 € im Monat, jederzeit kündbar"
   extra-homes: 2
-  market-listings: 15             # Plätze im Markt mit Pass
+  market-listings: 15             # Plätze im Markt mit Pass (alle Vorteile nur in Survival)
   claim-blocks-per-month: 250     # bleiben für immer
   fly-regions: [casino, casino-test]           # Regionen (/kp region), in denen Pass-Spieler fliegen dürfen, dazu Spawn und Grundstücke
   weekly-chest:                   # Wochenkiste: Coins, Tokens und Items (MATERIAL;Anzahl)

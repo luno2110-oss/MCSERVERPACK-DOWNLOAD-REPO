@@ -29,4 +29,5 @@ als Java-Klasse mitliefert (`HomesLayout`): eine Vorlage, die Seiten entstehen a
 - Dabei gefunden (Luca): Mit Rang 30 plus 3 gekauften Plätzen blieb es bei 30. `HomeService.limit` nahm den höheren Wert
   aus Rang und Grundplatz + Bonus. Jetzt `HomeService.total`: Grundplätze oder Rang (der höhere Wert), **dazu
   immer** Voten (+1), /verify (+3), gekaufte Plätze (bis 3), in SMP und Skyblock. Luca: „Ja, auch
-  dazuzählen“. Legend kommt so auf 37. Der Farmpass (+2) zählt nur in Survival (Luca: „nur was für Survival“); `HomesMenu` (ohne Pack) hat dafür 6 Reihen.
+  dazuzählen“. Legend kommt so auf 37. Der Farmpass (+2) zählt nur in Survival (Luca: „nur was für Survival“),
+  ebenso Markt-Steuer, 15 Markt-Angebote und Casino-Steuer: `KubyPlugins.farmpass(id, modus)`; `HomesMenu` (ohne Pack) hat dafür 6 Reihen.

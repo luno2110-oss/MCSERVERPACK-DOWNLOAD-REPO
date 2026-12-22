@@ -165,7 +165,7 @@ public final class MarketListMenu {
     /** Null, wenn noch ein Angebot frei ist, sonst die Meldung (gleiche Grenze wie /markt sell). */
     static String limitError(KubyPlugins plugin, Player p) {
         int max = plugin.getConfig().getInt("market.max-listings", 10);
-        if (plugin.hasPerk("farmpass", p.getUniqueId())) max = Math.max(max, plugin.getConfig().getInt("farmpass.market-listings", 15));
+        if (plugin.farmpass(p.getUniqueId(), plugin.modes().modeOf(p.getUniqueId()))) max = Math.max(max, plugin.getConfig().getInt("farmpass.market-listings", 15));
         long own = plugin.market().inMode(plugin.modes().modeOf(p.getUniqueId())).stream()
                 .filter(l -> l.seller().equals(p.getUniqueId())).count();
         return own >= max ? "Du hast schon " + max + " Angebote. Zieh eins zurück, bevor du ein neues einstellst." : null;

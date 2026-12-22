@@ -464,6 +464,7 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   die ganzen Knöpfe; derselbe Fehler auf der Belohnungs-Seite (Reiter, X) ist im selben Zweig behoben (Commit d5342fde).
   Luca: „Passt, mergen“, am 22.12. nach `main` gemergt (Changelog `2026-12-22a`), noch nicht auf dem Live-Server.
   Details: `KubyVault/UI-Neu/Pilot Hauptmenü.md`.
+- [x] **Farmpass nur in Survival** (22.12., Luca): +2 Homes, 0 % Markt- und Casino-Steuer und 15 Markt-Angebote gelten nicht mehr in SMP und Skyblock
 - [x] **Home-Plätze mit Rang** (22.12., Luca): Kauf, Voten und /verify zählten nicht; jetzt immer oben drauf
   (`HomeService.total`, Selbsttest prüft es).
 - [~] **Menüs mit ChatGPT Astra** (22.12., Luca: „das ist ein stabiler Kreis“): Astra entwirft, Claude schreibt den

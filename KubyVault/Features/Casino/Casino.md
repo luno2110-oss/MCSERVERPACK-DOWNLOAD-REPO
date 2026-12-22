@@ -13,7 +13,7 @@ Zurück: [[🏠 Start]] · Spiele: [[Roulette]] · [[Blackjack]] · [[Slots]] ·
   Test-Casino `casino-test` (Beta).
 - Grundprinzip (Ordnergruppe 1): **keine GUI-Spiele**, sondern physische Tische/Automaten aus Anzeigen (ItemDisplay),
   Dealer-NPCs; Menüs nur zum Setzen (Dialog-Kit).
-- Währung **Chips**, **1 Chip = 1 Coin**, Auszahlsteuer 5 % (`cashout-tax-percent`, Farmpass: keine).
+- Währung **Chips**, **1 Chip = 1 Coin**, Auszahlsteuer 5 % (`cashout-tax-percent`, Farmpass: in Survival keine).
 - **Jackpot**: Start 10.000, 1 % jedes Einsatzes (`jackpot-share: 0.01`), Ziehung Samstag (`draw-day: SATURDAY`,
   `draw-time: "18:00"`) unter allen, die seit der letzten Ziehung gespielt haben. Ticker-Hologramm zählt hoch.
   **18 Uhr gilt** (Entscheidung Luca, 13.12.2026). Nicht verwechseln: Der **Tagespot** (SMP, `dailypot.draw-hour: 19`)

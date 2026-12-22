@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * Casino-Kasse wie im Clip: Truhe "» CASINO-KASSE", oben dein Stand, darunter Chips kaufen (Stapel 100, 1.000,
  * 10.000, alles, eigener Betrag) und auszahlen (einzelne Chips, alle, eigener Betrag). 1 Chip = 1 Coin, beim
- * Auszahlen 5 % Steuer (Farmpass: keine).
+ * Auszahlen 5 % Steuer (Farmpass: in Survival keine).
  */
 public final class KasseMenu extends GuiMenu {
 

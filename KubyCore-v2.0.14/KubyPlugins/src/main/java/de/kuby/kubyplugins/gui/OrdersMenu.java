@@ -90,7 +90,7 @@ public final class OrdersMenu extends GuiMenu {
         } catch (ArithmeticException ex) {
             gross = Long.MAX_VALUE;
         }
-        int pct = plugin.hasPerk("farmpass", p.getUniqueId()) ? 0 : plugin.getConfig().getInt("market.tax-percent", 5);
+        int pct = plugin.farmpass(p.getUniqueId(), orderMode) ? 0 : plugin.getConfig().getInt("market.tax-percent", 5);
         long tax = gross / 100 * pct + gross % 100 * pct / 100;
         plugin.economy().deposit(p.getUniqueId(), gross - tax);
         Sfx.play(plugin, p, Sfx.Kind.COIN);

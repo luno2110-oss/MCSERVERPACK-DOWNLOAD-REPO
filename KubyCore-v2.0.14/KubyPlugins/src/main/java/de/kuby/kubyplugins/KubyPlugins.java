@@ -944,6 +944,11 @@ public final class KubyPlugins extends JavaPlugin {
         return c != null && c.test(id);
     }
 
+    /** Farmpass-Vorteil in diesem Modus: der Pass gilt nur in Survival (Luca 22.12.2026). */
+    public boolean farmpass(java.util.UUID id, String mode) {
+        return de.kuby.kubyplugins.service.ModeService.SURVIVAL.equals(mode) && hasPerk("farmpass", id);
+    }
+
     /** Zeichen vor dem Namen in Chat und Tab (MiniMessage), z. B. das grüne Blatt des Farmpasses. */
     private final java.util.List<java.util.function.Function<java.util.UUID, String>> namePrefixes = new java.util.concurrent.CopyOnWriteArrayList<>();
 
