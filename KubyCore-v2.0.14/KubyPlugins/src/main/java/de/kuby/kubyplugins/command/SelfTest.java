@@ -867,6 +867,28 @@ final class SelfTest {
                     "_WWWWWWWWWWWWWWW", "Skyblock", 999_999_999_999L, 999_999_999L, qs, secs, qs)));
         }
 
+        // UI 2.0 Hauptmenü (SMP): die acht Vergleichszustände des Archivs, dazu 0/1/5/6/12 Einträge, lange Namen,
+        // riesige Beträge (Kurzform mit Tooltip) und Einträge ohne eigenes Bild
+        for (String n : de.kuby.kubyplugins.gui.MenuPanel.TESTS)
+            canvas.accept("Hauptmenü UI2 " + n, () -> de.kuby.kubyplugins.gui.MenuPanel.render(
+                    de.kuby.kubyplugins.gui.MenuPanel.testView(n, null), de.kuby.kubyplugins.gui.MenuPanel.TEST_ART));
+        for (int count : new int[]{0, 1, 5, 6, 12}) {
+            final int nTiles = count;
+            canvas.accept("Hauptmenü UI2 " + count + " Einträge", () -> {
+                var base = de.kuby.kubyplugins.gui.MenuPanel.testView("Alltag", null);
+                List<de.kuby.kubyplugins.gui.MainScreen.Tile> ts = new ArrayList<>();
+                for (int i = 0; i < nTiles; i++)
+                    ts.add(i % 2 == 0 ? base.sections().get(1).tiles().get(i % 10)
+                            : new de.kuby.kubyplugins.gui.MainScreen.Tile("WWWWWWWWWWWWWWWW", "W".repeat(80),
+                            de.kuby.kubyplugins.ui.KitData.Icon.values()[i * 5], NO));
+                var secs = List.of(base.sections().get(0), new de.kuby.kubyplugins.gui.MainScreen.Section("Alltag",
+                        base.sections().get(1).color(), base.sections().get(1).box(), ts), base.sections().get(2));
+                return de.kuby.kubyplugins.gui.MenuPanel.render(new de.kuby.kubyplugins.gui.MainScreen.View(
+                        "_WWWWWWWWWWWWWWW", "SMP", 999_999_999_999_999L, 999_999_999_999L, base.quick(), secs, base.footer(),
+                        null, null, 1, nTiles > 10 ? 1 : 0, null));
+            });
+        }
+
         // Homes: volle Liste mit langen Namen, Kauf-Knopf; leer ohne Platz
         {
             List<de.kuby.kubyplugins.gui.HomesScreen.Home> hs = new ArrayList<>();

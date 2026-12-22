@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""UI 2.0: Bauteile des Hauptmenüs (/menu im SMP, Archiv „Kuby-Menu-Test“, ChatGPT 22.12.2026) ins KubyUI-Pack legen.
+
+Die Grafiken aus tools/assets/ui2/menu/assets/ werden unverändert übernommen (dreifache Dichte, keine Neuberechnung)
+und als Bitmap-Zeichen eingebunden:
+- große Flächen (Rahmen, Reiterleiste, Tasten, Karten, Blätter-Feld, Schließen-Feld) in k/b0..b53 ab U+F500,
+  Teile mit höchstens 256 Bildpunkten Breite je Zeichen (der Rahmen als 6 × 8 Zellen wie die Belohnungs-Seite)
+- Symbole, Titel und Kachel-Bilder in k/h0..h8 ab U+EB00
+Dazu ein durchsichtiges Zeichen von 1 × 9 px (U+F5FF, nur k/b0) als Rand der unsichtbaren Klickreihen: der Client
+wertet Leerzeichen nur innerhalb des Rechtecks aus, das die Bild-Zeichen derselben Zeile aufspannen
+(ActiveTextCollector.findElementUnderCursor). Canvas.auroraHit setzt es links und rechts in jede Reihe; das gilt für
+das Hauptmenü und die Belohnungs-Seite.
+Die Schrift (Texte) kommt von der Belohnungs-Seite (tools/build_aurora.py) und wird nur mitbenutzt.
+
+Der tatsächliche Vorschub jedes Zeichens hängt an der letzten nicht durchsichtigen Spalte (Minecraft:
+(int)(0.5 + Breite · Höhe / Zellhöhe) + 1). Er steht in der erzeugten Java-Datei ui/MenuArt.java, damit der Code die
+Teile genau dorthin legt, wo sie hingehören (auch bei leeren Rändern rechts).
+
+Läuft am Ende von build_headline.main() (nach build_aurora) und einzeln:
+    python3 tools/build_ui2_menu.py resourcepack/KubyUI
+"""
+import json
+import os
+import shutil
+import sys
+
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "tools", "assets", "ui2", "menu", "assets")
+JAVA = os.path.join(ROOT, "KubyCore-v2.0.14", "KubyPlugins", "src", "main", "java", "de", "kuby", "kubyplugins", "ui",
+                    "MenuArt.java")
+TEX = "k/ui2menu"
+BG_BASE, HEAD_BASE = 0xF500, 0xEB00
+B_MAX, H_MAX = 53, 8
+HIT = 0xF5FF  # durchsichtiges Rand-Zeichen der Klickreihen
+
+# Name, Spalten (Teile nebeneinander), Zeilen. Reihenfolge = Codepunkte (nicht umsortieren, sonst ändern sich die Zeichen).
+# Teilung so, dass jedes Teil mit seiner Mitte in genau einer Klickfläche liegt (Reiter, Blättern links/rechts):
+# auch die Bilder tragen den Klick der Fläche, in der ihre Mitte liegt.
+BG = [("rahmen", 6, 8), ("tabs", 6, 1), ("tabs_kurz", 6, 1), ("marke", 2, 1), ("marke_kurz", 1, 1), ("pager", 2, 1),
+      ("taste", 2, 1), ("karte", 1, 1), ("schliessen", 1, 1)]
+HEAD = ["schwerter", "titel_de_0", "titel_de_1", "titel_en_0", "titel_en_1", "gold", "juwelen", "ui_schliessen",
+        "spawn", "wildnis", "homes", "enderchest", "guide", "regeln", "support", "einstellungen", "hinweis", "links",
+        "rechts",
+        # Kachel-Bilder 58 × 47
+        "spawner", "quests", "stats", "duelle", "turnier", "trophaeen", "versicherung", "battlepass", "duo_rtp",
+        "shop", "markt", "wirtschaft", "boerse", "xp_shop", "taeglich", "team", "tagespot", "freunde", "gluecksrad",
+        "spielzeit", "titel", "kits", "kosmetik", "statistik", "cookie_clicker", "erfolge"]
+
+
+def _ink(img, x0, y0, w, h):
+    """Breite bis zur letzten Spalte mit Deckung (wie Minecraft getActualGlyphWidth)."""
+    a = img.getchannel("A")
+    for x in range(w - 1, -1, -1):
+        if a.crop((x0 + x, y0, x0 + x + 1, y0 + h)).getbbox():
+            return x + 1
+    return 0
+
+
+def _sprites():
+    out = []
+    code = BG_BASE
+    for name, cols, rows in BG:
+        out.append(dict(name=name, bg=True, cols=cols, rows=rows, code=code))
+        code += cols * rows
+    if code > HIT:
+        raise SystemExit("zu viele Flächen-Zeichen")
+    code = HEAD_BASE
+    for name in HEAD:
+        out.append(dict(name=name, bg=False, cols=1, rows=1, code=code))
+        code += 1
+    for s in out:
+        img = Image.open(os.path.join(SRC, s["name"] + ".png"))
+        if img.mode != "RGBA":
+            raise SystemExit("%s: Alphakanal fehlt" % s["name"])
+        pw, ph = img.width // s["cols"], img.height // s["rows"]
+        if pw * s["cols"] != img.width or ph * s["rows"] != img.height or pw > 256 or ph > 256:
+            raise SystemExit("%s: Teile passen nicht (%dx%d in %d x %d)" % (s["name"], img.width, img.height, s["cols"], s["rows"]))
+        if pw % 3 or ph % 3:
+            raise SystemExit("%s: nicht dreifache Dichte" % s["name"])
+        s.update(w=img.width // 3, h=img.height // 3, pw=pw // 3, ph=ph // 3)
+        adv, top, bot = [], [], []
+        alpha = img.getchannel("A")
+        for r in range(s["rows"]):
+            for c in range(s["cols"]):
+                ink = _ink(img, c * pw, r * ph, pw, ph)
+                adv.append(int(0.5 + ink * (ph / 3) / ph) + 1)
+                box = alpha.crop((c * pw, r * ph, (c + 1) * pw, (r + 1) * ph)).getbbox()
+                # sichtbare Zeilen in GUI-Pixeln (für die Überdeckungs-Prüfung der Zeilen-Zuordnung)
+                top.append(box[1] // 3 if box else 0)
+                bot.append(-(-box[3] // 3) if box else 0)
+        s.update(adv=adv, top=top, bot=bot)
+    return out
+
+
+def _chars(s):
+    rows = []
+    for r in range(s["rows"]):
+        rows.append("".join(chr(s["code"] + r * s["cols"] + c) for c in range(s["cols"])))
+    return rows
+
+
+def _mine(p):
+    return ("kuby:%s/" % TEX) in p.get("file", "")
+
+
+def _java(sprites):
+    lines = []
+    for s in sprites:
+        arr = lambda v: "new int[]{%s}" % ", ".join(str(a) for a in v)  # noqa: E731
+        lines.append('        put(new Art("%s", %s, 0x%04X, %d, %d, %d, %d, %d, %s, %s, %s));'
+                     % (s["name"], "true" if s["bg"] else "false", s["code"], s["w"], s["h"], s["cols"], s["pw"], s["ph"],
+                        arr(s["adv"]), arr(s["top"]), arr(s["bot"])))
+    return """package de.kuby.kubyplugins.ui;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * Zeichen der UI-2.0-Grafiken des Hauptmenüs (Archiv „Kuby-Menu-Test“). ERZEUGT von tools/build_ui2_menu.py aus
+ * tools/assets/ui2/menu/assets/, nicht von Hand ändern: Codepunkte, Größen in GUI-Pixeln und der tatsächliche Vorschub
+ * je Teil (letzte deckende Spalte) passen genau zu den Schriften im Pack.
+ */
+public final class MenuArt {
+    private MenuArt() {}
+
+    /** Erstes Zeichen des Rahmens (6 × 8 Zellen zu 60 × 36, wie die Fläche der Belohnungs-Seite). */
+    public static final int FRAME = 0x%04X;
+
+    /** Durchsichtiges Zeichen (1 × 9 px, Vorschub 1, nur k/b0): spannt die unsichtbaren Klickreihen auf. */
+    public static final char HIT = 0x%04X;
+
+    /**
+     * Grafik: Fläche (Schrift k/b, verschiebbar bis 53 px) oder Symbol (k/h, bis 8 px); erstes Zeichen; Größe; Teile
+     * nebeneinander (cols) und deren Größe (pw × ph); je Teil (Zeile für Zeile) der Vorschub und die erste und letzte
+     * sichtbare Zeile (top bis bot, ohne durchsichtige Ränder; für die Zeilen-Zuordnung im Canvas).
+     */
+    public record Art(String name, boolean bg, int code, int w, int h, int cols, int pw, int ph, int[] adv, int[] top,
+                      int[] bot) {
+        public int rows() {
+            return h / ph;
+        }
+    }
+
+    private static final Map<String, Art> ART = new LinkedHashMap<>();
+
+    private static void put(Art a) {
+        ART.put(a.name(), a);
+    }
+
+    static {
+%s
+    }
+
+    /** Grafik nach Dateiname (ohne .png), null wenn unbekannt. */
+    public static Art get(String name) {
+        return ART.get(name);
+    }
+
+    public static Map<String, Art> all() {
+        return ART;
+    }
+}
+""" % (BG_BASE, HIT, "\n".join(lines))
+
+
+def apply(pack, write_java=True):
+    sprites = _sprites()
+    tex = os.path.join(pack, "assets/kuby/textures", TEX)
+    os.makedirs(tex, exist_ok=True)
+    for s in sprites:
+        shutil.copyfile(os.path.join(SRC, s["name"] + ".png"), os.path.join(tex, s["name"] + ".png"))
+    Image.new("RGBA", (1, 9), (0, 0, 0, 0)).save(os.path.join(tex, "klick.png"))
+    fdir = os.path.join(pack, "assets/kuby/font/k")
+    fonts = [("b%d" % i, i, True) for i in range(B_MAX + 1)] + [("h%d" % i, i, False) for i in range(H_MAX + 1)]
+    for name, shift, bg in fonts:
+        path = os.path.join(fdir, name + ".json")
+        if not os.path.exists(path):
+            raise SystemExit("fehlt: %s (erst build_kit/build_headline laufen lassen)" % path)
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        keep = [p for p in data["providers"] if not _mine(p)]
+        used = set()
+        for p in keep:
+            for row in p.get("chars", []):
+                used |= set(row)
+            used |= set(p.get("advances", {}))
+        extra = []
+        for s in sprites:
+            if s["bg"] != bg:
+                continue
+            rows = _chars(s)
+            clash = used & set("".join(rows))
+            if clash:
+                raise SystemExit("%s: Zeichen doppelt belegt: %s" % (name, sorted("%04X" % ord(c) for c in clash)[:8]))
+            extra.append({"type": "bitmap", "file": "kuby:%s/%s.png" % (TEX, s["name"]), "height": s["ph"],
+                          "ascent": 7 - shift, "chars": rows})
+        if name == "b0":
+            if chr(HIT) in used:
+                raise SystemExit("b0: Klick-Zeichen doppelt belegt")
+            extra.append({"type": "bitmap", "file": "kuby:%s/klick.png" % TEX, "height": 9, "ascent": 7,
+                          "chars": [chr(HIT)]})
+        data["providers"] = keep + extra
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=True, separators=(",", ":"))
+    if write_java:
+        with open(JAVA, "w", encoding="utf-8", newline="\n") as f:
+            f.write(_java(sprites))
+    print("ok UI 2.0 Hauptmenü:", len(sprites), "Grafiken,", len(fonts), "Schriften")
+
+
+if __name__ == "__main__":
+    apply(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "resourcepack", "KubyUI"))

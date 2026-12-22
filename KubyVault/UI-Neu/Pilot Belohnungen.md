@@ -34,7 +34,7 @@ keine kleinere Auflösung, Spiellogik und Werte bleiben, nur auf einer getrennte
    die Vorschau im Archiv zeigt nur die Fläche.
 6. **Kein Hover, kein Scrollen:** Reiter, X und Tooltips sind unsichtbare Klickflächen über der Grafik.
    Bis 22.12.2026 trafen davon nur 26 % (X) bis 53 % (Reiter), im Wesentlichen um die Schrift herum; behoben auf Zweig
-   `ui2-menu` (Commit d5342fde, durchsichtige Rand-Zeichen, siehe [[Lektionen]]), auf `main` erst mit dessen Merge.
+   `ui2-menu` (Commit d5342fde, durchsichtige Rand-Zeichen, siehe [[Lektionen]]), seit 22.12.2026 auf `main`.
 7. **Packgröße:** +1,7 MB (Pack jetzt rund 27 MB).
 
 ## Stand

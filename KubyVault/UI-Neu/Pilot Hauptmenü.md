@@ -6,7 +6,7 @@ Vorgabe: eigener Testzweig auf dem echten Stand (mit Goldecken und goldenem Scro
 Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, Inhalt dynamisch aus `MainScreen.View`.
 
 ## Wo es liegt
-- Zweig **`ui2-menu`** (noch nicht in `main`). Luca testet auf dem lokalen Testserver, Merge erst nach seinem „passt“.
+- Seit 22.12.2026 in `main` (vorher Zweig `ui2-menu`, von Luca auf dem lokalen Testserver geprüft).
 - Code: `gui/MenuPanel.java` (Aufbau), `ui/MenuArt.java` (erzeugt: Codepunkte, Größen, Vorschub und sichtbare Zeilen
   je Teil), `ui/Canvas.java` (+ `ui2Frame`, `ui2Art`, `auroraHit` mit Höhe), `gui/MainScreen.open` nimmt es im SMP mit
   Pack (andere Modi und ohne Pack wie bisher).
@@ -54,6 +54,8 @@ Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, In
   ganz; bei den Reitern fehlen 1 bis 3 px Randstreifen (Schatten der Nachbarknöpfe).
 - 22.12.2026 (später, Commit d5342fde): Klickreihen mit durchsichtigen Rand-Zeichen, damit gilt der Fix auch für die
   Belohnungs-Seite (Luca: „Ja, auch beheben“). Mit einem Nachbau der Klick-Suche des Clients gerechnet: Karten vorher
-  21-29 %, jetzt 100 %, Reiter und Blättern 98,8-100 %. Selbsttest OK. Wartet auf Lucas Test.
+  21-29 %, jetzt 100 %, Reiter und Blättern 98,8-100 %. Selbsttest OK.
+- 22.12.2026 (abends): Luca hat `/menu` und `/bug` auf dem lokalen Testserver geprüft („Passt, mergen“). Zweig
+  `ui2-menu` nach `main` gemergt, Changelog `2026-12-22a`. Live-Server: noch nicht aufgespielt.
 
 Verwandt: [[Lektionen]] · [[Vorlieben]]

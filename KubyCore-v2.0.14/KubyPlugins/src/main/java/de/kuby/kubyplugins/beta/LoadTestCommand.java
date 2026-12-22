@@ -97,6 +97,16 @@ public final class LoadTestCommand implements CommandExecutor {
                 else if (mp != null && args.length > 2) de.kuby.kubyplugins.ui.UiDialog.showStillFrame(mp, Double.parseDouble(args[2]));
                 if (mp != null) new de.kuby.kubyplugins.gui.MainScreen(plugin).open(mp);
             }
+            case "menu2" -> {
+                // /kubytest menu2 <Spieler> [Zustand]: UI-2.0-Hauptmenü mit den Testdaten des Archivs (Klicks im Server-Log)
+                Player mp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;
+                String state = args.length > 2 ? args[2] : "Alltag";
+                if (!de.kuby.kubyplugins.gui.MenuPanel.TESTS.contains(state)) {
+                    sender.sendMessage("Zustände: " + String.join(", ", de.kuby.kubyplugins.gui.MenuPanel.TESTS));
+                    return true;
+                }
+                if (mp != null) de.kuby.kubyplugins.gui.MenuPanel.showTest(mp, state, -1, 0);
+            }
             case "zeige" -> {
                 // /kubytest zeige <Spieler> <pakete|raenge|kisten|chipshop[:kategorie]|losbude|rubbellos>: Menü für Bilder im echten Client
                 Player zp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;

@@ -34,6 +34,8 @@ import java.util.function.Consumer;
 public final class Canvas {
 
     /** Ebenen: höher liegt oben. */
+    /** Unsichtbare Klick-Leerzeichen der UI 2.0 (vor allem anderen in ihrer Zeile). */
+    public static final int Z_HIT = -2;
     public static final int Z_BOX = 0, Z_BUTTON = 2, Z_FILL = 3, Z_ICON = 4, Z_TEXT = 5, Z_LINE = 6, Z_FX = 9;
 
     private static final int LINE = 9;
@@ -50,6 +52,8 @@ public final class Canvas {
         final int top, bottom;
         int line;
         Region region;
+        /** Ohne eigenen Klick (Rahmen der UI-2.0-Menüs, liegt unter allem). */
+        boolean inert;
         /** Lesbarer Text bei Titel- und Überschrift-Schriften (für die Bedrock-Formulare). */
         String plain;
 
@@ -80,6 +84,7 @@ public final class Canvas {
             Glyph g = new Glyph(kind, x, y + dy, w, h, advance, z, chars, color, bold, minShift, maxShift, top + dy, bottom + dy);
             g.plain = plain;
             g.line = line;
+            g.inert = inert;
             return g;
         }
     }
@@ -147,11 +152,62 @@ public final class Canvas {
 
     /** Two rows of spacing glyphs match the native nine-pixel dialog lines. */
     public void auroraHit(int x,int y,int w,Consumer<Player> click,String tooltip){
-        if(y%LINE!=0||x<0||x+w>width) throw new IllegalArgumentException("Rewards hitbox");
-        for(int top=y;top<y+18;top+=LINE)
-            glyphs.add(new Glyph(Kind.BG,x,top,w,LINE,w,Z_BUTTON,Ui.spaceChars(w),NamedTextColor.WHITE,
+        hitRows(x,y,w,18,Z_BUTTON,click,tooltip);
+    }
+
+    /**
+     * Klickfläche aus unsichtbaren Leerzeichen, eine Reihe je 9-px-Zeile des Dialogs (der Client sucht den Klick in der
+     * Zeile unter dem Mauszeiger). Ebene {@link #Z_HIT}: die Leerzeichen stehen am Anfang ihrer Zeile, vor Rahmen und
+     * Bildern, damit der Client an dieser Stelle zuerst sie findet und nicht ein Bild ohne Klick (UI 2.0 Hauptmenü).
+     */
+    public void auroraHit(int x,int y,int w,int h,Consumer<Player> click,String tooltip){
+        hitRows(x,y,w,h,Z_HIT,click,tooltip);
+    }
+
+    /**
+     * Klickreihen: Leerzeichen zwischen zwei durchsichtigen Bild-Zeichen ({@link MenuArt#HIT}). Der Client (1.21.11,
+     * ActiveTextCollector.findElementUnderCursor) prüft Leerzeichen nur innerhalb des Rechtecks, das die Bild-Zeichen
+     * derselben Zeile aufspannen; ohne die Ränder war nur der Bereich um die Schrift klickbar (Luca, 22.12.2026).
+     */
+    private void hitRows(int x,int y,int w,int h,int z,Consumer<Player> click,String tooltip){
+        if(y%LINE!=0||h%LINE!=0||h<=0||w<2||x<0||x+w>width) throw new IllegalArgumentException("Rewards hitbox");
+        for(int top=y;top<y+h;top+=LINE)
+            glyphs.add(new Glyph(Kind.BG,x,top,w,LINE,w,z,MenuArt.HIT+Ui.spaceChars(w-2)+MenuArt.HIT,NamedTextColor.WHITE,
                 false,0,0,top,top+LINE));
-        action(x,y,w,18,click,tooltip);
+        action(x,y,w,h,click,tooltip);
+    }
+
+    // ---- UI 2.0 Hauptmenü (Archiv „Kuby-Menu-Test“): Grafiken aus MenuArt (tools/build_ui2_menu.py) ----
+    /** Rahmen des Hauptmenüs: 6 × 8 Zellen zu 60 × 36, außen durchsichtige Stufen, wie {@link #auroraSurface()} (ohne Klick). */
+    public void ui2Frame() {
+        if (width!=Aurora.WIDTH) throw new IllegalStateException("Menu width");
+        ui2Art(0,0,"rahmen",-1,false);
+    }
+
+    /**
+     * Grafik an x, y (linke obere Ecke einschließlich durchsichtiger Ränder und Schatten, GUI-Pixel). Große Grafiken
+     * bestehen aus mehreren Zeichen nebeneinander; jedes bekommt seinen tatsächlichen Vorschub aus MenuArt.
+     */
+    public void ui2Art(int x,int y,String name,int z) {
+        ui2Art(x,y,name,z,true);
+    }
+
+    /**
+     * clickable: das Bild bekommt den Klick der Fläche, in der seine Mitte liegt (wie Texte), zusätzlich zu den
+     * Klickreihen aus {@link #auroraHit(int, int, int, int, Consumer, String)}.
+     */
+    public void ui2Art(int x,int y,String name,int z,boolean clickable) {
+        MenuArt.Art a=MenuArt.get(name);
+        if(a==null) throw new IllegalArgumentException("UI 2.0 Grafik fehlt: "+name);
+        if(x<0||y<0||x+a.w()>width||y+a.h()>Aurora.HEIGHT) throw new IllegalArgumentException("UI 2.0 Grafik außerhalb: "+name);
+        for(int r=0;r<a.rows();r++) for(int c=0;c<a.cols();c++) {
+            int i=r*a.cols()+c, gx=x+c*a.pw(), gy=y+r*a.ph();
+            Glyph g=new Glyph(a.bg()?Kind.BG:Kind.HEAD,gx,gy,a.pw(),a.ph(),a.adv()[i],z,
+                String.valueOf((char)(a.code()+i)),NamedTextColor.WHITE,false,0,a.bg()?KitData.B_MAX:8,
+                gy+a.top()[i],gy+Math.max(a.top()[i],a.bot()[i]));
+            g.inert=!clickable;
+            glyphs.add(g);
+        }
     }
 
     public int width() {
@@ -1250,7 +1306,7 @@ public final class Canvas {
         UiClicks.Session session = viewer == null ? null : UiClicks.newSession(viewer);
         for (Region r : regions) tokens.add(session == null || r.onClick() == null ? null : session.register(r.onClick()));
         for (Glyph g : glyphs) {
-            if (g.kind == Kind.FX || (g.kind == Kind.BG && g.z == -1 && g.chars.charAt(0) >= Aurora.TILE
+            if (g.kind == Kind.FX || g.inert || (g.kind == Kind.BG && g.z == -1 && g.chars.charAt(0) >= Aurora.TILE
                     && g.chars.charAt(0) < Aurora.TILE + 48)) continue;
             for (int i = regions.size() - 1; i >= 0; i--) {
                 if (regions.get(i).contains(g)) {

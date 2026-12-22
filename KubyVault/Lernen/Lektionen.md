@@ -183,3 +183,8 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   nur aus Lucas Test geschlossen und falsch, stand aber schon in Vault und Commit. Verhalten des Clients im Release
   `client-sources` (dekompilierte Klassen) nachlesen und den Nachbau zuerst am kaputten Stand prüfen: er muss den
   gemeldeten Fehler zeigen.
+- 22.12.2026 – **Testserver unabhängig von der Claude-Sitzung starten:** Aus einem Sitzungs-Befehl gestartet (auch per
+  `Start-Process`) war er plötzlich weg, ohne Fehler im Log, vermutlich mit der Sitzung beendet. Besser
+  `explorer.exe "<Ordner>\Start.bat"`: dann gehört das Fenster zu Windows, Luca kann dort `stop` eintippen.
+- 22.12.2026 – **Laufende Programme nie mit voller Befehlszeile ausgeben:** die des Minecraft-Clients enthält das
+  Anmelde-Token. Nur Id, Name und Startzeit abfragen oder gezielt nach dem Server-Jar filtern.

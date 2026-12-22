@@ -13,6 +13,21 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-22a"
+    datum: "22.12.2026"
+    titel: "Neues Hauptmenü im SMP"
+    abschnitte:
+      - name: "Hauptmenü"
+        farbe: gold
+        punkte:
+          - "/menu im SMP im neuen Design"
+          - "Reiter: SMP, Alltag und Fortschritt"
+          - "Coins und Juwelen immer im Blick"
+      - name: "Behoben"
+        farbe: gruen
+        punkte:
+          - "/bug, Belohnungen: Reiter und X lassen"
+          - "sich jetzt überall anklicken"
   - id: "2026-12-21t"
     datum: "21.12.2026"
     titel: "Neue Belohnungs-Seite"

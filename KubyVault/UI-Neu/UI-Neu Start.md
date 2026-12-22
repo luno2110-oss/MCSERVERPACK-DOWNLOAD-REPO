@@ -14,7 +14,7 @@ bauen wir keine neuen Menü-Grafiken; danach wird Menü für Menü umgestellt.
 5. [[Anforderungen an das Archiv (für ChatGPT)]]: Kurzfassung zum Weitergeben an ChatGPT, damit alles passt.
 6. [[Archiv-Inhalt]]: was in jedem Archiv steckt und was davon passt.
 7. [[Pilot Belohnungen]]: erstes Menü aus dem Archiv (seit 21.12. in `main`), mit allen technischen Einschränkungen.
-8. [[Pilot Hauptmenü]]: `/menu` im SMP aus dem Archiv „Kuby-Menu-Test“ (22.12., Testzweig `ui2-menu`).
+8. [[Pilot Hauptmenü]]: `/menu` im SMP aus dem Archiv „Kuby-Menu-Test“ (seit 22.12. in `main`).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

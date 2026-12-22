@@ -1,0 +1,19 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+quick.0	10	54	82	27	View.quick[0].click	Spawn
+quick.1	96	54	82	27	View.quick[1].click	Wildnis
+quick.2	182	54	82	27	View.quick[2].click	Homes
+quick.3	268	54	82	27	View.quick[3].click	Enderchest
+tab.0	9	81	114	27	View.go(0,0)	SMP · 9
+tab.1	123	81	114	27	View.go(1,0)	Alltag · 10
+tile.0	43	108	66	63	sections[2].tiles[0].click	Spielzeit
+tile.1	112	108	66	63	sections[2].tiles[1].click	Titel
+tile.2	181	108	66	63	sections[2].tiles[2].click	Kits
+tile.3	250	108	66	63	sections[2].tiles[3].click	Kosmetik
+tile.4	78	180	66	63	sections[2].tiles[4].click	Statistik
+tile.5	147	180	66	63	sections[2].tiles[5].click	Cookie Clicker
+tile.6	216	180	66	63	sections[2].tiles[6].click	Erfolge
+footer.0	10	252	82	27	View.footer[0].click	Guide
+footer.1	96	252	82	27	View.footer[1].click	Regeln
+footer.2	182	252	82	27	View.footer[2].click	Support
+footer.3	268	252	82	27	View.footer[3].click	Einstellungen

@@ -458,11 +458,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [x] **Scrollbalken lila-schwarz** (21.12., Luca „Ja, beheben“): `widget/scroller` hatte 9-Slice-Rand 3 bei 6 px Breite,
   1.21.11 lehnt das ab („no horizontal center slice“) und zeigt die Fehltextur. Ränder jetzt je Seite (2/3/2/5),
   `tools/build_scroller.py` prüft das beim Bauen.
-- [~] **UI 2.0 Hauptmenü SMP** (22.12., Archiv `Kuby-Menu-Test.zip`): auf Zweig `ui2-menu` eingebaut (`gui/MenuPanel.java`,
+- [x] **UI 2.0 Hauptmenü SMP** (22.12., Archiv `Kuby-Menu-Test.zip`): auf Zweig `ui2-menu` eingebaut (`gui/MenuPanel.java`,
   Pack-Teile über `tools/build_ui2_menu.py`), lokal gegen alle 8 Referenzbilder und 157 Klickflächen geprüft. Test im
   Spiel: `/menu` im SMP oder `/kubytest menu2 <Spieler> [Zustand]`. 22.12.: nur die Schrift war klickbar, jetzt
   die ganzen Knöpfe; derselbe Fehler auf der Belohnungs-Seite (Reiter, X) ist im selben Zweig behoben (Commit d5342fde).
-  Wartet auf Lucas Test (`/menu` und `/bug`), dann Merge.
+  Luca: „Passt, mergen“, am 22.12. nach `main` gemergt (Changelog `2026-12-22a`), noch nicht auf dem Live-Server.
   Details: `KubyVault/UI-Neu/Pilot Hauptmenü.md`.
 - [ ] **Neues UI-Archiv einbauen**: sobald es da ist, nach `KubyVault/UI-Neu/Archiv-Import-Plan.md` (Pilot-Menü zuerst,
   alles erst nach Lucas Freigabe ins Pack).
