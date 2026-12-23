@@ -41,6 +41,8 @@ print("ok", OUT)
 import build_sb_pack  # noqa: E402
 
 build_sb_pack.build(OUT, {**neg, **pos})
+import build_hud2  # noqa: E402  Scoreboard in UI 2.0
+build_hud2.build(OUT)
 
 # Dialog-Kit (Schriften kuby:k/...), siehe build_kit.py. Braucht die Vanilla-Schriften (Release "vanilla-assets")
 # im Ordner KUBY_VANILLA; ohne den bleibt das vorhandene Kit unverändert.

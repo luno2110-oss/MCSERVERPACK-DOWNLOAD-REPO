@@ -88,7 +88,7 @@ public final class ScoreboardService {
     public List<String> hudLines(Player p) {
         Counter c = counters.get(p.getUniqueId());
         long shown = (c != null && c.ready) ? c.shown : plugin.economy().balance(p.getUniqueId());
-        return lines(p, plugin.modes().modeOf(p.getUniqueId()), shown, false);
+        return lines(p, plugin.modes().modeOf(p.getUniqueId()), shown, false, false);
     }
 
     public void quit(UUID id) {
@@ -158,9 +158,13 @@ public final class ScoreboardService {
         // Bedrock (Geyser): Text-Fassung, Icons und Modus-Logo als Glyphen aus dem Bedrock-Pack, normale Buchstaben
         boolean bedrock = !textured && plugin.getConfig().getBoolean("bedrock.scoreboard", true)
                 && de.kuby.kubyplugins.bedrock.Bedrock.is(p);
-        List<String> lines = lines(p, mode, shown, textured);
-        String title = textured
-                ? SbUi.title(mode, lines.size())
+        // Neues Aussehen (UI 2.0): KubyHud liest dieselben Zeilen; passt die Zeilenzahl nicht, bleibt das alte
+        boolean hud2 = textured && addon.getConfig().getBoolean("scoreboard.hud2", true);
+        List<String> lines = lines(p, mode, shown, textured, hud2);
+        KubyHud.Board hud = hud2 ? KubyHud.make(mode, lines) : null;
+        if (hud != null) lines = hud.lines();
+        String title = hud != null ? hud.title()
+                : textured ? SbUi.title(mode, lines.size())
                 : bedrock ? bedrockTitle(mode)
                 : ScoreboardText.smallText(addon.getConfig().getString("scoreboard.title." + mode, "<gold><bold>KUBY"));
         int maxPx = textured ? SbUi.W : addon.getConfig().getInt("scoreboard.max-width", 140);
@@ -174,8 +178,8 @@ public final class ScoreboardService {
         for (int i = 0; i < MAX_LINES; i++) {
             String text = "";
             if (i < lines.size()) {
-                text = textured
-                        ? ScoreboardText.fit(lines.get(i), maxPx)
+                text = hud != null ? lines.get(i)
+                        : textured ? ScoreboardText.fit(lines.get(i), maxPx)
                         : bedrock ? bedrockLine(lines.get(i))
                         : ScoreboardText.fit(ScoreboardText.stripIcons(lines.get(i)), maxPx);
             }
@@ -296,11 +300,16 @@ public final class ScoreboardService {
         return ScoreboardText.icon(icon) + "<white>" + SmallCaps.of(label) + ": " + value;
     }
 
-    private List<String> lines(Player p, String mode, long shown, boolean textured) {
+    /**
+     * Zeilen des Modus. {@link KubyHud} ordnet sie nach ihrer Nummer zu: wer hier Zeilen einfügt, umstellt oder entfernt, muss
+     * dort (und in den Bildern) nachziehen. hud: Namen in normaler Schreibweise statt Small Caps.
+     */
+    private List<String> lines(Player p, String mode, long shown, boolean textured, boolean hud) {
+        UnaryOperator<String> sc = hud ? s -> s : SmallCaps::of;
         UUID id = p.getUniqueId();
-        String rank = ScoreboardText.smallText(rank(p));
+        String rank = hud ? rank(p) : ScoreboardText.smallText(rank(p));
         TeamService.Team team = plugin.teams().of(id);
-        String teamName = team == null ? "—" : SmallCaps.of(team.name());
+        String teamName = team == null ? "—" : sc.apply(team.name());
         String money = moneyColor(p) + ScoreboardText.money(shown);
         long jewels = plugin.jewels().balance(id);
         long xp = plugin.stats().get(id).xp;
@@ -340,7 +349,7 @@ public final class ScoreboardService {
                 out.add(ind.apply(row(ScoreboardText.I_LEVEL, "LEVEL", plugin.hasStat("player_level")
                         ? "<gray>" + plugin.statValue("player_level", id) : "<white>—")));
                 String job = plugin.textValue("job", id);
-                out.add(ind.apply(row(ScoreboardText.I_JOB, "JOB", job.isEmpty() ? "<gray>" + SmallCaps.of("KEINER") : "<aqua>" + SmallCaps.of(job))));
+                out.add(ind.apply(row(ScoreboardText.I_JOB, "JOB", job.isEmpty() ? "<gray>" + SmallCaps.of("KEINER") : "<aqua>" + sc.apply(job))));
                 out.add("");
                 out.add(ind.apply(row(ScoreboardText.I_COIN, "COINS", money)));
                 out.add(ind.apply(row(ScoreboardText.I_GEM, "JUWELEN", "<light_purple>" + ScoreboardText.number(jewels))));
@@ -371,9 +380,9 @@ public final class ScoreboardService {
                 long slots = plugin.hasStat("generator_slots") ? plugin.statValue("generator_slots", id) : 0;
                 String boost = plugin.textValue("sb_boost", id);
                 out.add(ind.apply(row(ScoreboardText.I_GENERATOR, "GENERATOREN", "<white>" + gens + "<gray>/" + slots
-                        + (boost.isEmpty() ? "" : " <gold>⚡" + SmallCaps.of(boost)))));
+                        + (boost.isEmpty() ? "" : " <gold>⚡" + sc.apply(boost)))));
                 String ob = plugin.textValue("sb_oneblock", id);
-                out.add(ind.apply(row(ScoreboardText.I_ONEBLOCK, "ONE-BLOCK", ob.isEmpty() ? "<gray>—" : "<green>" + SmallCaps.of(ob))));
+                out.add(ind.apply(row(ScoreboardText.I_ONEBLOCK, "ONE-BLOCK", ob.isEmpty() ? "<gray>—" : "<green>" + sc.apply(ob))));
                 out.add(ind.apply(row(ScoreboardText.I_CLOCK, "KEYALL IN", keyall)));
                 out.add("");
                 int w = addon.getConfig().getInt("scoreboard.max-width", 140);
