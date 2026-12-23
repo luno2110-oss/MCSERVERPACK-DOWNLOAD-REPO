@@ -24,7 +24,7 @@ stehen.
   /trade, /investments, /juwelen, /juwelenshop, /xpshop, /keys, /coinflip, /dailypot, /daily.
 - **Sozial**: /team, /tc, /friend(s), /stats, /ranking, /erfolge, /tags, /cosmetics, /playtime, /vote, /quizvote, /meta.
 - **Casino**: /casino, /roulette, /poker, /cashout, /music, /gluecksrad, /techno.
-- **SMP (KubySMP)**: /bounty, /bounties, /rank, /duell, /turnier, /versichern, /rtpqueue, /battlepass, /kristaltrade.
+- **SMP (KubySMP)**: /bounty, /bounties, /rank, /duell, /turnier, /versichern, /rtpqueue, /battlepass, /kristaltrade, /bank (eigene SMP-Bank, 23.12.).
 - **Survival (KubySurvival)**: /angeln, /claim, /job, /quest, /sidequests, /farmwelt, /sw, /chestshop, /pet, /farmpass,
   /werkbank, /endertruhe, /level, /tokens, /tokenshop, /backpack, /bauwelt, /tutorial, /marry, /bank, /heads, /grab,
   /sit, /lay, /moebel, /totenkiste.

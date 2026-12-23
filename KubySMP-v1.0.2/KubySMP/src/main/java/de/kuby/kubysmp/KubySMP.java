@@ -46,6 +46,7 @@ public final class KubySMP extends JavaPlugin {
     private de.kuby.kubysmp.waffen.WaffenListener waffenListener;
     private de.kuby.kubysmp.boss.BossArena bossArena;
     private de.kuby.kubysmp.boss.Stalker stalker;
+    private de.kuby.kubysmp.bank.BankService bank;
 
     public static KubySMP get() { return instance; }
 
@@ -184,6 +185,7 @@ public final class KubySMP extends JavaPlugin {
         core.registerTrophyRanking(p -> new de.kuby.kubysmp.gui.SmpScreens(core).ranking(p));
         core.registerMainEntry(de.kuby.kubyplugins.service.ModeService.SMP, new KubyPlugins.MainEntry(Material.SHIELD, "Versicherung", "Raid-Versicherung für Kisten",
                 p -> new de.kuby.kubysmp.gui.SmpScreens(core).insurance(p)));
+        bank();
         core.registerAdminButton(new KubyPlugins.AdminButton(19, Material.IRON_SWORD, "Kampf", "Kopfgelder und laufende Duelle",
                 p -> new de.kuby.kubysmp.gui.SmpAdminScreens(core).combat(p)));
         core.registerAdminButton(new KubyPlugins.AdminButton(21, Material.TOTEM_OF_UNDYING, "Turnier", "Turnier steuern",
@@ -199,6 +201,23 @@ public final class KubySMP extends JavaPlugin {
         getLogger().info("KubySMP aktiv.");
     }
 
+    /** Gemeinsame Bankkonten nur im SMP (Luca 23.12.2026), unabhängig von der Bank in Survival. */
+    private void bank() {
+        bank = new de.kuby.kubysmp.bank.BankService(core, this);
+        de.kuby.kubysmp.bank.BankMenus menus = new de.kuby.kubysmp.bank.BankMenus(core, bank);
+        de.kuby.kubysmp.bank.BankCommand cmd = new de.kuby.kubysmp.bank.BankCommand(core, bank, menus);
+        command("smpbank", cmd);
+        // /bank gehört KubySurvival: erst wenn alle Plugins laufen, im SMP hierher leiten
+        getServer().getScheduler().runTask(this, cmd::share);
+        de.kuby.kubysmp.bank.BankNpc npc = new de.kuby.kubysmp.bank.BankNpc(this, menus);
+        getServer().getPluginManager().registerEvents(npc, this);
+        core.registerKpSub("smpbank", npc::admin);
+        core.registerSaver(bank::save);
+        de.kuby.kubysmp.bank.BankSelfTest.register(core, bank);
+        core.registerMainEntry(de.kuby.kubyplugins.service.ModeService.SMP, new KubyPlugins.MainEntry(Material.GOLD_INGOT, "Bank", "Gemeinsame Konten mit Freunden",
+                menus::open));
+    }
+
     private void command(String name, org.bukkit.command.CommandExecutor exec) {
         PluginCommand cmd = getCommand(name);
         if (cmd != null) cmd.setExecutor(exec);
@@ -212,6 +231,7 @@ public final class KubySMP extends JavaPlugin {
         if (stalker != null) stalker.shutdown();
         if (bossArena != null) bossArena.shutdown();
         if (bounties != null) bounties.save();
+        if (bank != null) bank.save();
         if (insurance != null) insurance.save();
         if (skills != null) {
             skills.save();

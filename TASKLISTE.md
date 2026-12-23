@@ -470,6 +470,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [~] **Menüs mit ChatGPT Astra** (22.12., Luca: „das ist ein stabiler Kreis“): Astra entwirft, Claude schreibt den
   Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP, Homes (22.12.). Nächstes Menü nennt Luca.
   Ablauf: `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
+- [~] **Bankkonten im SMP** (23.12., Luca: „für SMP noch ein Bankkonto system ohne Heirat“): `/bank` im SMP mit Übersicht,
+  Einzahlen, Abheben, Mitgliedern, Einladen, Umbenennen, Austreten, Auflösen und Verlauf; 2 Konten je Spieler, 5 Leute je
+  Konto (`smp-bank` in config.yml), Bankier mit `/kp smpbank bankier`. Zweig `ui2-smp-bank`, wartet auf Lucas Test und „passt“
 - [x] **/rank statt /trophaeen** (23.12., Luca): öffnet „Mein Rang“; alte config.yml werden beim Start angepasst
 - [x] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
   Reitern Mein Rang, Belohnungen und Rangliste, Lichtschimmer über dem Wappen, `/ranking` öffnet die Rangliste. Zweig

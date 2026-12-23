@@ -36,6 +36,23 @@ Zurück: [[Welten und Modi]]
 
 Verwandt: [[Battlepass und Skypass]] · [[Shops und Währungen]]
 
+## Bankkonten (23.12.2026)
+Luca: „für SMP noch ein Bankkonto system ohne Heirat“. Zweig `ui2-smp-bank`, wartet auf Lucas Test.
+
+- `/bank` und `/konto` öffnen im SMP die SMP-Bank, im Survival wie bisher das Ehe- und Freundeskonto. Eigene Datei
+  `plugins/KubySMP/smp-bank.yml`, eigenes Geld (nur SMP), kein Bonus für Verheiratete, kein Farmpass-Bonus.
+- Werte (`smp-bank` in `config.yml`): 2 Konten je Spieler, 5 Leute je Konto, Einladung gilt 24 Stunden.
+- Rechte: Alle Mitglieder zahlen ein und heben ab. Einladen, Entfernen, Umbenennen und Auflösen darf nur der Besitzer.
+- Austritt: Das Geld bleibt auf dem Konto. Geht der Besitzer, übernimmt das älteste Mitglied. Wer allein ist, löst auf.
+- Auflösen: gleiche Anteile, der Rest geht an den Besitzer. Wer nicht da ist, bekommt es beim nächsten Besuch im SMP.
+- Gesperrt im Duell, im Kampf, beim Handeln und in der Boss-Arena. Beim Tod schützt das Konto nichts, weil man im SMP
+  dabei kein Geld verliert.
+- Code: `kubysmp/bank/`. `BankLedger` ist das Kontobuch ohne Bukkit, `BankCheck` prüft es (auch einzeln startbar),
+  `BankService` verbindet es mit dem Server, `BankPanel` zeichnet, `BankMenus` reagiert auf Klicks.
+- Buchung in drei gespeicherten Schritten: vormerken, Geldbeutel ändern, abschließen. Nach einem Absturz entscheidet eine
+  Buchungsnummer in den Spielerdaten, ob die Buchung zählt. Ist die Datei kaputt, sperrt sich die Bank und lässt sie liegen.
+- Bankier: `/kp smpbank bankier` und `/kp smpbank entfernen`. Die Kachel im Hauptmenü nutzt noch das Münzbild.
+
 ## XP-Quellen erhöht (19.12.2026)
 Tester: XP zu schwer. `xp-sources` etwa x3 (Diamant 40, Eisen 6, Zombie 4, Enderman 12 …), fehlende Quellen ergänzt
 (Deepslate-Erze, Kupfer, Spinnen, Plünderer, Warden …), dazu 10 XP pro aktiver Minute (`xp-sources.per-minute`, gilt

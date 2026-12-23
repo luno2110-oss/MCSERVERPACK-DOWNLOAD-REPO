@@ -1296,6 +1296,14 @@ trading:
   # Short: der Betrag ist die Sicherheit; Gewinn, wenn der Kurs fällt. Bei 90 % Verlust der Sicherheit wird der Short
   # automatisch geschlossen (Liquidation). Long und Short im selben Wert gleichzeitig geht nicht.
 
+# Bank im SMP: gemeinsame Konten, nur SMP-Geld, ohne Heiraten. Die Bank in Survival steht unter "bank".
+smp-bank:
+  konten-pro-spieler: 2        # in so vielen Konten kann man sein (eigene und fremde zusammen)
+  leute-pro-konto: 5           # mit Besitzer
+  max-guthaben: 1000000000000  # so viel passt auf ein Konto
+  einladung-stunden: 24        # danach verfällt eine Einladung
+  pause-ms: 1000               # Pause zwischen zwei Buchungen einer Person (gegen Doppelklicks)
+
 # Befehle nur in bestimmten Modi (smp, survival, skyblock, hub); in anderen Modi kommt eine Meldung. Admins dürfen überall.
 modus-befehle:
   # SMP
@@ -1308,6 +1316,7 @@ modus-befehle:
   duel: [smp]
   turnier: [smp]
   versichern: [smp]
+  smpbank: [smp]
   ranking: [smp]
   spawner: [smp]
   spawners: [smp]
@@ -1342,8 +1351,8 @@ modus-befehle:
   marry: [survival]
   heiraten: [survival]
   ehe: [survival]
-  bank: [survival]
-  konto: [survival]
+  bank: [smp, survival]        # je Modus eine eigene Bank
+  konto: [smp, survival]
   heads: [survival]
   koepfe: [survival]
   kopf: [survival]

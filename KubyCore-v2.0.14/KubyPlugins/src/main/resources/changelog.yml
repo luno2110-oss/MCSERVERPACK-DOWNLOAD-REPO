@@ -13,6 +13,23 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-23e"
+    datum: "23.12.2026"
+    titel: "Bankkonten im SMP"
+    abschnitte:
+      - name: "Bank"
+        farbe: gold
+        punkte:
+          - "/bank: gemeinsame Konten mit Freunden, auch im SMP"
+          - "Bis zu 2 Konten, je Konto bis zu 5 Leute"
+          - "Alle Mitglieder zahlen ein und heben ab"
+          - "Der Verlauf zeigt, wer wie viel gebucht hat"
+      - name: "Bank einrichten"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/kp smpbank bankier stellt den Bankier auf"
+          - "Werte in config.yml unter smp-bank"
   - id: "2026-12-23d"
     datum: "23.12.2026"
     titel: "PvP-Menüs neu"

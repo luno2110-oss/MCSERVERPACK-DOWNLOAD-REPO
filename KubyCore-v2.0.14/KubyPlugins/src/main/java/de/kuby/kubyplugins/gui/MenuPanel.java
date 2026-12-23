@@ -51,6 +51,7 @@ public final class MenuPanel {
             case "Shop" -> "shop";
             case "Markt" -> "markt";
             case "Wirtschaft" -> "wirtschaft";
+            case "Bank" -> "wirtschaft";   // bis es ein eigenes Bild gibt
             case "Börse" -> "boerse";
             case "XP-Shop" -> "xp_shop";
             case "Täglich" -> "taeglich";
