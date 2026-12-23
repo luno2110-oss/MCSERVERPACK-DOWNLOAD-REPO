@@ -4,6 +4,9 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 23.12.2026 – **Was der Client meldet, im Client-Code nachsehen, nicht raten:** Shift + ESC schien unmöglich, weil Fenster
+  keine Tasten melden. Im Client 1.21.11 steht aber, dass er nach dem Schließen alle Tasten neu einliest. So geht es ohne Mod.
+- 23.12.2026 – Bei `DialogType.notice` ist der einzige Knopf auch die ESC-Taste: „Anfrage senden“ wurde mit ESC abgeschickt.
 - 21.12.2026 – Absturz (StackOverflow) durch Quests: `data()` zahlte beim Tages-/Wochenwechsel Reste aus, `pay()` rief wieder `data()` auf, bevor der neue Tag gesetzt war. Regel: Zustands-Marker (Tag/Woche) **vor** Nebenwirkungen setzen, die denselben Zustand wieder lesen.
 - 19.12.2026 – Autoclicker-Erkennung **mit dem 20-Hz-Raster simulieren**, sonst täuscht der Test: die alte Regel
   (Streuung einzelner Abstände unter 5 %) bestand den SELFTEST, griff im Spiel aber kaum, weil das Raster jede

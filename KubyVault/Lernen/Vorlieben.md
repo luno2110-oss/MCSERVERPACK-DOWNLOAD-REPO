@@ -3,6 +3,7 @@ Zurück: [[🏠 Start]]
 
 Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffällt** (auch aus Korrekturen).
 
+- Menü-Bedienung überall gleich: ESC eine Seite zurück, Shift + ESC ganz zu (23.12.2026).
 - Hasst Unfertiges: lieber etwas abschalten als halb fertig zeigen; auch rein technische Fenster sollen poliert sein.
 - Qualität vor Tempo, aber vor der Beta: Stabilität zuerst.
 - Liebt den Stil der Skyblock-Generator-Grafiken; Menüs sollen nicht alle gleich aussehen – variieren.

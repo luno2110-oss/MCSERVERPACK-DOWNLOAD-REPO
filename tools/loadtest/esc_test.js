@@ -16,12 +16,12 @@ const check = (ok, what) => { if (!ok) errors++; console.log('ESC-TEST ' + (ok ?
 // ---------- Dialoge lesen ----------
 const plain = (t) => t == null ? '' : typeof t === 'string' ? t : Array.isArray(t) ? t.map(plain).join('')
   : (t.text || '') + (t.extra ? plain(t.extra) : '');
-function unwrap(d) {
-  let x = d.dialog !== undefined ? d.dialog : d;
-  for (const k of ['data', 'value']) if (x && x[k] && !x.type?.includes?.(':') && x[k].type) x = x[k];
-  try { return nbt.simplify(x); } catch (e) { return x; }
-}
-c.on('show_dialog', (packet) => { dialog = unwrap(packet); shows++; });
+c.on('show_dialog', (packet) => {
+  const raw = packet.dialog && packet.dialog.data ? packet.dialog.data : packet.dialog;
+  dialog = nbt.simplify(raw);
+  dialog.raw = raw.value;
+  shows++;
+});
 c.on('clear_dialog', () => { clears++; dialog = null; });
 const title = () => dialog ? plain(dialog.title).trim() : '-';
 
@@ -40,26 +40,31 @@ function regions(d) {
   walk(d.body);
   return out;
 }
-const send = (id, value) => c.write('custom_click_action', { id, nbt: value });
-const region = (r) => send('kuby:ui', { type: 'string', name: '', value: r.token });
+// Paket selbst schreiben: der NBT-Teil steht mit seiner Länge davor, das kennt die Bibliothek (noch) nicht
+function varint(n) { const b = []; do { let x = n & 127; n >>>= 7; if (n) x |= 128; b.push(x); } while (n); return Buffer.from(b); }
+function packetId(name) {
+  const t = require('minecraft-data')(bot.version).protocol.play.toServer.types.packet[1][0].type[1].mappings;
+  return +Object.entries(t).find(([, v]) => v === name)[0];
+}
+function send(id, value) {
+  const data = nbt.protos.big.createPacketBuffer('anonymousNbt', value);
+  const key = Buffer.from(id, 'utf8');
+  c.writeRaw(Buffer.concat([varint(packetId('custom_click_action')), varint(key.length), key, varint(data.length), data]));
+}
+const region = (r) => send('kuby:ui', { type: 'string', value: r.token });
 
 /** Was ESC im Client auslöst: Bestätigung = Nein, eine Meldung = ihr Knopf, sonst der Knopf unten; null = nichts. */
 function escAction(d) {
   const t = String(d.type).replace('minecraft:', '');
-  const b = t === 'confirmation' ? d.no : t === 'notice' ? d.action : d.exit_action;
-  return b ? b.action : null;
-}
-function toNbt(o) {
-  if (typeof o === 'number') return { type: 'int', value: o };
-  if (typeof o === 'string') return { type: 'string', value: o };
-  if (Array.isArray(o)) return { type: 'intArray', value: o };
-  return { type: 'compound', value: Object.fromEntries(Object.entries(o).map(([k, v]) => [k, toNbt(v)])) };
+  const key = t === 'confirmation' ? 'no' : t === 'notice' ? 'action' : 'exit_action';
+  if (!d[key] || !d[key].action) return null;
+  return { id: d[key].action.id, additions: d.raw[key].value.action.value.additions || { type: 'compound', value: {} } };
 }
 const shift = (on) => c.write('player_input', { inputs: { forward: false, backward: false, left: false, right: false, jump: false, shift: on, sprint: false } });
 function esc(withShift, delay = 50) {
   const a = dialog && escAction(dialog);
   dialog = null;
-  if (a) send(a.id, { name: '', ...toNbt(a.additions || {}) });
+  if (a) send(a.id, a.additions);
   if (withShift) { setTimeout(() => shift(true), delay); setTimeout(() => shift(false), delay + 400); }
 }
 async function command(cmd) {
@@ -111,6 +116,22 @@ async function dialogs() {
   esc(false);
   await sleep(1000);
   check(!dialog, 'ESC im Hauptmenü schließt');
+  // hohe Fenster ohne Knopf unten: der Server merkt das Schließen daran, dass sich der Spieler wieder umsieht
+  for (const withShift of [false, true]) {
+    const d = await command('/hilfe heiraten');
+    if (!d) { check(false, '/hilfe heiraten öffnet sich nicht'); break; }
+    const name = title() + regions(d).length;
+    if (escAction(d)) console.log('ESC-TEST Info /hilfe heiraten hat doch einen Knopf unten');
+    const n = shows;
+    await sleep(700);
+    check(shows === n && dialog, 'hohes Fenster bleibt offen, solange nichts passiert');
+    esc(withShift);
+    await sleep(120);
+    await bot.look(bot.entity.yaw + 1, 0, true);
+    await sleep(1200);
+    check(withShift ? !dialog : dialog && title() + regions(dialog).length !== name,
+      'hohes Fenster: ' + (withShift ? 'Shift + ESC schließt ganz' : 'ESC und umsehen führt zu „' + title() + '“'));
+  }
   // Fenster mit Eingabefeldern: ESC darf nie den Hauptknopf auslösen
   for (const cmd of ['/bug', '/friends', '/support', '/feedback', '/hilfe', '/settings', '/casino hilfe']) {
     const d = await command(cmd);
@@ -126,7 +147,7 @@ async function dialogs() {
 
 async function menus() {
   const winTitle = () => bot.currentWindow ? plain(nbtText(bot.currentWindow.title)) : '-';
-  await command('/admin');
+  await command('/admin truhe');
   if (!bot.currentWindow) { check(false, 'Admin-Panel öffnet sich nicht'); return; }
   const top = winTitle();
   const enter = async () => {
@@ -147,7 +168,7 @@ async function menus() {
   close(true);
   await sleep(1200);
   check(!bot.currentWindow, 'Truhen-Menü: Shift + ESC schließt ganz');
-  await command('/admin');
+  await command('/admin truhe');
   close(false);
   await sleep(900);
   check(!bot.currentWindow, 'Truhen-Menü: ESC auf der ersten Seite schließt');
@@ -160,8 +181,8 @@ function nbtText(t) {
 async function chest(kind) {
   const p = bot.entity.position.floored().offset(1, 0, 1);
   const items = [[3, 'stone', 40], [9, 'bread', 5], [14, 'stone', 40], [20, 'diamond', 3], [26, 'bread', 4]]
-    .map(([s, id, n]) => '{Slot:' + s + 'b,id:"minecraft:' + id + '",count:' + n + '}').join(',');
-  bot.chat('/minecraft:setblock ' + p.x + ' ' + p.y + ' ' + p.z + ' minecraft:' + kind + '{Items:[' + items + ']}');
+    .map(([s, id, n]) => '{Slot:' + s + 'b,id:' + id + ',count:' + n + '}').join(',');
+  bot.chat('/setblock ' + p.x + ' ' + p.y + ' ' + p.z + ' ' + kind + '{Items:[' + items + ']}');
   await sleep(800);
   let w = null;
   try { w = await bot.openContainer(bot.blockAt(p)); } catch (e) { check(false, kind + ': öffnet sich nicht (' + e.message + ')'); return; }
@@ -179,7 +200,7 @@ async function chest(kind) {
     && [...s.slice(0, 4)].sort().join(' ') === 'breadx9 diamondx3 stonex16 stonex64', kind + ': sortiert zu ' + list());
   bot.closeWindow(w);
   await sleep(400);
-  bot.chat('/minecraft:setblock ' + p.x + ' ' + p.y + ' ' + p.z + ' minecraft:air');
+  bot.chat('/setblock ' + p.x + ' ' + p.y + ' ' + p.z + ' air');
 }
 
 bot.once('spawn', async () => {

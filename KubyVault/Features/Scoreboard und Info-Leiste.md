@@ -10,6 +10,9 @@ Zurück: [[🏠 Start]]
 - **Geld-Zählanimation** (grün/rot, Ton, Abschlusston), auch in der Actionbar. Moduswechsel ohne Zählen.
 - Große Beträge „Mio$“/„Mrd$“.
 
+- **Neues Aussehen (UI 2.0, 23.12.2026)** für Java mit Pack aus dem Archiv von Astra: [[Pilot Scoreboard]] (Zweig
+  `ui2-scoreboard`). Das alte bleibt für `scoreboard.hud2: false`; Bedrock und Spieler ohne Pack sehen weiter Text.
+
 ## Info-Leiste (oben, Platz der Bossbar)
 - `/bossbar` (auch `/infoleiste`): Elemente Geld, Job, Ort, Uhrzeit, verfolgte Quest; Designs **Wald, Kristall,
   Krone, Frost**; Skyblock 4 eigene Rahmen (Insel, Wolke, Nether, End). Survival-Leiste mit Holz und Blättern.

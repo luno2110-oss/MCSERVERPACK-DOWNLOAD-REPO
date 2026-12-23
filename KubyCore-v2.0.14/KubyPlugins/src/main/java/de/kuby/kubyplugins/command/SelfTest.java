@@ -81,8 +81,6 @@ final class SelfTest {
                 // Messung mit Mindesthöhe 330 wie die meisten Familien: die Auffüllung darf nie selbst zum Scrollen führen
                 int bh = UiDialog.bodyHeight(cv, 330);
                 int room = UiDialog.room(UiDialog.escBack(cv));
-                if (!UiDialog.escBack(cv)) plugin.getLogger().info("[ESC] " + name + ": " + UiDialog.bodyHeight(cv)
-                        + " px, kein Platz für den Zurück-Knopf unten, ESC schließt ganz");
                 scroll[1]++;
                 if (bh > room) {
                     scroll[0]++;

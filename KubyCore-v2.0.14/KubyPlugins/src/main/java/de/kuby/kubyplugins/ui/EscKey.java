@@ -48,6 +48,51 @@ public final class EscKey implements Listener {
     /** Spieler, deren Dialog-Knopf gerade ausgewertet wird. */
     private static final Set<UUID> BUTTON = ConcurrentHashMap.newKeySet();
 
+    // ---------- Fenster ohne Knopf unten ----------
+    // Etwa 20 Fenster sind so hoch, dass unten kein Knopf mehr passt, ohne dass sie scrollen. Dort meldet Minecraft ESC gar
+    // nicht. Solange ein Fenster offen ist, kann der Spieler sich aber nicht umsehen und keine Tasten drücken: die erste
+    // solche Meldung heißt, dass er es geschlossen hat.
+
+    private record Watch(long generation, long since, Consumer<Player> step) {
+    }
+
+    private static final Map<UUID, Watch> WATCH = new ConcurrentHashMap<>();
+
+    static void watch(Player p, Consumer<Player> step) {
+        WATCH.put(p.getUniqueId(), new Watch(UiDialog.generation(p), System.currentTimeMillis(), step));
+    }
+
+    /** Der Spieler bewegt sich wieder. shift = mit gedrückter Shift-Taste: dann bleibt alles zu. */
+    private static void moved(Player p, boolean shift) {
+        Watch w = WATCH.get(p.getUniqueId());
+        if (w == null) return;
+        if (w.generation != UiDialog.generation(p)) {      // inzwischen ein anderes Fenster oder geschlossen
+            WATCH.remove(p.getUniqueId());
+            return;
+        }
+        // Meldungen, die beim Öffnen noch unterwegs waren; im Fahrzeug dreht sich der Blick von selbst
+        if (System.currentTimeMillis() - w.since < 300 + p.getPing() || p.isInsideVehicle()) return;
+        WATCH.remove(p.getUniqueId());
+        if (shift) shut(p);
+        else back(p, w.step);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onLook(org.bukkit.event.player.PlayerMoveEvent e) {
+        if (WATCH.isEmpty() || e instanceof org.bukkit.event.player.PlayerTeleportEvent) return;
+        if (e.getFrom().getYaw() != e.getTo().getYaw() || e.getFrom().getPitch() != e.getTo().getPitch()) moved(e.getPlayer(), false);
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onTeleport(org.bukkit.event.player.PlayerTeleportEvent e) {
+        WATCH.remove(e.getPlayer().getUniqueId());
+    }
+
+    @EventHandler
+    public void onDeath(org.bukkit.event.entity.PlayerDeathEvent e) {
+        WATCH.remove(e.getEntity().getUniqueId());
+    }
+
     /** Ein Knopf unter einem Dialog wurde gemeldet: angeklickt oder mit ESC ausgelöst, das ist nicht zu unterscheiden. */
     static void button(Player p) {
         mark(p);
@@ -102,7 +147,9 @@ public final class EscKey implements Listener {
 
     @EventHandler
     public void onInput(PlayerInputEvent e) {
-        if (!e.getInput().isSneak()) return;
+        org.bukkit.Input in = e.getInput();
+        if (in.isSneak() || in.isForward() || in.isBackward() || in.isLeft() || in.isRight() || in.isJump()) moved(e.getPlayer(), in.isSneak());
+        if (!in.isSneak()) return;
         Long t = CLOSED.get(e.getPlayer().getUniqueId());
         if (t != null && System.nanoTime() - t < LATE_MS * 1_000_000L) shut(e.getPlayer());
     }
@@ -143,5 +190,6 @@ public final class EscKey implements Listener {
     public void onQuit(PlayerQuitEvent e) {
         CLOSED.remove(e.getPlayer().getUniqueId());
         BUTTON.remove(e.getPlayer().getUniqueId());
+        WATCH.remove(e.getPlayer().getUniqueId());
     }
 }

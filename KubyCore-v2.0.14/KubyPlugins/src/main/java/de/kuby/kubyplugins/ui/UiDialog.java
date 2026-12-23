@@ -111,6 +111,7 @@ public final class UiDialog {
 
     private static void present(Player p, Dialog dialog, Canvas src) {
         boolean fresh = src != null && menuSound(p, src);
+        if (src != null && src.hasBack() && !BACK.containsKey(dialog)) EscKey.watch(p, ownBack(src));
         Double still = STILL.remove(p.getUniqueId());
         if (still != null && src != null) {
             Integer lines = LINES.get(dialog);
@@ -362,12 +363,8 @@ public final class UiDialog {
         if (canvas.hasBack()) {
             // Fenster mit eigenem Zurück-Knopf (Luca 19.12.2026: „mit ESC zurück gehen“): ESC löst im Client nur den Knopf
             // unten aus, darum dort derselbe Klick wie oben
-            java.util.function.Consumer<Player> click = canvas.backClick();
-            if (!escBack(canvas)) return null;
-            step = click == null ? q -> goBack(q, title) : q -> {
-                drop(q, title);
-                click.accept(q);
-            };
+            if (!escBack(canvas)) return null;       // ohne Knopf merkt es EscKey.watch
+            step = ownBack(canvas);
         } else {
             previous = hasPrevious(p, title);
             step = q -> goBack(q, title);
@@ -378,6 +375,16 @@ public final class UiDialog {
                     if (onExit != null) onExit.accept(pl);
                     EscKey.back(pl, step);
                 }, net.kyori.adventure.text.event.ClickCallback.Options.builder().uses(1).lifetime(java.time.Duration.ofMinutes(30)).build()));
+    }
+
+    /** Der eigene Zurück-Knopf des Fensters als Aktion; die Seite selbst verlässt den Verlauf. */
+    private static java.util.function.Consumer<Player> ownBack(Canvas canvas) {
+        java.util.function.Consumer<Player> click = canvas.backClick();
+        String title = title(canvas);
+        return click == null ? q -> goBack(q, title) : q -> {
+            drop(q, title);
+            click.accept(q);
+        };
     }
 
     /** Unten ein Zurück-Knopf? Nur Fenster mit eigenem Zurück-Knopf, die dann scrollen müssten, bekommen keinen. */

@@ -468,13 +468,18 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [x] **Home-Plätze mit Rang** (22.12., Luca): Kauf, Voten und /verify zählten nicht; jetzt immer oben drauf
   (`HomeService.total`, Selbsttest prüft es).
 - [~] **Menüs mit ChatGPT Astra** (22.12., Luca: „das ist ein stabiler Kreis“): Astra entwirft, Claude schreibt den
-  Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP, Homes
+  Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP, Homes (22.12.). Nächstes Menü nennt Luca.
+  Ablauf: `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
+- [~] **Scoreboard in UI 2.0** (23.12., Archiv „Kuby-Scoreboard-Claude“): alle fünf Modi auf Zweig `ui2-scoreboard`,
+  pixelgleich zur Vorlage; wartet auf Lucas Test im Spiel
+- [~] **ESC und Shift + ESC** (23.12., Luca: „nur ESC zurück zur vorherigen Seite“, „ESC + Shift komplett schließen“): gilt für
+  alle Menüs, auch Truhen-Menüs und Eingabefenster (`ui/EscKey`), Zweig `ui2-scoreboard`; wartet auf Lucas Test
+- [~] **Kiste sortieren** (23.12., Luca): Linksklick ins Leere neben dem Fenster (`ChestSortListener`), Zweig
+  `ui2-scoreboard`; wartet auf Lucas Test
 - [~] **Spawner-Menüs in UI 2.0** (23.12., Archiv „Kuby-Spawner“): Übersicht, Shop, Lager und Drop-Filter auf Zweig
   `ui2-spawner`, 19 Ansichten pixelgleich zur Vorlage; wartet auf Lucas Test im Spiel
 - [~] **Battlepass und SMP-Quests in UI 2.0** (23.12., Archiv „Kuby-Battlepass-Schatzkammer“): eingebaut auf Zweig
   `ui2-battlepass`, 60 Ansichten pixelgleich zur Vorlage; wartet auf Lucas Test im Spiel
-  (22.12.). Nächstes Menü nennt Luca. Ablauf:
-  `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
 - [x] **Kadmin: Custom Waffen** (21.12., Luca): Kachel „Custom Waffen“ unter Verwaltung und `/waffe menu`. Listet alle
   eigenen Waffen und Teile (4 legendäre, Herobrines Streitkolben, Seelenbogen I–III, Seelenpfeile, Heiliges Schwert,
   Flares-Buch, Orb, Hero Ingots) mit „Mir geben“. Oben „Für: …“ wählt einen
