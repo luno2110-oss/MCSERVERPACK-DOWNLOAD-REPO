@@ -1,0 +1,22 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	18	8	41	39	turnier	-	-
+png	title.left	65	10	52	22	titel_turnier_0	-	-
+png	title.right	117	10	52	22	titel_turnier_1	-	-
+text	subtitle	66	34	94	12	LABEL	c5cfe3	K.-o.-Turnier · SMP
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	currency.coins	229	11	19	16	gold	-	-
+text	coins	252	14	69	12	FIGURE	ffde69	1.987.906.976
+png	currency.jewels	232	30	13	15	juwelen	-	-
+text	jewels	303	32	18	12	FIGURE	70ffa1	912
+png	banner.0	6	51	116	69	banner_1_0	-	-
+png	banner.1	122	51	116	69	banner_1_1	-	-
+png	banner.2	238	51	116	69	banner_1_2	-	-
+text	state	141	58	80	15	FEATURE	c5cfe3	Kein Turnier
+text	reward	113	77	135	15	FEATURE	ffde69	Siegerpreis · 5.000 $
+text	win	127	96	108	11	STRONG	fffeff	+50 Trophäen je Sieg
+text	entrants	11	124	71	11	STRONG	fff5dc	Teilnehmer · 0
+png	empty.icon	160	166	41	39	turnier	-	-
+text	empty	96	210	169	11	STRONG	c5cfe3	Aktuell findet kein Turnier statt.
+text	info	123	259	115	11	REGULAR	c5cfe3	Wer verliert, scheidet aus.

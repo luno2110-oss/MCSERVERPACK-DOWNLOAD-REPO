@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“), Spawner („spawner/…“). ERZEUGT von
+ * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“), Spawner („spawner/…“), PvP („pvp/…“). ERZEUGT von
  * tools/build_ui2_menu.py aus tools/assets/ui2/, nicht von Hand ändern: Codepunkte, Größen in GUI-Pixeln und der tatsächliche Vorschub
  * je Teil (letzte deckende Spalte) passen genau zu den Schriften im Pack.
  */
@@ -40,6 +40,7 @@ public final class MenuArt {
         homes();
         pass();
         spawner();
+        pvp();
     }
 
     private static void menu() {
@@ -669,6 +670,131 @@ public final class MenuArt {
         put(new Art("spawner/ui_schloss", false, 0xECED, 10, 10, 1, 10, 10, new int[]{10}, new int[]{0}, new int[]{10}));
         put(new Art("spawner/ui_upgrade", false, 0xECEE, 19, 19, 1, 19, 19, new int[]{18}, new int[]{1}, new int[]{19}));
         put(new Art("spawner/ui_xp", false, 0xECEF, 19, 19, 1, 19, 19, new int[]{18}, new int[]{1}, new int[]{19}));
+    }
+
+    private static void pvp() {
+        put(new Art("pvp/banner_0_0", true, 0xEE37, 116, 52, 2, 58, 26, new int[]{59, 59, 59, 59}, new int[]{2, 2, 0, 0}, new int[]{26, 26, 24, 24}));
+        put(new Art("pvp/banner_0_1", true, 0xEE3B, 116, 52, 2, 58, 26, new int[]{59, 59, 59, 59}, new int[]{2, 2, 0, 0}, new int[]{26, 26, 24, 24}));
+        put(new Art("pvp/banner_0_2", true, 0xEE3F, 116, 52, 2, 58, 26, new int[]{59, 57, 59, 57}, new int[]{2, 2, 0, 0}, new int[]{26, 26, 24, 24}));
+        put(new Art("pvp/banner_1_0", true, 0xEE43, 116, 70, 2, 58, 35, new int[]{59, 59, 59, 59}, new int[]{2, 2, 0, 0}, new int[]{35, 35, 33, 33}));
+        put(new Art("pvp/banner_1_1", true, 0xEE47, 116, 70, 2, 58, 35, new int[]{59, 59, 59, 59}, new int[]{2, 2, 0, 0}, new int[]{35, 35, 33, 33}));
+        put(new Art("pvp/banner_1_2", true, 0xEE4B, 116, 70, 2, 58, 35, new int[]{59, 57, 59, 57}, new int[]{2, 2, 0, 0}, new int[]{35, 35, 33, 33}));
+        put(new Art("pvp/btn_20_16_dark", true, 0xF61D, 26, 22, 1, 26, 22, new int[]{25}, new int[]{2}, new int[]{22}));
+        put(new Art("pvp/btn_98_17_green", true, 0xEE4F, 104, 23, 2, 52, 23, new int[]{53, 51}, new int[]{2, 2}, new int[]{23, 23}));
+        put(new Art("pvp/btn_98_22_green", true, 0xEE51, 104, 28, 2, 52, 28, new int[]{53, 51}, new int[]{2, 2}, new int[]{28, 28}));
+        put(new Art("pvp/btn_98_22_red", true, 0xEE53, 104, 28, 2, 52, 28, new int[]{53, 51}, new int[]{2, 2}, new int[]{28, 28}));
+        put(new Art("pvp/btn_98_22_violet", true, 0xEE55, 104, 28, 2, 52, 28, new int[]{53, 51}, new int[]{2, 2}, new int[]{28, 28}));
+        put(new Art("pvp/btn_block", true, 0xEE57, 102, 30, 2, 51, 30, new int[]{52, 50}, new int[]{2, 2}, new int[]{30, 30}));
+        put(new Art("pvp/btn_claim", true, 0xEE59, 102, 30, 2, 51, 30, new int[]{52, 50}, new int[]{2, 2}, new int[]{30, 30}));
+        put(new Art("pvp/btn_idle", true, 0xEE5B, 118, 25, 2, 59, 25, new int[]{60, 58}, new int[]{2, 2}, new int[]{25, 25}));
+        put(new Art("pvp/btn_tab", true, 0xEE5D, 118, 25, 2, 59, 25, new int[]{60, 58}, new int[]{2, 2}, new int[]{25, 25}));
+        put(new Art("pvp/fill_22bbff_1", true, 0xEE5F, 1, 7, 1, 1, 7, new int[]{2}, new int[]{0}, new int[]{5}));
+        put(new Art("pvp/fill_22bbff_128", true, 0xEE60, 128, 7, 2, 64, 7, new int[]{65, 65}, new int[]{0, 0}, new int[]{5, 5}));
+        put(new Art("pvp/fill_22bbff_16", true, 0xEE62, 16, 7, 1, 16, 7, new int[]{17}, new int[]{0}, new int[]{5}));
+        put(new Art("pvp/fill_22bbff_2", true, 0xEE63, 2, 7, 1, 2, 7, new int[]{3}, new int[]{0}, new int[]{5}));
+        put(new Art("pvp/fill_22bbff_32", true, 0xEE64, 32, 7, 1, 32, 7, new int[]{33}, new int[]{0}, new int[]{5}));
+        put(new Art("pvp/fill_22bbff_4", true, 0xEE65, 4, 7, 1, 4, 7, new int[]{5}, new int[]{0}, new int[]{5}));
+        put(new Art("pvp/fill_22bbff_64", true, 0xEE66, 64, 7, 1, 64, 7, new int[]{65}, new int[]{0}, new int[]{5}));
+        put(new Art("pvp/fill_22bbff_8", true, 0xEE67, 8, 7, 1, 8, 7, new int[]{9}, new int[]{0}, new int[]{5}));
+        put(new Art("pvp/halle", true, 0xEE68, 348, 216, 6, 58, 36, new int[]{59, 59, 59, 59, 59, 57, 59, 59, 59, 59, 59, 57, 59, 59, 59, 59, 59, 57, 59, 59, 59, 59, 59, 57, 59, 59, 59, 59, 59, 57, 59, 59, 59, 59, 59, 57}, new int[]{4, 4, 4, 4, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 25, 25, 25, 25, 25, 25}));
+        put(new Art("pvp/kasten", true, 0xEE8C, 348, 108, 6, 58, 36, new int[]{59, 59, 59, 59, 59, 57, 59, 59, 59, 59, 59, 57, 59, 59, 59, 59, 59, 57}, new int[]{7, 7, 7, 7, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 25, 25, 25, 25, 25, 25}));
+        put(new Art("pvp/list_dark0", true, 0xEE9E, 86, 20, 2, 43, 20, new int[]{44, 44}, new int[]{3, 3}, new int[]{17, 17}));
+        put(new Art("pvp/list_dark1", true, 0xEEA0, 87, 20, 3, 29, 20, new int[]{30, 30, 27}, new int[]{3, 3, 3}, new int[]{17, 17, 17}));
+        put(new Art("pvp/list_gold0", true, 0xEEA3, 86, 20, 2, 43, 20, new int[]{44, 44}, new int[]{3, 3}, new int[]{17, 17}));
+        put(new Art("pvp/list_gold1", true, 0xEEA5, 87, 20, 3, 29, 20, new int[]{30, 30, 27}, new int[]{3, 3, 3}, new int[]{17, 17, 17}));
+        put(new Art("pvp/podest_0_0", true, 0xEEA8, 116, 102, 2, 58, 34, new int[]{59, 59, 59, 59, 59, 59}, new int[]{2, 2, 0, 0, 0, 0}, new int[]{34, 34, 34, 34, 34, 34}));
+        put(new Art("pvp/podest_0_1", true, 0xEEAE, 116, 42, 2, 58, 42, new int[]{59, 59}, new int[]{0, 0}, new int[]{41, 41}));
+        put(new Art("pvp/podest_1_0", true, 0xEEB0, 116, 102, 2, 58, 34, new int[]{59, 59, 59, 59, 59, 59}, new int[]{2, 2, 0, 0, 0, 0}, new int[]{34, 34, 34, 34, 34, 34}));
+        put(new Art("pvp/podest_1_1", true, 0xEEB6, 116, 42, 2, 58, 42, new int[]{59, 59}, new int[]{0, 0}, new int[]{41, 41}));
+        put(new Art("pvp/podest_2_0", true, 0xEEB8, 116, 102, 2, 58, 34, new int[]{59, 57, 59, 57, 59, 57}, new int[]{2, 2, 0, 0, 0, 0}, new int[]{34, 34, 34, 34, 34, 34}));
+        put(new Art("pvp/podest_2_1", true, 0xEEBE, 116, 42, 2, 58, 42, new int[]{59, 57}, new int[]{0, 0}, new int[]{41, 41}));
+        put(new Art("pvp/rahmen_ohne_linie", true, 0xEEC0, 360, 288, 5, 72, 36, new int[]{73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73, 73}, new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36}));
+        put(new Art("pvp/rail0", true, 0xEEE8, 106, 8, 2, 53, 8, new int[]{54, 54}, new int[]{0, 0}, new int[]{8, 8}));
+        put(new Art("pvp/rail1", true, 0xEEEA, 106, 8, 2, 53, 8, new int[]{54, 54}, new int[]{0, 0}, new int[]{8, 8}));
+        put(new Art("pvp/rang0", true, 0xEEEC, 130, 108, 2, 65, 36, new int[]{66, 60, 66, 66, 66, 62}, new int[]{7, 7, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 33, 33}));
+        put(new Art("pvp/rang1", true, 0xEEF2, 130, 108, 2, 65, 36, new int[]{66, 60, 66, 66, 66, 62}, new int[]{7, 7, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 33, 33}));
+        put(new Art("pvp/rang2", true, 0xEEF8, 130, 108, 2, 65, 36, new int[]{66, 60, 66, 66, 66, 62}, new int[]{7, 7, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 33, 33}));
+        put(new Art("pvp/rang3", true, 0xEEFE, 130, 108, 2, 65, 36, new int[]{66, 60, 66, 66, 66, 62}, new int[]{7, 7, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 33, 33}));
+        put(new Art("pvp/rang4", true, 0xEF04, 130, 108, 2, 65, 36, new int[]{66, 60, 66, 66, 66, 62}, new int[]{7, 7, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 33, 33}));
+        put(new Art("pvp/rang5", true, 0xEF0A, 130, 108, 2, 65, 36, new int[]{66, 60, 66, 66, 66, 62}, new int[]{7, 7, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 33, 33}));
+        put(new Art("pvp/row_busy", true, 0xEF10, 118, 31, 2, 59, 31, new int[]{60, 58}, new int[]{2, 2}, new int[]{31, 31}));
+        put(new Art("pvp/row_free", true, 0xEF12, 118, 31, 2, 59, 31, new int[]{60, 58}, new int[]{2, 2}, new int[]{30, 30}));
+        put(new Art("pvp/row_player", true, 0xEF14, 118, 27, 2, 59, 27, new int[]{60, 58}, new int[]{2, 2}, new int[]{26, 26}));
+        put(new Art("pvp/schild1", true, 0xEF16, 64, 24, 1, 64, 24, new int[]{65}, new int[]{0}, new int[]{24}));
+        put(new Art("pvp/schild2", true, 0xEF17, 57, 21, 1, 57, 21, new int[]{58}, new int[]{0}, new int[]{21}));
+        put(new Art("pvp/schild3", true, 0xEF18, 57, 21, 1, 57, 21, new int[]{58}, new int[]{0}, new int[]{21}));
+        put(new Art("pvp/duelle", false, 0xECF0, 41, 39, 1, 41, 39, new int[]{38}, new int[]{5}, new int[]{35}));
+        put(new Art("pvp/gold", false, 0xEB05, 19, 16, 1, 19, 16, new int[]{19}, new int[]{1}, new int[]{15}));
+        put(new Art("pvp/juwelen", false, 0xEB06, 13, 15, 1, 13, 15, new int[]{13}, new int[]{0}, new int[]{15}));
+        put(new Art("pvp/klein0", false, 0xECF1, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein1", false, 0xECF2, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein10", false, 0xECF3, 16, 16, 1, 16, 16, new int[]{16}, new int[]{2}, new int[]{15}));
+        put(new Art("pvp/klein11", false, 0xECF4, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein12", false, 0xECF5, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein13", false, 0xECF6, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein14", false, 0xECF7, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein15", false, 0xECF8, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{15}));
+        put(new Art("pvp/klein2", false, 0xECF9, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein3", false, 0xECFA, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein4", false, 0xECFB, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein5", false, 0xECFC, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein6", false, 0xECFD, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{15}));
+        put(new Art("pvp/klein7", false, 0xECFE, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein8", false, 0xECFF, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/klein9", false, 0xED00, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{16}));
+        put(new Art("pvp/kopf0", false, 0xED01, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{19}));
+        put(new Art("pvp/kopf1", false, 0xED02, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/kopf10", false, 0xED03, 20, 20, 1, 20, 20, new int[]{20}, new int[]{2}, new int[]{19}));
+        put(new Art("pvp/kopf11", false, 0xED04, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/kopf12", false, 0xED05, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/kopf13", false, 0xED06, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/kopf14", false, 0xED07, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/kopf15", false, 0xED08, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{19}));
+        put(new Art("pvp/kopf2", false, 0xED09, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/kopf3", false, 0xED0A, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{19}));
+        put(new Art("pvp/kopf4", false, 0xED0B, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/kopf5", false, 0xED0C, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/kopf6", false, 0xED0D, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{19}));
+        put(new Art("pvp/kopf7", false, 0xED0E, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/kopf8", false, 0xED0F, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/kopf9", false, 0xED10, 20, 20, 1, 20, 20, new int[]{20}, new int[]{1}, new int[]{20}));
+        put(new Art("pvp/licht", false, 0xED11, 24, 24, 1, 24, 24, new int[]{24}, new int[]{1}, new int[]{23}));
+        put(new Art("pvp/liga0", false, 0xED12, 41, 52, 1, 41, 26, new int[]{37, 36}, new int[]{1, 0}, new int[]{26, 15}));
+        put(new Art("pvp/liga1", false, 0xED14, 41, 52, 1, 41, 26, new int[]{41, 37}, new int[]{1, 0}, new int[]{26, 15}));
+        put(new Art("pvp/liga2", false, 0xED16, 41, 52, 1, 41, 26, new int[]{40, 40}, new int[]{1, 0}, new int[]{26, 15}));
+        put(new Art("pvp/liga3", false, 0xED18, 41, 52, 1, 41, 26, new int[]{41, 41}, new int[]{2, 0}, new int[]{26, 14}));
+        put(new Art("pvp/liga4", false, 0xED1A, 41, 52, 1, 41, 26, new int[]{41, 41}, new int[]{2, 0}, new int[]{26, 14}));
+        put(new Art("pvp/liga5", false, 0xED1C, 41, 52, 1, 41, 26, new int[]{41, 38}, new int[]{1, 0}, new int[]{26, 15}));
+        put(new Art("pvp/links", false, 0xEB11, 8, 11, 1, 8, 11, new int[]{9}, new int[]{0}, new int[]{11}));
+        put(new Art("pvp/miniCup", false, 0xED1E, 9, 8, 1, 9, 8, new int[]{9}, new int[]{0}, new int[]{8}));
+        put(new Art("pvp/nachbar0", false, 0xED1F, 78, 60, 1, 78, 30, new int[]{79, 79}, new int[]{0, 0}, new int[]{30, 29}));
+        put(new Art("pvp/nachbar1", false, 0xED21, 78, 60, 1, 78, 30, new int[]{79, 79}, new int[]{0, 0}, new int[]{30, 29}));
+        put(new Art("pvp/nachbar2", false, 0xED23, 78, 60, 1, 78, 30, new int[]{79, 79}, new int[]{0, 0}, new int[]{30, 29}));
+        put(new Art("pvp/nachbar3", false, 0xED25, 78, 60, 1, 78, 30, new int[]{79, 79}, new int[]{0, 0}, new int[]{30, 29}));
+        put(new Art("pvp/nachbar4", false, 0xED27, 78, 60, 1, 78, 30, new int[]{79, 79}, new int[]{0, 0}, new int[]{30, 29}));
+        put(new Art("pvp/nachbar5", false, 0xED29, 78, 60, 1, 78, 30, new int[]{79, 79}, new int[]{0, 0}, new int[]{30, 29}));
+        put(new Art("pvp/platz1", false, 0xED2B, 28, 15, 1, 28, 15, new int[]{22}, new int[]{2}, new int[]{14}));
+        put(new Art("pvp/platz2", false, 0xED2C, 28, 15, 1, 28, 15, new int[]{21}, new int[]{3}, new int[]{13}));
+        put(new Art("pvp/platz3", false, 0xED2D, 28, 15, 1, 28, 15, new int[]{21}, new int[]{3}, new int[]{13}));
+        put(new Art("pvp/rahmen", true, 0xF500, 360, 288, 6, 60, 36, new int[]{61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61, 61}, new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36}));
+        put(new Art("pvp/rechts", false, 0xEB12, 8, 11, 1, 8, 11, new int[]{8}, new int[]{0}, new int[]{11}));
+        put(new Art("pvp/schliessen", true, 0xF544, 26, 25, 1, 26, 25, new int[]{25}, new int[]{2}, new int[]{25}));
+        put(new Art("pvp/tinyCup", false, 0xED2E, 13, 12, 1, 13, 12, new int[]{12}, new int[]{1}, new int[]{11}));
+        put(new Art("pvp/titel_duelle_0", false, 0xED2F, 45, 22, 1, 45, 22, new int[]{46}, new int[]{3}, new int[]{22}));
+        put(new Art("pvp/titel_duelle_1", false, 0xED30, 45, 22, 1, 45, 22, new int[]{46}, new int[]{3}, new int[]{22}));
+        put(new Art("pvp/titel_trophaeen_0", false, 0xED31, 59, 22, 1, 59, 22, new int[]{60}, new int[]{3}, new int[]{22}));
+        put(new Art("pvp/titel_trophaeen_1", false, 0xED32, 59, 22, 1, 59, 22, new int[]{60}, new int[]{0}, new int[]{22}));
+        put(new Art("pvp/titel_turnier_0", false, 0xED33, 52, 22, 1, 52, 22, new int[]{53}, new int[]{3}, new int[]{22}));
+        put(new Art("pvp/titel_turnier_1", false, 0xED34, 52, 22, 1, 52, 22, new int[]{53}, new int[]{3}, new int[]{22}));
+        put(new Art("pvp/trophaeen", false, 0xED35, 41, 39, 1, 41, 39, new int[]{38}, new int[]{4}, new int[]{36}));
+        put(new Art("pvp/turnier", false, 0xED36, 41, 39, 1, 41, 39, new int[]{31}, new int[]{4}, new int[]{36}));
+        put(new Art("pvp/ui_schliessen", false, 0xEB07, 11, 11, 1, 11, 11, new int[]{12}, new int[]{0}, new int[]{11}));
+        put(new Art("pvp/karten0", true, 0xED82, 345, 108, 5, 69, 36, new int[]{70, 70, 70, 70, 68, 70, 70, 70, 70, 68, 70, 70, 70, 70, 68}, new int[]{6, 11, 11, 11, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 33, 33, 33, 33, 33}));
+        put(new Art("pvp/karten1", true, 0xED91, 345, 108, 5, 69, 36, new int[]{70, 70, 70, 70, 68, 70, 70, 70, 70, 68, 70, 70, 70, 70, 68}, new int[]{6, 6, 11, 11, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 33, 33, 33, 33, 33}));
+        put(new Art("pvp/karten2", true, 0xEDA0, 345, 108, 5, 69, 36, new int[]{70, 70, 70, 70, 68, 70, 70, 70, 70, 68, 70, 70, 70, 70, 68}, new int[]{11, 6, 6, 11, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 33, 33, 33, 33, 33}));
+        put(new Art("pvp/karten3", true, 0xEDAF, 345, 108, 5, 69, 36, new int[]{70, 70, 70, 70, 68, 70, 70, 70, 70, 68, 70, 70, 70, 70, 68}, new int[]{11, 11, 6, 6, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 33, 33, 33, 33, 33}));
+        put(new Art("pvp/karten4", true, 0xEDBE, 345, 108, 5, 69, 36, new int[]{70, 70, 70, 70, 68, 70, 70, 70, 70, 68, 70, 70, 70, 70, 68}, new int[]{11, 11, 11, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 33, 33, 33, 33, 33}));
+        put(new Art("pvp/karten5", true, 0xEDCD, 345, 108, 5, 69, 36, new int[]{70, 70, 70, 70, 68, 70, 70, 70, 70, 68, 70, 70, 70, 70, 68}, new int[]{11, 11, 11, 11, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 33, 33, 33, 33, 33}));
     }
 
     /** Grafik nach Dateiname (ohne .png, weitere Menüs mit Vorsatz wie „homes/“), null wenn unbekannt. */

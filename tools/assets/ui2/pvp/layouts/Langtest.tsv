@@ -1,0 +1,81 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen_ohne_linie	-	-
+png	header.art	18	8	41	39	duelle	-	-
+png	title.left	65	10	45	22	titel_duelle_0	-	-
+png	title.right	110	10	45	22	titel_duelle_1	-	-
+text	subtitle	66	34	78	12	LABEL	c5cfe3	Eins gegen eins
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	currency.coins	229	11	19	16	gold	-	-
+text	coins	255	15	66	11	COMPACT	ffde69	123.456.789.012
+png	currency.jewels	232	30	13	15	juwelen	-	-
+text	jewels	273	32	48	12	FIGURE	70ffa1	1.234.567
+png	banner.0	6	51	116	51	banner_0_0	-	-
+png	banner.1	122	51	116	51	banner_0_1	-	-
+png	banner.2	238	51	116	51	banner_0_2	-	-
+text	hero.title	79	58	203	11	STRONG	fffeff	WWWWWWWWWWWWWWWW fordert dich heraus!
+png	accept	128	69	104	23	btn_98_17_green	-	-
+text	accept.label	156	75	49	11	STRONG	fffeff	Annehmen
+text	online	11	102	92	11	STRONG	70eaff	Spieler online · 15
+text	cmd	198	102	151	11	COMPACT	c5cfe3	Mit Einsatz · /duell Spieler Betrag
+png	fighter.0	6	115	118	31	row_free	-	-
+png	fighter.0.head	13	120	20	20	kopf0	-	-
+text	fighter.0.name	37	120	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.0.status	37	130	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.1	121	115	118	31	row_free	-	-
+png	fighter.1.head	128	120	20	20	kopf1	-	-
+text	fighter.1.name	152	120	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.1.status	152	130	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.2	236	115	118	31	row_free	-	-
+png	fighter.2.head	243	120	20	20	kopf2	-	-
+text	fighter.2.name	267	120	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.2.status	267	130	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.3	6	142	118	31	row_busy	-	-
+png	fighter.3.head	13	147	20	20	kopf3	-	-
+text	fighter.3.name	37	147	80	11	COMPACT	c5cfe3	WWWWWWWWWWWWWWWW
+text	fighter.3.status	37	157	34	11	COMPACT	ff8588	Im Duell
+png	fighter.4	121	142	118	31	row_free	-	-
+png	fighter.4.head	128	147	20	20	kopf4	-	-
+text	fighter.4.name	152	147	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.4.status	152	157	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.5	236	142	118	31	row_free	-	-
+png	fighter.5.head	243	147	20	20	kopf5	-	-
+text	fighter.5.name	267	147	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.5.status	267	157	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.6	6	169	118	31	row_free	-	-
+png	fighter.6.head	13	174	20	20	kopf6	-	-
+text	fighter.6.name	37	174	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.6.status	37	184	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.7	121	169	118	31	row_free	-	-
+png	fighter.7.head	128	174	20	20	kopf7	-	-
+text	fighter.7.name	152	174	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.7.status	152	184	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.8	236	169	118	31	row_busy	-	-
+png	fighter.8.head	243	174	20	20	kopf8	-	-
+text	fighter.8.name	267	174	80	11	COMPACT	c5cfe3	WWWWWWWWWWWWWWWW
+text	fighter.8.status	267	184	34	11	COMPACT	ff8588	Im Duell
+png	fighter.9	6	196	118	31	row_free	-	-
+png	fighter.9.head	13	201	20	20	kopf9	-	-
+text	fighter.9.name	37	201	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.9.status	37	211	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.10	121	196	118	31	row_free	-	-
+png	fighter.10.head	128	201	20	20	kopf10	-	-
+text	fighter.10.name	152	201	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.10.status	152	211	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.11	236	196	118	31	row_free	-	-
+png	fighter.11.head	243	201	20	20	kopf11	-	-
+text	fighter.11.name	267	201	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.11.status	267	211	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.12	6	223	118	31	row_free	-	-
+png	fighter.12.head	13	228	20	20	kopf12	-	-
+text	fighter.12.name	37	228	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.12.status	37	238	60	11	COMPACT	70ffa1	Herausfordern
+png	fighter.13	121	223	118	31	row_busy	-	-
+png	fighter.13.head	128	228	20	20	kopf13	-	-
+text	fighter.13.name	152	228	80	11	COMPACT	c5cfe3	WWWWWWWWWWWWWWWW
+text	fighter.13.status	152	238	34	11	COMPACT	ff8588	Im Duell
+png	fighter.14	236	223	118	31	row_free	-	-
+png	fighter.14.head	243	228	20	20	kopf14	-	-
+text	fighter.14.name	267	228	80	11	COMPACT	fffeff	WWWWWWWWWWWWWWWW
+text	fighter.14.status	267	238	60	11	COMPACT	70ffa1	Herausfordern
+text	single	141	259	80	11	REGULAR	c5cfe3	Duell ohne Einsatz

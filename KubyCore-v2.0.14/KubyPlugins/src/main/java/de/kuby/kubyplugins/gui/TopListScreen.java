@@ -39,7 +39,7 @@ public final class TopListScreen {
         this.plugin = plugin;
     }
 
-    private static String name(UUID id) {
+    public static String name(UUID id) {
         OfflinePlayer op = Bukkit.getOfflinePlayer(id);
         return op.getName() == null ? "Unbekannt" : op.getName();
     }
@@ -61,6 +61,10 @@ public final class TopListScreen {
     public void trophies(Player p) {
         if (!plugin.uiPack().active(p)) {
             new RankingMenu(plugin).open(p);
+            return;
+        }
+        if (plugin.trophyRanking() != null) {
+            plugin.trophyRanking().accept(p);
             return;
         }
         List<Entry> list = new ArrayList<>();

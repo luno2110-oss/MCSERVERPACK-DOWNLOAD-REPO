@@ -1,0 +1,58 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	18	8	41	39	turnier	-	-
+png	title.left	65	10	52	22	titel_turnier_0	-	-
+png	title.right	117	10	52	22	titel_turnier_1	-	-
+text	subtitle	66	34	94	12	LABEL	c5cfe3	K.-o.-Turnier · SMP
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	currency.coins	229	11	19	16	gold	-	-
+text	coins	252	14	69	12	FIGURE	ffde69	1.987.906.976
+png	currency.jewels	232	30	13	15	juwelen	-	-
+text	jewels	303	32	18	12	FIGURE	70ffa1	912
+png	banner.0	6	51	116	69	banner_1_0	-	-
+png	banner.1	122	51	116	69	banner_1_1	-	-
+png	banner.2	238	51	116	69	banner_1_2	-	-
+text	state	155	58	52	15	FEATURE	ffde69	Runde 2
+text	reward	113	77	135	15	FEATURE	ffde69	Siegerpreis · 5.000 $
+text	win	127	96	108	11	STRONG	fffeff	+50 Trophäen je Sieg
+text	entrants	11	124	77	11	STRONG	fff5dc	Teilnehmer · 16
+png	entrant.0	6	142	118	27	row_player	-	-
+png	entrant.0.head	14	147	16	16	klein0	-	-
+text	entrant.0.name	35	150	39	11	STRONG	fffeff	SkyLevi
+png	entrant.1	121	142	118	27	row_player	-	-
+png	entrant.1.head	129	147	16	16	klein1	-	-
+text	entrant.1.name	150	150	47	11	STRONG	fffeff	VioletFox
+png	entrant.2	236	142	118	27	row_player	-	-
+png	entrant.2.head	244	147	16	16	klein2	-	-
+text	entrant.2.name	265	150	39	11	STRONG	fffeff	Mika_07
+png	entrant.3	6	168	118	27	row_player	-	-
+png	entrant.3.head	14	173	16	16	klein3	-	-
+text	entrant.3.name	35	176	49	11	STRONG	fffeff	Knightfall
+png	entrant.4	121	168	118	27	row_player	-	-
+png	entrant.4.head	129	173	16	16	klein4	-	-
+text	entrant.4.name	150	176	38	11	STRONG	fffeff	Lunaria
+png	entrant.5	236	168	118	27	row_player	-	-
+png	entrant.5.head	244	173	16	16	klein5	-	-
+text	entrant.5.name	265	176	46	11	STRONG	fffeff	FuchsBau
+png	entrant.6	6	194	118	27	row_player	-	-
+png	entrant.6.head	14	199	16	16	klein6	-	-
+text	entrant.6.name	35	202	33	11	STRONG	fffeff	Frosty
+png	entrant.7	121	194	118	27	row_player	-	-
+png	entrant.7.head	129	199	16	16	klein7	-	-
+text	entrant.7.name	150	202	52	11	STRONG	fffeff	GreenByte
+png	entrant.8	236	194	118	27	row_player	-	-
+png	entrant.8.head	244	199	16	16	klein8	-	-
+text	entrant.8.name	265	202	23	11	STRONG	fffeff	Kuro
+png	entrant.9	6	220	118	27	row_player	-	-
+png	entrant.9.head	14	225	16	16	klein9	-	-
+text	entrant.9.name	35	228	39	11	STRONG	fffeff	IceNova
+png	entrant.10	121	220	118	27	row_player	-	-
+png	entrant.10.head	129	225	16	16	klein10	-	-
+text	entrant.10.name	150	228	43	11	STRONG	fffeff	Explorer
+png	entrant.11	236	220	118	27	row_player	-	-
+png	entrant.11.head	244	225	16	16	klein11	-	-
+text	entrant.11.name	265	228	26	11	STRONG	fffeff	Mochi
+text	page	156	260	49	11	REGULAR	c5cfe3	Seite 1 / 2
+png	next	211	254	26	22	btn_20_16_dark	-	-
+png	next.icon	220	260	8	11	rechts	-	-

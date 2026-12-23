@@ -13,6 +13,21 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-23d"
+    datum: "23.12.2026"
+    titel: "PvP-Menüs neu"
+    abschnitte:
+      - name: "Trophäen"
+        farbe: gold
+        punkte:
+          - "Mein Rang mit großem Wappen und Fortschritt"
+          - "Belohnungen aller sechs Ligen auf einen Blick"
+          - "Rangliste mit Podest und deinem Platz"
+      - name: "Duelle und Turnier"
+        farbe: rot
+        punkte:
+          - "/duell und /turnier im neuen Design"
+          - "/ranking öffnet die neue Rangliste"
   - id: "2026-12-23c"
     datum: "23.12.2026"
     titel: "Neues Scoreboard, ESC und Kisten"

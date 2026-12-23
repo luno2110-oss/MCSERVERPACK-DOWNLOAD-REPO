@@ -1,0 +1,6 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+tab1	124	54	112	18	tab[1]	Belohnungen
+tab2	239	54	112	18	tab[2]	Rangliste
+side0	51	108	68	81	inspect[0]	Belohnung für Bronze ansehen
+side2	241	108	68	81	inspect[2]	Belohnung für Gold ansehen

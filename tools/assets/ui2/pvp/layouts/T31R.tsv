@@ -1,0 +1,46 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen_ohne_linie	-	-
+png	header.art	18	8	41	39	trophaeen	-	-
+png	title.left	65	10	59	22	titel_trophaeen_0	-	-
+png	title.right	124	10	59	22	titel_trophaeen_1	-	-
+text	subtitle	66	34	93	12	LABEL	c5cfe3	Kills 347 · Tode 62
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	currency.coins	229	11	19	16	gold	-	-
+text	coins	252	14	69	12	FIGURE	ffde69	1.987.911.976
+png	currency.jewels	232	30	13	15	juwelen	-	-
+text	jewels	303	32	18	12	FIGURE	70ffa1	927
+png	tab0	6	51	118	25	btn_tab	-	-
+text	tab0.text	41	57	49	11	STRONG	ffde69	Mein Rang
+png	tab1	121	51	118	25	btn_idle	-	-
+text	tab1.text	149	57	63	11	STRONG	fffeff	Belohnungen
+png	tab2	236	51	118	25	btn_idle	-	-
+text	tab2.text	273	57	46	11	STRONG	fffeff	Rangliste
+png	halle_0_0	6	74	116	102	halle_0_0	-	-
+png	halle_0_1	6	176	116	102	halle_0_1	-	-
+png	halle_1_0	122	74	116	102	halle_1_0	-	-
+png	halle_1_1	122	176	116	102	halle_1_1	-	-
+png	halle_2_0	238	74	116	102	halle_2_0	-	-
+png	halle_2_1	238	176	116	102	halle_2_1	-	-
+png	hero.0	115	79	65	98	rang3_0	-	-
+png	hero.1	180	79	65	98	rang3_1	-	-
+text	tier	147	166	68	20	TITLE	68ffcf	PLATIN
+png	cup	126	192	13	12	tinyCup	-	-
+text	amount	143	190	91	15	FEATURE	fffeff	965 Trophäen
+png	side2	46	106	78	59	nachbar2	-	-
+text	side2.name	75	159	21	11	STRONG	ffdb58	Gold
+text	side2.min	71	172	29	11	REGULAR	c5cfe3	ab 300
+png	side4	236	106	78	59	nachbar4	-	-
+text	side4.name	256	159	39	11	STRONG	60e6ff	Diamant
+text	side4.min	258	172	36	11	REGULAR	c5cfe3	ab 1.300
+png	bar.left	74	220	106	8	rail0	-	-
+png	bar.right	180	220	106	8	rail1	-	-
+png	fill.64	75	221	64	5	fill_22bbff_64	-	-
+png	fill.16	139	221	16	5	fill_22bbff_16	-	-
+png	fill.8	155	221	8	5	fill_22bbff_8	-	-
+png	fill.4	163	221	4	5	fill_22bbff_4	-	-
+png	fill.1	167	221	1	5	fill_22bbff_1	-	-
+png	shine	156	212	24	24	licht	-	-
+text	floor	50	218	18	12	FIGURE	c5cfe3	700
+text	ceil	292	218	27	12	FIGURE	c5cfe3	1.300
+text	next	102	241	157	11	STRONG	fff5dc	Noch 335 Trophäen bis Diamant

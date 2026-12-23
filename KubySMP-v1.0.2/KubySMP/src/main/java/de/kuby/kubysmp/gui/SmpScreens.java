@@ -4,15 +4,15 @@ import de.kuby.kubyplugins.KubyPlugins;
 import de.kuby.kubyplugins.service.League;
 import de.kuby.kubyplugins.service.StatsService;
 import de.kuby.kubyplugins.ui.Canvas;
-import de.kuby.kubyplugins.ui.Icons;
 import de.kuby.kubyplugins.ui.KitData;
+import de.kuby.kubyplugins.ui.Ui2;
 import de.kuby.kubyplugins.ui.UiDialog;
+import de.kuby.kubyplugins.util.I18n;
 import de.kuby.kubyplugins.util.Msg;
 import de.kuby.kubyplugins.util.Sfx;
 import de.kuby.kubysmp.KubySMP;
 import de.kuby.kubysmp.service.RaidInsuranceService;
 import de.kuby.kubysmp.service.TournamentService;
-import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
@@ -24,23 +24,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 
 /**
- * SMP-Dialoge, jeder mit eigener Optik: Trophäen als Liga-Leiter in Frost (aktuelle Liga hervorgehoben, Belohnungen
- * abholen), Duelle als Fechthalle (Herausforderung annehmen, Spieler herausfordern), Turnier als Turnier-Banner in Gold
- * und Purpur (Status, Teilnehmer, An-/Abmelden), Raid-Versicherung als Versicherungs-Büro (Policen, kündigen nach
+ * SMP-Dialoge: Duelle, Turnier und Trophäen (Mein Rang, Belohnungen, Rangliste) in der UI 2.0, gezeichnet von
+ * {@link PvpPanel}; dazu mit eigener Optik Raid-Versicherung als Versicherungs-Büro (Policen, kündigen nach
  * Nachfrage) und Steckbriefe als Papier-Plakate „GESUCHT“. Ohne Pack: die Truhen.
  */
 public final class SmpScreens {
 
     static final int W = 390;
-    static final TextColor FROST = TextColor.color(0xA8E8FF), ICE = TextColor.color(0xE4F6FF), MIST = TextColor.color(0x8AB0C4),
-            GOLD = TextColor.color(0xF8D35A), GREEN = TextColor.color(0x7FE08A), RED = TextColor.color(0xFF7A7A),
-            JEWEL = TextColor.color(0x5FE3A0), WHITE = TextColor.color(0xF4F4F4), DIM = TextColor.color(0x6A7A88),
-            CREAM = TextColor.color(0xF2EEE6), STEELC = TextColor.color(0xC8D4E0), SLATE = TextColor.color(0x8C98A6),
-            ROYAL = TextColor.color(0xE0B8FF), MAUVE = TextColor.color(0x9C88B8), TEAL = TextColor.color(0x6FE0D8),
-            TEALDIM = TextColor.color(0x6AA8A4), INK = TextColor.color(0x3A2C18), INK_RED = TextColor.color(0x9A1A1A),
-            INK_LIGHT = TextColor.color(0x7A6448);
+    static final TextColor GOLD = TextColor.color(0xF8D35A), GREEN = TextColor.color(0x7FE08A), RED = TextColor.color(0xFF7A7A),
+            CREAM = TextColor.color(0xF2EEE6), TEAL = TextColor.color(0x6FE0D8), TEALDIM = TextColor.color(0x6AA8A4),
+            INK = TextColor.color(0x3A2C18), INK_RED = TextColor.color(0x9A1A1A), INK_LIGHT = TextColor.color(0x7A6448);
 
     private static final Map<UUID, String> ARMED = new HashMap<>();
     private final KubyPlugins plugin;
@@ -54,28 +50,28 @@ public final class SmpScreens {
         return op.getName() == null ? "Unbekannt" : op.getName();
     }
 
-    static TextColor color(String mini) {
-        String t = mini.replaceAll(">.*", "").replace("<", "");
-        if (t.startsWith("#") && t.length() >= 7) {
-            TextColor c = TextColor.fromHexString(t.substring(0, 7));
-            return c == null ? WHITE : c;
-        }
-        NamedTextColor n = NamedTextColor.NAMES.value(t);
-        return n == null ? WHITE : n;
-    }
-
     // =================================================================================================================
     // Trophäen
     // =================================================================================================================
 
-    /** Liga: Name, Farbe, Icon, ab Trophäen, Coins, Juwelen, erreicht, abgeholt, aktuell, Klick (abholen). */
-    public record Rung(String name, TextColor color, KitData.Icon icon, int min, long coins, int jewels, boolean reached,
-                       boolean claimed, boolean current, Consumer<Player> claim) {}
+    /** Liga: Name, ab Trophäen, Coins, Juwelen, abgeholt, eigene Liga, Klick zum Abholen (null: nichts zu holen). */
+    public record Rung(String name, int min, long coins, int jewels, boolean claimed, boolean current, Consumer<Player> claim) {}
 
-    public record Trophies(int trophies, String league, TextColor leagueColor, String next, int nextMin, double progress,
-                           int kills, int deaths, List<Rung> rungs) {}
+    /** tab: 0 Mein Rang, 1 Belohnungen, 2 Rangliste; selected: Liga in „Belohnungen“; go/inspect: Reiter bzw. Liga öffnen. */
+    public record Trophies(long coins, long jewels, int trophies, double progress, int kills, int deaths, List<Rung> rungs, int tab,
+                           int selected, TrophyBoard.View board, IntFunction<Consumer<Player>> go, IntFunction<Consumer<Player>> inspect) {}
 
     public void trophies(Player p) {
+        trophies(p, PvpPanel.RANK, -1);
+    }
+
+    /** /ranking: Trophäen mit dem Reiter „Rangliste“. */
+    public void ranking(Player p) {
+        trophies(p, PvpPanel.BOARD, -1);
+    }
+
+    /** selected -1: eigene Liga. */
+    private void trophies(Player p, int tab, int selected) {
         if (!plugin.uiPack().active(p)) {
             new TrophyMenu(plugin).open(p);
             return;
@@ -84,9 +80,8 @@ public final class SmpScreens {
         League cur = League.of(s.trophies), next = cur.next();
         List<Rung> rungs = new ArrayList<>();
         for (League l : League.values()) {
-            boolean reached = s.trophies >= l.min(), claimed = s.claimed.contains(l.name());
-            rungs.add(new Rung(l.label(), color(l.display()), Icons.of(l.icon(), KitData.Icon.STAR), l.min(), l.coins(), l.jewels(),
-                    reached, claimed, l == cur, reached && !claimed ? pl -> {
+            boolean claimed = s.claimed.contains(l.name());
+            rungs.add(new Rung(l.label(), l.min(), l.coins(), l.jewels(), claimed, l == cur, s.trophies >= l.min() && !claimed ? pl -> {
                 StatsService.Stats st = plugin.stats().get(pl.getUniqueId());
                 if (!de.kuby.kubyplugins.service.ModeService.SMP.equals(plugin.modes().modeOf(pl.getUniqueId()))) {
                     Msg.send(pl, "<red>Liga-Belohnungen holst du im SMP ab.");
@@ -98,60 +93,28 @@ public final class SmpScreens {
                     Sfx.play(plugin, pl, Sfx.Kind.LEVEL_UP);
                     Msg.send(pl, "<green>Liga-Belohnung " + l.display() + " <green>erhalten!");
                 }
-                trophies(pl);
+                trophies(pl, PvpPanel.REWARDS, l.ordinal());
             } : null));
         }
         double prog = next == null ? 1 : Math.max(0, Math.min(1, (s.trophies - cur.min()) / (double) (next.min() - cur.min())));
-        UiDialog.show(p, trophies(new Trophies(s.trophies, cur.label(), color(cur.display()), next == null ? null : next.label(),
-                next == null ? 0 : next.min(), prog, s.kills, s.deaths, rungs)), 330);
-    }
-
-    public static Canvas trophies(Trophies v) {
-        Canvas c = new Canvas(W).heading("Trophäen", FROST);
-        c.box(0, 0, W, 54, KitData.Box.FROST);
-        c.icon(10, 11, KitData.Icon.STAR, true);
-        c.headline(50, 12, "Ligen", FROST);
-        c.text(50, 36, "Kills " + v.kills() + " · Tode " + v.deaths(), MIST, false);
-        c.textRight(378, 10, Msg.coins(v.trophies()), ICE, true);
-        c.textRight(378, 21, Canvas.caps("Trophäen"), MIST, false);
-        c.textRight(378, 36, v.league(), v.leagueColor(), true);
-        int y = 60;
-        // Fortschritt zur nächsten Liga
-        c.box(0, y, W, 26, KitData.Box.FROST_CARD);
-        c.text(10, y + 9, v.next() == null ? "Höchste Liga erreicht!" : "Bis " + v.next() + ":", v.next() == null ? GOLD : MIST, v.next() == null);
-        if (v.next() != null) {
-            c.bar(90, y + 10, 220, v.progress(), KitData.Fill.CYAN);
-            c.textRight(380, y + 9, Msg.coins(v.trophies()) + " / " + Msg.coins(v.nextMin()), ICE, false);
-        }
-        y += 26 + 4;
-        // Leiter: höchste Liga oben (Sprossen 28 hoch: alle Ligen passen ohne Scrollen)
-        for (int i = v.rungs().size() - 1; i >= 0; i--) {
-            Rung r = v.rungs().get(i);
-            c.box(0, y, W, 28, r.current() ? KitData.Box.GOLD : r.reached() ? KitData.Box.FROST_CARD : KitData.Box.GRAY);
-            c.icon(8, y + 6, r.icon(), false, r.reached() ? NamedTextColor.WHITE : TextColor.color(0x505050));
-            String reward = Canvas.num(r.coins()) + "$" + (r.jewels() > 0 ? " + " + Canvas.num(r.jewels()) + " Juwelen" : "");
-            int rw = c.textRight(270, y + 5, Canvas.fit(reward, false, 150), r.reached() ? GOLD : DIM, false);
-            c.text(30, y + 5, Canvas.fit(r.name(), true, 270 - rw - 36), r.reached() ? r.color() : DIM, true);
-            c.text(30, y + 16, Canvas.fit("ab " + Msg.coins(r.min()) + " Trophäen", false, 160), r.reached() ? MIST : DIM, false);
-            if (r.current()) c.textRight(270, y + 16, "✔ deine Liga", GREEN, false);
-            if (r.claim() != null) {
-                c.smallButton(280, y + 6, 100, KitData.Small.GREEN, "Abholen!", WHITE, true);
-                c.action(0, y, W, 28, r.claim(), "Belohnung abholen");
-            } else {
-                c.textRight(380, y + 10, r.claimed() ? "abgeholt" : r.reached() ? "–" : "✘ noch nicht", r.claimed() ? GREEN : DIM, false);
-            }
-            y += 28 + 2;
-        }
-        return c;
+        // die sortierte Liste nur für den Reiter lesen, der sie zeigt; Top 10 und eigener Platz kommen aus demselben Stand
+        TrophyBoard.View board = tab != PvpPanel.BOARD ? TrophyBoard.View.EMPTY : TrophyBoard.fromSorted(
+                plugin.stats().topTrophies(Integer.MAX_VALUE).stream().map(e -> new TrophyBoard.Score(e.getKey(), e.getValue().trophies)).toList(),
+                p.getUniqueId(), de.kuby.kubyplugins.gui.TopListScreen::name);
+        Trophies v = new Trophies(plugin.economy().balance(p.getUniqueId()), plugin.jewels().balance(p.getUniqueId()), s.trophies, prog,
+                s.kills, s.deaths, rungs, tab, selected < 0 ? cur.ordinal() : selected, board, i -> pl -> trophies(pl, i, -1),
+                i -> pl -> trophies(pl, PvpPanel.REWARDS, i));
+        UiDialog.show(p, I18n.as(p, () -> PvpPanel.trophies(v)), 288);
     }
 
     // =================================================================================================================
     // Duelle
     // =================================================================================================================
 
-    public record Fighter(String name, boolean busy, Consumer<Player> challenge) {}
+    /** head: Ersatzkopf 0 bis 15 ({@link PvpPanel#head}). */
+    public record Fighter(String name, int head, boolean busy, Consumer<Player> challenge) {}
 
-    public record Duels(String challenger, Consumer<Player> accept, List<Fighter> players, Canvas.Paging paging) {}
+    public record Duels(long coins, long jewels, String challenger, Consumer<Player> accept, List<Fighter> players, Canvas.Paging paging) {}
 
     /** Spieler je Seite (fünf Reihen zu drei Karten passen ohne Scrollen). */
     static final int DUEL_PER = 15, CUP_PER = 12, POLICY_PER = 4, WANTED_PER = 6;
@@ -171,59 +134,28 @@ public final class SmpScreens {
         for (Player other : Bukkit.getOnlinePlayers()) {
             if (other.equals(p)) continue;
             boolean busy = ds.isDueling(other.getUniqueId());
-            list.add(new Fighter(other.getName(), busy, busy ? null : pl -> {
+            list.add(new Fighter(other.getName(), PvpPanel.head(other.getUniqueId()), busy, busy ? null : pl -> {
                 String err = KubySMP.get().duels().challenge(pl, other, 0);
                 Msg.send(pl, err == null ? "<green>Herausforderung an <white>" + other.getName() + " <green>gesendet." : "<red>" + err);
                 duels(pl, page);
             }));
         }
-        UiDialog.show(p, duels(new Duels(from == null ? null : name(from), from == null ? null : pl -> {
+        Duels v = new Duels(plugin.economy().balance(p.getUniqueId()), plugin.jewels().balance(p.getUniqueId()), from == null ? null : name(from), from == null ? null : pl -> {
             String err = KubySMP.get().duels().accept(pl);
             if (err != null) Msg.send(pl, "<red>" + err);
             de.kuby.kubyplugins.ui.UiDialog.close(pl);
-        }, list, new Canvas.Paging(page, pg -> pl -> duels(pl, pg)))), 300);
-    }
-
-    public static Canvas duels(Duels v) {
-        Canvas c = new Canvas(W).heading("Duelle", STEELC);
-        c.box(0, 0, W, 54, KitData.Box.STEEL);
-        c.icon(10, 11, KitData.Icon.IRON_SWORD, true);
-        c.headline(50, 12, "Duelle", STEELC);
-        c.text(50, 36, "Eins gegen eins · mit Einsatz: /duell <Spieler> <Betrag>", SLATE, false);
-        int y = 60;
-        if (v.challenger() != null) {
-            c.box(0, y, W, 34, KitData.Box.RED);
-            c.icon(8, y + 9, KitData.Icon.DIAMOND_SWORD, false);
-            c.text(30, y + 7, Canvas.fit(Canvas.lit(v.challenger()), true, 200), WHITE, true);
-            c.text(30, y + 19, "fordert dich heraus!", RED, false);
-            c.smallButton(W - 100, y + 9, 92, KitData.Small.GREEN, "Annehmen", WHITE, true);
-            c.action(0, y, W, 34, v.accept(), "Duell annehmen");
-            y += 34 + 8;
-        }
-        String t = Canvas.caps("Spieler online");
-        c.text(2, y, t, STEELC, true);
-        c.line(Canvas.width(t, true) + 8, y + 3, W - Canvas.width(t, true) - 10, DIM);
-        y += 12;
-        int cols = 3, cw = (W - 6) / cols, ch = 28;
-        List<Fighter> shown = Canvas.slice(v.players(), v.paging(), DUEL_PER);
-        for (int i = 0; i < shown.size(); i++) {
-            Fighter f = shown.get(i);
-            int x = (i % cols) * (cw + 3), fy = y + (i / cols) * (ch + 3);
-            c.box(x, fy, cw, ch, f.busy() ? KitData.Box.GRAY : KitData.Box.STEEL_CARD);
-            c.text(x + 8, fy + 6, Canvas.fit(Canvas.lit(f.name()), true, cw - 16), f.busy() ? DIM : WHITE, true);
-            c.text(x + 8, fy + 17, f.busy() ? "im Duell" : "Klick: herausfordern", f.busy() ? RED : SLATE, false);
-            if (f.challenge() != null) c.action(x, fy, cw, ch, f.challenge(), "Ohne Einsatz herausfordern");
-        }
-        if (v.players().isEmpty()) c.text(4, y, "Gerade ist niemand sonst online.", SLATE, false);
-        else c.pager(y + ((shown.size() + cols - 1) / cols) * (ch + 3) + 4, v.paging(), v.players().size(), DUEL_PER, WHITE, SLATE);
-        return c;
+        }, list, new Canvas.Paging(page, pg -> pl -> duels(pl, pg)));
+        UiDialog.show(p, I18n.as(p, () -> PvpPanel.duels(v)), 288);
     }
 
     // =================================================================================================================
     // Turnier
     // =================================================================================================================
 
-    public record Tournament(String state, TextColor stateColor, long reward, int trophiesPerWin, List<String> entrants,
+    public record Entrant(String name, int head) {}
+
+    /** stateColor: 0xRRGGBB. */
+    public record Tournament(long coins, long jewels, String state, int stateColor, long reward, int trophiesPerWin, List<Entrant> entrants,
                              boolean registration, boolean joined, Consumer<Player> toggle, Consumer<Player> admin,
                              Canvas.Paging paging) {}
 
@@ -238,17 +170,17 @@ public final class SmpScreens {
         }
         TournamentService t = KubySMP.get().tournaments();
         UUID me = p.getUniqueId();
-        List<String> names = new ArrayList<>();
-        for (UUID id : t.entrants()) names.add(name(id));
+        List<Entrant> names = new ArrayList<>();
+        for (UUID id : t.entrants()) names.add(new Entrant(name(id), PvpPanel.head(id)));
         TournamentService.State st = t.state();
         String state = switch (st) {
             case CLOSED -> "Kein Turnier";
             case REGISTRATION -> "Anmeldung offen";
             case RUNNING -> "Läuft · Runde " + t.round();
         };
-        TextColor sc = st == TournamentService.State.REGISTRATION ? GREEN : st == TournamentService.State.RUNNING ? GOLD : DIM;
+        int sc = st == TournamentService.State.REGISTRATION ? Ui2.GREEN : st == TournamentService.State.RUNNING ? Ui2.GOLD : Ui2.SOFT;
         boolean joined = t.entrants().contains(me);
-        UiDialog.show(p, tournament(new Tournament(state, sc, plugin.getConfig().getLong("tournament.reward", 5000),
+        Tournament v = new Tournament(plugin.economy().balance(me), plugin.jewels().balance(me), state, sc, plugin.getConfig().getLong("tournament.reward", 5000),
                 plugin.getConfig().getInt("tournament.trophies-per-win", 50), names, st == TournamentService.State.REGISTRATION, joined,
                 pl -> {
                     TournamentService tt = KubySMP.get().tournaments();
@@ -259,52 +191,8 @@ public final class SmpScreens {
                 }, p.hasPermission("kuby.admin") ? pl -> {
                     de.kuby.kubyplugins.ui.UiDialog.close(pl);
                     new SmpAdminScreens(plugin).tournament(pl);
-                } : null, new Canvas.Paging(page, pg -> pl -> tournament(pl, pg)))), 300);
-    }
-
-    public static Canvas tournament(Tournament v) {
-        Canvas c = new Canvas(W).heading("Turnier", ROYAL);
-        c.box(0, 0, W, 54, KitData.Box.ROYAL);
-        c.icon(10, 11, KitData.Icon.TOTEM, true);
-        c.headline(50, 12, "Turnier", ROYAL);
-        c.text(50, 36, "K.-o.-Turnier · wer verliert, ist raus", MAUVE, false);
-        c.textRight(378, 12, v.state(), v.stateColor(), true);
-        int y = 60;
-        c.box(0, y, W, 44, KitData.Box.GOLD);
-        c.text(12, y + 8, Canvas.caps("Preis für den Sieger"), GOLD, false);
-        String prize = Msg.coins(v.reward()) + "$";
-        c.title(12, y + 20, prize, true, null);
-        c.textRight(378, y + 8, Canvas.caps("je Sieg"), GOLD, false);
-        c.textRight(378, y + 22, "+" + v.trophiesPerWin() + " Trophäen", CREAM, true);
-        y += 44 + 6;
-        if (v.registration()) {
-            c.button(0, y, W, v.joined() ? KitData.Button.RED_LINE : KitData.Button.GREEN);
-            String l = v.joined() ? "Abmelden" : "Jetzt anmelden";
-            if (v.joined()) c.textCenter(W / 2, y + 7, l, RED, true);
-            else c.textFlat(W / 2 - Canvas.width(l, true) / 2, y + 7, l, TextColor.color(0x0C1A08), true);
-            c.action(0, y, W, 22, v.toggle(), l);
-            y += 22 + 8;
-        }
-        String t = Canvas.caps("Teilnehmer") + " · " + v.entrants().size();
-        c.text(2, y, t, ROYAL, true);
-        c.line(Canvas.width(t, true) + 8, y + 3, W - Canvas.width(t, true) - 10, MAUVE);
-        y += 12;
-        // feste Raster-Seiten statt fließender Namen: 64 Teilnehmer liefen sonst weit aus dem Fenster
-        int cw = (W - 6) / 3;
-        List<String> shown = Canvas.slice(v.entrants(), v.paging(), CUP_PER);
-        for (int i = 0; i < shown.size(); i++) {
-            int x = (i % 3) * (cw + 3), ey = y + (i / 3) * (KitData.SMALL_H + 3);
-            c.smallButton(x, ey, cw, KitData.Small.DARK, Canvas.fit(Canvas.lit(shown.get(i)), false, cw - 14), CREAM, false);
-        }
-        if (v.entrants().isEmpty()) c.text(2, y, "Noch niemand angemeldet.", MAUVE, false);
-        y += Math.max(1, (shown.size() + 2) / 3) * (KitData.SMALL_H + 3) + 5;
-        if (v.admin() != null) {
-            c.smallButton(0, y, 110, KitData.Small.DARK, "Verwaltung (Admin)", RED, false);
-            c.action(0, y, 110, KitData.SMALL_H, v.admin(), "Turnier verwalten");
-            y += KitData.SMALL_H + 4;
-        }
-        c.pager(y, v.paging(), v.entrants().size(), CUP_PER, CREAM, MAUVE);
-        return c;
+                } : null, new Canvas.Paging(page, pg -> pl -> tournament(pl, pg)));
+        UiDialog.show(p, I18n.as(p, () -> PvpPanel.tournament(v)), 288);
     }
 
     // =================================================================================================================
@@ -418,18 +306,35 @@ public final class SmpScreens {
     /** Selbsttest: alle SMP-Seiten mit Grenzwerten und leer. */
     public static void samples(java.util.function.BiConsumer<String, java.util.function.Supplier<Canvas>> reg) {
         Consumer<Player> no = p -> { };
-        List<Rung> rungs = new ArrayList<>();
-        for (int i = 0; i < 6; i++) rungs.add(new Rung("W".repeat(16), GOLD, KitData.Icon.DIAMOND, 999_999, 999_999_999L, 99_999, i < 3, i < 2, i == 2, i == 2 ? no : null));
-        reg.accept("SMP Trophäen", () -> trophies(new Trophies(999_999, "W".repeat(16), GOLD, "W".repeat(16), 999_999, 0.5, 99_999, 99_999, rungs)));
-        reg.accept("SMP Trophäen max", () -> trophies(new Trophies(5000, "Champion", GOLD, null, 0, 1, 0, 0, rungs)));
+        IntFunction<Consumer<Player>> any = i -> no;
+        List<TrophyBoard.Line> best = new ArrayList<>();
+        for (int i = 0; i < TrophyBoard.TOP; i++) best.add(new TrophyBoard.Line(new UUID(0, i), "_WWWWWWWWWWWWWWW", Integer.MAX_VALUE - i));
+        League[] ls = League.values();
+        for (int k = 0; k < ls.length; k++) {
+            int own = k;
+            List<Rung> rungs = new ArrayList<>();
+            // jede dritte Liga noch offen: auch frühere Belohnungen können liegen bleiben
+            for (int i = 0; i < ls.length; i++) rungs.add(new Rung(ls[i].label(), ls[i].min(), ls[i].coins(), ls[i].jewels(), i <= own && i % 3 != 0,
+                    i == own, i <= own && i % 3 == 0 ? no : null));
+            int pts = own == 5 ? Integer.MAX_VALUE : ls[own + 1].min() - 1;
+            for (int tab = 0; tab < 3; tab++) {
+                int page = tab;
+                reg.accept("SMP Trophäen " + ls[own].label() + " " + (tab + 1), () -> PvpPanel.trophies(new Trophies(999_999_999_999L, 99_999_999L, pts,
+                        own == 5 ? 1 : .99, Integer.MAX_VALUE, Integer.MAX_VALUE, rungs, page, 5 - own, new TrophyBoard.View(best, own == 0 ? 999_999 : own), any, any)));
+            }
+            if (own == 0) reg.accept("SMP Rangliste leer", () -> PvpPanel.trophies(new Trophies(0, 0, 0, 0, 0, 0, rungs, PvpPanel.BOARD, 0,
+                    TrophyBoard.View.EMPTY, any, any)));
+        }
         List<Fighter> fs = new ArrayList<>();
-        for (int i = 0; i < 60; i++) fs.add(new Fighter("_WWWWWWWWWWWWWWW", i % 2 == 0, i % 2 == 0 ? null : no));
-        reg.accept("SMP Duelle", () -> duels(new Duels("_WWWWWWWWWWWWWWW", no, fs, Canvas.Paging.sample(1))));
-        reg.accept("SMP Duelle leer", () -> duels(new Duels(null, null, List.of(), Canvas.Paging.FIRST)));
-        List<String> names = new ArrayList<>();
-        for (int i = 0; i < 64; i++) names.add("_WWWWWWWWWWWWWWW");
-        reg.accept("SMP Turnier", () -> tournament(new Tournament("W".repeat(30), GOLD, 999_999_999_999L, 99_999, names, true, true, no, no, Canvas.Paging.sample(1))));
-        reg.accept("SMP Turnier leer", () -> tournament(new Tournament("Kein Turnier", DIM, 0, 0, List.of(), false, false, no, null, Canvas.Paging.FIRST)));
+        for (int i = 0; i < 60; i++) fs.add(new Fighter("_WWWWWWWWWWWWWWW", i % 16, i % 2 == 0, i % 2 == 0 ? null : no));
+        reg.accept("SMP Duelle", () -> PvpPanel.duels(new Duels(999_999_999_999L, 99_999_999L, "_WWWWWWWWWWWWWWW", no, fs, Canvas.Paging.sample(1))));
+        reg.accept("SMP Duelle leer", () -> PvpPanel.duels(new Duels(0, 0, null, null, List.of(), Canvas.Paging.FIRST)));
+        List<Entrant> names = new ArrayList<>();
+        for (int i = 0; i < 64; i++) names.add(new Entrant("_WWWWWWWWWWWWWWW", i % 16));
+        reg.accept("SMP Turnier", () -> PvpPanel.tournament(new Tournament(999_999_999_999L, 99_999_999L, "W".repeat(30), Ui2.GOLD, 999_999_999_999L, 99_999,
+                names, true, true, no, no, Canvas.Paging.sample(1))));
+        reg.accept("SMP Turnier leer", () -> PvpPanel.tournament(new Tournament(0, 0, "Kein Turnier", Ui2.SOFT, 0, 0, List.of(), false, false, no, null,
+                Canvas.Paging.FIRST)));
         List<Policy> pol = new ArrayList<>();
         for (int i = 0; i < 20; i++) pol.add(new Policy("-29999999 / 320 / 29999999", "W".repeat(20), 999_999_999L, 999_999_999L, 99_999, i == 0, no));
         reg.accept("SMP Versicherung", () -> insurance(new Insurance(100, 100, 999, pol, Canvas.Paging.sample(1))));

@@ -1,0 +1,46 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen_ohne_linie	-	-
+png	header.art	18	8	41	39	trophaeen	-	-
+png	title.left	65	10	59	22	titel_trophaeen_0	-	-
+png	title.right	124	10	59	22	titel_trophaeen_1	-	-
+text	subtitle	66	34	93	12	LABEL	c5cfe3	Kills 347 · Tode 62
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	currency.coins	229	11	19	16	gold	-	-
+text	coins	252	14	69	12	FIGURE	ffde69	1.987.906.976
+png	currency.jewels	232	30	13	15	juwelen	-	-
+text	jewels	303	32	18	12	FIGURE	70ffa1	912
+png	tab0	6	51	118	25	btn_tab	-	-
+text	tab0.text	41	57	49	11	STRONG	ffde69	Mein Rang
+png	tab1	121	51	118	25	btn_idle	-	-
+text	tab1.text	149	57	63	11	STRONG	fffeff	Belohnungen
+png	tab2	236	51	118	25	btn_idle	-	-
+text	tab2.text	273	57	46	11	STRONG	fffeff	Rangliste
+png	halle_0_0	6	74	116	102	halle_0_0	-	-
+png	halle_0_1	6	176	116	102	halle_0_1	-	-
+png	halle_1_0	122	74	116	102	halle_1_0	-	-
+png	halle_1_1	122	176	116	102	halle_1_1	-	-
+png	halle_2_0	238	74	116	102	halle_2_0	-	-
+png	halle_2_1	238	176	116	102	halle_2_1	-	-
+png	hero.0	115	79	65	98	rang2_0	-	-
+png	hero.1	180	79	65	98	rang2_1	-	-
+text	tier	157	166	48	20	TITLE	ffdb58	GOLD
+png	cup	126	192	13	12	tinyCup	-	-
+text	amount	143	190	91	15	FEATURE	fffeff	510 Trophäen
+png	side1	46	106	78	59	nachbar1	-	-
+text	side1.name	71	159	29	11	STRONG	e3edff	Silber
+text	side1.min	71	172	29	11	REGULAR	c5cfe3	ab 100
+png	side3	236	106	78	59	nachbar3	-	-
+text	side3.name	261	159	29	11	STRONG	68ffcf	Platin
+text	side3.min	261	172	29	11	REGULAR	c5cfe3	ab 700
+png	bar.left	74	220	106	8	rail0	-	-
+png	bar.right	180	220	106	8	rail1	-	-
+png	fill.64	75	221	64	5	fill_22bbff_64	-	-
+png	fill.32	139	221	32	5	fill_22bbff_32	-	-
+png	fill.8	171	221	8	5	fill_22bbff_8	-	-
+png	fill.4	179	221	4	5	fill_22bbff_4	-	-
+png	fill.2	183	221	2	5	fill_22bbff_2	-	-
+png	shine	173	212	24	24	licht	-	-
+text	floor	50	218	18	12	FIGURE	c5cfe3	300
+text	ceil	292	218	18	12	FIGURE	c5cfe3	700
+text	next	107	241	147	11	STRONG	fff5dc	Noch 190 Trophäen bis Platin

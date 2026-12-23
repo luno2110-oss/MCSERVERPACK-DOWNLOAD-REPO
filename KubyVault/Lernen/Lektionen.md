@@ -208,3 +208,7 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - 23.12.2026 – **Viele Ebenen übereinander vorher ausrechnen:** Jedes Teil lässt sich höchstens 53 px verschieben, und jede
   Ebene kostet eine Zeile (9 px). Bei Rahmen, Kasten, Karte und Bild zuerst die Teilungen durchrechnen (siehe
   [[Pilot Spawner]]), statt Teilungen auszuprobieren.
+- 23.12.2026 – **Bildkanten an die Rahmenreihen legen:** Liegen große Bilder übereinander, müssen ihre Teile an denselben
+  Höhen anfangen wie die 36 px hohen Rahmenreihen, sonst reichen 53 px Weg nicht (siehe [[Pilot PvP]]).
+- 23.12.2026 – **Zusatz-Archive prüfen, ob die Grundlage da ist:** Der Rangschimmer setzte ein Menü voraus, das noch nicht im
+  Projekt war. Erst suchen (auch im Codex-Ordner), dann beides zusammen einbauen und es Luca sagen.

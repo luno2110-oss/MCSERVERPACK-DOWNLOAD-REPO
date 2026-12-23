@@ -1143,6 +1143,10 @@ public final class KubyPlugins extends JavaPlugin {
     /** Eintrag nur für einen Modus (z. B. ModeService.SURVIVAL). */
     public void registerMainEntry(String mode, MainEntry e) { mainEntries.add(new MainEntry(e.icon(), e.name(), e.desc(), e.action(), mode)); }
     public void registerAdminButton(AdminButton b) { adminButtons.add(b); }
+    /** Trophäen-Rangliste im SMP-Menü (meldet KubySMP an); ohne Addon null, dann zeigt /ranking die eigene Seite. */
+    private java.util.function.Consumer<org.bukkit.entity.Player> trophyRanking;
+    public void registerTrophyRanking(java.util.function.Consumer<org.bukkit.entity.Player> open) { trophyRanking = open; }
+    public java.util.function.Consumer<org.bukkit.entity.Player> trophyRanking() { return trophyRanking; }
     public java.util.List<MainEntry> mainEntries() { return mainEntries; }
     public java.util.List<AdminButton> adminButtons() { return adminButtons; }
 

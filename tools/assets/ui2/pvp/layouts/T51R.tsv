@@ -1,0 +1,33 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen_ohne_linie	-	-
+png	header.art	18	8	41	39	trophaeen	-	-
+png	title.left	65	10	59	22	titel_trophaeen_0	-	-
+png	title.right	124	10	59	22	titel_trophaeen_1	-	-
+text	subtitle	66	34	93	12	LABEL	c5cfe3	Kills 347 · Tode 62
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	currency.coins	229	11	19	16	gold	-	-
+text	coins	252	14	69	12	FIGURE	ffde69	1.987.926.976
+png	currency.jewels	232	30	13	15	juwelen	-	-
+text	jewels	303	32	18	12	FIGURE	70ffa1	972
+png	tab0	6	51	118	25	btn_tab	-	-
+text	tab0.text	41	57	49	11	STRONG	ffde69	Mein Rang
+png	tab1	121	51	118	25	btn_idle	-	-
+text	tab1.text	149	57	63	11	STRONG	fffeff	Belohnungen
+png	tab2	236	51	118	25	btn_idle	-	-
+text	tab2.text	273	57	46	11	STRONG	fffeff	Rangliste
+png	halle_0_0	6	74	116	102	halle_0_0	-	-
+png	halle_0_1	6	176	116	102	halle_0_1	-	-
+png	halle_1_0	122	74	116	102	halle_1_0	-	-
+png	halle_1_1	122	176	116	102	halle_1_1	-	-
+png	halle_2_0	238	74	116	102	halle_2_0	-	-
+png	halle_2_1	238	176	116	102	halle_2_1	-	-
+png	hero.0	115	79	65	98	rang5_0	-	-
+png	hero.1	180	79	65	98	rang5_1	-	-
+text	tier	135	166	92	20	TITLE	ee93ff	CHAMPION
+png	cup	120	192	13	12	tinyCup	-	-
+text	amount	137	190	103	15	FEATURE	fffeff	1.950 Trophäen
+png	side4	46	106	78	59	nachbar4	-	-
+text	side4.name	66	159	39	11	STRONG	60e6ff	Diamant
+text	side4.min	68	172	36	11	REGULAR	c5cfe3	ab 1.300
+text	max	100	232	161	15	FEATURE	ffde69	Höchster Rang erreicht!

@@ -1,0 +1,59 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen_ohne_linie	-	-
+png	header.art	18	8	41	39	trophaeen	-	-
+png	title.left	65	10	59	22	titel_trophaeen_0	-	-
+png	title.right	124	10	59	22	titel_trophaeen_1	-	-
+text	subtitle	66	34	93	12	LABEL	c5cfe3	Kills 347 · Tode 62
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	currency.coins	229	11	19	16	gold	-	-
+text	coins	252	14	69	12	FIGURE	ffde69	1.987.926.976
+png	currency.jewels	232	30	13	15	juwelen	-	-
+text	jewels	303	32	18	12	FIGURE	70ffa1	972
+png	tab0	6	51	118	25	btn_idle	-	-
+text	tab0.text	41	57	49	11	STRONG	fffeff	Mein Rang
+png	tab1	121	51	118	25	btn_tab	-	-
+text	tab1.text	149	57	63	11	STRONG	ffde69	Belohnungen
+png	tab2	236	51	118	25	btn_idle	-	-
+text	tab2.text	273	57	46	11	STRONG	fffeff	Rangliste
+png	class0	7	76	60	97	row_klasse0_1	-	-
+text	class0.name	21	85	34	11	STRONG	ffac74	Bronze
+png	class0.crest	17	100	41	41	liga0	-	-
+text	class0.threshold	28	141	19	11	COMPACT	fffeff	ab 0
+text	class0.state	23	154	30	9	SMALL	70ffa1	Abgeholt
+png	class1	64	81	60	97	row_klasse1_0	-	-
+text	class1.name	80	90	29	11	STRONG	e3edff	Silber
+png	class1.crest	74	105	41	41	liga1	-	-
+text	class1.threshold	80	146	29	11	COMPACT	fffeff	ab 100
+text	class1.state	80	159	30	9	SMALL	70ffa1	Abgeholt
+png	class2	121	81	60	97	row_klasse2_0	-	-
+text	class2.name	141	90	21	11	STRONG	ffdb58	Gold
+png	class2.crest	131	105	41	41	liga2	-	-
+text	class2.threshold	137	146	29	11	COMPACT	fffeff	ab 300
+text	class2.state	137	159	30	9	SMALL	70ffa1	Abgeholt
+png	class3	178	81	60	97	row_klasse3_0	-	-
+text	class3.name	194	90	29	11	STRONG	68ffcf	Platin
+png	class3.crest	188	105	41	41	liga3	-	-
+text	class3.threshold	194	146	29	11	COMPACT	fffeff	ab 700
+text	class3.state	194	159	30	9	SMALL	70ffa1	Abgeholt
+png	class4	235	81	60	97	row_klasse4_0	-	-
+text	class4.name	246	90	39	11	STRONG	60e6ff	Diamant
+png	class4.crest	245	105	41	41	liga4	-	-
+text	class4.threshold	248	146	36	11	COMPACT	fffeff	ab 1.300
+text	class4.state	251	159	30	9	SMALL	70ffa1	Abgeholt
+png	class5	292	81	60	97	row_klasse5_0	-	-
+text	class5.name	300	90	46	11	STRONG	ee93ff	Champion
+png	class5.crest	302	105	41	41	liga5	-	-
+text	class5.threshold	305	146	36	11	COMPACT	fffeff	ab 1.800
+text	class5.state	306	159	34	9	SMALL	ffde69	Dein Rang
+png	box_0_0	6	185	116	93	box_0_0	-	-
+png	box_1_0	122	185	116	93	box_1_0	-	-
+png	box_2_0	238	185	116	93	box_2_0	-	-
+png	crest	7	202	78	59	nachbar0	-	-
+text	rewardName	85	201	46	15	FEATURE	ffac74	Bronze
+text	rewardLimit	85	219	62	11	REGULAR	c5cfe3	Ab 0 Trophäen
+png	prize.gold	85	239	19	16	gold	-	-
+text	prize.value	108	241	16	11	STRONG	ffde69	0 $
+text	detail	255	209	65	11	COMPACT	70ffa1	Schon erhalten
+png	claim	236	228	102	30	btn_block	-	-
+text	claim.text	266	237	44	11	STRONG	70ffa1	Abgeholt

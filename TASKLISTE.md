@@ -470,6 +470,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [~] **Menüs mit ChatGPT Astra** (22.12., Luca: „das ist ein stabiler Kreis“): Astra entwirft, Claude schreibt den
   Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP, Homes (22.12.). Nächstes Menü nennt Luca.
   Ablauf: `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
+- [~] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
+  Reitern Mein Rang, Belohnungen und Rangliste, Lichtschimmer über dem Wappen, `/ranking` öffnet die Rangliste. Zweig
+  `ui2-pvp`, pixelgleich zu allen 113 Vorlagen; wartet auf Lucas Test
 - [~] **Scoreboard in UI 2.0** (23.12., Archiv „Kuby-Scoreboard-Transparent-Claude“): durchsichtig, alle fünf Modi in zwei
   Fassungen (`/sbstil glas` oder `klar`) auf Zweig `ui2-scoreboard`, pixelgleich zur Vorlage, dazu
   schwarze Kontur um alle Zeichen (Luca); Luca wählt die Fassung im Spiel

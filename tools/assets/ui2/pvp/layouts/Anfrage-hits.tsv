@@ -1,0 +1,16 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+accept	131	72	98	18	accept	Annehmen
+fighter.0	9	117	112	27	challenge[0]	SkyLevi ohne Einsatz herausfordern
+fighter.1	124	117	112	27	challenge[1]	VioletFox ohne Einsatz herausfordern
+fighter.2	239	117	112	27	challenge[2]	Mika_07 ohne Einsatz herausfordern
+fighter.4	124	144	112	27	challenge[4]	Lunaria ohne Einsatz herausfordern
+fighter.5	239	144	112	27	challenge[5]	FuchsBau ohne Einsatz herausfordern
+fighter.6	9	171	112	27	challenge[6]	Frosty ohne Einsatz herausfordern
+fighter.7	124	171	112	27	challenge[7]	GreenByte ohne Einsatz herausfordern
+fighter.9	9	198	112	27	challenge[9]	IceNova ohne Einsatz herausfordern
+fighter.10	124	198	112	27	challenge[10]	Explorer ohne Einsatz herausfordern
+fighter.11	239	198	112	27	challenge[11]	Mochi ohne Einsatz herausfordern
+fighter.12	9	225	112	27	challenge[12]	Blaze ohne Einsatz herausfordern
+fighter.14	239	225	112	27	challenge[14]	Elara ohne Einsatz herausfordern
+next	214	252	20	27	paging[1]	Nächste Seite

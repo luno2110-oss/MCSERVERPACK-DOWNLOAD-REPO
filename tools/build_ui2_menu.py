@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """UI 2.0: Bauteile der Menüs aus den ChatGPT-Archiven ins KubyUI-Pack legen: Hauptmenü (/menu im SMP, Archiv
 „Kuby-Menu-Test“), Homes (/homes, Archiv „Kuby-Homes“), beide 22.12.2026, dazu Battlepass und Quests im SMP (Archiv
-„Kuby-Battlepass-Schatzkammer“, 23.12.2026) und die Spawner (/spawner, Archiv „Kuby-Spawner“, 23.12.2026).
+„Kuby-Battlepass-Schatzkammer“, 23.12.2026), die Spawner (/spawner, Archiv „Kuby-Spawner“, 23.12.2026) und Duelle, Turnier
+und Trophäen im SMP (Archiv „Kuby-PvP-V2“, 23.12.2026).
 
 Die Grafiken aus tools/assets/ui2/menu/assets/ und tools/assets/ui2/homes/pack/ werden unverändert übernommen (dreifache Dichte, keine Neuberechnung)
 und als Bitmap-Zeichen eingebunden:
@@ -63,7 +64,10 @@ HOMES_HEAD = ["homes", "titel", "ui_bett", "ui_frei", "ui_plus", "ui_xp", "ui_st
 
 
 
-def _flat(name):
+def _flat(name, menu=""):
+    if menu == "pvp" and name.startswith(("banner_", "kasten", "halle", "podest_", "rang", "list_", "schild", "rahmen_", "rail",
+                                                "fill_")):
+        return True
     return name.startswith(("row_", "btn_", "mine_")) or name in ("hline", "rahmen_hoch")
 
 
@@ -72,7 +76,43 @@ def _flat(name):
 SPLIT = {"row_204_102": (3, 123), "row_guild_66": (3, 72), "row_82_56": (2, 70), "row_111_55": (2, 92), "row_342_62": (2, 110),
          # Spawner-Übersicht: Karten auf dem großen Kasten auf dem Rahmen. Die Reihen von Kasten, Rahmen und Banner sind so
          # gewählt, dass keine zwei Kartenreihen dieselbe Kastenreihe und denselben Rahmenteil brauchen.
-         "row_tray": (3, 162), "rahmen_hoch": (6, 324), "mine_90": (4, 96)}
+         "row_tray": (3, 162), "rahmen_hoch": (6, 324), "mine_90": (4, 96),
+         # PvP: gleiche Teilung wie „rahmen“ (Turnier)
+         "rahmen_ohne_linie": (8, 288),
+         # Wappen auf den Karten der Belohnungen: zwei Reihen, sonst zieht das ganze Wappen die untere Kartenhälfte zu weit hoch
+         **{"liga%d" % i: (2, 52) for i in range(6)}}
+
+# PvP: Kulisse, Wappen mit Licht und Kasten kommen im Archiv in Teilen, deren Kanten versetzt zu den Rahmenreihen (36 px) liegen.
+# Übereinander reicht der Weg von 53 px dann nicht. Darum werden sie hier ohne Änderung der Pixel zu Bildern zusammengesetzt,
+# die an einer Rahmenreihe anfangen: Name -> (Teile je Spalte und Reihe, Oberkante im Archiv, Oberkante des Bilds, Größe).
+PVP_JOIN = {"halle": ([["halle_%d_%d" % (i, j) for i in range(3)] for j in range(2)], 74, 72, 216),
+            "kasten": ([["box_%d_0" % i for i in range(3)]], 185, 180, 108),
+            **{"rang%d" % t: ([["rang%d_%d" % (t, i) for i in range(2)]], 79, 72, 108) for t in range(6)}}
+SPLIT.update({n: (h // 36, h) for n, (_, _, _, h) in PVP_JOIN.items()})
+
+
+def _join_pvp():
+    src, dst = os.path.join(UI2, "pvp", "teile"), os.path.join(UI2, "pvp", "pack")
+    for name, (rows, y, top, h) in PVP_JOIN.items():
+        imgs = [[Image.open(os.path.join(src, n + ".png")).convert("RGBA") for n in row] for row in rows]
+        out = Image.new("RGBA", (sum(i.width for i in imgs[0]), 3 * h), (0, 0, 0, 0))
+        py = 3 * (y - top)
+        for row in imgs:
+            px = 0
+            for i in row:
+                out.paste(i, (px, py))
+                px += i.width
+            py += row[0].height
+        out.save(os.path.join(dst, name + ".png"))
+    # Belohnungen: alle sechs Karten in einem Streifen je ausgewählter Liga (Karten liegen mit ihren Schatten übereinander,
+    # Lage wie rewards() in Layout.java: Schatten 3 px, ausgewählte Karte 5 px höher)
+    os.makedirs(os.path.join(UI2, "pvp", "karten"), exist_ok=True)
+    for sel in range(6):
+        out = Image.new("RGBA", (3 * 345, 3 * 108), (0, 0, 0, 0))
+        for i in range(6):
+            card = Image.open(os.path.join(src, "row_klasse%d_%d.png" % (i, i == sel))).convert("RGBA")
+            out.alpha_composite(card, (3 * 57 * i, 3 * ((79 if i == sel else 84) - 3 - 72)))
+        out.save(os.path.join(UI2, "pvp", "karten", "karten%d.png" % sel))
 # Gleiche Pixel wie ein früheres Bild, aber absichtlich anders geteilt
 OWN = ("rahmen_hoch",)
 
@@ -94,17 +134,21 @@ def _folder(menu):
         with Image.open(os.path.join(UI2, menu, "pack", f)) as img:
             cols, rows, h = _split(img.width // 3, img.height // 3)
         rows, h = SPLIT.get(name, (rows, h))
-        (flats if _flat(name) else icons).append((name, cols, rows, h))
+        (flats if _flat(name, menu) else icons).append((name, cols, rows, h))
     return flats, icons
 
 
 # Vorsatz des Namens, Quelle unter tools/assets/ui2, Ordner im Pack, Flächen, Symbole, erstes Flächen-Zeichen (None =
 # nach dem vorigen Menü). U+F500 bis U+F5FE reicht für den Battlepass nicht, U+F600 bis U+F7AF ist in k/b* frei.
 # Bilder, die ein früheres Menü schon hat (gleiche Pixel), bekommen kein eigenes Zeichen, nur den Namen.
+_join_pvp()
 SETS = [("", "menu/assets", "k/ui2menu", BG, HEAD, None), ("homes/", "homes/pack", "k/ui2homes", HOMES_BG, HOMES_HEAD, None),
         ("pass/", "pass/pack", "k/ui2pass", *_folder("pass"), 0xF600),
-        ("spawner/", "spawner/pack", "k/ui2spawner", *_folder("spawner"), 0xF6C5)]
+        ("spawner/", "spawner/pack", "k/ui2spawner", *_folder("spawner"), 0xF6C5),
+        ("pvp/", "pvp/pack", "k/ui2pvp", *_folder("pvp"), 0xEE37),
+        ("pvp/", "pvp/karten", "k/ui2pvp", [("karten%d" % i, 5, 3, 108) for i in range(6)], [], 0xED82)]
 BG_END = 0xF7AF
+ENDS = {"pvp/pack": 0xEF35, "pvp/karten": 0xEE35}  # U+EE36 und U+EF36 sind in k/b* belegt
 INK_ICONS = ("gold10", "check12", "juwelen12")  # stehen mit Text zusammen mittig (Ui2.start)
 
 
@@ -146,7 +190,7 @@ def _sprites():
                 else:
                     head += cols * rows
                 out.append(s)
-        if code > (HIT if base is None else BG_END + 1):
+        if code > (HIT if base is None else 1 + ENDS.get(src, BG_END)):
             raise SystemExit("zu viele Flächen-Zeichen")
     for s in out:
         if "twin" in s:
@@ -275,7 +319,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“), Spawner („spawner/…“). ERZEUGT von
+ * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“), Spawner („spawner/…“), PvP („pvp/…“). ERZEUGT von
  * tools/build_ui2_menu.py aus tools/assets/ui2/, nicht von Hand ändern: Codepunkte, Größen in GUI-Pixeln und der tatsächliche Vorschub
  * je Teil (letzte deckende Spalte) passen genau zu den Schriften im Pack.
  */

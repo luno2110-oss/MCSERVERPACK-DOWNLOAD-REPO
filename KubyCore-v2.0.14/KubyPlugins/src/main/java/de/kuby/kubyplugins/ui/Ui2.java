@@ -40,6 +40,7 @@ public final class Ui2 {
     private final List<int[]> flats = new ArrayList<>();
     private final String set;
     private boolean rows;
+    private String frame;
 
     public Ui2(String heading) {
         this(heading, PASS);
@@ -98,7 +99,8 @@ public final class Ui2 {
         return SMALL.width(tr(s)) <= max;
     }
 
-    private static Aurora.Face fitted(String s, Aurora.Face face, int max) {
+    /** Schrift, in der s in max Pixel passt (gewünschte, schmale, kleinste). */
+    public static Aurora.Face fitted(String s, Aurora.Face face, int max) {
         if (face.width(s) <= max) return face;
         return COMPACT.width(s) <= max ? COMPACT : SMALL;
     }
@@ -191,6 +193,33 @@ public final class Ui2 {
         c.ui2Art(x - d, y - d, set + name, z, false);
     }
 
+    /** Eigener Rahmen des Bildersatzes statt des gemeinsamen (vor {@link #header}). */
+    public void frame(String name) {
+        art(name);
+        frame = name;
+    }
+
+    /** Große Fläche ohne Schattenrand (Banner, Kulisse, Podest), über allen früheren Flächen, die sie berührt. */
+    public void layer(String name, int x, int y) {
+        rows = true;
+        c.ui2Art(x, y, set + name, flat(x, y, art(name)), false);
+    }
+
+    /** Bild auf einer festen Ebene (Canvas.Z_…). */
+    public void at(String name, int x, int y, int z) {
+        art(name);
+        c.ui2Art(x, y, set + name, z, false);
+    }
+
+    /** Symbol und Text zusammen mittig um mid: Symbolmitte dx nach dem Anfang, der Text nach lead Pixeln. icon null: nur Text. */
+    public void symbolText(int mid, int y, String icon, int dx, int iconY, int lead, String text, Aurora.Face face, int max, int rgb) {
+        String s = ell(tr(text), max);
+        Aurora.Face f = fitted(s, face, max);
+        int x = mid - (f.width(s) + lead) / 2;
+        if (icon != null) mid(icon, x + dx, iconY);
+        label(x + lead, y, s, f, rgb);
+    }
+
     /** Kleine Taste auf einer anderen Taste (An/Aus im Filter), ohne Klick. */
     public void chip(String name, int x, int y) {
         c.ui2Art(x - 3, y - 3, set + name, Canvas.Z_FILL, false);
@@ -198,9 +227,10 @@ public final class Ui2 {
 
     private int flat(int x, int y, MenuArt.Art a) {
         int z = Z_FRAME + 1;
-        // nebeneinander auf gleicher Höhe: gleiche Ebene, da entscheidet schon links vor rechts (Canvas.buildLine)
+        // nebeneinander auf gleicher Höhe (nur die Schattenränder berühren sich): gleiche Ebene, da entscheidet schon links
+        // vor rechts (Canvas.buildLine)
         for (int[] f : flats)
-            if (x < f[2] && f[0] < x + a.w() && y < f[3] && f[1] < y + a.h()) z = Math.max(z, f[1] == y ? f[4] : f[4] + 1);
+            if (x < f[2] && f[0] < x + a.w() && y < f[3] && f[1] < y + a.h()) z = Math.max(z, f[1] == y && f[2] - x <= 6 ? f[4] : f[4] + 1);
         if (z >= Canvas.Z_BOX) throw new IllegalStateException("UI 2.0: zu viele Flächen übereinander");
         flats.add(new int[]{x, y, x + a.w(), y + a.h(), z});
         return z;
@@ -251,7 +281,8 @@ public final class Ui2 {
     /** Rahmen, Kopfbild (null: keins), Titelbild (zwei Teile; ohne Bild der Text selbst), Unterzeile und Schließen. */
     public void header(String picture, String title, String sub, int rgb) {
         // höhere Rahmenteile, wenn ein Menü viele Ebenen übereinander hat (Spawner-Übersicht)
-        if (has("rahmen_hoch")) c.ui2Art(0, 0, set + "rahmen_hoch", Z_FRAME, false);
+        if (frame != null) c.ui2Art(0, 0, set + frame, Z_FRAME, false);
+        else if (has("rahmen_hoch")) c.ui2Art(0, 0, set + "rahmen_hoch", Z_FRAME, false);
         else c.ui2Frame(Z_FRAME);
         if (picture != null) mid(picture, 38, 27);
         if (has("titel_" + title + "_0")) {

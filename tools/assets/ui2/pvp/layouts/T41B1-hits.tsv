@@ -1,0 +1,9 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+tab0	9	54	112	18	tab[0]	Mein Rang
+tab2	239	54	112	18	tab[2]	Rangliste
+class0	10	81	54	90	inspect[0]	Bronze ansehen
+class2	124	81	54	90	inspect[2]	Gold ansehen
+class3	181	81	54	90	inspect[3]	Platin ansehen
+class4	238	81	54	90	inspect[4]	Diamant ansehen
+class5	295	81	54	90	inspect[5]	Champion ansehen

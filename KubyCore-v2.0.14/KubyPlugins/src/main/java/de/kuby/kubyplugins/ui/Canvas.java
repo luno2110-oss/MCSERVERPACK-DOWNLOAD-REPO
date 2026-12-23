@@ -281,6 +281,11 @@ public final class Canvas {
         return I18n.ctx(text);
     }
 
+    /** Text ohne das Zeichen aus {@link #lit(String)} (für Tooltips). */
+    public static String unlit(String text) {
+        return isLit(text) ? text.substring(1) : text;
+    }
+
     static boolean isLit(String text) {
         return text != null && !text.isEmpty() && text.charAt(0) == LIT;
     }
@@ -805,6 +810,25 @@ public final class Canvas {
     public enum Highlight { GLINT_GOLD, FEATURED_GOLD, FEATURED_VIOLET, NEON_LEGEND, NEON_VIOLET, NEON_PINK }
 
     /** Höchstens so viele Hervorhebungen je Fenster. */
+    private boolean rankShimmer;
+
+    /**
+     * Lichtschimmer über dem großen Rangwappen (Archiv „Kuby-Rangschimmer“, 23.12.2026): fertige Kacheln
+     * kuby:block/fx/rank_… aus tools/assets/ui2/pvp/schimmer, alle mit derselben Uhr. small: Wappen in „Belohnungen“, sonst
+     * das große in „Mein Rang“ (Lage fest nach PvpPanel). Höchstens einer je Fenster; ohne Effekt-Shader bleibt das Wappen still.
+     */
+    public void rankShimmer(int tier, boolean small) {
+        if (rankShimmer || tier < 0 || tier > 5 || highlights >= HIGHLIGHTS) return;
+        int grid = small ? 2 : 3, tile = small ? 24 : 26;
+        for (int i = 0; i < grid * grid; i++) {
+            int x = (small ? 22 : 141) + i % grid * tile, y = (small ? 207 : 89) + i / grid * tile - 1;
+            glyphs.add(new Glyph(Kind.FX, x, y, tile, tile + 2, 8, Z_FX, "rank_" + tier + (small ? "_s_" : "_h_") + i, NamedTextColor.WHITE,
+                    false, 0, 0, y, y + tile + 2));
+        }
+        rankShimmer = true;
+        highlights++;
+    }
+
     public static final int HIGHLIGHTS = 3;
     private int highlights;
 

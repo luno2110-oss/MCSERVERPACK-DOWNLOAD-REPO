@@ -1,0 +1,6 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+fighter.15	9	117	112	27	challenge[15]	PixelBot ohne Einsatz herausfordern
+fighter.16	124	117	112	27	challenge[16]	SilverMoon ohne Einsatz herausfordern
+fighter.17	239	117	112	27	challenge[17]	Jay ohne Einsatz herausfordern
+prev	126	252	20	27	paging[0]	Vorherige Seite

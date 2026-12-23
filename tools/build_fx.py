@@ -279,12 +279,17 @@ def build(out):
         for i in range(n):
             sheet.paste(fn(i), (SIZE * i, 0))
         sheet.save(os.path.join(prev, name + "_frames.png"))
+    # Rangschimmer der PvP-Wappen (Archiv „Kuby-Rangschimmer“, 23.12.2026): fertige Bilder, je Wappen 9 bzw. 4 Kacheln mit
+    # derselben Uhr (Canvas.rankShimmer). Unverändert kopieren, die Steuerpixel der ersten Zeile müssen genau stimmen
+    ranks = os.path.join(HERE, "assets", "ui2", "pvp", "schimmer", "pack", "assets/kuby/textures/block/fx")
+    for f in sorted(os.listdir(ranks)):
+        shutil.copyfile(os.path.join(ranks, f), os.path.join(out, "assets/kuby/textures/block/fx", f))
     # Shader als Overlay nur für 1.21.11 (Pack-Format 75): ältere oder neuere Clients behalten den Vanilla-Shader
     core = os.path.join(out, OVERLAY, "assets/minecraft/shaders/core")
     os.makedirs(core, exist_ok=True)
     for f in ("rendertype_text.vsh", "rendertype_text.fsh"):
         shutil.copyfile(os.path.join(HERE, "fx_shaders", f), os.path.join(core, f))
-    return len(EFFECTS) + len(ICONS)
+    return len(EFFECTS) + len(ICONS) + len(os.listdir(ranks)) // 2
 
 
 def overlay_entry():
