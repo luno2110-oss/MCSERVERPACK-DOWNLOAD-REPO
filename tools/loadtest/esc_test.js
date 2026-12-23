@@ -148,7 +148,13 @@ async function dialogs() {
 }
 
 async function menus() {
-  const winTitle = () => bot.currentWindow ? plain(nbtText(bot.currentWindow.title)) : '-';
+  // Titel sind Bilder aus dem Pack: Menüs am Inhalt unterscheiden (Größe und Items der oberen Fächer)
+  const winTitle = () => {
+    const w = bot.currentWindow;
+    if (!w) return '-';
+    const items = w.slots.slice(0, w.inventoryStart).map((i, n) => i ? n + ':' + i.name : null).filter(Boolean);
+    return w.inventoryStart + ' Fächer, ' + items.length + ' Items, ' + items.slice(9, 14).join(' ');
+  };
   await command('/kadmin truhe');
   if (!bot.currentWindow) { check(false, 'Admin-Panel öffnet sich nicht'); return; }
   const top = winTitle();
@@ -162,7 +168,7 @@ async function menus() {
   };
   await enter();
   const second = winTitle();
-  check(second !== top && second !== '-', 'Admin-Panel → „' + second + '“');
+  check(second !== top && second !== '-', 'Admin-Panel „' + top + '“ → „' + second + '“');
   close(false);
   await sleep(900);
   check(winTitle() === top, 'Truhen-Menü: ESC führt zu „' + winTitle() + '“');
@@ -174,10 +180,6 @@ async function menus() {
   close(false);
   await sleep(900);
   check(!bot.currentWindow, 'Truhen-Menü: ESC auf der ersten Seite schließt');
-}
-function nbtText(t) {
-  if (typeof t === 'string') { try { return JSON.parse(t); } catch (e) { return t; } }
-  try { return nbt.simplify(t); } catch (e) { return t; }
 }
 
 async function chest(kind) {
