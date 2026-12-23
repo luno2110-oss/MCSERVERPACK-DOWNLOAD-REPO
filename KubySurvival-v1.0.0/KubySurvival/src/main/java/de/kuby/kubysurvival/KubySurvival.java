@@ -181,6 +181,8 @@ public final class KubySurvival extends JavaPlugin {
 
     /** /kp selftest: alle Seiten des Survival-Juwelenshops bauen, Kataloge und Bilder prüfen. */
     private void selfTests() {
+        core.registerSelfTestCheck("Survival-Bank Buchungen", de.kuby.kubysurvival.marry.BankBookCheck::run);
+        core.registerSelfTestCheck("Survival-Bank Datei", () -> bank == null ? "Bank fehlt" : bank.problem());
         // Angel-Shop: alle gekauft und keine, Juwelen-Seite mit scharfem Kauf-Knopf
         de.kuby.kubysurvival.angeln.AngelScreens.Nav an = (de.kuby.kubysurvival.angeln.AngelScreens.Nav) java.lang.reflect.Proxy
                 .newProxyInstance(getClass().getClassLoader(), new Class<?>[]{de.kuby.kubysurvival.angeln.AngelScreens.Nav.class},

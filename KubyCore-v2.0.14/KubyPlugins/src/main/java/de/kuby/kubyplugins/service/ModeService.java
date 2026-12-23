@@ -633,6 +633,45 @@ public final class ModeService {
         return write(true);
     }
 
+    /**
+     * Geld mehrerer Spieler in einem Modus ändern und alles in einem Zug sofort speichern, auch für Leute, die offline oder
+     * in einem anderen Modus sind. actor löst die Buchung aus und muss online in diesem Modus sein (sein Spielerstand trägt
+     * die Buchungsnummer). false = nichts geändert.
+     */
+    public synchronized boolean bookNow(UUID actor, String mode, Map<UUID, Long> deltas) {
+        if (Bukkit.getPlayer(actor) == null || !mode.equals(modeOf(actor))) return false;
+        for (Map.Entry<UUID, Long> e : deltas.entrySet()) {
+            UUID id = e.getKey();
+            boolean live = mode.equals(modeOf(id));
+            if (live && Bukkit.getPlayer(id) != null && plugin.pvp() != null && plugin.pvp().isDueling(id)) return false;
+            long money = live ? plugin.economy().balance(id) : moneyIn(id, mode), d = e.getValue();
+            if (d < 0 ? money < -d : money > Long.MAX_VALUE - d) return false;
+        }
+        Map<UUID, Snap> before = new HashMap<>();
+        deltas.forEach((id, d) -> {
+            Map<String, Snap> byMode = snaps.computeIfAbsent(id, k -> new HashMap<>());
+            before.put(id, byMode.get(mode));
+            boolean live = mode.equals(modeOf(id));
+            if (live) plugin.economy().change(id, d);
+            if (live && Bukkit.getPlayer(id) != null) return;   // persistNow übernimmt das Konto
+            Snap sn = byMode.getOrDefault(mode, emptySnap());
+            long money = live ? plugin.economy().balance(id) : sn.money() + d;
+            byMode.put(mode, new Snap(money, sn.xp(), sn.trophies(), sn.kills(), sn.deaths(), sn.inv(), sn.ec(), sn.ab(), sn.extras()));
+        });
+        boolean saved = persistNow(actor);
+        deltas.forEach((id, d) -> {
+            boolean live = mode.equals(modeOf(id));
+            if (!saved) {
+                if (live) plugin.economy().change(id, -d);
+                if (before.get(id) == null) snaps.get(id).remove(mode);
+                else snaps.get(id).put(mode, before.get(id));
+            } else if (plugin.economyLog() != null) {
+                plugin.economyLog().record(id, mode, d, live ? plugin.economy().balance(id) : moneyIn(id, mode));
+            }
+        });
+        return saved;
+    }
+
     /** Gespeicherte Zusatzdaten eines Spielers in einem Modus (Stand der letzten Speicherung), nie null. */
     public synchronized Map<String, Object> storedExtra(UUID id, String mode, String key) {
         Snap s = snaps.getOrDefault(id, Map.of()).get(mode);

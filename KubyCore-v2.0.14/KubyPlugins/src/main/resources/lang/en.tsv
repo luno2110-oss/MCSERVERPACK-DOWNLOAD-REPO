@@ -7021,3 +7021,4 @@ Wann	When
 Was	What
 Danach	After
 <click:run_command:'/smpbank annehmen {}'><green><b>[Annehmen]</b></click> <click:run_command:'/smpbank ablehnen {}'><red><b>[Ablehnen]</b></click>	<click:run_command:'/smpbank annehmen {}'><green><b>[Accept]</b></click> <click:run_command:'/smpbank ablehnen {}'><red><b>[Decline]</b></click>
+Euer Ehe-Konto konnte gerade nicht geteilt werden. Es ist nichts passiert, bitte versuch es noch einmal.	Your marriage account could not be split just now. Nothing has happened, please try again.

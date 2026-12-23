@@ -62,6 +62,11 @@ public final class EconomyService {
         }
     }
 
+    /** Nur für ModeService.bookNow: geprüfte Änderung ohne Protokoll, das kommt erst nach dem Speichern. */
+    synchronized void change(UUID id, long delta) {
+        balances.put(id, Math.addExact(balance(id), delta));
+    }
+
     public synchronized boolean withdraw(UUID id, long amount) {
         long current = balance(id);
         if (amount <= 0 || current < amount) return false;

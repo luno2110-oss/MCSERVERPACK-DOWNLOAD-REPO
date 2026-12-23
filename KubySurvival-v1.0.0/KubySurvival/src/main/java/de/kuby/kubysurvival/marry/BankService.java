@@ -1,23 +1,27 @@
 package de.kuby.kubysurvival.marry;
 
 import de.kuby.kubyplugins.KubyPlugins;
+import de.kuby.kubyplugins.service.EconomyLog;
+import de.kuby.kubyplugins.service.ModeData;
 import de.kuby.kubyplugins.service.ModeService;
 import de.kuby.kubyplugins.util.Locs;
 import de.kuby.kubyplugins.util.Msg;
+import de.kuby.kubyplugins.util.SafeFile;
 import de.kuby.kubysurvival.KubySurvival;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.yaml.snakeyaml.Yaml;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
-import java.util.LinkedHashMap;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -27,7 +31,7 @@ import java.util.regex.Pattern;
  * Bank in Survival: Ehe-Konto (für verheiratete Paare, überall zu eröffnen) und Konten mit Freunden (nur an der Bank
  * am Spawn zu eröffnen und zu verwalten). Ein- und Auszahlen geht überall bis bank.limit-away Coins je Buchung, an
  * der Bank (beim Bankier) ohne Grenze. Alle Mitglieder dürfen ein- und auszahlen, der Verlauf zeigt, wer was gebucht
- * hat. Gespeichert in bank.yml.
+ * hat. Gespeichert in bank.yml; die Geldbuchungen selbst laufen absturzsicher über {@link BankBook}.
  */
 public final class BankService {
 
@@ -58,22 +62,26 @@ public final class BankService {
     }
 
     private static final Pattern NAME = Pattern.compile("[\\p{L}0-9 &'._\\-]{3,20}");
-    private static final int LOG_SIZE = 30;
+    private static final String KEY = "survivalbank";
+    /** Mindestabstand zweier Buchungen je Spieler: jede schreibt beide Dateien sofort auf die Platte. */
+    private static final long PAUSE_MS = 300;
 
     private final KubySurvival addon;
     private final KubyPlugins core;
     private final SurvivalNpc npcs;
     private final File file;
-    private final Map<String, Account> accounts = new LinkedHashMap<>();
-    /** Wo der Bankier steht (für "Zur Bank"). */
-    private Location bankPoint;
-    private long nextId = 1;
+    private final BankBook book;
+    /** Nummer der letzten Bankbuchung je Spieler; steht zusammen mit dem Geld im Spielerstand (siehe BankBook). */
+    private final Map<UUID, Long> markers = new HashMap<>();
+    private final Map<UUID, Long> lastBooking = new HashMap<>();
 
     public BankService(KubySurvival addon, KubyPlugins core, SurvivalNpc npcs) {
         this.addon = addon;
         this.core = core;
         this.npcs = npcs;
         this.file = new File(addon.getDataFolder(), "bank.yml");
+        this.book = new BankBook(this::bookMoney, this::write);
+        core.modes().registerExtras(List.of(new Marker()));
         load();
     }
 
@@ -105,22 +113,22 @@ public final class BankService {
         List<Account> out = new ArrayList<>();
         Account ehe = marriage(id);
         if (ehe != null) out.add(ehe);
-        for (Account a : accounts.values()) if (a.type == Type.FREUNDE && a.has(id)) out.add(a);
+        for (Account a : book.all()) if (a.type == Type.FREUNDE && a.has(id)) out.add(a);
         return out;
     }
 
     public synchronized Account get(String id) {
-        return id == null ? null : accounts.get(id);
+        return book.get(id);
     }
 
     public synchronized Account marriage(UUID id) {
-        for (Account a : accounts.values()) if (a.type == Type.EHE && a.has(id)) return a;
+        for (Account a : book.all()) if (a.type == Type.EHE && a.has(id)) return a;
         return null;
     }
 
     private int friendAccountsOf(UUID id) {
         int n = 0;
-        for (Account a : accounts.values()) if (a.type == Type.FREUNDE && a.has(id)) n++;
+        for (Account a : book.all()) if (a.type == Type.FREUNDE && a.has(id)) n++;
         return n;
     }
 
@@ -130,12 +138,11 @@ public final class BankService {
     }
 
     public Location bankPoint() {
-        return bankPoint == null ? null : bankPoint.clone();
+        return Locs.parse(book.place());
     }
 
     public synchronized void setBankPoint(Location l) {
-        bankPoint = l.clone();
-        save();
+        book.place(Locs.serialize(l));
     }
 
     public static String nameOf(UUID id) {
@@ -156,13 +163,7 @@ public final class BankService {
         if (!survival(p)) return "Die Bank gibt es nur in Survival.";
         if (partner == null) return "Ein Ehe-Konto könnt ihr erst nach der Hochzeit eröffnen.";
         if (marriage(p.getUniqueId()) != null) return "Ihr habt schon ein Ehe-Konto.";
-        String id = "ehe-" + (nextId++);
-        Account a = new Account(id, Type.EHE, "Ehe-Konto", p.getUniqueId());
-        a.members.add(p.getUniqueId());
-        a.members.add(partner);
-        accounts.put(id, a);
-        save();
-        return null;
+        return book.open(Type.EHE, "Ehe-Konto", p.getUniqueId(), List.of(p.getUniqueId(), partner));
     }
 
     /** Konto mit Freunden eröffnen (nur an der Bank). */
@@ -174,15 +175,10 @@ public final class BankService {
         if (friendAccountsOf(p.getUniqueId()) >= maxFriendAccounts()) {
             return "Du bist schon in " + maxFriendAccounts() + " Konten mit Freunden. Mehr gehen nicht.";
         }
-        for (Account a : accounts.values()) {
+        for (Account a : book.all()) {
             if (a.type == Type.FREUNDE && a.has(p.getUniqueId()) && a.name.equalsIgnoreCase(n)) return "So heißt schon eins deiner Konten.";
         }
-        String id = "konto-" + (nextId++);
-        Account a = new Account(id, Type.FREUNDE, n, p.getUniqueId());
-        a.members.add(p.getUniqueId());
-        accounts.put(id, a);
-        save();
-        return null;
+        return book.open(Type.FREUNDE, n, p.getUniqueId(), List.of(p.getUniqueId()));
     }
 
     /** Freund ins Konto aufnehmen (nur Besitzer, nur an der Bank, nur Freunde). */
@@ -194,8 +190,8 @@ public final class BankService {
         if (!core.friends().areFriends(p.getUniqueId(), target)) return "Aufnehmen kannst du nur Freunde (/friend add).";
         if (a.members.size() >= maxMembers()) return "Ein Konto hat höchstens " + maxMembers() + " Mitglieder.";
         if (friendAccountsOf(target) >= maxFriendAccounts()) return nameOf(target) + " ist schon in " + maxFriendAccounts() + " Konten.";
-        a.members.add(target);
-        save();
+        String err = book.member(a, target, true);
+        if (err != null) return err;
         Player t = Bukkit.getPlayer(target);
         if (t != null) {
             Msg.send(t, "<gold><b>BANK</b> <dark_gray>▶ <white>" + Msg.escape(p.getName()) + " <gray>hat dich ins Konto <white>"
@@ -209,8 +205,9 @@ public final class BankService {
         if (!a.owner.equals(p.getUniqueId())) return "Nur wer das Konto eröffnet hat, entfernt Mitglieder.";
         if (!atBank(p)) return "Mitglieder entfernst du an der Bank am Spawn.";
         if (target.equals(a.owner)) return "Du kannst dich nicht selbst entfernen. Löse das Konto auf.";
-        if (!a.members.remove(target)) return nameOf(target) + " ist nicht dabei.";
-        save();
+        if (!a.has(target)) return nameOf(target) + " ist nicht dabei.";
+        String err = book.member(a, target, false);
+        if (err != null) return err;
         Player t = Bukkit.getPlayer(target);
         if (t != null) Msg.send(t, "<gold><b>BANK</b> <dark_gray>▶ <gray>Du bist nicht mehr im Konto <white>" + Msg.escape(a.name) + "<gray>.");
         return null;
@@ -220,9 +217,8 @@ public final class BankService {
     public synchronized String leave(Player p, Account a) {
         if (a == null || a.type != Type.FREUNDE) return "Dieses Konto gibt es nicht mehr.";
         if (a.owner.equals(p.getUniqueId())) return "Als Besitzer löst du das Konto an der Bank auf.";
-        if (!a.members.remove(p.getUniqueId())) return "Du bist nicht in diesem Konto.";
-        save();
-        return null;
+        if (!a.has(p.getUniqueId())) return "Du bist nicht in diesem Konto.";
+        return book.member(a, p.getUniqueId(), false);
     }
 
     /** Besitzer löst ein Konto mit Freunden auf: das Guthaben wird gleichmäßig verteilt (Rest an den Besitzer). */
@@ -230,39 +226,34 @@ public final class BankService {
         if (a == null || a.type != Type.FREUNDE) return "Dieses Konto gibt es nicht mehr.";
         if (!a.owner.equals(p.getUniqueId())) return "Nur wer das Konto eröffnet hat, löst es auf.";
         if (!atBank(p)) return "Konten löst du an der Bank am Spawn auf.";
-        payOut(a, a.owner, "Das Konto " + a.name + " wurde aufgelöst");
-        accounts.remove(a.id);
-        save();
-        return null;
+        return payOut(p, a, a.owner, "Das Konto " + a.name + " wurde aufgelöst");
     }
 
-    /** Scheidung: Ehe-Konto halbieren, jeder bekommt seinen Teil (auch offline). */
-    public synchronized long splitMarriage(UUID a, UUID b) {
-        Account acc = marriage(a);
+    /**
+     * Scheidung (p lässt sich scheiden): Ehe-Konto halbieren, jeder bekommt seinen Teil (auch offline). Gibt die geteilte
+     * Summe zurück, 0 ohne Geld oder Konto, -1 wenn es nicht gespeichert werden konnte (dann ist nichts passiert).
+     */
+    public synchronized long splitMarriage(Player p, UUID other) {
+        if (book.locked()) return -1;
+        Account acc = marriage(p.getUniqueId());
         if (acc == null) return 0;
         long total = acc.balance;
-        payOut(acc, b, "Das Ehe-Konto wurde bei der Scheidung geteilt");
-        accounts.remove(acc.id);
-        save();
-        return total;
+        return payOut(p, acc, other, "Das Ehe-Konto wurde bei der Scheidung geteilt") == null ? total : -1;
     }
 
-    /** Verteilt das Guthaben gleichmäßig auf alle Mitglieder (Rest an rest), gutgeschrieben im Survival-Konto. */
-    private void payOut(Account a, UUID rest, String why) {
-        if (a.balance <= 0 || a.members.isEmpty()) return;
-        long share = a.balance / a.members.size();
-        long remainder = a.balance - share * a.members.size();
-        for (UUID m : a.members) {
-            long amount = share + (m.equals(rest) ? remainder : 0);
-            if (amount <= 0) continue;
-            core.modes().depositIn(m, ModeService.SURVIVAL, amount);
+    /** Löscht das Konto und verteilt das Guthaben gleichmäßig auf alle Mitglieder (Rest an rest), auch offline. */
+    private String payOut(Player actor, Account a, UUID rest, String why) {
+        Map<UUID, Long> shares = BankBook.shares(a, rest);
+        String err = book.close(a, actor.getUniqueId(), rest);
+        if (err != null) return err;
+        shares.forEach((m, amount) -> {
             Player online = Bukkit.getPlayer(m);
             if (online != null) {
                 Msg.send(online, "<gold><b>BANK</b> <dark_gray>▶ <gray>" + Msg.escape(why) + ". Dein Anteil: <gold>"
                         + Msg.coins(amount) + " Coins");
             }
-        }
-        a.balance = 0;
+        });
+        return null;
     }
 
     // =================================================================================================================
@@ -273,25 +264,20 @@ public final class BankService {
         String err = check(p, a, amount);
         if (err != null) return err;
         if (a.balance > Long.MAX_VALUE / 4 - amount) return "Mehr passt nicht auf dieses Konto.";
-        if (!core.economy().withdraw(p.getUniqueId(), amount)) return "So viele Coins hast du nicht.";
-        a.balance += amount;
-        book(p, a, amount);
-        return null;
+        if (core.economy().balance(p.getUniqueId()) < amount) return "So viele Coins hast du nicht.";
+        return move(p, a, amount);
     }
 
     public synchronized String withdraw(Player p, Account a, long amount) {
         String err = check(p, a, amount);
         if (err != null) return err;
         if (amount > a.balance) return "So viel ist nicht auf dem Konto.";
-        a.balance -= amount;
-        core.economy().deposit(p.getUniqueId(), amount);
-        book(p, a, -amount);
-        return null;
+        return move(p, a, -amount);
     }
 
     private String check(Player p, Account a, long amount) {
         if (!survival(p)) return "Die Bank gibt es nur in Survival.";
-        if (a == null || !accounts.containsKey(a.id)) return "Dieses Konto gibt es nicht mehr.";
+        if (a == null || book.get(a.id) != a) return "Dieses Konto gibt es nicht mehr.";
         if (!a.has(p.getUniqueId())) return "Du bist nicht in diesem Konto.";
         if (amount <= 0) return "Der Betrag muss größer als 0 sein.";
         if (amount > limitAway() && !atBank(p)) {
@@ -300,10 +286,13 @@ public final class BankService {
         return null;
     }
 
-    private void book(Player p, Account a, long amount) {
-        a.log.addFirst(new Entry(System.currentTimeMillis(), p.getUniqueId(), amount));
-        while (a.log.size() > LOG_SIZE) a.log.removeLast();
-        save();
+    private String move(Player p, Account a, long amount) {
+        long now = System.currentTimeMillis();
+        Long last = lastBooking.get(p.getUniqueId());
+        if (last != null && now >= last && now - last < PAUSE_MS) return "Nicht so schnell, die letzte Buchung war gerade erst.";
+        String err = book.move(a, p.getUniqueId(), amount, now);
+        if (err != null) return err;
+        lastBooking.put(p.getUniqueId(), now);
         String what = amount >= 0 ? "eingezahlt" : "abgehoben";
         for (UUID m : a.members) {
             if (m.equals(p.getUniqueId())) continue;
@@ -314,59 +303,97 @@ public final class BankService {
                         + Msg.coins(a.balance) + "<gray>).");
             }
         }
+        return null;
     }
 
     // =================================================================================================================
     // Speichern
     // =================================================================================================================
 
-    private synchronized void load() {
-        YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
-        nextId = y.getLong("next-id", 1);
-        bankPoint = Locs.parse(y.getString("bank-ort"));
-        ConfigurationSection s = y.getConfigurationSection("konten");
-        if (s == null) return;
-        for (String id : s.getKeys(false)) {
-            ConfigurationSection c = s.getConfigurationSection(id);
-            if (c == null) continue;
-            try {
-                Account a = new Account(id, Type.valueOf(c.getString("typ", "FREUNDE")), c.getString("name", "Konto"),
-                        UUID.fromString(c.getString("besitzer", "")));
-                for (String m : c.getStringList("mitglieder")) a.members.add(UUID.fromString(m));
-                a.balance = Math.max(0, c.getLong("stand"));
-                for (String e : c.getStringList("verlauf")) {
-                    String[] p = e.split(";");
-                    if (p.length == 3) a.log.addLast(new Entry(Long.parseLong(p[0]), UUID.fromString(p[1]), Long.parseLong(p[2])));
-                }
-                accounts.put(id, a);
-            } catch (IllegalArgumentException ex) {
-                addon.getLogger().warning("bank.yml: Konto " + id + " übersprungen (" + ex.getMessage() + ")");
-            }
+    /** Fehler im Kontobuch oder in der Datei, null = alles gut (Selbsttest). */
+    public String problem() {
+        if (book.locked()) return "bank.yml ist nicht lesbar, die Survival-Bank ist gesperrt";
+        return book.save() ? null : "bank.yml lässt sich nicht speichern";
+    }
+
+    public void save() {
+        book.save();
+    }
+
+    private boolean write(Map<String, Object> state) {
+        try {
+            SafeFile.write(file, new Yaml().dump(state), true);
+            return true;
+        } catch (IOException e) {
+            addon.getLogger().severe("bank.yml konnte nicht gespeichert werden: " + e.getMessage());
+            return false;
         }
     }
 
-    public synchronized void save() {
-        YamlConfiguration y = new YamlConfiguration();
-        y.set("next-id", nextId);
-        if (bankPoint != null) y.set("bank-ort", Locs.serialize(bankPoint));
-        for (Account a : accounts.values()) {
-            String k = "konten." + a.id + ".";
-            y.set(k + "typ", a.type.name());
-            y.set(k + "name", a.name);
-            y.set(k + "besitzer", a.owner.toString());
-            List<String> m = new ArrayList<>();
-            for (UUID u : a.members) m.add(u.toString());
-            y.set(k + "mitglieder", m);
-            y.set(k + "stand", a.balance);
-            List<String> log = new ArrayList<>();
-            for (Entry e : a.log) log.add(e.time() + ";" + e.who() + ";" + e.amount());
-            y.set(k + "verlauf", log);
-        }
+    private void load() {
+        if (!file.exists()) return;
         try {
-            addon.getDataFolder().mkdirs();
-            y.save(file);
-        } catch (IOException e) {
-            addon.getLogger().warning("bank.yml konnte nicht gespeichert werden: " + e.getMessage());
+            org.yaml.snakeyaml.LoaderOptions big = new org.yaml.snakeyaml.LoaderOptions();
+            big.setCodePointLimit(Integer.MAX_VALUE);   // sonst ist bei 3 MB Schluss und die Bank wäre gesperrt
+            Map<String, Object> state = new Yaml(big).load(Files.readString(file.toPath(), StandardCharsets.UTF_8));
+            if (state != null) book.load(state);
+        } catch (IOException | RuntimeException e) {
+            book.lock();
+            addon.getLogger().severe("bank.yml ist nicht lesbar, die Bank bleibt gesperrt und die Datei unverändert: " + e);
+            return;
+        }
+        for (String id : book.unreadable()) addon.getLogger().warning("bank.yml: Konto " + id + " ist nicht lesbar und bleibt unverändert in der Datei.");
+        BankBook.Recovered hit = book.recover((id, tx) -> stored(id) == tx);
+        if (hit == null) return;
+        // gilt die Buchung, kann economy.yml noch das Geld von davor haben; der Spielerstand ist neuer
+        if (hit.booked()) {
+            for (UUID id : hit.people()) {
+                long money = core.modes().storedMoney(id, ModeService.SURVIVAL);
+                if (money >= 0 && ModeService.SURVIVAL.equals(core.modes().modeOf(id)) && core.economy().balance(id) != money) core.economy().set(id, money);
+            }
+        }
+        addon.getLogger().warning("Unterbrochene Bankbuchung von " + nameOf(hit.actor()) + (hit.booked() ? " abgeschlossen." : " zurückgenommen."));
+    }
+
+    // =================================================================================================================
+    // Spielergeld
+    // =================================================================================================================
+
+    private boolean bookMoney(UUID actor, long tx, Map<UUID, Long> deltas, String label) {
+        long old = marker(actor);
+        markers.put(actor, tx);
+        boolean[] ok = {false};
+        EconomyLog.with(label, () -> ok[0] = core.modes().bookNow(actor, ModeService.SURVIVAL, deltas));
+        if (ok[0]) {
+            core.economy().save();
+            return true;
+        }
+        markers.put(actor, old);
+        core.modes().captureOnline();
+        return false;
+    }
+
+    private long marker(UUID id) {
+        return markers.containsKey(id) ? markers.get(id) : stored(id);
+    }
+
+    private long stored(UUID id) {
+        return ModeData.lng(core.modes().storedExtra(id, ModeService.SURVIVAL, KEY).get("nummer"));
+    }
+
+    private final class Marker implements ModeData {
+        @Override public String key() { return KEY; }
+
+        @Override public Map<String, Object> export(UUID id) {
+            Map<String, Object> out = new HashMap<>();
+            long tx = ModeService.SURVIVAL.equals(core.modes().modeOf(id)) ? marker(id) : 0;
+            if (tx > 0) out.put("nummer", tx);
+            return out;
+        }
+
+        @Override public void importData(UUID id, Map<String, Object> data) {
+            if (data == null || !data.containsKey("nummer")) markers.remove(id);
+            else markers.put(id, ModeData.lng(data.get("nummer")));
         }
     }
 }

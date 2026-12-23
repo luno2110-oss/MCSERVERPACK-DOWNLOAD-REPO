@@ -7,6 +7,9 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 - 23.12.2026 – **Geld zwischen zwei Dateien bewegen:** Kontostand und Geldbeutel liegen getrennt, ein Absturz dazwischen
   verdoppelt oder verliert Geld. Erst vormerken und speichern, dann den Geldbeutel mit Buchungsnummer speichern, dann
   abschließen. Beim Start entscheidet die Nummer. Den Test an jedem Schritt abbrechen lassen ([[SMP]], `BankCheck`).
+- 23.12.2026 – `YamlConfiguration.loadConfiguration` liefert bei einer kaputten Datei einen leeren Stand, das nächste
+  Speichern löscht dann alles. Bei Geld mit SnakeYAML lesen und bei Fehlern sperren; dabei `setCodePointLimit` hochsetzen,
+  sonst ist ab 3 MB Schluss.
 - 23.12.2026 – Klickflächen im Canvas liegen im 9-px-Raster (y und Höhe). Bei 34 px hohen Reihen: Bild 1 px tiefer, Fläche 36.
 - 23.12.2026 – **Feine Linien im Pack bei jeder GUI-Größe nachrechnen:** Bilder mit 3-facher Dichte zeigt GUI 4 ungleichmäßig, eine
   1-Punkt-Linie wird mal 1, mal 2 Punkte dick. Liegen die Kanten auf Dritteln eines Pixels, bleibt nur eine Dicke zwischen

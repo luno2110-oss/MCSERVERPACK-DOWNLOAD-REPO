@@ -301,7 +301,8 @@ public final class MarryService implements Listener {
         UUID me = p.getUniqueId();
         UUID other = partnerOf(me);
         if (other == null) return "Du bist nicht verheiratet.";
-        long total = bank == null ? 0 : bank.splitMarriage(me, other);
+        long total = bank == null ? 0 : bank.splitMarriage(p, other);
+        if (total < 0) return "Euer Ehe-Konto konnte gerade nicht geteilt werden. Es ist nichts passiert, bitte versuch es noch einmal.";
         partner.remove(me);
         partner.remove(other);
         since.remove(me);
