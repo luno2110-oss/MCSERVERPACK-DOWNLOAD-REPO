@@ -471,7 +471,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP, Homes (22.12.). Nächstes Menü nennt Luca.
   Ablauf: `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
 - [~] **Scoreboard in UI 2.0** (23.12., Archiv „Kuby-Scoreboard-Transparent-Claude“): durchsichtig, alle fünf Modi in zwei
-  Fassungen (`/sbstil glas` oder `klar`) auf Zweig `ui2-scoreboard`, pixelgleich zur Vorlage; Luca wählt die Fassung im Spiel
+  Fassungen (`/sbstil glas` oder `klar`) auf Zweig `ui2-scoreboard`, pixelgleich zur Vorlage, dazu
+  schwarze Kontur um alle Zeichen (Luca); Luca wählt die Fassung im Spiel
 - [~] **ESC und Shift + ESC** (23.12., Luca: „nur ESC zurück zur vorherigen Seite“, „ESC + Shift komplett schließen“): gilt für
   alle Menüs, auch Truhen-Menüs und Eingabefenster (`ui/EscKey`), Zweig `ui2-scoreboard`; wartet auf Lucas Test
 - [~] **Kiste sortieren** (23.12., Luca): Linksklick ins Leere neben dem Fenster (`ChestSortListener`), Zweig

@@ -203,8 +203,12 @@ final class KubyHud {
         return b.toString();
     }
 
+    /**
+     * Die Buchstaben haben rundherum 1 px Platz für die schwarze Kontur: das Bild beginnt deshalb 1 px weiter links und ist 2 px
+     * breiter als der Vorschub in {@link HudMetrics#ADV} (siehe tools/build_hud2.py).
+     */
     private static Run run(String s, int face) {
-        StringBuilder b = new StringBuilder();
+        StringBuilder b = new StringBuilder(move(-1));
         int w = 0;
         for (int pos = 0; pos < s.length(); ) {
             int c = s.codePointAt(pos);
@@ -216,10 +220,10 @@ final class KubyHud {
             }
             int j = HudMetrics.ABC.indexOf(c);
             if (j < 0) j = HudMetrics.ABC.indexOf('?');
-            b.append((char) (0xE400 + 128 * face + j));
+            b.append((char) (0xE400 + 128 * face + j)).append(move(-2));
             w += HudMetrics.ADV[face][j];
         }
-        return new Run(b.toString(), w);
+        return new Run(b.append(move(1)).toString(), w);
     }
 
     /** Größte Schrift, in der s passt; sonst in der kleinsten gekürzt. */

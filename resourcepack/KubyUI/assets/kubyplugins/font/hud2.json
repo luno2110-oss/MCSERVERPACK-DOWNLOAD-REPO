@@ -26,8 +26,8 @@
   {
    "type": "bitmap",
    "file": "kubyplugins:hud2/type0.png",
-   "ascent": 7,
-   "height": 9,
+   "ascent": 8,
+   "height": 11,
    "chars": [
     "\ue400\ue401\ue402\ue403\ue404\ue405\ue406\ue407\ue408\ue409\ue40a\ue40b\ue40c\ue40d\ue40e\ue40f",
     "\ue410\ue411\ue412\ue413\ue414\ue415\ue416\ue417\ue418\ue419\ue41a\ue41b\ue41c\ue41d\ue41e\ue41f",
@@ -41,8 +41,8 @@
   {
    "type": "bitmap",
    "file": "kubyplugins:hud2/type1.png",
-   "ascent": 7,
-   "height": 9,
+   "ascent": 8,
+   "height": 11,
    "chars": [
     "\ue480\ue481\ue482\ue483\ue484\ue485\ue486\ue487\ue488\ue489\ue48a\ue48b\ue48c\ue48d\ue48e\ue48f",
     "\ue490\ue491\ue492\ue493\ue494\ue495\ue496\ue497\ue498\ue499\ue49a\ue49b\ue49c\ue49d\ue49e\ue49f",
@@ -56,8 +56,8 @@
   {
    "type": "bitmap",
    "file": "kubyplugins:hud2/type2.png",
-   "ascent": 7,
-   "height": 9,
+   "ascent": 8,
+   "height": 11,
    "chars": [
     "\ue500\ue501\ue502\ue503\ue504\ue505\ue506\ue507\ue508\ue509\ue50a\ue50b\ue50c\ue50d\ue50e\ue50f",
     "\ue510\ue511\ue512\ue513\ue514\ue515\ue516\ue517\ue518\ue519\ue51a\ue51b\ue51c\ue51d\ue51e\ue51f",

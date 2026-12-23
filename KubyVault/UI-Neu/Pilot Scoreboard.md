@@ -29,6 +29,10 @@ Fassungen: SMP, Survival, Skyblock, Hub und Casino. Nur für Java-Spieler mit Pa
   wird damit 0 px breit. Eine einzige breitere Zeile holt es zurück. Im Client-Code 1.21.11 nachgelesen.
 
 ## Abweichungen von der Vorlage
+- **Schwarze Kontur um alle Zeichen** (Luca 23.12.2026: „Dünnen schwarzen Rahmen um alle Buchstaben und Zahlen, Satzzeichen“):
+  `outlined` in `tools/build_hud2.py` zieht sie beim Pack-Bau um die Buchstaben aus dem Archiv, 1/3 Pixel dick, statt des
+  bläulichen Schattens. Die Bilder sind dafür 2 px breiter, `KubyHud.run` zieht das je Zeichen ab. Bei GUI 3 und 4 ist sie
+  vollständig, bei GUI 2 lässt Minecraft jeden dritten Bildpunkt weg und die Kontur ist stellenweise dünner.
 - Rang, Team, Job und One-Block stehen in normaler Schreibweise („VIP“, „KubyBande“) statt in Kapitälchen.
 - Die Beschriftungen sind wie bisher nur deutsch, auch für englische Spieler.
 

@@ -6,7 +6,7 @@ final class HudMetrics {
     /** Zeichenvorrat; Schrift f, Zeichen j liegt auf U+E400 + 128 * f + j. */
     static final String ABC = "AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz0123456789ÄäÖöÜüß·-/.+:_!?×$(),%–•=&'…[]|€’#⚡±";
 
-    /** Vorschub je Schrift (normal, schmal, klein) und Zeichen. */
+    /** Vorschub je Schrift (normal, schmal, klein) und Zeichen; im Pack 2 px mehr, siehe {@link KubyHud}. */
     static final int[][] ADV = {
             {
                     6, 6, 6, 6, 6, 5, 6, 6, 6, 6, 6, 5, 6, 6, 6, 6, 4, 3, 6, 4, 6, 6, 6, 3, 6, 7, 6, 6, 6, 6, 6, 6, 6, 6,
