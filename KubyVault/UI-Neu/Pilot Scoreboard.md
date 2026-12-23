@@ -26,4 +26,5 @@ Fassungen: SMP, Survival, Skyblock, Hub und Casino. Nur für Java-Spieler mit Pa
 
 ## Stand
 - 23.12.2026: eingebaut. Lokal geprüft: alle fünf Modi und der Langtest ohne abweichenden Pixel, dazu Extremwerte (kein Team,
-  Milliarden, lange Namen, Keyall aus, Verlust im Casino). Im Spiel noch nicht geprüft.
+  Milliarden, lange Namen, Keyall aus, Verlust im Casino). SELFTEST 0 Fehler, ESC und Kisten sortieren mit Test-Spieler
+  geprüft (siehe [[Menü-System]]). Im Spiel noch nicht geprüft.
