@@ -170,18 +170,21 @@ public final class BankService {
     private void load() {
         if (!file.exists()) return;
         try {
-            Map<String, Object> state = new Yaml().load(Files.readString(file.toPath(), StandardCharsets.UTF_8));
+            org.yaml.snakeyaml.LoaderOptions big = new org.yaml.snakeyaml.LoaderOptions();
+            big.setCodePointLimit(Integer.MAX_VALUE);   // sonst ist bei 3 MB Schluss und die Bank wäre gesperrt
+            Map<String, Object> state = new Yaml(big).load(Files.readString(file.toPath(), StandardCharsets.UTF_8));
             ledger.load(state);
         } catch (IOException | RuntimeException e) {
             ledger.lock();
             addon.getLogger().severe("[SMP-Bank] smp-bank.yml ist nicht lesbar, die Bank bleibt gesperrt und die Datei unverändert: " + e);
             return;
         }
-        UUID hit = ledger.recover((id, tx) -> stored(id) == tx);
+        boolean[] booked = {false};
+        UUID hit = ledger.recover((id, tx) -> booked[0] = stored(id) == tx);
         if (hit == null) return;
-        // economy.yml kann bei einem Absturz einen anderen Stand haben als der Spielerstand, der für die Buchung zählt
+        // gilt die Buchung, kann economy.yml noch das Geld von davor haben. Gilt sie nicht, bleibt economy.yml, wie es ist
         long money = core.modes().storedMoney(hit, ModeService.SMP);
-        if (money >= 0 && ModeService.SMP.equals(core.modes().modeOf(hit)) && core.economy().balance(hit) != money) core.economy().set(hit, money);
+        if (booked[0] && money >= 0 && ModeService.SMP.equals(core.modes().modeOf(hit)) && core.economy().balance(hit) != money) core.economy().set(hit, money);
         OfflinePlayer op = Bukkit.getOfflinePlayer(hit);
         addon.getLogger().warning("[SMP-Bank] Unterbrochene Buchung von " + (op.getName() == null ? hit : op.getName()) + " geklärt, Geld stimmt.");
     }
