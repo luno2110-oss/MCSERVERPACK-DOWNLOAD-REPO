@@ -6,7 +6,7 @@ Battlepass (Belohnungen, Aufgaben, Premium) und Quests im SMP (Übersicht, sechs
 Abholbox, Hilfe).
 
 ## Wo es liegt
-- Zweig `ui2-battlepass`, noch nicht in `main` (wartet auf Lucas „passt“).
+- Zweig `ui2-battlepass`, seit 23.12.2026 in `main` (Luca: „passt, merge es in main“).
 - `ui/Ui2`: Zeichenbaukasten nach dem Referenzrenderer des Archivs (Kopf, Reihen, Tasten, Balken, Blättern, mittige
   Banner-Texte). Für die nächsten Menüs von Astra zuerst hier nachsehen.
 - `gui/BattlepassPanel` (Daten und Klicks weiter aus `BattlepassScreen`), `quests/QuestPanel` (Zeichnen) und

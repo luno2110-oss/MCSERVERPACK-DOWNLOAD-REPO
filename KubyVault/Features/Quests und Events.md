@@ -17,4 +17,4 @@ Zurück: [[🏠 Start]]
 Verwandt: [[Survival]] · [[Kisten]] · [[Menü-Übersicht]]
 
 ## UI 2.0 (23.12.2026)
-Im SMP neues Aussehen aus dem Archiv von Astra, siehe [[Pilot Battlepass und Quests]] (Zweig `ui2-battlepass`).
+Im SMP neues Aussehen aus dem Archiv von Astra, siehe [[Pilot Battlepass und Quests]] (seit 23.12. in `main`).

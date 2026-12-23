@@ -6,7 +6,7 @@ Zwei Archive von ChatGPT Astra (23.12.2026): `Kuby-PvP-V2-Claude.zip` (Duelle, T
 Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
 
 ## Wo es liegt
-- Zweig `ui2-pvp` (baut auf `ui2-scoreboard` auf), noch nicht in `main` (wartet auf Lucas „passt“).
+- Zweig `ui2-pvp` (baut auf `ui2-scoreboard` auf), seit 23.12.2026 in `main` (Luca: „passt, merge es in main“).
 - KubySMP: `gui/PvpPanel` zeichnet, `gui/SmpScreens` liefert Daten und Klicks, `gui/TrophyBoard` macht aus der sortierten
   Liste Top 10 und eigenen Platz. Ohne Pack bleiben die Truhen (`DuelMenu`, `TournamentMenu`, `TrophyMenu`).
 - `/ranking` öffnet den Reiter „Rangliste“: KubySMP meldet ihn mit `registerTrophyRanking` beim Core an. Ohne KubySMP kommt

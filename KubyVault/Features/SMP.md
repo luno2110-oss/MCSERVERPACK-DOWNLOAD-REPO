@@ -26,9 +26,9 @@ Zurück: [[Welten und Modi]]
   alle Spawner umgestellt (auch Dungeons, Luca). Code Kern `spawner/*`, Daten `spawners.yml`, Werte `spawner.*`. Bilder
   `tools/build_spawner_art.py` warten auf Lucas Freigabe. 19.12.: Limit 7 normal / 3 veredelt (+ Rang), „Alle aufwerten“, Filter,
   Trichter, Klick auf Lager-Feld nimmt Items, Spawner-Drops bringen beim Verkauf nur 25 % (auch im Shop, markiert `spawner_drop`). Stand: im Spiel zu prüfen (Preise, Tempo).
-  23.12.: Menüs in UI 2.0 auf dem Testzweig, siehe [[Pilot Spawner]].
+  23.12.: Menüs in UI 2.0 (in `main`), siehe [[Pilot Spawner]].
 - Kits Mitglied (30 Min), VIP, Ultimate, Warrior, Legend (bis 240 Min). Siehe [[Ränge und Kits]].
-- Duelle, Turnier und Trophäen (Mein Rang, Belohnungen, Rangliste) seit 23.12. in UI 2.0 auf dem Testzweig, siehe
+- Duelle, Turnier und Trophäen (Mein Rang, Belohnungen, Rangliste) seit 23.12. in UI 2.0 (in `main`), siehe
   [[Pilot PvP]].
 - Menü: rote Kacheln (Duelle, Turnier, Trophäen, Versicherung, Stats, Battlepass, Duo-RTP). Guide `/guide` (12 Seiten).
 - Prüfung auf Exploits v1.42 (Kampf-Logout-Dupe, Markt, Orders, Kristall-Tausch, Versicherung behoben).

@@ -5,7 +5,7 @@ Fünftes Archiv von ChatGPT Astra: `Kuby-Spawner.zip` (23.12.2026). Vier Menüs 
 Spawner-Shop, Lager eines Spawners (Rechtsklick) und Drop-Filter.
 
 ## Wo es liegt
-- Zweig `ui2-spawner` (baut auf `ui2-battlepass` auf), noch nicht in `main` (wartet auf Lucas „passt“).
+- Zweig `ui2-spawner` (baut auf `ui2-battlepass` auf), seit 23.12.2026 in `main` (Luca: „passt, merge es in main“).
 - `spawner/SpawnerPanel` zeichnet, `spawner/SpawnerScreen` liefert Daten und Klicks. An Preisen, Rechten, Sortierung und
   Lager (`SpawnerService`) wurde nichts geändert.
 - `ui/Ui2` nimmt jetzt einen Bildersatz: `new Ui2("Spawner", "spawner/")`.

@@ -34,13 +34,13 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
 8. [[Pilot Hauptmenü]]: `/menu` im SMP aus dem Archiv „Kuby-Menu-Test“ (seit 22.12. in `main`).
 9. [[Pilot Homes]]: `/homes` aus dem Archiv „Kuby-Homes“ (seit 22.12. in `main`).
 10. [[Pilot Battlepass und Quests]]: Battlepass und SMP-Quests aus dem Archiv „Kuby-Battlepass-Schatzkammer“ (Zweig
-    `ui2-battlepass`, wartet auf Lucas Test).
+    `ui2-battlepass`, seit 23.12. in `main`).
 11. [[Pilot Spawner]]: Spawner-Übersicht, Shop, Lager und Drop-Filter aus dem Archiv „Kuby-Spawner“ (Zweig `ui2-spawner`,
-    wartet auf Lucas Test).
-12. [[Pilot Scoreboard]]: Sidebar aller fünf Modi aus dem Archiv „Kuby-Scoreboard-Claude“ (Zweig `ui2-scoreboard`, wartet
-    auf Lucas Test).
+    seit 23.12. in `main`).
+12. [[Pilot Scoreboard]]: Sidebar aller fünf Modi aus dem Archiv „Kuby-Scoreboard-Claude“ (Zweig `ui2-scoreboard`, seit 23.12.
+    in `main`).
 13. [[Pilot PvP]]: Duelle, Turnier und Trophäen mit Rangschimmer aus den Archiven „Kuby-PvP-V2“ und „Kuby-Rangschimmer“ (Zweig
-    `ui2-pvp`, wartet auf Lucas Test).
+    `ui2-pvp`, seit 23.12. in `main`).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

@@ -10,7 +10,7 @@ Fassungen: SMP, Survival, Skyblock, Hub und Casino. Nur für Java-Spieler mit Pa
 - Umschalten für alle: `/sbstil glas` oder `/sbstil klar` (Admin), gespeichert in `scoreboard.hud2-look`.
 
 ## Wo es liegt
-- Zweig `ui2-scoreboard` (baut auf `ui2-spawner` auf), noch nicht in `main` (wartet auf Lucas „passt“).
+- Zweig `ui2-scoreboard` (baut auf `ui2-spawner` auf), seit 23.12.2026 in `main` (Luca: „passt, merge es in main“).
 - `KubyHud` (Addon KubyScoreboard) schreibt die Zeilen, `HudMetrics` hält Zeichen, Breiten und Kacheln. Werte, Zählen des
   Geldes, Töne und Aktualisierung in `ScoreboardService` sind unverändert.
 - Bilder und Schrift: `tools/assets/hud2/pack/`, ins Pack kopiert von `tools/build_hud2.py` (Schrift `kubyplugins:hud2`).

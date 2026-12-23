@@ -470,20 +470,20 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [~] **Menüs mit ChatGPT Astra** (22.12., Luca: „das ist ein stabiler Kreis“): Astra entwirft, Claude schreibt den
   Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP, Homes (22.12.). Nächstes Menü nennt Luca.
   Ablauf: `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
-- [~] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
+- [x] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
   Reitern Mein Rang, Belohnungen und Rangliste, Lichtschimmer über dem Wappen, `/ranking` öffnet die Rangliste. Zweig
-  `ui2-pvp`, pixelgleich zu allen 113 Vorlagen; wartet auf Lucas Test
+  `ui2-pvp`, pixelgleich zu allen 113 Vorlagen; von Luca freigegeben, seit 23.12. in `main`
 - [~] **Scoreboard in UI 2.0** (23.12., Archiv „Kuby-Scoreboard-Transparent-Claude“): durchsichtig, alle fünf Modi in zwei
   Fassungen (`/sbstil glas` oder `klar`) auf Zweig `ui2-scoreboard`, pixelgleich zur Vorlage, dazu
-  schwarze Kontur um alle Zeichen (Luca); Luca wählt die Fassung im Spiel
-- [~] **ESC und Shift + ESC** (23.12., Luca: „nur ESC zurück zur vorherigen Seite“, „ESC + Shift komplett schließen“): gilt für
-  alle Menüs, auch Truhen-Menüs und Eingabefenster (`ui/EscKey`), Zweig `ui2-scoreboard`; wartet auf Lucas Test
-- [~] **Kiste sortieren** (23.12., Luca): Linksklick ins Leere neben dem Fenster (`ChestSortListener`), Zweig
-  `ui2-scoreboard`; wartet auf Lucas Test
-- [~] **Spawner-Menüs in UI 2.0** (23.12., Archiv „Kuby-Spawner“): Übersicht, Shop, Lager und Drop-Filter auf Zweig
-  `ui2-spawner`, 19 Ansichten pixelgleich zur Vorlage; wartet auf Lucas Test im Spiel
-- [~] **Battlepass und SMP-Quests in UI 2.0** (23.12., Archiv „Kuby-Battlepass-Schatzkammer“): eingebaut auf Zweig
-  `ui2-battlepass`, 60 Ansichten pixelgleich zur Vorlage; wartet auf Lucas Test im Spiel
+  schwarze Kontur um alle Zeichen (Luca); seit 23.12. in `main`. Offen: Luca wählt Glas oder Klar (Vorgabe im Code: Glas)
+- [x] **ESC und Shift + ESC** (23.12., Luca: „nur ESC zurück zur vorherigen Seite“, „ESC + Shift komplett schließen“): gilt für
+  alle Menüs, auch Truhen-Menüs und Eingabefenster (`ui/EscKey`), Zweig `ui2-scoreboard`; von Luca freigegeben, seit 23.12. in `main`
+- [x] **Kiste sortieren** (23.12., Luca): Linksklick ins Leere neben dem Fenster (`ChestSortListener`), Zweig
+  `ui2-scoreboard`; von Luca freigegeben, seit 23.12. in `main`
+- [x] **Spawner-Menüs in UI 2.0** (23.12., Archiv „Kuby-Spawner“): Übersicht, Shop, Lager und Drop-Filter auf Zweig
+  `ui2-spawner`, 19 Ansichten pixelgleich zur Vorlage; von Luca freigegeben, seit 23.12. in `main`
+- [x] **Battlepass und SMP-Quests in UI 2.0** (23.12., Archiv „Kuby-Battlepass-Schatzkammer“): eingebaut auf Zweig
+  `ui2-battlepass`, 60 Ansichten pixelgleich zur Vorlage; von Luca freigegeben, seit 23.12. in `main`
 - [x] **Kadmin: Custom Waffen** (21.12., Luca): Kachel „Custom Waffen“ unter Verwaltung und `/waffe menu`. Listet alle
   eigenen Waffen und Teile (4 legendäre, Herobrines Streitkolben, Seelenbogen I–III, Seelenpfeile, Heiliges Schwert,
   Flares-Buch, Orb, Hero Ingots) mit „Mir geben“. Oben „Für: …“ wählt einen
