@@ -6,9 +6,9 @@ import de.kuby.kubyplugins.spawner.SpawnerService.Spawner;
 import de.kuby.kubyplugins.ui.Canvas;
 import de.kuby.kubyplugins.ui.KitData;
 import de.kuby.kubyplugins.ui.UiDialog;
+import de.kuby.kubyplugins.util.I18n;
 import de.kuby.kubyplugins.util.Msg;
 import de.kuby.kubyplugins.util.Sfx;
-import net.kyori.adventure.text.format.TextColor;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -21,16 +21,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 /**
- * Menüs der Spawner im Look der Skyblock-Generatoren (Lucas Lieblingsstil): ein Spawner (Lager, Erfahrung, Einsammeln,
- * Verkaufen, Upgrade, Veredeln), alle eigenen Spawner (/spawner) und der Spawner-Shop. Bilder: eigene Spawner-Käfige je
- * Tier (Sprites sp_&lt;tier&gt;[_qualität]), solange es die nicht im Pack gibt, der Mob-Generator-Käfig.
+ * Menüs der Spawner: ein Spawner (Lager, Erfahrung, Einsammeln, Verkaufen, Upgrade, Veredeln), Drop-Filter, alle eigenen
+ * Spawner (/spawner) und der Spawner-Shop. Hier Daten und Klicks, gezeichnet wird in {@link SpawnerPanel} (UI 2.0).
  */
 public final class SpawnerScreen {
-
-    static final int W = 390;
-    static final TextColor STEEL = TextColor.color(0xC8D2E0), DIM = TextColor.color(0x8A96A8), GOLD = TextColor.color(0xF8D35A),
-            GREEN = TextColor.color(0x7FE08A), XPC = TextColor.color(0xC8F870), JEWEL = TextColor.color(0x5FE3A0), RED = TextColor.color(0xF27A7A),
-            PURPLE = TextColor.color(0xD69AF8);
 
     private SpawnerScreen() {
     }
@@ -43,8 +37,8 @@ public final class SpawnerScreen {
         return core().spawners();
     }
 
-    /** Spawner-Käfig des Tiers in der Farbe der Qualität; fehlt das Bild, der Mob-Generator-Käfig. */
-    public static KitData.Sprite art(EntityType t, Quality q) {
+    /** Altes Käfig-Bild für Tiere ohne Bild in der UI 2.0; fehlt auch das, der Mob-Generator-Käfig. */
+    static KitData.Sprite art(EntityType t, Quality q) {
         String suffix = q == null || q == Quality.NORMAL ? "" : "_" + q.name();
         if (t != null) {
             try {
@@ -58,10 +52,6 @@ public final class SpawnerScreen {
         } catch (IllegalArgumentException e) {
             return KitData.Sprite.GN_MOB;
         }
-    }
-
-    static TextColor color(Quality q) {
-        return TextColor.fromHexString(q.color);
     }
 
     private static Consumer<Player> run(Consumer<Player> c) {
@@ -78,10 +68,10 @@ public final class SpawnerScreen {
 
     private static String premiumText(Quality q) {
         return switch (q) {
-            case NORMAL -> "Läuft, wenn jemand in der Nähe ist · Premium: Veredeln";
-            case SILBER -> "x1,5 Ertrag · Upgrades -20 % · Lager x1,5 · ohne Spieler 50 %";
-            case GOLD -> "x2 Ertrag · Lager x2 · ohne Spieler 75 % · verkauft, wenn das Lager voll ist";
-            case DIAMANT -> "x3 Ertrag · Lager x3 · läuft immer · Lager voll: verkauft, zahlt direkt aus";
+            case NORMAL -> "Der Spawner läuft, wenn jemand in der Nähe ist.";
+            case SILBER -> "×1,5 Ertrag · Upgrades -20 % · Lager ×1,5 · ohne Spieler 50 %";
+            case GOLD -> "×2 Ertrag · Lager ×2 · ohne Spieler 75 % · verkauft, wenn das Lager voll ist";
+            case DIAMANT -> "×3 Ertrag · Lager ×3 · läuft immer · Lager voll: verkauft, zahlt direkt aus";
         };
     }
 
@@ -92,9 +82,10 @@ public final class SpawnerScreen {
     /** Ein Feld im Lager; take = Klick nimmt diese Item-Art ins Inventar (Luca 19.12.). */
     public record Stock(Material icon, String name, long count, Consumer<Player> take) {}
 
-    public record View(KitData.Sprite art, String name, TextColor color, int stack, int level, int max, String rate, String owner,
+    /** name: Tier ohne „-Spawner“; owner null: ohne Besitzer; refineTo null: beste Qualität. */
+    public record View(EntityType type, Quality quality, String name, int stack, int level, int max, String rate, String owner,
                        double fill, String store, double xpFill, String xpStore, List<Stock> stock, String premium, long upgrade,
-                       long refine, String refineTo, long value, Consumer<Player> collect, Consumer<Player> sell, Consumer<Player> xp,
+                       long refine, Quality refineTo, long value, Consumer<Player> collect, Consumer<Player> sell, Consumer<Player> xp,
                        Consumer<Player> doUpgrade, Consumer<Player> doRefine, Consumer<Player> all, boolean hopper,
                        Consumer<Player> filter, Consumer<Player> toggleHopper) {}
 
@@ -125,9 +116,9 @@ public final class SpawnerScreen {
                 });
         Quality next = s.quality.next();
         String rate = SpawnerService.fmt(Math.round(sv.mobsPerMinute(s) * 10) / 10.0) + " Mobs/Min";
-        UiDialog.show(p, canvas(new View(art(s.type, s.quality), sv.name(s.type, s.quality), color(s.quality), s.stack, s.level, sv.maxLevel(), rate,
-                s.owner == null ? "ohne Besitzer" : "gehört " + sv.ownerName(s), fill, store, xpDirect ? 1 : s.xp / Math.max(1, xpCap), xpStore, stock,
-                premiumText(s.quality), sv.upgradePrice(s), next == null ? -1 : sv.jewels(next), next == null ? null : next.label, sv.storeValue(s),
+        View v = new View(s.type, s.quality, sv.mobs().of(s.type).name(), s.stack, s.level, sv.maxLevel(), rate,
+                s.owner == null ? null : sv.ownerName(s), fill, store, xpDirect ? 1 : s.xp / Math.max(1, xpCap), xpStore, stock,
+                premiumText(s.quality), sv.upgradePrice(s), next == null ? -1 : sv.jewels(next), next, sv.storeValue(s),
                 run(pl -> {
                     feedback(pl, sv.collect(pl, s));
                     open(pl, s);
@@ -153,75 +144,8 @@ public final class SpawnerScreen {
                 run(pl -> {
                     feedback(pl, sv.toggleHopper(pl, s));
                     open(pl, s);
-                }))), 300);
-    }
-
-    public static Canvas canvas(View v) {
-        Canvas c = new Canvas(W).heading("Spawner", v.color());
-        c.box(0, 0, W, 54, KitData.Box.STEEL);
-        c.sprite(10 + (32 - v.art().width) / 2, 11 + (32 - v.art().height) / 2, v.art());
-        int ow = c.textRight(W - 8, 12, Canvas.fit(v.owner(), false, 130), DIM, false) + 8;
-        c.text(50, 12, Canvas.fit(v.name() + (v.stack() > 1 ? " x" + v.stack() : ""), true, W - 58 - ow), v.color(), true);
-        c.text(50, 24, Canvas.fit("Stufe " + v.level() + " / " + v.max() + " · " + v.stack() + (v.stack() == 1 ? " Spawner · " : " Spawner gestapelt · ")
-                + v.rate(), false, W - 58), STEEL, false);
-        c.text(50, 36, Canvas.fit(v.premium(), false, W - 58), DIM, false);
-        int y = 60;
-        c.box(0, y, W, 52, KitData.Box.STEEL_CARD);
-        c.text(10, y + 6, Canvas.caps("Lager"), STEEL, true);
-        boolean full = v.fill() >= 0.999;
-        c.textRight(W - 10, y + 6, Canvas.fit(v.store(), false, W - 90), full ? RED : STEEL, false);
-        c.bar(10, y + 17, W - 20, Math.max(0, Math.min(1, v.fill())), full ? KitData.Fill.GOLD : KitData.Fill.CYAN);
-        c.text(10, y + 28, Canvas.caps("Erfahrung"), XPC, true);
-        c.textRight(W - 10, y + 28, Canvas.fit(v.xpStore(), false, W - 110), STEEL, false);
-        c.bar(10, y + 39, W - 20, Math.max(0, Math.min(1, v.xpFill())), KitData.Fill.GREEN);
-        y += 52 + 6;
-        int cw = (W - 8) / 3;
-        for (int i = 0; i < v.stock().size(); i++) {
-            Stock s = v.stock().get(i);
-            int x = (i % 3) * (cw + 4), sy = y + (i / 3) * 22;
-            c.box(x, sy, cw, 20, KitData.Box.STEEL_CARD);
-            c.item(x + 3, sy + 2, s.icon(), false, KitData.Icon.PAPER);
-            int nw = c.textRight(x + cw - 6, sy + 6, Canvas.num(s.count()), GOLD, true);
-            c.text(x + 22, sy + 6, Canvas.fit(s.name(), false, cw - 28 - nw - 4), STEEL, false);
-            c.action(x, sy, cw, 20, s.take(), "Nehmen: " + s.name() + " ins Inventar (so viel hineinpasst)");
-        }
-        if (v.stock().isEmpty()) {
-            c.text(4, y + 2, "Noch keine Drops. Der Spawner läuft, wenn jemand in der Nähe ist.", DIM, false);
-            y += 14;
-        } else {
-            y += ((v.stock().size() + 2) / 3) * 22 + 2;
-        }
-        int bw = (W - 8) / 3;
-        c.smallButton(0, y, bw, KitData.Small.GREEN, "Einsammeln", STEEL, true);
-        c.action(0, y, bw, KitData.SMALL_H, v.collect(), "Items ins Inventar (der Rest bleibt im Lager)");
-        String sellLabel = v.value() > 0 ? "Verkaufen " + Canvas.num(v.value()) + " $" : "Verkaufen";
-        c.smallButton(bw + 4, y, bw, KitData.Small.GOLD, Canvas.fit(sellLabel, true, bw - 10), GOLD, true);
-        c.action(bw + 4, y, bw, KitData.SMALL_H, v.sell(), "Alle Items zum Ankaufspreis verkaufen");
-        c.smallButton(2 * (bw + 4), y, bw, KitData.Small.DARK, "Erfahrung", XPC, true);
-        c.action(2 * (bw + 4), y, bw, KitData.SMALL_H, v.xp(), "Erfahrung einsammeln (Level, repariert mit Reparatur)");
-        y += KitData.SMALL_H + 4;
-        int hw = (W - 4) / 2;
-        String up = v.upgrade() < 0 ? "Höchste Stufe" : "Upgrade " + Canvas.num(v.upgrade()) + " $";
-        c.smallButton(0, y, hw, v.upgrade() < 0 ? KitData.Small.DARK : KitData.Small.GOLD, up, v.upgrade() < 0 ? DIM : GOLD, true);
-        if (v.upgrade() >= 0) c.action(0, y, hw, KitData.SMALL_H, v.doUpgrade(), "Nächste Stufe: schneller und größeres Lager (gilt für den ganzen Stapel)");
-        if (v.refineTo() != null) {
-            c.smallButton(hw + 4, y, hw, KitData.Small.DARK, Canvas.fit("Veredeln: " + v.refineTo() + " · " + Canvas.num(v.refine()) + " Juwelen", false, hw - 10),
-                    JEWEL, false);
-            c.action(hw + 4, y, hw, KitData.SMALL_H, v.doRefine(), "Nächste Qualität für den ganzen Stapel (Stufe und Lager bleiben)");
-        } else {
-            c.smallButton(hw + 4, y, hw, KitData.Small.DARK, "Beste Qualität", DIM, false);
-        }
-        y += KitData.SMALL_H + 4;
-        int tw = (W - 8) / 3;
-        // „Zurück“ am Anfang des Hover-Texts: ESC führt dann ebenfalls dorthin (Luca 19.12.: „mit ESC zurück gehen“)
-        c.smallButton(0, y, tw, KitData.Small.DARK, "‹ Alle Spawner", STEEL, false);
-        c.action(0, y, tw, KitData.SMALL_H, v.all(), "Zurück zu allen deinen Spawnern (/spawner)");
-        c.smallButton(tw + 4, y, tw, KitData.Small.DARK, "Filter", STEEL, false);
-        c.action(tw + 4, y, tw, KitData.SMALL_H, v.filter(), "Drops an- und ausschalten: ausgeschaltete kommen nicht ins Lager");
-        c.smallButton(2 * (tw + 4), y, tw, v.hopper() ? KitData.Small.GREEN : KitData.Small.DARK, v.hopper() ? "Trichter: an" : "Trichter: aus",
-                v.hopper() ? GREEN : DIM, false);
-        c.action(2 * (tw + 4), y, tw, KitData.SMALL_H, v.toggleHopper(), "Ein Trichter direkt unter dem Spawner holt Items aus dem Lager (an/aus)");
-        return c;
+                }));
+        UiDialog.show(p, I18n.as(p, () -> SpawnerPanel.detail(v)), 288);
     }
 
     // =================================================================================================================
@@ -230,7 +154,10 @@ public final class SpawnerScreen {
 
     public record FilterItem(Material icon, String name, boolean on, Consumer<Player> toggle) {}
 
-    public record FilterView(KitData.Sprite art, String name, TextColor color, List<FilterItem> items, boolean hopper, Consumer<Player> back) {}
+    public record FilterView(EntityType type, Quality quality, String name, List<FilterItem> items, boolean hopper, Consumer<Player> back,
+                             Canvas.Paging paging) {}
+
+    private static final Map<UUID, Integer> FILTER_PAGE = new ConcurrentHashMap<>();
 
     public static void filter(Player p, Spawner s) {
         SpawnerService sv = ss();
@@ -248,38 +175,20 @@ public final class SpawnerScreen {
                 filter(pl, s);
             })));
         }
-        UiDialog.show(p, filter(new FilterView(art(s.type, s.quality), sv.name(s.type, s.quality), color(s.quality), items, s.hopper,
-                run(pl -> open(pl, s)))), 300);
-    }
-
-    public static Canvas filter(FilterView v) {
-        Canvas c = new Canvas(W).heading("Spawner-Filter", v.color());
-        c.box(0, 0, W, 54, KitData.Box.STEEL);
-        c.sprite(10 + (32 - v.art().width) / 2, 11 + (32 - v.art().height) / 2, v.art());
-        c.text(50, 12, Canvas.fit(v.name(), true, W - 58 - 70), v.color(), true);
-        c.text(50, 24, Canvas.fit("Ausgeschaltete Drops kommen nicht ins Lager.", false, W - 58 - 70), DIM, false);
-        c.text(50, 36, Canvas.fit("Trichter " + (v.hopper() ? "an" : "aus") + " · umschalten im Spawner-Menü", false, W - 58 - 70), DIM, false);
-        c.smallButton(W - 8 - 60, 30, 60, KitData.Small.DARK, "Zurück", STEEL, false);
-        c.action(W - 8 - 60, 30, 60, KitData.SMALL_H, v.back(), "Zurück zum Spawner");
-        int y = 60, cw = (W - 4) / 2, ch = 24;
-        for (int i = 0; i < v.items().size(); i++) {
-            FilterItem it = v.items().get(i);
-            int x = (i % 2) * (cw + 4), iy = y + (i / 2) * (ch + 4);
-            c.box(x, iy, cw, ch, KitData.Box.STEEL_CARD);
-            c.item(x + 4, iy + 4, it.icon(), false, KitData.Icon.PAPER);
-            int sw = c.textRight(x + cw - 8, iy + 8, it.on() ? "An" : "Aus", it.on() ? GREEN : RED, true);
-            c.text(x + 24, iy + 8, Canvas.fit(it.name(), false, cw - 36 - sw), it.on() ? STEEL : DIM, false);
-            c.action(x, iy, cw, ch, it.toggle(), it.name() + (it.on() ? " ausschalten" : " einschalten"));
-        }
-        if (v.items().isEmpty()) c.text(4, y + 4, "Dieser Spawner gibt nur Erfahrung, da gibt es nichts zu filtern.", DIM, false);
-        return c;
+        FilterView v = new FilterView(s.type, s.quality, sv.mobs().of(s.type).name(), items, s.hopper, run(pl -> open(pl, s)),
+                new Canvas.Paging(FILTER_PAGE.getOrDefault(p.getUniqueId(), 0), pg -> pl -> {
+                    FILTER_PAGE.put(pl.getUniqueId(), pg);
+                    filter(pl, s);
+                }));
+        UiDialog.show(p, I18n.as(p, () -> SpawnerPanel.filter(v)), 288);
     }
 
     // =================================================================================================================
     // Alle eigenen Spawner (/spawner)
     // =================================================================================================================
 
-    public record Row(KitData.Sprite art, String name, TextColor color, int stack, int level, String store, double fill, String where,
+    /** items: Stück im Lager, money: schon verkauftes Geld im Spawner. */
+    public record Row(EntityType type, Quality quality, String name, int stack, int level, long items, long money, double fill, String where,
                       Consumer<Player> open) {}
 
     public record OverviewView(List<Row> rows, int stacks, long value, Consumer<Player> collectAll, Consumer<Player> sellAll,
@@ -305,9 +214,8 @@ public final class SpawnerScreen {
             stacks += s.stack;
             value += sv.storeValue(s);
             long cap = sv.capacity(s);
-            String store = Msg.coins(s.itemCount()) + " Items" + (s.money >= 1 ? " · " + Msg.coins((long) s.money) + " $" : "");
             double fill = s.itemCount() / (double) Math.max(1, cap);
-            rows.add(new Row(art(s.type, s.quality), sv.name(s.type, s.quality), color(s.quality), s.stack, s.level, store, fill,
+            rows.add(new Row(s.type, s.quality, sv.mobs().of(s.type).name(), s.stack, s.level, s.itemCount(), (long) s.money, fill,
                     s.world + " " + s.x + " " + s.y + " " + s.z, run(pl -> open(pl, s))));
         }
         Consumer<Player> collectAll = run(pl -> {
@@ -334,72 +242,23 @@ public final class SpawnerScreen {
         int[] lim = sv.limits(p), used = sv.used(p.getUniqueId());
         String slots = p.hasPermission("kuby.admin") ? "Plätze unbegrenzt (Admin)"
                 : "Plätze " + used[0] + "/" + lim[0] + " · veredelt " + used[1] + "/" + lim[1];
-        UiDialog.show(p, overview(new OverviewView(rows, stacks, value, collectAll, sellAll, xpAll, run(SpawnerScreen::shop),
+        OverviewView v = new OverviewView(rows, stacks, value, collectAll, sellAll, xpAll, run(SpawnerScreen::shop),
                 new Canvas.Paging(page, pg -> pl -> {
                     PAGE.put(pl.getUniqueId(), pg);
                     overview(pl);
                 }), slots, run(pl -> {
                     feedback(pl, sv.upgradeAll(pl));
                     overview(pl);
-                }), run(pl -> new de.kuby.kubyplugins.gui.MainScreen(core()).open(pl)))), 300);
-    }
-
-    public static Canvas overview(OverviewView v) {
-        Canvas c = new Canvas(W).heading("Spawner", STEEL);
-        c.box(0, 0, W, 54, KitData.Box.STEEL);
-        KitData.Sprite head = art(EntityType.ZOMBIE, Quality.NORMAL);
-        c.sprite(10 + (32 - head.width) / 2, 11 + (32 - head.height) / 2, head);
-        c.headline(50, 12, "Deine Spawner", STEEL);
-        c.text(50, 26, Canvas.fit(v.slots(), false, W - 58 - 110), DIM, false);
-        c.text(50, 38, List.of(Canvas.Span.bold(String.valueOf(v.stacks()), GREEN), Canvas.Span.of(" Spawner · Lager ", DIM),
-                Canvas.Span.bold(Canvas.num(v.value()) + " $", GOLD)), W - 58);
-        c.textRight(W - 8, 14, "Drops und Erfahrung", DIM, false);
-        c.textRight(W - 8, 25, "landen im Spawner", DIM, false);
-        int y = 58;
-        int cw = (W - 4) / 2, ch = 40;
-        int page = v.paging() == null ? 0 : v.paging().page(v.rows().size(), PER), first = page * PER;
-        int onPage = Math.max(0, Math.min(PER, v.rows().size() - first));
-        for (int j = 0; j < onPage; j++) {
-            Row r = v.rows().get(first + j);
-            int x = (j % 2) * (cw + 4), cy = y + (j / 2) * (ch + 4);
-            c.box(x, cy, cw, ch, KitData.Box.STEEL_CARD);
-            c.sprite(x + 4 + (32 - r.art().width) / 2, cy + 4 + (32 - r.art().height) / 2, r.art());
-            c.text(x + 40, cy + 6, Canvas.fit(r.name() + (r.stack() > 1 ? " x" + r.stack() : ""), true, cw - 46), r.color(), true);
-            c.text(x + 40, cy + 18, "Stufe " + r.level(), DIM, false);
-            c.textRight(x + cw - 6, cy + 18, Canvas.fit(r.store(), true, cw - 100), GOLD, true);
-            c.bar(x + 40, cy + 29, cw - 46, Math.max(0, Math.min(1, r.fill())), r.fill() >= 0.999 ? KitData.Fill.GOLD : KitData.Fill.CYAN);
-            c.action(x, cy, cw, ch, r.open(), "Spawner öffnen · " + r.where());
-        }
-        y += ((onPage + 1) / 2) * (ch + 4);
-        y += c.pager(y, v.paging(), v.rows().size(), PER, STEEL, DIM);
-        if (v.rows().isEmpty()) {
-            c.box(0, y, W, 44, KitData.Box.STEEL_CARD);
-            c.text(10, y + 8, "Du hast noch keinen Spawner gesetzt.", STEEL, true);
-            c.text(10, y + 22, "Kauf einen im Shop oder öffne die Spawner-Kiste am Spawn.", DIM, false);
-            y += 48;
-        }
-        int tw = (W - 8) / 3;
-        c.smallButton(0, y + 2, tw, KitData.Small.GREEN, "Alle einsammeln", STEEL, true);
-        c.action(0, y + 2, tw, KitData.SMALL_H, v.collectAll(), "Items aller Lager ins Inventar");
-        c.smallButton(tw + 4, y + 2, tw, KitData.Small.GOLD, "Alle verkaufen", GOLD, true);
-        c.action(tw + 4, y + 2, tw, KitData.SMALL_H, v.sellAll(), "Items aller Lager zum Ankaufspreis verkaufen");
-        c.smallButton(2 * (tw + 4), y + 2, tw, KitData.Small.DARK, "Alle Erfahrung", XPC, true);
-        c.action(2 * (tw + 4), y + 2, tw, KitData.SMALL_H, v.xpAll(), "Erfahrung aller Spawner einsammeln");
-        y += KitData.SMALL_H + 4;
-        c.smallButton(0, y + 2, tw, KitData.Small.DARK, "‹ Menü", STEEL, false);
-        c.action(0, y + 2, tw, KitData.SMALL_H, v.back(), "Zum Menü");
-        c.smallButton(tw + 4, y + 2, tw, KitData.Small.GREEN, "Alle aufwerten", STEEL, true);
-        c.action(tw + 4, y + 2, tw, KitData.SMALL_H, v.upgradeAll(), "Jeden Spawner um eine Stufe aufwerten, die günstigsten zuerst, so weit dein Geld reicht");
-        c.smallButton(2 * (tw + 4), y + 2, tw, KitData.Small.GOLD, "Spawner-Shop ›", GOLD, true);
-        c.action(2 * (tw + 4), y + 2, tw, KitData.SMALL_H, v.shop(), "Neue Spawner kaufen");
-        return c;
+                }), run(pl -> new de.kuby.kubyplugins.gui.MainScreen(core()).open(pl)));
+        UiDialog.show(p, I18n.as(p, () -> SpawnerPanel.overview(v)), 288);
     }
 
     // =================================================================================================================
     // Shop
     // =================================================================================================================
 
-    public record Offer(KitData.Sprite art, String name, String desc, long price, boolean ok, Consumer<Player> buy) {}
+    /** name: Tier ohne „-Spawner“; drops: höchstens drei (count und take ungenutzt). */
+    public record Offer(EntityType type, String name, List<Stock> drops, long price, boolean ok, Consumer<Player> buy) {}
 
     public record ShopView(List<Offer> offers, long coins, Consumer<Player> back, Canvas.Paging paging) {}
 
@@ -415,49 +274,20 @@ public final class SpawnerScreen {
         long coins = core().economy().balance(p.getUniqueId());
         List<Offer> offers = new ArrayList<>();
         for (SpawnerMobs.Mob m : sv.mobs().shop()) {
-            List<String> names = new ArrayList<>();
-            for (SpawnerMobs.Drop d : m.drops()) if (names.size() < 3) names.add(de.kuby.kubyplugins.ui.ItemNames.de(d.item()));
-            String desc = names.isEmpty() ? "nur Erfahrung" : String.join(", ", names);
-            offers.add(new Offer(art(m.type(), Quality.NORMAL), m.name() + "-Spawner", desc, m.price(), coins >= m.price(), run(pl -> {
+            List<Stock> drops = new ArrayList<>();
+            for (SpawnerMobs.Drop d : m.drops())
+                if (drops.size() < 3) drops.add(new Stock(d.item(), de.kuby.kubyplugins.ui.ItemNames.de(d.item()), 0, null));
+            offers.add(new Offer(m.type(), m.name(), drops, m.price(), coins >= m.price(), run(pl -> {
                 feedback(pl, sv.buy(pl, m.type(), 1));
                 shop(pl);
             })));
         }
         int page = SHOP_PAGE.getOrDefault(p.getUniqueId(), 0);
-        UiDialog.show(p, shop(new ShopView(offers, coins, run(SpawnerScreen::overview), new Canvas.Paging(page, pg -> pl -> {
+        ShopView v = new ShopView(offers, coins, run(SpawnerScreen::overview), new Canvas.Paging(page, pg -> pl -> {
             SHOP_PAGE.put(pl.getUniqueId(), pg);
             shop(pl);
-        }))), 300);
-    }
-
-    public static Canvas shop(ShopView v) {
-        Canvas c = new Canvas(W).heading("Spawner-Shop", GOLD);
-        c.box(0, 0, W, 54, KitData.Box.STEEL);
-        KitData.Sprite head = art(EntityType.BLAZE, Quality.GOLD);
-        c.sprite(10 + (32 - head.width) / 2, 11 + (32 - head.height) / 2, head);
-        c.headline(50, 12, "Spawner-Shop", GOLD);
-        c.text(50, 36, List.of(Canvas.Span.bold("1 ", GOLD), Canvas.Span.of("Kaufen  ", DIM), Canvas.Span.bold("2 ", GOLD),
-                Canvas.Span.of("Setzen  ", DIM), Canvas.Span.bold("3 ", GOLD), Canvas.Span.of("Stapeln und einsammeln", DIM)));
-        c.textRight(W - 8, 12, Canvas.num(v.coins()) + " $", GOLD, true);
-        c.smallButton(W - 8 - 60, 30, 60, KitData.Small.DARK, "Zurück", STEEL, false);
-        c.action(W - 8 - 60, 30, 60, KitData.SMALL_H, v.back(), "Zurück zu deinen Spawnern");
-        int y = 58, cw = (W - 4) / 2, ch = 44;
-        int page = v.paging() == null ? 0 : v.paging().page(v.offers().size(), SHOP_PER), first = page * SHOP_PER;
-        int onPage = Math.max(0, Math.min(SHOP_PER, v.offers().size() - first));
-        for (int i = 0; i < onPage; i++) {
-            Offer o = v.offers().get(first + i);
-            int x = (i % 2) * (cw + 4), oy = y + (i / 2) * (ch + 3);
-            c.box(x, oy, cw, ch, KitData.Box.STEEL_CARD);
-            c.sprite(x + 6 + (32 - o.art().width) / 2, oy + 6 + (32 - o.art().height) / 2, o.art());
-            c.text(x + 44, oy + 5, Canvas.fit(o.name(), true, cw - 50), STEEL, true);
-            c.text(x + 44, oy + 16, Canvas.fit(o.desc(), false, cw - 50), DIM, false);
-            c.text(x + 44, oy + 30, Canvas.fit(Canvas.num(o.price()) + " $", true, cw - 116), o.ok() ? GOLD : RED, true);
-            c.smallButton(x + cw - 6 - 60, oy + ch - 19, 60, o.ok() ? KitData.Small.GOLD : KitData.Small.DARK, "Kaufen", o.ok() ? GOLD : DIM, true);
-            c.action(x, oy, cw, ch, o.ok() ? o.buy() : null, o.name() + " · Drops: " + o.desc() + (o.ok() ? " · kaufen" : " · dir fehlt noch Geld"));
-        }
-        y += ((onPage + 1) / 2) * (ch + 3);
-        c.pager(y + 2, v.paging(), v.offers().size(), SHOP_PER, STEEL, DIM);
-        return c;
+        }));
+        UiDialog.show(p, I18n.as(p, () -> SpawnerPanel.shop(v)), 288);
     }
 
     // =================================================================================================================
@@ -469,23 +299,34 @@ public final class SpawnerScreen {
         String w = "W".repeat(40);
         List<Stock> stock = new ArrayList<>();
         for (int i = 0; i < 9; i++) stock.add(new Stock(Material.ROTTEN_FLESH, w, 999_999_999L, no));
-        reg.accept("Spawner", () -> canvas(new View(art(EntityType.ZOMBIE, Quality.DIAMANT), w, GOLD, 64, 10, 10, w, w, 1, w, 1, w, stock, w + w,
-                999_999_999L, 999_999L, "Diamant", 999_999_999L, no, no, no, no, no, no, true, no, no)));
-        reg.accept("Spawner leer", () -> canvas(new View(art(EntityType.PIG, Quality.NORMAL), "Schwein-Spawner", STEEL, 1, 1, 10, "6 Mobs/Min",
-                "ohne Besitzer", 0, "0 / 128 Items", 0, "0 / 384", List.of(), premiumText(Quality.NORMAL), -1, -1, null, 0, no, no, no, no, null, no,
+        reg.accept("Spawner", () -> SpawnerPanel.detail(new View(EntityType.ZOMBIE, Quality.DIAMANT, w, 64, 10, 10, w, w, 1, w, 1, w, stock, w + w,
+                999_999_999L, 999_999L, Quality.DIAMANT, 999_999_999L, no, no, no, no, no, no, true, no, no)));
+        reg.accept("Spawner leer", () -> SpawnerPanel.detail(new View(EntityType.PIG, Quality.NORMAL, "Schwein", 1, 1, 10, "6 Mobs/Min",
+                null, 0, "0 / 128 Items", 0, "0 / 384", List.of(), premiumText(Quality.NORMAL), -1, -1, null, 0, no, no, no, no, null, no,
                 false, no, no)));
+        for (int n : new int[]{1, 4, 6})
+            reg.accept("Spawner " + n + " Drops", () -> SpawnerPanel.detail(new View(EntityType.WITCH, Quality.GOLD, "Hexe", 12, 5, 10, "165,1 Mobs/Min",
+                    "Spieler", 0.7, "8.450 / 12.288 Items · 1.250 $", 0.3, "13.045 / 36.864", stock.subList(0, n), premiumText(Quality.GOLD), 150_000, 1000,
+                    Quality.DIAMANT, 26_480, no, no, no, no, no, no, false, no, no)));
         List<Row> rows = new ArrayList<>();
-        for (int i = 0; i < 20; i++) rows.add(new Row(art(EntityType.SKELETON, Quality.values()[i % 4]), w, GOLD, 64, 10, "999.999.999 Items", 0.5, w, no));
-        reg.accept("Spawner Übersicht", () -> overview(new OverviewView(rows, 9999, 999_999_999_999L, no, no, no, no, Canvas.Paging.sample(1),
+        for (int i = 0; i < 20; i++) rows.add(new Row(EntityType.SKELETON, Quality.values()[i % 4], w, 64, 10, 999_999_999L, 999_999_999L, i / 19.0, w, no));
+        reg.accept("Spawner Übersicht", () -> SpawnerPanel.overview(new OverviewView(rows, 9999, 999_999_999_999L, no, no, no, no, Canvas.Paging.sample(1),
                 "Plätze 99/99 · veredelt 99/99", no, no)));
-        reg.accept("Spawner Übersicht leer", () -> overview(new OverviewView(List.of(), 0, 0, no, no, no, no, Canvas.Paging.FIRST,
+        reg.accept("Spawner Übersicht leer", () -> SpawnerPanel.overview(new OverviewView(List.of(), 0, 0, no, no, no, no, Canvas.Paging.FIRST,
                 "Plätze 0/7 · veredelt 0/3", no, no)));
-        List<FilterItem> fi = new ArrayList<>();
-        for (int i = 0; i < 6; i++) fi.add(new FilterItem(Material.ROTTEN_FLESH, w, i % 2 == 0, no));
-        reg.accept("Spawner-Filter", () -> filter(new FilterView(art(EntityType.ZOMBIE, Quality.GOLD), w, GOLD, fi, true, no)));
-        reg.accept("Spawner-Filter leer", () -> filter(new FilterView(art(EntityType.BLAZE, Quality.NORMAL), "Lohe-Spawner", STEEL, List.of(), false, no)));
+        // ohne eigenes Bild: Tier und Drop nur über die config möglich
+        reg.accept("Spawner Übersicht fremd", () -> SpawnerPanel.overview(new OverviewView(List.of(new Row(EntityType.PANDA, Quality.GOLD, "Panda", 2, 3, 12, 0,
+                1, "smp 1 2 3", no)), 2, 5, no, no, no, no, Canvas.Paging.FIRST, "Plätze 1/7 · veredelt 0/3", no, no)));
+        for (int n : new int[]{2, 6, 8, 10, 14}) {
+            List<FilterItem> fi = new ArrayList<>();
+            for (int i = 0; i < n; i++) fi.add(new FilterItem(i % 3 == 2 ? Material.BAMBOO : Material.ROTTEN_FLESH, w, i % 2 == 0, no));
+            reg.accept("Spawner-Filter " + n, () -> SpawnerPanel.filter(new FilterView(EntityType.ZOMBIE, Quality.GOLD, w, fi, true, no, Canvas.Paging.sample(1))));
+        }
+        reg.accept("Spawner-Filter leer", () -> SpawnerPanel.filter(new FilterView(EntityType.SILVERFISH, Quality.NORMAL, "Silberfischchen", List.of(), false, no,
+                Canvas.Paging.FIRST)));
         List<Offer> offers = new ArrayList<>();
-        for (int i = 0; i < 26; i++) offers.add(new Offer(art(EntityType.BLAZE, Quality.NORMAL), w, w + w, 999_999_999L, i % 2 == 0, no));
-        reg.accept("Spawner-Shop", () -> shop(new ShopView(offers, 999_999_999_999L, no, Canvas.Paging.sample(2))));
+        for (int i = 0; i < 26; i++) offers.add(new Offer(EntityType.BLAZE, w, i % 3 == 0 ? List.of() : stock.subList(0, 3), 999_999_999L, i % 2 == 0, no));
+        reg.accept("Spawner-Shop", () -> SpawnerPanel.shop(new ShopView(offers, 999_999_999_999L, no, Canvas.Paging.sample(2))));
+        reg.accept("Spawner-Shop leer", () -> SpawnerPanel.shop(new ShopView(List.of(), 0, no, Canvas.Paging.FIRST)));
     }
 }

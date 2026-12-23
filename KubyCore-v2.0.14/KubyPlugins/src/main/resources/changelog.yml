@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-23b"
+    datum: "23.12.2026"
+    titel: "Spawner-Menüs neu"
+    abschnitte:
+      - name: "Spawner im SMP"
+        farbe: tuerkis
+        punkte:
+          - "/spawner, Shop und Lager im neuen Design"
+          - "Karten zeigen Füllstand, Items und Stufe"
+          - "Drop-Filter mit An und Aus je Drop"
   - id: "2026-12-23a"
     datum: "23.12.2026"
     titel: "Battlepass und SMP-Quests neu"

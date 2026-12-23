@@ -212,7 +212,7 @@ public final class Canvas {
     public void ui2Art(int x,int y,String name,int z,boolean clickable) {
         MenuArt.Art a=MenuArt.get(name);
         if(a==null) throw new IllegalArgumentException("UI 2.0 Grafik fehlt: "+name);
-        if(x<0||y<0||x+a.w()>width||y+a.h()>Aurora.HEIGHT) throw new IllegalArgumentException("UI 2.0 Grafik außerhalb: "+name);
+        if(x<0||y<0||x+a.w()>width||y+bottom(a)>Aurora.HEIGHT) throw new IllegalArgumentException("UI 2.0 Grafik außerhalb: "+name);
         for(int r=0;r<a.rows();r++) for(int c=0;c<a.cols();c++) {
             int i=r*a.cols()+c, gx=x+c*a.pw(), gy=y+r*a.ph();
             Glyph g=new Glyph(a.bg()?Kind.BG:Kind.HEAD,gx,gy,a.pw(),a.ph(),a.adv()[i],z,
@@ -221,6 +221,13 @@ public final class Canvas {
             g.inert=!clickable;
             glyphs.add(g);
         }
+    }
+
+    /** Unterste sichtbare Zeile einer Grafik (hohe Teile können unten durchsichtig aufgefüllt sein). */
+    private static int bottom(MenuArt.Art a) {
+        int b=0;
+        for(int i=0;i<a.bot().length;i++) b=Math.max(b,i/a.cols()*a.ph()+a.bot()[i]);
+        return b;
     }
 
     public int width() {

@@ -1,0 +1,104 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	17	6	43	43	cage_header	-	-
+png	title.left	65	10	75	22	titel_liste_0	-	-
+png	title.right	140	10	75	22	titel_liste_1	-	-
+text	subtitle	66	35	140	9	SMALL	c5cfe3	Drops und Erfahrung landen im Spawner
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	amount.icon	231	12	15	15	cage_count	-	-
+text	amount	248	13	64	11	STRONG	fff5dc	137 Spawner
+png	storage.icon	229	27	19	16	gold	-	-
+text	storage.label	248	29	26	11	COMPACT	c5cfe3	Lager:
+text	value	280	29	41	11	COMPACT	ffde69	2,4 Mio. $
+png	inset	5	49	350	162	row_tray	-	-
+png	row.0	10	53	171	47	row_box	-	-
+png	row.0.mob	17	57	39	39	cage_0_zombie	-	-
+text	row.0.name	59	58	56	12	LABEL	fff5dc	Zombie ×16
+text	row.0.level	59	71	33	11	REGULAR	c5cfe3	Stufe 7
+text	row.0.store	113	71	58	11	STRONG	ffde69	8.450 Items
+png	row.0.bar	59	84	112	9	track	-	-
+png	row.0.bar.64	61	86	64	5	load_0_64	-	-
+png	row.0.bar.8	125	86	8	5	load_0_8	-	-
+png	row.0.bar.2	133	86	2	5	load_0_2	-	-
+text	row.0.bar.pct	155	84	12	9	SMALL	fffeff	69%
+png	row.1	179	53	171	47	row_box	-	-
+png	row.1.mob	186	57	39	39	cage_3_iron_golem	-	-
+text	row.1.name	228	58	103	11	COMPACT	fff5dc	Diamant-Eisengolem ×64
+text	row.1.level	228	71	38	11	REGULAR	c5cfe3	Stufe 10
+text	row.1.store	276	71	64	11	STRONG	ffde69	49.848 Items
+png	row.1.bar	228	84	112	9	track	-	-
+png	row.1.bar.16	230	86	16	5	load_0_16	-	-
+png	row.1.bar.2	246	86	2	5	load_0_2	-	-
+text	row.1.bar.pct	324	84	12	9	SMALL	fffeff	16%
+png	row.2	10	98	171	47	row_box	-	-
+png	row.2.mob	17	102	39	39	cage_2_blaze	-	-
+text	row.2.name	59	103	72	12	LABEL	fff5dc	Gold-Lohe ×32
+text	row.2.level	59	116	33	11	REGULAR	c5cfe3	Stufe 8
+text	row.2.store	107	116	64	11	STRONG	ffde69	56.300 Items
+png	row.2.bar	59	129	112	9	track	-	-
+png	row.2.bar.64	61	131	64	5	load_0_64	-	-
+png	row.2.bar.16	125	131	16	5	load_0_16	-	-
+png	row.2.bar.8	141	131	8	5	load_0_8	-	-
+png	row.2.bar.4	149	131	4	5	load_0_4	-	-
+png	row.2.bar.1	153	131	1	5	load_0_1	-	-
+png	row.2.bar.shadow	144	130	25	7	pct_shade	-	-
+text	row.2.bar.pct	155	129	12	9	SMALL	fffeff	86%
+png	row.3	179	98	171	47	row_box	-	-
+png	row.3.mob	186	102	39	39	cage_1_skeleton	-	-
+text	row.3.name	228	103	87	12	LABEL	fff5dc	Silber-Skelett ×8
+text	row.3.level	228	116	33	11	REGULAR	c5cfe3	Stufe 6
+text	row.3.store	282	116	58	11	STRONG	ffde69	4.360 Items
+png	row.3.bar	228	129	112	9	track	-	-
+png	row.3.bar.32	230	131	32	5	load_0_32	-	-
+png	row.3.bar.16	262	131	16	5	load_0_16	-	-
+png	row.3.bar.8	278	131	8	5	load_0_8	-	-
+png	row.3.bar.4	286	131	4	5	load_0_4	-	-
+png	row.3.bar.1	290	131	1	5	load_0_1	-	-
+text	row.3.bar.pct	324	129	12	9	SMALL	fffeff	57%
+png	row.4	10	143	171	47	row_box	-	-
+png	row.4.mob	17	147	39	39	cage_0_witch	-	-
+text	row.4.name	59	148	40	12	LABEL	fff5dc	Hexe ×4
+text	row.4.level	59	161	33	11	REGULAR	c5cfe3	Stufe 5
+text	row.4.store	122	161	49	11	STRONG	ffde69	205 Items
+png	row.4.bar	59	174	112	9	track	-	-
+png	row.4.bar.8	61	176	8	5	load_0_8	-	-
+png	row.4.bar.2	69	176	2	5	load_0_2	-	-
+png	row.4.bar.1	71	176	1	5	load_0_1	-	-
+text	row.4.bar.pct	155	174	12	9	SMALL	fffeff	10%
+png	row.5	179	143	171	47	row_box	-	-
+png	row.5.mob	186	147	39	39	cage_0_slime	-	-
+text	row.5.name	228	148	58	12	LABEL	fff5dc	Schleim ×12
+text	row.5.level	228	161	33	11	REGULAR	c5cfe3	Stufe 4
+text	row.5.store	282	161	58	11	STRONG	ffde69	4.608 Items
+png	row.5.bar	228	174	112	9	track	-	-
+png	row.5.bar.64	230	176	64	5	load_1_64	-	-
+png	row.5.bar.32	294	176	32	5	load_1_32	-	-
+png	row.5.bar.8	326	176	8	5	load_1_8	-	-
+png	row.5.bar.4	334	176	4	5	load_1_4	-	-
+png	row.5.bar.shadow	313	175	25	7	pct_shade	-	-
+text	row.5.bar.pct	320	174	16	9	SMALL	fffeff	100%
+png	nav	139	187	82	21	btn_pager	-	-
+text	page	153	192	55	11	STRONG	c5cfe3	Seite 1 / 2
+png	prev	104	187	32	21	btn_stop	-	-
+png	prev.icon	116	192	8	11	prev_off	-	-
+png	next	224	187	32	21	btn_arrow	-	-
+png	next.icon	236	192	8	11	rechts	-	-
+png	collectAll	6	208	117	34	btn_111_28_dark	-	-
+png	collectAll.icon	14	215	21	21	action_chest	-	-
+text	collectAll.text	38	220	77	11	STRONG	fff5dc	Alle einsammeln
+png	sellAll	122	208	117	34	btn_111_28_amber	-	-
+png	sellAll.icon	132	215	21	21	action_coins	-	-
+text	sellAll.text	156	220	74	11	STRONG	fff5dc	Alle verkaufen
+png	xpAll	237	208	117	34	btn_111_28_dark	-	-
+png	xpAll.icon	247	215	21	21	action_xp	-	-
+text	xpAll.text	271	220	73	11	STRONG	fff5dc	Alle Erfahrung
+png	back	6	245	117	34	btn_111_28_dark	-	-
+png	back.icon	41	252	21	21	action_return	-	-
+text	back.text	65	257	24	11	STRONG	fff5dc	Menü
+png	upgradeAll	122	245	117	34	btn_111_28_dark	-	-
+png	upgradeAll.icon	132	252	21	21	action_anvil	-	-
+text	upgradeAll.text	156	257	74	11	STRONG	fff5dc	Alle aufwerten
+png	shop	237	245	117	34	btn_111_28_amber	-	-
+png	shop.icon	248	252	21	21	action_shop	-	-
+text	shop.text	272	257	71	11	STRONG	fff5dc	Spawner-Shop

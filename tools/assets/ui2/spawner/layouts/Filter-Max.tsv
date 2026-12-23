@@ -1,0 +1,63 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	18	7	41	40	filtergross	-	-
+png	title.left	65	10	75	22	titel_filter_0	-	-
+png	title.right	140	10	75	22	titel_filter_1	-	-
+text	subtitle	66	34	107	12	LABEL	ffdb64	Gold-Zombie-Spawner
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+text	count	266	14	55	11	STRONG	70ffa1	0 / 9 aktiv
+text	hopper	266	32	55	11	REGULAR	c5cfe3	Trichter: aus
+png	banner	6	52	348	57	mine_51	-	-
+text	filter.h	49	64	155	15	FEATURE	fff5dc	Welche Drops behalten?
+text	filter.s	53	84	148	11	REGULAR	fffeff	Nur aktive Drops landen im Lager.
+png	drop.0	6	106	175	30	btn_169_24_dark	-	-
+png	drop.0.icon	22	113	17	17	item_iron_ingot	-	-
+text	drop.0.name	46	117	84	9	SMALL	c5cfe3	WWWWWWWWWWWWWWWWWWWW…
+png	drop.0.toggle	132	111	40	20	btn_34_14_off	-	-
+text	drop.0.state	144	116	17	11	STRONG	ff8588	Aus
+png	drop.1	179	106	175	30	btn_169_24_dark	-	-
+png	drop.1.icon	195	113	17	17	item_iron_ingot	-	-
+text	drop.1.name	219	117	84	9	SMALL	c5cfe3	WWWWWWWWWWWWWWWWWWWW…
+png	drop.1.toggle	305	111	40	20	btn_34_14_off	-	-
+text	drop.1.state	317	116	17	11	STRONG	ff8588	Aus
+png	drop.2	6	133	175	30	btn_169_24_dark	-	-
+png	drop.2.icon	22	140	17	17	item_iron_ingot	-	-
+text	drop.2.name	46	144	84	9	SMALL	c5cfe3	WWWWWWWWWWWWWWWWWWWW…
+png	drop.2.toggle	132	138	40	20	btn_34_14_off	-	-
+text	drop.2.state	144	143	17	11	STRONG	ff8588	Aus
+png	drop.3	179	133	175	30	btn_169_24_dark	-	-
+png	drop.3.icon	195	140	17	17	item_iron_ingot	-	-
+text	drop.3.name	219	144	84	9	SMALL	c5cfe3	WWWWWWWWWWWWWWWWWWWW…
+png	drop.3.toggle	305	138	40	20	btn_34_14_off	-	-
+text	drop.3.state	317	143	17	11	STRONG	ff8588	Aus
+png	drop.4	6	160	175	30	btn_169_24_dark	-	-
+png	drop.4.icon	22	167	17	17	item_iron_ingot	-	-
+text	drop.4.name	46	171	84	9	SMALL	c5cfe3	WWWWWWWWWWWWWWWWWWWW…
+png	drop.4.toggle	132	165	40	20	btn_34_14_off	-	-
+text	drop.4.state	144	170	17	11	STRONG	ff8588	Aus
+png	drop.5	179	160	175	30	btn_169_24_dark	-	-
+png	drop.5.icon	195	167	17	17	item_iron_ingot	-	-
+text	drop.5.name	219	171	84	9	SMALL	c5cfe3	WWWWWWWWWWWWWWWWWWWW…
+png	drop.5.toggle	305	165	40	20	btn_34_14_off	-	-
+text	drop.5.state	317	170	17	11	STRONG	ff8588	Aus
+png	drop.6	6	187	175	30	btn_169_24_dark	-	-
+png	drop.6.icon	22	194	17	17	item_iron_ingot	-	-
+text	drop.6.name	46	198	84	9	SMALL	c5cfe3	WWWWWWWWWWWWWWWWWWWW…
+png	drop.6.toggle	132	192	40	20	btn_34_14_off	-	-
+text	drop.6.state	144	197	17	11	STRONG	ff8588	Aus
+png	drop.7	179	187	175	30	btn_169_24_dark	-	-
+png	drop.7.icon	195	194	17	17	item_iron_ingot	-	-
+text	drop.7.name	219	198	84	9	SMALL	c5cfe3	WWWWWWWWWWWWWWWWWWWW…
+png	drop.7.toggle	305	192	40	20	btn_34_14_off	-	-
+text	drop.7.state	317	197	17	11	STRONG	ff8588	Aus
+png	drop.8	6	214	175	30	btn_169_24_dark	-	-
+png	drop.8.icon	22	221	17	17	item_iron_ingot	-	-
+text	drop.8.name	46	225	84	9	SMALL	c5cfe3	WWWWWWWWWWWWWWWWWWWW…
+png	drop.8.toggle	132	219	40	20	btn_34_14_off	-	-
+text	drop.8.state	144	224	17	11	STRONG	ff8588	Aus
+png	back	6	251	117	29	btn_111_23_dark	-	-
+png	back.icon	33	260	8	11	links	-	-
+text	back.text	44	260	52	11	STRONG	fffeff	Zum Lager
+png	hint.icon	138	256	19	19	hopper	-	-
+text	hint	163	260	127	11	REGULAR	c5cfe3	Trichter im Lager umschalten

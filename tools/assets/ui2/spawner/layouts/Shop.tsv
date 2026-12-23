@@ -1,0 +1,73 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	16	7	44	41	shop	-	-
+png	title.left	65	10	75	22	titel_shop_0	-	-
+png	title.right	140	10	75	22	titel_shop_1	-	-
+text	subtitle	66	35	139	9	SMALL	c5cfe3	Kaufen · Setzen · Stapeln · Einsammeln
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	currency.coins	229	11	19	16	gold	-	-
+text	coins	278	14	43	12	FIGURE	ffde69	12.480 $
+text	money.label	259	32	62	11	REGULAR	c5cfe3	Dein Guthaben
+png	offer.0	6	53	175	47	row_0	-	-
+png	offer.0.mob	13	57	39	39	cage_0_chicken	-	-
+text	offer.0.name	55	58	71	12	LABEL	fff5dc	Huhn-Spawner
+text	offer.0.desc	55	69	98	11	COMPACT	c5cfe3	Rohes Hühnchen, Feder
+text	offer.0.price	55	81	37	12	FIGURE	ffde69	6.000 $
+png	offer.0.button	123	77	51	19	btn_45_13_gold	-	-
+text	offer.0.label	131	81	35	11	STRONG	ffde69	Kaufen
+png	offer.1	179	53	175	47	row_0	-	-
+png	offer.1.mob	186	57	39	39	cage_0_pig	-	-
+text	offer.1.name	228	58	86	12	LABEL	fff5dc	Schwein-Spawner
+text	offer.1.desc	228	69	94	11	COMPACT	c5cfe3	Rohes Schweinefleisch
+text	offer.1.price	228	81	37	12	FIGURE	ffde69	8.000 $
+png	offer.1.button	296	77	51	19	btn_45_13_gold	-	-
+text	offer.1.label	304	81	35	11	STRONG	ffde69	Kaufen
+png	offer.2	6	98	175	47	row_0	-	-
+png	offer.2.mob	13	102	39	39	cage_0_sheep	-	-
+text	offer.2.name	55	103	75	12	LABEL	fff5dc	Schaf-Spawner
+text	offer.2.desc	55	114	58	11	COMPACT	c5cfe3	Hammel, Wolle
+text	offer.2.price	55	126	37	12	FIGURE	ffde69	8.000 $
+png	offer.2.button	123	122	51	19	btn_45_13_gold	-	-
+text	offer.2.label	131	126	35	11	STRONG	ffde69	Kaufen
+png	offer.3	179	98	175	47	row_0	-	-
+png	offer.3.mob	186	102	39	39	cage_0_squid	-	-
+text	offer.3.name	228	103	103	12	LABEL	fff5dc	Tintenfisch-Spawner
+text	offer.3.desc	228	114	56	11	COMPACT	c5cfe3	Tintenbeutel
+text	offer.3.price	228	126	37	12	FIGURE	ffde69	8.000 $
+png	offer.3.button	296	122	51	19	btn_45_13_gold	-	-
+text	offer.3.label	304	126	35	11	STRONG	ffde69	Kaufen
+png	offer.4	6	143	175	47	row_0	-	-
+png	offer.4.mob	13	147	39	39	cage_0_cow	-	-
+text	offer.4.name	55	148	65	12	LABEL	fff5dc	Kuh-Spawner
+text	offer.4.desc	55	159	105	11	COMPACT	c5cfe3	Rohes Rindfleisch, Leder
+text	offer.4.price	55	171	37	12	FIGURE	ffde69	9.000 $
+png	offer.4.button	123	167	51	19	btn_45_13_gold	-	-
+text	offer.4.label	131	171	35	11	STRONG	ffde69	Kaufen
+png	offer.5	179	143	175	47	row_0	-	-
+png	offer.5.mob	186	147	39	39	cage_0_rabbit	-	-
+text	offer.5.name	228	148	97	12	LABEL	fff5dc	Kaninchen-Spawner
+text	offer.5.desc	228	159	107	11	COMPACT	c5cfe3	Fleisch, Fell, Hasenpfote
+text	offer.5.price	228	171	43	12	FIGURE	ffde69	10.000 $
+png	offer.5.button	296	167	51	19	btn_45_13_gold	-	-
+text	offer.5.label	304	171	35	11	STRONG	ffde69	Kaufen
+png	offer.6	6	188	175	47	row_0	-	-
+png	offer.6.mob	13	192	39	39	cage_0_cave_spider	-	-
+text	offer.6.name	55	193	112	12	LABEL	fff5dc	Höhlenspinne-Spawner
+text	offer.6.desc	55	204	85	11	COMPACT	c5cfe3	Faden, Spinnenauge
+text	offer.6.price	55	216	43	12	FIGURE	ffde69	12.000 $
+png	offer.6.button	123	212	51	19	btn_45_13_gold	-	-
+text	offer.6.label	131	216	35	11	STRONG	ffde69	Kaufen
+png	offer.7	179	188	175	47	row_0	-	-
+png	offer.7.mob	186	192	39	39	cage_0_mooshroom	-	-
+text	offer.7.name	228	193	82	12	LABEL	fff5dc	Pilzkuh-Spawner
+text	offer.7.desc	228	204	99	11	COMPACT	c5cfe3	Rind, Leder, Roter Pilz
+text	offer.7.price	228	216	43	12	FIGURE	ff8588	15.000 $
+png	offer.7.button	296	212	51	19	btn_45_13_off	-	-
+png	offer.7.lock	316	216	10	10	ui_schloss	-	-
+png	back	6	251	117	29	btn_111_23_dark	-	-
+png	back.icon	23	260	8	11	links	-	-
+text	back.text	34	260	73	11	STRONG	fffeff	Meine Spawner
+text	page	211	260	49	11	REGULAR	c5cfe3	Seite 1 / 4
+png	next	266	254	26	22	btn_20_16_dark	-	-
+png	next.icon	275	260	8	11	rechts	-	-

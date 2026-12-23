@@ -18,7 +18,8 @@ import static de.kuby.kubyplugins.ui.Aurora.Face.*;
  * Zeichenbaukasten der UI 2.0 für Battlepass und SMP-Quests (Archiv „Kuby-Battlepass-Schatzkammer“, ChatGPT 23.12.2026):
  * Rahmen mit Kopf, Reihen, Tasten, Balken, Blättern und mittige Überschriften auf der Fläche 360 × 288. Die Regeln (Abstände,
  * Schriftwahl, Mittelachse x = 180) sind aus dem Referenzrenderer Layout.java des Archivs übernommen
- * (tools/assets/ui2/pass/Layout.java), die Bilder heißen in {@link MenuArt} „pass/…“.
+ * (tools/assets/ui2/pass/Layout.java), die Bilder heißen in {@link MenuArt} „pass/…“. Weitere Menüs (Spawner) nehmen denselben
+ * Baukasten mit eigenem Bildersatz.
  *
  * <p>Texte werden im Sprach-Kontext übersetzt (I18n), außer mit {@link Canvas#lit} markierte Spielernamen. Zu lange Texte
  * bekommen erst eine schmalere Schrift, dann „…“.
@@ -29,7 +30,7 @@ public final class Ui2 {
             AQUA = 0x70eaff, DIM = 0xa7b4cb, PINK = 0xeba4ff, TITLE_GOLD = 0xffff68;
     /** Banner und breite Reihen: linker Rand, gemeinsame Mittelachse. */
     public static final int BANNER_X = 9, AXIS = 180;
-    private static final String SET = "pass/";
+    private static final String PASS = "pass/";
     private static final Consumer<Player> NOTHING = p -> { };
 
     /** Ebene des Rahmens; darüber kommen die Flächen, jede über allen früheren, die sie (auch nur mit dem Schatten) berührt. */
@@ -37,9 +38,16 @@ public final class Ui2 {
 
     private final Canvas c;
     private final List<int[]> flats = new ArrayList<>();
+    private final String set;
     private boolean rows;
 
     public Ui2(String heading) {
+        this(heading, PASS);
+    }
+
+    /** set: Bildersatz in {@link MenuArt}, z. B. „spawner/“. */
+    public Ui2(String heading, String set) {
+        this.set = set;
         c = new Canvas(Aurora.WIDTH).heading(heading, TextColor.color(0xF2C84A));
     }
 
@@ -155,30 +163,37 @@ public final class Ui2 {
     // Bilder
     // ---------------------------------------------------------------------------------------------------------------
 
-    private static MenuArt.Art art(String name) {
-        MenuArt.Art a = MenuArt.get(SET + name);
+    private MenuArt.Art art(String name) {
+        MenuArt.Art a = MenuArt.get(set + name);
         if (a == null) throw new IllegalArgumentException("UI 2.0 Grafik fehlt: " + name);
         return a;
     }
 
-    public static boolean has(String name) {
-        return MenuArt.get(SET + name) != null;
+    public boolean has(String name) {
+        return MenuArt.get(set + name) != null;
     }
 
     /** Bild ohne eigenen Klick (die Klickreihen decken die Fläche ab). Tasten und Reihen haben 3 px Schattenrand. */
     public void sprite(String name, int x, int y) {
         int z = Canvas.Z_ICON;
         // Flächen und die Tasten, die vor der ersten Fläche kommen (Reiter oben): in der gezeichneten Reihenfolge
-        rows |= name.startsWith("row_");
-        if (name.startsWith("row_") || !rows && name.startsWith("btn_")) z = flat(x - 3, y - 3, art(name));
+        boolean panel = name.startsWith("row_") || name.startsWith("mine_");
+        rows |= panel;
+        if (panel || !rows && name.startsWith("btn_")) z = flat(x - 3, y - 3, art(name));
         else if (name.equals("hline")) z = Canvas.Z_BOX + 1;
         else if (name.startsWith("btn_") || name.equals("schliessen")) z = Canvas.Z_BUTTON;
-        else if (name.startsWith("rail_")) z = Canvas.Z_FILL;
+        else if (name.startsWith("rail_") || name.startsWith("load_")) z = Canvas.Z_FILL;
+        else if (name.equals("track")) z = Canvas.Z_BUTTON;
         // kleine Zeichen in der Ecke eines anderen Bilds
         else if (name.equals("hinweis") || name.equals("check10") || name.equals("ui_schloss")) z = Canvas.Z_LINE;
-        int d = name.startsWith("row_") || name.startsWith("btn_") || name.equals("schliessen") ? 3 : 0;
+        int d = panel || name.startsWith("btn_") || name.equals("schliessen") ? 3 : 0;
         art(name);
-        c.ui2Art(x - d, y - d, SET + name, z, false);
+        c.ui2Art(x - d, y - d, set + name, z, false);
+    }
+
+    /** Kleine Taste auf einer anderen Taste (An/Aus im Filter), ohne Klick. */
+    public void chip(String name, int x, int y) {
+        c.ui2Art(x - 3, y - 3, set + name, Canvas.Z_FILL, false);
     }
 
     private int flat(int x, int y, MenuArt.Art a) {
@@ -233,12 +248,18 @@ public final class Ui2 {
     // Bausteine
     // ---------------------------------------------------------------------------------------------------------------
 
-    /** Rahmen, Kopfbild, Titelbild (zwei Teile), Unterzeile und Schließen. */
+    /** Rahmen, Kopfbild (null: keins), Titelbild (zwei Teile; ohne Bild der Text selbst), Unterzeile und Schließen. */
     public void header(String picture, String title, String sub, int rgb) {
-        c.ui2Frame(Z_FRAME);
-        mid(picture, 38, 27);
-        sprite("titel_" + title + "_0", 65, 10);
-        sprite("titel_" + title + "_1", 65 + art("titel_" + title + "_0").w(), 10);
+        // höhere Rahmenteile, wenn ein Menü viele Ebenen übereinander hat (Spawner-Übersicht)
+        if (has("rahmen_hoch")) c.ui2Art(0, 0, set + "rahmen_hoch", Z_FRAME, false);
+        else c.ui2Frame(Z_FRAME);
+        if (picture != null) mid(picture, 38, 27);
+        if (has("titel_" + title + "_0")) {
+            sprite("titel_" + title + "_0", 65, 10);
+            sprite("titel_" + title + "_1", 65 + art("titel_" + title + "_0").w(), 10);
+        } else {
+            left(66, 15, 156, title, TITLE, CREAM);
+        }
         left(66, 36, 156, sub, LABEL, rgb);
         sprite("schliessen", 326, 17);
         sprite("ui_schliessen", 331, 21);
@@ -260,7 +281,7 @@ public final class Ui2 {
         }
     }
 
-    /** Taste; w × h ist die Klickfläche. kind: dark, gold, blue, green, royal, off. click und tip null: keine Klickfläche. */
+    /** Taste; w × h ist die Klickfläche. kind: dark, gold, blue, green, royal, off (Spawner auch amber, violet). click und tip null: keine Klickfläche. */
     public void button(int x, int y, int w, int h, String kind, String icon, String text, int rgb, Consumer<Player> click, Component tip) {
         button(x, y, w, h, kind, icon, text, rgb, click, tip, false);
     }
@@ -276,12 +297,13 @@ public final class Ui2 {
 
     private void button(int x, int y, int w, int h, String kind, String icon, String text, int rgb, Consumer<Player> click, Component tip,
                         boolean axis) {
-        int cy = y + h / 2;
-        sprite("btn_" + w + "_23_" + kind, x, cy - 11);
+        // hohe Tasten (36, Übersicht der Spawner) sind 28 hoch gezeichnet, in der untersten Reihe 1 px tiefer
+        int bh = h == 36 ? 28 : 23, cy = y + h / 2 + (h == 36 && y == 243 ? 1 : 0);
+        sprite("btn_" + w + "_" + bh + "_" + kind, x, cy - bh / 2);
         int lead = icon == null ? 0 : art(icon).w() + 3, max = w - lead - 10;
         String s = ell(tr(text), max);
         Aurora.Face f = fitted(s, STRONG, max);
-        int from = axis ? start(f, s, lead, icon == null ? -1 : MenuArt.ink(SET + icon)) : x + (w - lead - f.width(s) + 1) / 2;
+        int from = axis ? start(f, s, lead, icon == null ? -1 : MenuArt.ink(set + icon)) : x + (w - lead - f.width(s) + 1) / 2;
         if (icon != null) mid(icon, from + (lead - 3) / 2, cy);
         label(from + lead, cy - (f == SMALL ? 2 : 3), s, f, rgb);
         if (tip != null) hit(x, y, w, h, click, tip);
@@ -321,7 +343,7 @@ public final class Ui2 {
     public void bannerReward(int y, long coins, long tokens) {
         String cash = ell(num(coins) + " $", 71), tok = tokens > 0 ? ell(tr("+" + tokens + (tokens == 1 ? " Token" : " Tokens")), 65) : "";
         Aurora.Face cf = fitted(cash, COMPACT, 71), tf = fitted(tok, COMPACT, 65);
-        int at = 13 + cf.width(cash) + 10, ink = MenuArt.ink(SET + "gold10");
+        int at = 13 + cf.width(cash) + 10, ink = MenuArt.ink(set + "gold10");
         int x = tokens > 0 ? start(tf, tok, at + 12, ink) : start(cf, cash, 13, ink);
         mid("gold10", x + 5, y + 3);
         label(x + 13, y + (cf == SMALL ? 1 : 0), cash, cf, GOLD);

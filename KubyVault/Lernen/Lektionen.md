@@ -194,3 +194,6 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - 23.12.2026 – **Alle Zustände der Vorlage vergleichen, nicht nur die Bilder:** Das Battlepass-Archiv hatte 17 Bilder, aber 60
   Aufbau-Listen (`layouts/*.tsv`). Der Vergleich mit allen fand falsche Ebenen, die man im Bild kaum sieht. Dazu echte
   Aufgaben aus der yml und Extremwerte durchlaufen lassen: so fiel ein Absturz bei fehlendem Item-Bild auf.
+- 23.12.2026 – **Viele Ebenen übereinander vorher ausrechnen:** Jedes Teil lässt sich höchstens 53 px verschieben, und jede
+  Ebene kostet eine Zeile (9 px). Bei Rahmen, Kasten, Karte und Bild zuerst die Teilungen durchrechnen (siehe
+  [[Pilot Spawner]]), statt Teilungen auszuprobieren.

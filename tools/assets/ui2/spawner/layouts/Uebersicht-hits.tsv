@@ -1,0 +1,15 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+row.0	13	54	165	45	rows[0].open	Zombie-Spawner ×16 · Oberwelt · 8.450 Items · Plätze 4/7 · veredelt 3/3
+row.1	182	54	165	45	rows[1].open	Diamant-Eisengolem-Spawner ×64 · Oberwelt · 49.848 Items · Plätze 4/7 · veredelt 3/3
+row.2	13	99	165	45	rows[2].open	Gold-Lohe-Spawner ×32 · Oberwelt · 56.300 Items · Plätze 4/7 · veredelt 3/3
+row.3	182	99	165	45	rows[3].open	Silber-Skelett-Spawner ×8 · Oberwelt · 4.360 Items · Plätze 4/7 · veredelt 3/3
+row.4	13	144	165	45	rows[4].open	Hexe-Spawner ×4 · Oberwelt · 205 Items · Plätze 4/7 · veredelt 3/3
+row.5	182	144	165	45	rows[5].open	Schleim-Spawner ×12 · Oberwelt · 4.608 Items · Plätze 4/7 · veredelt 3/3
+next	227	189	26	18	paging[1]	Nächste Seite
+collectAll	9	207	111	36	collectAll	Items aus allen Lagern holen · Plätze 4/7 · veredelt 3/3
+sellAll	125	207	111	36	sellAll	Inhalt aller Lager verkaufen · 2.438.000 $
+xpAll	240	207	111	36	xpAll	Erfahrung aus allen Lagern holen
+back	9	243	111	36	back	Zurück zum Menü
+upgradeAll	125	243	111	36	upgradeAll	Alle Spawner aufwerten · Plätze 4/7 · veredelt 3/3
+shop	240	243	111	36	shop	Spawner-Shop öffnen · Plätze 4/7 · veredelt 3/3

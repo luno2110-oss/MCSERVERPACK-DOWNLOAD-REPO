@@ -1,0 +1,38 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	18	7	41	40	filtergross	-	-
+png	title.left	65	10	75	22	titel_filter_0	-	-
+png	title.right	140	10	75	22	titel_filter_1	-	-
+text	subtitle	66	34	81	12	LABEL	fff5dc	Zombie-Spawner
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+text	count	266	14	55	11	STRONG	70ffa1	3 / 4 aktiv
+text	hopper	270	32	51	11	REGULAR	70eaff	Trichter: an
+png	banner	6	56	348	96	mine_90	-	-
+text	filter.h	103	88	155	15	FEATURE	fff5dc	Welche Drops behalten?
+text	filter.s	107	108	148	11	REGULAR	fffeff	Nur aktive Drops landen im Lager.
+png	drop.0	6	161	175	38	btn_169_32_dark	-	-
+png	drop.0.icon	16	166	29	29	loot_rotten_flesh	-	-
+text	drop.0.name	46	175	85	11	COMPACT	fff5dc	Verrottetes Fleisch
+png	drop.0.toggle	132	170	40	20	btn_34_14_green	-	-
+text	drop.0.state	147	175	12	11	STRONG	70ffa1	An
+png	drop.1	179	161	175	38	btn_169_32_dark	-	-
+png	drop.1.icon	189	166	29	29	loot_iron_ingot	-	-
+text	drop.1.name	219	175	60	11	STRONG	fff5dc	Eisenbarren
+png	drop.1.toggle	305	170	40	20	btn_34_14_green	-	-
+text	drop.1.state	320	175	12	11	STRONG	70ffa1	An
+png	drop.2	6	197	175	38	btn_169_32_dark	-	-
+png	drop.2.icon	16	202	29	29	loot_carrot	-	-
+text	drop.2.name	46	211	39	11	STRONG	fff5dc	Karotte
+png	drop.2.toggle	132	206	40	20	btn_34_14_green	-	-
+text	drop.2.state	147	211	12	11	STRONG	70ffa1	An
+png	drop.3	179	197	175	38	btn_169_32_dark	-	-
+png	drop.3.icon	189	202	29	29	loot_potato	-	-
+text	drop.3.name	219	211	47	11	STRONG	c5cfe3	Kartoffel
+png	drop.3.toggle	305	206	40	20	btn_34_14_off	-	-
+text	drop.3.state	317	211	17	11	STRONG	ff8588	Aus
+png	back	6	251	117	29	btn_111_23_dark	-	-
+png	back.icon	33	260	8	11	links	-	-
+text	back.text	44	260	52	11	STRONG	fffeff	Zum Lager
+png	hint.icon	138	256	19	19	hopper	-	-
+text	hint	163	260	127	11	REGULAR	c5cfe3	Trichter im Lager umschalten

@@ -1,0 +1,5 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+back	9	252	111	27	back	Zurück zu deinen Spawnern
+prev	181	252	20	27	paging[1]	Vorherige Seite
+next	269	252	20	27	paging[3]	Nächste Seite

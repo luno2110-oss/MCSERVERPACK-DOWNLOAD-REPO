@@ -1,0 +1,17 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+stock.0	9	126	111	18	stock[0].take	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW ins Inventar nehmen
+stock.1	124	126	111	18	stock[1].take	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW ins Inventar nehmen
+stock.2	239	126	111	18	stock[2].take	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW ins Inventar nehmen
+stock.3	9	144	111	18	stock[3].take	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW ins Inventar nehmen
+stock.4	124	144	111	18	stock[4].take	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW ins Inventar nehmen
+stock.5	239	144	111	18	stock[5].take	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW ins Inventar nehmen
+stock.6	9	162	111	18	stock[6].take	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW ins Inventar nehmen
+stock.7	124	162	111	18	stock[7].take	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW ins Inventar nehmen
+stock.8	239	162	111	18	stock[8].take	WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW ins Inventar nehmen
+collect	9	189	111	27	collect	Abholbare Items einsammeln
+sell	125	189	111	27	sell	Lager verkaufen · 999.999.999 $
+xp	240	189	111	27	xp	Erfahrung einsammeln
+all	9	252	111	27	all	Zurück zu allen deinen Spawnern
+filter	125	252	111	27	filter	Drops an- und ausschalten
+hopper	240	252	111	27	toggleHopper	Trichter unter dem Spawner umschalten

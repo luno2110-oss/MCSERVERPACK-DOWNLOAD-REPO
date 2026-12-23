@@ -1,0 +1,66 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	19	8	39	39	cage_0_zombie	-	-
+png	title.left	65	10	37	22	titel_lager_0	-	-
+png	title.right	102	10	37	22	titel_lager_1	-	-
+text	subtitle	66	34	145	11	COMPACT	fff5dc	Zombie-Spawner ×16 · Stufe 7/10
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+text	owner	237	14	84	11	STRONG	fff5dc	Gehört JustKuby
+text	rate	258	32	63	11	REGULAR	70eaff	165,1 Mobs/Min
+png	status	6	52	348	57	mine_51	-	-
+text	capacity.label	20	60	29	11	STRONG	70eaff	Lager
+text	capacity.value	158	60	88	11	REGULAR	fffeff	8.450 / 12.288 Items
+png	capacity.fill	20	73	225	6	rail_225	-	-
+png	capacity.fill.128	21	74	128	4	fill_22bbff_128	-	-
+png	capacity.fill.16	149	74	16	4	fill_22bbff_16	-	-
+png	capacity.fill.8	165	74	8	4	fill_22bbff_8	-	-
+png	capacity.fill.1	173	74	1	4	fill_22bbff_1	-	-
+text	xp.label	20	81	51	11	STRONG	70ffa1	Erfahrung
+text	xp.value	180	81	66	11	REGULAR	fffeff	13.045 / 36.864
+png	xp.fill	20	94	225	6	rail_225	-	-
+png	xp.fill.64	21	95	64	4	fill_82e04a_64	-	-
+png	xp.fill.8	85	95	8	4	fill_82e04a_8	-	-
+png	xp.fill.4	93	95	4	4	fill_82e04a_4	-	-
+png	xp.fill.2	97	95	2	4	fill_82e04a_2	-	-
+png	xp.fill.1	99	95	1	4	fill_82e04a_1	-	-
+text	premium	75	109	212	11	REGULAR	c5cfe3	Der Spawner läuft, wenn jemand in der Nähe ist.
+png	stock.0	6	124	175	30	btn_169_24_dark	-	-
+png	stock.0.icon	14	131	17	17	item_rotten_flesh	-	-
+text	stock.0.name	34	134	85	11	REGULAR	fff5dc	Verrottetes Fleisch
+text	stock.0.qty	145	134	27	11	STRONG	ffde69	8.130
+png	stock.1	179	124	175	30	btn_169_24_dark	-	-
+png	stock.1.icon	187	131	17	17	item_iron_ingot	-	-
+text	stock.1.name	207	134	50	11	REGULAR	fff5dc	Eisenbarren
+text	stock.1.qty	327	134	18	11	STRONG	ffde69	198
+png	stock.2	6	151	175	30	btn_169_24_dark	-	-
+png	stock.2.icon	14	158	17	17	item_carrot	-	-
+text	stock.2.name	34	161	34	11	REGULAR	fff5dc	Karotte
+text	stock.2.qty	160	161	12	11	STRONG	ffde69	72
+png	stock.3	179	151	175	30	btn_169_24_dark	-	-
+png	stock.3.icon	187	158	17	17	item_potato	-	-
+text	stock.3.name	207	161	40	11	REGULAR	fff5dc	Kartoffel
+text	stock.3.qty	333	161	12	11	STRONG	ffde69	50
+png	collect	6	188	117	29	btn_111_23_green	-	-
+png	collect.icon	26	193	19	19	ui_lager	-	-
+text	collect.text	48	197	55	11	STRONG	fffeff	Einsammeln
+png	sell	122	188	117	29	btn_111_23_gold	-	-
+text	sell.text	131	197	99	11	STRONG	ffde69	Verkaufen 26.480 $
+png	xp	237	188	117	29	btn_111_23_dark	-	-
+png	xp.icon	259	193	19	19	ui_xp	-	-
+text	xp.text	281	197	51	11	STRONG	70ffa1	Erfahrung
+png	upgrade	6	215	175	29	btn_169_23_gold	-	-
+png	upgrade.icon	32	220	19	19	ui_upgrade	-	-
+text	upgrade.text	54	224	101	11	STRONG	ffde69	Upgrade · 150.000 $
+png	refine	179	215	175	29	btn_169_23_violet	-	-
+png	refine.icon	202	222	13	15	juwelen	-	-
+text	refine.text	218	224	113	11	STRONG	fffeff	Veredeln · Silber · 200
+png	all	6	251	117	29	btn_111_23_dark	-	-
+png	all.icon	27	260	8	11	links	-	-
+text	all.text	38	260	64	11	STRONG	fffeff	Alle Spawner
+png	filter	122	251	117	29	btn_111_23_dark	-	-
+png	filter.icon	142	256	19	19	filter	-	-
+text	filter.text	164	260	56	11	STRONG	fffeff	Drop-Filter
+png	hopper	237	251	117	29	btn_111_23_dark	-	-
+png	hopper.icon	252	256	19	19	hopper	-	-
+text	hopper.text	274	260	65	11	STRONG	c5cfe3	Trichter: aus

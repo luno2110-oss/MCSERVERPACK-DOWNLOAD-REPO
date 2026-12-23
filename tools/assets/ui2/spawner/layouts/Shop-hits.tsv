@@ -1,0 +1,11 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+offer.0	9	54	169	45	offers[0].buy	1 Huhn-Spawner kaufen · 6.000 $ · Rohes Hühnchen, Feder
+offer.1	182	54	169	45	offers[1].buy	1 Schwein-Spawner kaufen · 8.000 $ · Rohes Schweinefleisch
+offer.2	9	99	169	45	offers[2].buy	1 Schaf-Spawner kaufen · 8.000 $ · Rohes Hammelfleisch, Weiße Wolle
+offer.3	182	99	169	45	offers[3].buy	1 Tintenfisch-Spawner kaufen · 8.000 $ · Tintenbeutel
+offer.4	9	144	169	45	offers[4].buy	1 Kuh-Spawner kaufen · 9.000 $ · Rohes Rindfleisch, Leder
+offer.5	182	144	169	45	offers[5].buy	1 Kaninchen-Spawner kaufen · 10.000 $ · Rohes Kaninchen, Kaninchenfell, Hasenpfote
+offer.6	9	189	169	45	offers[6].buy	1 Höhlenspinne-Spawner kaufen · 12.000 $ · Faden, Spinnenauge
+back	9	252	111	27	back	Zurück zu deinen Spawnern
+next	269	252	20	27	paging[1]	Nächste Seite

@@ -1,0 +1,17 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	16	7	44	41	shop	-	-
+png	title.left	65	10	75	22	titel_shop_0	-	-
+png	title.right	140	10	75	22	titel_shop_1	-	-
+text	subtitle	66	35	139	9	SMALL	c5cfe3	Kaufen · Setzen · Stapeln · Einsammeln
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	currency.coins	229	11	19	16	gold	-	-
+text	coins	305	14	16	12	FIGURE	ffde69	0 $
+text	money.label	259	32	62	11	REGULAR	c5cfe3	Dein Guthaben
+png	empty	6	96	348	96	mine_90	-	-
+text	empty.head	129	125	103	15	FEATURE	fff5dc	Keine Angebote
+text	empty.copy	95	147	172	11	REGULAR	fffeff	Aktuell sind keine Spawner im Angebot.
+png	back	6	251	117	29	btn_111_23_dark	-	-
+png	back.icon	23	260	8	11	links	-	-
+text	back.text	34	260	73	11	STRONG	fffeff	Meine Spawner

@@ -1,0 +1,41 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	17	6	43	43	cage_header	-	-
+png	title.left	65	10	75	22	titel_liste_0	-	-
+png	title.right	140	10	75	22	titel_liste_1	-	-
+text	subtitle	66	35	140	9	SMALL	c5cfe3	Drops und Erfahrung landen im Spawner
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	amount.icon	231	12	15	15	cage_count	-	-
+text	amount	248	13	52	11	STRONG	fff5dc	0 Spawner
+png	storage.icon	229	27	19	16	gold	-	-
+text	storage.label	248	29	32	11	STRONG	c5cfe3	Lager:
+text	value	305	29	16	11	STRONG	ffde69	0 $
+png	inset	5	49	350	162	row_tray	-	-
+png	empty	6	73	348	96	mine_90	-	-
+text	empty.head	116	102	130	15	FEATURE	fff5dc	Noch keine Spawner
+text	empty.copy	76	124	210	11	REGULAR	fffeff	Hol dir im Spawner-Shop deinen ersten Spawner.
+png	nav	139	187	82	21	btn_pager	-	-
+text	page	153	192	55	11	STRONG	c5cfe3	Seite 1 / 1
+png	prev	104	187	32	21	btn_stop	-	-
+png	prev.icon	116	192	8	11	prev_off	-	-
+png	next	224	187	32	21	btn_stop	-	-
+png	next.icon	236	192	8	11	next_off	-	-
+png	collectAll	6	208	117	34	btn_111_28_dark	-	-
+png	collectAll.icon	14	215	21	21	action_chest	-	-
+text	collectAll.text	38	220	77	11	STRONG	fff5dc	Alle einsammeln
+png	sellAll	122	208	117	34	btn_111_28_amber	-	-
+png	sellAll.icon	132	215	21	21	action_coins	-	-
+text	sellAll.text	156	220	74	11	STRONG	fff5dc	Alle verkaufen
+png	xpAll	237	208	117	34	btn_111_28_dark	-	-
+png	xpAll.icon	247	215	21	21	action_xp	-	-
+text	xpAll.text	271	220	73	11	STRONG	fff5dc	Alle Erfahrung
+png	back	6	245	117	34	btn_111_28_dark	-	-
+png	back.icon	41	252	21	21	action_return	-	-
+text	back.text	65	257	24	11	STRONG	fff5dc	Menü
+png	upgradeAll	122	245	117	34	btn_111_28_dark	-	-
+png	upgradeAll.icon	132	252	21	21	action_anvil	-	-
+text	upgradeAll.text	156	257	74	11	STRONG	fff5dc	Alle aufwerten
+png	shop	237	245	117	34	btn_111_28_amber	-	-
+png	shop.icon	248	252	21	21	action_shop	-	-
+text	shop.text	272	257	71	11	STRONG	fff5dc	Spawner-Shop

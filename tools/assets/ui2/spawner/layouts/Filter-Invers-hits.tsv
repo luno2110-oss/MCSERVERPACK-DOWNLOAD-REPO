@@ -1,0 +1,7 @@
+key	x	y	w	h	action	label
+close	326	18	20	18	UiDialog.close	Schließen
+drop.0	9	162	169	36	items[0].toggle	Verrottetes Fleisch einschalten
+drop.1	182	162	169	36	items[1].toggle	Eisenbarren einschalten
+drop.2	9	198	169	36	items[2].toggle	Karotte einschalten
+drop.3	182	198	169	36	items[3].toggle	Kartoffel ausschalten
+back	9	252	111	27	back	Zurück zum Spawner

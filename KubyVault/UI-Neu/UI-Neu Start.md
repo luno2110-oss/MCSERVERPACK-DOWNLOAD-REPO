@@ -35,6 +35,8 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
 9. [[Pilot Homes]]: `/homes` aus dem Archiv „Kuby-Homes“ (seit 22.12. in `main`).
 10. [[Pilot Battlepass und Quests]]: Battlepass und SMP-Quests aus dem Archiv „Kuby-Battlepass-Schatzkammer“ (Zweig
     `ui2-battlepass`, wartet auf Lucas Test).
+11. [[Pilot Spawner]]: Spawner-Übersicht, Shop, Lager und Drop-Filter aus dem Archiv „Kuby-Spawner“ (Zweig `ui2-spawner`,
+    wartet auf Lucas Test).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

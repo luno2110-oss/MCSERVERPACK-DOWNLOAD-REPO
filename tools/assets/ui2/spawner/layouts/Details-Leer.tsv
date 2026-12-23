@@ -1,0 +1,43 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	base	0	0	360	288	rahmen	-	-
+png	header.art	19	8	39	39	cage_0_cow	-	-
+png	title.left	65	10	37	22	titel_lager_0	-	-
+png	title.right	102	10	37	22	titel_lager_1	-	-
+text	subtitle	66	34	147	12	LABEL	fff5dc	Kuh-Spawner ×1 · Stufe 1/10
+png	close	323	14	26	25	schliessen	-	-
+png	close.icon	331	21	11	11	ui_schliessen	-	-
+text	owner	252	14	69	11	STRONG	fff5dc	Ohne Besitzer
+text	rate	276	32	45	11	REGULAR	70eaff	6 Mobs/Min
+png	status	6	52	348	57	mine_51	-	-
+text	capacity.label	20	60	29	11	STRONG	70eaff	Lager
+text	capacity.value	187	60	59	11	REGULAR	fffeff	0 / 128 Items
+png	capacity.fill	20	73	225	6	rail_225	-	-
+text	xp.label	20	81	51	11	STRONG	70ffa1	Erfahrung
+text	xp.value	214	81	32	11	REGULAR	fffeff	0 / 384
+png	xp.fill	20	94	225	6	rail_225	-	-
+text	premium	75	109	212	11	REGULAR	c5cfe3	Der Spawner läuft, wenn jemand in der Nähe ist.
+text	empty	125	139	112	15	FEATURE	fff5dc	Noch keine Drops
+text	hint	109	158	143	11	REGULAR	c5cfe3	Neue Drops landen hier im Lager.
+png	collect	6	188	117	29	btn_111_23_green	-	-
+png	collect.icon	26	193	19	19	ui_lager	-	-
+text	collect.text	48	197	55	11	STRONG	fffeff	Einsammeln
+png	sell	122	188	117	29	btn_111_23_gold	-	-
+text	sell.text	155	197	52	11	STRONG	ffde69	Verkaufen
+png	xp	237	188	117	29	btn_111_23_dark	-	-
+png	xp.icon	259	193	19	19	ui_xp	-	-
+text	xp.text	281	197	51	11	STRONG	70ffa1	Erfahrung
+png	upgrade	6	215	175	29	btn_169_23_gold	-	-
+png	upgrade.icon	43	220	19	19	ui_upgrade	-	-
+text	upgrade.text	65	224	80	11	STRONG	ffde69	Upgrade · 900 $
+png	refine	179	215	175	29	btn_169_23_violet	-	-
+png	refine.icon	202	222	13	15	juwelen	-	-
+text	refine.text	218	224	113	11	STRONG	fffeff	Veredeln · Silber · 200
+png	all	6	251	117	29	btn_111_23_dark	-	-
+png	all.icon	27	260	8	11	links	-	-
+text	all.text	38	260	64	11	STRONG	fffeff	Alle Spawner
+png	filter	122	251	117	29	btn_111_23_dark	-	-
+png	filter.icon	142	256	19	19	filter	-	-
+text	filter.text	164	260	56	11	STRONG	fffeff	Drop-Filter
+png	hopper	237	251	117	29	btn_111_23_dark	-	-
+png	hopper.icon	252	256	19	19	hopper	-	-
+text	hopper.text	274	260	65	11	STRONG	c5cfe3	Trichter: aus

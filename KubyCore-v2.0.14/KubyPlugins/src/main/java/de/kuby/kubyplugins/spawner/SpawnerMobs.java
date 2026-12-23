@@ -150,6 +150,12 @@ public final class SpawnerMobs {
         return b.toString();
     }
 
+    /** Englischer Name zu einem Standardnamen („Lohe“ → „Blaze“); eigene Namen aus der config bleiben. */
+    public static String english(EntityType t, String name) {
+        Def d = t == null ? null : DEFAULTS.get(t);
+        return d != null && d.name().equals(name) ? pretty(t) : name;
+    }
+
     /** Eintrag für ein Tier, nie null (unbekannte Tiere: keine Drops, nur Erfahrung). */
     public Mob of(EntityType t) {
         Mob m = mobs.get(t);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """UI 2.0: Bauteile der Menüs aus den ChatGPT-Archiven ins KubyUI-Pack legen: Hauptmenü (/menu im SMP, Archiv
 „Kuby-Menu-Test“), Homes (/homes, Archiv „Kuby-Homes“), beide 22.12.2026, dazu Battlepass und Quests im SMP (Archiv
-„Kuby-Battlepass-Schatzkammer“, 23.12.2026).
+„Kuby-Battlepass-Schatzkammer“, 23.12.2026) und die Spawner (/spawner, Archiv „Kuby-Spawner“, 23.12.2026).
 
 Die Grafiken aus tools/assets/ui2/menu/assets/ und tools/assets/ui2/homes/pack/ werden unverändert übernommen (dreifache Dichte, keine Neuberechnung)
 und als Bitmap-Zeichen eingebunden:
@@ -64,12 +64,17 @@ HOMES_HEAD = ["homes", "titel", "ui_bett", "ui_frei", "ui_plus", "ui_xp", "ui_st
 
 
 def _flat(name):
-    return name.startswith(("row_", "btn_")) or name == "hline"
+    return name.startswith(("row_", "btn_", "mine_")) or name in ("hline", "rahmen_hoch")
 
 
 # Diese Flächen anders teilen (Reihen, Höhe samt Rand): ein großes Symbol darf die unterste Reihe nicht berühren, sonst
 # muss sie in eine zu frühe Zeile und der Rahmen darunter schafft den Weg nicht mehr.
-SPLIT = {"row_204_102": (3, 123), "row_guild_66": (3, 72), "row_82_56": (2, 70), "row_111_55": (2, 92), "row_342_62": (2, 110)}
+SPLIT = {"row_204_102": (3, 123), "row_guild_66": (3, 72), "row_82_56": (2, 70), "row_111_55": (2, 92), "row_342_62": (2, 110),
+         # Spawner-Übersicht: Karten auf dem großen Kasten auf dem Rahmen. Die Reihen von Kasten, Rahmen und Banner sind so
+         # gewählt, dass keine zwei Kartenreihen dieselbe Kastenreihe und denselben Rahmenteil brauchen.
+         "row_tray": (3, 162), "rahmen_hoch": (6, 324), "mine_90": (4, 96)}
+# Gleiche Pixel wie ein früheres Bild, aber absichtlich anders geteilt
+OWN = ("rahmen_hoch",)
 
 
 def _split(w, h):
@@ -81,12 +86,12 @@ def _split(w, h):
     return cols, rows, max(MIN_H, -(-h // rows) * rows)
 
 
-def _pass():
-    """Battlepass und SMP-Quests (Archiv „Kuby-Battlepass-Schatzkammer“, 243 Bilder): alle Dateien nach Namen sortiert."""
+def _folder(menu):
+    """Alle Dateien eines Menüs nach Namen sortiert (Battlepass und Quests, Spawner)."""
     flats, icons = [], []
-    for f in sorted(os.listdir(os.path.join(UI2, "pass", "pack"))):
+    for f in sorted(os.listdir(os.path.join(UI2, menu, "pack"))):
         name = f[:-4]
-        with Image.open(os.path.join(UI2, "pass", "pack", f)) as img:
+        with Image.open(os.path.join(UI2, menu, "pack", f)) as img:
             cols, rows, h = _split(img.width // 3, img.height // 3)
         rows, h = SPLIT.get(name, (rows, h))
         (flats if _flat(name) else icons).append((name, cols, rows, h))
@@ -97,7 +102,8 @@ def _pass():
 # nach dem vorigen Menü). U+F500 bis U+F5FE reicht für den Battlepass nicht, U+F600 bis U+F7AF ist in k/b* frei.
 # Bilder, die ein früheres Menü schon hat (gleiche Pixel), bekommen kein eigenes Zeichen, nur den Namen.
 SETS = [("", "menu/assets", "k/ui2menu", BG, HEAD, None), ("homes/", "homes/pack", "k/ui2homes", HOMES_BG, HOMES_HEAD, None),
-        ("pass/", "pass/pack", "k/ui2pass", *_pass(), 0xF600)]
+        ("pass/", "pass/pack", "k/ui2pass", *_folder("pass"), 0xF600),
+        ("spawner/", "spawner/pack", "k/ui2spawner", *_folder("spawner"), 0xF6C5)]
 BG_END = 0xF7AF
 INK_ICONS = ("gold10", "check12", "juwelen12")  # stehen mit Text zusammen mittig (Ui2.start)
 
@@ -129,7 +135,7 @@ def _sprites():
                          high=entry[3] if len(entry) > 3 else None)
                 with Image.open(path) as img:
                     key = (img.size, img.convert("RGBA").tobytes())
-                twin = known.get(key) if base is not None else None
+                twin = known.get(key) if base is not None and name not in OWN else None
                 if twin is not None:
                     out.append(dict(name=s["name"], twin=twin))
                     continue
@@ -269,7 +275,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“). ERZEUGT von
+ * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“), Spawner („spawner/…“). ERZEUGT von
  * tools/build_ui2_menu.py aus tools/assets/ui2/, nicht von Hand ändern: Codepunkte, Größen in GUI-Pixeln und der tatsächliche Vorschub
  * je Teil (letzte deckende Spalte) passen genau zu den Schriften im Pack.
  */
