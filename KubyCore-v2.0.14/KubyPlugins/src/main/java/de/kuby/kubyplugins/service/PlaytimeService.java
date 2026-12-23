@@ -159,6 +159,11 @@ public final class PlaytimeService implements Listener {
         idle.remove(e.getPlayer().getUniqueId());
     }
 
+    /** Gesamte Online-Zeit aller Spieler in Minuten (Kopie, für die Rangliste). */
+    public synchronized Map<UUID, Long> allMinutes() {
+        return new HashMap<>(minutes);
+    }
+
     /** Gesamte Online-Zeit in Minuten (alle Modi, auch untätig). */
     public synchronized long minutesOf(UUID id) {
         return minutes.getOrDefault(id, 0L);

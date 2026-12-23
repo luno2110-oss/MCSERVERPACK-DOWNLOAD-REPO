@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-23e"
+    datum: "23.12.2026"
+    titel: "Ranglisten in der Welt"
+    abschnitte:
+      - name: "Ranglisten-Tafeln"
+        farbe: gold
+        punkte:
+          - "Große Tafeln für Spielzeit, Trophäen und Teams"
+          - "Mit ZURÜCK und WEITER bis Platz 100 blättern"
+          - "Unten steht dein eigener Platz"
+      - name: "Tafeln aufstellen"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/kp tafel halbkreis stellt alle drei um dich auf"
+          - "/kp tafel zeigt Verschieben, Drehen und Löschen"
   - id: "2026-12-23d"
     datum: "23.12.2026"
     titel: "PvP-Menüs neu"

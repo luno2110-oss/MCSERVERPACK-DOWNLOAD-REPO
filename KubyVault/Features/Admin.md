@@ -7,6 +7,9 @@ Zurück: [[🏠 Start]]
 - **`/kp`** (operativ): `welt`, `setspawn`, `setworld`, `create`, `edit` (Bearbeitungsmodus), `beta …`, `angel …`,
   `event …`, `skyblock …`, `shop editor`, `modusnpc`, `deko`, `einfuehrung`, `heiraten`, `bank`, `backup
   [liste|jetzt]`, `luckperms`, `bedrock`, `selftest`, `editor` (Config-Editor, v1.63), `befehle`.
+- **`/kp tafel`** (23.12.2026): Ranglisten-Tafeln aufstellen. `halbkreis` stellt alle drei um dich herum (vorhandene
+  wandern mit), `setzen <spielzeit|trophaeen|teams>` eine einzelne, danach Knöpfe im Chat zum Schieben, Drehen,
+  Vergrößern, Löschen; auch im Config-Editor unter Welt & NPCs. Speicher `plugins/KubyCore/tafeln.yml`.
 - **`/adminmodus`**: ADMIN über dem Namen, Fliegen, Godmode. **`/kubytest`**: Belastungstest (Klicks, Events).
 - **Team-Bereich** `/tb` (`/teambereich`, `/staff`): Kanäle (#allgemein, #moderation, #admin, #ankündigungen),
   Meldungen aus `/report`, Tickets aus `/support`, Spieler-Akten, Kadmin-Reiter. Rollen über Rechte (siehe

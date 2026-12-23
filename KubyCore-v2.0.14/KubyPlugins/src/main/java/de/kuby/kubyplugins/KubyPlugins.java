@@ -573,6 +573,11 @@ public final class KubyPlugins extends JavaPlugin {
         luckPerms = new de.kuby.kubyplugins.service.LuckPermsSetup(this);
         registerKpSub("luckperms", luckPerms::admin);
         registerKpSub("lp", luckPerms::admin);
+        // Ranglisten-Tafeln in der Welt (23.12.2026): Spielzeit, Trophäen, Teams
+        boards = new de.kuby.kubyplugins.board.BoardService(this);
+        getServer().getPluginManager().registerEvents(boards, this);
+        registerKpSub("tafel", boards::command);
+        registerKpSub("tafeln", boards::command);
         registerSaver(beta::save);
         {
             var msc = new de.kuby.kubyplugins.command.ModeSwitchCommand(this);
@@ -734,6 +739,7 @@ public final class KubyPlugins extends JavaPlugin {
     @Override
     public void onDisable() {
         if (adminMode != null) adminMode.shutdown();
+        if (boards != null) boards.shutdown();
         if (betaBoard != null) betaBoard.shutdown();
         if (bugBounty != null) bugBounty.shutdown();
         if (modeNpcs != null) modeNpcs.shutdown();
@@ -850,6 +856,7 @@ public final class KubyPlugins extends JavaPlugin {
     private de.kuby.kubyplugins.beta.BugScreen bugScreen;
 
     public de.kuby.kubyplugins.beta.BugBounty bugBounty() { return bugBounty; }
+    private de.kuby.kubyplugins.board.BoardService boards;
     private de.kuby.kubyplugins.beta.BetaBoard betaBoard;
     public de.kuby.kubyplugins.beta.BetaBoard betaBoard() { return betaBoard; }
 

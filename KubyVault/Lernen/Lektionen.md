@@ -215,3 +215,9 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - 23.12.2026 – **Anzeigen nur bei echter Änderung bewegen:** `setInterpolationDelay` geht immer an den Client, auch mit gleichem
   Wert (`force = true`), und startet dort die letzte Bewegung neu. In Dauerschleifen vorher mit `getTransformation()` vergleichen
   (`CrateRigs.same`). Client-Verhalten im Quelltext (Release „client-sources“) nachlesen und nachrechnen, statt zu raten.
+- 23.12.2026 – **Große Tafeln aus Text-Anzeigen bauen:** Der Hintergrund einer Anzeige mit einem Leerzeichen ist genau 5 x 10
+  Pixel (von 2 links bis 3 rechts der Mitte, unten am Ursprung), Text beginnt bei 1 - Breite/2; ein Pixel ist 0,025 Blöcke.
+  Durchscheinende Flächen nie überlappen lassen (Reihenfolge wechselt je nach Blick), sondern nebeneinander legen.
+  Spalten mit normalen (4 px) und fetten (5 px) Leerzeichen ausrichten: geht ohne Pack und spart Anzeigen. Code `BoardLayout`.
+- 23.12.2026 – **Klicks auf Anzeigen:** Linksklick über `PlayerArmSwingEvent` und Schnitt des Blicks mit der Fläche (geht aus jeder
+  Entfernung); Rechtsklick in die Luft meldet der Client nicht, dafür braucht es `Interaction`-Flächen.

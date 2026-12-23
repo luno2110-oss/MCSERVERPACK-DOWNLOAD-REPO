@@ -450,6 +450,7 @@ final class SelfTest {
         if (plugin.decor() != null) for (String t : plugin.decor().selfTest()) fails.add("Casino-Möbel: " + t);
         if (plugin.techno() != null) for (String t : plugin.techno().selfTest()) fails.add("Technobunker: " + t);
         if (plugin.luckPerms() != null) for (String t : plugin.luckPerms().selfTest()) fails.add("LuckPerms: " + t);
+        for (String t : de.kuby.kubyplugins.board.BoardService.selfTest()) fails.add("Tafeln: " + t);
         if (plugin.kits() != null) for (String t : plugin.kits().selfTest()) fails.add("Kits: " + t);
         {
             // Bug-Belohnungen (v2.07): Datenbank-Runde (melden, bewerten, ändern, einmal auszahlen) mit eigener Testdatei

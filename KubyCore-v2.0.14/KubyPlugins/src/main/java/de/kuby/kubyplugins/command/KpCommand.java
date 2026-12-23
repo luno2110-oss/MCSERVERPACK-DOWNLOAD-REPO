@@ -217,6 +217,7 @@ public final class KpCommand implements CommandExecutor {
         Msg.send(p, "<gray>/kp xp <give|take|set> <spieler> <betrag> <dark_gray>- <gray>XP verwalten");
         Msg.send(p, "<gray>/kp homebonus <spieler> <vote|verify> <dark_gray>- <gray>Homebonus vergeben");
         Msg.send(p, "<gray>/kp deko add <skin-spieler> [name] | discord | remove <dark_gray>- <gray>Deko-Figur oder Discord-Statue (Schalter Deko-NPCs)");
+        Msg.send(p, "<gray>/kp tafel [halbkreis|setzen|liste] <dark_gray>- <gray>Ranglisten-Tafeln: Spielzeit, Trophäen, Teams");
         Msg.send(p, "<gray>/kp modusnpc setzen <modus> [skin] [name] | skin | name | item | drehen | entfernen <dark_gray>- <gray>Modus-NPCs in der Lobby");
     }
 

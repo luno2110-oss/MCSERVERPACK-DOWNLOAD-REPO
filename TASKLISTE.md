@@ -470,6 +470,10 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [~] **Menüs mit ChatGPT Astra** (22.12., Luca: „das ist ein stabiler Kreis“): Astra entwirft, Claude schreibt den
   Steckbrief und baut ein, Luca gibt frei. Fertig: Belohnungen, Hauptmenü SMP, Homes (22.12.). Nächstes Menü nennt Luca.
   Ablauf: `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
+- [~] **Ranglisten-Tafeln in der Welt** (23.12., Luca: „Kannst du noch solche Leaderboards erstellen“, drei Vorbilder):
+  Spielzeit, Trophäen und SMP-Teams als große Tafeln, 10 Plätze je Seite, jeder blättert für sich, unten der eigene
+  Platz. Aufstellen mit `/kp tafel halbkreis`, Speicher `tafeln.yml`, Code `board/*`. Zweig `ui2-leaderboards`,
+  Netzwerk-Test `tools/loadtest/board_test.js`. Wartet auf Lucas Test; Idee: weitere Tafel für Geld
 - [x] **/rank statt /trophaeen** (23.12., Luca): öffnet „Mein Rang“; alte config.yml werden beim Start angepasst
 - [x] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
   Reitern Mein Rang, Belohnungen und Rangliste, Lichtschimmer über dem Wappen, `/ranking` öffnet die Rangliste. Zweig
