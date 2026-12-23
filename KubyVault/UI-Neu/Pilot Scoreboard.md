@@ -30,9 +30,11 @@ Fassungen: SMP, Survival, Skyblock, Hub und Casino. Nur für Java-Spieler mit Pa
 
 ## Abweichungen von der Vorlage
 - **Schwarze Kontur um alle Zeichen** (Luca 23.12.2026: „Dünnen schwarzen Rahmen um alle Buchstaben und Zahlen, Satzzeichen“):
-  `outlined` in `tools/build_hud2.py` zieht sie beim Pack-Bau um die Buchstaben aus dem Archiv, 1/3 Pixel dick, statt des
-  bläulichen Schattens. Die Bilder sind dafür 2 px breiter, `KubyHud.run` zieht das je Zeichen ab. Bei GUI 3 und 4 ist sie
-  vollständig, bei GUI 2 lässt Minecraft jeden dritten Bildpunkt weg und die Kontur ist stellenweise dünner.
+  `outlined` in `tools/build_hud2.py` zieht sie beim Pack-Bau um die Buchstaben aus dem Archiv, statt des bläulichen Schattens.
+  Die Bilder sind dafür 2 px breiter, `KubyHud.run` zieht das je Zeichen ab.
+- **Kontur überall gleich dick:** Die erste Fassung war 1/3 Pixel dick und wurde bei GUI 4 mal 1, mal 2 Bildschirmpunkte breit.
+  Das sah wie ein Schatten aus (Luca, Screenshot). Jetzt 8/15 Pixel mit 15 Bildpunkten je Pixel: bei GUI 2, 3 und 4 auf allen
+  Seiten genau 1, 2 und 2 Bildschirmpunkte. Einen echten Textschatten gibt es in der Sidebar nicht.
 - Rang, Team, Job und One-Block stehen in normaler Schreibweise („VIP“, „KubyBande“) statt in Kapitälchen.
 - Die Beschriftungen sind wie bisher nur deutsch, auch für englische Spieler.
 

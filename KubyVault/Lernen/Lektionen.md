@@ -4,6 +4,9 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 23.12.2026 – **Feine Linien im Pack bei jeder GUI-Größe nachrechnen:** Bilder mit 3-facher Dichte zeigt GUI 4 ungleichmäßig, eine
+  1-Punkt-Linie wird mal 1, mal 2 Punkte dick. Liegen die Kanten auf Dritteln eines Pixels, bleibt nur eine Dicke zwischen
+  0,5 und 0,5417 Pixel bei GUI 2, 3 und 4 gleichmäßig (8/15).
 - 23.12.2026 – Das dunkle Feld hinter der Sidebar verschwindet ohne Shader, wenn alle Texte genau −4 px breit sind
   ([[Pilot Scoreboard]]).
 - 23.12.2026 – **Was der Client meldet, im Client-Code nachsehen, nicht raten:** Shift + ESC schien unmöglich, weil Fenster
