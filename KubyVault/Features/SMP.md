@@ -3,7 +3,7 @@ Zurück: [[Welten und Modi]]
 
 - PvP-Modus mit viel Geld. Addon **KubySMP** (Kampf, Duelle, Kopfgelder, Trophäen/Ligen, Turniere, Raid-Versicherung);
   über `PvpApi` vom Kern getrennt.
-- Befehle: `/duell`, `/turnier`, `/bounty`, `/bounties`, `/trophaeen`, `/versichern`, `/rtpqueue` (Duo-RTP),
+- Befehle: `/duell`, `/turnier`, `/bounty`, `/bounties`, `/rank` (Mein Rang, bis 23.12. `/trophaeen`), `/versichern`, `/rtpqueue` (Duo-RTP),
   `/battlepass`, `/ranking`, `/xpshop`, `/kristaltrade` (Ancient Debris → End-Kristalle).
 - Werte: Raid-Versicherung max 50.000 Auszahlung, 1 Auszahlung/Tag, nur selbst gesetzte Kisten; Trophäen Nullsumme
   mit Kill-Sperre gegen Farmen.

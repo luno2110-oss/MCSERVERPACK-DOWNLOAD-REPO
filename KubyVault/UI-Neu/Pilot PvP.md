@@ -9,6 +9,7 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
 - Zweig `ui2-pvp` (baut auf `ui2-scoreboard` auf), seit 23.12.2026 in `main` (Luca: „passt, merge es in main“).
 - KubySMP: `gui/PvpPanel` zeichnet, `gui/SmpScreens` liefert Daten und Klicks, `gui/TrophyBoard` macht aus der sortierten
   Liste Top 10 und eigenen Platz. Ohne Pack bleiben die Truhen (`DuelMenu`, `TournamentMenu`, `TrophyMenu`).
+- `/rank` öffnet „Mein Rang“ (Luca 23.12.; ersetzt `/trophaeen`, das nur Text in den Chat schrieb).
 - `/ranking` öffnet den Reiter „Rangliste“: KubySMP meldet ihn mit `registerTrophyRanking` beim Core an. Ohne KubySMP kommt
   wie bisher `TopListScreen`. `/baltop` ist unverändert.
 - Pack: `tools/assets/ui2/pvp/` (`teile/` = Archiv-Teile, die `build_ui2_menu.py` zusammensetzt, `pack/`, `karten/`). Zeichen ab

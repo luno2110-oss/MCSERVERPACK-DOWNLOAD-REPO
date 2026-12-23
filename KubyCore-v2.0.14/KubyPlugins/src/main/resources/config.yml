@@ -1303,7 +1303,7 @@ modus-befehle:
   rtpqueue: [smp]
   bounty: [smp]
   bounties: [smp]
-  trophaeen: [smp]
+  rank: [smp]
   duell: [smp]
   duel: [smp]
   turnier: [smp]
@@ -3037,7 +3037,7 @@ guide:
         - ""
         - "# Fortschritt"
         - "> /stats - Kills, Tode und Trophäen"
-        - "> /trophaeen - Liga und Trophäen"
+        - "> /rank - dein Rang und Belohnungen"
         - "> /ranking - die besten Kämpfer"
       name-en: "PvP & duels"
       lines-en:
@@ -3054,7 +3054,7 @@ guide:
         - ""
         - "# Progress"
         - "> /stats - kills, deaths and trophies"
-        - "> /trophaeen - league and trophies"
+        - "> /rank - your rank and rewards"
         - "> /ranking - the best fighters"
     belohnungen:
       name: "Belohnungen"

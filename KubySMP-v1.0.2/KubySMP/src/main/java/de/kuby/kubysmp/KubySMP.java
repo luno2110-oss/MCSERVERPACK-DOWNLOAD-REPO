@@ -10,7 +10,6 @@ import de.kuby.kubyplugins.pvp.PvpApi;
 import de.kuby.kubyplugins.util.Sfx;
 import de.kuby.kubysmp.command.BountyCommand;
 import de.kuby.kubysmp.command.DuelCommand;
-import de.kuby.kubysmp.command.TrophyCommand;
 import de.kuby.kubysmp.command.TurnierCommand;
 import de.kuby.kubysmp.command.VersichernCommand;
 import de.kuby.kubysmp.gui.AdminCombatMenu;
@@ -92,7 +91,11 @@ public final class KubySMP extends JavaPlugin {
         command("duell", new DuelCommand(core));
         command("bounty", new BountyCommand(core));
         command("bounties", new BountyCommand(core));
-        command("trophaeen", new TrophyCommand(core));
+        command("rank", (sender, cmd, label, args) -> {
+            if (sender instanceof Player pl) new de.kuby.kubysmp.gui.SmpScreens(core).trophies(pl);
+            else sender.sendMessage("Nur Spieler können diesen Befehl nutzen.");
+            return true;
+        });
         command("turnier", new TurnierCommand(core));
         command("versichern", new VersichernCommand(core));
         command("skills", (sender, cmd, label, args) -> {

@@ -26,6 +26,7 @@ versionen:
       - name: "Duelle und Turnier"
         farbe: rot
         punkte:
+          - "/rank zeigt deinen Rang (statt /trophaeen)"
           - "/duell und /turnier im neuen Design"
           - "/ranking öffnet die neue Rangliste"
   - id: "2026-12-23c"

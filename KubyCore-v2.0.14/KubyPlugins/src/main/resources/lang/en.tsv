@@ -625,7 +625,6 @@ $ zum Gründen	$ to found
 <gold>Tour-Stationen: <white>	<gold>Tour stations: <white>
 <gold>Trophäen für den Titel	<gold>Trophies for the title
 <gold>Trophäen setzen	<gold>Set trophies
-<gold>Trophäen: <white>{} <dark_gray>| <gray>Liga: <white>	<gold>Trophies: <white>{} <dark_gray>| <gray>League: <white>
 <gold>Turnier-Match gegen <white>{} <gold>gestartet!	<gold>Tournament match against <white>{} <gold>started!
 <gold>Universal-Schlüssel jetzt	<gold>Universal key now
 <gold>Verpasste Nachrichten ({}):	<gold>Missed messages ({}):
@@ -2820,6 +2819,7 @@ Dein Platz	Your place
 Dein Platz: {}  ({} Chips)	Your place: {}  ({} chips)
 Dein Portfolio	Your portfolio
 Dein Profil	Your profile
+Dein Rang und Belohnungen	Your rank and rewards
 Dein Stand	Your balance
 Dein Stand <#F2C94C>{}</#F2C94C> <dark_gray>·</dark_gray> Kasse am Wechsel-NPC	Your balance <#F2C94C>{}</#F2C94C> <dark_gray>·</dark_gray> Cashier at the exchange NPC
 Dein Team ist voll.	Your team is full.
@@ -2926,7 +2926,6 @@ Design {}	Design {}
 Design, Reihenfolge und Elemente zurücksetzen	Reset design, order and elements
 Diamant	Diamond
 Diamant Rang	Diamond Rank
-Diamant bei 3000	Diamond at 3000
 Diamanten	Diamonds
 Diamantfieber	Diamond fever
 Dich selbst kannst du nicht heiraten.	You can't marry yourself.
@@ -3662,7 +3661,6 @@ Glückspilz	Lucky one
 Glühwels	Glow Catfish
 Gnadentag frei	Grace day free
 Gnadentag genutzt	Grace day used
-Gold bei 1500	Gold at 1500
 Gold-Los	Gold ticket
 Goldene	Golden
 Goldene Stunde in 	Golden hour in 
@@ -5020,7 +5018,6 @@ Sieben	Seven
 Siebener	Sevens
 Siedler	Settler
 Silber	Silver
-Silber bei 500	Silver at 500
 Silber-Los	Silver ticket
 Sitzen	Seating
 Skelett	Skeleton
@@ -5340,7 +5337,6 @@ Treue Stimme	Loyal vote
 Trophäen	Trophies
 Trophäen für den Titel:	Trophies for the title:
 Trophäen pro Sieg:	Trophies per win:
-Trophäen und Liga	Trophies and league
 Trophäen und Ligen	Trophies and leagues
 Trophäen-Rangliste	Trophy leaderboard
 Trophäen: Basis	Trophies: base

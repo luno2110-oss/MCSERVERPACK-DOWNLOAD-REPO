@@ -11,8 +11,8 @@ commands:
     usage: "/bounty <Spieler> <Betrag>"
   bounties:
     description: "Steckbriefe anzeigen"
-  trophaeen:
-    description: "Deine Trophäen und Liga anzeigen"
+  rank:
+    description: "Mein Rang: Liga, Trophäen und Belohnungen"
   duell:
     description: "Duelle starten oder annehmen"
     usage: "/duell [accept | <Spieler> [Einsatz]]"

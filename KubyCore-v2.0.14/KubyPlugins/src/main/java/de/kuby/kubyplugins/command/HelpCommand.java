@@ -79,7 +79,7 @@ public final class HelpCommand implements CommandExecutor {
                     new Entry("/bounty <Spieler> <Betrag>", "Kopfgeld auf einen Spieler setzen", null),
                     new Entry("/bounties", "Steckbriefe ansehen", null),
                     new Entry("/stats", "Deine Kills, Tode und Trophäen", null),
-                    new Entry("/trophaeen", "Trophäen und Liga", null),
+                    new Entry("/rank", "Dein Rang und Belohnungen", null),
                     new Entry("/ranking", "Trophäen-Rangliste", null))),
             new Page("Sozial & Extras", List.of(
                     new Entry("/msg <Spieler> <Text>", "Private Nachricht senden", null),

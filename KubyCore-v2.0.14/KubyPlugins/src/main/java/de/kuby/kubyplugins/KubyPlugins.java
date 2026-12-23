@@ -186,6 +186,7 @@ public final class KubyPlugins extends JavaPlugin {
         // vorgemerktes Backup einspielen, bevor irgendein Dienst Daten lädt (/kp backup zurueck)
         de.kuby.kubyplugins.service.BackupService.applyPending(this);
         saveDefaultConfig();
+        if (renameTrophyCommand(getConfig())) saveConfig();
         Msg.setPrefix(getConfig().getString("prefix", ""));
 
         economy = new EconomyService(this);
@@ -380,7 +381,7 @@ public final class KubyPlugins extends JavaPlugin {
         setAll(new MarketCommand(this), "markt");
         setAll(new EconomyCommand(this), "sell", "worth", "sellmulti", "orders", "abholbox", "abholen");
         setAll(new SocialCommand(this), "friend", "friends", "msg", "r", "inbox", "bounty", "bounties",
-                "stats", "trophaeen", "ranking");
+                "stats", "ranking");
         setAll(new JewelCommand(this), "juwelen", "juwelenshop");
         setAll(new de.kuby.kubyplugins.command.KeysCommand(this), "keys");
         setAll(new de.kuby.kubyplugins.command.CosmeticsCommand(this), "cosmetics");
@@ -701,6 +702,26 @@ public final class KubyPlugins extends JavaPlugin {
         }
         int n = de.kuby.kubyplugins.util.I18n.load(in, getLogger());
         getLogger().info("Sprache: " + n + " englische Vorlagen geladen");
+    }
+
+    /** /trophaeen heißt seit 23.12.2026 /rank (Luca): Modus-Sperre und Guide-Texte in alten config.yml mitziehen. */
+    static boolean renameTrophyCommand(org.bukkit.configuration.file.FileConfiguration c) {
+        boolean changed = false;
+        if (c.isSet("modus-befehle.trophaeen")) {
+            if (!c.isSet("modus-befehle.rank")) c.set("modus-befehle.rank", c.getStringList("modus-befehle.trophaeen"));
+            c.set("modus-befehle.trophaeen", null);
+            changed = true;
+        }
+        var guide = c.getConfigurationSection("guide");
+        if (guide != null) for (String key : guide.getKeys(true)) {
+            if (!guide.isList(key)) continue;
+            List<String> old = guide.getStringList(key);
+            if (old.stream().noneMatch(s -> s.contains("/trophaeen"))) continue;
+            guide.set(key, old.stream().map(s -> s.replace("/trophaeen - Liga und Trophäen", "/rank - dein Rang und Belohnungen")
+                    .replace("/trophaeen - league and trophies", "/rank - your rank and rewards").replace("/trophaeen", "/rank")).toList());
+            changed = true;
+        }
+        return changed;
     }
 
     private void setAll(CommandExecutor executor, String... names) {
