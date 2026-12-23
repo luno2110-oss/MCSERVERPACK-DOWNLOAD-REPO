@@ -161,7 +161,8 @@ public final class ScoreboardService {
         // Neues Aussehen (UI 2.0): KubyHud liest dieselben Zeilen; passt die Zeilenzahl nicht, bleibt das alte
         boolean hud2 = textured && addon.getConfig().getBoolean("scoreboard.hud2", true);
         List<String> lines = lines(p, mode, shown, textured, hud2);
-        KubyHud.Board hud = hud2 ? KubyHud.make(mode, lines, "klar".equalsIgnoreCase(addon.getConfig().getString("scoreboard.hud2-look", "glas"))) : null;
+        // Immer die Fassung Klar (Luca 23.12.2026: „nur das klare Scoreboard“)
+        KubyHud.Board hud = hud2 ? KubyHud.make(mode, lines, true) : null;
         if (hud != null) lines = hud.lines();
         String title = hud != null ? hud.title()
                 : textured ? SbUi.title(mode, lines.size())

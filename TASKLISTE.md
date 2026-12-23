@@ -474,9 +474,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [x] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
   Reitern Mein Rang, Belohnungen und Rangliste, Lichtschimmer über dem Wappen, `/ranking` öffnet die Rangliste. Zweig
   `ui2-pvp`, pixelgleich zu allen 113 Vorlagen; von Luca freigegeben, seit 23.12. in `main`
-- [~] **Scoreboard in UI 2.0** (23.12., Archiv „Kuby-Scoreboard-Transparent-Claude“): durchsichtig, alle fünf Modi in zwei
+- [x] **Scoreboard in UI 2.0** (23.12., Archiv „Kuby-Scoreboard-Transparent-Claude“): durchsichtig, alle fünf Modi in zwei
   Fassungen (`/sbstil glas` oder `klar`) auf Zweig `ui2-scoreboard`, pixelgleich zur Vorlage, dazu
-  schwarze Kontur um alle Zeichen (Luca); seit 23.12. in `main`. Offen: Luca wählt Glas oder Klar (Vorgabe im Code: Glas)
+  schwarze Kontur um alle Zeichen (Luca); seit 23.12. in `main`. Luca: „nur das klare Scoreboard“, `/sbstil` entfernt
 - [x] **ESC und Shift + ESC** (23.12., Luca: „nur ESC zurück zur vorherigen Seite“, „ESC + Shift komplett schließen“): gilt für
   alle Menüs, auch Truhen-Menüs und Eingabefenster (`ui/EscKey`), Zweig `ui2-scoreboard`; von Luca freigegeben, seit 23.12. in `main`
 - [x] **Kiste sortieren** (23.12., Luca): Linksklick ins Leere neben dem Fenster (`ChestSortListener`), Zweig
@@ -543,8 +543,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   `KubySMP CombatListener.streak`, config `pvp.killstreak.*`, Einstellungen „Kampf & Trophäen“.
 - [x] **Nur Befehle des eigenen Modus sichtbar** (21.12.): `ModeCommandListener.onSend` blendet `modus-befehle` anderer
   Modi samt Aliasen und `plugin:befehl` aus; Auffrischen bei Moduswechsel und Betreten.
-- [~] **Kistendeckel zittern immer noch** (23.12., Luca): der Client spielte bei stehendem Deckel jeden Tick die letzte
-  Bewegung neu ab; `CrateRigs.show` schickt nur noch Änderungen. Wartet auf Lucas Test
+- [x] **Kistendeckel zittern immer noch** (23.12., Luca): der Client spielte bei stehendem Deckel jeden Tick die letzte
+  Bewegung neu ab; `CrateRigs.show` schickt nur noch Änderungen. Luca nach dem Test: „passt“
 - [x] **Kisten zittern nach dem Öffnen** (21.12.): Quaternion-Vorzeichen in `CrateRigs` festgehalten.
 - [x] **Teleport-Wartezeit und Effekte** (21.12., Luca: „3 Sekunden interaktiv ablaufen hören mit Zahnrad-Klacken …
   jeder Teleport-Effekt eigene Dichte, Menge, Form und Animation“): `Teleports.delayed` tickt jetzt jeden Tick

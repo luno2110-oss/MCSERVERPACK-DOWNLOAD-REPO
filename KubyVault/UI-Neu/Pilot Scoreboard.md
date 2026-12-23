@@ -5,9 +5,9 @@ Sechstes Archiv von ChatGPT Astra: `Kuby-Scoreboard-Claude.zip` (23.12.2026). Ne
 Fassungen: SMP, Survival, Skyblock, Hub und Casino. Nur für Java-Spieler mit Pack. Am selben Tag ersetzt durch
 `Kuby-Scoreboard-Transparent-Claude.zip`: dieselbe Aufteilung, aber durchsichtig, in zwei Fassungen.
 
-- **Glas** (Standard): durchscheinende dunkelblaue Fläche mit feinen Goldkanten.
+- **Klar** ist die einzige Fassung im Spiel (Luca 23.12.2026: „nur das klare Scoreboard“). Der Befehl `/sbstil` ist entfernt.
+- **Glas** (abgewählt, Bilder bleiben im Repo): durchscheinende dunkelblaue Fläche mit feinen Goldkanten.
 - **Klar**: ohne Fläche, nur Schriftzug, Symbole, Linien und Text. Im Schnee schlecht lesbar.
-- Umschalten für alle: `/sbstil glas` oder `/sbstil klar` (Admin), gespeichert in `scoreboard.hud2-look`.
 
 ## Wo es liegt
 - Zweig `ui2-scoreboard` (baut auf `ui2-spawner` auf), seit 23.12.2026 in `main` (Luca: „passt, merge es in main“).

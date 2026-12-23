@@ -4,8 +4,6 @@ scoreboard-logo-title: true
 scoreboard:
   # Neues Aussehen (UI 2.0) für Java-Spieler mit Pack; false = das alte mit goldenem Rahmen
   hud2: true
-  # Fassung: glas = durchscheinende dunkelblaue Fläche, klar = ganz ohne Fläche (im Spiel: /sbstil glas oder /sbstil klar)
-  hud2-look: glas
   max-width: 140
   # Survival: Hinweis unten (Zeile 1 in Small Caps mit Spawn-Icon, Zeile 2 mit Pfeil in normaler Schrift)
   survival-hint-1: "<white>SPAWN VERLASSEN?"

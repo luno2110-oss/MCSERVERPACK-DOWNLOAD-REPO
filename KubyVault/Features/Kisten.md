@@ -74,4 +74,4 @@ Verwandt: [[Shops und Währungen]] · [[Battlepass und Skypass]] · [[Kino-Engin
 - Kisten zittern nach dem Öffnen (21.12.2026, Luca): Quaternion-Vorzeichen sprang bei weit offenem Deckel, jetzt `CrateRigs.sameHemisphere`.
 - Das Zittern blieb trotzdem (Luca 23.12.2026). Eigentliche Ursache: `setInterpolationDelay` wurde jeden Tick geschickt, auch bei
   stehendem Deckel, und der Client spielte die letzte Bewegung immer wieder ab (nachgerechnet: 3 bis 17 px Ruckeln bei allen 18
-  Kisten). `CrateRigs.show` schickt jetzt nur noch geänderte Haltungen, auch für den Wumpus. Im Spiel noch nicht bestätigt.
+  Kisten). `CrateRigs.show` schickt jetzt nur noch geänderte Haltungen, auch für den Wumpus. Luca nach dem Test: „passt“.

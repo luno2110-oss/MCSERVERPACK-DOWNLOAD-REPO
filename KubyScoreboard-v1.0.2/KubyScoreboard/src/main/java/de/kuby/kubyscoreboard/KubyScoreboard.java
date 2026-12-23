@@ -17,21 +17,6 @@ public final class KubyScoreboard extends JavaPlugin {
         ScoreboardService service = new ScoreboardService(this, core);
         getServer().getPluginManager().registerEvents(new ScoreboardListener(this, service), this);
         core.setMoneyProvider(service::moneyText);
-        org.bukkit.command.PluginCommand style = getCommand("sbstil");
-        if (style != null) {
-            style.setExecutor((sender, c, label, args) -> {
-                String look = args.length > 0 ? args[0].toLowerCase(java.util.Locale.ROOT) : "";
-                if (!look.equals("glas") && !look.equals("klar")) {
-                    sender.sendMessage(de.kuby.kubyplugins.util.Msg.parse("<gray>Scoreboard: <white>/sbstil glas <gray>oder <white>/sbstil klar"));
-                    return true;
-                }
-                getConfig().set("scoreboard.hud2-look", look);
-                saveConfig();
-                sender.sendMessage(de.kuby.kubyplugins.util.Msg.parse("<green>Scoreboard für alle auf „" + look + "“ gestellt."));
-                return true;
-            });
-            style.setTabCompleter((sender, c, label, args) -> args.length == 1 ? java.util.List.of("glas", "klar") : java.util.List.of());
-        }
         getLogger().info("KubyScoreboard aktiv.");
     }
 }
