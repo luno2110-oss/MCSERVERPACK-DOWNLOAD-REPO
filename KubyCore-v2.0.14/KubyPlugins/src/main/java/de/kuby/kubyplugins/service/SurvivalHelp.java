@@ -347,7 +347,7 @@ public final class SurvivalHelp {
         buttons.add(button(Msg.parse("<white>< " + Msg.escape(prev.nav())), "Zurück: " + prev.nav(), pl -> show(plugin, pl, i - 1)));
         buttons.add(button(Msg.parse("<b>" + Msg.escape(page.actionLabel()) + "</b>"), page.actionLabel(), pl -> act(plugin, pl, page)));
         buttons.add(button(Msg.parse("<white>" + Msg.escape(next.nav()) + " >"), "Weiter: " + next.nav(), pl -> show(plugin, pl, i + 1)));
-        de.kuby.kubyplugins.ui.UiDialog.open(p, plain(page, buttons));
+        de.kuby.kubyplugins.ui.UiDialog.open(p, plain(p, page, buttons));
     }
 
     private static void overview(KubyPlugins plugin, Player p) {
@@ -550,7 +550,7 @@ public final class SurvivalHelp {
         return c;
     }
 
-    private static Dialog plain(Page page, List<ActionButton> buttons) {
+    private static Dialog plain(Player p, Page page, List<ActionButton> buttons) {
         List<DialogBody> body = new ArrayList<>();
         body.add(DialogBody.plainMessage(Msg.parse("<gray>" + Msg.escape(page.subtitle())), WIDTH));
         StringBuilder sb = new StringBuilder("<gold><b>SO GEHT'S</b></gold>");
@@ -567,7 +567,7 @@ public final class SurvivalHelp {
                 .canCloseWithEscape(true)
                 .body(body)
                 .build();
-        return Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons).columns(3).build()));
+        return Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons, de.kuby.kubyplugins.ui.UiDialog.exitButton(p), 3)));
     }
 
     private static ActionButton button(Component label, String tooltip, Consumer<Player> onClick) {

@@ -28,6 +28,8 @@ public final class UiDialog {
 
     private static java.util.UUID clickPlayer;
     private static boolean closeRequested, shown, sounded;
+    /** Spieler, deren Menü ganz zu ist: eine Kiste, die danach aufgeht, gehört nicht mehr zum Menü. */
+    private static final java.util.Set<java.util.UUID> CLOSED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Zähler je Spieler: steigt bei jedem gezeigten oder geschlossenen Dialog (für Menüs, die sich selbst aktualisieren:
      *  hat sich der Zähler seitdem geändert, ist ein anderes Fenster offen oder der Dialog zu). */
@@ -43,6 +45,7 @@ public final class UiDialog {
 
     public static void forget(java.util.UUID id) {
         HISTORY.remove(id);
+        CLOSED.remove(id);
         LAST_CLICK.remove(id);
         GENERATION.remove(id);
         LAST.remove(id);
@@ -70,6 +73,7 @@ public final class UiDialog {
             org.bukkit.event.inventory.InventoryType top = p.getOpenInventory().getTopInventory().getType();
             if (top == org.bukkit.event.inventory.InventoryType.CRAFTING || top == org.bukkit.event.inventory.InventoryType.CREATIVE) {
                 bump(p);
+                CLOSED.add(p.getUniqueId());
                 p.closeDialog();
             }
         }
@@ -87,6 +91,7 @@ public final class UiDialog {
             return;
         }
         bump(p);
+        CLOSED.add(p.getUniqueId());
         p.closeDialog();
     }
 
@@ -94,9 +99,18 @@ public final class UiDialog {
     public static void open(Player p, Dialog dialog) {
         Canvas src = CANVAS.get(dialog);
         if (src != null && bedrockShow(p, src, null)) return;
-        boolean fresh = src != null && menuSound(p, src);
         if (inClick(p)) shown = true;
+        CLOSED.remove(p.getUniqueId());
         bump(p);
+        // aus einem Knopf unter einem Eingabefenster (vielleicht ESC): erst abwarten, ob Shift gedrückt ist
+        long gen = generation(p);
+        if (!EscKey.defer(p, () -> {
+            if (generation(p) == gen) present(p, dialog, src);
+        })) present(p, dialog, src);
+    }
+
+    private static void present(Player p, Dialog dialog, Canvas src) {
+        boolean fresh = src != null && menuSound(p, src);
         Double still = STILL.remove(p.getUniqueId());
         if (still != null && src != null) {
             Integer lines = LINES.get(dialog);
@@ -187,7 +201,7 @@ public final class UiDialog {
 
     /** Selbsttest: Zwischenbilder bauen; Fehlerbeschreibung oder null. Sie müssen genau so hoch sein wie das Menü. */
     public static String checkAnimation(Canvas canvas, int minHeight) {
-        int want = Math.max(countLines(canvas.build(null)), padLines(minHeight, !canvas.hasBack()));
+        int want = Math.max(countLines(canvas.build(null)), padLines(minHeight, escBack(canvas)));
         for (double t : REVEAL) {
             Component body = pad(canvas.revealFrame(t).build(null), want, canvas.width());
             int n = countLines(body);
@@ -243,33 +257,12 @@ public final class UiDialog {
     }
 
     /**
-     * Wie show, aber mit Knopf „Schließen“ unten: Esc löst ihn ebenfalls aus, onExit erfährt also, dass der Spieler das
-     * Menü zugemacht hat (für Menüs, die sich selbst aktualisieren).
+     * Wie show, onExit erfährt, dass der Spieler das Menü mit ESC oder dem Knopf unten verlassen hat (für Menüs, die sich
+     * selbst aktualisieren).
      */
     public static void showWithExit(Player player, Canvas canvas, int minHeight, java.util.function.Consumer<Player> onExit) {
         if (bedrockShow(player, canvas, onExit)) return;
-        menuSound(player, canvas);
-        Component body = canvas.build(player);
-        int lines = countLines(body);
-        int want = padLines(minHeight, true);
-        if (lines < want) {
-            TextComponent.Builder b = Component.text().append(body);
-            for (int i = lines; i < want; i++) b.append(Component.newline()).append(Ui.space(canvas.width()));
-            body = b.build();
-        }
-        DialogBase base = DialogBase.builder(canvas.heading())
-                .canCloseWithEscape(true)
-                .pause(false)
-                .afterAction(DialogBase.DialogAfterAction.NONE)
-                .body(List.of(DialogBody.plainMessage(body, Math.min(1024, canvas.width() + 64))))
-                .build();
-        net.kyori.adventure.text.event.ClickCallback.Options opts = net.kyori.adventure.text.event.ClickCallback.Options.builder()
-                .uses(1).lifetime(java.time.Duration.ofMinutes(5)).build();
-        ActionButton exit = ActionButton.create(Component.text("Schließen", net.kyori.adventure.text.format.NamedTextColor.GRAY), null, 120,
-                io.papermc.paper.registry.data.dialog.action.DialogAction.customClick((response, audience) -> {
-                    if (audience instanceof Player pl) onExit.accept(pl);
-                }, opts));
-        open(player, Dialog.create(b -> b.empty().base(base).type(DialogType.serverLinks(exit, 1, 120))));
+        open(player, dialog(player, canvas, minHeight, onExit));
     }
 
     // ---------- Klang je Menü (MenuSounds) ----------
@@ -324,8 +317,12 @@ public final class UiDialog {
 
     /** Baut den Dialog (ohne ihn zu zeigen); viewer null = ohne Klicks (Selbsttest). */
     public static Dialog dialog(Player player, Canvas canvas, int minHeight) {
-        ActionButton back = player == null ? null : backButton(player, canvas, minHeight);
-        Component body = pad(canvas.build(player), padLines(minHeight, back != null || player == null && !canvas.hasBack()), canvas.width());
+        return dialog(player, canvas, minHeight, null);
+    }
+
+    private static Dialog dialog(Player player, Canvas canvas, int minHeight, java.util.function.Consumer<Player> onExit) {
+        ActionButton back = player == null ? null : backButton(player, canvas, minHeight, onExit);
+        Component body = pad(canvas.build(player), padLines(minHeight, back != null || player == null && escBack(canvas)), canvas.width());
         DialogBase base = base(canvas, body);
         Dialog d = Dialog.create(b -> b.empty().base(base).type(DialogType.serverLinks(back, 1, 100)));
         CANVAS.put(d, canvas);
@@ -337,34 +334,83 @@ public final class UiDialog {
     // ---------- Zurück-Knopf (v2.07: „Jedes Menü benötigt einen Zurück-Knopf“) ----------
     // Fenster ohne eigenen Zurück-Knopf (Canvas#hasBack) bekommen unten einen: er führt zum vorherigen Menü (Verlauf je
     // Spieler, Blättern im selben Menü zählt nicht als neuer Schritt). Ohne vorheriges Menü und im Hauptmenü schließt er.
-    // Wichtig: ESC löst im Client dieselbe Aktion aus wie dieser Knopf. Darum fängt der Verlauf neu an, wenn ein Menü von
+    // Wichtig: ESC löst im Client dieselbe Aktion aus wie dieser Knopf (Shift + ESC schließt ganz, siehe EscKey). Darum fängt der Verlauf neu an, wenn ein Menü von
     // außen aufgeht (NPC, Befehl, Item, nicht aus einem Menü-Klick): sonst führte ESC z. B. bei DJ Mia ins zuletzt
     // benutzte, ganz andere Menü.
 
     /** Zeit des letzten Menü-Klicks je Spieler (Menüs, die nach einem Klick etwas später aufgehen, zählen noch dazu). */
     private static final java.util.Map<java.util.UUID, Long> LAST_CLICK = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private record Hist(String title, Canvas canvas, int minHeight) {}
+    /** Eine Seite im Verlauf: Dialog (canvas) oder Truhen-Menü (reopen); beides null = nicht wieder zu öffnen. */
+    private record Hist(String title, Canvas canvas, int minHeight, java.util.function.Consumer<Player> reopen) {}
 
     private static final java.util.Map<java.util.UUID, java.util.Deque<Hist>> HISTORY = new java.util.concurrent.ConcurrentHashMap<>();
     private static final java.util.Map<Dialog, ActionButton> BACK = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
-    private static final String MAIN_TITLE = "Hauptmenü";
+    private static final String MAIN_TITLE = "Hauptmenü", MAIN_TITLE_EN = "Main menu";
 
     private static String title(Canvas c) {
         return c.heading() == null ? "" : net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                 .serialize(c.heading());
     }
 
-    /** Merkt sich das Menü im Verlauf (gleicher Titel ersetzt den letzten Eintrag) und baut den Knopf, falls nötig. */
-    private static ActionButton backButton(Player p, Canvas canvas, int minHeight) {
+    /** Merkt sich das Menü im Verlauf und baut den Knopf unten, den auch ESC auslöst. */
+    private static ActionButton backButton(Player p, Canvas canvas, int minHeight, java.util.function.Consumer<Player> onExit) {
         String title = title(canvas);
-        java.util.Deque<Hist> d = HISTORY.computeIfAbsent(p.getUniqueId(), k -> new java.util.ArrayDeque<>());
+        push(p, new Hist(title, canvas, minHeight, null), fromMenu(p));
+        java.util.function.Consumer<Player> step;
+        boolean previous = true;
+        if (canvas.hasBack()) {
+            // Fenster mit eigenem Zurück-Knopf (Luca 19.12.2026: „mit ESC zurück gehen“): ESC löst im Client nur den Knopf
+            // unten aus, darum dort derselbe Klick wie oben
+            java.util.function.Consumer<Player> click = canvas.backClick();
+            if (!escBack(canvas)) return null;
+            step = click == null ? q -> goBack(q, title) : q -> {
+                drop(q, title);
+                click.accept(q);
+            };
+        } else {
+            previous = hasPrevious(p, title);
+            step = q -> goBack(q, title);
+        }
+        return ActionButton.create(backLabel(p, previous), null, 100,
+                io.papermc.paper.registry.data.dialog.action.DialogAction.customClick((response, audience) -> {
+                    if (!(audience instanceof Player pl)) return;
+                    if (onExit != null) onExit.accept(pl);
+                    EscKey.back(pl, step);
+                }, net.kyori.adventure.text.event.ClickCallback.Options.builder().uses(1).lifetime(java.time.Duration.ofMinutes(30)).build()));
+    }
+
+    /** Unten ein Zurück-Knopf? Nur Fenster mit eigenem Zurück-Knopf, die dann scrollen müssten, bekommen keinen. */
+    public static boolean escBack(Canvas canvas) {
+        return !canvas.hasBack() || countLines(canvas.build(null)) * 9 <= room(true);
+    }
+
+    private static Component backLabel(Player p, boolean previous) {
+        boolean en = de.kuby.kubyplugins.util.I18n.english(p);
+        return Component.text(previous ? "‹ " + (en ? "Back" : "Zurück") : en ? "Close" : "Schließen",
+                net.kyori.adventure.text.format.TextColor.color(0xE8E0C8));
+    }
+
+    /** Kommt das nächste Fenster aus einem Menü (Klick gerade eben)? */
+    private static boolean fromMenu(Player p) {
         Long lastClick = LAST_CLICK.get(p.getUniqueId());
-        boolean fromMenu = inClick(p) || lastClick != null && System.currentTimeMillis() - lastClick < 3000;
+        return inClick(p) || lastClick != null && System.currentTimeMillis() - lastClick < 3000;
+    }
+
+    /** Klick in einem Truhen-Menü: ein Menü, das danach aufgeht, gehört dazu. */
+    public static void touch(Player p) {
+        LAST_CLICK.put(p.getUniqueId(), System.currentTimeMillis());
+    }
+
+    /** Merkt sich die Seite im Verlauf (gleicher Titel ersetzt den letzten Eintrag). */
+    private static void push(Player p, Hist page, boolean fromMenu) {
+        String title = page.title();
+        java.util.Deque<Hist> d = HISTORY.computeIfAbsent(p.getUniqueId(), k -> new java.util.ArrayDeque<>());
         synchronized (d) {
             Hist top = d.peekFirst();
             // von außen geöffnet (kein Menü-Klick): neuer Verlauf; dasselbe Menü, das sich selbst aktualisiert, bleibt
-            if (!fromMenu && (top == null || !top.title().equals(title))) d.clear();
+            if (!fromMenu && (CLOSED.contains(p.getUniqueId()) || top == null || !top.title().equals(title))) d.clear();
+            top = d.peekFirst();
             if (top != null && top.title().equals(title)) d.pollFirst();
             // war das Menü schon weiter unten im Verlauf (zurück über eigene Knöpfe), dort abschneiden: kein Kreis
             java.util.Iterator<Hist> it = d.iterator();
@@ -374,64 +420,57 @@ public final class UiDialog {
                 depth++;
             }
             for (int i = 0; cut >= 0 && i <= cut; i++) d.pollFirst();
-            d.addFirst(new Hist(title, canvas, minHeight));
+            if (MAIN_TITLE.equals(title) || MAIN_TITLE_EN.equals(title)) d.clear();      // vom Hauptmenü geht es nicht weiter zurück
+            d.addFirst(page);
             while (d.size() > 10) d.pollLast();
         }
-        if (canvas.hasBack()) return escBack(p, canvas, minHeight);
-        boolean en = de.kuby.kubyplugins.KubyPlugins.get() != null && de.kuby.kubyplugins.KubyPlugins.get().playerSettings() != null
-                && de.kuby.kubyplugins.KubyPlugins.get().playerSettings().english(p.getUniqueId());
-        boolean main = MAIN_TITLE.equals(title);
-        Hist prev;
-        synchronized (d) {
-            prev = d.size() > 1 ? new java.util.ArrayList<>(d).get(1) : null;
-        }
-        String label = main || prev == null ? (en ? "Close" : "Schließen") : "‹ " + (en ? "Back" : "Zurück");
-        net.kyori.adventure.text.event.ClickCallback.Options opts = net.kyori.adventure.text.event.ClickCallback.Options.builder()
-                .uses(1).lifetime(java.time.Duration.ofMinutes(30)).build();
-        return ActionButton.create(Component.text(label, net.kyori.adventure.text.format.TextColor.color(0xE8E0C8)), null, 100,
-                io.papermc.paper.registry.data.dialog.action.DialogAction.customClick((response, audience) -> {
-                    if (!(audience instanceof Player pl)) return;
-                    goBack(pl, title);
-                }, opts));
     }
 
-    /**
-     * Fenster mit eigenem Zurück-Knopf: ESC löst im Client nur den Knopf unten aus, ohne ihn schloss ESC das Fenster
-     * (Luca 19.12.2026: „mit ESC zurück gehen“). Darum unten derselbe Zurück-Klick, aber nur, wenn das Fenster dann
-     * noch ohne Scrollen passt; sonst bleibt es wie bisher (ESC schließt).
-     */
-    private static ActionButton escBack(Player p, Canvas canvas, int minHeight) {
-        java.util.function.Consumer<Player> click = canvas.backClick();
-        if (click == null) return null;
-        int lines = Math.max(countLines(canvas.build(null)), (minHeight + 8) / 9);
-        if (lines * 9 > room(true)) return null;
-        boolean en = de.kuby.kubyplugins.KubyPlugins.get() != null && de.kuby.kubyplugins.KubyPlugins.get().playerSettings() != null
-                && de.kuby.kubyplugins.KubyPlugins.get().playerSettings().english(p.getUniqueId());
-        net.kyori.adventure.text.event.ClickCallback.Options opts = net.kyori.adventure.text.event.ClickCallback.Options.builder()
-                .uses(1).lifetime(java.time.Duration.ofMinutes(30)).build();
-        return ActionButton.create(Component.text("‹ " + (en ? "Back" : "Zurück"), net.kyori.adventure.text.format.TextColor.color(0xE8E0C8)),
-                null, 100, io.papermc.paper.registry.data.dialog.action.DialogAction.customClick((response, audience) -> {
-                    if (audience instanceof Player pl) click.accept(pl);
-                }, opts));
+    /** Ein Truhen-Menü geht auf; reopen öffnet es wieder (null = im Verlauf überspringen). */
+    static void containerOpened(Player p, String key, java.util.function.Consumer<Player> reopen) {
+        push(p, new Hist(key, null, 0, reopen), fromMenu(p) && !CLOSED.contains(p.getUniqueId()));
     }
 
-    /** Ein Menü zurück (vom Menü mit diesem Titel aus). */
-    public static void goBack(Player p, String fromTitle) {
-        de.kuby.kubyplugins.util.Sfx.play(de.kuby.kubyplugins.KubyPlugins.get(), p, de.kuby.kubyplugins.util.Sfx.Kind.CLICK);
-        if (MAIN_TITLE.equals(fromTitle)) {
-            close(p);
-            return;
-        }
+    /** Nimmt die Seite mit diesem Titel oben aus dem Verlauf, dazu alles, was sich nicht wieder öffnen lässt. */
+    private static Hist drop(Player p, String fromTitle) {
         java.util.Deque<Hist> d = HISTORY.get(p.getUniqueId());
-        Hist prev = null;
-        if (d != null) {
-            synchronized (d) {
-                if (!d.isEmpty() && d.peekFirst().title().equals(fromTitle)) d.pollFirst();
-                prev = d.peekFirst();
+        if (d == null) return null;
+        synchronized (d) {
+            if (!d.isEmpty() && d.peekFirst().title().equals(fromTitle)) d.pollFirst();
+            while (!d.isEmpty() && d.peekFirst().canvas() == null && d.peekFirst().reopen() == null) d.pollFirst();
+            return d.peekFirst();
+        }
+    }
+
+    /** Gibt es vor der Seite mit diesem Titel eine andere? */
+    static boolean hasPrevious(Player p, String fromTitle) {
+        java.util.Deque<Hist> d = HISTORY.get(p.getUniqueId());
+        if (d == null) return false;
+        synchronized (d) {
+            boolean first = true;
+            for (Hist h : d) {
+                if (!(first && h.title().equals(fromTitle)) && (h.canvas() != null || h.reopen() != null)) return true;
+                first = false;
             }
         }
-        if (prev != null) show(p, prev.canvas(), prev.minHeight());
-        else close(p);
+        return false;
+    }
+
+    /** Shift + ESC: alles zu, der Verlauf beginnt neu. */
+    static void shut(Player p) {
+        HISTORY.remove(p.getUniqueId());
+        LAST_CLICK.remove(p.getUniqueId());
+        bump(p);
+        p.closeDialog();
+    }
+
+    /** Ein Menü zurück (vom Menü mit diesem Titel aus; ein Titel, der nicht oben steht, führt zum obersten). */
+    public static void goBack(Player p, String fromTitle) {
+        de.kuby.kubyplugins.util.Sfx.play(de.kuby.kubyplugins.KubyPlugins.get(), p, de.kuby.kubyplugins.util.Sfx.Kind.CLICK);
+        Hist prev = drop(p, fromTitle);
+        if (prev == null) close(p);
+        else if (prev.canvas() != null) show(p, prev.canvas(), prev.minHeight());
+        else prev.reopen().accept(p);
     }
 
     public static void show(Player player, Canvas canvas) {
@@ -444,14 +483,8 @@ public final class UiDialog {
      */
     public static Dialog dialog(Player player, Canvas canvas, List<DialogInput> inputs, ActionButton button) {
         if (player != null && de.kuby.kubyplugins.bedrock.Bedrock.forms(player)) return bedrockInputs(player, canvas, inputs, List.of(button));
-        DialogBase base = DialogBase.builder(canvas.heading())
-                .canCloseWithEscape(true)
-                .pause(false)
-                .afterAction(DialogBase.DialogAfterAction.NONE)
-                .body(List.of(DialogBody.plainMessage(canvas.build(player), Math.min(1024, canvas.width() + 64))))
-                .inputs(inputs)
-                .build();
-        return Dialog.create(b -> b.empty().base(base).type(DialogType.notice(button)));
+        // Der Knopf allein wäre auch die ESC-Taste (ESC schickte die Anfrage ab): darum daneben „Zurück“
+        return grid(player, canvas, inputs, List.of(button), 1);
     }
 
     /**
@@ -460,6 +493,19 @@ public final class UiDialog {
      */
     public static Dialog dialog(Player player, Canvas canvas, List<DialogInput> inputs, List<ActionButton> buttons, int columns) {
         if (player != null && de.kuby.kubyplugins.bedrock.Bedrock.forms(player)) return bedrockInputs(player, canvas, inputs, buttons);
+        return grid(player, canvas, inputs, buttons, columns);
+    }
+
+    /** Beschriftung eines Knopfs, der zurück führt oder abbricht (davor höchstens Pfeile oder Grafik). */
+    private static final java.util.regex.Pattern BACK_LABEL = java.util.regex.Pattern.compile(
+            "^\\W*(zurück|back|abbrechen|cancel|später weiter|schließen|close)\\b.*",
+            java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE | java.util.regex.Pattern.UNICODE_CHARACTER_CLASS);
+
+    /**
+     * Fenster mit Eingabefeldern: ESC löst im Client den Abbrechen-Knopf aus (Bestätigung) oder den Knopf ganz unten. Darum
+     * steht der Zurück-Knopf immer dort: ein anderer Knopf und Zurück nebeneinander, sonst die übrigen darüber.
+     */
+    private static Dialog grid(Player player, Canvas canvas, List<DialogInput> inputs, List<ActionButton> buttons, int columns) {
         DialogBase base = DialogBase.builder(canvas.heading())
                 .canCloseWithEscape(true)
                 .pause(false)
@@ -467,7 +513,34 @@ public final class UiDialog {
                 .body(List.of(DialogBody.plainMessage(canvas.build(player), Math.min(1024, canvas.width() + 64))))
                 .inputs(inputs)
                 .build();
-        return Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons, null, columns)));
+        // von außen geöffnet (Befehl): nicht in ein altes Menü zurück
+        if (player != null && !fromMenu(player) && CLOSED.contains(player.getUniqueId())) HISTORY.remove(player.getUniqueId());
+        List<ActionButton> rest = new java.util.ArrayList<>(buttons);
+        ActionButton back = null;
+        for (ActionButton b : buttons) {
+            if (back == null && BACK_LABEL.matcher(net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                    .serialize(b.label())).matches()) back = b;
+        }
+        if (back != null && buttons.size() > 1) rest.remove(back);
+        else back = player == null ? buttons.get(buttons.size() - 1) : previousButton(player, canvas);
+        ActionButton exit = back;
+        if (rest.size() == 1) return Dialog.create(b -> b.empty().base(base).type(DialogType.confirmation(rest.get(0), exit)));
+        return Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(rest, exit, Math.min(columns, rest.size()))));
+    }
+
+    /** Zurück-Knopf für Fenster, die nicht im Verlauf stehen: der eigene Zurück-Klick oder das zuletzt gezeigte Menü. */
+    private static ActionButton previousButton(Player p, Canvas canvas) {
+        java.util.function.Consumer<Player> click = canvas == null ? null : canvas.backClick();
+        String title = canvas == null ? "" : title(canvas);
+        return ActionButton.create(backLabel(p, click != null || hasPrevious(p, title)), null, 100,
+                io.papermc.paper.registry.data.dialog.action.DialogAction.customClick((response, audience) -> {
+                    if (audience instanceof Player pl) EscKey.back(pl, click != null ? click : q -> goBack(q, title));
+                }, net.kyori.adventure.text.event.ClickCallback.Options.builder().uses(1).lifetime(java.time.Duration.ofMinutes(30)).build()));
+    }
+
+    /** Für Text-Fenster ohne Grafik-Pack (Hilfe, Regeln): Knopf unten und ESC führen zum vorherigen Menü oder schließen. */
+    public static ActionButton exitButton(Player p) {
+        return previousButton(p, null);
     }
 
     /**
@@ -541,7 +614,7 @@ public final class UiDialog {
 
     /** Wie hoch wird der Körper mit dieser Mindesthöhe (Selbsttest)? */
     public static int bodyHeight(Canvas canvas, int minHeight) {
-        return Math.max(countLines(canvas.build(null)), padLines(minHeight, !canvas.hasBack())) * 9;
+        return Math.max(countLines(canvas.build(null)), padLines(minHeight, escBack(canvas))) * 9;
     }
 
     public static int bodyHeight(Canvas canvas) {

@@ -115,6 +115,7 @@ public abstract class GuiMenu implements InventoryHolder {
         if (action != null) {
             if (event.getWhoClicked() instanceof org.bukkit.entity.Player clicker) {
                 Sfx.play(plugin, clicker, Sfx.Kind.CLICK);
+                de.kuby.kubyplugins.ui.UiDialog.touch(clicker);
             }
             action.accept(event);
         }

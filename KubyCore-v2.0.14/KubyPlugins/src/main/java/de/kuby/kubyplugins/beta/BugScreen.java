@@ -141,11 +141,11 @@ public final class BugScreen {
             UiDialog.close(pl);
         }, ONCE);
         DialogAction close = DialogAction.customClick((response, audience) -> {
-            if (audience instanceof Player pl) UiDialog.close(pl);
+            if (audience instanceof Player pl) UiDialog.goBack(pl, "");
         }, ONCE);
         List<ActionButton> buttons = List.of(
                 ActionButton.create(Msg.parse("<#6CE86E><b>Melden ✔</b>"), Msg.parse("<gray>Bug abschicken (Ort und Modus kommen automatisch mit)"), 186, send),
-                ActionButton.create(Msg.parse("<#ACA48E>Schließen"), null, 186, close));
+                ActionButton.create(Msg.parse("<#ACA48E>‹ Zurück"), null, 186, close));
         UiDialog.open(p, UiDialog.dialog(p, head(v, nav()), inputs(draft, cat, area), buttons, 2));
     }
 

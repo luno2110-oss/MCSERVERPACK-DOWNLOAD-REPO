@@ -18,10 +18,24 @@ jobs:
       contents: write
       actions: read
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools/loadtest
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Test-Spieler installieren (Menü-Tasten-Test)
+        working-directory: tools/loadtest
+        run: |
+          npm install --no-audit --no-fund
+          echo "MC_VERSION=$(node pick_version.js 1.21.11 | sed -n 1p)" >> "$GITHUB_ENV"
 
       - name: Paper und Plugins holen
         env:
@@ -49,6 +63,9 @@ jobs:
           echo "eula=true" > eula.txt
           printf "online-mode=false\nspawn-protection=0\nview-distance=4\n" > server.properties
           grep "Stand" kuby/INSTALLATION.txt || true
+          # Der Test-Spieler lädt kein Pack: trotzdem die echten Menüs schicken
+          mkdir -p plugins/KubyCore
+          unzip -p plugins/KubyCore.jar config.yml | python3 -c "import sys,yaml; c=yaml.safe_load(sys.stdin); c.setdefault('ui',{})['custom-textures']='on'; print(yaml.safe_dump(c,allow_unicode=True,sort_keys=False))" > plugins/KubyCore/config.yml
 
       - name: Server starten, Selbsttest, stoppen
         working-directory: server
@@ -65,6 +82,9 @@ jobs:
           sleep 5
           echo "kp selftest" >&3
           sleep 10
+          # Menü-Tasten: ESC, Shift + ESC und Kisten sortieren mit einem echten Netzwerk-Spieler
+          echo "op EscTest" >&3
+          (cd ../tools/loadtest && timeout 170 node esc_test.js) > esc.log 2>&1 || true
           echo "stop" >&3
           for i in $(seq 1 60); do kill -0 $PID 2>/dev/null || break; sleep 1; done
           kill $PID 2>/dev/null || true
@@ -73,7 +93,8 @@ jobs:
         working-directory: server
         run: |
           # Selbsttest und zu hohe Menüs ([Scrollen]) auch im Job-Log, damit man sie ohne Artefakt lesen kann
-          grep -E "SELFTEST|\[Scrollen\]" server.log | sed 's/^/LOG /' || true
+          grep -E "SELFTEST|\[Scrollen\]|\[ESC\]" server.log | sed 's/^/LOG /' || true
+          sed 's/^/LOG /' esc.log | cut -c1-400 | head -150
           {
             echo "## Server-Test"
             grep -m1 "This server is running" server.log || true
@@ -83,10 +104,15 @@ jobs:
             echo
             echo "### Selbsttest"
             grep "SELFTEST" server.log | sed 's/^/    /' || echo "    (keine Ausgabe)"
+            echo
+            echo "### Menü-Tasten"
+            grep "ESC-TEST" esc.log | sed 's/^/    /' || echo "    (keine Ausgabe)"
           } >> "$GITHUB_STEP_SUMMARY"
           # Fehler: Plugin lädt/aktiviert nicht, Exceptions aus Kuby-Klassen, Selbsttest-Fehler
           grep -nE "Could not load|Error occurred while enabling|SELFTEST FEHLER|Exception.*de\.kuby|de\.kuby\..*Exception|at de\.kuby|at KubyCore|at KubySurvival|at KubySMP|at KubySkyblock|at KubyScoreboard|at Kuby[A-Za-z]*\.jar//|Command exception|Could not pass event|Fehler bei Menü-Klick" server.log > problems.txt || true
           if ! grep -q "SELFTEST OK" server.log; then echo "Selbsttest nicht OK oder nicht gelaufen" >> problems.txt; fi
+          grep "ESC-TEST FEHLER" esc.log >> problems.txt || true
+          grep -q "ESC-TEST ENDE" esc.log || echo "Menü-Tasten-Test nicht zu Ende gelaufen" >> problems.txt
           if [ -s problems.txt ]; then
             { echo; echo "### Probleme"; sed 's/^/    /' problems.txt | head -80; } >> "$GITHUB_STEP_SUMMARY"
             head -20 problems.txt | while IFS= read -r l; do echo "::error::${l:0:300}"; done

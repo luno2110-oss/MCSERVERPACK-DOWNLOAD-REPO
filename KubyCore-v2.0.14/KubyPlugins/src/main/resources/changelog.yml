@@ -13,6 +13,24 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-23c"
+    datum: "23.12.2026"
+    titel: "Neues Scoreboard, ESC und Kisten"
+    abschnitte:
+      - name: "Scoreboard"
+        farbe: blau
+        punkte:
+          - "Neues Design für alle Modi und das Casino"
+      - name: "Menüs"
+        farbe: lila
+        punkte:
+          - "ESC geht eine Seite zurück"
+          - "Shift + ESC schließt das Menü ganz"
+      - name: "Kisten sortieren"
+        farbe: gold
+        punkte:
+          - "Kiste öffnen, Linksklick neben das Fenster"
+          - "Auch Fass, Shulker, Endertruhe, Rucksack"
   - id: "2026-12-23b"
     datum: "23.12.2026"
     titel: "Spawner-Menüs neu"

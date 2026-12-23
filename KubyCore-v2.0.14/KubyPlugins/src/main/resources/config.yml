@@ -2616,6 +2616,8 @@ bedrock:
   formulare: true
   scoreboard: true
 
+# Linksklick ins Leere neben dem Fenster sortiert die offene Kiste (Kisten, Fässer, Shulker, Endertruhe, Team-Lager)
+kisten-sortieren: true
 ui:
   # Menüs bauen sich beim Öffnen kurz auf (Spieler können es in /settings „Menü-Animation“ abschalten)
   open-animation: true

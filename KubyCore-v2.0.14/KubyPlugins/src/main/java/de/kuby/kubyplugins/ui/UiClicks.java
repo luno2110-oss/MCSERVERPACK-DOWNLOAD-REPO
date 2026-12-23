@@ -26,6 +26,8 @@ import java.util.function.Consumer;
 public final class UiClicks implements Listener {
 
     public static final Key KEY = Key.key("kuby", "ui");
+    /** Knöpfe unter einem Dialog (Paper: ClickCallbackProviderImpl.DIALOG_CLICK_CALLBACK_KEY). */
+    private static final Key DIALOG_BUTTON = Key.key("paper", "dialog_click_callback");
     private static final long LIFETIME_MS = 30 * 60 * 1000L;
     private static final Map<UUID, Session> SESSIONS = new ConcurrentHashMap<>();
     /** Vorige Sitzung je Spieler: bleibt 3 Sekunden gültig, damit ein Klick im Moment einer Aktualisierung nicht verloren geht. */
@@ -70,7 +72,14 @@ public final class UiClicks implements Listener {
 
     @EventHandler
     public void onClick(PlayerCustomClickEvent event) {
-        if (!KEY.equals(event.getIdentifier())) return;
+        if (!KEY.equals(event.getIdentifier())) {
+            // Knopf unten oder ESC: kommt gleich danach die Shift-Taste an, schließt alles (EscKey)
+            if (event.getCommonConnection() instanceof PlayerGameConnection g) {
+                // Knöpfe der Eingabefenster zählen als Menü-Klick (Klicks im Chat haben einen anderen Schlüssel)
+                if (DIALOG_BUTTON.equals(event.getIdentifier())) EscKey.button(g.getPlayer());
+            }
+            return;
+        }
         if (!(event.getCommonConnection() instanceof PlayerGameConnection conn)) return;
         BinaryTagHolder tag = event.getTag();
         if (tag == null) return;

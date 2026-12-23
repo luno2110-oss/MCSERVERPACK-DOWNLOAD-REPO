@@ -156,6 +156,13 @@ public final class BackpackService implements Listener {
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onClick(InventoryClickEvent e) {
         if (!(e.getView().getTopInventory().getHolder(false) instanceof Holder)) return;
+        // Linksklick ins Leere sortiert wie bei Kisten (ChestSortListener im Kern)
+        if (de.kuby.kubyplugins.listener.ChestSortListener.outside(e)) {
+            if (de.kuby.kubyplugins.util.ChestSort.sort(e.getView().getTopInventory()) && e.getWhoClicked() instanceof Player p) {
+                p.playSound(p.getLocation(), Sound.ITEM_ARMOR_EQUIP_LEATHER, 0.8f, 1.3f);
+            }
+            return;
+        }
         ItemStack moving = null;
         if (e.getClickedInventory() == e.getView().getTopInventory()) {
             moving = e.getCursor();

@@ -309,7 +309,7 @@ public final class CasinoRules {
                     }), 330);
             return;
         }
-        de.kuby.kubyplugins.ui.UiDialog.open(p, plain(page, buttons));
+        de.kuby.kubyplugins.ui.UiDialog.open(p, plain(p, page, buttons));
     }
 
     /** Platzhalter für Icons ({club} ...) durch Zeichen ersetzen. */
@@ -333,7 +333,7 @@ public final class CasinoRules {
     }
 
     /** Ohne Grafik-Pack: normale Texte. */
-    private static Dialog plain(Page page, List<Btn> navButtons) {
+    private static Dialog plain(Player p, Page page, List<Btn> navButtons) {
         List<DialogBody> body = new ArrayList<>();
         body.add(DialogBody.plainMessage(Msg.parse("<gray>" + page.subtitle()), WIDTH));
         StringBuilder sb = new StringBuilder("<red><b>SO GEHT'S</b></red>");
@@ -359,7 +359,7 @@ public final class CasinoRules {
                 .canCloseWithEscape(true)
                 .body(body)
                 .build();
-        return Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons).columns(3).build()));
+        return Dialog.create(b -> b.empty().base(base).type(DialogType.multiAction(buttons, de.kuby.kubyplugins.ui.UiDialog.exitButton(p), 3)));
     }
 
     private static ActionButton button(Component label, String tooltip, Consumer<Player> onClick) {

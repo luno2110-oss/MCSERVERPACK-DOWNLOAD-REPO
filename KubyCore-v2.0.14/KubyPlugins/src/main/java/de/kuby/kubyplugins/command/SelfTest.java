@@ -80,7 +80,9 @@ final class SelfTest {
                 // Zurück-Knopf unten, 5 px ohne ihn (Fenster mit eigenem Zurück-Pfeil), dazu ~4 px Rand
                 // Messung mit Mindesthöhe 330 wie die meisten Familien: die Auffüllung darf nie selbst zum Scrollen führen
                 int bh = UiDialog.bodyHeight(cv, 330);
-                int room = UiDialog.room(!cv.hasBack());
+                int room = UiDialog.room(UiDialog.escBack(cv));
+                if (!UiDialog.escBack(cv)) plugin.getLogger().info("[ESC] " + name + ": " + UiDialog.bodyHeight(cv)
+                        + " px, kein Platz für den Zurück-Knopf unten, ESC schließt ganz");
                 scroll[1]++;
                 if (bh > room) {
                     scroll[0]++;
@@ -457,6 +459,7 @@ final class SelfTest {
             plugin.getLogger().info("SELFTEST Bug-Datenbank: " + bt.get(0) + ", im Betrieb: " + plugin.bugBounty().storeKind());
             for (String t : bt.subList(1, bt.size())) fails.add("Bug-Datenbank: " + t);
         }
+        for (String t : de.kuby.kubyplugins.util.ChestSort.selfTest()) fails.add("Kisten sortieren: " + t);
         if (I18n.size() < 4000) fails.add("Sprache: nur " + I18n.size() + " englische Vorlagen");
         String[][] probes = {
                 {"<green>Tag 5 abgeholt: <gold>+500$", "<green>Day 5 claimed: <gold>+500$"},
