@@ -212,3 +212,6 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   Höhen anfangen wie die 36 px hohen Rahmenreihen, sonst reichen 53 px Weg nicht (siehe [[Pilot PvP]]).
 - 23.12.2026 – **Zusatz-Archive prüfen, ob die Grundlage da ist:** Der Rangschimmer setzte ein Menü voraus, das noch nicht im
   Projekt war. Erst suchen (auch im Codex-Ordner), dann beides zusammen einbauen und es Luca sagen.
+- 23.12.2026 – **Anzeigen nur bei echter Änderung bewegen:** `setInterpolationDelay` geht immer an den Client, auch mit gleichem
+  Wert (`force = true`), und startet dort die letzte Bewegung neu. In Dauerschleifen vorher mit `getTransformation()` vergleichen
+  (`CrateRigs.same`). Client-Verhalten im Quelltext (Release „client-sources“) nachlesen und nachrechnen, statt zu raten.

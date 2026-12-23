@@ -221,11 +221,7 @@ public final class WumpusRig implements Listener {
             ItemDisplay e = rig.parts.get(i);
             if (!e.isValid()) continue;
             Matrix4d m = new Matrix4d(base).mul(RigData.display(data.part(bones, rig.of.get(i).bone())));
-            if (smooth) {
-                e.setInterpolationDelay(0);
-                e.setInterpolationDuration(STEP);
-            }
-            e.setTransformation(RigData.transform(m));
+            CrateRigs.show(e, RigData.transform(m), smooth, STEP);
             Location l = e.getLocation();
             if (l.distanceSquared(at) > 1e-6 || l.getYaw() != at.getYaw() || l.getPitch() != at.getPitch()) e.teleport(at);
         }

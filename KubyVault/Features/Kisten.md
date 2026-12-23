@@ -72,3 +72,6 @@ Verwandt: [[Shops und Währungen]] · [[Battlepass und Skypass]] · [[Kino-Engin
 - 14.12.2026: Steuerung nur noch `idle` (Schleife) und `open` (Luca). `shake`, `360`, `full`, `open_shaking`, `open_jumping` bleiben in den Rigs, werden aber nicht gestartet (`CrateRigs.CLIPS`).
 - 14.12.2026: `/keys giveall [Anzahl]` und Kadmin › Server › „Alle Kisten-Keys“: allen Spielern (auch offline) je Kiste und Modus Schlüssel (`KeyService.giveAllCrates`, Bestätigung nötig).
 - Kisten zittern nach dem Öffnen (21.12.2026, Luca): Quaternion-Vorzeichen sprang bei weit offenem Deckel, jetzt `CrateRigs.sameHemisphere`.
+- Das Zittern blieb trotzdem (Luca 23.12.2026). Eigentliche Ursache: `setInterpolationDelay` wurde jeden Tick geschickt, auch bei
+  stehendem Deckel, und der Client spielte die letzte Bewegung immer wieder ab (nachgerechnet: 3 bis 17 px Ruckeln bei allen 18
+  Kisten). `CrateRigs.show` schickt jetzt nur noch geänderte Haltungen, auch für den Wumpus. Im Spiel noch nicht bestätigt.

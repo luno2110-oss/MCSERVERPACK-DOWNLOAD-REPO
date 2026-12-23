@@ -29,6 +29,10 @@ versionen:
           - "/rank zeigt deinen Rang (statt /trophaeen)"
           - "/duell und /turnier im neuen Design"
           - "/ranking öffnet die neue Rangliste"
+      - name: "Kisten"
+        farbe: lila
+        punkte:
+          - "Deckel zittern nach dem Öffnen nicht mehr"
   - id: "2026-12-23c"
     datum: "23.12.2026"
     titel: "Neues Scoreboard, ESC und Kisten"

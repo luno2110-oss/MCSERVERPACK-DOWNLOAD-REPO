@@ -543,6 +543,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   `KubySMP CombatListener.streak`, config `pvp.killstreak.*`, Einstellungen „Kampf & Trophäen“.
 - [x] **Nur Befehle des eigenen Modus sichtbar** (21.12.): `ModeCommandListener.onSend` blendet `modus-befehle` anderer
   Modi samt Aliasen und `plugin:befehl` aus; Auffrischen bei Moduswechsel und Betreten.
+- [~] **Kistendeckel zittern immer noch** (23.12., Luca): der Client spielte bei stehendem Deckel jeden Tick die letzte
+  Bewegung neu ab; `CrateRigs.show` schickt nur noch Änderungen. Wartet auf Lucas Test
 - [x] **Kisten zittern nach dem Öffnen** (21.12.): Quaternion-Vorzeichen in `CrateRigs` festgehalten.
 - [x] **Teleport-Wartezeit und Effekte** (21.12., Luca: „3 Sekunden interaktiv ablaufen hören mit Zahnrad-Klacken …
   jeder Teleport-Effekt eigene Dichte, Menge, Form und Animation“): `Teleports.delayed` tickt jetzt jeden Tick

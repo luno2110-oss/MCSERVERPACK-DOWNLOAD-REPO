@@ -211,6 +211,39 @@ public final class CrateRigs {
         return new org.bukkit.util.Transformation(now.getTranslation(), l, now.getScale(), r);
     }
 
+    /**
+     * Haltung an eine Anzeige schicken, aber nur, wenn sie sich ändert. Zittern der Kistendeckel (Luca 21. und
+     * 23.12.2026): setInterpolationDelay wird immer verschickt, auch bei gleichem Wert, eine gleiche Haltung dagegen nicht.
+     * Der Client startet dann die letzte Bewegung noch einmal (Display.updateStartTick), bei offenem Deckel jeden Tick.
+     */
+    static void show(ItemDisplay e, org.bukkit.util.Transformation next, boolean smooth, int dur) {
+        org.bukkit.util.Transformation old = e.getTransformation();
+        if (same(old, next)) return;
+        if (smooth) {
+            e.setInterpolationDelay(0);
+            e.setInterpolationDuration(dur);
+        }
+        e.setTransformation(sameHemisphere(old, next));
+    }
+
+    /** Gleiche Haltung (q und -q sind dieselbe Drehung); Abweichungen unter 1/6000 Block sieht niemand. */
+    static boolean same(org.bukkit.util.Transformation a, org.bukkit.util.Transformation b) {
+        return near(a.getTranslation(), b.getTranslation()) && near(a.getScale(), b.getScale())
+                && near(a.getLeftRotation(), b.getLeftRotation()) && near(a.getRightRotation(), b.getRightRotation());
+    }
+
+    private static final float EPS = 1.5e-4f;
+
+    private static boolean near(org.joml.Vector3f a, org.joml.Vector3f b) {
+        return Math.abs(a.x - b.x) < EPS && Math.abs(a.y - b.y) < EPS && Math.abs(a.z - b.z) < EPS;
+    }
+
+    private static boolean near(org.joml.Quaternionf a, org.joml.Quaternionf b) {
+        float s = a.dot(b) < 0 ? -1 : 1;
+        return Math.abs(a.x - s * b.x) < EPS && Math.abs(a.y - s * b.y) < EPS && Math.abs(a.z - s * b.z) < EPS
+                && Math.abs(a.w - s * b.w) < EPS;
+    }
+
     private void pose(Live l, boolean smooth) {
         pose(l, smooth, STEP);
     }
@@ -222,11 +255,7 @@ public final class CrateRigs {
             ItemDisplay e = l.parts.get(i);
             if (!e.isValid()) continue;
             Matrix4d m = new Matrix4d(l.base).mul(RigData.display(l.rig.part(bones, l.of.get(i).bone())));
-            if (smooth) {
-                e.setInterpolationDelay(0);
-                e.setInterpolationDuration(dur);
-            }
-            e.setTransformation(sameHemisphere(e.getTransformation(), RigData.transform(m)));
+            show(e, RigData.transform(m), smooth, dur);
             Location pl = e.getLocation();
             if (pl.distanceSquared(at) > 1e-6 || Math.abs(Location.normalizeYaw(pl.getYaw() - at.getYaw())) > 0.01f) e.teleport(at);
         }
