@@ -120,7 +120,7 @@ async function dialogs() {
   for (const withShift of [false, true]) {
     const d = await command('/hilfe heiraten');
     if (!d) { check(false, '/hilfe heiraten öffnet sich nicht'); break; }
-    const name = title() + regions(d).length;
+    const topics = regions(d).length;
     if (escAction(d)) console.log('ESC-TEST Info /hilfe heiraten hat doch einen Knopf unten');
     const n = shows;
     await sleep(700);
@@ -129,8 +129,10 @@ async function dialogs() {
     await sleep(120);
     await bot.look(bot.entity.yaw + 1, 0, true);
     await sleep(1200);
-    check(withShift ? !dialog : dialog && title() + regions(dialog).length !== name,
-      'hohes Fenster: ' + (withShift ? 'Shift + ESC schließt ganz' : 'ESC und umsehen führt zu „' + title() + '“'));
+    // die Themen-Übersicht hat viel mehr Flächen als eine Themen-Seite
+    const now = dialog ? regions(dialog).length : 0;
+    check(withShift ? !dialog : now > topics + 10,
+      'hohes Fenster: ' + (withShift ? 'Shift + ESC schließt ganz' : 'ESC und umsehen führt zur Übersicht (' + topics + ' → ' + now + ' Flächen)'));
   }
   // Fenster mit Eingabefeldern: ESC darf nie den Hauptknopf auslösen
   for (const cmd of ['/bug', '/friends', '/support', '/feedback', '/hilfe', '/settings', '/casino hilfe']) {
@@ -147,7 +149,7 @@ async function dialogs() {
 
 async function menus() {
   const winTitle = () => bot.currentWindow ? plain(nbtText(bot.currentWindow.title)) : '-';
-  await command('/admin truhe');
+  await command('/kadmin truhe');
   if (!bot.currentWindow) { check(false, 'Admin-Panel öffnet sich nicht'); return; }
   const top = winTitle();
   const enter = async () => {
@@ -168,7 +170,7 @@ async function menus() {
   close(true);
   await sleep(1200);
   check(!bot.currentWindow, 'Truhen-Menü: Shift + ESC schließt ganz');
-  await command('/admin truhe');
+  await command('/kadmin truhe');
   close(false);
   await sleep(900);
   check(!bot.currentWindow, 'Truhen-Menü: ESC auf der ersten Seite schließt');

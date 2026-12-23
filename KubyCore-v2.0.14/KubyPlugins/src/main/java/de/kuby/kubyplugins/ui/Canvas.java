@@ -1136,40 +1136,43 @@ public final class Canvas {
     /** Macht ein Rechteck zu einem Link (Minecraft fragt vor dem Öffnen im Browser nach). */
     /** Ausdrücklich: dieses Fenster hat einen eigenen Zurück-Knopf (UiDialog setzt dann keinen darunter). */
     private boolean backMarked;
+    private Consumer<Player> backStep;
 
     public Canvas markBack() {
         backMarked = true;
         return this;
     }
 
-    /**
-     * Hat das Fenster einen Zurück-Knopf? Ausdrücklich (markBack) oder eine Klick-Fläche, deren Hover mit „Zurück“,
-     * „Back“, „‹“, „Zum Menü“ oder „Hauptmenü“ beginnt. Sonst bekommt es von UiDialog einen Zurück-Knopf unten.
-     */
-    /** Klick des eigenen Zurück-Knopfs (erste Fläche mit Zurück-Hover), null = keiner gefunden. */
+    /** Wie markBack, mit der Aktion für ESC (wenn der Hover des Zurück-Knopfs nicht mit „Zurück“ beginnt). */
+    public Canvas markBack(Consumer<Player> step) {
+        backStep = step;
+        return markBack();
+    }
+
+    /** Klick des eigenen Zurück-Knopfs (markBack oder erste Fläche mit Zurück-Hover), null = keiner gefunden. */
     public Consumer<Player> backClick() {
-        for (Region r : regions) {
-            if (r.onClick() == null || r.hover() == null) continue;
-            String t = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(r.hover())
-                    .trim().toLowerCase(java.util.Locale.ROOT);
-            if (t.startsWith("zurück") || t.startsWith("back") || t.startsWith("‹") || t.startsWith("zum menü")
-                    || t.startsWith("hauptmenü") || t.startsWith("zur übersicht") || t.startsWith("to the menu")
-                    || t.startsWith("main menu") || t.startsWith("einen schritt zurück")) return r.onClick();
-        }
+        if (backStep != null) return backStep;
+        for (Region r : regions) if (isBack(r)) return r.onClick();
         return null;
     }
 
+    /** Hat das Fenster einen Zurück-Knopf? Sonst bekommt es von UiDialog einen unten. */
     public boolean hasBack() {
-        if (backMarked) return true;
-        for (Region r : regions) {
-            if (r.onClick() == null || r.hover() == null) continue;
-            String t = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(r.hover())
-                    .trim().toLowerCase(java.util.Locale.ROOT);
-            if (t.startsWith("zurück") || t.startsWith("back") || t.startsWith("‹") || t.startsWith("zum menü")
-                    || t.startsWith("hauptmenü") || t.startsWith("zur übersicht") || t.startsWith("to the menu")
-                    || t.startsWith("main menu") || t.startsWith("einen schritt zurück")) return true;
-        }
-        return false;
+        return backMarked || backClick() != null;
+    }
+
+    /** Ganze Wörter: „Zurücksetzen“, „Zurückziehen“ oder „Backpack“ sind kein Zurück-Knopf, „Zurück: <Name>“ blättert nur. */
+    private static final java.util.regex.Pattern BACK = java.util.regex.Pattern.compile(
+            "^(‹|(einen schritt zurück|zurück|back|zum menü|hauptmenü|zur übersicht|to the menu|main menu)(?![\\p{L}:])).*",
+            java.util.regex.Pattern.DOTALL);
+
+    public static boolean isBackText(String hover) {
+        return BACK.matcher(hover.trim().toLowerCase(java.util.Locale.ROOT)).matches();
+    }
+
+    private static boolean isBack(Region r) {
+        return r.onClick() != null && r.hover() != null && isBackText(
+                net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(r.hover()));
     }
 
     public Canvas actionUrl(int x, int y, int w, int h, String url, Component hover) {

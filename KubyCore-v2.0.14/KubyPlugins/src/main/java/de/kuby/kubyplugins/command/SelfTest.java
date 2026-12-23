@@ -457,6 +457,12 @@ final class SelfTest {
             plugin.getLogger().info("SELFTEST Bug-Datenbank: " + bt.get(0) + ", im Betrieb: " + plugin.bugBounty().storeKind());
             for (String t : bt.subList(1, bt.size())) fails.add("Bug-Datenbank: " + t);
         }
+        for (String t : List.of("Zurück", "Zurück zum Shop", "‹ Zurück", "Back to the shop", "Main menu", "Hauptmenü")) {
+            if (!de.kuby.kubyplugins.ui.Canvas.isBackText(t)) fails.add("ESC: „" + t + "“ gilt nicht als Zurück-Knopf");
+        }
+        for (String t : List.of("Zurücksetzen", "Zurückziehen", "Zurücknehmen", "Zurück: Jobs", "Back: Jobs", "Backpack", "Vorige Seite")) {
+            if (de.kuby.kubyplugins.ui.Canvas.isBackText(t)) fails.add("ESC: „" + t + "“ gilt als Zurück-Knopf");
+        }
         for (String t : de.kuby.kubyplugins.util.ChestSort.selfTest()) fails.add("Kisten sortieren: " + t);
         if (I18n.size() < 4000) fails.add("Sprache: nur " + I18n.size() + " englische Vorlagen");
         String[][] probes = {

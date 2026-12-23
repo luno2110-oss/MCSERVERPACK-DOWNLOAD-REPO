@@ -6,6 +6,9 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
 - 23.12.2026 – **Was der Client meldet, im Client-Code nachsehen, nicht raten:** Shift + ESC schien unmöglich, weil Fenster
   keine Tasten melden. Im Client 1.21.11 steht aber, dass er nach dem Schließen alle Tasten neu einliest. So geht es ohne Mod.
+- 23.12.2026 – ESC löst den Zurück-Knopf eines Fensters aus, und den erkennt `Canvas` am Hover-Text. Dabei zählte „Zurück:
+  Jobs“ (Blättern) mit, beinahe auch „Zurücksetzen“ und „Zurückziehen“. Knöpfe an Texten zu erkennen braucht ganze Wörter; hat
+  ein Zurück-Knopf einen anderen Hover, `markBack(aktion)` setzen.
 - 23.12.2026 – Bei `DialogType.notice` ist der einzige Knopf auch die ESC-Taste: „Anfrage senden“ wurde mit ESC abgeschickt.
 - 21.12.2026 – Absturz (StackOverflow) durch Quests: `data()` zahlte beim Tages-/Wochenwechsel Reste aus, `pay()` rief wieder `data()` auf, bevor der neue Tag gesetzt war. Regel: Zustands-Marker (Tag/Woche) **vor** Nebenwirkungen setzen, die denselben Zustand wieder lesen.
 - 19.12.2026 – Autoclicker-Erkennung **mit dem 20-Hz-Raster simulieren**, sonst täuscht der Test: die alte Regel

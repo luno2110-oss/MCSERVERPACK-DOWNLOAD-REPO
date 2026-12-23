@@ -466,6 +466,7 @@ public final class SurvivalHelp {
         c.box(0, 0, W, 51, style);
         c.backHelp(8, 17);
         c.action(8, 17, 22, 22, a.overview(), "Alle Themen der Hilfe");
+        c.markBack(a.overview());
         c.smallIcon(43, 18, page.icon());
         c.text(74, 15, page.title(), t.title, true);
         c.text(74, 28, Canvas.fit(page.subtitle(), false, W - 86), GRAY, false);
