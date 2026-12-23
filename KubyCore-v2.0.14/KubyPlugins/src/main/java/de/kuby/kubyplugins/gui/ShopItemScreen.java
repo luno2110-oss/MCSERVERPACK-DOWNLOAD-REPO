@@ -194,6 +194,7 @@ public final class ShopItemScreen {
     public static String purchase(KubyPlugins plugin, Player p, String sec, ShopService.Item it) {
         UUID id = p.getUniqueId();
         boolean wk = ShopService.WEEKEND.equals(sec), dl = ShopService.DAILY.equals(sec);
+        if (!plugin.shop().openFor(p)) return ShopService.CLOSED;   // Fenster noch aus einem anderen Modus offen
         if (!plugin.shop().buyable(it)) return "Dieses Item kann man im Shop nicht kaufen.";
         if (!wk && !dl && !plugin.investments().isActive(it.id())) return plugin.investments().reactivate(id, it);
         long price = wk || dl ? it.price() : plugin.investments().priceOf(it);

@@ -47,7 +47,17 @@ public final class TotenkisteListener implements Listener {
             Msg.send(p, "<red>Diese Totenkiste ist vollständig gesichert.");
             return;
         }
-        p.openInventory(plugin.totenkisten().open(b));
+        // Jeder bekommt ein eigenes Fenster: zwei gleichzeitig hätten jeder eine Kopie der Items (doppelt). Der Besitzer
+        // geht vor, alle anderen warten.
+        if (inUse(b, p)) {
+            if (!p.getUniqueId().equals(b.owner)) {
+                Sfx.play(plugin, p, Sfx.Kind.ERROR);
+                Msg.send(p, "<red>In diese Totenkiste schaut gerade jemand anderes.");
+                return;
+            }
+            closeViewers(b);
+        }
+        p.openInventory(plugin.totenkisten().open(b, p));
     }
 
     // HIGHEST + ignoreCancelled: erst nach Grundstücks- und Spawnschutz (Bug-Suche 14.12.2026: auf fremden Grundstücken
@@ -101,6 +111,15 @@ public final class TotenkisteListener implements Listener {
             dropBox(b, bl);
             return false;
         });
+    }
+
+    /** Schaut gerade ein anderer als except in die Kiste? */
+    private boolean inUse(Box b, Player except) {
+        for (Player o : org.bukkit.Bukkit.getOnlinePlayers()) {
+            if (o != except && o.getOpenInventory().getTopInventory().getHolder(false) instanceof TotenkisteService.Holder h
+                    && h.key.equals(b.key())) return true;
+        }
+        return false;
     }
 
     /**
@@ -171,10 +190,10 @@ public final class TotenkisteListener implements Listener {
     }
 
     private void controls(Player p, Box b, int slot, InventoryClickEvent e, Inventory top) {
-        if (slot == 47) {
+        if (slot == TotenkisteService.LEVEL_SLOT) {
             int target = e.isRightClick() ? b.level - 1 : b.level + 1;
             feedback(p, plugin.totenkisten().setLevel(p, b, target));
-        } else if (slot == 49) {
+        } else if (slot == TotenkisteService.BUY_SLOT) {
             feedback(p, plugin.totenkisten().buySlot(p, b));
         } else {
             return;

@@ -347,6 +347,21 @@ public final class ShopService {
     private final Set<Material> blocked = new HashSet<>();
     private final Set<String> blockedTools = new HashSet<>();
 
+    public static final String CLOSED = "Den Server-Shop gibt es in Survival nicht. Verkaufen geht mit /sell, kaufen im /markt.";
+
+    /**
+     * Gibt es den Server-Shop im Modus dieses Spielers (config modus-befehle.shop)? In Survival nicht (Luca 24.12.2026);
+     * gilt auch für Admins, sonst sähe es für sie so aus, als wäre er noch da. Verkaufen mit /sell bleibt überall.
+     */
+    public boolean openFor(org.bukkit.entity.Player p) {
+        return openIn(plugin.modes().modeOf(p.getUniqueId()));
+    }
+
+    public boolean openIn(String mode) {
+        List<String> modes = plugin.getConfig().getStringList("modus-befehle.shop");
+        return modes.isEmpty() || modes.contains(mode);
+    }
+
     /**
      * Darf dieses Angebot gekauft werden? Nein für Materialien aus {@code shop.nicht-kaufbar} (Erze und Erz-Produkte,
      * Köpfe, Leuchtfeuer, verzauberte Bücher, End-Sachen; * als Platzhalter) und für Werkzeug-Arten aus

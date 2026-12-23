@@ -20,7 +20,7 @@ stehen.
 ## Befehle nach Bereich (Auswahl)
 - **Allgemein**: /menu, /hilfe, /guide, /befehle, /changelog, /regeln, /report, /settings, /bossbar, /einfuehrung,
   /spawn, /rtp, /modus, /hub, /smp, /survival, /tpa, /tpahere, /msg, /r, /inbox, /discord, /verify, /support.
-- **Wirtschaft**: /balance, /pay, /baltop, /shop, /sell, /worth, /sellmulti, /markt, /orders, /abholbox, /abholen,
+- **Wirtschaft**: /balance, /pay, /baltop, /shop (nicht in Survival), /sell, /worth, /sellmulti, /markt, /orders, /abholbox, /abholen,
   /trade, /investments, /juwelen, /juwelenshop, /xpshop, /keys, /coinflip, /dailypot, /daily.
 - **Sozial**: /team, /tc, /friend(s), /stats, /ranking, /erfolge, /tags, /cosmetics, /playtime, /vote, /quizvote, /meta.
 - **Casino**: /casino, /roulette, /poker, /cashout, /music, /gluecksrad, /techno.

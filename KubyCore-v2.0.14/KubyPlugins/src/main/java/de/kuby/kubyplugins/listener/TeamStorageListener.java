@@ -23,6 +23,15 @@ public final class TeamStorageListener implements Listener {
         this.plugin = plugin;
     }
 
+    /** Das Fenster gehört allen Mitgliedern zusammen, der Rahmen aus dem Pack kommt darum je Spieler über den Titel. */
+    @EventHandler(ignoreCancelled = true)
+    public void onOpen(org.bukkit.event.inventory.InventoryOpenEvent e) {
+        if (!(e.getInventory().getHolder(false) instanceof TeamService.StorageHolder)) return;
+        if (e.getPlayer() instanceof Player p && plugin.uiPack().javaPack(p)) {
+            e.titleOverride(de.kuby.kubyplugins.ui.ChestBg.window("teamlager", de.kuby.kubyplugins.util.I18n.english(p)));
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGH)
     public void onClick(InventoryClickEvent e) {
         if (!(e.getView().getTopInventory().getHolder(false) instanceof TeamService.StorageHolder h)) return;

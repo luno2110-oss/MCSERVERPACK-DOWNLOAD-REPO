@@ -186,7 +186,7 @@ public final class KubyPlugins extends JavaPlugin {
         // vorgemerktes Backup einspielen, bevor irgendein Dienst Daten lädt (/kp backup zurueck)
         de.kuby.kubyplugins.service.BackupService.applyPending(this);
         saveDefaultConfig();
-        if (renameTrophyCommand(getConfig())) saveConfig();
+        if (renameTrophyCommand(getConfig()) | closeSurvivalShop(getConfig())) saveConfig();
         Msg.setPrefix(getConfig().getString("prefix", ""));
 
         economy = new EconomyService(this);
@@ -702,6 +702,13 @@ public final class KubyPlugins extends JavaPlugin {
         }
         int n = de.kuby.kubyplugins.util.I18n.load(in, getLogger());
         getLogger().info("Sprache: " + n + " englische Vorlagen geladen");
+    }
+
+    /** Kein Server-Shop in Survival (Luca 24.12.2026): fehlt der Eintrag in einer alten config.yml, dort nachtragen. */
+    static boolean closeSurvivalShop(org.bukkit.configuration.file.FileConfiguration c) {
+        if (!c.isSet("modus-befehle") || c.isSet("modus-befehle.shop")) return false;
+        c.set("modus-befehle.shop", List.of("hub", "smp", "skyblock"));
+        return true;
     }
 
     /** /trophaeen heißt seit 23.12.2026 /rank (Luca): Modus-Sperre und Guide-Texte in alten config.yml mitziehen. */

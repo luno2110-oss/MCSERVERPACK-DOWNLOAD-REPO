@@ -89,6 +89,7 @@ public final class GuideScreen {
             if (p == null || out.size() >= MAX_PAGES) continue;
             String name = en && p.isString("name-en") ? p.getString("name-en") : p.getString("name", id);
             List<String> lines = en && p.isList("lines-en") ? p.getStringList("lines-en") : p.getStringList("lines");
+            if (mode != null && !plugin.shop().openIn(mode)) lines = lines.stream().filter(l -> !l.startsWith("> /shop ")).toList();
             out.add(new Page(id, name, p.getString("icon", "nav00"), lines));
         }
         return out;

@@ -66,6 +66,8 @@ import build_chest_bg  # noqa: E402
 build_chest_bg.build(OUT)
 import build_chest2  # noqa: E402  Markt, Orders, Abholbox, Anbieten, Verkaufen im Look der UI 2.0
 build_chest2.build(OUT)
+import build_chest3  # noqa: E402  Enderchest, Team-Lager, Totenkiste, Läden, Köpfe, Rucksack
+build_chest3.build(OUT)
 # Event-Items (Candy Corn)
 # Event-Presets: Kopf-Bilder, Reiter-Symbole, Währungen und Sammel-Items zeichnen (tools/assets/events), dann die Items
 import build_event_art  # noqa: E402

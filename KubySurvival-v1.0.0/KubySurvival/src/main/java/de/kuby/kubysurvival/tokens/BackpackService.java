@@ -115,7 +115,8 @@ public final class BackpackService implements Listener {
             h = open.get(id);
             if (h == null) {
                 h = new Holder(id);
-                h.inv = Bukkit.createInventory(h, r * 9, Msg.parse("<dark_green>Rucksack"));
+                h.inv = Bukkit.createInventory(h, r * 9, de.kuby.kubyplugins.ui.ChestBg.windowOr(core.uiPack().javaPack(p),
+                        "rucksack" + r, p, "<dark_green>Rucksack"));
                 ItemStack[] content = stored.get(id);
                 if (content != null) {
                     for (int i = 0; i < content.length && i < h.inv.getSize(); i++) h.inv.setItem(i, content[i]);

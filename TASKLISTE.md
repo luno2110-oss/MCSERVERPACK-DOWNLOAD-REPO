@@ -474,6 +474,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [x] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
   Reitern Mein Rang, Belohnungen und Rangliste, Lichtschimmer über dem Wappen, `/ranking` öffnet die Rangliste. Zweig
   `ui2-pvp`, pixelgleich zu allen 113 Vorlagen; von Luca freigegeben, seit 23.12. in `main`
+- [~] **Sechs weitere Truhen** (24.12., Luca: „Alle sechs“, Vorschau mit „Ja, einbauen“ freigegeben): Enderchest, Totenkiste,
+  Team-Lager, Rucksack, Kistenladen (Kunde und Besitzer), Köpfe. Dabei behoben: zwei Zuschauer konnten in der Totenkiste
+  Items verdoppeln. Zweig `ui2-truhen`, wartet auf Lucas Test
+- [~] **Kein Server-Shop in Survival** (24.12., Luca: „Server-Shop, /sell bleibt“): `/shop`, Kachel, Hilfe und Guide-Zeile
+  sind dort weg, `/sell`, Markt, Kistenläden und Börse bleiben (`modus-befehle.shop`). Zweig `ui2-truhen`
 - [~] **Neue Truhen: Markt, Orders, Abholbox, Anbieten, Verkaufen** (23.12., Luca: „wir nehmen A ohne Item Preise“, Entwurf
   freigegeben mit „Ja, einbauen“): Titelschild und Symbol-Leiste, Suche, Sortierung, Seiten, nur eigene Einträge, neue Order per
   Knopf. Zweig `ui2-truhen`, wartet auf Lucas Test

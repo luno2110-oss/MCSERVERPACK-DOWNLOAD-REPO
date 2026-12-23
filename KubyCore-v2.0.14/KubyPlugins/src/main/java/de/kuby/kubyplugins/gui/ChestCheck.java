@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** Selbsttest der neuen Truhen (Markt, Orders, Abholbox, Anbieten, Verkaufen): Seiten, Suche, Sortierung, Titel, Plätze. */
+/** Selbsttest der neuen Truhen (Markt, Orders, Abholbox, Anbieten, Verkaufen): Seiten, Suche, Sortierung, Titel, Plätze; dazu der Shop je Modus. */
 public final class ChestCheck {
 
     private ChestCheck() {
@@ -75,6 +75,12 @@ public final class ChestCheck {
         for (String w : ChestBg.WINDOWS) {
             ChestBg.window(w, false);
             ChestBg.window(w, true);
+        }
+        is(fails, "Shop in Survival", plugin.shop().openIn("survival"), false);
+        is(fails, "Shop in SMP", plugin.shop().openIn("smp"), true);
+        is(fails, "Shop in Skyblock", plugin.shop().openIn("skyblock"), true);
+        for (GuideScreen.Page g : new GuideScreen(plugin).pages(false, "survival")) {
+            if (g.lines().stream().anyMatch(x -> x.startsWith("> /shop "))) fails.add("Truhen: Guide in Survival nennt /shop (" + g.id() + ")");
         }
         for (boolean pack : new boolean[]{false, true}) {
             ItemStack b = Items.blocked(pack), ja = Items.button(pack, "ja", Material.LIME_CONCRETE, "<green>Weiter", List.of("<gray>x"));

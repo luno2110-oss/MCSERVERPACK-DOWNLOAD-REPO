@@ -7,9 +7,12 @@ import de.kuby.kubysurvival.KubySurvival;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.LongConsumer;
 
 /** Kistenladen aus Besitzersicht: Ware, Menge, Preise, Kasse, schließen. */
@@ -22,21 +25,37 @@ public final class ShopManageMenu extends GuiMenu {
     private final ChestShopService.Shop shop;
 
     public ShopManageMenu(KubySurvival addon, ChestShopService.Shop shop) {
-        super(addon.core(), Msg.parse("<dark_blue>Dein Laden"), 5);
+        super(addon.core(), Msg.parse("<dark_blue>Dein Laden"), 6);
         this.addon = addon;
         this.shop = shop;
     }
 
     @Override
-    protected String chestTheme() {
-        return "storage";
+    protected String window() {
+        return "dein_laden";
+    }
+
+    /** Knopf in der Mitte einer farbigen Fläche: mit Pack zählt die ganze Fläche (3 x 3 Plätze ab first) als Knopf. */
+    static void panel(Setter set, boolean pack, int first, ItemStack button, Consumer<InventoryClickEvent> action) {
+        if (pack) {
+            ItemStack rest = button.clone();
+            ItemMeta meta = rest.getItemMeta();
+            meta.setItemModel(new org.bukkit.NamespacedKey("kuby", "truhe/leer"));
+            rest.setItemMeta(meta);
+            for (int i = 0; i < 9; i++) if (i != 4) set.set(first + i / 3 * 9 + i % 3, rest, action);
+        }
+        set.set(first + 10, button, action);
+    }
+
+    interface Setter {
+        void set(int slot, ItemStack item, Consumer<InventoryClickEvent> action);
     }
 
     @Override
     protected void build(Player p) {
         ChestShopService cs = addon.chestShops();
         if (shop.item == null) {
-            set(4, Items.make(Material.BARRIER, "<red>Noch keine Ware", List.of(
+            set(4, Items.button(styled(), "hilfe", Material.BARRIER, "<red>Noch keine Ware", List.of(
                     "<gray>Nimm das Item in die Hand,", "<gray>das du verkaufen willst,", "<gray>und klick hier.")), e -> setItem(p));
         } else {
             ItemStack show = shop.item.clone();
@@ -49,10 +68,11 @@ public final class ShopManageMenu extends GuiMenu {
         for (int i = 0; i < AMOUNTS.length; i++) {
             int a = AMOUNTS[i];
             boolean on = shop.amount == a;
-            ItemStack it = Items.make(on ? Material.LIME_STAINED_GLASS_PANE : Material.WHITE_STAINED_GLASS_PANE,
+            ItemStack it = Items.button(styled(), on ? "menge_an" : "menge",
+                    on ? Material.LIME_STAINED_GLASS_PANE : Material.WHITE_STAINED_GLASS_PANE,
                     (on ? "<green>" : "<white>") + a + " Stück pro Handel", List.of(on ? "<green>Gewählt" : "<yellow>Klick"));
             it.setAmount(a);
-            set(10 + i + (i >= 3 ? 1 : 0), it, e -> {
+            set(19 + i + (i >= 3 ? 1 : 0), it, e -> {
                 shop.amount = a;
                 cs.save();
                 cs.updateSign(shop);
@@ -60,10 +80,10 @@ public final class ShopManageMenu extends GuiMenu {
             });
         }
 
-        set(29, Items.make(Material.EMERALD, "<green>Verkaufspreis: " + price(shop.buyPrice), List.of(
+        panel(this::set, styled(), 27, Items.button(styled(), "preis_gruen", Material.EMERALD, "<green>Verkaufspreis: " + price(shop.buyPrice), List.of(
                 "<gray>Das zahlen Kunden, wenn sie", "<gray>bei dir <white>kaufen<gray>.", "", "<yellow>Klick: Preis ändern (0 = aus)")),
                 e -> ask(p, "Verkaufspreis in Coins für " + shop.amount + " Stück?", v -> shop.buyPrice = v));
-        set(31, Items.make(Material.GOLD_INGOT, "<gold>Kasse: " + Msg.coins(shop.cash) + " Coins", List.of(
+        panel(this::set, styled(), 30, Items.button(styled(), "kasse", Material.GOLD_INGOT, "<gold>Kasse: " + Msg.coins(shop.cash) + " Coins", List.of(
                 "<gray>Hier landet das Geld deiner Kunden.", "<gray>Fürs Ankaufen muss genug drin sein.", "",
                 "<yellow>Linksklick: alles abheben", "<yellow>Rechtsklick: einzahlen")), e -> {
             if (e.getClick() == ClickType.RIGHT || e.getClick() == ClickType.SHIFT_RIGHT) {
@@ -79,16 +99,16 @@ public final class ShopManageMenu extends GuiMenu {
                 open(p);
             }
         });
-        set(33, Items.make(Material.REDSTONE, "<red>Ankaufspreis: " + price(shop.sellPrice), List.of(
+        panel(this::set, styled(), 33, Items.button(styled(), "preis_rot", Material.REDSTONE, "<red>Ankaufspreis: " + price(shop.sellPrice), List.of(
                 "<gray>Das zahlst du (aus der Kasse),", "<gray>wenn Kunden dir etwas <white>verkaufen<gray>.", "",
                 "<yellow>Klick: Preis ändern (0 = aus)")),
                 e -> ask(p, "Ankaufspreis in Coins für " + shop.amount + " Stück?", v -> shop.sellPrice = v));
 
-        set(36, Items.make(Material.CHEST, "<white>Lager öffnen", List.of("<gray>Die Kiste hinter dem Schild", "", "<yellow>Klick")), e -> {
+        set(1, Items.button(styled(), "lager", Material.CHEST, "<white>Lager öffnen", List.of("<gray>Die Kiste hinter dem Schild", "", "<yellow>Klick")), e -> {
             var inv = cs.inventory(shop);
             if (inv != null) p.openInventory(inv);
         });
-        set(44, Items.make(Material.BARRIER, "<red>Laden schließen", List.of(
+        set(7, Items.button(styled(), "zu", Material.BARRIER, "<red>Laden schließen", List.of(
                 "<gray>Die Kasse geht auf dein Konto,", "<gray>Kiste und Schild bleiben stehen.", "", "<red>Shift + Klick")), e -> {
             if (!e.isShiftClick()) return;
             long cash = shop.cash;

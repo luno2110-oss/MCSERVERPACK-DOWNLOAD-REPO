@@ -280,6 +280,53 @@ async function chests() {
   await click(45);
   check(size() === 54, 'Abholbox: „Alles abholen“ lässt das Fenster offen');
   await shut();
+
+  // ---------- Lager: Enderchest und Team-Lager behalten ihren Inhalt, Knöpfe und gesperrte Plätze lassen sich nicht nehmen ----------
+  bot.chat('/minecraft:clear');
+  await sleep(300);
+  bot.chat('/minecraft:give @s diamond 40');
+  await sleep(700);
+  const storage = async (cmd, name, slots, locked) => {
+    await command(cmd);
+    check([...slots, locked].every(at), name + ': Truhe mit ' + size() + ' Fächern und Leiste');
+    if (!size()) return;
+    await click(find('diamond'), 0, 1);
+    check(at(0) === 'diamondx40', name + ': Items liegen drin (' + at(0) + ')');
+    for (const n of [slots[0], locked]) await click(n, 0, 1, 300);
+    check(at(slots[0]) && at(locked) && bot.inventory.items().length === 0, name + ': Knopf und gesperrter Platz bleiben liegen');
+    await shut();
+    await command(cmd);
+    check(at(0) === 'diamondx40', name + ': nach dem Schließen noch da (' + at(0) + ')');
+    await click(0, 0, 1);
+    await shut();
+    check(count('diamond') === 40, name + ': wieder herausgenommen (' + count('diamond') + ' von 40)');
+  };
+  await storage('/enderchest', 'Enderchest', [45, 46, 53], 44);
+  bot.chat('/team create EscTeam');
+  await sleep(1200);
+  await storage('/team lager', 'Team-Lager', [27, 35], 26);
+
+  await command('/heads');
+  check(size() === 54 && [0, 9, 45, 46, 53].every(at), 'Köpfe: Truhe mit ' + size() + ' Fächern und Leiste');
+  await shut();
+
+  // ---------- Server-Shop: überall außer in Survival, /sell geht auch dort ----------
+  check(!!await command('/shop'), 'Shop öffnet sich außerhalb von Survival');
+  esc(true);
+  await sleep(700);
+  bot.chat('/survival');
+  await sleep(5000);
+  bot.chat('/einfuehrung ueberspringen');
+  await sleep(1500);
+  esc(true);
+  await sleep(700);
+  await command('/shop');
+  check(!dialog && !bot.currentWindow, 'Survival: /shop bleibt zu' + (dialog ? ' (offen: ' + title() + ')' : ''));
+  esc(true);
+  await sleep(500);
+  await command('/sell');
+  check(size() === 45, 'Survival: /sell öffnet die Truhe (' + size() + ' Fächer)');
+  await shut();
   check(!bot.currentWindow, 'Truhen: am Ende alles zu');
   bot.chat('/minecraft:clear');
 }
@@ -332,4 +379,4 @@ bot.once('spawn', async () => {
 });
 bot.on('kicked', (r) => { check(false, 'Kick: ' + JSON.stringify(r).slice(0, 300)); process.exit(1); });
 bot.on('error', (e) => console.log('ESC-TEST Info Verbindung: ' + e));
-setTimeout(() => { check(false, 'nach 210 s nicht fertig'); process.exit(1); }, 210000);
+setTimeout(() => { check(false, 'nach 290 s nicht fertig'); process.exit(1); }, 290000);

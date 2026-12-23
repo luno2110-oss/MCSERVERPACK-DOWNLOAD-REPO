@@ -1311,6 +1311,8 @@ modus-befehle:
   ranking: [smp]
   spawner: [smp]
   spawners: [smp]
+  # Server-Shop überall außer in Survival (gilt auch für Admins; /sell geht weiter überall)
+  shop: [hub, smp, skyblock]
   # Skyblock
   skypass: [skyblock]
   # Survival

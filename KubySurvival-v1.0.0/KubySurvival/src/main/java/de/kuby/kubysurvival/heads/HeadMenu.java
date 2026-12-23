@@ -63,8 +63,8 @@ final class HeadMenu extends GuiMenu {
     }
 
     @Override
-    protected String chestTheme() {
-        return "heads";
+    protected String window() {
+        return "koepfe";
     }
 
     @Override
@@ -107,21 +107,21 @@ final class HeadMenu extends GuiMenu {
             });
         }
         if (list.isEmpty()) {
-            set(22, Items.make(Material.BARRIER, "<gray>Nichts gefunden", List.of("<gray>Tipp: /heads <Spielername>")), null);
+            set(22, Items.button(styled(), "hilfe", Material.BARRIER, "<gray>Nichts gefunden", List.of("<gray>Tipp: /heads <Spielername>")), null);
         }
         if (pg > 0) {
-            set(45, Items.make(Material.ARROW, "<white>Vorherige Seite", List.of("<gray>Seite " + pg + " von " + pages)),
+            set(48, Items.button(styled(), "links", Material.ARROW, "<white>Vorherige Seite", List.of("<gray>Seite " + pg + " von " + pages)),
                     e -> new HeadMenu(heads, plugin, cat, term, pg - 1).open(p));
         }
         if (pg < pages - 1) {
-            set(53, Items.make(Material.ARROW, "<white>Nächste Seite", List.of("<gray>Seite " + (pg + 2) + " von " + pages)),
+            set(50, Items.button(styled(), "rechts", Material.ARROW, "<white>Nächste Seite", List.of("<gray>Seite " + (pg + 2) + " von " + pages)),
                     e -> new HeadMenu(heads, plugin, cat, term, pg + 1).open(p));
         }
-        set(47, Items.make(Material.NAME_TAG, "<yellow>Suchen", List.of("<gray>Kopf nach Namen suchen,",
+        set(45, Items.button(styled(), "suche", Material.NAME_TAG, "<yellow>Suchen", List.of("<gray>Kopf nach Namen suchen,",
                 "<gray>auch jeden Spielernamen", "", "<yellow>Klick: Suchbegriff eingeben")), e -> askTerm(p));
-        set(49, Items.make(Material.GOLD_NUGGET, "<gold>Dein Geld: <white>" + Msg.coins(plugin.economy().balance(p.getUniqueId())) + " Coins",
+        set(46, Items.button(styled(), "kasse", Material.GOLD_NUGGET, "<gold>Dein Geld: <white>" + Msg.coins(plugin.economy().balance(p.getUniqueId())) + " Coins",
                 List.of("<gray>Jeder Kopf kostet <gold>" + price + " Coins")), null);
-        set(51, Items.make(Material.OAK_DOOR, "<gray>Schließen", List.of()), e -> p.closeInventory());
+        set(53, Items.button(styled(), "nein", Material.OAK_DOOR, "<gray>Schließen", List.of()), e -> p.closeInventory());
     }
 
     private void askTerm(Player p) {

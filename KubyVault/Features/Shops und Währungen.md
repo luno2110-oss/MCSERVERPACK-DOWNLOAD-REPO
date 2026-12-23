@@ -15,7 +15,9 @@ Juwelen-Maßstab Luca: **1.000 Juwelen = 10 €**.
 
 ## Shops
 - **Server-Shop** `/shop` (Smaragd-Startseite, Kategorien Blöcke, Essen, Redstone, Deko, Wochenende, Daily Shop;
-  Item-Karten 4×2), `/sell`, `/worth`, `/sellmulti` (Verkaufs-Multiplikator), Skyblock eigener Shop.
+  Item-Karten 4×2), `/sell`, `/worth`, `/sellmulti` (Verkaufs-Multiplikator), Skyblock eigener Shop. **Nicht in Survival**
+  (Luca 24.12.2026): `modus-befehle.shop: [hub, smp, skyblock]`, gilt auch für Admins (`ShopService.openFor`); `/sell`, Markt,
+  Kistenläden und Börse bleiben. Zurückholen: `survival` in die Liste schreiben.
 - **Juwelenshop** `/juwelenshop [raenge|farmpass|crates|pakete|moebel|pets|tokens]`, `gift <Spieler>`; Dialog in SMP
   und Survival, Skyblock eigener (`jewelshop.skyblock`). Kauf in 2 Klicks (8 s). Editor `/kp shop editor survival|smp`.
   Siehe [[Juwelenshop-Dialog]].

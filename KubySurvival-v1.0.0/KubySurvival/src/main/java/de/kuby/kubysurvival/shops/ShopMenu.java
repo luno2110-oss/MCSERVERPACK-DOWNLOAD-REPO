@@ -27,8 +27,13 @@ public final class ShopMenu extends GuiMenu {
     }
 
     @Override
-    protected String chestTheme() {
-        return "market";
+    protected String window() {
+        return "laden";
+    }
+
+    /** Knopf in der Mitte einer farbigen Fläche: mit Pack zählt die ganze Fläche (3 x 3 Plätze ab first) als Knopf. */
+    private void panel(int first, ItemStack button, java.util.function.Consumer<org.bukkit.event.inventory.InventoryClickEvent> action) {
+        ShopManageMenu.panel(this::set, styled(), first, button, action);
     }
 
     @Override
@@ -53,9 +58,12 @@ public final class ShopMenu extends GuiMenu {
         // nicht zum neuen Preis gehandelt (früher: Preis kurz vor dem Klick hochsetzen = Kunde zahlt mehr als angezeigt)
         final ChestShopService.Terms terms = ChestShopService.Terms.of(shop);
 
-        if (shop.buyPrice > 0) {
+        if (shop.buyPrice <= 0) {
+            if (styled()) panel(0, Items.button(true, "kaufen_grau", Material.GRAY_CONCRETE, "<gray>Kaufen", List.of(
+                    "<gray>Dieser Laden verkauft gerade nichts")), null);
+        } else {
             boolean ok = stock >= shop.amount;
-            set(11, Items.make(ok ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE, "<green>Kaufen", List.of(
+            panel(0, Items.button(styled(), ok ? "kaufen" : "kaufen_grau", ok ? Material.LIME_CONCRETE : Material.GRAY_CONCRETE, "<green>Kaufen", List.of(
                     "<white>" + shop.amount + "x " + ChestShopService.name(shop.item),
                     "<gray>für <gold>" + Msg.coins(shop.buyPrice) + " Coins", "",
                     ok ? "<yellow>Klick zum Kaufen" : "<red>Ausverkauft")), e -> {
@@ -65,9 +73,12 @@ public final class ShopMenu extends GuiMenu {
                 open(p);
             });
         }
-        if (shop.sellPrice > 0) {
+        if (shop.sellPrice <= 0) {
+            if (styled()) panel(6, Items.button(true, "verkaufen_grau", Material.GRAY_CONCRETE, "<gray>Verkaufen", List.of(
+                    "<gray>Dieser Laden kauft gerade nichts an")), null);
+        } else {
             boolean ok = shop.cash >= shop.sellPrice;
-            set(15, Items.make(ok ? Material.RED_CONCRETE : Material.GRAY_CONCRETE, "<red>Verkaufen", List.of(
+            panel(6, Items.button(styled(), ok ? "verkaufen" : "verkaufen_grau", ok ? Material.RED_CONCRETE : Material.GRAY_CONCRETE, "<red>Verkaufen", List.of(
                     "<white>" + shop.amount + "x " + ChestShopService.name(shop.item),
                     "<gray>für <gold>" + Msg.coins(shop.sellPrice) + " Coins", "",
                     ok ? "<yellow>Klick zum Verkaufen" : "<red>Ladenkasse leer")), e -> {

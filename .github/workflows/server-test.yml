@@ -84,7 +84,7 @@ jobs:
           sleep 10
           # Menü-Tasten: ESC, Shift + ESC und Kisten sortieren mit einem echten Netzwerk-Spieler
           echo "op EscTest" >&3
-          (cd ../tools/loadtest && timeout 230 node esc_test.js) > esc.log 2>&1 || true
+          (cd ../tools/loadtest && timeout 310 node esc_test.js) > esc.log 2>&1 || true
           echo "stop" >&3
           for i in $(seq 1 60); do kill -0 $PID 2>/dev/null || break; sleep 1; done
           kill $PID 2>/dev/null || true

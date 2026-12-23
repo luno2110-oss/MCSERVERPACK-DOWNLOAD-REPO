@@ -7034,3 +7034,31 @@ Das Angebot ist abgelaufen, die Items hast du zurückbekommen.	The offer expired
 $ <green>im Markt angeboten.	$ <green>offered on the market.
 Du hast schon {} Angebote. Zieh eins zurück, bevor du ein neues einstellst.	You already have {} offers. Withdraw one before adding a new one.
 Nicht angeboten, die Items hast du zurückbekommen.	Not offered, you got the items back.
+# Neue Truhen, zweiter Teil: Enderchest, Team-Lager, Totenkiste, Laden, Köpfe; kein Shop in Survival (24.12.2026)
+<gray>Gesperrter Platz	<gray>Locked slot
+Gesperrter Platz	Locked slot
+<dark_gray>Erweitern: Knopf unten rechts	<dark_gray>Expand: button at the bottom right
+<dark_gray>Nächste Reihe: <yellow>{}$	<dark_gray>Next row: <yellow>{}$
+<gray>Reihen: <white>{} von 6	<gray>Rows: <white>{} of 6
+<gray>Seite: <white>{} von 2	<gray>Page: <white>{} of 2
+<gray>Zur ersten Seite	<gray>To the first page
+<gray>Zur zweiten Seite	<gray>To the second page
+<gray>Seite 2 gesperrt	<gray>Page 2 locked
+<dark_gray>Ab der 4. Reihe	<dark_gray>From the 4th row
+<gold>Voll ausgebaut	<gold>Fully expanded
+<gray>Zwei Seiten mit je 3 Reihen	<gray>Two pages with 3 rows each
+<green>Lager erweitern: +1 Reihe	<green>Expand storage: +1 row
+<gray>Kosten: <yellow>{}$ <gray>aus der Teamkasse	<gray>Cost: <yellow>{}$ <gray>from the team bank
+<gray>In der Kasse: <white>{}$	<gray>In the bank: <white>{}$
+<aqua>Die 4. Reihe öffnet Seite 2	<aqua>The 4th row opens page 2
+<gray>Danach {} von 6 Reihen	<gray>Then {} of 6 rows
+<yellow>Klick (nur Chef und Offiziere)	<yellow>Click (leader and officers only)
+<gray>Seite 2 gibt es ab der 4. Reihe. Erweitern: der Knopf unten rechts.	<gray>Page 2 opens with the 4th row. Expand: the button at the bottom right.
+<red>In diese Totenkiste schaut gerade jemand anderes.	<red>Someone else is looking into this death chest right now.
+<red>Den Server-Shop gibt es in Survival nicht. Verkaufen geht mit /sell, kaufen im /markt.	<red>There is no server shop in Survival. Sell with /sell, buy on the /markt.
+Den Server-Shop gibt es in Survival nicht. Verkaufen geht mit /sell, kaufen im /markt.	There is no server shop in Survival. Sell with /sell, buy on the /markt.
+<gray>Dieser Laden verkauft gerade nichts	<gray>This shop sells nothing right now
+<gray>Dieser Laden kauft gerade nichts an	<gray>This shop buys nothing right now
+<gold>Dein Geld: <white>{}	<gold>Your money: <white>{}
+<gray>Enderchest-Ansicht geschlossen: der Besitzer hat sie geöffnet oder den Modus gewechselt.	<gray>Ender chest view closed: the owner opened it or switched modes.
+Die Totenkiste kannst du nur in der Hauptwelt deines Spielmodus aufstellen.	You can only place the death chest in the main world of your game mode.

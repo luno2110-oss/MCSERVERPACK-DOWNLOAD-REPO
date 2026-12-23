@@ -45,6 +45,11 @@ public final class TradeScreens {
     // =================================================================================================================
 
     public void shop(Player p) {
+        if (!plugin.shop().openFor(p)) {
+            de.kuby.kubyplugins.util.Sfx.play(plugin, p, de.kuby.kubyplugins.util.Sfx.Kind.ERROR);
+            Msg.send(p, "<red>" + ShopService.CLOSED);
+            return;
+        }
         var hook = plugin.shopHook(p);
         if (hook != null) {
             hook.open(p);

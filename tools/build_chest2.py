@@ -185,8 +185,9 @@ def build(out):
         json.dump(data, f, ensure_ascii=True, separators=(",", ":"))
     symbole = {name: chest2_icons.icon(name) for name in chest2_icons.ICONS}
     symbole["rechts"] = symbole["links"].transpose(Image.FLIP_LEFT_RIGHT)
-    for name in ("ja", "verkaufen", "holen"):       # noch nicht möglich: grau
+    for name in ("ja", "verkaufen", "holen", "links", "stufe", "kaufen"):   # noch nicht möglich: grau
         symbole[name + "_grau"] = chest2_icons.icon(name, True)
+    symbole["rechts_grau"] = symbole["links_grau"].transpose(Image.FLIP_LEFT_RIGHT)
     symbole["leer"] = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     for teil in ("textures/item", "models/item", "items"):
         os.makedirs(os.path.join(out, "assets/kuby", teil, "truhe"), exist_ok=True)

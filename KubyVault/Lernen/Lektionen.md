@@ -221,3 +221,7 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   Verkaufen und Anbieten), brauchen `I18n.as(spieler, …)`, sonst sehen englische Spieler deutschen Text.
 - 23.12.2026 – **Englische Texte mit echten Sätzen prüfen:** `i18n_extract.py` meldet nur fehlende Vorlagen. Ob ein Satz halb
   übersetzt herauskommt, zeigt erst `I18n.tr` mit dem fertigen Text.
+- 24.12.2026 – **Fenster mit gespeichertem Inhalt nie doppelt öffnen:** Hat jeder Zuschauer eine eigene Kopie, verdoppeln sich
+  Items (Totenkiste). Entweder ein gemeinsames Inventar (Team-Lager) oder nur ein Zuschauer.
+- 24.12.2026 – **Vor einer Antwort nachsehen, was ein Befehl je Modus tut:** `/sell` öffnet in Survival die Truhe „Verkaufen“,
+  keinen Shop. Einen eigenen Shop (`ShopHook`) meldet nur Skyblock an.

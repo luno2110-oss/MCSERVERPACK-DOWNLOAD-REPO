@@ -2,6 +2,7 @@ package de.kuby.kubyplugins.service;
 
 import de.kuby.kubyplugins.KubyPlugins;
 import de.kuby.kubyplugins.util.Locs;
+import de.kuby.kubyplugins.util.Items;
 import de.kuby.kubyplugins.util.Msg;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -72,6 +73,9 @@ public final class TeamService {
     public static final class StorageHolder implements InventoryHolder {
         public final Team team;
         public final int page;
+        /** Symbole aus dem Pack; Zuschauer, dessen Sprache gilt, wenn alle Englisch spielen (sonst null = Deutsch). */
+        boolean pack;
+        Player english;
 
         StorageHolder(Team team, int page) {
             this.team = team;
@@ -475,6 +479,10 @@ public final class TeamService {
         if (t.pages[pg] == null) {
             t.pages[pg] = Bukkit.createInventory(new StorageHolder(t, pg), PAGE_SIZE,
                     Msg.parse("<dark_gray>Team-Lager " + t.name + (storageRows(t) > 3 ? " · Seite " + (pg + 1) + "/2" : "")));
+            restyle(t.pages[pg], p);
+            renderPage(t, pg);
+        } else if (restyle(t.pages[pg], p)) {
+            syncStorage(t);   // erst den Stand der Zuschauer übernehmen, dann neu füllen
             renderPage(t, pg);
         }
         p.openInventory(t.pages[pg]);
@@ -486,10 +494,35 @@ public final class TeamService {
         return slot >= 0 && slot < PAGE_SLOTS && page * PAGE_SLOTS + slot < storageRows(t) * 9;
     }
 
-    /** Seite neu füllen: Lagerplätze, gesperrte Plätze, Knopfreihe. */
+    public static final int INFO_SLOT = 27, PREV_SLOT = 30, NEXT_SLOT = 32, EXPAND_SLOT = 35;
+
+    /**
+     * Seite neu füllen: Lagerplätze, gesperrte Plätze, Knopfreihe. Alle Mitglieder teilen sich ein Fenster, darum gibt es
+     * die Symbole aus dem Pack nur, wenn alle Zuschauer das Pack haben, und Englisch nur, wenn alle Englisch spielen.
+     */
     private void renderPage(Team t, int pg) {
         Inventory inv = t.pages[pg];
         if (inv == null) return;
+        StorageHolder h = (StorageHolder) inv.getHolder(false);
+        de.kuby.kubyplugins.util.I18n.as(h.english, () -> renderPage(t, pg, inv, h.pack));
+    }
+
+    /** Aussehen an die Zuschauer anpassen (joining: kommt gerade dazu, oder null). true = hat sich geändert. */
+    private boolean restyle(Inventory inv, Player joining) {
+        StorageHolder h = (StorageHolder) inv.getHolder(false);
+        List<Player> all = new ArrayList<>();
+        for (var v : inv.getViewers()) if (v instanceof Player q) all.add(q);
+        if (joining != null) all.add(joining);
+        if (all.isEmpty()) return false;
+        boolean pack = all.stream().allMatch(plugin.uiPack()::javaPack);
+        Player english = all.stream().allMatch(de.kuby.kubyplugins.util.I18n::english) ? all.get(0) : null;
+        boolean changed = pack != h.pack || (english == null) != (h.english == null);
+        h.pack = pack;
+        h.english = english;
+        return changed;
+    }
+
+    private void renderPage(Team t, int pg, Inventory inv, boolean pack) {
         int rows = storageRows(t);
         long cost = expandCost(t);
         for (int i = 0; i < PAGE_SLOTS; i++) {
@@ -498,29 +531,30 @@ public final class TeamService {
                 ItemStack cur = inv.getItem(i);
                 if (cur == null || isLockItem(cur)) inv.setItem(i, t.storage[idx]);
             } else {
-                inv.setItem(i, de.kuby.kubyplugins.util.Items.make(Material.GRAY_STAINED_GLASS_PANE, "<gray>Gesperrter Platz",
-                        cost < 0 ? List.of() : List.of("<dark_gray>Erweitern: unten der Amboss", "<dark_gray>Nächste Reihe: <yellow>" + Msg.coins(cost) + "$")));
+                inv.setItem(i, Items.button(pack, "schloss", Material.GRAY_STAINED_GLASS_PANE, "<gray>Gesperrter Platz",
+                        cost < 0 ? List.of() : List.of("<dark_gray>Erweitern: Knopf unten rechts", "<dark_gray>Nächste Reihe: <yellow>" + Msg.coins(cost) + "$")));
             }
         }
-        ItemStack bar = de.kuby.kubyplugins.util.Items.make(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
-        for (int i = PAGE_SLOTS; i < PAGE_SIZE; i++) inv.setItem(i, bar);
-        if (pg == 1) inv.setItem(27, de.kuby.kubyplugins.util.Items.make(Material.ARROW, "<yellow>‹ Seite 1", List.of("<gray>Zur ersten Seite")));
-        inv.setItem(30, de.kuby.kubyplugins.util.Items.make(Material.CHEST, "<gold>Team-Lager " + t.name, List.of(
+        for (int i = PAGE_SLOTS; i < PAGE_SIZE; i++) inv.setItem(i, Items.blocked(pack));
+        inv.setItem(INFO_SLOT, Items.button(pack, "info", Material.CHEST, "<gold>Team-Lager " + t.name, List.of(
                 "<gray>Reihen: <white>" + rows + " von 6", "<gray>Seite: <white>" + (pg + 1) + (rows > 3 ? " von 2" : ""),
                 "<gray>Teamkasse: <yellow>" + Msg.coins(t.bank) + "$")));
-        inv.setItem(32, cost < 0
-                ? de.kuby.kubyplugins.util.Items.make(Material.NETHER_STAR, "<gold>Voll ausgebaut", List.of("<gray>Zwei Seiten mit je 3 Reihen"))
-                : de.kuby.kubyplugins.util.Items.make(Material.ANVIL, "<green>Lager erweitern: +1 Reihe", List.of(
+        if (pg == 1) inv.setItem(PREV_SLOT, Items.button(pack, "links", Material.ARROW, "<yellow>‹ Seite 1", List.of("<gray>Zur ersten Seite")));
+        if (pg == 0) inv.setItem(NEXT_SLOT, rows > 3
+                ? Items.button(pack, "rechts", Material.ARROW, "<yellow>Seite 2 ›", List.of("<gray>Zur zweiten Seite"))
+                : Items.button(pack, "rechts_grau", Material.GRAY_DYE, "<gray>Seite 2 gesperrt", List.of("<dark_gray>Ab der 4. Reihe")));
+        inv.setItem(EXPAND_SLOT, cost < 0
+                ? Items.button(pack, "stern", Material.NETHER_STAR, "<gold>Voll ausgebaut", List.of("<gray>Zwei Seiten mit je 3 Reihen"))
+                : Items.button(pack, "ausbauen", Material.ANVIL, "<green>Lager erweitern: +1 Reihe", List.of(
                 "<gray>Kosten: <yellow>" + Msg.coins(cost) + "$ <gray>aus der Teamkasse", "<gray>In der Kasse: <white>" + Msg.coins(t.bank) + "$",
-                rows == 3 ? "<aqua>Die 4. Reihe öffnet Seite 2" : "<gray>Danach " + (rows + 1) + " von 6 Reihen", "", "<yellow>Klick (nur Teamchef)")));
-        if (pg == 0) inv.setItem(35, rows > 3
-                ? de.kuby.kubyplugins.util.Items.make(Material.ARROW, "<yellow>Seite 2 ›", List.of("<gray>Zur zweiten Seite"))
-                : de.kuby.kubyplugins.util.Items.make(Material.GRAY_DYE, "<gray>Seite 2 gesperrt", List.of("<dark_gray>Ab der 4. Reihe")));
+                rows == 3 ? "<aqua>Die 4. Reihe öffnet Seite 2" : "<gray>Danach " + (rows + 1) + " von 6 Reihen", "", "<yellow>Klick (nur Chef und Offiziere)")));
     }
 
     private static boolean isLockItem(ItemStack it) {
-        return it != null && (it.getType() == Material.GRAY_STAINED_GLASS_PANE || it.getType() == Material.BLACK_STAINED_GLASS_PANE)
-                && it.hasItemMeta() && it.getItemMeta().hasDisplayName();
+        if (it == null || !it.hasItemMeta()) return false;
+        var meta = it.getItemMeta();
+        if (it.getType() == Material.PAPER) return meta.hasItemModel() && meta.getItemModel().toString().equals("kuby:truhe/schloss");
+        return (it.getType() == Material.GRAY_STAINED_GLASS_PANE || it.getType() == Material.BLACK_STAINED_GLASS_PANE) && meta.hasDisplayName();
     }
 
     /** Lager-Inhalt aus den offenen Seiten übernehmen (nur freie Plätze; Knöpfe und Sperren nicht). */
@@ -544,28 +578,32 @@ public final class TeamService {
             synchronized (TeamService.this) {
                 for (int pg = 0; pg < PAGES; pg++) {
                     Inventory inv = t.pages[pg];
-                    if (inv != null && inv.getViewers().isEmpty()) {
+                    if (inv == null) continue;
+                    if (inv.getViewers().isEmpty()) {
                         syncStorage(t);
                         t.pages[pg] = null;
+                    } else if (restyle(inv, null)) {
+                        syncStorage(t);
+                        renderPage(t, pg);
                     }
                 }
             }
         });
     }
 
-    /** Klick auf einen Knopf der Knopfreihe (Slot 27 bis 35). */
+    /** Klick auf einen Knopf der Knopfreihe. */
     public void storageButton(Player p, Team t, int page, int slot) {
         switch (slot) {
-            case 27 -> {
+            case PREV_SLOT -> {
                 if (page == 1) flip(p, t, 0);
             }
-            case 35 -> {
+            case NEXT_SLOT -> {
                 if (page == 0) {
                     if (storageRows(t) > 3) flip(p, t, 1);
-                    else Msg.send(p, "<gray>Seite 2 gibt es ab der 4. Reihe. Erweitern: der Amboss unten.");
+                    else Msg.send(p, "<gray>Seite 2 gibt es ab der 4. Reihe. Erweitern: der Knopf unten rechts.");
                 }
             }
-            case 32 -> {
+            case EXPAND_SLOT -> {
                 String err = expandStorage(p);
                 if (err != null) {
                     Msg.send(p, "<red>" + err);

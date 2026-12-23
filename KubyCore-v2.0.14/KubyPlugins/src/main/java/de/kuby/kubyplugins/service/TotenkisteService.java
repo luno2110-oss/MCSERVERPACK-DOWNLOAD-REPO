@@ -1,6 +1,8 @@
 package de.kuby.kubyplugins.service;
 
 import de.kuby.kubyplugins.KubyPlugins;
+import de.kuby.kubyplugins.ui.ChestBg;
+import de.kuby.kubyplugins.util.I18n;
 import de.kuby.kubyplugins.util.Items;
 import de.kuby.kubyplugins.util.Msg;
 import org.bukkit.Bukkit;
@@ -35,6 +37,7 @@ public final class TotenkisteService {
 
     public static final int MAX_SLOTS = 41;
     private static final int GUI_STORAGE = 45;
+    public static final int INFO_SLOT = 45, LEVEL_SLOT = 46, BUY_SLOT = 53;
 
     public static final class Box {
         public final UUID owner;
@@ -61,10 +64,15 @@ public final class TotenkisteService {
 
     public static final class Holder implements InventoryHolder {
         public final String key;
+        /** Wer hineinschaut (Sprache) und ob er Fenster und Symbole aus dem Pack sieht. */
+        final Player viewer;
+        final boolean pack;
         Inventory inv;
 
-        public Holder(String key) {
+        Holder(String key, Player viewer, boolean pack) {
             this.key = key;
+            this.viewer = viewer;
+            this.pack = pack;
         }
 
         @Override
@@ -214,35 +222,41 @@ public final class TotenkisteService {
         return true;
     }
 
-    public synchronized Inventory open(Box b) {
-        Holder h = new Holder(b.key());
-        h.inv = Bukkit.createInventory(h, 54, Msg.parse("<dark_gray>Totenkiste"));
-        render(b, h.inv);
+    public synchronized Inventory open(Box b, Player p) {
+        Holder h = new Holder(b.key(), p, plugin.uiPack().javaPack(p));
+        h.inv = Bukkit.createInventory(h, 54, ChestBg.windowOr(h.pack, "totenkiste", p, "<dark_gray>Totenkiste"));
+        I18n.as(p, () -> render(b, h.inv));
         return h.inv;
     }
 
     private void render(Box b, Inventory inv) {
+        boolean pack = ((Holder) inv.getHolder()).pack;
         for (int i = 0; i < GUI_STORAGE; i++) {
             if (i >= MAX_SLOTS) {
-                inv.setItem(i, filler());
+                inv.setItem(i, Items.blocked(pack));
             } else if (i < b.unlocked) {
                 inv.setItem(i, b.items[i]);
             } else {
-                inv.setItem(i, lockedItem(b, i));
+                inv.setItem(i, lockedItem(b, i, pack));
             }
         }
-        for (int i = GUI_STORAGE; i < 54; i++) inv.setItem(i, filler());
+        for (int i = GUI_STORAGE; i < 54; i++) inv.setItem(i, Items.blocked(pack));
         setControls(b, inv);
     }
 
     /** Nach Kauf oder Stufenwechsel: freie Plätze übernehmen, Sperren aktualisieren. */
     public synchronized void refresh(Box b, Inventory inv) {
+        I18n.as(((Holder) inv.getHolder()).viewer, () -> update(b, inv));
+    }
+
+    private void update(Box b, Inventory inv) {
+        boolean pack = ((Holder) inv.getHolder()).pack;
         for (int i = 0; i < MAX_SLOTS; i++) {
             ItemStack cur = inv.getItem(i);
             if (i < b.unlocked) {
                 if (isDisplay(cur)) inv.setItem(i, null);
             } else {
-                inv.setItem(i, lockedItem(b, i));
+                inv.setItem(i, lockedItem(b, i, pack));
             }
         }
         setControls(b, inv);
@@ -250,38 +264,35 @@ public final class TotenkisteService {
 
     private void setControls(Box b, Inventory inv) {
         String owner = Bukkit.getOfflinePlayer(b.owner).getName();
-        inv.setItem(45, Items.make(Material.BOOK, "<gold>Totenkiste", List.of(
+        boolean pack = ((Holder) inv.getHolder()).pack;
+        inv.setItem(INFO_SLOT, Items.button(pack, "info", Material.BOOK, "<gold>Totenkiste", List.of(
                 "<gray>Besitzer: <white>" + (owner == null ? "?" : owner),
                 "<gray>Plätze: <white>" + b.unlocked + " <dark_gray>/ <white>" + MAX_SLOTS,
                 "<gray>Position: <white>" + b.x + " / " + b.y + " / " + b.z)));
-        inv.setItem(47, Items.make(Material.IRON_BLOCK, "<aqua>Sicherung: Stufe " + b.level + " <gray>/ 3", List.of(
+        inv.setItem(LEVEL_SLOT, Items.button(pack, "schild" + Math.max(1, Math.min(3, b.level)), Material.IRON_BLOCK, "<aqua>Sicherung: Stufe " + b.level + " <gray>/ 3", List.of(
                 "<gray>Stufe 1: jeder darf alles",
                 "<gray>Stufe 2: nur ungeschützte Items entnehmbar, nicht abbaubar",
                 "<gray>Stufe 3: nur Besitzer, nicht abbaubar, nicht sprengbar",
                 "<yellow>Linksklick: Stufe erhöhen <dark_gray>(Juwelen)",
                 "<yellow>Rechtsklick: Stufe senken <dark_gray>(kostenlos)")));
         if (b.unlocked >= MAX_SLOTS) {
-            inv.setItem(49, Items.make(Material.BARRIER, "<green>Alle Plätze frei", List.of()));
+            inv.setItem(BUY_SLOT, Items.button(pack, "stern", Material.BARRIER, "<green>Alle Plätze frei", List.of()));
         } else {
-            inv.setItem(49, Items.make(Material.EXPERIENCE_BOTTLE, "<green>Nächsten Platz freischalten", List.of(
+            inv.setItem(BUY_SLOT, Items.button(pack, "seite_xp", Material.EXPERIENCE_BOTTLE, "<green>Nächsten Platz freischalten", List.of(
                     "<gray>Kosten: <aqua>" + Msg.coins(slotXp()) + " XP",
                     "<yellow>Klick: kaufen")));
         }
     }
 
-    private ItemStack lockedItem(Box b, int slot) {
+    private ItemStack lockedItem(Box b, int slot, boolean pack) {
         if (slot == b.unlocked) {
-            return mark(Items.make(Material.ORANGE_STAINED_GLASS_PANE, "<gold>Platz freischalten", List.of(
+            return mark(Items.button(pack, "schloss_neu", Material.ORANGE_STAINED_GLASS_PANE, "<gold>Platz freischalten", List.of(
                     "<gray>Schaltet Platz <white>#" + (slot + 1) + " <gray>frei",
                     "<gray>Kosten: <aqua>" + Msg.coins(slotXp()) + " XP",
                     "<yellow>Klick: kaufen")));
         }
-        return mark(Items.make(Material.GRAY_STAINED_GLASS_PANE, "<dark_gray>Gesperrt", List.of(
+        return mark(Items.button(pack, "schloss", Material.GRAY_STAINED_GLASS_PANE, "<dark_gray>Gesperrt", List.of(
                 "<gray>Wird nacheinander freigeschaltet")));
-    }
-
-    private ItemStack filler() {
-        return Items.make(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
     }
 
     private ItemStack mark(ItemStack it) {

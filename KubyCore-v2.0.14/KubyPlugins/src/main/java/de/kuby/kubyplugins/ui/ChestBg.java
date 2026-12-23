@@ -17,8 +17,10 @@ public final class ChestBg {
 
     private static final Key FONT = Key.key("kuby", "chest");
 
-    /** Fenster mit Titelschild und Symbol-Leiste, in der Reihenfolge von build_chest2.FENSTER. */
-    public static final List<String> WINDOWS = List.of("markt", "orders", "abholbox", "anbieten", "verkaufen");
+    /** Fenster mit Titelschild und Symbol-Leiste, in der Reihenfolge von build_chest2.FENSTER und build_chest3.FENSTER. */
+    public static final List<String> WINDOWS = List.of("markt", "orders", "abholbox", "anbieten", "verkaufen",
+            "enderchest", "teamlager", "totenkiste", "laden", "dein_laden", "koepfe",
+            "rucksack1", "rucksack2", "rucksack3", "rucksack4", "rucksack5", "rucksack6");
 
     private ChestBg() {
     }
@@ -29,6 +31,14 @@ public final class ChestBg {
         int i = WINDOWS.indexOf(name);
         if (i < 0) throw new IllegalArgumentException("Unbekanntes Fenster: " + name);
         return Component.text("\uF808" + (char) (0xE100 + 2 * i + (english ? 1 : 0)) + "\uF8A9", net.kyori.adventure.text.format.NamedTextColor.WHITE).font(FONT);
+    }
+
+    /** Titel für p: mit Pack das Fenster aus WINDOWS, sonst der einfache Titel (MiniMessage, deutsch) in seiner Sprache. */
+    public static Component windowOr(boolean pack, String name, org.bukkit.entity.Player p, String title) {
+        boolean english = de.kuby.kubyplugins.util.I18n.english(p);
+        if (pack) return window(name, english);
+        Component t = de.kuby.kubyplugins.util.Msg.parse(title);
+        return english ? de.kuby.kubyplugins.util.I18n.tr(t) : t;
     }
 
     /** Titel mit Hintergrund; unbekannte Farbwelt oder Reihen außerhalb 1..6: Titel unverändert. */

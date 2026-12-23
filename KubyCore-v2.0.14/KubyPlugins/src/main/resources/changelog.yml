@@ -13,6 +13,23 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-24a"
+    datum: "24.12.2026"
+    titel: "Neue Truhen und kein Shop in Survival"
+    abschnitte:
+      - name: "Truhen im neuen Design"
+        farbe: tuerkis
+        punkte:
+          - "Enderchest, Totenkiste und Rucksack"
+          - "Team-Lager mit zwei Seiten"
+          - "Kistenläden: Kaufen links, Verkaufen rechts"
+          - "Köpfe mit Suche und Seiten"
+      - name: "Survival"
+        farbe: gruen
+        punkte:
+          - "Den Server-Shop gibt es hier nicht mehr"
+          - "Verkaufen mit /sell geht weiter"
+          - "Kaufen bei Spielern: /markt und Läden"
   - id: "2026-12-23e"
     datum: "23.12.2026"
     titel: "Markt, Orders und Abholbox neu"

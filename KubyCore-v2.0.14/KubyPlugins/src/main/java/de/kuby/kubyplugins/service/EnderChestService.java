@@ -1,6 +1,8 @@
 package de.kuby.kubyplugins.service;
 
 import de.kuby.kubyplugins.KubyPlugins;
+import de.kuby.kubyplugins.ui.ChestBg;
+import de.kuby.kubyplugins.util.I18n;
 import de.kuby.kubyplugins.util.Items;
 import de.kuby.kubyplugins.util.Msg;
 import org.bukkit.Bukkit;
@@ -33,24 +35,23 @@ public final class EnderChestService {
 
     public static final int SIZE = 45;
     public static final int ROWS = 5;
-    public static final int SORT_SLOT = 47;
-    public static final int STAGE_SLOT = 49;
-    public static final int INFO_SLOT = 51;
+    public static final int INFO_SLOT = 45;
+    public static final int SORT_SLOT = 46;
+    public static final int STAGE_SLOT = 53;
     private static final int STEP_SLOTS = 27;
 
     public static final class Holder implements InventoryHolder {
         public final UUID owner;
         /** Admin-Ansicht einer fremden Endertruhe (Items nehmen/legen, keine Käufe, kein Sortieren). */
         public final boolean admin;
+        /** Fenster und Symbole aus dem Pack (sonst Minecraft-Items). */
+        final boolean pack;
         Inventory inv;
 
-        public Holder(UUID owner) {
-            this(owner, false);
-        }
-
-        public Holder(UUID owner, boolean admin) {
+        public Holder(UUID owner, boolean admin, boolean pack) {
             this.owner = owner;
             this.admin = admin;
+            this.pack = pack;
         }
 
         @Override
@@ -144,7 +145,7 @@ public final class EnderChestService {
             t.closeInventory();
         }
         closeAdmin(owner);
-        Holder h = new Holder(owner, true);
+        Holder h = new Holder(owner, true, false);
         h.inv = Bukkit.createInventory(h, 54, Msg.parse("<dark_red>Admin <dark_gray>· Enderchest von " + Msg.escape(name)));
         fill(owner, h.inv);
         return h.inv;
@@ -163,55 +164,57 @@ public final class EnderChestService {
     private void fill(UUID id, Inventory inv) {
         boolean[] u = unlockedOf(id);
         ItemStack[] items = stored.computeIfAbsent(id, k -> new ItemStack[SIZE]);
-        for (int slot = 0; slot < SIZE; slot++) inv.setItem(slot, u[slot] ? items[slot] : lockedItem(id, slot));
-        for (int slot = SIZE; slot < 54; slot++) inv.setItem(slot, filler());
+        boolean pack = ((Holder) inv.getHolder()).pack;
+        for (int slot = 0; slot < SIZE; slot++) inv.setItem(slot, u[slot] ? items[slot] : lockedItem(id, slot, pack));
+        for (int slot = SIZE; slot < 54; slot++) inv.setItem(slot, Items.blocked(pack));
     }
 
     public synchronized Inventory open(Player p) {
         UUID id = p.getUniqueId();
         closeAdmin(id);
-        Holder h = new Holder(id);
-        h.inv = Bukkit.createInventory(h, 54, Msg.parse("<dark_gray>Enderchest"));
-        boolean[] u = unlockedOf(id);
-        ItemStack[] items = stored.computeIfAbsent(id, k -> new ItemStack[SIZE]);
-        for (int slot = 0; slot < SIZE; slot++) {
-            h.inv.setItem(slot, u[slot] ? items[slot] : lockedItem(id, slot));
-        }
-        for (int slot = SIZE; slot < 54; slot++) {
-            h.inv.setItem(slot, filler());
-        }
-        setControls(id, h.inv);
+        Holder h = new Holder(id, false, plugin.uiPack().javaPack(p));
+        h.inv = Bukkit.createInventory(h, 54, ChestBg.windowOr(h.pack, "enderchest", p, "<dark_gray>Enderchest"));
+        I18n.as(p, () -> {
+            fill(id, h.inv);
+            setControls(id, h.inv);
+        });
         return h.inv;
     }
 
     /** Aktualisiert ein offenes Fenster nach einem Kauf oder Sortieren, ohne Inhalte zu verlieren. */
     public synchronized void refresh(UUID id, Inventory inv) {
+        I18n.as(Bukkit.getPlayer(id), () -> update(id, inv));
+    }
+
+    private void update(UUID id, Inventory inv) {
         boolean[] u = unlockedOf(id);
+        boolean pack = ((Holder) inv.getHolder()).pack;
         for (int slot = 0; slot < SIZE; slot++) {
             ItemStack cur = inv.getItem(slot);
             if (u[slot]) {
                 if (isDisplay(cur)) inv.setItem(slot, null);
             } else {
-                inv.setItem(slot, lockedItem(id, slot));
+                inv.setItem(slot, lockedItem(id, slot, pack));
             }
         }
         setControls(id, inv);
     }
 
     private void setControls(UUID id, Inventory inv) {
-        inv.setItem(SORT_SLOT, Items.make(Material.COMPARATOR, "<aqua>Sortieren", List.of(
+        boolean pack = ((Holder) inv.getHolder()).pack;
+        inv.setItem(SORT_SLOT, Items.button(pack, "sortieren", Material.COMPARATOR, "<aqua>Sortieren", List.of(
                 "<gray>Ordnet alle Items und fasst Stapel zusammen")));
-        inv.setItem(STAGE_SLOT, stageItem(id));
+        inv.setItem(STAGE_SLOT, stageItem(id, pack));
         int free = 0;
         for (boolean b : unlockedOf(id)) if (b) free++;
-        inv.setItem(INFO_SLOT, Items.make(Material.BOOK, "<aqua>Enderchest", List.of(
+        inv.setItem(INFO_SLOT, Items.button(pack, "info", Material.BOOK, "<aqua>Enderchest", List.of(
                 "<gray>Freie Plätze: <white>" + free + " <dark_gray>/ <white>" + SIZE,
                 "<gray>Deine XP: <white>" + Msg.coins(xpOf(id)))));
     }
 
-    private ItemStack lockedItem(UUID id, int slot) {
+    private ItemStack lockedItem(UUID id, int slot, boolean pack) {
         if (slot == nextSlot(id)) {
-            return mark(Items.make(Material.ORANGE_STAINED_GLASS_PANE, "<gold>Slot freischalten", List.of(
+            return mark(Items.button(pack, "schloss_neu", Material.ORANGE_STAINED_GLASS_PANE, "<gold>Slot freischalten", List.of(
                     "<gray>Schaltet Slot <white>#" + (slot + 1) + " <gray>frei",
                     "<gray>Immer der nächste Slot der Reihe",
                     "<gray>Kosten: <aqua>" + Msg.coins(slotXp()) + " XP",
@@ -219,27 +222,23 @@ public final class EnderChestService {
         }
         String hint = slot < STEP_SLOTS ? "<gray>Wird nach dem vorherigen Slot freigeschaltet"
                 : "<gray>Wird über die Stufen freigeschaltet";
-        return mark(Items.make(Material.GRAY_STAINED_GLASS_PANE, "<dark_gray>Gesperrt", List.of(hint)));
+        return mark(Items.button(pack, "schloss", Material.GRAY_STAINED_GLASS_PANE, "<dark_gray>Gesperrt", List.of(hint)));
     }
 
-    private ItemStack stageItem(UUID id) {
+    private ItemStack stageItem(UUID id, boolean pack) {
         int rows = rowsDone(id);
         if (rows >= ROWS) {
-            return Items.make(Material.BARRIER, "<green>Maximal ausgebaut", List.of());
+            return Items.button(pack, "stern", Material.BARRIER, "<green>Maximal ausgebaut", List.of());
         }
         if (rows < 3) {
-            return Items.make(Material.GRAY_DYE, "<gray>Stufe gesperrt", List.of(
+            return Items.button(pack, "stufe_grau", Material.GRAY_DYE, "<gray>Stufe gesperrt", List.of(
                     "<gray>Schalte zuerst die ersten 3 Reihen frei"));
         }
         long cost = rows == 3 ? stage2Xp() : stage3Xp();
-        return Items.make(Material.NETHER_STAR, "<gold>Stufe " + (rows == 3 ? 2 : 3) + " freischalten", List.of(
+        return Items.button(pack, "stufe", Material.NETHER_STAR, "<gold>Stufe " + (rows == 3 ? 2 : 3) + " freischalten", List.of(
                 "<gray>Reihe " + (rows + 1) + " mit 9 Plätzen",
                 "<gray>Kosten: <aqua>" + Msg.coins(cost) + " XP",
                 "<yellow>Klick: kaufen"));
-    }
-
-    private ItemStack filler() {
-        return Items.make(Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
     }
 
     private ItemStack mark(ItemStack it) {

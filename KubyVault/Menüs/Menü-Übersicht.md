@@ -14,7 +14,7 @@ Alle Spieler-Menüs mit Befehl, Art und Farbwelt (Stand Taskliste 12.10, Dialog 
 | Regeln | `/regeln [n]` | alle | Dialog 12 Paragraphen | [[Hilfe und Guide]] |
 | Changelog | `/changelog` | alle | Dialog | [[Changelog und Einführung]] |
 | Juwelenshop | `/juwelenshop` | SMP/Survival Dialog, Skyblock Truhe | grün | [[Juwelenshop-Dialog]] |
-| Shop | `/shop` | alle | Startseite Smaragd + Karten | [[Shops und Währungen]] |
+| Shop | `/shop` | alle außer Survival | Startseite Smaragd + Karten | [[Shops und Währungen]] |
 | XP-Shop | `/xpshop` | SMP/Skyblock | Erfahrungs-Grün | [[Shops und Währungen]] |
 | Token-Shop / Jobs | `/tokenshop`, `/job` | Survival | Holz (Werkstatt) | [[Survival]] |
 | Battlepass / Skypass | `/battlepass`, `/skypass` | SMP / Skyblock | Dialog | [[Battlepass und Skypass]] |

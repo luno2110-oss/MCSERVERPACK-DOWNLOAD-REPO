@@ -157,6 +157,7 @@ public final class HelpCommand implements CommandExecutor {
         p.sendMessage(Msg.parse("<gold>Befehle <dark_gray>» <white>" + pg.title() + " <gray>(" + page + "/" + total + ")"));
 
         for (Entry e : pg.entries()) {
+            if (e.command().equals("/shop") && !plugin.shop().openFor(p)) continue;
             if (e.permission() != null && !p.hasPermission(e.permission())) continue;
             Component line = Msg.parse("<yellow>" + Msg.escape(e.command()) + " <dark_gray>— <gray>" + Msg.escape(e.description()))
                     .clickEvent(ClickEvent.suggestCommand(e.command()))
