@@ -7,7 +7,8 @@ Zurück: [[🏠 Start]] · Liste: [[Menü-Übersicht]] · Wunsch: [[Offene Wüns
   Jedes Menü mit **eigener Farbwelt** und Kopf-Grafik; großer Kategorie-Titel (`tools/build_headline.py`).
 - **Normale Menüs (Truhen)**: nur wo man Items hineinlegt/herausnimmt oder echte Items zeigt (Markt, Aufträge,
   Abholbox, Verkaufen, Köpfe-Shop, Kasse, Losbude-Kauf). Mit Pack eigene Hintergründe je Menü (`ChestBg`,
-  `tools/build_chest_bg.py`); Leiste mit Icon-Knöpfen, siehe [[Referenzen#Normale Menüs]].
+  `tools/build_chest_bg.py`); Leiste mit Icon-Knöpfen, siehe [[Referenzen#Normale Menüs]]. Neuer Look mit Titelschild:
+  [[Neue Truhen]].
 - Ohne Pack (oder Bedrock): Truhen-Ersatz bzw. Bedrock-Formular.
 
 ## Regeln (Luca + SELFTEST)

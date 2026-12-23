@@ -215,3 +215,9 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - 23.12.2026 – **Anzeigen nur bei echter Änderung bewegen:** `setInterpolationDelay` geht immer an den Client, auch mit gleichem
   Wert (`force = true`), und startet dort die letzte Bewegung neu. In Dauerschleifen vorher mit `getTransformation()` vergleichen
   (`CrateRigs.same`). Client-Verhalten im Quelltext (Release „client-sources“) nachlesen und nachrechnen, statt zu raten.
+- 23.12.2026 – **Bilder in Truhen-Titeln immer weiß färben:** Der Client nimmt für Fenstertitel ohne Farbe 404040 und färbt damit
+  auch Schrift-Bilder. `ChestBg.window` setzt deshalb Weiß.
+- 23.12.2026 – **Ein Tick später gibt es keinen Sprach-Kontext mehr:** Texte, die über `runTask` neu gebaut werden (Vorschau beim
+  Verkaufen und Anbieten), brauchen `I18n.as(spieler, …)`, sonst sehen englische Spieler deutschen Text.
+- 23.12.2026 – **Englische Texte mit echten Sätzen prüfen:** `i18n_extract.py` meldet nur fehlende Vorlagen. Ob ein Satz halb
+  übersetzt herauskommt, zeigt erst `I18n.tr` mit dem fertigen Text.

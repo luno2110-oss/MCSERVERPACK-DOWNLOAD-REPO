@@ -44,7 +44,7 @@ Verwandt: [[Ränge und Kits]] · [[Kisten]] · [[Battlepass und Skypass]]
   drücken über `trading().demandMaterial` den Kurs und damit den Shop-Preis.
 - **Eine Abholbox:** `AbholboxService` (Inhalt je Modus, Seiten für alle Modi in `abholbox_seiten.yml`). Die alte
   Shop-Abholbox (`ShopStorageService`) leert sich beim ersten Zugriff hinein. `abholbox().give(p, items)` = Inventar
-  zuerst, Rest in die Box, nie auf den Boden. Seiten 2–5 für XP oder Juwelen.
+  zuerst, Rest in die Box, nie auf den Boden. Seiten 2–5 für XP oder Juwelen. Aussehen seit 23.12.2026: [[Neue Truhen]].
 - Bug-Suche 14.12.: Verkaufen höchstens 90 % des billigsten Kaufpreises (`SellService.buyCost`, `payout`), /sell all
   lässt Ausrüstung und Einzelstücke liegen (`SellService.gear`). Tagespot nur Survival-Geld. Börse: Anteile an den
   Modus des Kaufs gebunden (investments.yml `modes`), keine Börse in der Lobby. Juwelenshop hängt bei `keys give` ohne

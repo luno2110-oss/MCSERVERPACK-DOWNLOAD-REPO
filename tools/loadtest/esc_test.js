@@ -250,11 +250,12 @@ async function chests() {
   await command('/sell');
   check(size() === 45, 'Verkaufen: Truhe mit ' + size() + ' Fächern');
   if (size() === 45) {
+    const stack = bot.currentWindow.slots[find('diamond')].count;   // welcher Stapel zuerst liegt, ist egal
     await click(find('diamond'), 0, 1);
     await click(find('wooden_sword'), 0, 1);
-    check(at(0) === 'diamondx64' && !!at(40), 'Verkaufen: Items liegen drin (' + at(0) + ')');
+    check(at(0) === 'diamondx' + stack && !!at(1) && !!at(40), 'Verkaufen: Items liegen drin (' + at(0) + ')');
     await click(40, 0, 0, 1500);
-    check(!bot.currentWindow && count('diamond') === 36, 'Verkaufen: ein Stapel weg, ' + count('diamond') + ' Diamanten übrig');
+    check(!bot.currentWindow && count('diamond') === 100 - stack, 'Verkaufen: Stapel mit ' + stack + ' weg, ' + count('diamond') + ' Diamanten übrig');
   }
 
   await command('/orders');

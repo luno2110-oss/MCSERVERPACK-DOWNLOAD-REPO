@@ -474,6 +474,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [x] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
   Reitern Mein Rang, Belohnungen und Rangliste, Lichtschimmer über dem Wappen, `/ranking` öffnet die Rangliste. Zweig
   `ui2-pvp`, pixelgleich zu allen 113 Vorlagen; von Luca freigegeben, seit 23.12. in `main`
+- [~] **Neue Truhen: Markt, Orders, Abholbox, Anbieten, Verkaufen** (23.12., Luca: „wir nehmen A ohne Item Preise“, Entwurf
+  freigegeben mit „Ja, einbauen“): Titelschild und Symbol-Leiste, Suche, Sortierung, Seiten, nur eigene Einträge, neue Order per
+  Knopf. Zweig `ui2-truhen`, wartet auf Lucas Test
 - [x] **Scoreboard in UI 2.0** (23.12., Archiv „Kuby-Scoreboard-Transparent-Claude“): durchsichtig, alle fünf Modi in zwei
   Fassungen (`/sbstil glas` oder `klar`) auf Zweig `ui2-scoreboard`, pixelgleich zur Vorlage, dazu
   schwarze Kontur um alle Zeichen (Luca); seit 23.12. in `main`. Luca: „nur das klare Scoreboard“, `/sbstil` entfernt

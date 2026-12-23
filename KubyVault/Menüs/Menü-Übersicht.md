@@ -45,7 +45,7 @@ Alle Spieler-Menüs mit Befehl, Art und Farbwelt (Stand Taskliste 12.10, Dialog 
 | Casino-Hilfe, Roulette, Plinko … | `/casino` | Survival | Casino-Rot | [[Casino]] |
 | Bug / Feedback | `/bug`, `/feedback` | alle | Neon violett | [[Beta]] |
 | Kadmin, Team-Bereich | `/kadmin`, `/tb` | Team | Casino-Look | [[Admin]] |
-| Markt, Aufträge, Abholbox, Verkaufen | `/markt`, `/orders`, `/abholbox`, `/sell` | alle | Truhe (Bernstein) | [[Survival]] |
+| Markt, Aufträge, Abholbox, Verkaufen | `/markt`, `/orders`, `/abholbox`, `/sell` | alle | Truhe mit Symbol-Leiste (Blau, Gold) | [[Neue Truhen]] |
 
 | Verkaufs-Bonus | `/sellmulti` | alle | Dialog, Wiese/Moos (`SellMultiScreen`, 14.12.2026) | [[Shops und Währungen]] |
 

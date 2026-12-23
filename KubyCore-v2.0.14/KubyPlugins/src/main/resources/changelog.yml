@@ -13,6 +13,21 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-23e"
+    datum: "23.12.2026"
+    titel: "Markt, Orders und Abholbox neu"
+    abschnitte:
+      - name: "Markt und Orders"
+        farbe: gold
+        punkte:
+          - "Suchen, sortieren und Seiten blättern"
+          - "Knopf nur für deine eigenen Angebote"
+          - "Neue Order: Item einfach auswählen"
+      - name: "Abholbox und Verkaufen"
+        farbe: blau
+        punkte:
+          - "Die Abholbox ist wieder eine echte Truhe"
+          - "Neues Design auch beim Verkaufen"
   - id: "2026-12-23d"
     datum: "23.12.2026"
     titel: "PvP-Menüs neu"

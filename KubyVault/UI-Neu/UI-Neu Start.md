@@ -41,6 +41,8 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
     in `main`).
 13. [[Pilot PvP]]: Duelle, Turnier und Trophäen mit Rangschimmer aus den Archiven „Kuby-PvP-V2“ und „Kuby-Rangschimmer“ (Zweig
     `ui2-pvp`, seit 23.12. in `main`).
+14. [[Neue Truhen]]: Markt, Orders, Abholbox, Anbieten und Verkaufen mit Titelschild und Symbol-Leiste (Zweig `ui2-truhen`, wartet
+    auf Lucas Test).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.
