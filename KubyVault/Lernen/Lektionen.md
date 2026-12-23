@@ -4,6 +4,8 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 23.12.2026 – Das dunkle Feld hinter der Sidebar verschwindet ohne Shader, wenn alle Texte genau −4 px breit sind
+  ([[Pilot Scoreboard]]).
 - 23.12.2026 – **Was der Client meldet, im Client-Code nachsehen, nicht raten:** Shift + ESC schien unmöglich, weil Fenster
   keine Tasten melden. Im Client 1.21.11 steht aber, dass er nach dem Schließen alle Tasten neu einliest. So geht es ohne Mod.
 - 23.12.2026 – ESC löst den Zurück-Knopf eines Fensters aus, und den erkennt `Canvas` am Hover-Text. Dabei zählte „Zurück:

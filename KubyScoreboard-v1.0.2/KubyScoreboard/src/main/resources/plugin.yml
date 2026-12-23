@@ -4,3 +4,8 @@ main: de.kuby.kubyscoreboard.KubyScoreboard
 api-version: '1.21'
 depend: [KubyCore]
 description: Sidebar-Scoreboard für KubyPlugins
+commands:
+  sbstil:
+    description: "Admin: Aussehen des Scoreboards für alle umschalten (glas oder klar)"
+    permission: kuby.admin
+    usage: "/sbstil <glas|klar>"

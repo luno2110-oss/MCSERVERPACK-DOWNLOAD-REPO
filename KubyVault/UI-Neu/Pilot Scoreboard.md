@@ -2,13 +2,19 @@
 Zurück: [[UI-Neu Start]] · Vorgänger: [[Pilot Spawner]] · Feature: [[Scoreboard und Info-Leiste]]
 
 Sechstes Archiv von ChatGPT Astra: `Kuby-Scoreboard-Claude.zip` (23.12.2026). Neues Aussehen für die Sidebar in allen fünf
-Fassungen: SMP, Survival, Skyblock, Hub und Casino. Nur für Java-Spieler mit Pack.
+Fassungen: SMP, Survival, Skyblock, Hub und Casino. Nur für Java-Spieler mit Pack. Am selben Tag ersetzt durch
+`Kuby-Scoreboard-Transparent-Claude.zip`: dieselbe Aufteilung, aber durchsichtig, in zwei Fassungen.
+
+- **Glas** (Standard): durchscheinende dunkelblaue Fläche mit feinen Goldkanten.
+- **Klar**: ohne Fläche, nur Schriftzug, Symbole, Linien und Text. Im Schnee schlecht lesbar.
+- Umschalten für alle: `/sbstil glas` oder `/sbstil klar` (Admin), gespeichert in `scoreboard.hud2-look`.
 
 ## Wo es liegt
 - Zweig `ui2-scoreboard` (baut auf `ui2-spawner` auf), noch nicht in `main` (wartet auf Lucas „passt“).
 - `KubyHud` (Addon KubyScoreboard) schreibt die Zeilen, `HudMetrics` hält Zeichen, Breiten und Kacheln. Werte, Zählen des
   Geldes, Töne und Aktualisierung in `ScoreboardService` sind unverändert.
 - Bilder und Schrift: `tools/assets/hud2/pack/`, ins Pack kopiert von `tools/build_hud2.py` (Schrift `kubyplugins:hud2`).
+  Klar: Kacheln in `tools/assets/hud2/klar/`, Schrift `kubyplugins:hud2_klar`, Buchstaben wie bei Glas.
   Logos als Vorlage für später in `tools/assets/hud2/logos/`, Auftrag in `Archiv-Auftrag.md`.
 - Schalter: `scoreboard.hud2: false` (config von KubyScoreboard) holt das alte Aussehen zurück.
 
@@ -18,13 +24,16 @@ Fassungen: SMP, Survival, Skyblock, Hub und Casino. Nur für Java-Spieler mit Pa
 - `KubyHud.make` ordnet die Zeilen aus `ScoreboardService.lines` **nach ihrer Nummer** zu. Wer dort eine Zeile einfügt,
   umstellt oder entfernt, muss `KubyHud` und das Bild nachziehen. Bei unbekannter Zeilenzahl zeichnet das alte Aussehen.
 
+- **Dunkles Feld von Minecraft ausgeschaltet:** Minecraft malt hinter die Sidebar ein dunkles Rechteck, so breit wie der
+  breiteste Text plus 4 px. Titel und alle Zeilen (auch leere) sind durch Rückwärts-Abstände genau −4 px breit, das Rechteck
+  wird damit 0 px breit. Eine einzige breitere Zeile holt es zurück. Im Client-Code 1.21.11 nachgelesen.
+
 ## Abweichungen von der Vorlage
-- Alles sitzt 1 px weiter rechts und die leere Schlusszeile fehlt. Sonst schaut am rechten und unteren Rand das dunkle Feld
-  heraus, das Minecraft hinter die Sidebar malt.
 - Rang, Team, Job und One-Block stehen in normaler Schreibweise („VIP“, „KubyBande“) statt in Kapitälchen.
 - Die Beschriftungen sind wie bisher nur deutsch, auch für englische Spieler.
 
 ## Stand
-- 23.12.2026: eingebaut. Lokal geprüft: alle fünf Modi und der Langtest ohne abweichenden Pixel, dazu Extremwerte (kein Team,
+- 23.12.2026: eingebaut. Lokal geprüft: alle fünf Modi und der Langtest in beiden Fassungen ohne abweichenden
+  Pixel, dazu Extremwerte (kein Team,
   Milliarden, lange Namen, Keyall aus, Verlust im Casino). SELFTEST 0 Fehler, ESC und Kisten sortieren mit Test-Spieler
   geprüft (siehe [[Menü-System]]). Im Spiel noch nicht geprüft.

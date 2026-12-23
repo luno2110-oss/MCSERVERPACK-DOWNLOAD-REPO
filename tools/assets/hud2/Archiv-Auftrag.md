@@ -1,4 +1,27 @@
-# Kuby Scoreboard · Java 1.21.11
+# Kuby Scoreboard · Glas und Klar
+
+Beide Varianten enthalten SMP, Survival, Skyblock, Hub und Casino. In der Datei `Ansichten/Vergleich.png` steht links Glas und rechts Klar.
+
+- **Glas** hat eine durchscheinende, dunkelblaue Fläche mit feinen Goldkanten. Die Grundfläche lässt etwa 38 bis 44 Prozent der Spielwelt durch.
+- **Klar** zeigt Logos, Icons, Trennlinien und Schrift ohne eigene Hintergrundfläche oder Außenrahmen.
+
+## Update von HUD2
+
+Genau einen der zwei vollständigen Ordner für das bestehende Ressourcenpaket auswählen.
+
+| Variante | Zu übernehmender Ordner |
+|---|---|
+| Glas | `Pack/assets` |
+| Klar | `Klar/assets` |
+
+Den gewählten Ordner mit dem vorhandenen `assets`-Ordner von KubyUI zusammenführen, Pack neu bauen und Hash aktualisieren. Beide Varianten verwenden dieselben Pfade. Du kannst sie zum Vergleich nacheinander in getrennte Testbuilds einspielen. Der Java-Code von HUD2 und die Korrektur der Ziffer 1 bleiben unverändert. Bei einem bereits installierten HUD2 entfällt der Java-Patch. Wenn bisher das Scoreboard ohne die Ziffernkorrektur verwendet wird, auch die mitgelieferten Schriften übernehmen.
+
+Landschaft und Unschärfe sind ausschließlich Teil der lokalen Vorschauen. Im Spiel bleibt die tatsächliche Welt sichtbar. Die Minecraft-eigene Text-Hinterlegung kann abhängig von den Clienteinstellungen zusätzliche dunkle Flächen ergeben. Den Effekt im Client bei GUI 2, 3, 4 und Auto prüfen. Vor hellem Himmel, Laub, dunklem Stein und Schnee testen, ebenso nach Wechseln zwischen den Modi und bei dreistelligen Spielerzahlen.
+
+Die einzelnen PNG-Dateien in `Ansichten/Glas` und `Ansichten/Klar` haben echte Alphakanäle und enthalten Beispielwerte. Die PNGs unter `Logos` sind die sechs freigestellten Schriftzüge. Für die automatisierten Tests `Preview` einmal ohne Argument und einmal mit `klar` ausführen. Beim Export die Alphakanäle erhalten. Die transparenten Randbereiche enthalten einzelne Messpixel mit Alpha 1/255, damit die Breitenberechnung der Kacheln unverändert bleibt.
+
+
+## Erstinstallation
 
 Diese Übergabe ergänzt das vorhandene KubyScoreboard und KubyUI. Grundlage ist die lokale Kopie KubyScoreboard-v1.0.2. Die ZIP enthält einen Quellcode-Patch und zusätzliche Pack-Dateien. Die Integration gehört zuerst auf einen Testzweig mit passendem Ressourcenpaket.
 
@@ -6,7 +29,7 @@ Diese Übergabe ergänzt das vorhandene KubyScoreboard und KubyUI. Grundlage ist
 
 1. Im aktuellen KubyScoreboard-Modul die Methode `lines` mit der Tabelle unten vergleichen. Bei Änderungen an der Zeilenreihenfolge zuerst die Zuordnung in `KubyHud.make` aktualisieren.
 2. Beide Dateien aus `Java` nach `src/main/java/de/kuby/kubyscoreboard/` kopieren. Im Modulverzeichnis `git apply --check --ignore-space-change PFAD/ScoreboardService.patch` und dann denselben Befehl ohne `--check` ausführen. Die zwei Änderungen in `update` wählen den Titel und übernehmen die gemessenen Zeilen. Die neue Schrift darf nach der Breitenberechnung keine alte Kürzungsroutine durchlaufen.
-3. `Pack/assets` ins bestehende KubyUI-Pack übernehmen und den Pack-Build so ergänzen, dass er die neuen Dateien beibehält. Erforderlich sind `assets/kubyplugins/font/hud2.json` und 33 PNGs unter `assets/kubyplugins/textures/hud2/`. Die bisherigen sb-Dateien bleiben für die Rückkehr zum alten Layout erhalten.
+3. Den gewählten assets-Ordner ins bestehende KubyUI-Pack übernehmen und den Pack-Build so ergänzen, dass er die neuen Dateien beibehält. Erforderlich sind `assets/kubyplugins/font/hud2.json` und 33 PNGs unter `assets/kubyplugins/textures/hud2/`. Die bisherigen sb-Dateien bleiben für die Rückkehr zum alten Layout erhalten.
 4. Plugin und Pack zusammen bauen und auf der Testinstanz laden. Das Add-on nutzt den neuen Pfad bei aktiviertem `scoreboard-logo-title` und geladenem Java-Pack. Zur Rückkehr zum bisherigen Design im bestehenden YAML-Abschnitt `scoreboard` den Schlüssel `hud2` auf `false` setzen und das Add-on neu laden. Bedrock und Java ohne Pack behalten ihren bisherigen Pfad.
 5. Die Originaldaten, Berechtigungen und der Geldzähler laufen weiter über den Service. Der Renderer liest die bisherigen Textzeilen vor dem Kürzen. Ein unbekannter Modus oder eine unerwartete Zeilenzahl löst den bisherigen Renderer aus. Bei gleichbleibender Anzahl und geänderter Reihenfolge muss die Zuordnung manuell geprüft werden.
 

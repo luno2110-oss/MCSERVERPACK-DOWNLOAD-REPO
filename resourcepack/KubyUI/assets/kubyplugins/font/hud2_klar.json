@@ -1,0 +1,297 @@
+{
+ "providers": [
+  {
+   "type": "space",
+   "advances": {
+    "\uf801": -1,
+    "\uf811": 1,
+    "\uf802": -2,
+    "\uf812": 2,
+    "\uf803": -4,
+    "\uf813": 4,
+    "\uf804": -8,
+    "\uf814": 8,
+    "\uf805": -16,
+    "\uf815": 16,
+    "\uf806": -32,
+    "\uf816": 32,
+    "\uf807": -64,
+    "\uf817": 64,
+    "\uf808": -128,
+    "\uf818": 128,
+    "\uf809": -256,
+    "\uf819": 256
+   }
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/smp_0.png",
+   "ascent": 34,
+   "height": 60,
+   "chars": [
+    "\ue200"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/smp_1.png",
+   "ascent": 34,
+   "height": 60,
+   "chars": [
+    "\ue201"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/smp_2.png",
+   "ascent": -26,
+   "height": 60,
+   "chars": [
+    "\ue202"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/smp_3.png",
+   "ascent": -26,
+   "height": 60,
+   "chars": [
+    "\ue203"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/smp_4.png",
+   "ascent": -86,
+   "height": 51,
+   "chars": [
+    "\ue204"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/smp_5.png",
+   "ascent": -86,
+   "height": 51,
+   "chars": [
+    "\ue205"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/survival_0.png",
+   "ascent": 34,
+   "height": 60,
+   "chars": [
+    "\ue220"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/survival_1.png",
+   "ascent": 34,
+   "height": 60,
+   "chars": [
+    "\ue221"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/survival_2.png",
+   "ascent": -26,
+   "height": 60,
+   "chars": [
+    "\ue222"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/survival_3.png",
+   "ascent": -26,
+   "height": 60,
+   "chars": [
+    "\ue223"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/survival_4.png",
+   "ascent": -86,
+   "height": 42,
+   "chars": [
+    "\ue224"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/survival_5.png",
+   "ascent": -86,
+   "height": 42,
+   "chars": [
+    "\ue225"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/skyblock_0.png",
+   "ascent": 34,
+   "height": 60,
+   "chars": [
+    "\ue240"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/skyblock_1.png",
+   "ascent": 34,
+   "height": 60,
+   "chars": [
+    "\ue241"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/skyblock_2.png",
+   "ascent": -26,
+   "height": 60,
+   "chars": [
+    "\ue242"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/skyblock_3.png",
+   "ascent": -26,
+   "height": 60,
+   "chars": [
+    "\ue243"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/skyblock_4.png",
+   "ascent": -86,
+   "height": 51,
+   "chars": [
+    "\ue244"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/skyblock_5.png",
+   "ascent": -86,
+   "height": 51,
+   "chars": [
+    "\ue245"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/hub_0.png",
+   "ascent": 34,
+   "height": 60,
+   "chars": [
+    "\ue260"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/hub_1.png",
+   "ascent": 34,
+   "height": 60,
+   "chars": [
+    "\ue261"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/hub_2.png",
+   "ascent": -26,
+   "height": 60,
+   "chars": [
+    "\ue262"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/hub_3.png",
+   "ascent": -26,
+   "height": 60,
+   "chars": [
+    "\ue263"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/hub_4.png",
+   "ascent": -86,
+   "height": 33,
+   "chars": [
+    "\ue264"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/hub_5.png",
+   "ascent": -86,
+   "height": 33,
+   "chars": [
+    "\ue265"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/casino_0.png",
+   "ascent": 34,
+   "height": 60,
+   "chars": [
+    "\ue280"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/casino_1.png",
+   "ascent": 34,
+   "height": 60,
+   "chars": [
+    "\ue281"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/casino_2.png",
+   "ascent": -26,
+   "height": 60,
+   "chars": [
+    "\ue282"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/casino_3.png",
+   "ascent": -26,
+   "height": 60,
+   "chars": [
+    "\ue283"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/casino_4.png",
+   "ascent": -86,
+   "height": 24,
+   "chars": [
+    "\ue284"
+   ]
+  },
+  {
+   "type": "bitmap",
+   "file": "kubyplugins:hud2_klar/casino_5.png",
+   "ascent": -86,
+   "height": 24,
+   "chars": [
+    "\ue285"
+   ]
+  }
+ ]
+}

@@ -9,12 +9,14 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 /**
- * Scoreboard in der UI 2.0 (Archiv „Kuby-Scoreboard-Claude“, ChatGPT 23.12.2026) für Java-Spieler mit Pack. Rahmen, Schriftzug,
- * Felder und Symbole sind ein Bild je Modus und hängen am Titel; dieser Renderer schreibt nur die Beschriftungen und Werte.
+ * Scoreboard in der UI 2.0 (Archiv „Kuby-Scoreboard-Transparent-Claude“, ChatGPT 23.12.2026) für Java-Spieler mit Pack, in zwei
+ * Fassungen: Glas (durchscheinende Fläche) und Klar (ohne Fläche). Schriftzug, Fläche, Linien und Symbole sind ein Bild je Modus
+ * und hängen am Titel; dieser Renderer schreibt nur die Beschriftungen und Werte.
  * Er liest die fertigen Zeilen aus {@link ScoreboardService}, ihre Nummern (ab 1) stehen in {@link #make}.
  * <p>
- * Alles sitzt 1 px weiter rechts als in der Vorlage und die leere Schlusszeile fehlt: so deckt der Rahmen das dunkle Feld ganz
- * ab, das Minecraft hinter Titel und Zeilen malt (es reicht von 2 px links bis 2 px rechts neben den 116 px breiten Titel).
+ * Minecraft malt hinter Titel und Zeilen ein dunkles Feld, so breit wie der breiteste Text plus 4 px. Damit es nicht durchscheint,
+ * ist hier jeder Text genau {@link #NONE} = -4 px breit (Abstände rückwärts): das Feld ist dann 0 px breit. Der Anfang wird um
+ * denselben Betrag nach links geholt ({@link #START}), dadurch steht alles dort, wo es bei 116 px Breite stünde.
  */
 final class KubyHud {
 
@@ -24,19 +26,23 @@ final class KubyHud {
     private record Run(String text, int width) {
     }
 
-    private static final String OPEN = "<shadow:#00000000><font:kubyplugins:hud2>", CLOSE = "</font></shadow>";
+    private static final String OPEN = "<shadow:#00000000><font:kubyplugins:hud2>", OPEN_CLEAR = "<shadow:#00000000><font:kubyplugins:hud2_klar>", CLOSE = "</font></shadow>";
     private static final String WHITE = "F4F7FF", GOLD = "FFD368", GREEN = "83F4AB", BLUE = "80DEFF", PINK = "EBA5FF", RED = "FF8387",
             VIOLET = "BBA2FF", CHIPS = "FF93BB", LABEL = "C6D3E9";
-    /** Titelbreite (= Breite der Sidebar), Versatz gegen die Vorlage, Textanfang neben dem Symbol, Breite bis zum rechten Rand. */
-    private static final int W = 116, SHIFT = 1, TEXT = 14, FIELD = 95;
+    /** Breite jedes Textes für Minecraft (macht das dunkle Feld 0 px breit) und linker Rand der 116 px breiten Sidebar. */
+    private static final int NONE = -4, START = NONE - 116;
+    /** Textanfang neben dem Symbol, Breite bis zum rechten Rand. */
+    private static final int TEXT = 14, FIELD = 95;
     /** Kleinster Abstand zwischen Beschriftung und Wert. */
     private static final int GAP = 4;
     /** Zeichen aus dem Pack (Symbole, Abstände) in den alten Zeilen. */
     private static final Pattern OLD = Pattern.compile("[\\uE000-\\uF8FF]");
     private static final List<String> MODES = List.of("smp", "survival", "skyblock", "hub", "casino");
-    /** Zeilen aus dem Service und Zeilen des Rahmens je Modus (ohne die leere Schlusszeile). */
-    private static final int[] INPUT = {15, 14, 15, 14, 13}, OUTPUT = {14, 13, 14, 12, 11};
-    private static final String[] TITLES = new String[MODES.size()];
+    /** Zeilen aus dem Service und Zeilen des Rahmens je Modus (die letzte ist leer). */
+    private static final int[] INPUT = {15, 14, 15, 14, 13}, OUTPUT = {15, 14, 15, 13, 12};
+    /** Glas, Klar je Modus. */
+    private static final String[][] TITLES = new String[2][MODES.size()];
+    private static final String EMPTY = OPEN + move(NONE) + CLOSE;
     private static final Map<Character, Character> CAPS = new HashMap<>();
 
     static {
@@ -44,16 +50,17 @@ final class KubyHud {
             String t = SmallCaps.of(String.valueOf(c));
             if (t.length() == 1 && t.charAt(0) != c) CAPS.put(t.charAt(0), c);
         }
-        for (int m = 0; m < TITLES.length; m++) {
+        for (int k = 0; k < 2 * MODES.size(); k++) {
+            int m = k % MODES.size(), look = k / MODES.size();
             int[] tiles = HudMetrics.TILES[m];
-            StringBuilder b = new StringBuilder(OPEN + "<white>");
+            StringBuilder b = new StringBuilder((look == 1 ? OPEN_CLEAR : OPEN) + "<white>");
             int pen = 0;
             for (int i = 0; i < tiles.length; i += 2) {
-                int start = (i % 4 == 0 ? -6 : 56) + SHIFT;
+                int start = START + (i % 4 == 0 ? -6 : 56);
                 b.append(move(start - pen)).append((char) tiles[i]);
                 pen = start + tiles[i + 1];
             }
-            TITLES[m] = b.append(move(W - pen)).append(CLOSE).toString();
+            TITLES[look][m] = b.append(move(NONE - pen)).append(CLOSE).toString();
         }
     }
 
@@ -62,12 +69,12 @@ final class KubyHud {
 
     private KubyHud(int count, List<String> source) {
         out = new String[count];
-        Arrays.fill(out, "");
+        Arrays.fill(out, EMPTY);
         raw = source;
     }
 
-    /** null: Modus oder Zeilenzahl unbekannt, dann zeichnet das alte Aussehen ({@link SbUi}). */
-    static Board make(String mode, List<String> source) {
+    /** clear: Fassung Klar statt Glas. null: Modus oder Zeilenzahl unbekannt, dann zeichnet das alte Aussehen ({@link SbUi}). */
+    static Board make(String mode, List<String> source, boolean clear) {
         int m = MODES.indexOf("lobby".equals(mode) ? "hub" : mode);
         if (m < 0 || source.size() != INPUT[m]) return null;
         KubyHud h = new KubyHud(OUTPUT[m], source);
@@ -120,7 +127,7 @@ final class KubyHud {
                 h.row(11, 11, "Im Casino", BLUE);
             }
         }
-        return new Board(TITLES[m], List.of(h.out));
+        return new Board(TITLES[clear ? 1 : 0][m], List.of(h.out));
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -138,18 +145,24 @@ final class KubyHud {
         Run l = run(label, 1);
         if (run(value, 2).width > free - l.width) l = run(label, 2);
         Run v = fit(value, free - l.width);
-        out[dst - 1] = OPEN + move(TEXT + SHIFT) + "<#" + LABEL + ">" + l.text + move(FIELD - l.width - v.width) + "<#" + color + ">" + v.text + CLOSE;
+        put(dst, TEXT, "<#" + LABEL + ">" + l.text + move(FIELD - l.width - v.width) + "<#" + color + ">" + v.text, FIELD);
     }
 
     /** Text neben dem Symbol. */
     private void text(int dst, String s, String color) {
-        out[dst - 1] = OPEN + move(TEXT + SHIFT) + "<#" + color + ">" + fit(s, FIELD).text + CLOSE;
+        Run r = fit(s, FIELD);
+        put(dst, TEXT, "<#" + color + ">" + r.text, r.width);
     }
 
     /** Mittig im Rahmen. */
     private void center(int dst, String s, String color) {
         Run r = fit(s, 106);
-        out[dst - 1] = OPEN + move((111 - r.width) / 2 + SHIFT) + "<#" + color + ">" + r.text + CLOSE;
+        put(dst, (111 - r.width) / 2, "<#" + color + ">" + r.text, r.width);
+    }
+
+    /** Inhalt (width px breit) ab x in der Sidebar, danach zurück auf die Gesamtbreite {@link #NONE}. */
+    private void put(int dst, int x, String content, int width) {
+        out[dst - 1] = OPEN + move(START + x) + content + move(NONE - START - x - width) + CLOSE;
     }
 
     private String full(int src) {

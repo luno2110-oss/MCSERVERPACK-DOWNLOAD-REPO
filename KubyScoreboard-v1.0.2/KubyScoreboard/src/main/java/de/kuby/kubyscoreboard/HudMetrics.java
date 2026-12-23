@@ -1,6 +1,6 @@
 package de.kuby.kubyscoreboard;
 
-/** Maße der Schrift kubyplugins:hud2 (Archiv „Kuby-Scoreboard-Claude“): gehören zu den Bildern in tools/assets/hud2/pack. */
+/** Maße der Schrift kubyplugins:hud2 (Archive „Kuby-Scoreboard-Claude“ und „…-Transparent-Claude“): gehören zu den Bildern in tools/assets/hud2/pack. */
 final class HudMetrics {
 
     /** Zeichenvorrat; Schrift f, Zeichen j liegt auf U+E400 + 128 * f + j. */
