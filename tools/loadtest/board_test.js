@@ -29,12 +29,15 @@ function join(username, locale) {
   });
   bot.on('kicked', (r) => { check(false, username + ' Kick: ' + JSON.stringify(r).slice(0, 300)); process.exit(1); });
   bot.on('error', (e) => console.log('TAFEL-TEST Info ' + username + ' Verbindung: ' + e));
-  return new Promise((r) => bot.once('spawn', () => r(bot)));
+  // mineflayer meldet sonst immer en_US
+  return new Promise((r) => bot.once('spawn', () => { bot.setSettings({ locale }); r(bot); }));
 }
 
 const near = (bot, name) => Object.values(bot.entities).filter((e) => e.name === name
   && e.position.distanceTo(new Vec3(...STAND)) < 14);
 const shown = (bot) => near(bot, 'text_display').map((e) => bot.texts.get(e.id) || '');
+/** Texte des Abschnitts „Dein Platz“. */
+const own = (bot) => shown(bot).filter((t) => /DEIN PLATZ|YOUR PLACE/.test(t));
 const sees = (bot, re) => shown(bot).some((t) => re.test(t));
 /** Bis zu ms warten, bis die Bedingung stimmt. */
 async function until(f, ms = 4000) {
@@ -66,8 +69,11 @@ async function goTo(bot, x, y, z) {
   console.log('TAFEL-TEST Info Texte: ' + JSON.stringify(shown(de).filter((t) => t.trim())).slice(0, 1500));
   check(sees(de, /Seite 1 \/ 3/) && !sees(de, /Page \d/), 'deutscher Spieler sieht „Seite 1 / 3“');
   check(sees(en, /Page 1 \/ 3/) && !sees(en, /Seite \d/), 'englischer Spieler sieht „Page 1 / 3“');
-  check(sees(de, /TafelDe/) && !sees(de, /TafelEn/), 'eigener Platz: nur der eigene Name');
-  check(sees(en, /TafelEn/) && !sees(en, /TafelDe/), 'eigener Platz des anderen: nur sein Name');
+  for (const b of [de, en]) {
+    const o = own(b);
+    check(o.length === 2 && o.every((t) => t.includes(b.username)), b.username + ' sieht unten nur sich selbst (' + o.length + ' Tafeln)');
+  }
+  check(own(de).some((t) => /26\./.test(t)) && own(en).some((t) => /27\./.test(t)), 'eigener Platz bei der Spielzeit: 26 und 27');
   const full = shown(de).length;
   check(full > 20, 'drei Tafeln stehen (' + full + ' Anzeigen, ' + near(de, 'interaction').length + ' Trefferflächen)');
 
