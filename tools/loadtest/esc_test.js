@@ -318,7 +318,8 @@ async function chests() {
   bot.chat('/survival');
   await sleep(5000);
   bot.removeListener('messagestr', hear);
-  check(said.includes('jetzt in Survival'), 'Wechsel nach Survival' + (said.includes('jetzt in Survival') ? '' : ': ' + said.trim().slice(0, 200)));
+  const moved = /(jetzt|now) in Survival/.test(said);
+  check(moved, 'Wechsel nach Survival' + (moved ? '' : ': ' + said.trim().slice(0, 200)));
   bot.chat('/einfuehrung ueberspringen');
   await sleep(1500);
   esc(true);
