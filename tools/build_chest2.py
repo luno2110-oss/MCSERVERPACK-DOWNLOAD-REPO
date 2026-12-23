@@ -127,7 +127,7 @@ def draw(name, englisch=False):
         for j, w in enumerate((0, 1, 2, 3, 2, 1, 0)):
             d.line((88 - w - 1, m - 4 + j, 87 + w + 1, m - 4 + j), fill=k)
         for j, w in enumerate((0, 1, 2, 1, 0)):
-            d.line((88 - w - 1 + (w == 0), m - 3 + j, 87 + w, m - 3 + j),
+            d.line((87 - w, m - 3 + j, 88 + w, m - 3 + j),
                    fill=mix(c("FFFFFF"), c(akzent), .35 + j * .16) if j < 4 else mix(c(akzent), k, .4))
     d.rectangle((5, ly - 1, W - 6, ly + 17), fill=k)
     verlauf(d, 6, ly, W - 7, ly + 17, "22325F", "162247")
