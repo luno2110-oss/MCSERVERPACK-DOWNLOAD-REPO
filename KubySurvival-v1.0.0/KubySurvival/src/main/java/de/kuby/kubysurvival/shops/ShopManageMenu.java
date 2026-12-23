@@ -60,9 +60,15 @@ public final class ShopManageMenu extends GuiMenu {
         } else {
             ItemStack show = shop.item.clone();
             show.setAmount(1);
-            set(4, Items.make(show.getType(), "<white>Ware: " + ChestShopService.name(shop.item), List.of(
-                    "<gray>Auf Lager: <white>" + cs.stock(shop), "", "<yellow>Klick mit anderem Item in der Hand:", "<yellow>Ware ändern")),
-                    e -> setItem(p));
+            // das echte Item behalten (eigene Modelle, Köpfe, Verzauberungen), nur Name und Text ersetzen
+            ItemMeta meta = show.getItemMeta();
+            meta.displayName(Msg.item("<white>Ware: " + ChestShopService.name(shop.item)));
+            List<net.kyori.adventure.text.Component> lore = new java.util.ArrayList<>();
+            for (String line : List.of("<gray>Auf Lager: <white>" + cs.stock(shop), "", "<yellow>Klick mit anderem Item in der Hand:",
+                    "<yellow>Ware ändern")) lore.add(Msg.item(line));
+            meta.lore(lore);
+            show.setItemMeta(meta);
+            set(4, show, e -> setItem(p));
         }
 
         for (int i = 0; i < AMOUNTS.length; i++) {

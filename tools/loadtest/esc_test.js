@@ -292,8 +292,10 @@ async function chests() {
     if (!size()) return;
     await click(find('diamond'), 0, 1);
     check(at(0) === 'diamondx40', name + ': Items liegen drin (' + at(0) + ')');
+    const own = () => bot.currentWindow.slots.slice(size()).filter(Boolean).length;
+    const before = own();
     for (const n of [slots[0], locked]) await click(n, 0, 1, 300);
-    check(at(slots[0]) && at(locked) && bot.inventory.items().length === 0, name + ': Knopf und gesperrter Platz bleiben liegen');
+    check(at(slots[0]) && at(locked) && own() === before, name + ': Knopf und gesperrter Platz bleiben liegen');
     await shut();
     await command(cmd);
     check(at(0) === 'diamondx40', name + ': nach dem Schließen noch da (' + at(0) + ')');
@@ -306,16 +308,17 @@ async function chests() {
   await sleep(1200);
   await storage('/team lager', 'Team-Lager', [27, 35], 26);
 
-  await command('/heads');
-  check(size() === 54 && [0, 9, 45, 46, 53].every(at), 'Köpfe: Truhe mit ' + size() + ' Fächern und Leiste');
-  await shut();
-
   // ---------- Server-Shop: überall außer in Survival, /sell geht auch dort ----------
   check(!!await command('/shop'), 'Shop öffnet sich außerhalb von Survival');
   esc(true);
   await sleep(700);
+  let said = '';
+  const hear = (m) => { said += m + '\n'; };
+  bot.on('messagestr', hear);
   bot.chat('/survival');
   await sleep(5000);
+  bot.removeListener('messagestr', hear);
+  check(said.includes('jetzt in Survival'), 'Wechsel nach Survival' + (said.includes('jetzt in Survival') ? '' : ': ' + said.trim().slice(0, 200)));
   bot.chat('/einfuehrung ueberspringen');
   await sleep(1500);
   esc(true);
@@ -326,6 +329,9 @@ async function chests() {
   await sleep(500);
   await command('/sell');
   check(size() === 45, 'Survival: /sell öffnet die Truhe (' + size() + ' Fächer)');
+  await shut();
+  await command('/heads');
+  check(size() === 54 && [0, 9, 45, 46, 53].every(at), 'Köpfe: Truhe mit ' + size() + ' Fächern und Leiste');
   await shut();
   check(!bot.currentWindow, 'Truhen: am Ende alles zu');
   bot.chat('/minecraft:clear');

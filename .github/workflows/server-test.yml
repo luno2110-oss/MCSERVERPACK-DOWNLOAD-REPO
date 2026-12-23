@@ -63,9 +63,10 @@ jobs:
           echo "eula=true" > eula.txt
           printf "online-mode=false\nspawn-protection=0\nview-distance=4\n" > server.properties
           grep "Stand" kuby/INSTALLATION.txt || true
-          # Der Test-Spieler lädt kein Pack: trotzdem die echten Menüs schicken
+          # Der Test-Spieler lädt kein Pack: trotzdem die echten Menüs schicken. Eine Survival-Welt gibt es hier nicht,
+          # für den Modus-Wechsel im Test nimmt er die Farmwelt
           mkdir -p plugins/KubyCore
-          unzip -p plugins/KubyCore.jar config.yml | python3 -c "import sys,yaml; c=yaml.safe_load(sys.stdin); c.setdefault('ui',{})['custom-textures']='on'; print(yaml.safe_dump(c,allow_unicode=True,sort_keys=False))" > plugins/KubyCore/config.yml
+          unzip -p plugins/KubyCore.jar config.yml | python3 -c "import sys,yaml; c=yaml.safe_load(sys.stdin); c.setdefault('ui',{})['custom-textures']='on'; c['modes']['survival']['world']='farmwelt'; print(yaml.safe_dump(c,allow_unicode=True,sort_keys=False))" > plugins/KubyCore/config.yml
 
       - name: Server starten, Selbsttest, stoppen
         working-directory: server
