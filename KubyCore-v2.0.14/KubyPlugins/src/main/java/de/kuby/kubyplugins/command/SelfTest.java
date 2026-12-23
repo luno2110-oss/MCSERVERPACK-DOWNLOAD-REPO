@@ -322,7 +322,7 @@ final class SelfTest {
             de.kuby.kubyplugins.service.CasinoAdmin.samples(canvas);
             de.kuby.kubyplugins.gui.KristalTradeScreen.samples(canvas);
             de.kuby.kubyplugins.gui.SellMultiScreen.samples(canvas);
-            de.kuby.kubyplugins.gui.AbholboxScreen.samples(canvas);
+            de.kuby.kubyplugins.gui.ChestCheck.run(plugin, fails);
             de.kuby.kubyplugins.gui.TeleportEffectScreen.samples(canvas);
             de.kuby.kubyplugins.gui.KitPreviewScreen.samples(canvas);
             de.kuby.kubyplugins.gui.RtpScreen.samples(canvas);

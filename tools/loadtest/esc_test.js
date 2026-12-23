@@ -182,6 +182,107 @@ async function menus() {
   check(!bot.currentWindow, 'Truhen-Menü: ESC auf der ersten Seite schließt');
 }
 
+// ---------- Neue Truhen: Markt, Orders, Abholbox, Anbieten, Verkaufen ----------
+/** Klick im offenen Fenster als rohes Paket (button 0 links, 1 rechts; mode 0 normal, 1 mit Shift). */
+async function click(slot, button = 0, mode = 0, wait = 900) {
+  const w = bot.currentWindow;
+  if (!w) return;
+  c.write('window_click', { windowId: w.id, stateId: w.stateId ?? 0, slot, mouseButton: button, mode, changedSlots: [], cursorItem: undefined });
+  await sleep(wait);
+}
+/** Eingabefenster bestätigen: der Ja-Knopf mit den Eingaben. */
+async function answer(values) {
+  const a = dialog && dialog.raw.yes && dialog.raw.yes.value.action.value;
+  if (!a) { check(false, 'Eingabefenster fehlt (' + title() + ')'); return; }
+  const value = { ...(a.additions ? a.additions.value : {}) };
+  for (const [k, v] of Object.entries(values)) value[k] = { type: 'string', value: v };
+  dialog = null;
+  send(a.id.value, { type: 'compound', value });
+  await sleep(1200);
+}
+async function chests() {
+  const size = () => bot.currentWindow ? bot.currentWindow.inventoryStart : 0;
+  const at = (n) => { const i = bot.currentWindow && bot.currentWindow.slots[n]; return i ? i.name + 'x' + i.count : null; };
+  const find = (name) => bot.currentWindow.slots.findIndex((i, n) => n >= size() && i && i.name === name);
+  const count = (name) => bot.inventory.items().filter((i) => i.name === name).reduce((a, i) => a + i.count, 0);
+  const shut = async () => { if (bot.currentWindow) bot.closeWindow(bot.currentWindow); await sleep(500); shift(true); await sleep(200); shift(false); await sleep(500); };
+  bot.chat('/minecraft:clear');
+  await sleep(400);
+  bot.chat('/minecraft:give @s diamond 100');
+  bot.chat('/minecraft:give @s wooden_sword 20');
+  await sleep(800);
+
+  await command('/markt');
+  check(size() === 54, 'Markt: Truhe mit ' + size() + ' Fächern');
+  check([45, 46, 47, 51, 52, 53].every(at) && ![36, 40, 44, 48, 49, 50].some(at), 'Markt: Leiste mit sechs Knöpfen');
+  await click(53);
+  check(size() === 36, 'Markt: „Item anbieten“ öffnet das Fenster (' + size() + ' Fächer)');
+  // Zu viele Stapel: nur die 18 Felder oben füllen sich, neben der Leiste landet nichts
+  for (let i = 0; i < 20; i++) { const n = find('wooden_sword'); if (n < 0) break; await click(n, 0, 1, 150); }
+  await sleep(600);
+  const swords = bot.currentWindow.slots.slice(0, 36).map((i, n) => i && i.name === 'wooden_sword' ? n : -1).filter((n) => n >= 0);
+  check(swords.length === 18 && Math.max(...swords) === 17, 'Anbieten: 18 Felder voll, letztes Feld ' + Math.max(...swords));
+  for (const n of [20, 27, 30]) await click(n, 0, 1, 200);
+  check(at(20) && at(27) && at(30), 'Anbieten: gesperrte Plätze und Symbole bleiben liegen');
+  await click(35, 0, 0, 1500);
+  check(count('wooden_sword') === 20, 'Anbieten: Abbrechen gibt alles zurück (' + count('wooden_sword') + ' von 20)');
+  check(size() === 54, 'Anbieten: Abbrechen führt zum Markt');
+  await click(53);
+  await click(find('diamond'), 0, 1);
+  await click(31, 0, 0, 1500);
+  await answer({ betrag: '500' });
+  await command('/markt');
+  check(at(0) === 'diamondx64', 'Markt: Angebot steht drin (' + at(0) + ')');
+  await click(47);
+  check(at(0) === 'diamondx64' && size() === 54, 'Markt: Sortieren lässt das Fenster offen');
+  await click(46, 0, 0, 1500);
+  await answer({ f0: 'gibtesnicht' });
+  check(size() === 54 && !!at(13) && !at(0), 'Markt: Suche ohne Treffer zeigt den Hinweis');
+  await click(46, 1);
+  check(at(0) === 'diamondx64', 'Markt: Rechtsklick löscht die Suche');
+  await click(51);
+  check(at(0) === 'diamondx64', 'Markt: „Meine Angebote“');
+  await click(0);
+  check(!at(0) || at(0) !== 'diamondx64', 'Markt: Angebot zurückgezogen');
+  await shut();
+  check(count('diamond') === 100, 'Markt: Items wieder da (' + count('diamond') + ' von 100)');
+
+  await command('/sell');
+  check(size() === 45, 'Verkaufen: Truhe mit ' + size() + ' Fächern');
+  if (size() === 45) {
+    await click(find('diamond'), 0, 1);
+    await click(find('wooden_sword'), 0, 1);
+    check(at(0) === 'diamondx64' && !!at(40), 'Verkaufen: Items liegen drin (' + at(0) + ')');
+    await click(40, 0, 0, 1500);
+    check(!bot.currentWindow && count('diamond') === 36, 'Verkaufen: ein Stapel weg, ' + count('diamond') + ' Diamanten übrig');
+  }
+
+  await command('/orders');
+  check(size() === 54 && [45, 46, 47, 51, 52, 53].every(at), 'Orders: Truhe mit Leiste');
+  await click(53);
+  check(!!at(0) && !!at(35) && !!at(50) && !at(48), 'Neue Order: Auswahl mit nächster Seite');
+  await click(50);
+  check(!!at(48) && !!at(0), 'Neue Order: Seite 2');
+  await click(46, 0, 0, 1500);
+  await answer({ f0: 'cobblestone' });
+  const pick = bot.currentWindow ? bot.currentWindow.slots.findIndex((i, n) => n < 36 && i && i.name === 'cobblestone') : -1;
+  check(pick >= 0, 'Neue Order: Suche findet Bruchstein');
+  await click(pick, 0, 0, 1500);
+  await answer({ f0: '10', f1: '1' });
+  check(at(0) === 'cobblestonex10', 'Orders: eigene Order steht drin (' + at(0) + ')');
+  await click(0);
+  check(at(0) !== 'cobblestonex10', 'Orders: Order abgebrochen');
+  await shut();
+
+  await command('/abholbox');
+  check(size() === 54 && [45, 46].every(at) && !at(48), 'Abholbox: Truhe mit Leiste');
+  await click(45);
+  check(size() === 54, 'Abholbox: „Alles abholen“ lässt das Fenster offen');
+  await shut();
+  check(!bot.currentWindow, 'Truhen: am Ende alles zu');
+  bot.chat('/minecraft:clear');
+}
+
 async function chest(kind) {
   const p = bot.entity.position.floored().offset(1, 0, 1);
   const items = [[3, 'stone', 40], [9, 'bread', 5], [14, 'stone', 40], [20, 'diamond', 3], [26, 'bread', 4]]
@@ -220,6 +321,7 @@ bot.once('spawn', async () => {
     await sleep(500);
     await chest('chest');
     await chest('barrel');
+    await chests();
   } catch (e) {
     check(false, 'Abbruch: ' + (e.stack || e));
   }
@@ -229,4 +331,4 @@ bot.once('spawn', async () => {
 });
 bot.on('kicked', (r) => { check(false, 'Kick: ' + JSON.stringify(r).slice(0, 300)); process.exit(1); });
 bot.on('error', (e) => console.log('ESC-TEST Info Verbindung: ' + e));
-setTimeout(() => { check(false, 'nach 150 s nicht fertig'); process.exit(1); }, 150000);
+setTimeout(() => { check(false, 'nach 210 s nicht fertig'); process.exit(1); }, 210000);

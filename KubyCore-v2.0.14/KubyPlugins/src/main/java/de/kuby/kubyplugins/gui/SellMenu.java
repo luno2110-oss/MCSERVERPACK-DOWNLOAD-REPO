@@ -1,6 +1,8 @@
 package de.kuby.kubyplugins.gui;
 
 import de.kuby.kubyplugins.KubyPlugins;
+import de.kuby.kubyplugins.ui.ChestBg;
+import de.kuby.kubyplugins.util.I18n;
 import de.kuby.kubyplugins.util.Items;
 import de.kuby.kubyplugins.util.Msg;
 import de.kuby.kubyplugins.util.Sfx;
@@ -18,15 +20,16 @@ import java.util.UUID;
 /** Verkaufs-Fenster: Items in die oberen drei Reihen legen, unten bestätigen. Nicht verkaufbare Items kommen zurück. */
 public final class SellMenu {
 
-    public static final int CONFIRM = 31;
-    private static final int STORAGE = 27;
+    public static final int SIZE = 45, STORAGE = 27, INFO = 36, CONFIRM = 40, CANCEL = 44;
 
     public static final class Holder implements InventoryHolder {
         public final UUID owner;
+        final boolean pack;
         Inventory inv;
 
-        Holder(UUID owner) {
+        Holder(UUID owner, boolean pack) {
             this.owner = owner;
+            this.pack = pack;
         }
 
         @Override
@@ -36,11 +39,18 @@ public final class SellMenu {
     private SellMenu() {}
 
     public static void open(KubyPlugins plugin, Player p) {
-        Holder h = new Holder(p.getUniqueId());
-        h.inv = Bukkit.createInventory(h, 36, Msg.parse("<dark_gray>Verkaufen"));
-        for (int i = STORAGE; i < 36; i++) {
-            h.inv.setItem(i, Items.make(Material.GRAY_STAINED_GLASS_PANE, " ", List.of()));
-        }
+        Holder h = new Holder(p.getUniqueId(), plugin.uiPack().javaPack(p));
+        h.inv = Bukkit.createInventory(h, SIZE, h.pack ? ChestBg.window("verkaufen", I18n.english(p))
+                : I18n.english(p) ? I18n.tr(Msg.parse("<dark_gray>Verkaufen")) : Msg.parse("<dark_gray>Verkaufen"));
+        for (int i = STORAGE; i < SIZE; i++) h.inv.setItem(i, Items.blocked(h.pack));
+        I18n.as(p, () -> {
+            h.inv.setItem(INFO, Items.button(h.pack, "hilfe", Material.BOOK, "<gold>So geht's", List.of(
+                    "<gray>1. Leg die Items rein, die du verkaufen willst",
+                    "<gray>2. Klick auf <green>Verkaufen",
+                    "<gray>Was keinen Preis hat, bekommst du zurück")));
+            h.inv.setItem(CANCEL, Items.button(h.pack, "nein", Material.BARRIER, "<red>Abbrechen", List.of(
+                    "<gray>Du bekommst alle Items zurück")));
+        });
         refresh(plugin, h.inv);
         p.openInventory(h.inv);
         Sfx.play(plugin, p, Sfx.Kind.OPEN);
@@ -50,10 +60,11 @@ public final class SellMenu {
         Holder h = (Holder) inv.getHolder();
         long preview = preview(plugin, h.owner, inv);
         boolean ok = preview > 0;
-        inv.setItem(CONFIRM, Items.make(ok ? Material.LIME_CONCRETE : Material.RED_CONCRETE,
-                ok ? "<green>Verkaufen" : "<gray>Nichts zum Verkaufen", List.of(
+        // läuft einen Tick nach dem Klick, dort gibt es keinen Sprach-Kontext mehr
+        I18n.as(Bukkit.getPlayer(h.owner), () -> inv.setItem(CONFIRM, Items.button(h.pack, ok ? "verkaufen" : "verkaufen_grau",
+                ok ? Material.LIME_CONCRETE : Material.RED_CONCRETE, ok ? "<green>Verkaufen" : "<gray>Nichts zum Verkaufen", List.of(
                         "<gray>Vorschau: <gold>" + Msg.coins(preview) + "$",
-                        "<gray>Nicht verkaufbare Items gehen zurück")));
+                        "<gray>Nicht verkaufbare Items gehen zurück"))));
     }
 
     private static long preview(KubyPlugins plugin, UUID id, Inventory inv) {

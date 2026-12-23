@@ -2,6 +2,8 @@ package de.kuby.kubyplugins.gui;
 
 import de.kuby.kubyplugins.KubyPlugins;
 import de.kuby.kubyplugins.casino.CasinoInput;
+import de.kuby.kubyplugins.ui.ChestBg;
+import de.kuby.kubyplugins.util.I18n;
 import de.kuby.kubyplugins.util.Items;
 import de.kuby.kubyplugins.util.Msg;
 import de.kuby.kubyplugins.util.Sfx;
@@ -28,14 +30,16 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class MarketListMenu {
 
-    public static final int SIZE = 27, ITEMS = 18, CONFIRM = 22, INFO = 18;
+    public static final int SIZE = 36, ITEMS = 18, INFO = 27, CONFIRM = 31, CANCEL = 35;
 
     public static final class Holder implements InventoryHolder {
         public final UUID owner;
+        final boolean pack;
         Inventory inv;
 
-        Holder(UUID owner) {
+        Holder(UUID owner, boolean pack) {
             this.owner = owner;
+            this.pack = pack;
         }
 
         @Override
@@ -52,14 +56,19 @@ public final class MarketListMenu {
 
     public static void open(KubyPlugins plugin, Player p) {
         if (PENDING.containsKey(p.getUniqueId())) giveBack(plugin, p.getUniqueId());
-        Holder h = new Holder(p.getUniqueId());
-        h.inv = Bukkit.createInventory(h, SIZE, Msg.parse("<dark_gray>Im Markt anbieten"));
-        for (int i = ITEMS; i < SIZE; i++) h.inv.setItem(i, Items.make(Material.GRAY_STAINED_GLASS_PANE, " ", List.of()));
-        h.inv.setItem(INFO, Items.make(Material.BOOK, "<gold>So geht's", List.of(
-                "<gray>1. Leg die Items rein, die du verkaufen willst",
-                "<gray>   (eine Sorte, höchstens ein Stapel)",
-                "<gray>2. Klick auf <green>Weiter",
-                "<gray>3. Tipp den Preis für alles ein")));
+        Holder h = new Holder(p.getUniqueId(), plugin.uiPack().javaPack(p));
+        h.inv = Bukkit.createInventory(h, SIZE, h.pack ? ChestBg.window("anbieten", I18n.english(p))
+                : I18n.english(p) ? I18n.tr(Msg.parse("<dark_gray>Im Markt anbieten")) : Msg.parse("<dark_gray>Im Markt anbieten"));
+        for (int i = ITEMS; i < SIZE; i++) h.inv.setItem(i, Items.blocked(h.pack));
+        I18n.as(p, () -> {
+            h.inv.setItem(INFO, Items.button(h.pack, "hilfe", Material.BOOK, "<gold>So geht's", List.of(
+                    "<gray>1. Leg die Items rein, die du verkaufen willst",
+                    "<gray>   (eine Sorte, höchstens ein Stapel)",
+                    "<gray>2. Klick auf <green>Weiter",
+                    "<gray>3. Tipp den Preis für alles ein")));
+            h.inv.setItem(CANCEL, Items.button(h.pack, "nein", Material.BARRIER, "<red>Abbrechen", List.of(
+                    "<gray>Du bekommst alle Items zurück")));
+        });
         refresh(plugin, h.inv);
         p.openInventory(h.inv);
         Sfx.play(plugin, p, Sfx.Kind.OPEN);
@@ -85,9 +94,14 @@ public final class MarketListMenu {
     }
 
     public static void refresh(KubyPlugins plugin, Inventory inv) {
+        Holder h = (Holder) inv.getHolder();
+        I18n.as(Bukkit.getPlayer(h.owner), () -> button(inv, h.pack));   // läuft einen Tick später, ohne Sprach-Kontext
+    }
+
+    private static void button(Inventory inv, boolean pack) {
         Check c = check(inv);
         if (c.offer() == null) {
-            inv.setItem(CONFIRM, Items.make(Material.RED_CONCRETE, "<gray>" + c.error(), List.of(
+            inv.setItem(CONFIRM, Items.button(pack, "ja_grau", Material.RED_CONCRETE, "<gray>" + c.error(), List.of(
                     "<gray>Die Menge im Fenster ist die Menge im Angebot")));
             return;
         }
@@ -101,7 +115,7 @@ public final class MarketListMenu {
         lore.add("<gray>Angebot: <white>" + c.offer().getAmount() + "× " + TradeScreens.plainName(c.offer()));
         if (rest > 0) lore.add("<yellow>" + rest + " zu viel (höchstens ein Stapel), die bekommst du zurück");
         lore.add("<gray>Danach tippst du den Preis für alles ein");
-        inv.setItem(CONFIRM, Items.make(Material.LIME_CONCRETE, "<green>Weiter", lore));
+        inv.setItem(CONFIRM, Items.button(pack, "ja", Material.LIME_CONCRETE, "<green>Weiter", lore));
     }
 
     /** „Weiter“: Angebot beiseitelegen, Rest zurückgeben, Preis abfragen. */
@@ -142,6 +156,12 @@ public final class MarketListMenu {
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (PENDING.get(id) == offer) giveBack(plugin, id);
         }, 20L * 60);
+    }
+
+    /** „Abbrechen“: Fenster zu (gibt die Items zurück, siehe onClose) und wieder zum Markt. */
+    public static void cancel(KubyPlugins plugin, Player p) {
+        p.closeInventory();
+        new MarketMenu(plugin).open(p);
     }
 
     private static void finish(KubyPlugins plugin, Player p, long price) {

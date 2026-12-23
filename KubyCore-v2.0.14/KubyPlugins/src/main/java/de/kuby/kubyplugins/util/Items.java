@@ -71,6 +71,34 @@ public final class Items {
         return item;
     }
 
+    /** Knopf der neuen Truhen: mit Pack das Symbol kuby:truhe/&lt;symbol&gt; (tools/chest2_icons.py), sonst das Minecraft-Item. */
+    public static ItemStack button(boolean pack, String symbol, Material fallback, String name, List<String> lore) {
+        ItemStack item = make(pack ? Material.PAPER : fallback, name, lore);
+        if (!pack) return item;
+        ItemMeta meta = item.getItemMeta();
+        meta.setItemModel(new org.bukkit.NamespacedKey("kuby", "truhe/" + symbol));
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    /** Gesperrter Platz: mit Pack unsichtbar, sonst graues Glas. So landet mit Shift nichts neben den Item-Feldern. */
+    public static ItemStack blocked(boolean pack) {
+        ItemStack item = button(pack, "leer", Material.GRAY_STAINED_GLASS_PANE, " ", List.of());
+        ItemMeta meta = item.getItemMeta();
+        meta.setHideTooltip(true);
+        item.setItemMeta(meta);
+        return item;
+    }
+
+    /** Markiert einen eingeschalteten Knopf (Glanz). */
+    public static ItemStack glow(ItemStack item, boolean on) {
+        if (!on) return item;
+        ItemMeta meta = item.getItemMeta();
+        meta.setEnchantmentGlintOverride(true);
+        item.setItemMeta(meta);
+        return item;
+    }
+
     public static ItemStack filler() {
         return make(Material.BLACK_STAINED_GLASS_PANE, " ", List.of());
     }

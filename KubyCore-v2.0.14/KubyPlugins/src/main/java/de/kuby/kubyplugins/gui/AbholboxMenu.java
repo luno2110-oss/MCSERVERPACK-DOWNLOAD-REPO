@@ -14,97 +14,118 @@ import java.util.Map;
 
 /**
  * Die eine Abholbox (14.12.2026): alle Seiten, ein Klick auf ein Item holt diesen Stapel, „Alles abholen“ packt ein,
- * was passt. Weitere Seiten gibt es für XP oder Juwelen.
+ * was passt. Weitere Seiten gibt es für XP oder Juwelen. Seit 23.12.2026 für alle wieder eine Truhe, mit Pack im neuen
+ * Fenster mit Symbol-Leiste (vorher ein eigener Dialog, AbholboxScreen).
  */
 public final class AbholboxMenu extends GuiMenu {
 
     private static final int PAGE = de.kuby.kubyplugins.service.AbholboxService.PAGE;
-    private final int page;
+    private int page;
+    /** Bis dahin bestätigt ein zweiter Klick „Alles verkaufen“ (nur in diesem Fenster). */
+    private long sellUntil;
 
     public AbholboxMenu(KubyPlugins plugin) {
-        this(plugin, 0);
-    }
-
-    public AbholboxMenu(KubyPlugins plugin, int page) {
-        super(plugin, Msg.parse("<dark_gray>" + SmallCaps.of("Abholbox") + " <gray>" + (page + 1)), 6);
-        this.page = Math.max(0, page);
+        super(plugin, Msg.parse("<dark_gray>" + SmallCaps.of("Abholbox")), 6);
     }
 
     @Override
-    protected String chestTheme() {
-        return "pickup";
+    protected String window() {
+        return "abholbox";
     }
 
     @Override
     protected void build(Player p) {
         var box = plugin.abholbox();
         java.util.UUID id = p.getUniqueId();
-        List<ItemStack> items = box.items(id);
+        // Kopien: die Box stapelt neue Lieferungen auf vorhandene Stapel, das soll beim Klick auffallen
+        List<ItemStack> items = box.items(id).stream().map(ItemStack::clone).toList();
         int unlocked = box.unlockedPages(id);
-        int shown = Math.max(unlocked, (items.size() + PAGE - 1) / PAGE);
-        for (int i = 0; i < PAGE; i++) {
+        int shown = Math.max(unlocked, ListMenu.pages(items.size(), PAGE));
+        page = Math.max(0, Math.min(page, shown - 1));
+        for (int i = 0; i < PAGE && page * PAGE + i < items.size(); i++) {
             int idx = page * PAGE + i;
-            if (idx >= items.size()) break;
-            set(i, items.get(idx).clone(), e -> {
-                ItemStack it = box.take(id, idx);
-                if (it == null) return;
-                for (ItemStack rest : p.getInventory().addItem(it).values()) box.add(id, rest);
-                Sfx.play(plugin, p, Sfx.Kind.TRADE);
-                open(p);
-            });
+            ItemStack shownItem = items.get(idx);
+            set(i, shownItem.clone(), e -> take(p, idx, shownItem));
         }
         if (items.isEmpty()) {
-            set(22, Items.make(Material.BARRIER, "<gray>" + SmallCaps.of("Leer"), List.of(
+            set(22, Items.button(styled(), "hilfe", Material.BARRIER, "<gray>Leer", List.of(
                     "<gray>Käufe, XP-Shop, Lieferungen und alles, was bei",
                     "<gray>vollem Inventar nicht passt, landet hier")), null);
         }
-        for (int i = 45; i < 54; i++) set(i, Items.make(Material.GRAY_STAINED_GLASS_PANE, " ", List.of()), null);
-        if (page > 0) set(45, Items.make(Material.ARROW, "<gray>Vorherige Seite", List.of()), e -> new AbholboxMenu(plugin, page - 1).open(p));
-        if (page + 1 < shown) set(53, Items.make(Material.ARROW, "<gray>Nächste Seite", List.of()), e -> new AbholboxMenu(plugin, page + 1).open(p));
-        set(46, Items.make(Material.BOOK, "<white>Seite " + (page + 1) + " von " + shown, List.of(
+        boolean any = !items.isEmpty();
+        List<String> state = List.of("<gray>Packt alles ein, was in dein Inventar passt",
                 "<gray>Belegt: <white>" + items.size() + " <gray>von <white>" + box.capacity(id) + " Plätzen",
-                "<gray>Freigeschaltet: <white>" + unlocked + " <gray>von <white>" + box.maxPages() + " Seiten",
-                items.size() > box.capacity(id) ? "<yellow>Mehr als Platz: Shop-Käufe erst nach dem Abholen" : "<dark_gray>Lieferungen gehen nie verloren")), null);
-        if (unlocked < box.maxPages()) {
-            long xp = box.cost(unlocked + 1, false), jw = box.cost(unlocked + 1, true);
-            set(47, Items.make(Material.EXPERIENCE_BOTTLE, "<aqua>Seite " + (unlocked + 1) + " für XP", List.of(
-                    "<gray>Kosten: <white>" + Msg.coins(xp) + " XP", "<gray>+" + PAGE + " Plätze, gilt in allen Modi")),
-                    e -> unlock(p, false));
-            set(48, Items.make(Material.EMERALD, "<#5EE6C8>Seite " + (unlocked + 1) + " für Juwelen", List.of(
-                    "<gray>Kosten: <white>" + Msg.coins(jw) + " Juwelen", "<gray>+" + PAGE + " Plätze, gilt in allen Modi")),
-                    e -> unlock(p, true));
-        }
-        set(50, Items.make(Material.CHEST, "<green>" + SmallCaps.of("Alles abholen"), List.of(
-                        "<gray>Packt alles ein, was in dein Inventar passt")),
-                e -> {
-                    claim(plugin, p);
-                    new AbholboxMenu(plugin, 0).open(p);
-                });
-        long worth = items.isEmpty() ? 0 : plugin.sell().preview(id, items.toArray(new ItemStack[0]));
-        boolean armed = SELL_ARMED.contains(id);
-        set(51, Items.make(Material.EMERALD, "<gold>" + SmallCaps.of(armed ? "Wirklich verkaufen?" : "Alles verkaufen"), List.of(
+                items.size() > box.capacity(id) ? "<yellow>Mehr als Platz: Shop-Käufe erst nach dem Abholen" : "<dark_gray>Lieferungen gehen nie verloren");
+        set(45, Items.button(styled(), any ? "holen" : "holen_grau", Material.CHEST, "<green>Alles abholen", state), e -> {
+            sellUntil = 0;
+            claim(plugin, p);
+            page = 0;
+            refresh(p);
+        });
+        long worth = any ? plugin.sell().preview(id, items.toArray(new ItemStack[0])) : 0;
+        boolean armed = worth > 0 && System.currentTimeMillis() < sellUntil;
+        set(46, Items.glow(Items.button(styled(), worth > 0 ? "verkaufen" : "verkaufen_grau", Material.EMERALD,
+                armed ? "<red>Wirklich alles verkaufen?" : "<gold>Alles verkaufen", List.of(
                         "<gray>Verkauft alles mit Wert für <gold>" + Msg.coins(worth) + "$",
                         "<gray>Sonder-Items bleiben liegen",
-                        armed ? "<yellow>Nochmal klicken zum Bestätigen" : "<dark_gray>Zweiter Klick bestätigt")),
-                e -> {
-                    if (worth <= 0) {
-                        Msg.send(p, "<gray>In deiner Abholbox ist nichts, das sich verkaufen lässt.");
-                        return;
-                    }
-                    if (SELL_ARMED.add(id)) {
-                        Sfx.play(plugin, p, Sfx.Kind.CLICK);
-                        open(p);
-                        return;
-                    }
-                    SELL_ARMED.remove(id);
-                    sellAll(plugin, p);
-                    new AbholboxMenu(plugin, 0).open(p);
-                });
-        addBack(p);
+                        armed ? "<yellow>Nochmal klicken zum Bestätigen" : "<dark_gray>Zweiter Klick bestätigt")), armed), e -> {
+            if (worth <= 0) {
+                Msg.send(p, "<gray>In deiner Abholbox ist nichts, das sich verkaufen lässt.");
+                Sfx.play(plugin, p, Sfx.Kind.ERROR);
+                return;
+            }
+            // seit dem Zeichnen kann etwas dazugekommen sein: verkauft wird nur, was der Spieler gesehen hat
+            boolean same = box.items(id).equals(items);
+            if (!same || System.currentTimeMillis() >= sellUntil) {
+                sellUntil = System.currentTimeMillis() + 10_000;
+            } else {
+                sellUntil = 0;
+                sellAll(plugin, p);
+                page = 0;
+            }
+            refresh(p);
+        });
+        List<String> at = List.of("<gray>Seite <white>" + (page + 1) + " <gray>von <white>" + shown);
+        if (page > 0) set(48, Items.button(styled(), "links", Material.ARROW, "<gold>Vorherige Seite", at), e -> turn(p, -1));
+        if (page + 1 < shown) set(50, Items.button(styled(), "rechts", Material.ARROW, "<gold>Nächste Seite", at), e -> turn(p, 1));
+        if (!styled()) addBack(p);
+        if (unlocked < box.maxPages()) {
+            String more = "<gray>+" + PAGE + " Plätze, gilt in allen Modi", have = "<gray>Freigeschaltet: <white>" + unlocked
+                    + " <gray>von <white>" + box.maxPages() + " Seiten";
+            set(52, Items.button(styled(), "seite_xp", Material.EXPERIENCE_BOTTLE, "<aqua>Seite " + (unlocked + 1) + " für XP", List.of(
+                    "<gray>Kosten: <white>" + Msg.coins(box.cost(unlocked + 1, false)) + " XP", more, have)), e -> unlock(p, false));
+            set(53, Items.button(styled(), "seite_juwel", Material.EMERALD, "<#5EE6C8>Seite " + (unlocked + 1) + " für Juwelen", List.of(
+                    "<gray>Kosten: <white>" + Msg.coins(box.cost(unlocked + 1, true)) + " Juwelen", more, have)), e -> unlock(p, true));
+        }
     }
 
-    /** Spieler, die „Alles verkaufen“ einmal angeklickt haben (zweiter Klick verkauft). */
-    private static final java.util.Set<java.util.UUID> SELL_ARMED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private void turn(Player p, int step) {
+        page += step;
+        refresh(p);
+    }
+
+    /** Einen Stapel holen. Hat sich die Box inzwischen geändert, wird nur neu gezeichnet statt etwas anderes zu geben. */
+    private void take(Player p, int idx, ItemStack expected) {
+        var box = plugin.abholbox();
+        java.util.UUID id = p.getUniqueId();
+        List<ItemStack> now = box.items(id);
+        sellUntil = 0;
+        if (idx < now.size() && now.get(idx).equals(expected)) {
+            ItemStack it = box.take(id, idx);
+            int before = it.getAmount(), left = 0;
+            for (ItemStack rest : p.getInventory().addItem(it).values()) {
+                left += rest.getAmount();
+                box.add(id, rest);
+            }
+            if (left >= before) {
+                Msg.send(p, "<red>Dein Inventar ist voll.");
+                Sfx.play(plugin, p, Sfx.Kind.ERROR);
+            } else {
+                Sfx.play(plugin, p, Sfx.Kind.TRADE);
+            }
+        }
+        refresh(p);
+    }
 
     /**
      * Verkauft alles mit Wert aus der Abholbox (Luca 19.12.2026: „einen Sell button für die Abholbox“), Sonder-Items und
@@ -126,7 +147,7 @@ public final class AbholboxMenu extends GuiMenu {
         String err = plugin.abholbox().unlock(p, jewels);
         Sfx.play(plugin, p, err == null ? Sfx.Kind.LEVEL_UP : Sfx.Kind.ERROR);
         Msg.send(p, err == null ? "<green>Neue Seite in deiner Abholbox freigeschaltet!" : "<red>" + err);
-        open(p);
+        refresh(p);
     }
 
     /** Packt alle Items aus der Abholbox ins Inventar. Was nicht passt, bleibt in der Abholbox. */

@@ -17,7 +17,18 @@ public final class ChestBg {
 
     private static final Key FONT = Key.key("kuby", "chest");
 
+    /** Fenster mit Titelschild und Symbol-Leiste, in der Reihenfolge von build_chest2.FENSTER. */
+    public static final List<String> WINDOWS = List.of("markt", "orders", "abholbox", "anbieten", "verkaufen");
+
     private ChestBg() {
+    }
+
+    /** Titel für ein Fenster aus WINDOWS (tools/build_chest2.py): der Name steht schon im Bild, deutsch oder englisch.
+     *  Weiß ist Pflicht: ohne Farbe malt der Client den Titel in 404040 und das Bild wäre fast schwarz. */
+    public static Component window(String name, boolean english) {
+        int i = WINDOWS.indexOf(name);
+        if (i < 0) throw new IllegalArgumentException("Unbekanntes Fenster: " + name);
+        return Component.text("\uF808" + (char) (0xE100 + 2 * i + (english ? 1 : 0)) + "\uF8A9", net.kyori.adventure.text.format.NamedTextColor.WHITE).font(FONT);
     }
 
     /** Titel mit Hintergrund; unbekannte Farbwelt oder Reihen außerhalb 1..6: Titel unverändert. */

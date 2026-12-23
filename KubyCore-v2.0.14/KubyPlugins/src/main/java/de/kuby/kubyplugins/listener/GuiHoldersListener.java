@@ -39,6 +39,8 @@ public final class GuiHoldersListener implements Listener {
                 e.setCancelled(true);
                 if (e.getRawSlot() == de.kuby.kubyplugins.gui.MarketListMenu.CONFIRM) {
                     de.kuby.kubyplugins.gui.MarketListMenu.confirm(plugin, p, top);
+                } else if (e.getRawSlot() == de.kuby.kubyplugins.gui.MarketListMenu.CANCEL) {
+                    de.kuby.kubyplugins.gui.MarketListMenu.cancel(plugin, p);
                 }
                 return;
             }
@@ -76,9 +78,10 @@ public final class GuiHoldersListener implements Listener {
         Player p = (Player) e.getWhoClicked();
         if (e.getClickedInventory() != null && e.getClickedInventory().equals(top)) {
             int slot = e.getRawSlot();
-            if (slot >= 27) {
+            if (slot >= SellMenu.STORAGE) {
                 e.setCancelled(true);
                 if (slot == SellMenu.CONFIRM) SellMenu.confirm(plugin, p, top);
+                else if (slot == SellMenu.CANCEL) p.closeInventory();   // gibt die Items zurück (onClose)
                 return;
             }
         }
@@ -100,7 +103,7 @@ public final class GuiHoldersListener implements Listener {
             }
         } else if (top.getHolder() instanceof SellMenu.Holder) {
             for (int raw : e.getRawSlots()) {
-                if (raw < top.getSize() && raw >= 27) {
+                if (raw < top.getSize() && raw >= SellMenu.STORAGE) {
                     e.setCancelled(true);
                     return;
                 }

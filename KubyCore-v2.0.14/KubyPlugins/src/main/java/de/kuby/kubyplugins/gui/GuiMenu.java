@@ -45,8 +45,26 @@ public abstract class GuiMenu implements InventoryHolder {
         return null;
     }
 
+    /** Fenster mit Titelschild und Symbol-Leiste (ChestBg.WINDOWS), null = keins. Geht vor chestTheme(). */
+    protected String window() {
+        return null;
+    }
+
+    /** Sieht der Spieler das eigene Fenster (Pack geladen)? Dann haben die Knöpfe ihre Symbole aus dem Pack. */
+    protected boolean styled() {
+        return themed;
+    }
+
     /** Beim ersten Öffnen: mit Pack das Fenster mit Hintergrund neu anlegen (der Titel lässt sich später nicht ändern). */
     private void decorate(Player player) {
+        // Bedrock hat die Java-Schriften nicht: dort bleibt die normale Truhe
+        if (!themed && window() != null) {
+            if (!plugin.uiPack().javaPack(player)) return;
+            inventory = Bukkit.createInventory(this, rows * 9, de.kuby.kubyplugins.ui.ChestBg.window(window(),
+                    de.kuby.kubyplugins.util.I18n.english(player)));
+            themed = true;
+            return;
+        }
         String theme = chestTheme();
         if (themed || theme == null || !plugin.uiPack().active(player)) return;
         Component t = de.kuby.kubyplugins.ui.ChestBg.title(theme, rows,

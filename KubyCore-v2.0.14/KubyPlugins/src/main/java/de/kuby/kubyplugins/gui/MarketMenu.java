@@ -1,84 +1,140 @@
 package de.kuby.kubyplugins.gui;
 
-import de.kuby.kubyplugins.util.Sfx;
 import de.kuby.kubyplugins.KubyPlugins;
 import de.kuby.kubyplugins.service.MarketService;
 import de.kuby.kubyplugins.util.Items;
 import de.kuby.kubyplugins.util.Msg;
+import de.kuby.kubyplugins.util.Sfx;
 import de.kuby.kubyplugins.util.SmallCaps;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 
-public final class MarketMenu extends GuiMenu {
+/** Markt (/markt): alle Angebote des Modus zum Kaufen, mit Suche, Sortierung und „Meine Angebote“ (siehe ListMenu). */
+public final class MarketMenu extends ListMenu<MarketService.Listing> {
+
+    static final List<String> SORTS = List.of("Neueste zuerst", "Älteste zuerst", "Günstigste zuerst", "Teuerste zuerst", "Bester Stückpreis");
+
+    private boolean mine;
 
     public MarketMenu(KubyPlugins plugin) {
-        super(plugin, Msg.parse("<dark_gray>" + SmallCaps.of("Markt")), 6);
+        super(plugin, SmallCaps.of("Markt"), "markt");
+    }
+
+    /** Reihenfolge der Angebote; sort = Stelle in SORTS. */
+    static Comparator<MarketService.Listing> order(int sort) {
+        Comparator<MarketService.Listing> newest = Comparator.comparingInt(MarketService.Listing::id).reversed();
+        return switch (sort) {
+            case 1 -> newest.reversed();
+            case 2 -> Comparator.comparingLong(MarketService.Listing::price).thenComparing(newest);
+            case 3 -> Comparator.comparingLong(MarketService.Listing::price).reversed().thenComparing(newest);
+            case 4 -> Comparator.comparingDouble((MarketService.Listing l) -> (double) l.price() / Math.max(1, l.item().getAmount()))
+                    .thenComparing(newest);
+            default -> newest;
+        };
     }
 
     @Override
-    protected String chestTheme() {
-        return "market";
-    }
-
-    @Override
-    protected void build(Player p) {
-        int slot = 0;
+    protected List<MarketService.Listing> entries(Player p) {
+        List<MarketService.Listing> out = new ArrayList<>();
         for (MarketService.Listing l : plugin.market().inMode(plugin.modes().modeOf(p.getUniqueId()))) {
-            if (slot >= 45) break;
-            boolean own = l.seller().equals(p.getUniqueId());
-
-            ItemStack display = l.item().clone();
-            ItemMeta meta = display.getItemMeta();
-            meta.lore(List.of(
-                    Msg.item("<gray>Verkäufer: <white>" + l.sellerName()),
-                    Msg.item("<gray>Preis: <gold>" + Msg.coins(l.price()) + "$"),
-                    Msg.item(own ? "<red>Klick: Angebot zurückziehen" : "<green>Klick: kaufen")));
-            display.setItemMeta(meta);
-
-            set(slot++, display, e -> {
-                if (own) cancel(p, l.id());
-                else buy(p, l.id());
-            });
+            if (mine && !l.seller().equals(p.getUniqueId())) continue;
+            if (!search.isEmpty() && !matches(search, searchText(l.item()), l.sellerName())) continue;
+            out.add(l);
         }
+        out.sort(order(sort));
+        return out;
+    }
 
-        if (slot == 0) {
-            set(22, Items.make(Material.BARRIER, "<gray>" + SmallCaps.of("Keine Angebote"), List.of(
-                    "<gray>/markt sell <Preis> zum Anbieten")), null);
-        }
-        addBack(p);
+    @Override
+    protected ItemStack icon(Player p, MarketService.Listing l) {
+        boolean own = l.seller().equals(p.getUniqueId());
+        ItemStack display = l.item().clone();
+        ItemMeta meta = display.getItemMeta();
+        // die eigene Beschreibung des Items (Waffen, Köder …) bleibt stehen, das Angebot kommt darunter
+        List<Component> lore = new ArrayList<>();
+        if (meta.lore() != null) lore.addAll(meta.lore());
+        if (!lore.isEmpty()) lore.add(Component.empty());
+        lore.add(Msg.item("<gray>Verkäufer: <white>" + l.sellerName()));
+        lore.add(Msg.item("<gray>Preis: <gold>" + Msg.coins(l.price()) + "$"));
+        int n = l.item().getAmount();
+        if (n > 1) lore.add(Msg.item("<gray>Pro Stück: <gold>" + perPiece(l.price(), n) + "$"));
+        lore.add(Msg.item(own ? "<red>Klick: Angebot zurückziehen" : "<green>Klick: kaufen"));
+        meta.lore(lore);
+        display.setItemMeta(meta);
+        return display;
+    }
+
+    /** Preis je Stück, unter 100 mit höchstens zwei Nachkommastellen. */
+    static String perPiece(long price, int amount) {
+        double each = (double) price / amount;
+        if (each >= 100 || price % amount == 0) return Msg.coins(Math.round(each));
+        return String.format(java.util.Locale.GERMANY, "%.2f", each);
+    }
+
+    @Override
+    protected List<String> sorts() {
+        return SORTS;
+    }
+
+    @Override
+    protected String[] empty() {
+        return new String[]{"Keine Angebote", "Biete unten rechts selbst etwas an"};
+    }
+
+    @Override
+    protected void extras(Player p) {
+        set(51, Items.glow(Items.button(styled(), "meine", Material.WRITABLE_BOOK, "<yellow>Meine Angebote", List.of(mine
+                ? "<yellow>Klick: wieder alle Angebote zeigen" : "<gray>Zeigt nur deine eigenen Angebote")), mine), e -> {
+            mine = !mine;
+            page = 0;
+            refresh(p);
+        });
+        button(52, "post", Material.CHEST, "<aqua>Abholbox", List.of("<gray>Stapel darin: <white>" + plugin.abholbox().size(p.getUniqueId())),
+                () -> new AbholboxMenu(plugin).open(p));
+        button(53, "anbieten", Material.GOLD_INGOT, "<green>Item anbieten", List.of("<gray>Items reinlegen, Preis eintippen"),
+                () -> MarketListMenu.open(plugin, p));
+    }
+
+    @Override
+    protected void click(Player p, MarketService.Listing l) {
+        if (l.seller().equals(p.getUniqueId())) cancel(p, l.id());
+        else buy(p, l.id());
     }
 
     private void buy(Player p, int id) {
         MarketService.Listing l = plugin.market().get(id);
         if (l == null) {
-            Msg.send(p, "<red>Angebot nicht mehr verfügbar.");
-            open(p);
+            fail(plugin, p, "Angebot nicht mehr verfügbar.");
+            done(p);
             return;
         }
         if (!plugin.market().modeOf(id).equals(plugin.modes().modeOf(p.getUniqueId()))) {
-            Msg.send(p, "<red>Dieses Angebot gibt es nicht in deinem Modus.");
-            open(p);
+            fail(plugin, p, "Dieses Angebot gibt es nicht in deinem Modus.");
+            done(p);
             return;
         }
-        if (!de.kuby.kubyplugins.util.Items.fits(p.getInventory(), l.item())) {
-            Msg.send(p, "<red>Dein Inventar ist zu voll für dieses Angebot.");
+        if (!Items.fits(p.getInventory(), l.item())) {
+            fail(plugin, p, "Dein Inventar ist zu voll für dieses Angebot.");
             return;
         }
         if (!plugin.economy().withdraw(p.getUniqueId(), l.price())) {
-            Msg.send(p, "<red>Nicht genug$.");
+            fail(plugin, p, "Nicht genug$.");
             return;
         }
         String modeOfSold = plugin.market().modeOf(id);
         if (plugin.market().remove(id) == null) {
             plugin.economy().deposit(p.getUniqueId(), l.price());
-            Msg.send(p, "<red>Zu spät, das Angebot wurde gerade verkauft.");
-            open(p);
+            fail(plugin, p, "Zu spät, das Angebot wurde gerade verkauft.");
+            done(p);
             return;
         }
         // Platz wurde vorher geprüft; sollte trotzdem etwas übrig bleiben, kommt es in die Abholbox (nie doppelt)
@@ -95,19 +151,19 @@ public final class MarketMenu extends GuiMenu {
         if (seller != null) {
             Msg.send(seller, "<gold>Dein Angebot wurde verkauft: <white>+" + Msg.coins(payout) + "$ <gray>(nach " + taxPercent + " % Steuer)");
         }
-        open(p);
+        done(p);
     }
 
     private void cancel(Player p, int id) {
         MarketService.Listing l = plugin.market().remove(id);
         if (l == null) {
-            Msg.send(p, "<red>Angebot nicht mehr vorhanden.");
-            open(p);
+            fail(plugin, p, "Angebot nicht mehr vorhanden.");
+            done(p);
             return;
         }
         // volles Inventar: in die Abholbox statt auf den Boden (konnte verloren gehen)
         plugin.abholbox().give(p, l.item().clone());
         Msg.send(p, "<gray>Angebot zurückgezogen.");
-        open(p);
+        done(p);
     }
 }

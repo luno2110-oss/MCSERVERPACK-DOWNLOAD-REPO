@@ -59,7 +59,7 @@ public final class EconomyCommand implements CommandExecutor {
                 if (args.length > 0 && args[0].equalsIgnoreCase("add")) addOrder(p, args);
                 else new OrdersMenu(plugin).open(p);
             }
-            case "abholbox" -> de.kuby.kubyplugins.gui.AbholboxScreen.open(plugin, p, 0);
+            case "abholbox" -> new AbholboxMenu(plugin).open(p);
             case "abholen" -> AbholboxMenu.claim(plugin, p);
             default -> { return false; }
         }
@@ -85,25 +85,7 @@ public final class EconomyCommand implements CommandExecutor {
             Msg.send(p, "<red>Menge und Preis müssen Zahlen sein.");
             return;
         }
-        long maxPrice = plugin.getConfig().getLong("orders.max-preis", 1_000_000_000L);
-        if (amount <= 0 || amount > 2304 || price <= 0 || price > maxPrice) {
-            Msg.send(p, "<red>Menge (1-2304) und Preis (1 bis " + Msg.coins(maxPrice) + ") prüfen.");
-            return;
-        }
-        // früher ohne Überlaufschutz: riesiger Stückpreis ergab einen winzigen Gesamtpreis (Geld aus dem Nichts)
-        long total;
-        try {
-            total = Math.multiplyExact((long) amount, price);
-        } catch (ArithmeticException ex) {
-            Msg.send(p, "<red>Der Gesamtpreis ist zu hoch.");
-            return;
-        }
-        if (!plugin.economy().withdraw(p.getUniqueId(), total)) {
-            Msg.send(p, "<red>Du brauchst <gold>" + Msg.coins(total) + "$ <red>für diesen Order.");
-            return;
-        }
-        plugin.orders().add(p.getUniqueId(), p.getName(), m, amount, price);
-        Msg.send(p, "<green>Order online: <white>" + amount + "x " + m.name().toLowerCase(Locale.ROOT).replace('_', ' ')
-                + " <gray>für je <gold>" + Msg.coins(price) + "$ <gray>(<gold>" + Msg.coins(total) + "<gray> hinterlegt)");
+        String err = OrdersMenu.create(plugin, p, m, amount, price);
+        if (err != null) Msg.send(p, "<red>" + err);
     }
 }

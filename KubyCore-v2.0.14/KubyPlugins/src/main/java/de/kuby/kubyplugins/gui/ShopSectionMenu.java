@@ -104,7 +104,7 @@ public final class ShopSectionMenu extends GuiMenu {
         set(22, Items.make(Material.ARROW, "<gray>Zurück zu den Sektionen", List.of()),
                 e -> new TradeScreens(plugin).shop(p));
         set(24, Items.make(Material.CHEST, "<gold>Abholbox", List.of("<gray>Gekaufte Items abholen")),
-                e -> AbholboxScreen.open(plugin, p, 0));
+                e -> new AbholboxMenu(plugin).open(p));
     }
 
     private ItemStack display(ShopService.Item it, boolean bought) {

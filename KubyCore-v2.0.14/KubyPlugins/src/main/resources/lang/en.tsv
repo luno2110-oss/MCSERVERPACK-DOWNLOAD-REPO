@@ -6935,3 +6935,102 @@ Schon erhalten	Already received
 Bereit für dich	Ready for you
 Du · Noch kein Platz	You · No place yet
 Läuft · Runde {}	Running · Round {}
+# Neue Truhen: Markt, Orders, Abholbox, Anbieten, Verkaufen (23.12.2026)
+Rechtsklick auf Suchen zeigt wieder alle	Right-click Search to show everything again
+Aktualisieren	Refresh
+Einträge: 	Entries: 
+Gesucht: <white>	Searching for: <white>
+Linksklick: neu suchen	Left-click: new search
+Rechtsklick: Suche löschen	Right-click: clear search
+Nach Namen suchen	Search by name
+Wonach suchst du?	What are you looking for?
+Klick: weiter, Rechtsklick: zurück	Click: next, right-click: previous
+Sortieren	Sort
+Älteste zuerst	Oldest first
+Günstigste zuerst	Cheapest first
+Teuerste zuerst	Most expensive first
+Bester Stückpreis	Best price per item
+Pro Stück: 	Per item: 
+Biete unten rechts selbst etwas an	Offer something yourself, bottom right
+Meine Angebote	My offers
+Klick: wieder alle Angebote zeigen	Click: show all offers again
+Zeigt nur deine eigenen Angebote	Shows only your own offers
+Stapel darin: 	Stacks inside: 
+Item anbieten	Sell an item
+Items reinlegen, Preis eintippen	Put items in, type a price
+Angebot nicht mehr verfügbar.	Offer no longer available.
+Dieses Angebot gibt es nicht in deinem Modus.	This offer doesn't exist in your mode.
+Dein Inventar ist zu voll für dieses Angebot.	Your inventory is too full for this offer.
+Zu spät, das Angebot wurde gerade verkauft.	Too late, the offer was just sold.
+Angebot nicht mehr vorhanden.	Offer no longer exists.
+Höchster Stückpreis	Highest price per item
+Was ich liefern kann	What I can deliver
+Größte Menge	Largest amount
+Du hast dabei: 	You carry: 
+Nichts davon im Inventar	None of it in your inventory
+Gib unten rechts selbst eine auf	Place one yourself, bottom right
+Meine Orders	My orders
+Klick: wieder alle Orders zeigen	Click: show all orders again
+Zeigt nur deine eigenen Orders	Shows only your own orders
+Hier landen deine gelieferten Items	Your delivered items arrive here
+Neue Order	New order
+Item wählen, Menge und Preis eintippen	Pick an item, type amount and price
+Diese Order existiert nicht mehr.	This order no longer exists.
+Davon hast du nichts im Inventar: 	You have none of it in your inventory: 
+Diese Order gehört zu einem anderen Modus.	This order belongs to another mode.
+Geliefert werden nur unveränderte Items (nicht umbenannt oder verzaubert).	Only unchanged items can be delivered (not renamed or enchanted).
+Deine Order wurde geliefert. Hol die Items mit <white>/abholbox<gold> ab.	Your order was delivered. Collect the items with <white>/abholbox<gold>.
+Order nicht mehr vorhanden.	Order no longer exists.
+Menge (1-2304) und Preis (1 bis {}) prüfen.	Check amount (1-2304) and price (1 to {}).
+Der Gesamtpreis ist zu hoch.	The total price is too high.
+Du brauchst <gold>{}$ <red>für diese Order.	You need <gold>{}$ <red>for this order.
+<gray>für je <gold>{}$ <gray>(<gold>{}<gray> hinterlegt)	<gray>for <gold>{}$ <gray>each (<gold>{}<gray> deposited)
+Klick: dieses Item bestellen	Click: order this item
+Nichts gefunden	Nothing found
+Such nach einem Item	Search for an item
+Zurück zu den Orders	Back to the orders
+Du bestellst: 	You are ordering: 
+Der Gesamtpreis wird gleich abgebucht, beim	The total price is charged right away, you get it
+Abbrechen der Order bekommst du ihn zurück.	back if you cancel the order.
+Preis pro Stück	Price per item
+<green><b>Aufgeben</b>	<green><b>Place order</b>
+Menge und Preis müssen Zahlen sein.	Amount and price must be numbers.
+Käufe, XP-Shop, Lieferungen und alles, was bei	Purchases, XP shop, deliveries and everything that
+vollem Inventar nicht passt, landet hier	doesn't fit into a full inventory ends up here
+Packt alles ein, was in dein Inventar passt	Takes everything that fits into your inventory
+Belegt: <white>{} <gray>von <white>{} Plätzen	Used: <white>{} <gray>of <white>{} slots
+Mehr als Platz: Shop-Käufe erst nach dem Abholen	Over the limit: collect before buying in the shop
+Lieferungen gehen nie verloren	Deliveries are never lost
+Wirklich alles verkaufen?	Really sell everything?
+Verkauft alles mit Wert für <gold>{}$	Sells everything of value for <gold>{}$
+Sonder-Items bleiben liegen	Special items stay here
+Nochmal klicken zum Bestätigen	Click again to confirm
+Zweiter Klick bestätigt	Second click confirms
+In deiner Abholbox ist nichts, das sich verkaufen lässt.	There is nothing in your pickup box that can be sold.
++{} Plätze, gilt in allen Modi	+{} slots, for all modes
+Freigeschaltet: <white>{} <gray>von <white>{} Seiten	Unlocked: <white>{} <gray>of <white>{} pages
+Seite <white>{} <gray>von <white>	Page <white>{} <gray>of <white>
+Kosten: <white>{} Juwelen	Cost: <white>{} jewels
+Nichts verkauft.	Nothing sold.
+Neue Seite in deiner Abholbox freigeschaltet!	New page in your pickup box unlocked!
+Im Markt anbieten	Sell on the market
+1. Leg die Items rein, die du verkaufen willst	1. Put in the items you want to sell
+(eine Sorte, höchstens ein Stapel)	(one kind, one stack at most)
+2. Klick auf <green>Weiter	2. Click <green>Next
+2. Klick auf <green>Verkaufen	2. Click <green>Sell
+3. Tipp den Preis für alles ein	3. Type the price for everything
+Was keinen Preis hat, bekommst du zurück	Items without a price come back to you
+Du bekommst alle Items zurück	You get all items back
+Nur eine Sorte pro Angebot	Only one kind per offer
+Leg zuerst Items hinein	Put items in first
+Die Menge im Fenster ist die Menge im Angebot	The amount in the window is the amount you offer
+<gray>Angebot: <white>	<gray>Offer: <white>
+{} zu viel (höchstens ein Stapel), die bekommst du zurück	{} too many (one stack at most), you get those back
+Danach tippst du den Preis für alles ein	Next you type the price for everything
+Preis für alle <white>	Price for all <white>
+Zum Vergleich: der Shop zahlt {}$	For comparison: the shop pays {}$
+Anbieten	Offer
+Das Angebot ist abgelaufen, die Items hast du zurückbekommen.	The offer expired, you got the items back.
+$ <green>im Markt angeboten.	$ <green>offered on the market.
+Du hast schon {} Angebote. Zieh eins zurück, bevor du ein neues einstellst.	You already have {} offers. Withdraw one before adding a new one.
+Nicht angeboten, die Items hast du zurückbekommen.	Not offered, you got the items back.

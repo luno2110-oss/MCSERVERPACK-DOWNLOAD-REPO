@@ -1,8 +1,6 @@
 package de.kuby.kubyplugins.gui;
 
 import de.kuby.kubyplugins.KubyPlugins;
-import de.kuby.kubyplugins.casino.CasinoInput;
-import de.kuby.kubyplugins.service.MarketService;
 import de.kuby.kubyplugins.service.ShopService;
 import de.kuby.kubyplugins.ui.Canvas;
 import de.kuby.kubyplugins.ui.KitData;
@@ -13,14 +11,11 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Startseiten von Shop und Markt als Dialoge mit eigenen Grafiken (die Item-Listen bleiben Truhen, weil dort echte
- * Items liegen). Shop in Smaragd: Kategorien als Karten (Blöcke, Essen, Redstone, Dekoration, Wochenende, Daily Shop),
- * dazu Verkaufen, Suche, Abholbox und Börse. Markt in Bernstein: Angebote, Item verkaufen (Preisfeld), meine Angebote,
- * Aufträge, Abholbox und die neuesten Angebote. Ohne Pack: ShopMenu und MarketMenu.
+ * Startseite des Shops als Dialog mit eigenen Grafiken. Shop in Smaragd: Kategorien als Karten (Blöcke, Essen, Redstone, Dekoration, Wochenende, Daily Shop),
+ * dazu Verkaufen, Suche, Abholbox und Börse. Ohne Pack: ShopMenu. Der Markt ist eine Truhe (MarketMenu).
  */
 public final class TradeScreens {
 
@@ -31,9 +26,6 @@ public final class TradeScreens {
 
     /** Karte: Bild, Name, Text, Zusatz rechts (z. B. Anzahl), Klick. */
     public record Card(KitData.Sprite art, String name, String desc, String extra, Consumer<Player> click) {}
-
-    /** Kleine Zeile (neueste Angebote): Item, Name, Verkäufer, Preis. */
-    public record Offer(org.bukkit.Material icon, String name, String seller, long price) {}
 
     private final KubyPlugins plugin;
 
@@ -75,7 +67,7 @@ public final class TradeScreens {
                 new Card(KitData.Sprite.HB_WIRTSCHAFT, "Verkaufen", "Items verkaufen", null, go(pl -> SellMenu.open(plugin, pl))),
                 new Card(KitData.Sprite.HB_C_SUCHE, "Suche", "Name, ID oder Material", null, go(pl -> plugin.prompts().ask(pl,
                         "Name, ID, Material oder Nummer eingeben:", text -> items.search(pl, text)))),
-                new Card(KitData.Sprite.QU_BOX_HEAD, "Abholbox", "Gekaufte Items", null, go(pl -> AbholboxScreen.open(plugin, pl, 0))),
+                new Card(KitData.Sprite.QU_BOX_HEAD, "Abholbox", "Gekaufte Items", null, go(pl -> new AbholboxMenu(plugin).open(pl))),
                 new Card(KitData.Sprite.HB_BOERSE, "Börse", "Kurse und Anteile", null, go(pl -> new ExtraScreens(plugin).investments(pl)))));
         if (p.hasPermission("kuby.admin")) {
             tools.add(new Card(KitData.Sprite.HB_JOBS, "Bearbeiten", "Nur Admins", null, go(pl -> new ShopEditorMenu(plugin).open(pl))));
@@ -125,42 +117,9 @@ public final class TradeScreens {
     // Markt
     // =================================================================================================================
 
+    /** Der Markt ist seit 23.12.2026 direkt die Truhe mit allen Angeboten (vorher eine Übersicht davor). */
     public void market(Player p) {
-        if (!plugin.uiPack().active(p)) {
-            new MarketMenu(plugin).open(p);
-            return;
-        }
-        String mode = plugin.modes().modeOf(p.getUniqueId());
-        List<MarketService.Listing> all = plugin.market().inMode(mode);
-        UUID id = p.getUniqueId();
-        long mine = all.stream().filter(l -> l.seller().equals(id)).count();
-        List<Card> cards = List.of(
-                new Card(KitData.Sprite.HB_MARKT, "Angebote", "Items anderer Spieler kaufen", all.size() + " Angebote",
-                        go(pl -> new MarketMenu(plugin).open(pl))),
-                new Card(KitData.Sprite.HB_WIRTSCHAFT, "Anbieten", "Items reinlegen, Preis tippen", null, go(this::sell)),
-                new Card(KitData.Sprite.HB_TITEL, "Meine Angebote", "Klick im Markt zieht zurück", mine + " aktiv",
-                        go(pl -> new MarketMenu(plugin).open(pl))),
-                new Card(KitData.Sprite.QU_T_SIDE, "Aufträge", "Gesuche: liefern und kassieren", null, go(pl -> pl.performCommand("orders"))));
-        List<Offer> latest = new ArrayList<>();
-        for (int i = all.size() - 1; i >= 0 && latest.size() < 5; i--) {
-            MarketService.Listing l = all.get(i);
-            latest.add(new Offer(l.item().getType(), itemName(l), l.sellerName(), l.price()));
-        }
-        UiDialog.show(p, market(plugin.economy().balance(id), all.size(), cards, latest, go(pl -> new MarketMenu(plugin).open(pl)),
-                go(pl -> pl.performCommand("abholbox"))), 330);
-    }
-
-    private static String itemName(MarketService.Listing l) {
-        var meta = l.item().getItemMeta();
-        String n = meta != null && meta.hasDisplayName()
-                ? net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(meta.displayName())
-                : l.item().getType().name().toLowerCase().replace('_', ' ');
-        return l.item().getAmount() + "x " + n;
-    }
-
-    /** Anbieten (Luca 21.12.): Items ins Fenster legen, Menge = Angebotsmenge, dann Preis eintippen. */
-    private void sell(Player p) {
-        MarketListMenu.open(plugin, p);
+        new MarketMenu(plugin).open(p);
     }
 
     /** Name eines Items ohne Farben: eigener Name oder deutscher Item-Name. */
@@ -172,52 +131,7 @@ public final class TradeScreens {
         return ExtraScreens.prettyItem(it.getType());
     }
 
-    public static Canvas market(long coins, int count, List<Card> cards, List<Offer> latest, Consumer<Player> browse,
-                                Consumer<Player> pickup) {
-        Canvas c = new Canvas(W).heading("Markt", AMBER);
-        c.box(0, 0, W, 54, KitData.Box.WOOD);
-        c.sprite(10 + (32 - KitData.Sprite.HB_MARKT.width) / 2, 11 + (32 - KitData.Sprite.HB_MARKT.height) / 2, KitData.Sprite.HB_MARKT);
-        c.headline(50, 12, "Markt", AMBER);
-        c.text(50, 36, "Spieler handeln untereinander · " + Msg.coins(count) + " Angebote", SAND, false);
-        c.textRight(378, 14, Msg.coins(coins) + " $", GOLD, true);
-        c.textRight(378, 26, Canvas.caps("Guthaben"), SAND, false);
-        // kompakt: Karten 44 hoch, Knöpfe in der Überschrift, vier neueste Angebote: passt ohne Scrollen
-        int y = 60, cw = (W - 4) / 2, ch = 44;
-        for (int i = 0; i < cards.size(); i++) {
-            Card k = cards.get(i);
-            int x = (i % 2) * (cw + 4), cy = y + (i / 2) * (ch + 3);
-            c.box(x, cy, cw, ch, KitData.Box.WOOD_CARD, Canvas.Z_BUTTON);
-            c.sprite(x + 8 + (32 - k.art().width) / 2, cy + 6 + (32 - k.art().height) / 2, k.art());
-            c.text(x + 46, cy + 6, Canvas.fit(k.name(), true, cw - 52), CREAM, true);
-            c.text(x + 46, cy + 17, Canvas.fit(k.desc(), false, cw - 52), SAND, false);
-            if (k.extra() != null) c.text(x + 46, cy + 28, k.extra(), AMBER, true);
-            c.action(x, cy, cw, ch, k.click(), k.name() + " · " + k.desc());
-        }
-        y += ((cards.size() + 1) / 2) * (ch + 3) + 3;
-        c.text(2, y + 4, Canvas.caps("Neueste Angebote"), AMBER, true);
-        c.smallButton(W - 92, y, 92, KitData.Small.GOLD, "Abholbox", GOLD, true);
-        c.action(W - 92, y, 92, KitData.SMALL_H, pickup, "Gekaufte und zurückgegebene Items");
-        c.smallButton(W - 92 - 4 - 100, y, 100, KitData.Small.GOLD, "Alle Angebote", GOLD, true);
-        c.action(W - 92 - 4 - 100, y, 100, KitData.SMALL_H, browse, "Alle Angebote");
-        y += KitData.SMALL_H + 3;
-        if (latest.isEmpty()) {
-            c.box(0, y, W, 26, KitData.Box.WOOD_CARD);
-            c.text(10, y + 9, "Noch keine Angebote. Sei der Erste: „Anbieten“.", SAND, false);
-            y += 26 + 4;
-        }
-        for (Offer o : latest.subList(0, Math.min(4, latest.size()))) {
-            c.box(0, y, W, 20, KitData.Box.WOOD_CARD);
-            c.item(5, y + 2, o.icon(), false, KitData.Icon.PAPER);
-            c.text(26, y + 6, Canvas.fit(Canvas.lit(o.name()), true, 200), CREAM, true);
-            int pw = c.textRight(W - 8, y + 6, Canvas.num(o.price()) + " $", GOLD, true);
-            c.text(232, y + 6, Canvas.fit(Canvas.lit(o.seller()), false, Math.min(80, W - 8 - pw - 232 - 6)), SAND, false);
-            c.action(0, y, W, 20, browse, "Im Markt ansehen");
-            y += 22;
-        }
-        return c;
-    }
-
-    /** Selbsttest: volle Karten, lange Namen, leerer Markt. */
+    /** Selbsttest: volle Karten, lange Namen. */
     public static void samples(java.util.function.BiConsumer<String, java.util.function.Supplier<Canvas>> reg) {
         Consumer<Player> no = p -> { };
         String w = "W".repeat(30);
@@ -226,11 +140,5 @@ public final class TradeScreens {
         List<Card> tools = new ArrayList<>();
         for (int i = 0; i < 5; i++) tools.add(new Card(KitData.Sprite.HB_C_SUCHE, w, w, null, no));
         reg.accept("Shop Start", () -> shop(999_999_999L, cats, tools));
-        List<Card> cards = new ArrayList<>();
-        for (int i = 0; i < 4; i++) cards.add(new Card(KitData.Sprite.HB_MARKT, w, w + w, "999.999 Angebote", no));
-        List<Offer> offers = new ArrayList<>();
-        for (int i = 0; i < 5; i++) offers.add(new Offer(org.bukkit.Material.DIAMOND, w + w, "W".repeat(16), 999_999_999L));
-        reg.accept("Markt Start", () -> market(999_999_999L, 999_999, cards, offers, no, no));
-        reg.accept("Markt Start leer", () -> market(0, 0, cards, List.of(), no, no));
     }
 }

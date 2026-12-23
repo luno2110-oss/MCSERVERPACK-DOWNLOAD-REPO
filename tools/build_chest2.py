@@ -2,7 +2,12 @@
 Rahmen mit Goldecken, Titelschild über dem Fenster, dunkle Item-Felder, unten eine Leiste für die Symbole aus
 chest2_icons.py. Maße wie die Vanilla-Truhe: 176 breit, Felder ab (7, 17), Inventar ab 30 + 18 * Reihen. Das Schild
 ragt TOP Pixel nach oben heraus. Der untere Teil ist heller, weil das Spiel dort „Inventar“ in Dunkelgrau schreibt."""
+import json
+import os
+
 from PIL import Image, ImageDraw
+
+import chest2_icons
 
 W, TOP = 176, 13
 
@@ -159,3 +164,41 @@ def draw(name, englisch=False):
                         else c(akzent) if i + j < 1 else mix(c(akzent), k, .45))
     titel(im, en if englisch else de, W // 2, 9)
     return im
+
+
+def build(out):
+    """Bilder (kuby:gui/chest/neu_<fenster>_<de|en>.png), ihre Zeichen in kuby:chest (ab E100, siehe ChestBg.window) und die
+    Symbole als Items kuby:truhe/<name>. Nach build_chest_bg aufrufen, das schreibt chest.json neu."""
+    tex = os.path.join(out, "assets/kuby/textures/gui/chest")
+    font = os.path.join(out, "assets/kuby/font/chest.json")
+    with open(font, encoding="utf-8") as f:
+        data = json.load(f)
+    data["providers"] = [p for p in data["providers"] if "/neu_" not in p.get("file", "")]
+    for i, name in enumerate(FENSTER):
+        for en in (0, 1):
+            datei = "neu_%s_%s.png" % (name, "en" if en else "de")
+            im = draw(name, bool(en))
+            im.save(os.path.join(tex, datei))
+            data["providers"].append({"type": "bitmap", "file": "kuby:gui/chest/" + datei, "height": im.height,
+                                      "ascent": 13 + TOP, "chars": [chr(0xE100 + 2 * i + en)]})
+    with open(font, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=True, separators=(",", ":"))
+    symbole = {name: chest2_icons.icon(name) for name in chest2_icons.ICONS}
+    symbole["rechts"] = symbole["links"].transpose(Image.FLIP_LEFT_RIGHT)
+    for name in ("ja", "verkaufen", "holen"):       # noch nicht möglich: grau
+        symbole[name + "_grau"] = chest2_icons.icon(name, True)
+    symbole["leer"] = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for teil in ("textures/item", "models/item", "items"):
+        os.makedirs(os.path.join(out, "assets/kuby", teil, "truhe"), exist_ok=True)
+    for name, im in symbole.items():
+        im.save(os.path.join(out, "assets/kuby/textures/item/truhe", name + ".png"))
+        with open(os.path.join(out, "assets/kuby/models/item/truhe", name + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"parent": "minecraft:item/generated", "textures": {"layer0": "kuby:item/truhe/" + name}}, f)
+        with open(os.path.join(out, "assets/kuby/items/truhe", name + ".json"), "w", encoding="utf-8") as f:
+            json.dump({"model": {"type": "minecraft:model", "model": "kuby:item/truhe/" + name}}, f)
+    return sorted(symbole)
+
+
+if __name__ == "__main__":
+    import sys
+    print("ok neue Truhen:", ", ".join(build(sys.argv[1])))
