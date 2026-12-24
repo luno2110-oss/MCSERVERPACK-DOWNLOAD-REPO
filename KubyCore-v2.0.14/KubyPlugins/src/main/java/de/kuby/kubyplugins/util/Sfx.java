@@ -22,6 +22,8 @@ public final class Sfx {
         ERROR, FAIL, DEFEAT, DRUM_LOW, DEATH,
         // Besondere Momente
         JACKPOT, HORN, VICTORY, EPIC, BOUNTY, KILL, TELEPORT, QUIZ, WHOOSH,
+        // Rangaufstieg in „Mein Rang“ (Effektarchiv V1): Aufladen, volle Leiste, Rückstoß, Funken, Lichtströme, Blitz, neues Wappen
+        RANK_CHARGE, RANK_READY, RANK_RECOIL, RANK_SPARKS, RANK_STREAM, RANK_CHIME, RANK_FLASH, RANK_UP,
         // Aliase für bestehende Aufrufe
         DUEL_START, WIN, LOSE
     }
@@ -109,6 +111,22 @@ public final class Sfx {
                     new Step(Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.0f, 3),
                     new Step(Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 1.3f, 6));
             case WHOOSH -> List.of(new Step(Sound.UI_LOOM_SELECT_PATTERN, 0.6f, 1.5f, 0));
+            case RANK_CHARGE -> List.of(new Step(Sound.ENTITY_EXPERIENCE_ORB_PICKUP, 0.45f, 1.0f, 0));
+            case RANK_READY -> List.of(
+                    new Step(Sound.BLOCK_BEACON_ACTIVATE, 0.7f, 1.5f, 0),
+                    new Step(Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.7f, 1.2f, 0));
+            case RANK_RECOIL -> List.of(
+                    new Step(Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 0.9f, 0.6f, 0),
+                    new Step(Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.35f, 0.8f, 0));
+            case RANK_SPARKS -> List.of(new Step(Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 0.35f, 1.5f, 0));
+            case RANK_STREAM -> List.of(new Step(Sound.BLOCK_BEACON_POWER_SELECT, 0.7f, 1.3f, 0));
+            case RANK_CHIME -> List.of(new Step(Sound.BLOCK_AMETHYST_BLOCK_CHIME, 0.5f, 1.0f, 0));
+            case RANK_FLASH -> List.of(
+                    new Step(Sound.ENTITY_FIREWORK_ROCKET_LARGE_BLAST, 0.6f, 1.1f, 0),
+                    new Step(Sound.ENTITY_FIREWORK_ROCKET_TWINKLE, 0.5f, 1.2f, 2));
+            case RANK_UP -> List.of(
+                    new Step(Sound.UI_TOAST_CHALLENGE_COMPLETE, 0.8f, 1.0f, 0),
+                    new Step(Sound.ENTITY_PLAYER_LEVELUP, 0.7f, 1.1f, 3));
         };
     }
 }

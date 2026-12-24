@@ -48,3 +48,6 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
 - 23.12.2026 – Truhen für Markt und Co.: Luca mag Titelschild, dunkle Felder und Symbole unten statt vieler Text-Knöpfe. Vor dem Umbau mehrerer Menüs erst eine Liste zeigen, er sagt dann, welche drankommen („sag mir davor Bescheid“).
 - 24.12.2026 – **Kein Server-Shop in Survival** (Luca: „Server-Shop, /sell bleibt“). Verkaufen mit `/sell`, kaufen bei Spielern (Markt, Kistenläden).
 - 24.12.2026 – **Hardcore SMP** soll „eine eher Skill-konzentrierte Art des normalen SMPs“ sein: „weniger Boni für den Charakter und dafür mehr, um das Überleben und das PvP zu belohnen“. Also dort keine Skills, Booster oder gekauften Vorteile einbauen; Belohnungen an Überleben (Streak) und Kämpfe knüpfen. Belohnung der Woche: Streak erhöht den Multiplikator je Woche um 1, an Meilensteinen Juwelen oder ein Rang auf Zeit (eine Woche oder ein Monat). Ränge verkürzen die Sperre nicht („Nein, für alle gleich“). Siehe [[Hardcore SMP]].
+- 24.12.2026 – Auch bei Effekten und Animationen keine Bilder oder Videos aus der CI machen („lass die Bilder weg“), selbst
+  wenn der Auftrag „im echten Client prüfen“ sagt: Luca schaut es sich auf dem Testserver selbst an. Stattdessen sagen, was
+  im Spiel ungeprüft ist, und anbieten, den Zweig auf den Testserver zu legen.

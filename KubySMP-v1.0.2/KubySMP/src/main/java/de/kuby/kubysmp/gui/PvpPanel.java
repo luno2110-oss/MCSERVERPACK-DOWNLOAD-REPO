@@ -23,7 +23,7 @@ import static de.kuby.kubyplugins.ui.Ui2.*;
 /**
  * Zeichnet Duelle, Turnier und Trophäen (Mein Rang, Belohnungen, Rangliste) in der UI 2.0 (Archiv „Kuby-PvP-V2“ von ChatGPT
  * Astra, 23.12.2026) auf 360 × 288. Maße und Texte nach dem Referenzrenderer tools/assets/ui2/pvp/Layout.java, Daten und
- * Klicks kommen aus {@link SmpScreens}. Über dem großen Wappen liegt der Rangschimmer (Canvas#rankShimmer).
+ * Klicks kommen aus {@link SmpScreens}. Die Lichtpartikel laufen im Client.
  */
 final class PvpPanel {
 
@@ -32,6 +32,9 @@ final class PvpPanel {
     private static final int[] TONE = {0xffac74, 0xe3edff, 0xffdb58, 0x68ffcf, 0x60e6ff, 0xee93ff};
     private static final String[] TABS = {"Mein Rang", "Belohnungen", "Rangliste"};
     static final int RANK = 0, REWARDS = 1, BOARD = 2;
+
+    private static final boolean LIGHTS = !Boolean.getBoolean("kuby.ui.noParticles");
+    private static final boolean SWEEP = Boolean.getBoolean("kuby.ui.rankSweep");
 
     private PvpPanel() {
     }
@@ -112,7 +115,7 @@ final class PvpPanel {
         }
         pager(u, v.paging(), page, n, per);
         if (n <= per) u.center(AXIS, 261, "Duell ohne Einsatz", REGULAR, 225, SOFT);
-        return u.canvas();
+        return u.canvas().sceneMotion(Canvas.MotionScene.DUELS, 0, -1, LIGHTS, false);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -145,14 +148,42 @@ final class PvpPanel {
         }
         pager(u, v.paging(), page, n, per);
         if (n <= per) u.center(AXIS, 261, "Wer verliert, scheidet aus.", REGULAR, 301, SOFT);
-        return u.canvas();
+        return u.canvas().sceneMotion(Canvas.MotionScene.TOURNAMENT, 0, -1, LIGHTS, false);
     }
 
     // ---------------------------------------------------------------------------------------------------------------
     // Trophäen
     // ---------------------------------------------------------------------------------------------------------------
 
-    static Canvas trophies(Trophies v) {
+    static final int[] RISE_TICKS = {0,6,11,16,20,24,28,31,34,37,40,43,46,49,52,55,57,59,61,63,65,67,69,71,74,77,80,84,89,94,98,103};
+
+    /** Display-only count. Never writes trophies or touches the claim list. */
+    static Canvas rankFrame(Trophies source, int oldPoints, int oldRank, int target, int tick) {
+        boolean arrived = tick >= 65;
+        int tier = arrived ? target : oldRank;
+        int lo = source.rungs().get(tier).min();
+        int hi = tier + 1 == source.rungs().size() ? lo : source.rungs().get(tier+1).min();
+        double progress;
+        int displayed;
+        if (!arrived) {
+            double u = Math.max(0, Math.min(1, (tick-3.6)/36.0));
+            double f = .32*u + .68*u*u*(3-2*u);
+            displayed = oldPoints + (int)Math.floor((hi-oldPoints)*f+1e-5);
+        } else {
+            double u = Math.max(0, Math.min(1, (tick-68.8)/26.0));
+            displayed = lo + (int)Math.round((source.trophies()-lo)*u*u*(3-2*u));
+        }
+        progress = hi==lo ? 1 : Math.max(0, Math.min(1, (displayed-lo)/(double)(hi-lo)));
+        var snapshot = new Trophies(source.coins(),source.jewels(),displayed,progress,source.kills(),source.deaths(),
+                source.rungs(),RANK,tier,source.board(),source.go(),source.inspect());
+        Canvas result = trophies(snapshot,tier,tick);
+        if (tick >= 40 && tick <= 98) result.rankFlash(target,tick);
+        return result;
+    }
+
+    static Canvas trophies(Trophies v) { return trophies(v, -1, -1); }
+
+    private static Canvas trophies(Trophies v, int visual, int tick) {
         String kills = num(v.kills()), deaths = num(v.deaths());
         Ui2 u = ui("Trophäen", "trophaeen", "TROPHIES", t("Kills " + kills + " · Tode " + deaths, "Kills " + kills + " · Deaths " + deaths),
                 v.coins(), v.jewels());
@@ -168,12 +199,13 @@ final class PvpPanel {
         switch (v.tab()) {
             case REWARDS -> rewards(u, v, own, Math.max(0, Math.min(v.rungs().size() - 1, v.selected())));
             case BOARD -> board(u, v);
-            default -> rank(u, v, own);
+            default -> rank(u, v, visual < 0 ? own : visual, tick);
         }
+        if (v.tab() == BOARD) u.canvas().sceneMotion(Canvas.MotionScene.PODIUM, 0, -1, LIGHTS, false);
         return u.canvas();
     }
 
-    private static void rank(Ui2 u, Trophies v, int own) {
+    private static void rank(Ui2 u, Trophies v, int own, int tick) {
         List<Rung> rungs = v.rungs();
         Rung cur = rungs.get(own), next = own + 1 < rungs.size() ? rungs.get(own + 1) : null;
         u.layer("halle", 6, 72);
@@ -189,6 +221,8 @@ final class PvpPanel {
             u.center(x, 174, t("ab " + num(r.min()), "from " + num(r.min())), REGULAR, 72, SOFT);
             u.hit(x - 34, 108, 68, 81, v.inspect().apply(i), plain(t("Belohnung für " + r.name() + " ansehen", "View the reward for " + w(r.name()))));
         }
+        int shineX = -1;
+        boolean win = tick >= 65 && tick < 96;
         if (next != null) {
             u.at("rail0", 74, 220, Canvas.Z_BUTTON);
             u.at("rail1", 180, 220, Canvas.Z_BUTTON);
@@ -198,15 +232,17 @@ final class PvpPanel {
                 u.at("fill_22bbff_" + bit, at, 221, Canvas.Z_FILL);
                 at += bit;
             }
-            if (n > 0) u.mid("licht", at, 224);
+            if (n > 0) { u.mid("licht", at, 224); shineX = at; }
             u.right(68, 220, 43, Canvas.lit(num(cur.min())), FIGURE, SOFT);
             u.left(292, 220, 43, Canvas.lit(num(next.min())), FIGURE, SOFT);
             String left = more(next.min() - v.trophies());
-            u.center(AXIS, 243, t("Noch " + left + " bis " + next.name(), left + " to " + w(next.name())), STRONG, 294, CREAM);
+            if (tick >= 40 && tick < 65) u.center(AXIS, 242, t("Rangaufstieg bereit", "Rank up ready"), FEATURE, 280, GOLD);
+            else if (!win) u.center(AXIS, 243, t("Noch " + left + " bis " + next.name(), left + " to " + w(next.name())), STRONG, 294, CREAM);
         } else {
-            u.center(AXIS, 235, "Höchster Rang erreicht!", FEATURE, 280, GOLD);
+            if (!win) u.center(AXIS, 235, "Höchster Rang erreicht!", FEATURE, 280, GOLD);
         }
-        u.canvas().rankShimmer(own, false);
+        if (win) u.center(AXIS, 239, t("RANGAUFSTIEG", "RANK UP"), TITLE, 264, GOLD);
+        u.canvas().sceneMotion(Canvas.MotionScene.RANK, own, shineX, LIGHTS, tick < 0 && SWEEP);
     }
 
     private static void rewards(Ui2 u, Trophies v, int own, int sel) {
@@ -241,7 +277,7 @@ final class PvpPanel {
         u.sprite(open ? "btn_claim" : "btn_block", 239, 231);
         u.center(287, 239, got ? "Abgeholt" : open ? "Abholen" : "Gesperrt", STRONG, 91, open ? GOLD : got ? GREEN : DIM);
         if (open) u.hit(239, 225, 96, 36, r.claim(), plain(t(r.name() + " abholen", "Claim " + w(r.name()))));
-        u.canvas().rankShimmer(sel, true);
+        u.canvas().sceneMotion(Canvas.MotionScene.REWARDS, sel, -1, LIGHTS, SWEEP);
     }
 
     private static void board(Ui2 u, Trophies v) {

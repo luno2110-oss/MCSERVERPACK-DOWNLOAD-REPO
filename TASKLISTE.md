@@ -481,6 +481,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Einzahlen, Abheben, Mitgliedern, Einladen, Umbenennen, Austreten, Auflösen und Verlauf; 2 Konten je Spieler, 5 Leute je
   Konto (`smp-bank` in config.yml), Bankier mit `/kp smpbank bankier`. Zweig `ui2-smp-bank`, wartet auf Lucas Test und „passt“
 - [x] **/rank statt /trophaeen** (23.12., Luca): öffnet „Mein Rang“; alte config.yml werden beim Start angepasst
+- [~] **Effektarchiv V1: Rangaufstieg und Lichtpartikel** (24.12., Luca, Archiv „Kuby-Effektarchiv-V1“ von Astra; Testzweig
+  `ui2-effekte`, nicht in `main`, nichts live): `Gesamt.patch` passte ohne Abweichung. Lichtpartikel an Wappen, Laternen,
+  Eisfunken, Leisten-Spitze und Pokalen (`Canvas.sceneMotion`, `sparkAt`), Rangaufstieg in „Mein Rang“ (32 Zwischenbilder
+  in 110 Ticks, 105 Bilder im Pack, `last-rank-view` in stats.yml), dazu Töne je Phase (Luca 24.12.). Testbefehl `/kubytest rang`.
+  Keine CI-Bilder (Luca: „lass die Bilder weg“). Offen: Test im Spiel und Freigabe durch Luca (Energiepartikel, Rückstoß der
+  Leiste, Flüssigkeit, Töne, GUI 2 bis 4 und Auto). Notiz: `KubyVault/UI-Neu/Pilot PvP.md`.
 - [x] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
   Reitern Mein Rang, Belohnungen und Rangliste, Lichtschimmer über dem Wappen, `/ranking` öffnet die Rangliste. Zweig
   `ui2-pvp`, pixelgleich zu allen 113 Vorlagen; von Luca freigegeben, seit 23.12. in `main`

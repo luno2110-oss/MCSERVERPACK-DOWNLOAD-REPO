@@ -104,7 +104,48 @@ public final class SmpScreens {
         Trophies v = new Trophies(plugin.economy().balance(p.getUniqueId()), plugin.jewels().balance(p.getUniqueId()), s.trophies, prog,
                 s.kills, s.deaths, rungs, tab, selected < 0 ? cur.ordinal() : selected, board, i -> pl -> trophies(pl, i, -1),
                 i -> pl -> trophies(pl, PvpPanel.REWARDS, i));
-        UiDialog.show(p, I18n.as(p, () -> PvpPanel.trophies(v)), 288);
+        Canvas rankView = I18n.as(p, () -> PvpPanel.trophies(v));
+        if (tab != PvpPanel.RANK) {
+            UiDialog.show(p, rankView, 288);
+            return;
+        }
+        int start = Math.max(0, s.lastRankView), finish = v.trophies();
+        int previous = League.of(start).ordinal(), target = cur.ordinal();
+        boolean promotion = target > previous;
+        Runnable acknowledge = () -> {
+            if (s.lastRankView != finish) {
+                s.lastRankView = finish;
+                if (promotion || target < previous) plugin.stats().save();
+            }
+        };
+        if (!promotion) {
+            UiDialog.show(p, rankView, 288);
+            acknowledge.run();
+            return;
+        }
+        UiDialog.showRank(p, rankView, PvpPanel.RISE_TICKS, 110,
+                tick -> I18n.as(p, () -> PvpPanel.rankFrame(v, start, previous, target, tick)),
+                acknowledge, () -> s.trophies == finish && plugin.stats().get(p.getUniqueId()) == s, tick -> rankSound(p, tick));
+    }
+
+    /**
+     * Töne zum Rangaufstieg, je Schritt passend zur Phase: Zähler lädt auf (immer höher), Leiste voll, Rückstoß, Funken,
+     * Lichtströme steigen zum Wappen, Blitz, neues Wappen, Rest zählt hoch. -1 = Aufstieg ohne Animation gezeigt.
+     * Sfx beachtet die Einstellung „Sounds“ des Spielers.
+     */
+    private void rankSound(Player p, int tick) {
+        switch (tick) {
+            case -1, 65 -> Sfx.play(plugin, p, Sfx.Kind.RANK_UP);
+            case 0, 6, 11, 16, 20, 24, 28, 31, 34, 37 -> Sfx.play(plugin, p, Sfx.Kind.RANK_CHARGE, 0.7f + tick / 37f * 1.1f);
+            case 40 -> Sfx.play(plugin, p, Sfx.Kind.RANK_READY);
+            case 43 -> Sfx.play(plugin, p, Sfx.Kind.RANK_RECOIL);
+            case 46 -> Sfx.play(plugin, p, Sfx.Kind.RANK_SPARKS);
+            case 49 -> Sfx.play(plugin, p, Sfx.Kind.RANK_STREAM);
+            case 52, 55, 57, 59 -> Sfx.play(plugin, p, Sfx.Kind.RANK_CHIME, 1.0f + (tick - 52) / 7f * 0.8f);
+            case 61 -> Sfx.play(plugin, p, Sfx.Kind.RANK_FLASH);
+            case 74, 80, 89 -> Sfx.play(plugin, p, Sfx.Kind.RANK_CHARGE, 1.2f + (tick - 74) / 15f * 0.4f);
+            default -> { }
+        }
     }
 
     // =================================================================================================================
@@ -321,6 +362,14 @@ public final class SmpScreens {
                 int page = tab;
                 reg.accept("SMP Trophäen " + ls[own].label() + " " + (tab + 1), () -> PvpPanel.trophies(new Trophies(999_999_999_999L, 99_999_999L, pts,
                         own == 5 ? 1 : .99, Integer.MAX_VALUE, Integer.MAX_VALUE, rungs, page, 5 - own, new TrophyBoard.View(best, own == 0 ? 999_999 : own), any, any)));
+            }
+            // Rangaufstieg (Effektarchiv V1): Zwischenbilder beim Aufladen, mit Welle, beim Wechsel und beim Restfortschritt
+            if (own > 0) {
+                int from = ls[own - 1].min() + (ls[own].min() - ls[own - 1].min()) / 2, now = ls[own].min() + 34;
+                Trophies end = new Trophies(999_999_999_999L, 99_999_999L, now, .1, Integer.MAX_VALUE, Integer.MAX_VALUE, rungs, PvpPanel.RANK, own,
+                        new TrophyBoard.View(best, own), any, any);
+                for (int tick : new int[]{0, 20, 46, 55, 63, 80, 103})
+                    reg.accept("SMP Rangaufstieg " + ls[own].label() + " Tick " + tick, () -> PvpPanel.rankFrame(end, from, own - 1, own, tick));
             }
             if (own == 0) reg.accept("SMP Rangliste leer", () -> PvpPanel.trophies(new Trophies(0, 0, 0, 0, 0, 0, rungs, PvpPanel.BOARD, 0,
                     TrophyBoard.View.EMPTY, any, any)));

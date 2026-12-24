@@ -260,3 +260,10 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   die Jars von `main` (auch wenn der Zweig `ui2-` heißt). Für den Zweig: `gh workflow run server-test.yml --ref <zweig>`.
 - 24.12.2026 – **Vor dem Aufspielen nachsehen, was auf dem Testserver liegt.** Dort lag der Sammelzweig `ui2-alles`;
   ein einzelner Zweig hätte die anderen Tests entfernt. Deshalb dazu mischen (`ui2-alles-hardcore`).
+- 24.12.2026 – **Ein Ablauf nur auf einem Testzweig startet nicht von Hand.** `workflow_dispatch` und `workflow_run` lesen
+  die Datei vom Hauptzweig. Für einen Testzweig `on: push` mit Zweig-Filter nehmen und im Lauf auf den Build desselben
+  Commits warten (`gh run list -w "Build plugins" -c $GITHUB_SHA -s success`).
+- 24.12.2026 – **Pack-Teile lokal neu bauen:** ein anderes Pillow schreibt dieselben Bildpunkte als andere Datei. Nach dem
+  Bauen jede geänderte PNG mit dem Stand im Repo vergleichen und gleiche zurücksetzen, sonst ändert der Commit das halbe Pack.
+- 24.12.2026 – **Bilder einer Animation im Test-Client:** Zeitlupe allein reicht nicht, der Server muss jeden Schritt ins Log
+  schreiben und der Lauf wartet darauf, sonst trifft das Bild bei langsamer Software-Grafik den falschen Schritt.

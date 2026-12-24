@@ -31,3 +31,27 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
 ## Stand
 - 23.12.2026: eingebaut. Lokal geprüft: alle 113 Ansichten ohne abweichenden Pixel, Klickflächen vollständig, deutsch und
   englisch, Extremwerte; Schimmer liegt auf allen 12 Wappen richtig. Ältere Menüs unverändert. Im Spiel noch nicht geprüft.
+
+## Effektarchiv V1 (24.12.2026, Testzweig `ui2-effekte`, nicht in `main`)
+- Archiv „Kuby-Effektarchiv-V1“ von Astra: `Gesamt.patch` passte ohne Abweichung auf `main` (db49d3aa). Quellen und Anleitung
+  liegen unter `tools/assets/ui2/pvp/partikel/` (206 Sprite-Animationen, `Particles.java`, `Hero.java`, `RankFX.java`, `art/`) und
+  `tools/assets/ui2/pvp/aufstieg/` (105 Bilder `frames/<Rang>_<Tick>.png`, `takt.json`, `Einbau.md`, `README.md`, `src/`).
+  Vorschau-HTML (13 MB) und Referenzvideo (5 MB) sind nicht im Repo.
+- Lichtpartikel: `Canvas.sceneMotion(Szene, Liga, Leisten-x, Licht, Glanz)` einmal nach dem Zeichnen, einzelne Lichter mit
+  `Canvas.sparkAt(Spark, x, y)`. Sprites `block/fx/motes/<n>` (Blau 249, Grün = Nummer), der Client spielt sie selbst ab.
+  Die zwölf Wappenhälften in `teile/` haben keine fest gezeichneten Sterne mehr.
+- Rangaufstieg: nur im Reiter „Mein Rang“, wenn der Rang höher ist als beim letzten Ansehen (`last-rank-view` in stats.yml,
+  alte Konten starten mit dem aktuellen Stand). `UiDialog.showRank` zeigt 32 Zwischenbilder in 110 Ticks
+  (`PvpPanel.RISE_TICKS`), ab Tick 40 mit den Bildern `block/fx/rise/<Rang>_<Tick>` (256 × 256 bei 52, 30; Blau 240 bis 244,
+  Grün = Tick). Bei ausgeschalteter Menü-Animation, ohne Pack oder mit anderer Version kommt gleich die normale Ansicht.
+- Töne (Luca 24.12.: „passende Soundeffekte, wenn man den Rankup bekommt“): `SmpScreens.rankSound` spielt je Schritt
+  `Sfx.Kind.RANK_*` (Zähler immer höher, Leiste voll bei Tick 40, Rückstoß 43, Funken 46, Lichtströme 49 bis 59, Blitz 61,
+  Fanfare beim neuen Wappen 65, Rest zählt leise hoch). Ohne Animation kommt nur die Fanfare. Die Einstellung „Sounds“ gilt.
+  `UiDialog.showRank` hat dafür den Auslöser `cue` (Tick, -1 = ohne Animation).
+- Schalter: `-Dkuby.ui.noParticles=true` (keine Partikel), `-Dkuby.ui.rankSweep=true` (früherer Wappenglanz dazu).
+- Test: `/kubytest rang <Spieler> <von> <nach> [x<Faktor>]` setzt Trophäen und öffnet „Mein Rang“; mit Faktor steht jeder
+  Schritt länger und der Server schreibt `[Rang-Test] Tick <n>`. Braucht `kubytest.erlaubt: true`. Bilder aus der CI gibt es
+  dazu nicht: Luca am 24.12. „lass die Bilder weg“, er sieht es sich selbst an (der Ablauf „Effekte im Client“ ist wieder
+  entfernt). Im Spiel ungeprüft: Sichtbarkeit der Energiepartikel, Rückstoß der Leiste, Flüssigkeit, Töne.
+- Pack lokal bauen ohne volles Werkzeug: nur `tools/build_fx.py` und `tools/build_ui2_menu.py` laufen lassen, danach Dateien
+  mit gleichen Bildpunkten zurücksetzen (anderes Pillow packt PNGs anders).

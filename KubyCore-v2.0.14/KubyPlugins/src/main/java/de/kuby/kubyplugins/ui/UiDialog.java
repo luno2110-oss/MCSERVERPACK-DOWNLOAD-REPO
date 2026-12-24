@@ -96,7 +96,9 @@ public final class UiDialog {
     }
 
     /** Dialog zeigen (merkt sich in einer Menü-Aktion, dass ein neues Menü kommt). */
-    public static void open(Player p, Dialog dialog) {
+    public static void open(Player p, Dialog dialog) { open(p, dialog, null); }
+
+    private static void open(Player p, Dialog dialog, Intro intro) {
         Canvas src = CANVAS.get(dialog);
         if (src != null && bedrockShow(p, src, null)) return;
         if (inClick(p)) shown = true;
@@ -105,11 +107,75 @@ public final class UiDialog {
         // aus einem Knopf unter einem Eingabefenster (vielleicht ESC): erst abwarten, ob Shift gedrückt ist
         long gen = generation(p);
         if (!EscKey.defer(p, () -> {
-            if (generation(p) == gen) present(p, dialog, src);
-        })) present(p, dialog, src);
+            if (generation(p) == gen) present(p, dialog, src, intro);
+        })) present(p, dialog, src, intro);
     }
 
-    private static void present(Player p, Dialog dialog, Canvas src) {
+    private record Intro(int[] ticks, int end, java.util.function.IntFunction<Canvas> frame,
+                         Runnable seen, java.util.function.BooleanSupplier valid, java.util.function.IntConsumer cue) {}
+
+    /** One shot. The final dialog owns the regular click session and navigation. */
+    public static void showRank(Player p, Canvas finalView, int[] ticks, int end,
+            java.util.function.IntFunction<Canvas> render, Runnable seen, java.util.function.BooleanSupplier valid,
+            java.util.function.IntConsumer cue) {
+        if (bedrockShow(p, finalView, null)) return;
+        Dialog d = dialog(p, finalView, 288);
+        // cue: Töne je Schritt (Tick), -1 = der Aufstieg wird ohne Animation gezeigt
+        open(p, d, new Intro(ticks.clone(), end, render, seen, valid, cue == null ? t -> { } : cue));
+    }
+
+    private static void playRank(Player p, Dialog fin, Intro intro) {
+        var plugin = de.kuby.kubyplugins.KubyPlugins.get();
+        Integer lines = LINES.get(fin);
+        if (intro.frame() == null || lines == null || plugin == null
+                || !plugin.getConfig().getBoolean("ui.open-animation", true)
+                || (plugin.playerSettings() != null && !plugin.playerSettings().get(p.getUniqueId(), "menu.anim"))
+                || !org.bukkit.Bukkit.getMinecraftVersion().equals("1.21.11") || !p.hasResourcePack()
+                || p.getProtocolVersion() != org.bukkit.Bukkit.getUnsafe().getProtocolVersion()) {
+            p.showDialog(fin);
+            intro.cue().accept(-1);
+            if (intro.valid().getAsBoolean()) intro.seen().run();
+            return;
+        }
+        long gen = generation(p);
+        ActionButton back = BACK.get(fin);
+        // nur für Bilder im Test-Client (/kubytest rang … x<Faktor>): jeder Schritt steht entsprechend länger
+        Integer slow = SLOW.remove(p.getUniqueId());
+        int factor = slow == null ? 1 : Math.max(1, Math.min(60, slow));
+        class Sequence implements Runnable {
+            int index;
+            boolean current() {
+                return p.isOnline() && generation(p) == gen && !CLOSED.contains(p.getUniqueId());
+            }
+            void finish() {
+                if (!current()) return;
+                p.showDialog(fin);
+                if (factor > 1) plugin.getLogger().info("[Rang-Test] Ende");
+                if (intro.valid().getAsBoolean()) intro.seen().run();
+            }
+            public void run() {
+                if (!current()) return;
+                if (index >= intro.ticks().length) { finish(); return; }
+                int t = intro.ticks()[index++];
+                try {
+                    Canvas c = intro.frame().apply(t);
+                    Component body = pad(c.build(null), lines, c.width());
+                    Dialog d = Dialog.create(b -> b.empty().base(base(c, body)).type(DialogType.serverLinks(back, 1, 100)));
+                    p.showDialog(d);
+                    intro.cue().accept(t);
+                    if (factor > 1) plugin.getLogger().info("[Rang-Test] Tick " + t);   // Takt für die Bilder im Test-Client
+                    int next = index < intro.ticks().length ? intro.ticks()[index] : intro.end();
+                    plugin.getServer().getScheduler().runTaskLater(plugin, this, (long) Math.max(1, next - t) * factor);
+                } catch (RuntimeException problem) {
+                    plugin.getLogger().warning("Rank animation stopped: " + problem.getMessage());
+                    finish();
+                }
+            }
+        }
+        new Sequence().run();
+    }
+
+    private static void present(Player p, Dialog dialog, Canvas src, Intro intro) {
         boolean fresh = src != null && menuSound(p, src);
         if (src != null && src.hasBack() && !BACK.containsKey(dialog)) EscKey.watch(p, ownBack(src));
         Double still = STILL.remove(p.getUniqueId());
@@ -118,6 +184,7 @@ public final class UiDialog {
             p.showDialog(frame(src, still, lines == null ? 0 : lines, BACK.get(dialog)));
             return;
         }
+        if (intro != null) { playRank(p, dialog, intro); return; }
         if (fresh && animate(p, src, dialog)) return;
         p.showDialog(dialog);
     }
