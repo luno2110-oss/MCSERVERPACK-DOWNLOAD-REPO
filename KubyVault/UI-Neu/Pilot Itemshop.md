@@ -5,7 +5,8 @@ Archiv von ChatGPT Astra (24.12.2026): `Kuby-Itemshop-Claude.zip`. Übersicht mi
 vier Bereiche, Suche, Rückfrage.
 
 ## Wo es liegt
-- Testzweig `ui2-itemshop`, noch nicht in `main` (wartet auf Lucas „passt“).
+- Seit 24.12.2026 in `main` (Luca: „Passt, mergen“), zusammen mit der Pack-Reparatur aus `ui2-audit-performance` (Commit
+  `4d391c30`: neun Menü-Schriften laden wieder). Testzweig war `ui2-itemshop`.
 - `gui/ShopItemScreen` ist der Ablauf (Öffnen, Suche, Kauf, Rückfragen), `gui/ItemShopPages` zeichnet, `ui/ItemShopUi` ist der
   Stift (erbt von `JewelUi`). `TradeScreens.shop` ist nur noch die Weiche. Ohne Pack: `ShopMenu`/`ShopSectionMenu` (Truhe).
 - Grafiken: `tools/build_ui2_ishop.py` (Teile in `tools/assets/ui2/ishop/`), Schriften `k/s0` bis `k/s8`, `k/s36`, `k/s72`,
@@ -30,4 +31,4 @@ vier Bereiche, Suche, Rückfrage.
 
 ## Stand
 - 24.12.2026: eingebaut. Ohne Server geprüft: alle Seiten deutsch und englisch auf Ebenen, alle 492 Namen passen (beide Sprachen)
-  auf die Karten. Im Spiel noch nicht angesehen.
+  auf die Karten. Auf dem lokalen Testserver von Luca angesehen und freigegeben.
