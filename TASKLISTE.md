@@ -1051,6 +1051,9 @@ Entscheidungen: Einstellungen in allen Modi (für Survival angepasst), Juwelensh
   - [x] 24.12. Luca im Test: „ich bekomme keinen Schaden, egal wo, /kill geht auch nicht“. Ursache: Spawn in der Lobby
     gesetzt, die Lobby wurde zur Hardcore-Welt. Behoben: Sperre in `/kp setspawn hardcore`, Reparatur in
     `/kp welt einrichten`. Auf dem Testserver liegt der Sammelzweig `ui2-alles-hardcore`.
+  - [x] Lobby-Schutz bei geteilter Welt (Luca 24.12.: „Ja, ändern“): liegen Lobby und ein Spielmodus in derselben Welt
+    (Testserver: hub, smp und survival in `world`), gilt „kein Schaden, kein Hunger“ nur noch für Spieler im Lobby-Modus.
+    Mit eigener Hub-Welt ändert sich nichts. Bauen in der Lobby-Welt bleibt wie bisher gesperrt. Im Spiel ungeprüft.
   - [x] Eigener Modus `hardcore`: Welt mit Nether und End, eigenes Inventar und Konto, `/hardcore`, `/modus hardcore`,
     Zeile in der Modus-Wahl, Eintrag im Hauptmenü
   - [x] 3 Leben je Woche (Montag 00:00), Tod = 1 Stunde Sperre nur für den Modus, letztes Leben = Sperre bis zum

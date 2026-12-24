@@ -237,3 +237,7 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   die Jars von `main` (auch wenn der Zweig `ui2-` heißt). Für den Zweig: `gh workflow run server-test.yml --ref <zweig>`.
 - 24.12.2026 – **Vor dem Aufspielen nachsehen, was auf dem Testserver liegt.** Dort lag der Sammelzweig `ui2-alles`;
   ein einzelner Zweig hätte die anderen Tests entfernt. Deshalb dazu mischen (`ui2-alles-hardcore`).
+- 24.12.2026 – **„Kein Schaden“ zuerst am Spieler prüfen, nicht am Code:** `profiles.yml` (`current`) sagt, in welchem Modus
+  er wirklich ist, die config sagt, welche Welt Lobby ist. Auf dem Testserver lagen Lobby, SMP und Survival alle in `world`
+  (`/kp setspawn hub` in der SMP-Welt), der Lobby-Schutz galt dadurch überall. Seitdem gilt er bei geteilter Welt nur im
+  Lobby-Modus (`ModeListener.safe`). Erst danach etwas als „repariert“ melden, wenn der Spieler im richtigen Modus war.

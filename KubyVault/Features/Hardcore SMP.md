@@ -65,3 +65,7 @@ Stand 24.12.2026: **Basis gebaut, Testzweig `ui2-hardcore-smp`, im Spiel noch ni
   Battlepass, Quests, Skills, Glücksrad und Cookie-Shop sind dort schon jetzt nicht erreichbar.
 - Später: eigenes Scoreboard-Bild und Logo (bis dahin das SMP-Logo im alten Rahmen), Modus-NPC in der Lobby, eigenes
   Menü von Astra.
+
+- 24.12.2026: Auf einem Server, auf dem Lobby und SMP dieselbe Welt haben, gab es in keinem Modus Schaden (nicht nur in
+  Hardcore). Seitdem gilt der Lobby-Schutz bei geteilter Welt nur für Spieler im Lobby-Modus (`ModeListener.safe`).
+  Schaden in Hardcore gibt es in der Welt `hardcore` (nach `/rtp`), nicht auf der Spawn-Plattform `spawn_hardcore`.
