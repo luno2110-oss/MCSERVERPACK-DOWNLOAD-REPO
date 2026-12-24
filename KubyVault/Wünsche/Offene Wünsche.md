@@ -95,8 +95,8 @@ Server. Offen: wie Geyser und Voice Chat nebeneinander laufen (exaroton hat nur 
 ## Hardcore-SMP (21.12.2026, Basis gebaut am 24.12.2026)
 Luca am 21.12.: „Hardcore SMP: Tot = 24H Ban“. Am 24.12. neu festgelegt: 3 Leben je Woche, jeder Tod 1 Stunde Sperre,
 letztes Leben = gesperrt für die restliche Woche, keine Totems, Belohnung für jede Woche ohne Tod mit Streak.
-Die Basis steht im Testzweig `ui2-hardcore-smp`, siehe [[Hardcore SMP]]. Offen: Test im Spiel, Werte bestätigen,
-ob Ränge die Sperre verkürzen, und der Teil DANACH (kein Shop, keine Duelle oder Wettbewerbe, nur Leaderboard für die
+Die Basis steht im Testzweig `ui2-hardcore-smp`, siehe [[Hardcore SMP]]. Werte bestätigt, Ränge verkürzen die Sperre
+nicht (Luca 24.12.: „Nein, für alle gleich“). Offen: Test im Spiel und der Teil DANACH (kein Shop, keine Duelle oder Wettbewerbe, nur Leaderboard für die
 Standardwerte).
 
 ## Drei kleine Minigames (21.12.2026, Zukunft)

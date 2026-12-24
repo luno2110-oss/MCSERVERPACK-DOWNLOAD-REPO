@@ -1060,7 +1060,7 @@ Entscheidungen: Einstellungen in allen Modi (für Survival angepasst), Juwelensh
   - [x] SELFTEST „Hardcore SMP“: Leben, Sperrzeiten, Wochenwechsel (auch Zeitumstellung), Streak, Belohnung, Meilensteine
   - [x] Werte von Luca bestätigt (24.12., „Passt so“): 120 Minuten, 2.500 Coins und 500 XP, Meilensteine 2/4/8 Wochen
     (50/100/250 Juwelen, VIP 7 und 30 Tage), keine Obergrenze für den Multiplikator
-  - [ ] (?) Sollen Ränge die Sperre verkürzen? (Frage aus der Notiz vom 21.12., noch offen)
+  - [x] Ränge verkürzen die Sperre nicht (Luca 24.12.: „Nein, für alle gleich“), so ist es gebaut
   - [ ] DANACH (Luca): kein Shop, keine Duelle oder Wettbewerbe, Leaderboard für die Standardwerte
   - [ ] Später: eigenes Scoreboard-Bild und Logo, Modus-NPC, eigenes Menü von Astra. Details: `KubyVault/Features/Hardcore SMP.md`
 

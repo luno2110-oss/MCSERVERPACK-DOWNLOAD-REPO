@@ -55,7 +55,8 @@ Stand 24.12.2026: **Basis gebaut, Testzweig `ui2-hardcore-smp`, im Spiel noch ni
   Server), Welten anlegen, Scoreboard-Zeilen.
 - Luca hat am 24.12.2026 bestätigt („Passt so“): Mindest-Spielzeit 120 Minuten, 2.500 Coins und 500 XP mal Streak,
   die Meilensteine oben, keine Obergrenze für den Multiplikator.
-- Frage an Luca: Sollen Ränge die Sperre verkürzen?
+- Ränge verkürzen die Sperre **nicht** (Luca 24.12.2026: „Nein, für alle gleich“). So ist es gebaut, keine Ausnahme
+  für Ränge einbauen.
 - DANACH: Shop sperren (Zweig `ui2-truhen` hat dafür `modus-befehle.shop` und `ShopService.openFor`), Juwelenshop,
   Markt und Orders im Hardcore SMP prüfen, Leaderboard (Zweig `ui2-leaderboards`). Duelle, Turnier, Kopfgelder,
   Battlepass, Quests, Skills, Glücksrad und Cookie-Shop sind dort schon jetzt nicht erreichbar.
