@@ -234,6 +234,9 @@ def main():
     # UI 2.0 Hauptmenü (SMP): Grafiken als Zeichen, Code-Seite ui/MenuArt.java (wird mit erzeugt)
     import build_ui2_menu  # noqa: E402
     build_ui2_menu.apply(PACK)
+    # UI 2.0 Juwelenshop (SMP, Survival, Skyblock): Schriften k/j*, Bewegungen, Code-Seite ui/JewelArt.java
+    import build_ui2_jshop  # noqa: E402
+    build_ui2_jshop.apply(PACK)
 
 
 if __name__ == "__main__":

@@ -40,7 +40,7 @@ public final class Canvas {
 
     private static final int LINE = 9;
 
-    private enum Kind { TEXT, BG, ICON, ITEM, HEAD, FX }
+    private enum Kind { TEXT, BG, ICON, ITEM, HEAD, FX, JEWEL }
 
     private static final class Glyph {
         final Kind kind;
@@ -228,6 +228,75 @@ public final class Canvas {
         int b=0;
         for(int i=0;i<a.bot().length;i++) b=Math.max(b,i/a.cols()*a.ph()+a.bot()[i]);
         return b;
+    }
+
+    // ---- Juwelenshop (Archiv „Kuby-Juwelenshop-Upgrade“): Bilder aus JewelArt (tools/build_ui2_jshop.py) ----
+    /** Ebene der Platten: über den Klick-Leerzeichen, unter allem anderen. */
+    private static final int Z_PLATE = -40;
+
+    /** Fertiges Seitenbild 360 × 288 (Rahmen, Kästen, Kulissen). tint dunkelt es ab (Quittung), null = normal. */
+    public void jewelPlate(String name, TextColor tint) {
+        String codes = JewelArt.plate(name);
+        if (codes == null) throw new IllegalArgumentException("Juwelenshop-Platte fehlt: " + name);
+        for (int i = 0; i < codes.length(); i++) {
+            int row = i / JewelArt.COLS, y = row * JewelArt.TILE_H, shift = Math.min(JewelArt.SHIFT, y);
+            Glyph g = new Glyph(Kind.JEWEL, i % JewelArt.COLS * JewelArt.TILE_W, y, JewelArt.TILE_W, JewelArt.TILE_H,
+                    JewelArt.tileAdvance(codes.charAt(i)), Z_PLATE, codes.substring(i, i + 1),
+                    tint == null ? NamedTextColor.WHITE : tint, false, shift, shift, y, y + JewelArt.TILE_H);
+            g.inert = true;
+            glyphs.add(g);
+        }
+    }
+
+    /** Bild des Juwelenshops mit der linken oberen Ecke x, y. Die Höhe muss im Pack stehen (JewelArt.Art#at). */
+    public void jewelArt(int x, int y, String name, int z) {
+        JewelArt.Art a = JewelArt.get(name);
+        if (a == null) throw new IllegalArgumentException("Juwelenshop-Bild fehlt: " + name);
+        if (!a.at(y)) throw new IllegalArgumentException("Juwelenshop-Bild " + name + " gibt es nicht in Höhe " + y);
+        if (x < 0 || y < 0 || x + a.w() > width || y + a.h() > Aurora.HEIGHT)
+            throw new IllegalArgumentException("Juwelenshop-Bild außerhalb: " + name);
+        for (JewelArt.Row r : a.rows()) for (int i = 0; i < r.adv().length; i++) {
+            Glyph g = new Glyph(Kind.JEWEL, x + i * a.cell(), y + r.y(), a.cell(), r.h(), r.adv()[i], z,
+                    String.valueOf((char) (r.code() + i)), NamedTextColor.WHITE, false, 0, 8, y + r.y(), y + r.y() + r.h());
+            g.inert = a.hollow();
+            glyphs.add(g);
+        }
+    }
+
+    /** Möbel- oder Pet-Bild, 40 px (Seite) oder 60 px (Quittung). False, wenn es kein Bild gibt. */
+    public boolean jewelItem(int x, int y, String id, boolean big, int z) {
+        JewelArt.Item it = JewelArt.item(id);
+        if (it == null) return false;
+        int size = big ? 60 : 40;
+        glyphs.add(new Glyph(Kind.JEWEL, x, y, size, size, big ? it.bigAdv() : it.smallAdv(), z,
+                String.valueOf(big ? it.big() : it.small()), NamedTextColor.WHITE, false, 0, 8, y, y + size));
+        return true;
+    }
+
+    /** Überschrift (TITLE, FEATURE) in einer Farbe statt im Farbverlauf der Schrift; y: Oberkante der Zeichenzelle. */
+    void jewelLabel(int x, int y, Aurora.Face f, String s, TextColor color) {
+        StringBuilder run = new StringBuilder();
+        for (char ch : s.toCharArray()) run.append((char) (ch == ' ' ? KubyType.SPACE : f.code(ch) - Aurora.BASE + 0xE000));
+        int w = f.width(s);
+        Glyph g = new Glyph(Kind.JEWEL, x, y, w, f.cell, w, Z_TEXT, run.toString(), color, false, 0, 8, y, y + f.cell);
+        g.plain = s;
+        glyphs.add(g);
+    }
+
+    /** Bewegung aus JewelArt#fx, ox/oy: Ausgangspunkt der Szene. Nur mit Pack und Client der passenden Version (build). */
+    public void jewelFx(String scene, int ox, int oy) {
+        for (JewelArt.Fx f : JewelArt.fx(scene)) {
+            int x = ox + f.x(), y = oy + f.y();
+            glyphs.add(new Glyph(Kind.FX, x, y, f.w(), f.h(), 8, Z_FX, "shop/" + f.sprite(), NamedTextColor.WHITE, false, 0, 0,
+                    y, y + f.h()));
+        }
+    }
+
+    /** Klickfläche wie {@link #auroraHit}, die einen Link öffnet (Minecraft fragt vorher nach). */
+    public void auroraLink(int x, int y, int w, int h, String url, Component tooltip) {
+        hitRows(x, y, w, h, Z_HIT, null, tooltip);
+        regions.remove(regions.size() - 1);
+        actionUrl(x, y, w, h, url, tooltip);
     }
 
     public int width() {
@@ -1130,6 +1199,9 @@ public final class Canvas {
             switch (g.kind) {
                 case TEXT -> out.add(new Piece(0, g.x, g.y, g.w, g.h, g.chars, g.color, g.bold));
                 case HEAD -> out.add(new Piece(0, g.x, g.top, g.w, g.bottom - g.top, g.plain == null ? "" : g.plain, g.color, true));
+                case JEWEL -> {
+                    if (g.plain != null) out.add(new Piece(0, g.x, g.top, g.w, g.bottom - g.top, g.plain, g.color, true));
+                }
                 case ICON -> {
                     if (g.plain != null) out.add(new Piece(0, g.x, g.top, g.w, g.bottom - g.top, g.plain, g.color, true));
                     else out.add(new Piece(1, g.x, g.top, g.w, g.bottom - g.top, g.chars, g.color, false));
@@ -1250,6 +1322,34 @@ public final class Canvas {
         return out;
     }
 
+    /**
+     * Selbsttest der UI-2.0-Fenster (nach dem Bauen): Zeichen, die unter einer tieferen Ebene liegen, weil deren Zeile später
+     * kommt. Leer = alles liegt richtig.
+     */
+    public List<String> covered() {
+        layout();
+        List<String> out = new ArrayList<>();
+        for (Glyph g : glyphs) {
+            if (g.kind == Kind.FX || g.z <= Z_HIT) continue;
+            int latest = Math.floorDiv(g.y - g.minShift, LINE);
+            if (g.line > latest || g.y - g.line * LINE > g.maxShift) out.add(name(g) + " " + g.x + "," + g.y + " ohne passende Zeile");
+            for (Glyph o : glyphs) {
+                if (o.kind == Kind.FX || o.z <= g.z || o.line >= g.line || !g.overlaps(o)) continue;
+                out.add(name(g) + " " + g.x + "," + g.y + " verdeckt " + name(o) + " " + o.x + "," + o.y + " (y "
+                        + Math.max(g.top, o.top) + " bis " + Math.min(g.bottom, o.bottom) + ")");
+            }
+        }
+        return out;
+    }
+
+    private static String name(Glyph g) {
+        if (g.plain != null || g.kind == Kind.TEXT) return "\"" + (g.plain != null ? g.plain : g.chars.strip()) + "\"";
+        if (g.kind == Kind.JEWEL) for (JewelArt.Art a : JewelArt.all().values()) for (JewelArt.Row r : a.rows()) {
+            if (g.chars.charAt(0) >= r.code() && g.chars.charAt(0) < r.code() + r.adv().length) return a.name();
+        }
+        return g.kind.toString();
+    }
+
     private static String quote(Glyph g) {
         String t = g.chars.strip();
         return "\"" + (t.length() > 28 ? t.substring(0, 28) + "..." : t) + "\"";
@@ -1285,7 +1385,7 @@ public final class Canvas {
         }
         double span = maxY + 0.35 * maxX;
         for (Glyph g : glyphs) {
-            if (g.kind == Kind.BG && g.z <= Z_BOX) {
+            if ((g.kind == Kind.BG || g.kind == Kind.JEWEL) && g.z <= Z_BOX) {
                 c.glyphs.add(g);
                 continue;
             }
@@ -1372,7 +1472,8 @@ public final class Canvas {
                 && viewer.getProtocolVersion() == org.bukkit.Bukkit.getUnsafe().getProtocolVersion()
                 && viewer.hasResourcePack());
         for (Glyph g : glyphs) if (g.line >= 0) {
-            if (!allowMotes && g.kind == Kind.FX && (g.chars.startsWith("motes/") || g.chars.startsWith("rise/"))) continue;
+            if (!allowMotes && g.kind == Kind.FX && (g.chars.startsWith("motes/") || g.chars.startsWith("rise/")
+                    || g.chars.startsWith("shop/"))) continue;
             lines.get(g.line).add(g);
         }
 
@@ -1486,6 +1587,12 @@ public final class Canvas {
             return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
                     .color(TextColor.color(dy + g.h + 128, tick, 239 + target)).shadowColor(ShadowColor.none());
         }
+        if (g.chars.startsWith("shop/")) {
+            // Juwelenshop: „shop/a12“ (Bild 32 × 32) oder „shop/b12“ (64 × 64); Lage und Größe stehen im Bild
+            return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
+                    .color(TextColor.color(dy + g.h + 128, Integer.parseInt(g.chars.substring(6)), g.chars.charAt(5) == 'a' ? 252 : 251))
+                    .shadowColor(ShadowColor.none());
+        }
         if (g.chars.startsWith("motes/")) {
             int tag = Integer.parseInt(g.chars.substring(6));
             return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
@@ -1529,6 +1636,7 @@ public final class Canvas {
                 case ICON -> "k/i" + shift;
                 case ITEM -> "k/x" + shift;
                 case HEAD -> "k/h" + shift;
+                case JEWEL -> "k/j" + shift;
                 case FX -> "k/t0";
             });
             int gap = g.x - cursor;

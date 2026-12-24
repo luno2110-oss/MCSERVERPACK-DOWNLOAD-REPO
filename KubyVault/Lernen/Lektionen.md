@@ -280,3 +280,10 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   er wirklich ist, die config sagt, welche Welt Lobby ist. Auf dem Testserver lagen Lobby, SMP und Survival alle in `world`
   (`/kp setspawn hub` in der SMP-Welt), der Lobby-Schutz galt dadurch überall. Seitdem gilt er bei geteilter Welt nur im
   Lobby-Modus (`ModeListener.safe`). Erst danach etwas als „repariert“ melden, wenn der Spieler im richtigen Modus war.
+- 24.12.2026 – **Fenster ohne Server prüfen:** Plugin-Objekt per `Unsafe` ohne Konstruktor anlegen, nur Config und die paar nötigen
+  Dienste setzen, dann alle Seiten in allen Zuständen zeichnen (Aktionen, 0 Juwelen, Englisch). Findet Überdeckungen, fehlende
+  Höhen und deutsche Reste in Sekunden statt in einem Server-Lauf.
+- 24.12.2026 – **Text-Shader vor dem Hochladen übersetzen:** ein Fehler darin macht beim Spieler alle Schriften kaputt. Eine kleine
+  WebGL2-Seite (Kopf `#version 300 es`, Minecraft-Importe durch Platzhalter ersetzt) übersetzt ihn und zeigt die Lage der Bilder.
+- 24.12.2026 – **Undurchsichtige Bildstücke nicht über Text legen, der weiter oben beginnt:** spätere Zeilen liegen immer darüber.
+  Das Stück erst unter dem Text anfangen lassen (`Canvas.covered()` meldet es).

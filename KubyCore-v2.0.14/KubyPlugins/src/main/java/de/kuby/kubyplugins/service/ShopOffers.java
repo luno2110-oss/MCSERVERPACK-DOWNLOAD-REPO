@@ -280,6 +280,14 @@ public final class ShopOffers {
         return false;
     }
 
+    /** Nennt die Regel eine dieser Kategorien oder IDs ausdrücklich (nicht nur „*“)? */
+    public boolean named(Deal d, String... keys) {
+        for (Rule r : rules) if (d != null && r.id().equals(d.id())) {
+            for (String k : keys) if (r.targets().contains(k.toLowerCase(Locale.ROOT))) return true;
+        }
+        return false;
+    }
+
     /** Laufende Angebote eines Shops (für den Hinweis im Kopf): Namen ohne Doppelte. */
     public List<Deal> running(String shop) {
         List<Deal> out = new ArrayList<>();

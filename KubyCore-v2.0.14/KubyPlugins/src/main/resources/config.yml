@@ -2322,7 +2322,11 @@ jewelshop:
         - "insel;Insel-Schlüssel;TRIPWIRE_HOOK;70;keys give %player% insel 1 skyblock;Öffnet die Insel-Kiste am Spawn"
         - "paket;Insel-Paket (5 Insel + 1 Legendär);CHEST;450;keys give %player% insel 5 skyblock|keys give %player% legendaer 1 skyblock;Spart 12 %"
 
-# Juwelenshop im SMP (/juwelenshop, Dialog wie in der Referenz). Survival und Skyblock nutzen weiter jewelshop oben.
+# Mengenrabatt für Schlüssel im Juwelenshop (SMP, Survival, Skyblock): "ab Menge;Prozent". Genau vier Stufen, aufsteigend; die
+# fünf Mengen auf der Seite sind 1 und diese vier. Läuft eine Preisaktion, gilt der höhere der beiden Prozentsätze.
+jewelshop-mengenrabatt: ["3;3", "5;5", "10;10", "25;15"]
+
+# Juwelenshop im SMP (/juwelenshop, Dialog wie in der Referenz). Survival: jewelshop-survival, Skyblock: jewelshop.skyblock.items oben.
 # style: Kasten-Farbe (gold, blue, red, violet, green, store, vip, platin, devil, legend, pass, legendary, cyborg)
 # icon:  Grafik (rank_vip, rank_platin, rank_devil, rank_legend, pass, key_legendary, key_auran, key_cyborg,
 #        pack_starter, pack_profi, pack_ultimate, crown, ticket, crate, chest)
@@ -2383,6 +2387,13 @@ jewelshop-smp:
       - "Exklusive Belohnungen freischalten"
       - "Zugang zu Premium-Stufen"
     price: 1000
+  # „Premium +“: Pass und Stufen zusammen (price); wer Premium schon hat, zahlt für die Stufen upgrade-price. Einmal je Season.
+  # bonus-stufen: zusätzliche Stufen, wenn ein Angebot der Art „mehr“ ausdrücklich pass, battlepass oder battlepass_plus nennt.
+  battlepass-plus:
+    price: 2200
+    upgrade-price: 1450
+    levels: 25
+    bonus-stufen: 5
   crates:
     legendaer:
       name: "Legendär Crate Schlüssel"

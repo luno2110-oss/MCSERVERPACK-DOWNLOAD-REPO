@@ -20,7 +20,8 @@ Juwelen-Maßstab Luca: **1.000 Juwelen = 10 €**.
   Kistenläden und Börse bleiben. Zurückholen: `survival` in die Liste schreiben.
 - **Juwelenshop** `/juwelenshop [raenge|farmpass|crates|pakete|moebel|pets|tokens]`, `gift <Spieler>`; Dialog in SMP
   und Survival, Skyblock eigener (`jewelshop.skyblock`). Kauf in 2 Klicks (8 s). Editor `/kp shop editor survival|smp`.
-  Siehe [[Juwelenshop-Dialog]].
+  Siehe [[Juwelenshop-Dialog]]. Neue Fassung mit Mengenrabatt und eigenem Skyblock-Shop auf einem Testzweig:
+  [[Pilot Juwelenshop]].
 - **XP-Shop** `/xpshop` (SMP/Skyblock): Kategorien Geld, Juwelen, Keys, Booster, OP-Tools, PvP, Bauen, Team, Survival.
 - **Token-Shop** `/tokenshop` (Survival): Claim-Blöcke (100 = 2, 500 = 8, 2.000 = 25), Job-Booster x1,5 (30 Min = 5),
   Rucksack-Reihen 5–25, Bauhilfen.

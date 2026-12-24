@@ -3,7 +3,8 @@
 // KubyUI: Text-Shader von 1.21.11 mit Effekt-Glyphen (siehe rendertype_text.vsh). Normale Zeichen wie Vanilla.
 // Arten: 0 Neon-Rahmen (Leuchten aussen, pulsierend, Schalter 1: Funke laeuft rundum), 1 Glanz-Streifen,
 // 2 pulsierender Punkt, 3 Icon (Sprite in voller Groesse, Animation ueber .mcmeta),
-// 4 Neon-Roehre (der Rand selbst leuchtet, Schalter 1: Flackern, Schalter 2: Farbverlauf laeuft rundum).
+// 4 Neon-Roehre (der Rand selbst leuchtet, Schalter 1: Flackern, Schalter 2: Farbverlauf laeuft rundum),
+// 5 Bewegung im Juwelenshop (Bildfolge ueber .mcmeta, Lage auf Bruchteile eines Pixels genau).
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -136,6 +137,11 @@ vec4 fx() {
         // Ausserhalb nur durchscheinender Schein, nie deckend: dahinter kann die Welt liegen (heller Himmel), ein
         // fest dunkler Ton wuerde dort als schwarze Ecke auffallen (Bild des Besitzers vom 07.12.)
         return vec4(col, a);
+    }
+    if (fxType == 5) {
+        // Bewegung im Juwelenshop: Ausschnitt in dreifacher Dichte, ohne Weichzeichnen
+        vec2 p = clamp(fxLocal / size, vec2(0.0), vec2(0.9999));
+        return textureLod(Sampler0, fxUv.xy + p * fxColor.rg, 0.0);
     }
     return vec4(0.0);
 }

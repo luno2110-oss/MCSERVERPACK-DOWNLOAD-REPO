@@ -119,9 +119,9 @@ public final class LoadTestCommand implements CommandExecutor {
                 if (zp == null) return true;
                 if (w.startsWith("chipshop:")) plugin.chipShop().open(zp, w.substring(9));
                 else switch (w) {
-                    case "pakete" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelShopScreen.Page.PACKS);
-                    case "raenge" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelShopScreen.Page.RANKS);
-                    case "kisten" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelShopScreen.Page.CRATES);
+                    case "pakete" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelPages.Page.PACKS);
+                    case "raenge" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelPages.Page.RANKS);
+                    case "kisten" -> plugin.jewelShop().open(zp, de.kuby.kubyplugins.gui.JewelPages.Page.CRATES);
                     case "chipshop" -> plugin.chipShop().open(zp);
                     case "losbude" -> de.kuby.kubyplugins.casino.Losbude.preview(plugin, zp, false);
                     case "rubbellos" -> de.kuby.kubyplugins.casino.Losbude.preview(plugin, zp, true);

@@ -36,6 +36,8 @@ bool fxSignature(ivec2 p, ivec2 ts, ivec2 tag) {
     ivec4 s = ivec4(round(texelFetch(Sampler0, p, 0) * 255.0));
     // Same UV can mark four adjacent sprites. Verify the per-tile id before choosing the corner.
     if (tag.y >= 240 && tag.y <= 244) return s == ivec4(255, tag.x, tag.y, 1);
+    // Bewegungen im Juwelenshop: jede Kachel hat ihre eigene Nummer (252: 32 px, 251: 64 px)
+    if (tag.y == 251 || tag.y == 252) return s == ivec4(255, tag.x, tag.y, 1);
     if (tag.y == 249) return s == ivec4(255, tag.x, 253, 1);
     return s == ivec4(255, 0, 254, 1);
 }
@@ -54,7 +56,8 @@ void main() {
         ivec2 ts = textureSize(Sampler0, 0);
         int mark = int(round(Color.b * 255.0));
         bool rise = mark >= 240 && mark <= 244;
-        vec2 sp = (rise ? 256.0 : FX_SIZE) / vec2(ts);
+        bool shop = mark == 251 || mark == 252;
+        vec2 sp = (rise ? 256.0 : mark == 251 ? 64.0 : FX_SIZE) / vec2(ts);
         vec2 corner = vec2(-1.0);
         ivec2 p0 = ivec2(0);
         for (int i = 0; i < 4; i++) {
@@ -88,6 +91,19 @@ void main() {
             fxColor2 = texelFetch(Sampler0, p0 + ivec2(4, 0), 0);
             fxUv = vec4(vec2(p0) / vec2(ts), sp);
             fxLocal = local;
+            if (shop) {
+                // Groesse und Lage in Bruchteilen eines GUI-Pixels: (3,0) Breite und Hoehe der Zeile, (4,0) Hoehe, (5,0) Versatz,
+                // (6,0) Bildpunkte; das Bild selbst beginnt eine Reihe unter den Steuer-Pixeln
+                vec4 rest = round(texelFetch(Sampler0, p0 + ivec2(5, 0), 0) * 255.0);
+                vec4 cells = round(texelFetch(Sampler0, p0 + ivec2(6, 0), 0) * 255.0);
+                vec4 wide = round(tint * 255.0), high = round(fxColor2 * 255.0);
+                size = vec2(wide.r + wide.g / 256.0, high.r + high.g / 256.0);
+                fxLocal = corner * size;
+                pos.xy = vec2(glyphTopLeft.x, glyphTopLeft.y + 1.0 + dy - wide.b) + rest.rg / 256.0 + fxLocal;
+                fxParam = vec4(size, 0.0, 0.0);
+                fxColor = vec4(cells.rg / vec2(ts), 0.0, 0.0);
+                fxUv = vec4(vec2(p0 + ivec2(0, 1)) / vec2(ts), sp);
+            }
         }
     }
 
