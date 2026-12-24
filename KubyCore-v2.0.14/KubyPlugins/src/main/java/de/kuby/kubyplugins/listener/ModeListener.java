@@ -210,14 +210,25 @@ public final class ModeListener implements Listener {
         if (lobby(e.getPlayer())) e.setCancelled(true);
     }
 
+    /**
+     * Kein Schaden und kein Hunger in der Lobby. Teilt sich der Hub die Welt mit einem Spielmodus (hub und smp beide in
+     * "world"), gilt das nur für Spieler im Lobby-Modus: sonst bekäme im ganzen Modus niemand Schaden (Luca 24.12.2026 auf
+     * dem Testserver: „ich bekomme keinen schaden, egal wo“). Mit eigener Hub-Welt bleibt es wie bisher für alle dort.
+     */
+    private boolean safe(Player p) {
+        if (!plugin.modes().isHub(p.getWorld())) return false;
+        return !sharedHubWorld()
+                || de.kuby.kubyplugins.service.ModeService.HUB.equals(plugin.modes().modeOf(p.getUniqueId()));
+    }
+
     @EventHandler
     public void onDamage(EntityDamageEvent e) {
-        if (e.getEntity() instanceof Player p && plugin.modes().isHub(p.getWorld())) e.setCancelled(true);
+        if (e.getEntity() instanceof Player p && safe(p)) e.setCancelled(true);
     }
 
     @EventHandler
     public void onFood(FoodLevelChangeEvent e) {
-        if (e.getEntity() instanceof Player p && plugin.modes().isHub(p.getWorld())) e.setCancelled(true);
+        if (e.getEntity() instanceof Player p && safe(p)) e.setCancelled(true);
     }
 
     @EventHandler

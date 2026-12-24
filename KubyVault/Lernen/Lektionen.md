@@ -267,3 +267,7 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   Bauen jede geänderte PNG mit dem Stand im Repo vergleichen und gleiche zurücksetzen, sonst ändert der Commit das halbe Pack.
 - 24.12.2026 – **Bilder einer Animation im Test-Client:** Zeitlupe allein reicht nicht, der Server muss jeden Schritt ins Log
   schreiben und der Lauf wartet darauf, sonst trifft das Bild bei langsamer Software-Grafik den falschen Schritt.
+- 24.12.2026 – **„Kein Schaden“ zuerst am Spieler prüfen, nicht am Code:** `profiles.yml` (`current`) sagt, in welchem Modus
+  er wirklich ist, die config sagt, welche Welt Lobby ist. Auf dem Testserver lagen Lobby, SMP und Survival alle in `world`
+  (`/kp setspawn hub` in der SMP-Welt), der Lobby-Schutz galt dadurch überall. Seitdem gilt er bei geteilter Welt nur im
+  Lobby-Modus (`ModeListener.safe`). Erst danach etwas als „repariert“ melden, wenn der Spieler im richtigen Modus war.
