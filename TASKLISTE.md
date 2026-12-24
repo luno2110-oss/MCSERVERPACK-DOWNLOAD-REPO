@@ -474,8 +474,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [~] **Effektarchiv V1: Rangaufstieg und Lichtpartikel** (24.12., Luca, Archiv „Kuby-Effektarchiv-V1“ von Astra; Testzweig
   `ui2-effekte`, nicht in `main`, nichts live): `Gesamt.patch` passte ohne Abweichung. Lichtpartikel an Wappen, Laternen,
   Eisfunken, Leisten-Spitze und Pokalen (`Canvas.sceneMotion`, `sparkAt`), Rangaufstieg in „Mein Rang“ (32 Zwischenbilder
-  in 110 Ticks, 105 Bilder im Pack, `last-rank-view` in stats.yml), dazu Töne je Phase (Luca 24.12.). Testbefehl `/kubytest rang`, CI „Effekte im Client“.
-  Offen: Freigabe durch Luca, Flüssigkeit auf einem echten Rechner, GUI 2, 4 und Auto. Notiz: `KubyVault/UI-Neu/Pilot PvP.md`.
+  in 110 Ticks, 105 Bilder im Pack, `last-rank-view` in stats.yml), dazu Töne je Phase (Luca 24.12.). Testbefehl `/kubytest rang`.
+  Keine CI-Bilder (Luca: „lass die Bilder weg“). Offen: Test im Spiel und Freigabe durch Luca (Energiepartikel, Rückstoß der
+  Leiste, Flüssigkeit, Töne, GUI 2 bis 4 und Auto). Notiz: `KubyVault/UI-Neu/Pilot PvP.md`.
 - [x] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
   Reitern Mein Rang, Belohnungen und Rangliste, Lichtschimmer über dem Wappen, `/ranking` öffnet die Rangliste. Zweig
   `ui2-pvp`, pixelgleich zu allen 113 Vorlagen; von Luca freigegeben, seit 23.12. in `main`

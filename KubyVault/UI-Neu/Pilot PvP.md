@@ -50,7 +50,8 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
   `UiDialog.showRank` hat dafür den Auslöser `cue` (Tick, -1 = ohne Animation).
 - Schalter: `-Dkuby.ui.noParticles=true` (keine Partikel), `-Dkuby.ui.rankSweep=true` (früherer Wappenglanz dazu).
 - Test: `/kubytest rang <Spieler> <von> <nach> [x<Faktor>]` setzt Trophäen und öffnet „Mein Rang“; mit Faktor steht jeder
-  Schritt länger und der Server schreibt `[Rang-Test] Tick <n>`. CI „Effekte im Client“ (`effekte-client.yml`, läuft bei Push
-  auf `ui2-effekte*`): echter Client 1.21.11 mit GUI 3, Bilder je Takt-Schritt und Videos als Artefakt `effekte-client`.
+  Schritt länger und der Server schreibt `[Rang-Test] Tick <n>`. Braucht `kubytest.erlaubt: true`. Bilder aus der CI gibt es
+  dazu nicht: Luca am 24.12. „lass die Bilder weg“, er sieht es sich selbst an (der Ablauf „Effekte im Client“ ist wieder
+  entfernt). Im Spiel ungeprüft: Sichtbarkeit der Energiepartikel, Rückstoß der Leiste, Flüssigkeit, Töne.
 - Pack lokal bauen ohne volles Werkzeug: nur `tools/build_fx.py` und `tools/build_ui2_menu.py` laufen lassen, danach Dateien
   mit gleichen Bildpunkten zurücksetzen (anderes Pillow packt PNGs anders).

@@ -45,3 +45,6 @@ Wie Luca arbeitet und was ihm gefällt. **Ergänzen, sobald etwas Neues auffäll
 - 21.12.2026: Neue UI kommt als komplettes Archiv von ChatGPT, „es kann sein, dass sich viel ändern wird“: Entwürfe dürfen Menüs neu aufbauen, Funktionen müssen aber erhalten bleiben (siehe UI-Neu/Archiv-Import-Plan).
 - 21.12.2026 – UI-Archive testet Luca selbst auf dem lokalen Testserver (Ordner `Dokumente\Kuby-Testserver`, `Start.bat`, `pack-url: auto`): „ich mach die Bilder im Test selbst“. Dann keine CI-Bilder machen, nur den Testserver auf den neuen Build bringen (neue KubyCore.jar nach `plugins/update/`, Luca stoppt, Neustart). Merge nach `main` erst nach seinem „passt“.
 - 22.12.2026 – **Menüs entwirft ChatGPT Astra**, Claude setzt um und schafft die Technik, Luca bewertet und gibt frei („das ist ein stabiler Kreis“). Also keine eigenen Menü-Entwürfe mehr anbieten, sondern Steckbrief liefern und Archive einbauen. Ablauf: [[UI-Neu Start]].
+- 24.12.2026 – Auch bei Effekten und Animationen keine Bilder oder Videos aus der CI machen („lass die Bilder weg“), selbst
+  wenn der Auftrag „im echten Client prüfen“ sagt: Luca schaut es sich auf dem Testserver selbst an. Stattdessen sagen, was
+  im Spiel ungeprüft ist, und anbieten, den Zweig auf den Testserver zu legen.
