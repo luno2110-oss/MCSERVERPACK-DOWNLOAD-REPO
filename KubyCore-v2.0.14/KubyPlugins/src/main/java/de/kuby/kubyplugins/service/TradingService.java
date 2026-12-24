@@ -71,6 +71,25 @@ public final class TradingService {
             this.t = t;
             o = h = l = c = price;
         }
+
+        /** Gespeicherte Textzeile und die Werte, aus denen sie gebaut wurde (nur die neueste Kerze ändert sich noch). */
+        private String line;
+        private long lt;
+        private double lo, lh, ll, lc, lvol;
+    }
+
+    /** Zeile einer Kerze für trading.yml; neu gebaut nur, wenn sich ein Wert geändert hat (sonst alle 60 s alle Kerzen). */
+    private static String line(Candle c) {
+        if (c.line == null || c.lt != c.t || c.lo != c.o || c.lh != c.h || c.ll != c.l || c.lc != c.c || c.lvol != c.vol) {
+            c.line = c.t + ";" + r4(c.o) + ";" + r4(c.h) + ";" + r4(c.l) + ";" + r4(c.c) + ";" + r4(c.vol);
+            c.lt = c.t;
+            c.lo = c.o;
+            c.lh = c.h;
+            c.ll = c.l;
+            c.lc = c.c;
+            c.lvol = c.vol;
+        }
+        return c.line;
     }
 
     public static final class Ticker {
@@ -1149,7 +1168,7 @@ public final class TradingService {
             for (Frame f : Frame.values()) {
                 List<String> l = new ArrayList<>();
                 for (Candle c : t.candles.get(f)) {
-                    l.add(c.t + ";" + r4(c.o) + ";" + r4(c.h) + ";" + r4(c.l) + ";" + r4(c.c) + ";" + r4(c.vol));
+                    l.add(line(c));
                 }
                 out.set(b + "candles." + f.name(), l);
             }
