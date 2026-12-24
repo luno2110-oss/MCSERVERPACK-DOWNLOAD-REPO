@@ -39,7 +39,10 @@ Stand 24.12.2026: **Basis gebaut, Testzweig `ui2-hardcore-smp`, im Spiel noch ni
 ## Befehle
 - Spieler: `/hardcore`, `/hardcore info`.
 - Admin: `/kp hardcore info|leben|entsperren|reset [alles]|streak|minuten|woche <Spieler>` und `/kp hardcore liste`.
-  `woche` rechnet den Wochenwechsel für einen Spieler sofort ab (Test-Modus). Welten anlegen: `/kp welt einrichten`.
+  `woche` rechnet den Wochenwechsel für einen Spieler sofort ab (Test-Modus). Welten anlegen: `/kp welt einrichten`
+  (repariert auch, wenn die Lobby oder die Welt eines anderen Modus als Hardcore-Welt eingetragen war; `/kp setspawn
+  hardcore` geht dort nicht). In Spawnwelten, in der Lobby und im Admin-Modus gibt es keinen Schaden; `/kill` kostet
+  kein Leben (`hardcore.kill-befehl-zaehlt: false`).
 
 ## Technik
 - Paket `de.kuby.kubyplugins.hardcore`: `HardcoreRules` (reine Regeln ohne Bukkit, mit festen Zeitpunkten prüfbar),

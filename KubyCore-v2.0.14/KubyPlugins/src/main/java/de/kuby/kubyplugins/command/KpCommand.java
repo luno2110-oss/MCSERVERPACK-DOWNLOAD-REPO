@@ -47,6 +47,11 @@ public final class KpCommand implements CommandExecutor {
             case "setspawn" -> {
                 String mode = modeArg(args, 1);
                 if (mode == null) { Msg.send(p, "<red>Nutzung: /kp setspawn <hub|smp|survival>"); return true; }
+                if (mode.equals(ModeService.HARDCORE) && plugin.modes().foreignForHardcore(p.getWorld().getName())) {
+                    Sfx.play(plugin, p, Sfx.Kind.ERROR);
+                    Msg.send(p, "<red>Hardcore SMP braucht eine eigene Welt, hier geht das nicht. <gray>Nutze <white>/kp welt einrichten<gray>: das legt die Welten an und setzt den Spawn.");
+                    return true;
+                }
                 plugin.getConfig().set("modes." + mode + ".spawn", Locs.serialize(p.getLocation()));
                 String before = plugin.modes().worldOf(mode);
                 String now = p.getWorld().getName();

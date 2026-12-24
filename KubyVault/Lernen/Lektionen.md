@@ -251,3 +251,12 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   eine austauschbare Senke laufen lassen (`HardcoreService.dryRun`), sonst bekäme ein erfundener Spieler echte Coins.
 - 24.12.2026 – **Übersetzung: keine Rechnung mitten im Text.** `"… <green>" + a * b + " XP"` schneidet der Extraktor
   ab, die Vorlage passt dann nicht. Wert vorher in eine Variable legen.
+- 24.12.2026 – **Ein Modus mit eigener Welt darf beim Spawn-Setzen keine fremde Welt übernehmen.** Luca setzte auf dem
+  Testserver `/kp setspawn hardcore` in der Lobby; weil die Hardcore-Welt noch nicht geladen war, zog der Befehl die Welt
+  mit: die Lobby war danach die Hardcore-Welt, dort gibt es nie Schaden („ich bekomme keinen Schaden, /kill geht nicht“).
+  Jetzt: `ModeService.foreignForHardcore` (Lobby und Welten der anderen Modi samt Nether/End), `/kp setspawn hardcore`
+  lehnt dort ab, `healWorlds` übernimmt sie nicht, `/kp welt einrichten` stellt Welt und Spawn wieder richtig.
+- 24.12.2026 – **Server-Test für einen Testzweig von Hand starten.** Der automatische Lauf nach dem Build prüft immer
+  die Jars von `main` (auch wenn der Zweig `ui2-` heißt). Für den Zweig: `gh workflow run server-test.yml --ref <zweig>`.
+- 24.12.2026 – **Vor dem Aufspielen nachsehen, was auf dem Testserver liegt.** Dort lag der Sammelzweig `ui2-alles`;
+  ein einzelner Zweig hätte die anderen Tests entfernt. Deshalb dazu mischen (`ui2-alles-hardcore`).

@@ -131,6 +131,7 @@ public final class ModeService {
             String set = worldOf(mode);
             String sp = spawnWorldOf(mode);
             if (sp == null || sp.equals(set) || isSpawnWorld(sp) || Bukkit.getWorld(set) != null || Bukkit.getWorld(sp) == null) continue;
+            if (mode.equals(HARDCORE) && foreignForHardcore(sp)) continue;   // nie die Lobby oder die SMP-Welt übernehmen
             plugin.getConfig().set("modes." + mode + ".world", sp);
             plugin.getLogger().info("Welt von " + label(mode) + " war auf \"" + set + "\" gestellt (nicht geladen), der Spawn liegt in \""
                     + sp + "\": modes." + mode + ".world ist jetzt " + sp + ".");
@@ -142,6 +143,20 @@ public final class ModeService {
 
     public boolean isHub(World w) {
         return w != null && w.getName().equals(worldOf(HUB));
+    }
+
+    /**
+     * Hardcore SMP braucht eigene Welten: die Lobby und die Welten der anderen Modi (samt Nether und End) zählen nicht.
+     * Sonst wird die Lobby zur Hardcore-Welt (dort gibt es nie Schaden) oder Hardcore spielt in der SMP-Welt.
+     */
+    public boolean foreignForHardcore(String world) {
+        if (world == null) return false;
+        for (String m : ALL_MODES) {
+            if (m.equals(HARDCORE)) continue;
+            String w = worldOf(m);
+            if (world.equals(w) || world.equals(WorldService.netherOf(w)) || world.equals(WorldService.endOf(w))) return true;
+        }
+        return false;
     }
 
     public Location spawnOf(String mode) {
