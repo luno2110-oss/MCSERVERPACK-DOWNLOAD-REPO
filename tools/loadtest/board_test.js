@@ -61,8 +61,15 @@ async function goTo(bot, x, y, z) {
   await sleep(2500);
   for (const b of [de, en]) { b.chat('/minecraft:gamemode creative'); await sleep(400); b.creative.startFlying(); }
   await goTo(de, ...STAND);
-  de.chat('/minecraft:fill -9 199 -9 9 199 9 minecraft:barrier');
-  await sleep(500);
+  // Zufallswelt: Liegt der Start weit weg, ist die Gegend hier noch nicht geladen und /fill schlägt fehl. Dann fehlt der
+  // Boden, die Spieler fallen aus der Reichweite der Tafel. Darum wiederholen, bis der Boden wirklich liegt.
+  const floor = () => { const b = de.blockAt(new Vec3(0, 199, 0)); return !!b && b.name === 'barrier'; };
+  for (let i = 0; i < 20 && !floor(); i++) {
+    de.chat('/minecraft:fill -9 199 -9 9 199 9 minecraft:barrier');
+    await sleep(1000);
+    await goTo(de, ...STAND);
+  }
+  check(floor(), 'Boden für die Test-Spieler liegt');
   await goTo(de, ...STAND);
   await goTo(en, ...STAND);
 

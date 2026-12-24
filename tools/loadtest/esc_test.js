@@ -356,6 +356,9 @@ async function chest(kind) {
   const p = bot.entity.position.floored().offset(1, 0, 1);
   const items = [[3, 'stone', 40], [9, 'bread', 5], [14, 'stone', 40], [20, 'diamond', 3], [26, 'bread', 4]]
     .map(([s, id, n]) => '{Slot:' + s + 'b,id:' + id + ',count:' + n + '}').join(',');
+  // Zufallswelt: Eine Truhe geht nicht auf, wenn ein Block darüber steht (ein Fass schon)
+  bot.chat('/setblock ' + p.x + ' ' + (p.y + 1) + ' ' + p.z + ' air');
+  await sleep(400);
   bot.chat('/setblock ' + p.x + ' ' + p.y + ' ' + p.z + ' ' + kind + '{Items:[' + items + ']}');
   await sleep(800);
   let w = null;
