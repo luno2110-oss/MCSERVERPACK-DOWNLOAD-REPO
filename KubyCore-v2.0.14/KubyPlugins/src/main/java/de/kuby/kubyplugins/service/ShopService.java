@@ -262,6 +262,7 @@ public final class ShopService {
             Item it = fromDefault(d);
             if (it == null) continue;
             list.add(it);
+            index = null;
             changed = true;
         }
         return changed;
@@ -318,6 +319,7 @@ public final class ShopService {
     }
 
     private void load() {
+        index = null;
         YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
         for (String sec : SECTIONS) {
             ConfigurationSection cs = yml.getConfigurationSection(sec);
@@ -411,13 +413,16 @@ public final class ShopService {
         }
     }
 
+    /** Nachschlage-Tabelle für byId(); wird bei jeder Änderung der Listen verworfen (die Börse fragt je Ticker). */
+    private Map<String, Item> index;
+
     public synchronized Item byId(String id) {
-        for (String s : SECTIONS) {
-            for (Item it : sections.get(s)) {
-                if (it.id().equals(id)) return it;
-            }
+        if (index == null) {
+            Map<String, Item> m = new java.util.HashMap<>();
+            for (String s : SECTIONS) for (Item it : sections.get(s)) m.putIfAbsent(it.id(), it);   // erster Treffer gilt
+            index = m;
         }
-        return null;
+        return index.get(id);
     }
 
     public synchronized String sectionOf(String id) {
@@ -430,11 +435,13 @@ public final class ShopService {
     }
 
     public synchronized void add(String sec, Item it) {
+        index = null;
         sections.get(sec).add(it);
         save();
     }
 
     public synchronized void replace(String sec, Item it) {
+        index = null;
         List<Item> list = sections.get(sec);
         for (int i = 0; i < list.size(); i++) {
             if (list.get(i).id().equals(it.id())) {
@@ -449,6 +456,7 @@ public final class ShopService {
     }
 
     public synchronized void remove(String id) {
+        index = null;
         for (String s : SECTIONS) {
             if (sections.get(s).removeIf(it -> it.id().equals(id))) break;
         }
@@ -670,6 +678,7 @@ public final class ShopService {
     }
 
     public synchronized void save() {
+        index = null;
         YamlConfiguration out = new YamlConfiguration();
         for (String sec : SECTIONS) {
             for (Item it : sections.get(sec)) {
