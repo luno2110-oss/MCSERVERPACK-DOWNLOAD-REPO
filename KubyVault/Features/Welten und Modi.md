@@ -1,10 +1,13 @@
 # Welten und Modi
-Zurück: [[🏠 Start]] · Modi: [[SMP]] · [[Survival]] · [[Skyblock]]
+Zurück: [[🏠 Start]] · Modi: [[SMP]] · [[Survival]] · [[Skyblock]] · [[Hardcore SMP]] (Testzweig)
 
 ## Mechanik
 - Modi **Hub (Lobby), SMP, Survival, Skyblock**. Getrennt je Modus: Inventar, Enderchest, Geld, XP, Homes, Abholbox,
   Battlepass, Kosmetik, Kits, Tags, Teams, Freunde, Markt, Orders, Kopfgelder, Quests.
 - Grundsatz: **SMP = viel Geld, PvP · Survival = wenig Geld, ruhig, Farmen** (Ordnergruppe 6).
+- **Hardcore SMP** (24.12.2026, Testzweig `ui2-hardcore-smp`): fünfter Modus mit 3 Leben je Woche und Sperre nach dem
+  Tod, eigene Welt mit Nether und End. Modi stehen seitdem in `ModeService.PLAY_MODES` und `ALL_MODES`, ein neuer Modus
+  wird dort eingetragen. Zutritt je Modus über `ModeService.registerGate`. Siehe [[Hardcore SMP]].
 - PvP nur in SMP und Skyblock (`pvp.modi`; Skyblock außer am Spawn), Survival und Lobby ohne Spielerschaden.
 - Befehle nur im passenden Modus (`modus-befehle`, z. B. `/battlepass` nur SMP, `/marry` und `/pet` nur Survival).
 - Je Modus eine **leere Spawnwelt** (`spawn_smp`, `spawn_survival`, geschützt, keine Mobs/Wetter/Hunger) und eine
@@ -12,7 +15,7 @@ Zurück: [[🏠 Start]] · Modi: [[SMP]] · [[Survival]] · [[Skyblock]]
   Welten (`skyblock_nether`, `skyblock_end`), Bauwelt.
 - **Deko bleibt**: kein Blätterzerfall, Ackerboden trocknet nicht aus (Spawnwelten, Hub, Kuby-Regionen;
   `SpawnWorldListener`).
-- Hub: Kompass öffnet Modus-Wahl (Dialog mit 3 Karten), Sichtbarkeits-Farbstoff, Lobby-Items gesperrt, Modus-NPCs,
+- Hub: Kompass öffnet Modus-Wahl (Dialog mit 3 Karten, darunter die Zeile Hardcore SMP), Sichtbarkeits-Farbstoff, Lobby-Items gesperrt, Modus-NPCs,
   Hub-Editor (Border, Zeit, Wetter, Musik), Bearbeitungsmodus nur mit `kuby.hub.edit`.
 
 ## Befehle

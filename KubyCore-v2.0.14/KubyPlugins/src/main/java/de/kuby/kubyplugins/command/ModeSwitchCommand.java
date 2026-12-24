@@ -19,7 +19,7 @@ import java.util.Locale;
  */
 public final class ModeSwitchCommand implements TabExecutor {
 
-    private static final List<String> NAMES = List.of("smp", "survival", "skyblock", "hub");
+    private static final List<String> NAMES = List.of("smp", "survival", "skyblock", "hardcore", "hub");
 
     private final KubyPlugins plugin;
 
@@ -33,6 +33,7 @@ public final class ModeSwitchCommand implements TabExecutor {
             case "smp", "pvp" -> ModeService.SMP;
             case "survival", "sv", "surv" -> ModeService.SURVIVAL;
             case "skyblock", "sb", "sky", "insel" -> ModeService.SKYBLOCK;
+            case "hardcore", "hc", "hardcoresmp" -> ModeService.HARDCORE;
             case "hub", "lobby", "l", "spawn" -> ModeService.HUB;
             default -> null;
         };

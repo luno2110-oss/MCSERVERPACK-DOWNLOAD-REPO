@@ -154,7 +154,7 @@ public final class TeamService {
 
     /** Im selben Team in irgendeinem Modus (für die Lobby). */
     public boolean sameTeamAnyMode(UUID a, UUID b) {
-        for (String m : java.util.List.of(ModeService.SURVIVAL, ModeService.SMP, ModeService.SKYBLOCK)) {
+        for (String m : ModeService.PLAY_MODES) {
             String ta = memberOf.get(m + "|" + a);
             if (ta != null && ta.equals(memberOf.get(m + "|" + b))) return true;
         }

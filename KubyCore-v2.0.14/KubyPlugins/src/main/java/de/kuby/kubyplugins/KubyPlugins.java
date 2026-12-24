@@ -129,6 +129,9 @@ public final class KubyPlugins extends JavaPlugin {
     public de.kuby.kubyplugins.cookie.CookieService cookies() { return cookies; }
     /** Spawner-System (SMP, 15.12.2026). */
     public de.kuby.kubyplugins.spawner.SpawnerService spawners() { return spawners; }
+    private de.kuby.kubyplugins.hardcore.HardcoreService hardcore;
+    /** Hardcore SMP: Leben, Sperre und Wochen-Belohnung (null, solange der Kern noch startet). */
+    public de.kuby.kubyplugins.hardcore.HardcoreService hardcore() { return hardcore; }
     public de.kuby.kubyplugins.cookie.CookieStation cookieStation() { return cookieStation; }
     private ItemValueService itemValues;
     private TotenkisteService totenkisten;
@@ -622,6 +625,23 @@ public final class KubyPlugins extends JavaPlugin {
         registerSelfTestCheck("Spawner-Werte", () -> de.kuby.kubyplugins.spawner.SpawnerCheck.check(spawners));
         registerMainEntry(ModeService.SMP, new MainEntry(org.bukkit.Material.SPAWNER, "Spawner", "Drops und Erfahrung im Spawner, stapeln, Stufen",
                 de.kuby.kubyplugins.spawner.SpawnerScreen::overview));
+        // Hardcore SMP (24.12.2026): eigener Modus mit Leben je Woche, Sperre nach dem Tod und Wochen-Belohnung
+        hardcore = new de.kuby.kubyplugins.hardcore.HardcoreService(this);
+        getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.hardcore.HardcoreListener(this, hardcore), this);
+        {
+            var hc = new de.kuby.kubyplugins.hardcore.HardcoreCommand(this, hardcore);
+            var cmd = getCommand("hardcore");
+            if (cmd != null) {
+                cmd.setExecutor(hc);
+                cmd.setTabCompleter(hc);
+            }
+            registerKpSub("hardcore", hc::admin);
+        }
+        modes.onEnter(ModeService.HARDCORE, hardcore::onEnter);
+        de.kuby.kubyplugins.hardcore.HardcoreScreen.samples(this::registerSelfTestCanvas);
+        registerSelfTestCheck("Hardcore SMP", () -> de.kuby.kubyplugins.hardcore.HardcoreCheck.check(hardcore));
+        registerMainEntry(ModeService.HARDCORE, new MainEntry(org.bukkit.Material.NETHERITE_SWORD, "Hardcore", "Leben, Sperre, Streak und Regeln",
+                pl -> de.kuby.kubyplugins.hardcore.HardcoreScreen.open(this, pl)));
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.BattlepassListener(this), this);
         getServer().getPluginManager().registerEvents(new de.kuby.kubyplugins.listener.LanguageListener(this), this);
         battlepass.start();

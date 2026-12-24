@@ -87,7 +87,7 @@ public final class FriendService implements org.bukkit.event.Listener {
 
     /** Freunde in irgendeinem Modus (für die Lobby, die selbst keinen Freundeskreis hat). */
     public synchronized boolean areFriendsAnyMode(UUID a, UUID b) {
-        for (String m : java.util.List.of(ModeService.SURVIVAL, ModeService.SMP, ModeService.SKYBLOCK, ModeService.HUB)) {
+        for (String m : ModeService.ALL_MODES) {
             if (friends.getOrDefault(fk(m, a), Set.of()).contains(b)) return true;
         }
         return false;

@@ -55,6 +55,8 @@ public final class CombatListener implements Listener {
     @EventHandler
     public void onDeath(PlayerDeathEvent e) {
         if (KubySMP.get().duels().handleDeath(e)) return;
+        // der Kampf endet mit dem Tod in jedem Modus (sonst galt ein Ausloggen kurz danach als Kampf-Logout)
+        KubySMP.get().combat().clear(e.getEntity().getUniqueId());
         // Kills, Tode, Trophäen und Kopfgelder zählen nur im SMP
         if (!ModeService.SMP.equals(plugin.modes().modeOf(e.getEntity().getUniqueId()))) return;
         plugin.rtpQueue().onDeath(e.getEntity().getUniqueId());

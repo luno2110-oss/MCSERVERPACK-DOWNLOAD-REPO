@@ -12,6 +12,7 @@ scoreboard:
     smp: "<gold><bold>KUBY SMP"
     survival: "<gold><bold>KUBY SURVIVAL"
     skyblock: "<gold><bold>KUBY SKYBLOCK"
+    hardcore: "<red><bold>KUBY HARDCORE"
     hub: "<gold><bold>KUBY HUB"
   ranks:
     - "kuby.rank.legend;<gold>Legend"

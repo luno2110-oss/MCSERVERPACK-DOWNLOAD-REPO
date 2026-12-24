@@ -62,7 +62,7 @@ final class SbUi {
 
     private static char glyph(String mode, char base) {
         return switch (mode) {
-            case "smp" -> base;
+            case "smp", "hardcore" -> base;   // Hardcore SMP: vorerst das SMP-Logo
             case "survival" -> (char) (base + 1);
             case "casino" -> (char) (base + 3);
             case "skyblock" -> (char) (base + 4);

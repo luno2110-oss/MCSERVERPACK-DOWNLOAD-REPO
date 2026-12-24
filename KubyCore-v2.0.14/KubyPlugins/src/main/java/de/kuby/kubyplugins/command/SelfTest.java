@@ -851,8 +851,14 @@ final class SelfTest {
                         net.kyori.adventure.text.format.TextColor.color(0xFF6A5A), List.of("W".repeat(30), "Jobs, Angeln, Farmen", "x"),
                         i * 999, i == 1, nop));
             }
-            return de.kuby.kubyplugins.gui.ModeSelectScreen.canvas(new de.kuby.kubyplugins.gui.ModeSelectScreen.View(cards, 1998));
+            return de.kuby.kubyplugins.gui.ModeSelectScreen.canvas(new de.kuby.kubyplugins.gui.ModeSelectScreen.View(cards, 1998,
+                    new de.kuby.kubyplugins.gui.ModeSelectScreen.Hard("W".repeat(60), 20, 20, 9999, "", 999, false, nop)));
         });
+        canvas.accept("Modus-Wahl Hardcore gesperrt", () -> de.kuby.kubyplugins.gui.ModeSelectScreen.canvas(
+                new de.kuby.kubyplugins.gui.ModeSelectScreen.View(List.of(), 3, new de.kuby.kubyplugins.gui.ModeSelectScreen.Hard(
+                        "3 Leben je Woche · Tod = 1 Std Sperre", 0, 3, 0, "Gesperrt: noch 6 Tage 23 Std", 0, false, pl -> { }))));
+        canvas.accept("Modus-Wahl ohne Hardcore", () -> de.kuby.kubyplugins.gui.ModeSelectScreen.canvas(
+                new de.kuby.kubyplugins.gui.ModeSelectScreen.View(List.of(), 3, null)));
 
         // Hauptmenü: lange Namen, große Zahlen, volle Bereiche
         {

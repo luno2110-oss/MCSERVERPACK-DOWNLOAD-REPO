@@ -49,8 +49,7 @@ public final class SpawnWorldListener implements Listener {
         if (spawn(l.getWorld()) || plugin.modes().isHub(l.getWorld())) return true;
         int r = plugin.getConfig().getInt(DROP_RADIUS, 40);
         if (r <= 0) return false;
-        for (String m : new String[]{de.kuby.kubyplugins.service.ModeService.SURVIVAL,
-                de.kuby.kubyplugins.service.ModeService.SMP, de.kuby.kubyplugins.service.ModeService.SKYBLOCK}) {
+        for (String m : de.kuby.kubyplugins.service.ModeService.PLAY_MODES) {
             Location s = plugin.modes().spawnOf(m);
             if (s != null && s.getWorld() == l.getWorld() && s.distanceSquared(l) <= (double) r * r) return true;
         }

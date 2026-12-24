@@ -230,6 +230,8 @@ public final class TotenkisteListener implements Listener {
         if (e.getKeepInventory()) return;
         Player p = e.getEntity();
         if (plugin.pvp().isDueling(p.getUniqueId())) return;
+        // Hardcore SMP: nichts rettet das Inventar
+        if (de.kuby.kubyplugins.service.ModeService.HARDCORE.equals(plugin.modes().modeOf(p.getUniqueId()))) return;
         Box b = plugin.totenkisten().ownedBy(p.getUniqueId());
         if (b == null) return;
         // die Drops, nicht das Inventar: so fehlen Items mit Fluch des Verschwindens und alles, was andere Plugins

@@ -256,12 +256,16 @@ commands:
     description: "Zur Lobby wechseln"
     aliases: [lobby]
   modus:
-    description: "Modus wechseln: ohne Angabe die Auswahl, sonst /modus smp|survival|skyblock|hub"
+    description: "Modus wechseln: ohne Angabe die Auswahl, sonst /modus smp|survival|skyblock|hardcore|hub"
     aliases: [mode, modi, spielmodus, wechseln, server]
   smp:
     description: "In den SMP wechseln"
   survival:
     description: "In Survival wechseln"
+  hardcore:
+    description: "Hardcore SMP betreten; /hardcore info zeigt Leben, Sperre und Regeln"
+    usage: "/hardcore [info]"
+    aliases: [hc, hardcoresmp]
   kubytest:
     description: "Belastungstest: Menü-Klicks simulieren, Events auslösen (Konsole und Admins)"
     permission: kuby.admin

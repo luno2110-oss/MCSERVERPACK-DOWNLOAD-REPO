@@ -13,6 +13,29 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-24d"
+    datum: "24.12.2026"
+    titel: "Neuer Modus: Hardcore SMP"
+    abschnitte:
+      - name: "Hardcore SMP"
+        farbe: rot
+        punkte:
+          - "Neuer Modus: /hardcore oder Modus-Wahl"
+          - "Eigene Welt, eigenes Inventar und Konto"
+          - "3 Leben je Woche, am Montag gibt es neue"
+          - "Tod: 1 Stunde Sperre, letzter bis Montag"
+          - "Totems wirken dort nicht"
+      - name: "Belohnung"
+        farbe: gold
+        punkte:
+          - "Woche ohne Tod: Coins und XP"
+          - "Jede Woche in Folge: Belohnung mal +1"
+          - "Meilensteine: Juwelen und Rang auf Zeit"
+      - name: "Admin"
+        farbe: grau
+        admin: true
+        punkte:
+          - "/kp hardcore · Werte in der config.yml"
   - id: "2026-12-24c"
     datum: "24.12.2026"
     titel: "Bankkonten im SMP"

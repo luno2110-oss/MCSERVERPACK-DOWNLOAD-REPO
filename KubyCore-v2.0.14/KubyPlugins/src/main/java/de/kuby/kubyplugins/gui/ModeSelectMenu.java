@@ -28,6 +28,13 @@ public final class ModeSelectMenu extends GuiMenu {
         option(p, 11, Material.IRON_SWORD, "SMP", "PvP, Kopfgelder, Turniere", ModeService.SMP, current);
         option(p, 13, Material.GRASS_BLOCK, "Survival", "Ruhig, Farmen, Angeln", ModeService.SURVIVAL, current);
         option(p, 15, Material.OAK_SAPLING, "Skyblock", "Insel, Loot, One-Block", ModeService.SKYBLOCK, current);
+        var hc = plugin.hardcore();
+        if (hc != null && (hc.enabled() || p.hasPermission("kuby.admin"))) {
+            var v = hc.view(p.getUniqueId());
+            String state = v.banned() ? "Gesperrt: noch " + de.kuby.kubyplugins.hardcore.HardcoreRules.span(v.banLeft())
+                    : "Leben " + v.lives() + " von " + v.maxLives();
+            option(p, 22, Material.NETHERITE_SWORD, "Hardcore SMP", "Wenige Leben, echtes Risiko · " + state, ModeService.HARDCORE, current);
+        }
     }
 
     private void option(Player p, int slot, Material icon, String name, String desc, String mode, String current) {

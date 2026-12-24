@@ -18,7 +18,7 @@ import java.util.Locale;
 /** Operative Befehle für Admins und Teamler, alle beginnen mit /kp. */
 public final class KpCommand implements CommandExecutor {
 
-    private static final List<String> MODES = List.of(ModeService.HUB, ModeService.SMP, ModeService.SURVIVAL, ModeService.SKYBLOCK);
+    private static final List<String> MODES = ModeService.ALL_MODES;
     private final KubyPlugins plugin;
 
     public KpCommand(KubyPlugins plugin) {
@@ -363,7 +363,7 @@ public final class KpCommand implements CommandExecutor {
             }
             default -> {
                 Msg.send(p, "<gold>Welten je Modus");
-                for (String m : java.util.List.of(ModeService.HUB, ModeService.SMP, ModeService.SURVIVAL, ModeService.SKYBLOCK)) {
+                for (String m : ModeService.ALL_MODES) {
                     String play = plugin.modes().worldOf(m), sp = plugin.modes().spawnWorldOf(m);
                     String spawn = sp == null ? "<red>kein Spawn" : sp.equals(play) ? "<gray>in der Spielwelt"
                             : "<white>" + sp + (ws.isSpawnWorld(sp) ? " <dark_gray>(Spawnwelt)" : "");

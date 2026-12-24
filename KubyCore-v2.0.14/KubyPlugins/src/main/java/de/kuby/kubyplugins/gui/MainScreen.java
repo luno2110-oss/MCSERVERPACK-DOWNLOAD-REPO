@@ -179,11 +179,12 @@ public final class MainScreen {
     View view(Player p) {
         String mode = plugin.modes().modeOf(p.getUniqueId());
         boolean smp = ModeService.SMP.equals(mode), surv = ModeService.SURVIVAL.equals(mode), sky = ModeService.SKYBLOCK.equals(mode);
-        boolean hub = !smp && !surv && !sky;
-        String modeName = smp ? "SMP" : surv ? "Survival" : sky ? "Skyblock" : "Lobby";
+        boolean hc = ModeService.HARDCORE.equals(mode);
+        boolean hub = !smp && !surv && !sky && !hc;
+        String modeName = smp ? "SMP" : surv ? "Survival" : sky ? "Skyblock" : hc ? "Hardcore" : "Lobby";
         TextColor modeColor = smp ? TextColor.color(0xFF7A6A) : surv ? TextColor.color(0x7FE08A) : sky ? TextColor.color(0x9AD8FF)
-                : TextColor.color(0xF2C84A);
-        KitData.Sprite head = smp ? KitData.Sprite.HB_DUELLE : surv ? KitData.Sprite.HB_GRUNDSTUECKE : sky ? KitData.Sprite.HB_INSEL
+                : hc ? TextColor.color(0xFF5A4A) : TextColor.color(0xF2C84A);
+        KitData.Sprite head = smp || hc ? KitData.Sprite.HB_DUELLE : surv ? KitData.Sprite.HB_GRUNDSTUECKE : sky ? KitData.Sprite.HB_INSEL
                 : KitData.Sprite.HB_MENU;
 
         List<Quick> quick = new ArrayList<>();
@@ -254,7 +255,7 @@ public final class MainScreen {
         prog.addAll(progress);
 
         List<Section> sections = new ArrayList<>();
-        KitData.Box modeBox = smp ? KitData.Box.RED : sky ? KitData.Box.TEAL : KitData.Box.GREEN;
+        KitData.Box modeBox = smp || hc ? KitData.Box.RED : sky ? KitData.Box.TEAL : KitData.Box.GREEN;
         if (!mine.isEmpty()) sections.add(new Section(modeName, modeColor, modeBox, mine));
         sections.add(new Section("Alltag", TextColor.color(0x64C0FF), KitData.Box.NAVY, daily));
         sections.add(new Section("Fortschritt", TextColor.color(0xD08CFF), KitData.Box.PURPLE, prog));
