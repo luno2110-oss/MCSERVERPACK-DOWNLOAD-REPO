@@ -96,16 +96,16 @@ jobs:
           done
           sleep 5
           echo "kp selftest" >&3
-          sleep 10
+          # der Selbsttest hält den Server an: auf langsamen Testrechnern länger als 10 s, die Spieler warten auf sein Ende
+          for i in $(seq 1 120); do grep -qE "SELFTEST (OK|FEHLER)" server.log && break; sleep 1; done
+          sleep 5
           # Menü-Tasten: ESC, Shift + ESC und Kisten sortieren mit einem echten Netzwerk-Spieler
           echo "op EscTest" >&3
-          # gleichzeitig die Ranglisten-Tafeln mit zwei eigenen Spielern
+          # davor die Ranglisten-Tafeln mit zwei eigenen Spielern (nacheinander, sonst bremsen sie sich gegenseitig)
           echo "op TafelDe" >&3
           echo "op TafelEn" >&3
-          (cd ../tools/loadtest && timeout 160 node board_test.js) > board.log 2>&1 &
-          BOARD=$!
+          (cd ../tools/loadtest && timeout 160 node board_test.js) > board.log 2>&1 || true
           (cd ../tools/loadtest && timeout 310 node esc_test.js) > esc.log 2>&1 || true
-          wait $BOARD || true
           echo "stop" >&3
           for i in $(seq 1 60); do kill -0 $PID 2>/dev/null || break; sleep 1; done
           kill $PID 2>/dev/null || true

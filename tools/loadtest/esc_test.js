@@ -70,7 +70,7 @@ function esc(withShift, delay = 50) {
 async function command(cmd) {
   dialog = null;
   bot.chat(cmd);
-  for (let i = 0; i < 40 && !dialog && !bot.currentWindow; i++) await sleep(50);
+  for (let i = 0; i < 80 && !dialog && !bot.currentWindow; i++) await sleep(50);
   await sleep(1200);                       // Öffnen-Animation abwarten
   return dialog;
 }
@@ -87,6 +87,7 @@ async function dialogs() {
     const now = regions(dialog).find((x) => x.hover === r.hover);
     if (!now) continue;
     region(now);
+    for (let i = 0; i < 80 && !bot.currentWindow && dialog && title() === main; i++) await sleep(50);
     await sleep(1500);
     if (bot.currentWindow) { c.write('close_window', { windowId: bot.currentWindow.id }); bot.closeWindow(bot.currentWindow); await sleep(600); continue; }
     if (!dialog || title() === main) continue;
