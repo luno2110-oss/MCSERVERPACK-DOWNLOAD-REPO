@@ -299,6 +299,7 @@ public final class ModeService {
         // offene Fenster zuerst schließen (Bug-Suche 14.12.2026): Endertruhe, Rucksack oder Totenkiste speichern beim
         // Schließen, sonst landete ihr Inhalt nach dem Wechsel im neuen Modus; das Item am Mauszeiger kommt ins Inventar
         p.closeInventory();
+        closeWatchers(p);
         // wartendes Markt-Angebot (Preis-Eingabe offen) zurück ins Inventar dieses Modus, sonst käme es im neuen an
         de.kuby.kubyplugins.gui.MarketListMenu.giveBack(plugin, id);
         plugin.enderchests().closeAdmin(id);   // Admin-Ansicht der Endertruhe vor dem Tausch speichern (sonst Doppel)
@@ -549,7 +550,15 @@ public final class ModeService {
         }
     }
 
+    /** Fremde Zuschauer des Inventars (/invsee) schließen: sie sähen sonst das Inventar des nächsten Modus oder ein totes Fenster. */
+    private static void closeWatchers(Player p) {
+        for (org.bukkit.entity.HumanEntity v : java.util.List.copyOf(p.getInventory().getViewers())) {
+            if (!v.equals(p)) v.closeInventory();
+        }
+    }
+
     public synchronized void onQuit(Player p) {
+        closeWatchers(p);
         capture(p, modeOf(p.getUniqueId()));
         save();
     }

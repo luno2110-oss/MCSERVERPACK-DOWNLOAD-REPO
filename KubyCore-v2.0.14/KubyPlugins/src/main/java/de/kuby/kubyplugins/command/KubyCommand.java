@@ -206,8 +206,12 @@ public final class KubyCommand implements CommandExecutor, TabCompleter {
             Msg.send(p, "<red>Nutzung: /delhome <Name>");
             return;
         }
+        if (plugin.homes().get(p.getUniqueId(), args[0]) == null) {
+            Msg.send(p, "<red>Home nicht gefunden. <gray>Siehe /homes");
+            return;
+        }
         plugin.homes().delete(p.getUniqueId(), args[0]);
-        Msg.send(p, "<gray>Home <white>" + args[0] + " <gray>gelöscht.");
+        Msg.send(p, "<gray>Home <white>" + Msg.escape(de.kuby.kubyplugins.service.HomeService.cleanName(args[0])) + " <gray>gelöscht.");
     }
 
     @Override

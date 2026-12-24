@@ -387,7 +387,14 @@ public final class KitService implements ModeData {
         return m + "m " + s + "s";
     }
 
-    private synchronized void save() {
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final LazySave lazy = new LazySave(this::writeNow);
+
+    private void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         YamlConfiguration out = new YamlConfiguration();
         lastClaim.forEach((id, m) -> m.forEach((kit, t) -> out.set(id + "." + kit, t)));
         try {

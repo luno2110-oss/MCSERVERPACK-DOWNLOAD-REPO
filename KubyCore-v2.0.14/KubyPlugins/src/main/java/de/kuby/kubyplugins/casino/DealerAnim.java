@@ -481,11 +481,29 @@ public final class DealerAnim {
         }
     }
 
+    /** Niemand in Sichtweite: die Figur steht still (jede Sekunde neu geprüft), das spart die Rechnung für jeden Tick. */
+    private boolean unseen;
+    private int seenCheck;
+
     private void step() {
         if (!ok()) {
             if (task != null) task.cancel();
             return;
         }
+        if (seenCheck++ % 20 == 0) {
+            boolean near = false;
+            org.bukkit.World rw = root.getWorld();
+            if (rw != null) {
+                for (org.bukkit.entity.Player pl : rw.getPlayers()) {
+                    if (pl.getLocation().distanceSquared(root) < 64 * 64) {
+                        near = true;
+                        break;
+                    }
+                }
+            }
+            unseen = !near;
+        }
+        if (unseen) return;
         tick++;
         float[] target = new float[N];
         base(target);

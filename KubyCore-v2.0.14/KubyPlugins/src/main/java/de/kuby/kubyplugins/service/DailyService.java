@@ -78,7 +78,14 @@ public final class DailyService implements ModeData {
         return day;
     }
 
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final LazySave lazy = new LazySave(this::writeNow);
+
     public void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         YamlConfiguration yml = new YamlConfiguration();
         data.forEach((id, p) -> {
             yml.set(id + ".claimed", p.claimed());

@@ -175,6 +175,15 @@ public final class ExtraCommand implements CommandExecutor {
                 Msg.send(p, "<red>Spieler unbekannt.");
                 return;
             }
+            if (plugin.tags().all().stream().noneMatch(t -> t.id().equalsIgnoreCase(args[2]))) {
+                Msg.send(p, "<red>Titel-ID unbekannt. <gray>Möglich: " + String.join(", ",
+                        plugin.tags().all().stream().map(t -> t.id()).toList()));
+                return;
+            }
+            if (!op.isOnline() || de.kuby.kubyplugins.service.ModeService.HUB.equals(plugin.modes().modeOf(op.getUniqueId()))) {
+                Msg.send(p, "<red>Der Spieler muss online und in einem Spielmodus sein (Titel sind je Modus gespeichert).");
+                return;
+            }
             plugin.tags().grant(op.getUniqueId(), args[2]);
             Msg.send(p, "<green>Titel <white>" + args[2] + " <green>an " + args[1] + " vergeben.");
             return;

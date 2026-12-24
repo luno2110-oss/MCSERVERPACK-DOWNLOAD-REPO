@@ -886,7 +886,14 @@ public final class BattlepassService implements ModeData {
     // Speichern und Modus-Daten
     // =================================================================================================================
 
-    public synchronized void save() {
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final LazySave lazy = new LazySave(this::writeNow);
+
+    public void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         dirty = false;
         YamlConfiguration out = new YamlConfiguration();
         data.forEach((id, d) -> {

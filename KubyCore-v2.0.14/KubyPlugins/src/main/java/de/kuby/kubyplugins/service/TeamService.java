@@ -680,7 +680,14 @@ public final class TeamService {
         return null;
     }
 
-    public synchronized void save() {
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final LazySave lazy = new LazySave(this::writeNow);
+
+    public void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         YamlConfiguration out = new YamlConfiguration();
         for (Team t : teams.values()) {
             String k = key(t);

@@ -548,6 +548,7 @@ public final class People implements Placeable, Listener {
     /** Laufzeit-Zustand einer animierten Figur. */
     static final class Npc {
         final UUID id;
+        boolean near = true;   // Spieler in 40 Blöcken (alle 10 Takte geprüft statt in jedem)
         Act act;               // null = Personal (Rolle aus CasinoNpc)
         CasinoNpc.Role role;
         Variant variant;
@@ -627,7 +628,8 @@ public final class People implements Placeable, Listener {
     private void tick() {
         tick++;
         java.util.Iterator<Map.Entry<UUID, Npc>> it = npcs.entrySet().iterator();
-        Map<String, List<Npc>> groups = new HashMap<>();
+        boolean talkTick = tick % 5 == 0, nearTick = tick % 10 == 0;
+        Map<String, List<Npc>> groups = talkTick ? new HashMap<>() : null;
         while (it.hasNext()) {
             Npc n = it.next().getValue();
             Entity e = plugin.getServer().getEntity(n.id);
@@ -635,8 +637,9 @@ public final class People implements Placeable, Listener {
                 if (e == null || !e.isValid()) it.remove();
                 continue;
             }
-            if (n.group != null) groups.computeIfAbsent(n.group, k -> new ArrayList<>()).add(n);
-            if (!playerNear(m.getLocation(), 40)) continue;
+            if (talkTick && n.group != null) groups.computeIfAbsent(n.group, k -> new ArrayList<>()).add(n);
+            if (nearTick) n.near = playerNear(m.getLocation(), 40);
+            if (!n.near) continue;
             try {
                 blink(n, m);
                 if (n.bubble != null && tick >= n.bubbleEnd) clearBubble(n, m);
@@ -649,7 +652,7 @@ public final class People implements Placeable, Listener {
                 }
             }
         }
-        if (tick % 5 == 0) for (List<Npc> g : groups.values()) talk(g);
+        if (talkTick) for (List<Npc> g : groups.values()) talk(g);
     }
 
     /** Blinzeln: alle 3 bis 6 Sekunden für 3 Takte die Fassung mit geschlossenen Augen, manchmal doppelt. */

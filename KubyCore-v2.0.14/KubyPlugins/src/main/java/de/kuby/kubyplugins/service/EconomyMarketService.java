@@ -240,7 +240,14 @@ public final class EconomyMarketService implements ModeData {
         save();
     }
 
-    private synchronized void save() {
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final LazySave lazy = new LazySave(this::writeNow);
+
+    private void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         YamlConfiguration out = new YamlConfiguration();
         out.set("lastRun", lastRun);
         // alle Items mit Daten, nicht nur die mit Faktor: Topf und Anteile neuer Items fehlten sonst nach dem Neustart

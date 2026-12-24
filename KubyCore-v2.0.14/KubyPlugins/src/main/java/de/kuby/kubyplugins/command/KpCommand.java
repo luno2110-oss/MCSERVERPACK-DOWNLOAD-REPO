@@ -258,6 +258,10 @@ public final class KpCommand implements CommandExecutor {
             return;
         }
         String skin = args[2];
+        if (!skin.matches("[A-Za-z0-9_]{1,16}")) {
+            Msg.send(p, "<red>Skin-Spieler: 1 bis 16 Zeichen, nur Buchstaben, Ziffern und _");
+            return;
+        }
         String name = args.length > 3 ? String.join(" ", java.util.Arrays.copyOfRange(args, 3, args.length)) : null;
         org.bukkit.Location at = p.getLocation().getBlock().getLocation().add(0.5, 0, 0.5);
         at.setYaw(Math.round(p.getLocation().getYaw() / 45f) * 45f + 180f);
@@ -293,6 +297,11 @@ public final class KpCommand implements CommandExecutor {
             Msg.send(p, "<red>Spieler unbekannt.");
             return;
         }
+        // Stände sind je Modus getrennt: offline oder in der Lobby ginge die Änderung beim nächsten Betreten verloren
+        if (!target.isOnline() || de.kuby.kubyplugins.service.ModeService.HUB.equals(plugin.modes().modeOf(target.getUniqueId()))) {
+            Msg.send(p, "<red>Der Spieler muss online und in einem Spielmodus sein (nicht in der Lobby).");
+            return;
+        }
         long amount;
         try {
             amount = Long.parseLong(args[3]);
@@ -323,6 +332,11 @@ public final class KpCommand implements CommandExecutor {
         var target = org.bukkit.Bukkit.getOfflinePlayerIfCached(args[1]);
         if (target == null) {
             Msg.send(p, "<red>Spieler unbekannt.");
+            return;
+        }
+        // Stände sind je Modus getrennt: offline oder in der Lobby ginge die Änderung beim nächsten Betreten verloren
+        if (!target.isOnline() || de.kuby.kubyplugins.service.ModeService.HUB.equals(plugin.modes().modeOf(target.getUniqueId()))) {
+            Msg.send(p, "<red>Der Spieler muss online und in einem Spielmodus sein (nicht in der Lobby).");
             return;
         }
         switch (args[2].toLowerCase(Locale.ROOT)) {

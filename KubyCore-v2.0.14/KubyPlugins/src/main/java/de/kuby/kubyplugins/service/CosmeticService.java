@@ -283,7 +283,14 @@ public final class CosmeticService implements ModeData {
         de.kuby.kubyplugins.util.Fx.particle(plugin, at.clone().add(0, 1, 0), it.particle(), 30, 0.4, 0.6, 0.4, 0.05);
     }
 
-    public synchronized void save() {
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final LazySave lazy = new LazySave(this::writeNow);
+
+    public void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         YamlConfiguration out = new YamlConfiguration();
         owned.forEach((id, set) -> out.set(id + ".owned", new ArrayList<>(set)));
         trail.forEach((id, t) -> out.set(id + ".trail", t));

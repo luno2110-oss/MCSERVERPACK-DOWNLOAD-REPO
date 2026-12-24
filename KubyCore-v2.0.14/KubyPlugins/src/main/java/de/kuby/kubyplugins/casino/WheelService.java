@@ -266,7 +266,14 @@ public final class WheelService implements Placeable, Listener {
         }
     }
 
-    private synchronized void save() {
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final de.kuby.kubyplugins.service.LazySave lazy = new de.kuby.kubyplugins.service.LazySave(this::writeNow);
+
+    private void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         YamlConfiguration yml = new YamlConfiguration();
         raw.forEach((k, v) -> yml.set("raeder." + k, v));
         yml.set("info", infoRaw);

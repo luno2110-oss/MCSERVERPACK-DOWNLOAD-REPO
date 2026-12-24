@@ -1258,7 +1258,14 @@ public final class RouletteGame implements Placeable, org.bukkit.event.Listener 
     // Speichern
     // =================================================================================================================
 
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final de.kuby.kubyplugins.service.LazySave lazy = new de.kuby.kubyplugins.service.LazySave(this::writeNow);
+
     private void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         YamlConfiguration out = new YamlConfiguration();
         Location c = table.center();
         if (c != null && c.getWorld() != null) {
