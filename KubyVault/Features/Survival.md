@@ -20,6 +20,10 @@ Ruhiger Farm-Modus mit wenig Geld. Addon **KubySurvival** + Kern. Hilfe `/hilfe`
   Endertruhe, Wochenkiste, Pets, keine Casino-Steuer.
 - **Quests** `/quest` (täglich 3, wöchentlich 3, Geschichte 15 Kapitel, Meilensteine, Team), **Nebenquests**
   `/sidequests` (9 Figuren) – siehe [[Quests und Events]].
+- **Bank absturzsicher** (23.12.2026, Zweig `ui2-survival-bank`): `marry/BankBook` bucht in drei gespeicherten Schritten wie
+  die SMP-Bank ([[SMP]]), `ModeService.bookNow` ändert das Geld mehrerer Leute (auch offline) in einem Zug. `BankBookCheck`
+  bricht an jedem Schritt ab. `bank.yml` hat dasselbe Format wie vorher, dazu `nummer` und `offen`. Unlesbare Konten bleiben
+  in der Datei stehen, eine unlesbare Datei sperrt die Bank. Zwischen zwei Buchungen liegen mindestens 0,3 Sekunden.
 - **Heiraten** `/marry`, **Bank** `/bank` (Ehe-Konto, Konten mit Freunden), **Gräber** `/grab` (30 Min),
   **Totenkiste**, **Möbel/Sitzen** `/sit`, `/lay`, `/moebel`, **Köpfe** `/heads`, **Rucksack** `/backpack`.
 - **Homes**: 1 + je Rang ab Platin + Discord + 2 Farmpass; gesperrt am Spawn (80 Blöcke).

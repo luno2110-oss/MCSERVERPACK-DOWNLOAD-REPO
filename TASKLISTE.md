@@ -474,6 +474,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Spielzeit, Trophäen und SMP-Teams als große Tafeln, 10 Plätze je Seite, jeder blättert für sich, unten der eigene
   Platz. Aufstellen mit `/kp tafel halbkreis`, Speicher `tafeln.yml`, Code `board/*`. Zweig `ui2-leaderboards`,
   Netzwerk-Test `tools/loadtest/board_test.js`. Wartet auf Lucas Test; Idee: weitere Tafel für Geld
+- [~] **Survival-Bank gegen Abstürze gesichert** (23.12., Luca): Einzahlen, Abheben, Auflösen und Scheidung verlieren oder
+  verdoppeln kein Geld mehr, wenn der Server mittendrin ausgeht; eine kaputte `bank.yml` wird nicht mehr überschrieben.
+  Zweig `ui2-survival-bank` (baut auf `ui2-smp-bank` auf), wartet auf Lucas Test und „passt“
+- [~] **Bankkonten im SMP** (23.12., Luca: „für SMP noch ein Bankkonto system ohne Heirat“): `/bank` im SMP mit Übersicht,
+  Einzahlen, Abheben, Mitgliedern, Einladen, Umbenennen, Austreten, Auflösen und Verlauf; 2 Konten je Spieler, 5 Leute je
+  Konto (`smp-bank` in config.yml), Bankier mit `/kp smpbank bankier`. Zweig `ui2-smp-bank`, wartet auf Lucas Test und „passt“
 - [x] **/rank statt /trophaeen** (23.12., Luca): öffnet „Mein Rang“; alte config.yml werden beim Start angepasst
 - [x] **Duelle, Turnier und Trophäen in UI 2.0** (23.12., Archive „Kuby-PvP-V2“ und „Kuby-Rangschimmer“): Trophäen mit den
   Reitern Mein Rang, Belohnungen und Rangliste, Lichtschimmer über dem Wappen, `/ranking` öffnet die Rangliste. Zweig

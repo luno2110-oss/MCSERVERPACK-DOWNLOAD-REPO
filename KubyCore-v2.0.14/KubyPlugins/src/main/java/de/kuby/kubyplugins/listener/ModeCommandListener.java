@@ -33,6 +33,13 @@ public final class ModeCommandListener implements Listener {
                 changed = true;
             }
         }
+        // Seit 23.12.2026 gibt es auch im SMP eine Bank (eigene Konten, KubySMP leitet /bank dort um)
+        for (String k : new String[]{"bank", "konto"}) {
+            if (List.of("survival").equals(plugin.getConfig().getStringList("modus-befehle." + k))) {
+                plugin.getConfig().set("modus-befehle." + k, List.of("smp", "survival"));
+                changed = true;
+            }
+        }
         if (changed) plugin.saveConfig();
     }
 

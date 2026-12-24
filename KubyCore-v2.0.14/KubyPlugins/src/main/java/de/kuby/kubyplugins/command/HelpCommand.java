@@ -99,6 +99,7 @@ public final class HelpCommand implements CommandExecutor {
                     new Entry("/turnier", "Turnier-Anmeldung", null),
                     new Entry("/verify", "Discord verknüpfen (+3 Homeplätze)", null),
                     new Entry("/versichern", "Raid-Versicherung für Kisten", null),
+                    new Entry("/bank", "Gemeinsame Bankkonten (SMP, Survival)", null),
                     new Entry("/enderchest", "Enderchest öffnen", null),
                     new Entry("/kristaltrade", "Kristall-Tausch", null),
                     new Entry("/investments", "Marktwirtschaft-Anteile", null)

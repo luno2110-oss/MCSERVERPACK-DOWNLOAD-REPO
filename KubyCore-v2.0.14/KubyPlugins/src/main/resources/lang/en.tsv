@@ -7062,3 +7062,90 @@ Den Server-Shop gibt es in Survival nicht. Verkaufen geht mit /sell, kaufen im /
 <gold>Dein Geld: <white>{}	<gold>Your money: <white>{}
 <gray>Enderchest-Ansicht geschlossen: der Besitzer hat sie geöffnet oder den Modus gewechselt.	<gray>Ender chest view closed: the owner opened it or switched modes.
 Die Totenkiste kannst du nur in der Hauptwelt deines Spielmodus aufstellen.	You can only place the death chest in the main world of your game mode.
+Diese Bank gibt es nur im SMP.	This bank is only available in SMP.
+<gray>/bank öffnet das Menü. Dazu: <white>/bank konten<gray>, <white>/bank einzahlen <betrag> [Konto]<gray>, <white>/bank abheben <betrag> [Konto]<gray>, <white>/bank einladen <spieler> [Konto]	<gray>/bank opens the menu. Also: <white>/bank accounts<gray>, <white>/bank deposit <amount> [account]<gray>, <white>/bank withdraw <amount> [account]<gray>, <white>/bank invite <player> [account]
+<gray>Du hast noch kein Bankkonto.	<gray>You do not have a bank account yet.
+Du hast noch kein Bankkonto.	You do not have a bank account yet.
+Das ist kein gültiger Betrag.	That is not a valid amount.
+So ein Konto hast du nicht.	You do not have an account with that name.
+Schreib den Namen des Kontos dazu.	Add the name of the account.
+Die Bank ist gerade gesperrt. Bitte sag dem Team Bescheid.	The bank is currently locked. Please tell the team.
+Die Buchung konnte nicht gespeichert werden. Dein Geld ist unverändert.	The booking could not be saved. Your money is unchanged.
+Du gehörst nicht zu diesem Konto.	You are not a member of this account.
+Das darf nur der Besitzer des Kontos.	Only the owner of the account can do that.
+Nicht so schnell, die letzte Buchung war gerade erst.	Not so fast, your last booking was just now.
+Der Name muss 3 bis 24 Zeichen haben.	The name must have 3 to 24 characters.
+Im Namen gehen nur Buchstaben, Zahlen und . , _ & ! ? ' + -	Names can only use letters, numbers and . , _ & ! ? ' + -
+Der Name braucht mindestens einen Buchstaben oder eine Zahl.	The name needs at least one letter or number.
+Das konnte nicht gespeichert werden. Bitte versuch es noch einmal.	That could not be saved. Please try again.
+Du hast schon so viele Konten, wie erlaubt sind.	You already have as many accounts as allowed.
+Du hast schon ein Konto mit diesem Namen.	You already have an account with this name.
+So heißt das Konto schon.	The account already has this name.
+Diese Person gehört schon zum Konto.	This person is already a member.
+Diese Person ist schon eingeladen.	This person is already invited.
+In diesem Konto ist kein Platz mehr frei.	There is no room left in this account.
+Warte ein paar Minuten, bevor du diese Person noch einmal einlädst.	Wait a few minutes before inviting this person again.
+Diese Einladung gibt es nicht mehr.	This invite no longer exists.
+Dich selbst kannst du nicht entfernen.	You cannot remove yourself.
+Diese Person gehört nicht mehr zum Konto.	This person is no longer a member.
+Du bist allein in diesem Konto. Lös es auf, dann bekommst du das Geld.	You are the only member. Dissolve it to get the money.
+Der Kontostand hat sich gerade geändert. Schau noch einmal nach.	The balance has just changed. Please check again.
+So viel Geld hast du nicht.	You do not have that much money.
+So viel passt nicht mehr auf dieses Konto.	This account cannot hold that much more.
+So viel Geld liegt nicht auf dem Konto.	There is not that much money in the account.
+So viel Geld kannst du nicht tragen.	You cannot carry that much money.
+Gib einen Betrag über 0 ein.	Enter an amount above 0.
+<gray>Für das Bank-Menü brauchst du unser Grafik-Pack. Ohne Pack: <white>/bank konten<gray>, <white>/bank einzahlen <betrag><gray>, <white>/bank abheben <betrag>	<gray>You need our resource pack for the bank menu. Without it: <white>/bank accounts<gray>, <white>/bank deposit <amount><gray>, <white>/bank withdraw <amount>
+<green>Du gehörst jetzt zum Konto <white>{}<green>.	<green>You are now a member of <white>{}<green>.
+<white>{} <gray>gehört jetzt zum Konto <white>{}<gray>.	<white>{} <gray>is now a member of <white>{}<gray>.
+<gray>Einladung abgelehnt.	<gray>Invite declined.
+<white>{} <gray>möchte nicht in das Konto <white>{}<gray>.	<white>{} <gray>does not want to join <white>{}<gray>.
+<gray>Einladung zurückgenommen.	<gray>Invite taken back.
+Betrag, z. B. 5000, 2,5k oder 1m	Amount, e.g. 5000, 2.5k or 1m
+Diesen Spieler kennt der Server nicht.	The server does not know this player.
+<green>Einladung an <white>{} <green>verschickt.	<green>Invite sent to <white>{}<green>.
+Neues Konto	New account
+Kostenlos. Leute lädst du danach ein.	Free of charge. You invite people afterwards.
+Name, 3 bis 24 Zeichen, z. B. Clan-Kasse	Name, 3 to 24 characters, e.g. Clan Vault
+Eröffnen	Open
+<green>Konto eröffnet: <white>	<green>Account opened: <white>
+Neuer Name für dieses Konto	New name for this account
+<green>Neuer Name: <white>	<green>New name: <white>
+<gray>Du gehörst nicht mehr zum Konto <white>{}<gray>.	<gray>You are no longer a member of <white>{}<gray>.
+<white>{} <gray>hat das Konto <white>{} <gray>verlassen.	<white>{} <gray>has left the account <white>{}<gray>.
+<green>Das Konto <white>{} <green>gehört jetzt dir.	<green>You now own the account <white>{}<green>.
+<gray>Entfernt: <white>	<gray>Removed: <white>
+Auflösen	Dissolve
+<gray>Konto <white>{} <gray>aufgelöst.	<gray>Account <white>{} <gray>dissolved.
+<green>Eingezahlt: <gold>{} <gray>· {}: <gold>	<green>Deposited: <gold>{} <gray>· {}: <gold>
+<green>Abgehoben: <gold>{} <gray>· {}: <gold>	<green>Withdrawn: <gold>{} <gray>· {}: <gold>
+Konto eröffnen	Open an account
+Neues Konto eröffnen	Open a new account
+Kein Geld	No money
+Konto ist voll	Account is full
+Konto ist leer	Account is empty
+Betrag zum Einzahlen eingeben	Enter the amount to deposit
+Dein ganzes Geld einzahlen	Deposit all your money
+Betrag zum Abheben eingeben	Enter the amount to withdraw
+Das ganze Geld vom Konto abheben	Withdraw all money from the account
+Gerade ist niemand im SMP, den du einladen kannst.	There is nobody in SMP you can invite right now.
+Jemanden einladen, der gerade nicht im SMP ist	Invite someone who is not in SMP right now
+Name eingeben	Enter name
+Niemand da	Nobody here
+Wer soll dazukommen?	Who should join?
+Einladung ablehnen	Decline invite
+Im Duell kannst du nichts buchen.	You cannot use the bank during a duel.
+Im Kampf kannst du nichts buchen.	You cannot use the bank during combat.
+Beende erst deinen Handel.	Finish your trade first.
+In der Arena kannst du nichts buchen.	You cannot use the bank in the arena.
+<gray>Dein Anteil aus dem aufgelösten Konto <white>{}<gray>: <gold>{} $	<gray>Your share from the dissolved account <white>{}<gray>: <gold>{} $
+<white>{} <gray>hat das Konto <white>{} <gray>aufgelöst.	<white>{} <gray>has dissolved the account <white>{}<gray>.
+<white>{} <gray>lädt dich in das Bankkonto <white>{} <gray>ein.	<white>{} <gray>invites you to the bank account <white>{}<gray>.
+Gemeinsame Konten mit Freunden	Shared accounts with friends
+Gemeinsame Bankkonten (SMP, Survival)	Shared bank accounts (SMP, Survival)
+Austreten	Leave
+Wann	When
+Was	What
+Danach	After
+<click:run_command:'/smpbank annehmen {}'><green><b>[Annehmen]</b></click> <click:run_command:'/smpbank ablehnen {}'><red><b>[Ablehnen]</b></click>	<click:run_command:'/smpbank annehmen {}'><green><b>[Accept]</b></click> <click:run_command:'/smpbank ablehnen {}'><red><b>[Decline]</b></click>
+Euer Ehe-Konto konnte gerade nicht geteilt werden. Es ist nichts passiert, bitte versuch es noch einmal.	Your marriage account could not be split just now. Nothing has happened, please try again.

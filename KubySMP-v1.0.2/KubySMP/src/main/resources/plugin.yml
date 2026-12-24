@@ -24,6 +24,9 @@ commands:
     description: "Stats im SMP: Stärke, Verteidigung, Leben, Tempo und mehr mit XP steigern"
     usage: "/skills [klasse | tempo aus|speed1|speed2|speed3|voll]"
     aliases: [stat, werte, faehigkeiten]
+  smpbank:
+    description: "Gemeinsame Bankkonten im SMP (im SMP auch /bank)"
+    usage: "/smpbank [konten | einzahlen <Betrag> [Konto] | abheben <Betrag> [Konto] | einladen <Spieler> [Konto] | annehmen <Nr> | ablehnen <Nr>]"
   versichern:
     description: "Versichert die Kiste, auf die du schaust"
     usage: "/versichern [liste]"
