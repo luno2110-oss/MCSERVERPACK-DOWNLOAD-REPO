@@ -76,9 +76,14 @@ public final class UiPackService implements Listener {
     }
 
     /** Lädt das Pack herunter und berechnet die SHA-1 (läuft im Hintergrund). */
+    /** Pack dieses Builds einmal erfolgreich geprüft: es ändert sich nicht mehr (Adresse enthält die Prüfsumme). */
+    private volatile boolean verified;
+
     private void refreshHash() {
         String url = url();
         if (url == null || url.isBlank()) return;
+        // früher alle 30 Minuten das ganze Pack (rund 60 MB) neu geladen, auch wenn es fest zum Build gehört
+        if (verified && buildSha != null && auto(plugin.getConfig().getString("ui.pack-url", "auto"))) return;
         try {
             HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL)
                     .connectTimeout(Duration.ofSeconds(10)).build();
@@ -93,6 +98,7 @@ public final class UiPackService implements Listener {
                     && !java.util.Arrays.equals(got, hash)) {
                 plugin.getLogger().warning("UI-Pack unter " + url + " passt nicht zu diesem Build (SHA-1 abweichend).");
             }
+            if (buildSha != null && java.util.Arrays.equals(got, hash)) verified = true;
             hash = got;
         } catch (Exception e) {
             plugin.getLogger().warning("UI-Pack konnte nicht geprüft werden: " + e.getMessage());
@@ -102,10 +108,12 @@ public final class UiPackService implements Listener {
     @EventHandler
     public void onJoin(PlayerJoinEvent e) {
         Player p = e.getPlayer();
-        // Etwas später als andere Packs, damit es zusätzlich geladen wird.
+        // Etwas später als andere Packs, damit es zusätzlich geladen wird. Früher fest 3 s Wartezeit, bevor das Laden
+        // überhaupt begann; jetzt 1 s (ui.pack-verzoegerung-ticks).
+        long delay = Math.max(1, plugin.getConfig().getLong("ui.pack-verzoegerung-ticks", 20));
         Bukkit.getScheduler().runTaskLater(plugin, () -> {
             if (p.isOnline()) send(p);
-        }, 60L);
+        }, delay);
     }
 
     public void send(Player p) {

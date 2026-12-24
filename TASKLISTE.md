@@ -10,6 +10,8 @@ Stand: **v2.07** (ungetestet)
   Größe schalteten die Mipmaps der Welt ab (Kino-Bilder nach `textures/cinehud/`, Casino-Knöpfe aufgefüllt);
   `check_fonts.py` prüft beides. Im echten Client bestätigt: 0 Pack-Meldungen, Block-Atlas wieder mit Mipmaps
 - [x] Pack für Spieler über `tools/pack_zip.py`: Bilder verlustfrei neu gepackt (71 -> 60 MB)
+- [x] Pack wird beim Betreten nach 1 s statt 3 s geschickt (`ui.pack-verzoegerung-ticks`); der Server lädt das feste
+  Pack eines Builds nicht mehr alle 30 Minuten neu herunter (rund 60 MB je Lauf)
 - [ ] Schriften ausdünnen (`tools/font_usage.py`, `tools/prune_fonts.py`): gebaut und gemessen (Laden 13 bis 18 s statt
   23 bis 30 s), aber **aus**: der Selbsttest erfasst nicht jede Stelle, an der eine Menü-Grafik gezeichnet wird; 18
   hätten gefehlt. Ohne Tabelle `ui-font-usage.txt` wird nichts gestrichen. Entscheidung des Besitzers
