@@ -70,7 +70,8 @@ public final class DailyPotService {
     private void check() {
         ZonedDateTime now = ZonedDateTime.now(ZONE);
         int hour = plugin.getConfig().getInt("dailypot.draw-hour", 19);
-        if (now.getHour() == hour && now.getMinute() == 0 && !now.toLocalDate().equals(lastDraw)) {
+        // Fenster von zehn Minuten: bei Lag oder kurzem Neustart fiel die Ziehung sonst aus (nur Minute 0 zählte)
+        if (now.getHour() == hour && now.getMinute() < 10 && !now.toLocalDate().equals(lastDraw)) {
             lastDraw = now.toLocalDate();
             draw();
         }

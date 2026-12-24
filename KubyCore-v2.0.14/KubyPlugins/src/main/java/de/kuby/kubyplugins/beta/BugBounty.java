@@ -719,15 +719,19 @@ public final class BugBounty implements Listener {
             BountyStore.Bug b = bugs.get(id);
             if (b == null) return "Bug #" + id + " gibt es nicht.";
             if (b.status.equals("offen")) return "Bug #" + id + " ist noch nicht bewertet.";
-            b.status = "behoben";
+            // Doppelte und abgelehnte Meldungen bleiben, was sie sind: nur als erledigt abhaken (wurden sonst zu Funden)
+            boolean noFind = b.status.equals("doppelt") || b.status.equals("abgelehnt");
+            if (!noFind) {
+                b.status = "behoben";
+                b.notified = false;
+            }
             b.work = "erledigt";
             b.reviewer = reviewer;
-            b.notified = false;
             copy = b.copy();
         }
         io.execute(() -> run(() -> store.updateBug(copy)));
         Player p = Bukkit.getPlayer(copy.player);
-        if (p != null) notifyRated(p, copy);
+        if (p != null && copy.status.equals("behoben")) notifyRated(p, copy);
         return null;
     }
 

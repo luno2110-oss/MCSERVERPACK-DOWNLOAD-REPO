@@ -224,6 +224,11 @@ public final class CasinoCommand implements CommandExecutor, org.bukkit.command.
                     Msg.send(p, "<red>Setze erst beide Ecken mit der Blaze Rod im Bearbeitungsmodus (/kp edit), dann nochmal /casino test region.");
                     return;
                 }
+                // erst prüfen, dann die alte Region löschen (sonst war sie bei einem Fehler weg)
+                if (c[0] == null || c[1] == null || c[0].getWorld() == null || !c[0].getWorld().equals(c[1].getWorld())) {
+                    Msg.send(p, "<red>Beide Ecken müssen gesetzt sein und in derselben Welt liegen.");
+                    return;
+                }
                 plugin.regions().delete(test);
                 String err = plugin.regions().create(test, c[0], c[1], "-");
                 Msg.send(p, err == null ? "<green>Region <white>" + test + "</white> angelegt (geschützt, Musik und Casino-Scoreboard im Beta-Modus)."

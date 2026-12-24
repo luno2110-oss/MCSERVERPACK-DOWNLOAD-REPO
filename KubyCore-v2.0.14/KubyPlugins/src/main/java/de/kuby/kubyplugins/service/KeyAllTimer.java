@@ -28,7 +28,15 @@ public final class KeyAllTimer {
         ZonedDateTime now = ZonedDateTime.now(ZONE);
         ZonedDateTime next = now.truncatedTo(ChronoUnit.HOURS).plusHours(1);
         long ticks = Math.max(20L, Duration.between(now, next).toSeconds() * 20L);
-        plugin.getServer().getScheduler().runTaskTimer(plugin, this::giveAll, ticks, 72_000L);
+        // jedes Mal neu auf die volle Stunde planen: ein fester Takt von 72.000 Ticks wandert bei Lag von ihr weg,
+        // die Anzeige zählt aber zur vollen Stunde
+        plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
+            try {
+                giveAll();
+            } finally {
+                if (plugin.isEnabled()) start();
+            }
+        }, ticks);
     }
 
     /** Sekunden bis zur nächsten vollen Stunde (Europe/Berlin), genau wie start() plant. */
