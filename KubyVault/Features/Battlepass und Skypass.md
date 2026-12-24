@@ -18,4 +18,4 @@ Verwandt: [[SMP]] · [[Skyblock]] · [[Kisten]]
 
 ## UI 2.0 (23.12.2026)
 Im SMP neues Aussehen aus dem Archiv von Astra, siehe [[Pilot Battlepass und Quests]] (seit 23.12. in `main`).
-- **Premium +** (Testzweig, [[Pilot Juwelenshop]]): Premium und 25 Stufen für 2.200 Juwelen, Upgrade für 1.450, einmal je Saison.
+- **Premium +** (im Juwelenshop, `jewelshop-smp.battlepass-plus`, [[Pilot Juwelenshop]]): Premium und 25 Stufen für 2.200 Juwelen, Upgrade für 1.450, einmal je Saison.

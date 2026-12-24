@@ -43,7 +43,7 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
     `ui2-pvp`, seit 23.12. in `main`).
 14. [[Neue Truhen]]: Markt, Orders, Abholbox, Anbieten und Verkaufen mit Titelschild und Symbol-Leiste (seit 24.12. in `main`).
 15. [[Pilot Juwelenshop]]: Juwelenshop in SMP, Survival und Skyblock aus dem Archiv „Kuby-Juwelenshop-Upgrade“ (Zweig
-    `ui2-juwelenshop-upgrade`, noch nicht in `main`).
+    `ui2-juwelenshop-upgrade`, seit 24.12. in `main`).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

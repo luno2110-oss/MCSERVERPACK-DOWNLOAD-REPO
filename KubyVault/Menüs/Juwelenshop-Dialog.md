@@ -1,15 +1,12 @@
 # Juwelenshop-Dialog
 Zurück: [[Menü-Übersicht]] · [[Shops und Währungen]]
 
-> Stand in `main`. Die neue Fassung in UI 2.0 (alle drei Modi) liegt auf einem Testzweig: [[Pilot Juwelenshop]].
+> Seit 24.12.2026 UI 2.0 in allen drei Modi. Aufbau, Config und Abweichungen: [[Pilot Juwelenshop]].
 
-- **SMP**: Übersicht mit Schriftzug, Smaragd, „Deine Juwelen“, Karten Ränge, Battlepass, Crates, Vorteilspakete;
-  „Als Geschenk“. Pakete SMP: Profi 1.400, Ultimate 2.900 (jedes Paket billiger als Inhalt einzeln).
-- **Survival** (Release „Referenz2“, 34 Bilder, pixelgenau): Karten Ränge, Farmpass, Crates, Vorteilspakete, Möbel,
-  Pets; Knöpfe Als Geschenk, Tokens, Zum Store. Epic-Key einzeln/5er (10 % günstiger), Farm-Key 5er; Pakete Starter,
-  Profi, Ultimate; Tokens 25/75/250.
-- **Skyblock**: eigener Truhen-Shop (`jewelshop.skyblock`) mit Insel-Keys und Insel-Paket.
-- Kauf: Kaufen → Bestätigen (8 s), „Dir fehlen …“. Editor `/kp shop editor survival|smp`, Code `gui/JewelShop*`,
-  `JewelStore*`.
+- **SMP**: Übersicht mit Vorteilspaketen, Rängen, Schlüsseln und Battlepass (Premium, Premium +); „Als Geschenk“. Pakete SMP: Profi 1.400, Ultimate 2.900 (jedes Paket billiger als Inhalt einzeln).
+- **Survival**: Vorteilspakete, Ränge, Schlüssel, Farmpass, Möbel, Pets, Tokens (25/75/250); „Als Geschenk“, „Juwelen kaufen“.
+- **Skyblock**: Inselränge, Schlüssel (Insel und Legendär), Juwelen, „Generatoren und Booster“ (`jewelshop.skyblock`).
+- Kauf: Kaufen → Bestätigen (8 s) → Quittung, „Dir fehlen …“. Ohne Pack bleibt der Truhen-Shop. Editor `/kp shop editor survival|smp`, Code `gui/JewelShop*`,
+  `gui/JewelPages`, `JewelStore*` (Truhen-Shop).
 - Icons: Skill `juwelen-icon`, `tools/icon_db/STIL_JUWELEN.md`, `juwelen_kit.py`, Shop-Bilder `gi_`.
 - Abweichung von der Referenz: Tokens-Hinweis nennt `/tokenshop` statt `/shop`.

@@ -18,10 +18,10 @@ Juwelen-Maßstab Luca: **1.000 Juwelen = 10 €**.
   Item-Karten 4×2), `/sell`, `/worth`, `/sellmulti` (Verkaufs-Multiplikator), Skyblock eigener Shop. **Nicht in Survival**
   (Luca 24.12.2026): `modus-befehle.shop: [hub, smp, skyblock]`, gilt auch für Admins (`ShopService.openFor`); `/sell`, Markt,
   Kistenläden und Börse bleiben. Zurückholen: `survival` in die Liste schreiben.
-- **Juwelenshop** `/juwelenshop [raenge|farmpass|crates|pakete|moebel|pets|tokens]`, `gift <Spieler>`; Dialog in SMP
-  und Survival, Skyblock eigener (`jewelshop.skyblock`). Kauf in 2 Klicks (8 s). Editor `/kp shop editor survival|smp`.
-  Siehe [[Juwelenshop-Dialog]]. Neue Fassung mit Mengenrabatt und eigenem Skyblock-Shop auf einem Testzweig:
-  [[Pilot Juwelenshop]].
+- **Juwelenshop** `/juwelenshop [raenge|farmpass|crates|pakete|moebel|pets|tokens]`, `gift <Spieler>`; Dialog in SMP,
+  Survival und Skyblock (UI 2.0). Kauf in 2 Klicks (8 s), Quittung, Mengenrabatt auf Schlüssel
+  (`jewelshop-mengenrabatt`: 3/5/10/15 % ab 3/5/10/25 Stück, der höhere Wert aus Staffel und Aktion zählt). Editor `/kp shop editor survival|smp`.
+  Siehe [[Juwelenshop-Dialog]]. Einbau: [[Pilot Juwelenshop]].
 - **XP-Shop** `/xpshop` (SMP/Skyblock): Kategorien Geld, Juwelen, Keys, Booster, OP-Tools, PvP, Bauen, Team, Survival.
 - **Token-Shop** `/tokenshop` (Survival): Claim-Blöcke (100 = 2, 500 = 8, 2.000 = 25), Job-Booster x1,5 (30 Min = 5),
   Rucksack-Reihen 5–25, Bauhilfen.

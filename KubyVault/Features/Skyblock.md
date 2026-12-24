@@ -13,7 +13,7 @@ Zurück: [[Welten und Modi]]
   Nether/End. Lieblings-Artstyle von Luca: `tools/build_generator_art.py`, `tools/assets/generators`.
 - **One-Block** `/oneblock`: 3 Plattformen weit draußen (6.000–20.000 Blöcke), Team beansprucht für 25.000 $.
 - Checkliste/Erfolge `/skyblock`, Combo-Tagesrangliste `/combo`, Start-Boost, Loot-Inseln (6 Stufen).
-- Eigener Shop, Juwelenshop, Skypass, Scoreboard „KUBY SKYBLOCK“, Guide (11 Seiten).
+- Eigener Shop, Juwelenshop (UI 2.0, `shop/SkyblockShop`, [[Pilot Juwelenshop]]), Skypass, Scoreboard „KUBY SKYBLOCK“, Guide (11 Seiten).
 - Einführung: 20 Blöcke abbauen (200), Generator kaufen (400), Lager einsammeln (300), Bonus 750.
 - Luca: „mehr und schnellere Belohnungen wie ein Roblox-Spiel“.
 - Einrichten: `/kp skyblock einrichten`. Stand: **Welt nach Reset neu einrichten, Test im Spiel offen**.
