@@ -92,18 +92,14 @@ public final class WorldService {
         return false;
     }
 
-    @SuppressWarnings("unchecked")
-    private static <T> void rule(World w, String name, T value) {
-        org.bukkit.GameRule<T> r = (org.bukkit.GameRule<T>) org.bukkit.GameRule.getByName(name);
-        if (r != null) w.setGameRule(r, value);
-    }
-
     private void calmSpawnWorld(World w) {
-        rule(w, "doMobSpawning", false);
-        rule(w, "doWeatherCycle", false);
-        rule(w, "doFireTick", false);
-        rule(w, "mobGriefing", false);
-        rule(w, "doDaylightCycle", false);
+        // feste Konstanten: getByName("doMobSpawning") findet seit 1.21.11 nichts mehr (Namen mit Großbuchstaben), die
+        // Regeln wurden deshalb still gar nicht gesetzt
+        w.setGameRule(org.bukkit.GameRule.DO_MOB_SPAWNING, false);
+        w.setGameRule(org.bukkit.GameRule.DO_WEATHER_CYCLE, false);
+        w.setGameRule(org.bukkit.GameRule.DO_FIRE_TICK, false);
+        w.setGameRule(org.bukkit.GameRule.MOB_GRIEFING, false);
+        w.setGameRule(org.bukkit.GameRule.DO_DAYLIGHT_CYCLE, false);
         w.setStorm(false);
         w.setThundering(false);
         if (plugin.getConfig().getBoolean("welten.spawn-tag", true)) w.setTime(6000);

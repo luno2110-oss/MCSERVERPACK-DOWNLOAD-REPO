@@ -575,7 +575,11 @@ public final class CasinoPlay {
         } else if (gross < stake) {
             // Cashback-Booster aus dem Chip-Shop (v2.07): x2/x3 auf den Trost bei Verlust (ändert keine Gewinnchance)
             double cbBoost = plugin.booster() == null ? 1.0 : plugin.booster().personal(id, "cashback");
-            cashback = Math.round((stake - gross) * cashbackRate(game) * cbBoost);
+            // der Booster hebt den Satz höchstens bis knapp unter 4 %: darüber hätten Dutzend und Kolonne beim Roulette
+            // keinen Hausvorteil mehr (dieselbe Grenze wie im Admin-Menü)
+            double rate = cashbackRate(game);
+            double boosted = Math.max(rate, Math.min(rate * cbBoost, plugin.getConfig().getDouble("casino.bonus.cashback-max", 0.039)));
+            cashback = Math.round((stake - gross) * boosted);
             if (cashback <= 0 && stake - gross >= 20) cashback = 1;
             newStreak = 0;
             streak.remove(id);
@@ -601,6 +605,9 @@ public final class CasinoPlay {
         }
         Outcome out = new Outcome(c, stake, gross, payout, bonus, mult, newStreak, golden, comeback, cashback, lost);
         if (testLog) testLast.put(id + "|" + game, out);
+        // Beim Abschalten (Plinko-Kugeln, Tische rechnen ab) nimmt der Scheduler nichts mehr an: runTask würfe dann
+        // und bräche onDisable vor dem Speichern ab.
+        if (!plugin.isEnabled()) return out;
         // Casino-Musik (v2.07): Zähler für Musik-Quests und Zufallsfund nach jeder Runde (auf dem Hauptthread)
         if (plugin.casinoMusic() != null) {
             boolean won = gross > stake;

@@ -54,7 +54,14 @@ public final class BetaAwards {
         if (epic) {
             bb.setMeta("epic-" + id, String.valueOf(System.currentTimeMillis()));
             plugin.tags().grant(id, "epic_tester");
-            if (money > 0 && plugin.economy() != null) plugin.economy().deposit(id, money);
+            if (money > 0 && plugin.economy() != null) {
+                // Geld ist je Modus getrennt: in der Lobby ginge es verloren, dann in den Geld-Modus der Bestenliste
+                String mode = plugin.modes().modeOf(id);
+                if (de.kuby.kubyplugins.service.ModeService.HUB.equals(mode)) {
+                    mode = plugin.getConfig().getString("beta.bestenliste.geld-modus", de.kuby.kubyplugins.service.ModeService.SURVIVAL);
+                }
+                plugin.modes().depositIn(id, mode, money);
+            }
             if (Bukkit.getPluginManager().isPluginEnabled("LuckPerms")) {
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "lp creategroup epic_tester");
                 Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "lp user " + p.getName() + " parent add epic_tester");

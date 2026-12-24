@@ -86,9 +86,18 @@ public final class WeeklyService {
 
     private void check() {
         ZonedDateTime now = ZonedDateTime.now(ZONE);
-        if (now.getDayOfWeek() != DayOfWeek.MONDAY || now.getHour() != 0 || now.getMinute() < 5) return;
+        // die neue Woche gilt ab Montag 00:05; lief der Server in dieser Stunde nicht, wird der Wechsel nachgeholt
+        // (vorher fiel die ganze Woche aus)
+        if (now.getDayOfWeek() == DayOfWeek.MONDAY && now.getHour() == 0 && now.getMinute() < 5) return;
         String key = now.get(IsoFields.WEEK_BASED_YEAR) + "-W" + now.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
-        if (!key.equals(lastReset)) reset(key);
+        if (key.equals(lastReset)) return;
+        if (lastReset.isEmpty()) {
+            // frisch eingerichtet: nur die Woche merken, nichts auszahlen
+            lastReset = key;
+            save();
+            return;
+        }
+        reset(key);
     }
 
     private synchronized void reset(String key) {

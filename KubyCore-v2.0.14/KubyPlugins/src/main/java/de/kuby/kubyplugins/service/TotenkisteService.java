@@ -352,6 +352,17 @@ public final class TotenkisteService {
     }
 
     public synchronized void saveNow() {
+        // offene Fenster zuerst übernehmen: sonst stünde beim Server-Stopp der alte Inhalt in der Datei
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            Inventory top = p.getOpenInventory().getTopInventory();
+            if (top.getHolder() instanceof Holder h) {
+                Box b = boxes.get(h.key);
+                if (b != null) for (int i = 0; i < b.unlocked; i++) {
+                    ItemStack cur = top.getItem(i);
+                    b.items[i] = isDisplay(cur) ? null : cur;
+                }
+            }
+        }
         save();
     }
 

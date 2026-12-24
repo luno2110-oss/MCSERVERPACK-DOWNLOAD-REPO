@@ -171,6 +171,9 @@ public final class EnderChestService {
 
     public synchronized Inventory open(Player p) {
         UUID id = p.getUniqueId();
+        // eigenes offenes Fenster zuerst schließen (speichert beim Schließen): das neue zeigte sonst den alten Stand
+        // und beide Fenster hätten die Items (doppelt)
+        if (p.getOpenInventory().getTopInventory().getHolder() instanceof Holder oh && oh.owner.equals(id)) p.closeInventory();
         closeAdmin(id);
         Holder h = new Holder(id, false, plugin.uiPack().javaPack(p));
         h.inv = Bukkit.createInventory(h, 54, ChestBg.windowOr(h.pack, "enderchest", p, "<dark_gray>Enderchest"));

@@ -376,6 +376,11 @@ public final class TradeService {
         }
     }
 
+    /** Server stoppt: alle offenen Handel abbrechen, damit die angebotenen Items vor dem Speichern zurück sind. */
+    public synchronized void shutdown() {
+        for (TradeSession s : new java.util.HashSet<>(sessions.values())) abort(s, "<gray>Handel abgebrochen: der Server startet neu.");
+    }
+
     /** Bricht ab und gibt jedem seine Angebote zurück. Mehrfacher Aufruf ist harmlos. */
     public synchronized void abort(TradeSession s, String message) {
         if (s.closing) return;
@@ -450,7 +455,8 @@ public final class TradeService {
     private void giveOffer(UUID id, List<ItemStack> items) {
         Player pl = Bukkit.getPlayer(id);
         for (ItemStack it : items) {
-            if (pl == null) {
+            // tot: das Inventar wird gleich geleert, die Items wären weg
+            if (pl == null || pl.isDead()) {
                 plugin.abholbox().add(id, it);
             } else {
                 pl.getInventory().addItem(it).values().forEach(rest -> plugin.abholbox().add(id, rest));

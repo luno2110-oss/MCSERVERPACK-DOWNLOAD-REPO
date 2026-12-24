@@ -338,6 +338,9 @@ public final class KubyPlugins extends JavaPlugin {
         modes.registerBusyCheck(p -> pvp().inCombat(p.getUniqueId()));
         modes.registerBusyCheck(p -> rtpQueue().inQueue(p.getUniqueId()));
         modes.registerBusyCheck(p -> blackjack.inGame(p.getUniqueId()));
+        // offener Einsatz (Roulette, Rennen, Crash …): die Chip-Konten sind je Modus getrennt, die Auszahlung landete
+        // sonst im Konto des neuen Modus
+        modes.registerBusyCheck(p -> casinoPlay != null && casinoPlay.hasOpen(p.getUniqueId()));
         modes.registerBusyCheck(p -> pokerTables().stream().anyMatch(s -> s.isSeated(p.getUniqueId())));
         modes.registerExtras(java.util.List.of(homes, battlepass, cosmetics, kits, tags, daily, investments, shopStorage));
         keys = new KeyService(this);
@@ -777,43 +780,70 @@ public final class KubyPlugins extends JavaPlugin {
         } catch (java.io.IOException | RuntimeException e) {
             getLogger().fine("font-usage-seen.txt: " + e);
         }
-        if (adminMode != null) adminMode.shutdown();
-        if (boards != null) boards.shutdown();
-        if (betaBoard != null) betaBoard.shutdown();
-        if (bugBounty != null) bugBounty.shutdown();
-        if (modeNpcs != null) modeNpcs.shutdown();
-        if (discordStatue != null) discordStatue.shutdown();
-        if (cinema != null) cinema.shutdown();
-        if (displaySettings != null) displaySettings.shutdown();
-        if (casinoBots != null) casinoBots.shutdown();
-        blackjack.shutdown();
-        roulette.shutdown();
-        if (casinoMusic != null) casinoMusic.shutdown();
-        rouletteHr.shutdown();
-        rouletteVio.shutdown();
-        for (de.kuby.kubyplugins.casino.RouletteGame g : moreRoulettes) g.shutdown();
-        slots.shutdown();
-        crash.shutdown();
-        plinko.shutdown();
-        if (billard != null) billard.shutdown();
-        wheel.shutdown();
-        race.shutdown();
-        casinoHolos.shutdown();
-        if (cookieStation != null) cookieStation.despawn();
-        if (cookies != null) cookies.save();
-        if (spawners != null) spawners.shutdown();
-        if (intro != null) intro.save();
-        poker.shutdown();
-        pokerHr.shutdown();
-        pokerVio.shutdown();
-        for (PokerService s : morePokers) s.shutdown();
-        if (casinoPlay != null) casinoPlay.shutdown();
-        if (hats != null) hats.removeAll();
-        if (crates != null) crates.removeLabels();
-        saveData();
-        if (economyLog != null) economyLog.shutdown();
+        off(this::returnOpenItems);
+        off(() -> { if (adminMode != null) adminMode.shutdown(); });
+        off(() -> { if (boards != null) boards.shutdown(); });
+        off(() -> { if (betaBoard != null) betaBoard.shutdown(); });
+        off(() -> { if (bugBounty != null) bugBounty.shutdown(); });
+        off(() -> { if (modeNpcs != null) modeNpcs.shutdown(); });
+        off(() -> { if (discordStatue != null) discordStatue.shutdown(); });
+        off(() -> { if (cinema != null) cinema.shutdown(); });
+        off(() -> { if (displaySettings != null) displaySettings.shutdown(); });
+        off(() -> { if (casinoBots != null) casinoBots.shutdown(); });
+        off(() -> blackjack.shutdown());
+        off(() -> roulette.shutdown());
+        off(() -> { if (casinoMusic != null) casinoMusic.shutdown(); });
+        off(() -> rouletteHr.shutdown());
+        off(() -> rouletteVio.shutdown());
+        for (de.kuby.kubyplugins.casino.RouletteGame g : moreRoulettes) off(() -> g.shutdown());
+        off(() -> slots.shutdown());
+        off(() -> crash.shutdown());
+        off(() -> plinko.shutdown());
+        off(() -> { if (billard != null) billard.shutdown(); });
+        off(() -> wheel.shutdown());
+        off(() -> race.shutdown());
+        off(() -> casinoHolos.shutdown());
+        off(() -> { if (cookieStation != null) cookieStation.despawn(); });
+        off(() -> { if (cookies != null) cookies.save(); });
+        off(() -> { if (spawners != null) spawners.shutdown(); });
+        off(() -> { if (intro != null) intro.save(); });
+        off(() -> poker.shutdown());
+        off(() -> pokerHr.shutdown());
+        off(() -> pokerVio.shutdown());
+        for (PokerService s : morePokers) off(() -> s.shutdown());
+        off(() -> { if (casinoPlay != null) casinoPlay.shutdown(); });
+        off(() -> { if (hats != null) hats.removeAll(); });
+        off(() -> { if (crates != null) crates.removeLabels(); });
+        off(this::saveData);
+        off(() -> { if (economyLog != null) economyLog.shutdown(); });
         // zuletzt: alle Juwelen-Änderungen (auch Rückzahlungen beim Abschalten der Tische) auf die Platte
-        if (jewels != null) jewels.shutdown();
+        off(() -> { if (jewels != null) jewels.shutdown(); });
+    }
+
+    /**
+     * Items, die gerade in einem Plugin-Fenster liegen (Verkaufen, Markt-Angebot, Handel), vor dem Speichern zurück
+     * zum Spieler: beim Server-Stopp kommt kein Schließen-Ereignis mehr an, sie wären sonst weg.
+     */
+    private void returnOpenItems() {
+        if (trades != null) trades.shutdown();
+        for (org.bukkit.entity.Player p : getServer().getOnlinePlayers()) {
+            org.bukkit.inventory.Inventory top = p.getOpenInventory().getTopInventory();
+            if (top.getHolder() instanceof de.kuby.kubyplugins.gui.SellMenu.Holder) {
+                de.kuby.kubyplugins.gui.SellMenu.returnItems(this, p, top);
+            } else if (top.getHolder() instanceof de.kuby.kubyplugins.gui.MarketListMenu.Holder) {
+                de.kuby.kubyplugins.gui.MarketListMenu.returnItems(this, p, top);
+            }
+        }
+        de.kuby.kubyplugins.gui.MarketListMenu.giveBackAll(this);
+    }
+
+    /** Ein Schritt beim Abschalten: ein Fehler darin darf die übrigen Schritte (vor allem das Speichern) nicht überspringen. */
+    private void off(Runnable step) {
+        try {
+            step.run();
+        } catch (Throwable t) {
+            getLogger().log(java.util.logging.Level.SEVERE, "Fehler beim Abschalten, die übrigen Schritte laufen weiter", t);
+        }
     }
 
     /** Alles speichern (Admin-Knopf „Speichern“). */

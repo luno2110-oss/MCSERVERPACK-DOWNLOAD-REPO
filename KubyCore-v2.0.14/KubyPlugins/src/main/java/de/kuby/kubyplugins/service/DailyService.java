@@ -41,6 +41,9 @@ public final class DailyService implements ModeData {
         Progress p = data.get(id);
         if (p == null || p.last() == null) return 0;
         if (p.last().isBefore(today().minusDays(1))) return 0;
+        // Zyklus voll und heute noch nichts abgeholt: der neue Zyklus beginnt bei 0 (wie in claim), sonst griff der
+        // Kalender am Tag nach Tag 30 auf Tag 31 zu
+        if (p.claimed() >= CYCLE && !p.last().equals(today())) return 0;
         return p.claimed();
     }
 

@@ -1443,7 +1443,7 @@ public final class WheelService implements Placeable, Listener {
         String wheel = wheelFor(p);
         if (wheel == null) return "kein Rad in diesem Modus";
         synchronized (this) {
-            last.getOrDefault(wheel, new HashMap<>()).remove(p.getUniqueId());
+            window.getOrDefault(wheel, new HashMap<>()).remove(p.getUniqueId());
         }
         return uiSpin(p, wheel);
     }
@@ -1614,7 +1614,8 @@ public final class WheelService implements Placeable, Listener {
                     return;
                 }
                 synchronized (this) {
-                    for (Map<UUID, Long> m : last.values()) m.remove(t.getUniqueId());
+                    // die Wartezeit steht im Fenster; "last" trägt nur die Serie und bleibt deshalb stehen
+                    for (Map<UUID, long[]> m : window.values()) m.remove(t.getUniqueId());
                 }
                 save();
                 Msg.send(p, "<green>Wartezeit von " + t.getName() + " zurückgesetzt (Serie bleibt).");

@@ -243,9 +243,15 @@ public final class EconomyMarketService implements ModeData {
     private synchronized void save() {
         YamlConfiguration out = new YamlConfiguration();
         out.set("lastRun", lastRun);
-        for (String id : factor.keySet()) {
+        // alle Items mit Daten, nicht nur die mit Faktor: Topf und Anteile neuer Items fehlten sonst nach dem Neustart
+        java.util.Set<String> ids = new java.util.TreeSet<>(factor.keySet());
+        ids.addAll(pool.keySet());
+        ids.addAll(sold.keySet());
+        ids.addAll(shares.keySet());
+        ids.addAll(cost.keySet());
+        for (String id : ids) {
             String k = "items." + id + ".";
-            out.set(k + "factor", factor.get(id));
+            out.set(k + "factor", factor.getOrDefault(id, 1.0));
             out.set(k + "active", isActive(id));
             out.set(k + "pool", pool.getOrDefault(id, 0.0));
             out.set(k + "sold", sold.getOrDefault(id, 0));

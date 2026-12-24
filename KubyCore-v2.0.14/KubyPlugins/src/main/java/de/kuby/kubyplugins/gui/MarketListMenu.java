@@ -200,6 +200,11 @@ public final class MarketListMenu {
         if (p != null) Msg.send(p, "<gray>Nicht angeboten, die Items hast du zurückbekommen.");
     }
 
+    /** Server stoppt: alle wartenden Angebote zurückgeben. */
+    public static void giveBackAll(KubyPlugins plugin) {
+        for (UUID id : new java.util.ArrayList<>(PENDING.keySet())) giveBack(plugin, id);
+    }
+
     private static void give(KubyPlugins plugin, UUID id, ItemStack it) {
         Player p = Bukkit.getPlayer(id);
         if (p == null) {
