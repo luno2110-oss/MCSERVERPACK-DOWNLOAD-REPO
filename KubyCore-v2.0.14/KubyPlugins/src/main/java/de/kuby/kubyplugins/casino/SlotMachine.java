@@ -205,6 +205,7 @@ public final class SlotMachine {
         float symScale = (float) Math.min(0.3, chord * 0.86);
         Quaternionf face = new Quaternionf().rotateY(faceAngle());
         parts.clear();
+        lights.clear();
         for (int i = 0; i < 3; i++) {
             Location axis = off((i - 1) * s, 0, 0);
             for (int k = 0; k < FACES; k++) {

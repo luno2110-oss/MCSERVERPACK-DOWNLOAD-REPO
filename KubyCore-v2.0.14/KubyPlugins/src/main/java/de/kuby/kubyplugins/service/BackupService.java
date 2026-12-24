@@ -117,11 +117,13 @@ public final class BackupService {
                 msg = "Backup " + name + " (" + n + " Dateien, " + mb(target.length()) + ")";
                 last = name;
                 plugin.getLogger().info("[Backup] " + msg);
-            } catch (IOException ex) {
-                msg = "Backup fehlgeschlagen: " + ex.getMessage();
+            } catch (IOException | RuntimeException ex) {
+                // auch unerwartete Fehler (z. B. beim Durchlaufen der Ordner) melden, sonst bliebe das Backup stumm hängen
+                msg = "Backup fehlgeschlagen: " + ex;
                 plugin.getLogger().warning("[Backup] " + msg);
                 if (plugin.alerts() != null) plugin.alerts().raise(AlertService.Kind.BACKUP, null, msg);
                 target.delete();
+                new File(target.getPath() + ".part").delete();
             } finally {
                 running = false;
             }

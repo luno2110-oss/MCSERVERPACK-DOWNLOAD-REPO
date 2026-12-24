@@ -1236,8 +1236,10 @@ public final class WheelService implements Placeable, Listener {
         Player p = Bukkit.getPlayer(s.player);
         if (p != null) {
             if (err != null) CasinoText.error(p, "Gewinn " + s.field.name() + " konnte nicht ausgezahlt werden: " + err);
-            else CasinoText.send(p, "<green>Glücksrad: <white>" + shown + "</white>! <gray>Nächster Gratis-Dreh in "
-                    + duration(cooldownMs(s.wheel)) + "." + (s.gold ? "" : " Serie " + s.streak + ", Gold-Dreh bei "
+            else CasinoText.send(p, "<green>Glücksrad: <white>" + shown + "</white>! <gray>"
+                    // die echte Restzeit: VIPs mit freien Drehs und gekaufte Drehs warten keine volle Runde
+                    + (left(s.wheel, s.player) <= 0 ? "Dein nächster Gratis-Dreh ist bereit."
+                    : "Nächster Gratis-Dreh in " + duration(left(s.wheel, s.player)) + ".") + (s.gold ? "" : " Serie " + s.streak + ", Gold-Dreh bei "
                     + ((s.streak / goldEvery(s.wheel)) + 1) * goldEvery(s.wheel) + "."));
         }
         if (b != null) {

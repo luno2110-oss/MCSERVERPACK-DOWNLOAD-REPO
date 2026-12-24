@@ -94,7 +94,7 @@ public final class BattlepassEditorMenu extends GuiMenu {
             String type = parts[2].toUpperCase(Locale.ROOT);
             if (level < 1 || level > BattlepassService.MAX_LEVEL) return false;
             if (!track.equals(BattlepassService.FREE) && !track.equals(BattlepassService.PREMIUM)) return false;
-            if (!List.of("COINS", "XP", "JEWELS", "COMMAND", "ITEM").contains(type)) return false;
+            if (!List.of("COINS", "XP", "JEWELS", "COMMAND", "ITEM", "KEY").contains(type)) return false;
             List<Reward> all = new ArrayList<>(plugin.battlepass().rewards());
             all.add(new Reward(level, track, type, parts[3].trim()));
             store(all);

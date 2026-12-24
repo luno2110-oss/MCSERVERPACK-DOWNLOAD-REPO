@@ -70,14 +70,14 @@ public final class AdminPlayerMenu extends AdminBase {
         set(22, Items.make(Material.ENDER_PEARL, "<light_purple>Zu ihm teleportieren", List.of()),
                 e -> {
                     if (online == null) { done(p, "<red>Spieler ist offline."); return; }
-                    de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(online.getLocation());
-                    done(p, "<gray>Teleportiert.");
+                    de.kuby.kubyplugins.util.Teleports.free(p).teleportAsync(online.getLocation())
+                            .thenAccept(ok -> done(p, ok ? "<gray>Teleportiert." : "<red>Teleport hat nicht geklappt."));
                 });
         set(23, Items.make(Material.COMPASS, "<light_purple>Zu mir holen", List.of()),
                 e -> {
                     if (online == null) { done(p, "<red>Spieler ist offline."); return; }
-                    de.kuby.kubyplugins.util.Teleports.free(online).teleportAsync(p.getLocation());
-                    done(p, "<gray>Spieler geholt.");
+                    de.kuby.kubyplugins.util.Teleports.free(online).teleportAsync(p.getLocation())
+                            .thenAccept(ok -> done(p, ok ? "<gray>Spieler geholt." : "<red>Teleport hat nicht geklappt."));
                 });
         set(25, Items.make(Material.SKELETON_SKULL, "<red>Kopfgeld entfernen", List.of()),
                 e -> {

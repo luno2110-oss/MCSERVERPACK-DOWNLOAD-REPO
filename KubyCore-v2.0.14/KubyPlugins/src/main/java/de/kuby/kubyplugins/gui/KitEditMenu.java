@@ -199,7 +199,8 @@ public final class KitEditMenu implements InventoryHolder {
                 for (int i = 0; i < CONTENT; i++) {
                     ItemStack it = inventory.getItem(i);
                     if (it != null && !it.getType().isAir()) {
-                        p.getInventory().addItem(it.clone()).values().forEach(rest -> p.getWorld().dropItemNaturally(p.getLocation(), rest));
+                        // nie auf den Boden: was nicht passt, geht in die Abholbox
+                        p.getInventory().addItem(it.clone()).values().forEach(rest -> plugin.abholbox().add(p.getUniqueId(), rest));
                     }
                 }
                 Msg.send(p, "<green>Inhalt von " + Msg.escape(name) + " in dein Inventar gelegt.");

@@ -586,7 +586,7 @@ public final class ModeService {
         Snap s = snaps.getOrDefault(id, Map.of()).get(mode);
         if (s == null) s = new Snap(0, 0, 100, 0, 0, new ItemStack[INV_SIZE], null, new ArrayList<>(), new HashMap<>());
 
-        plugin.economy().set(id, s.money());
+        plugin.economy().load(id, s.money());
         var st = plugin.stats().get(id);
         st.xp = s.xp();
         st.trophies = s.trophies();

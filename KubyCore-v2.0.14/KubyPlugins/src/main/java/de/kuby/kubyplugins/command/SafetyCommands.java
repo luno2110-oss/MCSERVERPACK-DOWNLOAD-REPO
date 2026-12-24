@@ -114,13 +114,22 @@ public final class SafetyCommands {
         }
         String sub = args[1].toLowerCase(Locale.ROOT);
         if ((sub.equals("erlauben") || sub.equals("verbieten")) && args.length >= 4) {
-            OfflinePlayer a = Bukkit.getOfflinePlayer(args[2]), c = Bukkit.getOfflinePlayer(args[3]);
+            // nur bekannte Spieler: getOfflinePlayer(name) fragt sonst blockierend bei Mojang nach und erfindet eine UUID
+            OfflinePlayer a = Bukkit.getOfflinePlayerIfCached(args[2]), c = Bukkit.getOfflinePlayerIfCached(args[3]);
+            if (a == null || c == null) {
+                Msg.send(p, "<red>Spieler unbekannt: <white>" + Msg.escape(a == null ? args[2] : args[3]));
+                return;
+            }
             plugin.alts().allow(a.getUniqueId(), c.getUniqueId(), sub.equals("erlauben"));
             Msg.send(p, "<green>" + args[2] + " und " + args[3] + (sub.equals("erlauben")
                     ? " gelten nicht mehr als Zweitkonten (z. B. Geschwister)." : " werden wieder als verknüpft erkannt."));
             return;
         }
-        OfflinePlayer t = Bukkit.getOfflinePlayer(args[1]);
+        OfflinePlayer t = Bukkit.getOfflinePlayerIfCached(args[1]);
+        if (t == null) {
+            Msg.send(p, "<red>Spieler unbekannt: <white>" + Msg.escape(args[1]));
+            return;
+        }
         List<String> lines = plugin.alts().describe(t.getUniqueId());
         if (lines.isEmpty()) {
             Msg.send(p, "<green>" + args[1] + " <gray>teilt mit niemandem eine IP.");

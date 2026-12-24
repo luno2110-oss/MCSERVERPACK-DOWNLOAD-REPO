@@ -60,6 +60,11 @@ public final class UiClicks implements Listener {
         Session s = new Session();
         Session old = SESSIONS.put(player.getUniqueId(), s);
         if (old != null) {
+            // Doppelklick-Sperre mitnehmen: zeichnet ein Klick das Menü neu, zählte der zweite Klick eines Doppelklicks
+            // sonst schon im neuen Menü (Rückfragen „zweimal klicken“ wurden so mit einem Doppelklick bestätigt)
+            synchronized (old) {
+                s.lastClick = old.lastClick;
+            }
             PREVIOUS.put(player.getUniqueId(), old);
             PREVIOUS_UNTIL.put(player.getUniqueId(), System.currentTimeMillis() + 3000);
         }

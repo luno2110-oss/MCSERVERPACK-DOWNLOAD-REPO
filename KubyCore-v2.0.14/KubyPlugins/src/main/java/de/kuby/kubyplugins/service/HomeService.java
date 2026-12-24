@@ -73,6 +73,7 @@ public final class HomeService implements ModeData {
         if (!current.containsKey(name) && current.size() >= limit(player)) return false;
         yml.set(player.getUniqueId() + "." + name, Locs.serialize(loc));
         plugin.questProgress(player, "home", name, 1);
+        save();   // gleich schreiben (kleine Datei): sonst lag das neue Home bis zum nächsten Autosave nur im Speicher
         return true;
     }
 
@@ -98,6 +99,7 @@ public final class HomeService implements ModeData {
 
     public void delete(UUID id, String rawName) {
         yml.set(id + "." + sanitize(rawName), null);
+        save();
     }
 
     /**
@@ -227,6 +229,9 @@ public final class HomeService implements ModeData {
 
     @Override
     public synchronized void importData(UUID id, Map<String, Object> m) {
+        // Discord-Verknüpfung gilt fürs ganze Konto: einmal bestätigt bleibt sie in jedem Modus (Haken und Bonus
+        // verschwanden sonst nach dem Moduswechsel)
+        boolean verified = perks.getBoolean(id + ".verified", false) || (m != null && Boolean.TRUE.equals(m.get("perk|verified")));
         yml.set(id.toString(), null);
         perks.set(id + ".xp", null);
         perks.set(id + ".voted", null);
@@ -236,9 +241,9 @@ public final class HomeService implements ModeData {
                 if (k.startsWith("home|")) yml.set(id + "." + k.substring(5), v);
                 else if (k.equals("perk|xp")) perks.set(id + ".xp", ModeData.integer(v));
                 else if (k.equals("perk|voted")) perks.set(id + ".voted", Boolean.TRUE.equals(v));
-                else if (k.equals("perk|verified")) perks.set(id + ".verified", Boolean.TRUE.equals(v));
             });
         }
+        if (verified) perks.set(id + ".verified", true);
         save();
     }
 }

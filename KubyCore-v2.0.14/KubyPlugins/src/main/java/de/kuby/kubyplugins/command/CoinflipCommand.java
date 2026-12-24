@@ -14,6 +14,7 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class CoinflipCommand implements CommandExecutor {
 
     private final KubyPlugins plugin;
+    private static final java.util.Map<java.util.UUID, Long> LAST = new java.util.HashMap<>();
 
     public CoinflipCommand(KubyPlugins plugin) {
         this.plugin = plugin;
@@ -41,6 +42,15 @@ public final class CoinflipCommand implements CommandExecutor {
             Msg.send(p, "<red>Einsatz zwischen 1 und " + max + "$.");
             return true;
         }
+        // kurze Wartezeit: die Gewinn-Meldung an alle ließ sich sonst als Chat-Flut nutzen
+        long nowMs = System.currentTimeMillis();
+        Long lastMs = LAST.get(p.getUniqueId());
+        if (lastMs != null && nowMs - lastMs < 3000) {
+            Msg.send(p, "<red>Einen Moment, dann geht der nächste Münzwurf.");
+            return true;
+        }
+        LAST.put(p.getUniqueId(), nowMs);
+        if (LAST.size() > 500) LAST.values().removeIf(t -> nowMs - t > 3000);
         if (!plugin.economy().withdraw(p.getUniqueId(), bet)) {
             Msg.send(p, "<red>Nicht genug$.");
             return true;

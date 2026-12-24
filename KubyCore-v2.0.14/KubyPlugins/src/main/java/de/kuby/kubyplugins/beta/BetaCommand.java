@@ -162,7 +162,8 @@ public final class BetaCommand implements CommandExecutor {
                     return;
                 }
                 int from = 4, dup = 0;
-                if (args.length > 4 && parse(args[4]) > 0) {
+                // die Nummer des Originals gibt es nur bei „doppelt“: sonst gehörte eine Zahl am Anfang zur Notiz
+                if (s == BugBounty.Severity.DOPPELT && args.length > 4 && parse(args[4]) > 0) {
                     dup = parse(args[4]);
                     from = 5;
                 }

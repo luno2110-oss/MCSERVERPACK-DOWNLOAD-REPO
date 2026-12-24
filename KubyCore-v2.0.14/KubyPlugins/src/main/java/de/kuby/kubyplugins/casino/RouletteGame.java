@@ -939,7 +939,11 @@ public final class RouletteGame implements Placeable, org.bukkit.event.Listener 
     }
 
     /** Alle 3 Ticks: Feld unter dem Fadenkreuz einrahmen und Quote/Klick-Hinweis zeigen (nur für Spieler am Tisch). */
+    /** Eigener Zähler: der Server-Tick passte nur in einer von drei Startphasen zum 3-Tick-Takt. */
+    private int hoverRuns;
+
     private void hoverTick() {
+        boolean hoverRefresh = ++hoverRuns % 5 == 0;
         Location lc = table.layoutCenter();
         if (lc == null || !table.ready()) return;
         java.util.Set<UUID> seen = new java.util.HashSet<>();
@@ -950,7 +954,7 @@ public final class RouletteGame implements Placeable, org.bukkit.event.Listener 
             seen.add(p.getUniqueId());
             RouletteTable.Spot before = hovering.put(p.getUniqueId(), s);
             table.hover(p, s);
-            if (s.equals(before) && plugin.getServer().getCurrentTick() % 15 != 0) continue;
+            if (s.equals(before) && !hoverRefresh) continue;
             boolean open = phase == Phase.IDLE || (phase == Phase.BETTING && throwWait <= 0);
             long mine = 0;
             for (Bet b : bets) if (b.player().equals(p.getUniqueId()) && spotOf(b).equals(s)) mine += b.amount();

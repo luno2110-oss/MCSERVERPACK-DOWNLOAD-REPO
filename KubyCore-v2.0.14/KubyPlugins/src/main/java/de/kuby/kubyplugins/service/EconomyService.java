@@ -37,6 +37,12 @@ public final class EconomyService {
         log(id, Math.max(0, amount) - old, Math.max(0, amount), "Admin: Stand gesetzt");
     }
 
+    /** Moduswechsel: den Stand des betretenen Modus laden. Kein Protokoll, kein Alarm (das ist keine Admin-Buchung). */
+    public synchronized void load(UUID id, long amount) {
+        balances.put(id, Math.max(0, amount));
+        save();
+    }
+
     /** Ins Wirtschafts-Protokoll (Modus = aktueller Modus des Spielers). */
     private void log(UUID id, long delta, long balance, String label) {
         EconomyLog l = plugin.economyLog();
