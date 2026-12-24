@@ -35,7 +35,8 @@ Zurück: [[Welten und Modi]]
   ZURÜCK/WEITER je Spieler, unten der eigene Platz mit Abstand zu Platz 10 oder zum nächsten Platz. Nutzt die Daten von
   `PlaytimeService`, `StatsService` und `TeamService`, keine eigene Zählung. Aufstellen: [[Admin]]. Code `board/*`,
   Werte `tafeln.*`. Nur vorhandene Schriften, keine neuen Pack-Grafiken. Bedrock: einfacher Text, antippen blättert
-  (nie auf Bedrock getestet). Stand: Zweig `ui2-leaderboards`, wartet auf Lucas Test.
+  (nie auf Bedrock getestet). Seit 24.12.: von hinten steht eine eigene Rückseite, die eigene Zeile unter „DEIN PLATZ“
+  ist zentriert (beides Lucas Wunsch), Einstellen im Menü `/kp editor tafeln`.
 - Menü: rote Kacheln (Duelle, Turnier, Trophäen, Versicherung, Stats, Battlepass, Duo-RTP). Guide `/guide` (12 Seiten).
 - Prüfung auf Exploits v1.42 (Kampf-Logout-Dupe, Markt, Orders, Kristall-Tausch, Versicherung behoben).
 - Stand: Test im Spiel offen (Beta-Checkliste: Kampf, Duell, Turnier, Kopfgeld, Versicherung, Trophäen, Handel).

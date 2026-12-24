@@ -1,6 +1,6 @@
 // Tafel-Test mit zwei echten Netzwerk-Spielern (deutsch und englisch) für die Ranglisten in der Welt (BoardService.java):
 // gespeicherte Tafel steht nach dem Start da, /kp tafel halbkreis, jeder blättert für sich, Links- und Rechtsklick,
-// Weggehen und Wiederkommen ohne doppelte Anzeigen, Entfernen.
+// Weggehen und Wiederkommen ohne doppelte Anzeigen, Anordnung aller zusammen (/kp editor tafeln und /kp tafel alle), Entfernen.
 // Vorher bereitgelegt (server-test.yml): Spielzeiten von 25 Spielern und den beiden Bots, eine Tafel in tafeln.yml.
 // Aufruf: node board_test.js   (Umgebung: HOST, PORT, MC_VERSION). Ausgabe: Zeilen „TAFEL-TEST OK|FEHLER …“.
 const mineflayer = require('mineflayer');
@@ -19,6 +19,8 @@ function join(username, locale) {
   const bot = mineflayer.createBot({ host: process.env.HOST || '127.0.0.1', port: +(process.env.PORT || 25565), username,
     version: process.env.MC_VERSION || false, auth: 'offline', locale, hideErrors: false });
   bot.texts = new Map();
+  bot.chatLog = [];
+  bot.on('messagestr', (m) => bot.chatLog.push(m));
   bot._client.on('entity_metadata', (packet) => {
     for (const m of packet.metadata) {
       const v = m.value;
@@ -38,6 +40,8 @@ const near = (bot, name) => Object.values(bot.entities).filter((e) => e.name ===
 const shown = (bot) => near(bot, 'text_display').map((e) => bot.texts.get(e.id) || '');
 /** Texte des Abschnitts „Dein Platz“. */
 const own = (bot) => shown(bot).filter((t) => /DEIN PLATZ|YOUR PLACE/.test(t));
+/** Alles, was im Chat stand. */
+const texts = (bot) => bot.chatLog;
 const sees = (bot, re) => shown(bot).some((t) => re.test(t));
 /** Bis zu ms warten, bis die Bedingung stimmt. */
 async function until(f, ms = 4000) {
@@ -111,6 +115,62 @@ async function goTo(bot, x, y, z) {
   await sleep(600);
   check(shown(de).length === full, 'keine doppelten Anzeigen: ' + shown(de).length + ' statt ' + full);
 
+  // Rückseite: hinter allen drei Tafeln steht dasselbe andersherum, auch mit der aufgeschlagenen Seite
+  const yaws = (bot) => [...new Set(near(bot, 'text_display').map((e) => Math.round(((e.yaw * 180 / Math.PI) % 360 + 360) % 360)))].sort((a, b) => a - b).join(' ');
+  const turned = (t) => t.split(' ').map((a) => (+a + 180) % 360).sort((a, b) => a - b).join(' ');
+  await de.lookAt(knob, true);
+  await sleep(500);
+  de.swingArm('right');
+  await until(() => sees(de, /Seite 2 \/ 3/));
+  const before = yaws(de);
+  await goTo(de, 0.5, 200, 12.5);
+  check(await until(() => sees(de, /Seite 2 \/ 3/) && shown(de).length === full && yaws(de) === turned(before)),
+    'von hinten steht die Rückseite da, Seite 2 bleibt offen (' + shown(de).length + ' Anzeigen, Drehung ' + before + ' -> ' + yaws(de) + ')');
+  check(sees(en, /Page 1 \/ 3/) || en.entity.position.x > 100, 'der andere Spieler merkt davon nichts');
+  await goTo(de, ...STAND);
+  check(await until(() => shown(de).length === full && yaws(de) === before), 'wieder vorn: Vorderseite, nichts doppelt (' + shown(de).length + ')');
+
+  // alle zusammen: Radius, Größe, Reihe; geprüft wird, wo die Anzeigen danach stehen
+  const spots = (bot) => {
+    const by = new Map();
+    for (const e of Object.values(bot.entities)) {
+      if (e.name !== 'text_display' || e.position.distanceTo(new Vec3(...STAND)) > 40) continue;
+      by.set(e.position.x.toFixed(1) + ' ' + e.position.z.toFixed(1), e.position);
+    }
+    return [...by.values()].sort((a, b) => b.x - a.x);
+  };
+  const flat = (p) => Math.hypot(p.x - 0.5, p.z - 0.5);
+  const all = async (cmd, ok, what) => {
+    de.chat('/kp tafel alle ' + cmd);
+    const good = await until(() => { const s = spots(de); return s.length === 3 && ok(s); });
+    check(good, what + ' (' + spots(de).map((p) => p.x.toFixed(2) + '/' + p.z.toFixed(2)).join(' ') + ')');
+    await sleep(300);
+  };
+  await all('radius 10', (s) => s.every((p) => Math.abs(flat(p) - 10) < 0.1), 'Radius 10: alle drei 10 Blöcke weg');
+  await all('winkel 60', (s) => Math.abs(s[0].x - 0.5 - 10 * Math.sin(Math.PI / 3)) < 0.1, 'Winkel 60 Grad');
+  await all('form reihe', (s) => s.every((p) => Math.abs(p.z - 10.5) < 0.1), 'Reihe: alle auf einer Linie');
+  await all('abstand 2', (s) => Math.abs(s[0].x - s[1].x - 7.32) < 0.1 && Math.abs(s[1].x - s[2].x - 7.32) < 0.1, 'Abstand 2 Blöcke zwischen den Rändern');
+  // eine einzelne verschieben: der Versatz bleibt, bis „ordnen“ kommt
+  de.chat('/kp tafel waehlen teams');
+  await sleep(300);
+  de.chat('/kp tafel vor 1');
+  await sleep(500);
+  await all('hoch 1', (s) => Math.abs(s[2].z - 9.5) < 0.1 && Math.abs(s[0].z - 10.5) < 0.1 && s.every((p) => Math.abs(p.y - 201.5) < 0.1),
+    'alle 1 hoch, die einzeln verschobene bleibt 1 Block weiter vorn');
+  await all('ordnen', (s) => s.every((p) => Math.abs(p.z - 10.5) < 0.1), 'Ordnen stellt alle genau auf ihren Platz');
+  // das Menü geht auf und die Kategorie kennt die Tafeln
+  let menus = 0;
+  de._client.on('show_dialog', () => { menus++; });
+  de.chat('/kp editor tafeln');
+  await sleep(700);
+  de.chat('/kp editor tafeln alle');
+  await sleep(700);
+  check(texts(de).some((t) => /Alle Tafeln zusammen/.test(t)) || menus > 0, 'Editor-Bereich Ranglisten-Tafeln öffnet (' + menus + ' Menüs)');
+  de.chat('/kp tafel halbkreis');
+  await until(() => near(de, 'text_display').length === full);
+  await sleep(600);
+  check(shown(de).length === full && spots(de).every((p) => Math.abs(flat(p) - 10) < 0.1), 'Halbkreis übernimmt den Radius 10 (' + shown(de).length + ' Anzeigen)');
+
   // drehen, dann alle entfernen
   de.chat('/kp tafel waehlen teams');
   await sleep(300);
@@ -133,4 +193,4 @@ async function goTo(bot, x, y, z) {
   console.log('TAFEL-TEST ENDE ' + errors + ' Fehler');
   setTimeout(() => process.exit(errors ? 1 : 0), 500);
 });
-setTimeout(() => { check(false, 'nach 100 s nicht fertig'); process.exit(1); }, 100000);
+setTimeout(() => { check(false, 'nach 130 s nicht fertig'); process.exit(1); }, 130000);

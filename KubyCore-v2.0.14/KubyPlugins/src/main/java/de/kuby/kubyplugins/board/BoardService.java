@@ -12,6 +12,7 @@ import de.kuby.kubyplugins.service.ModeService;
 import de.kuby.kubyplugins.service.StatsService;
 import de.kuby.kubyplugins.service.TeamService;
 import de.kuby.kubyplugins.staff.RankAdmin;
+import de.kuby.kubyplugins.ui.FineTune;
 import de.kuby.kubyplugins.util.I18n;
 import de.kuby.kubyplugins.util.Msg;
 import de.kuby.kubyplugins.util.Sfx;
@@ -65,11 +66,14 @@ import java.util.UUID;
  * <p>Die Anzeigen stehen nur, solange jemand in der Nähe ist, und werden nie in der Welt gespeichert: nach Neustart oder
  * Absturz bleibt nichts doppelt stehen. Fläche und Rahmen sehen alle gleich; Titel gibt es je Sprache, jede aufgeschlagene
  * Seite einmal (alle Leser derselben Seite teilen sie sich), nur der eigene Platz ist je Spieler eine eigene Anzeige.
+ *
+ * <p>Der Client zeichnet eine Text-Anzeige nur von vorn. Wer hinter einer Tafel steht, bekommt darum ihre Rückseite: eine
+ * zweite, um 180 Grad gedrehte Tafel am selben Ort (Luca 24.12.2026).
  */
 public final class BoardService implements Listener {
 
     /** Blöcke je Schriftpixel bei Größe 1. */
-    private static final double PX = 0.025;
+    static final double PX = 0.025;
     /** Abstand der Ebenen nach vorn (Blöcke). */
     private static final double LAYER = 0.012;
     private static final double SIZE = 0.8, CLICK = 12;
@@ -87,7 +91,12 @@ public final class BoardService implements Listener {
         final Map<String, Layer> layers = new HashMap<>();
         final Map<UUID, View> views = new HashMap<>();
         TextDisplay bar;
+        boolean paged;
         final TextDisplay[] hover = new TextDisplay[2];
+        /** Rückseite: dieselbe Tafel andersherum, nur solange jemand dahinter steht. */
+        Board back;
+        /** Seite, mit der ein Spieler hier anfängt, der gerade um die Tafel herumgegangen ist. */
+        final Map<UUID, Integer> from = new HashMap<>();
 
         Board(String id, Kind kind) {
             this.id = id;
@@ -126,6 +135,8 @@ public final class BoardService implements Listener {
     private final Map<UUID, Long> lastClick = new HashMap<>();
     private final Map<UUID, String> selected = new HashMap<>();
     private final RankAdmin lp;
+    /** Anordnung aller Tafeln zusammen; null, solange noch keine gemerkt ist. */
+    private BoardArrange arrange;
     private long loadedAt;
     private boolean dirty;
     private int ticks;
@@ -145,7 +156,13 @@ public final class BoardService implements Listener {
     // =================================================================================================================
 
     private void load() {
-        ConfigurationSection all = YamlConfiguration.loadConfiguration(file).getConfigurationSection("tafeln");
+        YamlConfiguration yml = YamlConfiguration.loadConfiguration(file);
+        ConfigurationSection o = yml.getConfigurationSection("anordnung");
+        if (o != null && o.getString("welt") != null) {
+            arrange = new BoardArrange(o.getString("welt"), o.getDouble("x"), o.getDouble("y"), o.getDouble("z"), o.getDouble("blick"),
+                    "reihe".equals(o.getString("form")), o.getDouble("radius", 6.5), o.getDouble("abstand", 0.5), o.getDouble("groesse", SIZE));
+        }
+        ConfigurationSection all = yml.getConfigurationSection("tafeln");
         if (all == null) return;
         for (String id : all.getKeys(false)) {
             Kind k = Kind.of(all.getString(id + ".art", ""));
@@ -167,6 +184,17 @@ public final class BoardService implements Listener {
 
     private void save() {
         YamlConfiguration yml = new YamlConfiguration();
+        if (arrange != null) {
+            yml.set("anordnung.form", arrange.row() ? "reihe" : "halbkreis");
+            yml.set("anordnung.welt", arrange.world());
+            yml.set("anordnung.x", round(arrange.x()));
+            yml.set("anordnung.y", round(arrange.y()));
+            yml.set("anordnung.z", round(arrange.z()));
+            yml.set("anordnung.blick", round(arrange.yaw()));
+            yml.set("anordnung.radius", round(arrange.radius()));
+            yml.set("anordnung.abstand", round(arrange.gap()));
+            yml.set("anordnung.groesse", round(arrange.size()));
+        }
         for (Board b : boards.values()) {
             String p = "tafeln." + b.id + ".";
             yml.set(p + "art", b.kind.id);
@@ -328,17 +356,25 @@ public final class BoardService implements Listener {
         boolean seen = false;
         Map<Board, List<Player>> near = new LinkedHashMap<>();
         for (Board b : boards.values()) {
-            List<Player> ps = new ArrayList<>();
+            List<Player> ps = new ArrayList<>(), behind = new ArrayList<>();
             World w = on ? Bukkit.getWorld(b.world) : null;
             if (w != null && w.isChunkLoaded((int) Math.floor(b.x) >> 4, (int) Math.floor(b.z) >> 4)) {
                 for (Player p : w.getPlayers()) {
                     // etwas Spielraum beim Weggehen, damit es an der Grenze nicht flackert
-                    double r = range + (b.views.containsKey(p.getUniqueId()) ? 4 : 0);
-                    if (p.getLocation().distanceSquared(new Location(w, b.x, b.y, b.z)) <= r * r) ps.add(p);
+                    UUID id = p.getUniqueId();
+                    View front = b.views.get(id), rear = b.back == null ? null : b.back.views.get(id);
+                    double r = range + (front != null || rear != null ? 4 : 0);
+                    if (p.getLocation().distanceSquared(new Location(w, b.x, b.y, b.z)) > r * r) continue;
+                    // Bedrock-Text dreht sich immer zum Spieler, da gibt es kein Hinten
+                    boolean hind = !Bedrock.is(p) && behind(b, p.getEyeLocation(), rear != null);
+                    (hind ? behind : ps).add(p);
+                    if (hind && front != null) back(b).from.put(id, front.page);
+                    if (!hind && rear != null) b.from.put(id, rear.page);
                 }
             }
             near.put(b, ps);
-            seen |= !ps.isEmpty();
+            if (!behind.isEmpty() || b.back != null) near.put(back(b), behind);
+            seen |= !ps.isEmpty() || !behind.isEmpty();
         }
         if (seen && System.currentTimeMillis() - loadedAt >= interval()) reload();
         boolean refresh = dirty;
@@ -346,8 +382,35 @@ public final class BoardService implements Listener {
         for (Map.Entry<Board, List<Player>> e : near.entrySet()) update(e.getKey(), e.getValue(), refresh);
     }
 
+    /** Steht das Auge hinter der Tafel? Etwas Spielraum, damit es genau auf der Kante nicht hin und her springt. */
+    static boolean behind(Board b, Location eye, boolean now) {
+        double yaw = Math.toRadians(b.yaw), front = -Math.sin(yaw) * (eye.getX() - b.x) + Math.cos(yaw) * (eye.getZ() - b.z);
+        return front < (now ? 0.05 : -0.05);
+    }
+
+    private static Board back(Board b) {
+        if (b.back == null) {
+            Board x = new Board(b.id, b.kind);
+            x.world = b.world;
+            x.x = b.x;
+            x.y = b.y;
+            x.z = b.z;
+            x.size = b.size;
+            x.yaw = Location.normalizeYaw(b.yaw + 180);
+            b.back = x;
+        }
+        return b.back;
+    }
+
+    /** Alle Vorder- und Rückseiten. */
+    private List<Board> sides() {
+        List<Board> out = new ArrayList<>(boards.values());
+        for (Board b : boards.values()) if (b.back != null) out.add(b.back);
+        return out;
+    }
+
     private void update(Board b, List<Player> ps, boolean refresh) {
-        if (b.up() && (ps.isEmpty() || !b.shared.get(0).isValid())) down(b);
+        if (b.up() && (ps.isEmpty() || !b.shared.get(0).isValid() || b.paged != paged(b.kind))) clear(b);
         if (ps.isEmpty()) return;
         if (!b.up()) build(b);
         Set<UUID> here = new HashSet<>();
@@ -371,6 +434,8 @@ public final class BoardService implements Listener {
             if (v != null) leave(b, id);
             v = new View();
             v.bedrock = bed;
+            v.page = b.from.getOrDefault(id, 0);
+            b.from.remove(id);
             b.views.put(id, v);
             if (!bed) for (Entity e : b.shared) if (e instanceof TextDisplay) p.showEntity(plugin, e);
         }
@@ -502,6 +567,7 @@ public final class BoardService implements Listener {
     }
 
     private void build(Board b) {
+        b.paged = paged(b.kind);
         for (Box x : BoardLayout.boxes(b.kind, paged(b.kind))) b.shared.add(box(b, x));
         double part = (System.currentTimeMillis() - loadedAt) / (double) interval();
         Box first = BoardLayout.bar(part);
@@ -529,7 +595,14 @@ public final class BoardService implements Listener {
         }
     }
 
+    /** Beide Seiten abbauen, vor jeder Änderung an Ort, Drehung oder Größe. */
     private void down(Board b) {
+        clear(b);
+        if (b.back != null) clear(b.back);
+        b.back = null;
+    }
+
+    private void clear(Board b) {
         for (UUID id : new ArrayList<>(b.views.keySet())) leave(b, id);
         for (Layer l : b.layers.values()) for (TextDisplay d : l.parts) d.remove();
         b.layers.clear();
@@ -659,7 +732,7 @@ public final class BoardService implements Listener {
         Board hit = null;
         int dir = 0;
         double best = Double.MAX_VALUE;
-        for (Board b : boards.values()) {
+        for (Board b : sides()) {
             View v = b.views.get(p.getUniqueId());
             if (v == null) continue;
             double[] at = aim(b, p, CLICK);
@@ -694,7 +767,10 @@ public final class BoardService implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         UUID id = e.getPlayer().getUniqueId();
-        for (Board b : boards.values()) leave(b, id);
+        for (Board b : sides()) {
+            leave(b, id);
+            b.from.remove(id);
+        }
         lastClick.remove(id);
         selected.remove(id);
         rankAsked.remove(id);
@@ -708,6 +784,10 @@ public final class BoardService implements Listener {
     // Befehl /kp tafel
     // =================================================================================================================
 
+    /** Verschieben, Drehen, Größe: gilt für eine Tafel und mit „alle“ davor für alle zusammen. */
+    private static final Set<String> OPS = Set.of("links", "rechts", "hoch", "runter", "vor", "zurueck", "zurück", "drehen", "groesse", "größe", "hier");
+    private static final Set<String> ALL_OPS = Set.of("radius", "abstand", "winkel", "form", "ordnen");
+
     public void command(Player p, String[] args) {
         String sub = args.length > 1 ? args[1].toLowerCase(Locale.ROOT) : "";
         String val = args.length > 2 ? args[2].toLowerCase(Locale.ROOT).replace(',', '.') : null;
@@ -719,47 +799,89 @@ public final class BoardService implements Listener {
                     return;
                 }
                 Board b = add(k);
-                front(b, p, 0, 5);
+                front(b, p, 5);
                 save();
                 done(p, b, "<green>Tafel „" + k.label + "“ aufgestellt.");
             }
             case "halbkreis" -> {
                 // vorhandene Tafeln wandern mit, es entstehen keine doppelten
-                Kind[] order = {Kind.SPIELZEIT, Kind.TROPHAEEN, Kind.TEAMS};
-                for (int i = 0; i < 3; i++) {
-                    Kind k = order[i];
-                    Board b = boards.values().stream().filter(x -> x.kind == k).findFirst().orElseGet(() -> add(k));
-                    front(b, p, (i - 1) * 50, 6.5 * b.size / SIZE);
-                }
-                save();
-                Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
-                Msg.send(p, "<green>Alle drei Tafeln stehen im Halbkreis um dich.");
-                Msg.send(p, "<gray>Feinschliff: Tafel anschauen, dann <white><click:run_command:'/kp tafel waehlen'>[Diese Tafel bearbeiten]</click>");
+                BoardArrange a = arrange(p);
+                Set<Kind> have = new HashSet<>();
+                for (Board b : boards.values()) have.add(b.kind);
+                for (Kind k : Kind.values()) if (!have.contains(k)) add(k);
+                apply(here(a, p).withRow(false), true);
+                panel(p, "<green>Alle drei Tafeln stehen im Halbkreis um dich.");
             }
             case "liste" -> list(p);
+            case "alle" -> {
+                String op = val == null ? "" : val, v = args.length > 3 ? args[3].toLowerCase(Locale.ROOT).replace(',', '.') : null;
+                if (boards.isEmpty()) {
+                    Msg.send(p, "<gray>Noch keine Tafel. Alle drei auf einmal: <white>/kp tafel halbkreis");
+                    return;
+                }
+                if (!OPS.contains(op) && !ALL_OPS.contains(op)) {
+                    panel(p, "<green>Alle Tafeln zusammen.");
+                    return;
+                }
+                BoardArrange a = arrange(p), to;
+                if (op.equals("form")) {
+                    to = a.withRow(v == null ? !a.row() : v.equals("reihe"));
+                } else {
+                    double[] n = number(p, v);
+                    if (n == null) return;
+                    to = changeAll(a, p, op, v == null ? null : n[0]);
+                }
+                apply(to, op.equals("ordnen") || op.equals("hier"));
+                Msg.actionBar(p, "<green>Alle Tafeln <gray>· " + facts(to));
+            }
             case "waehlen", "wählen" -> {
                 Board b = val != null ? boards.get(val) : looked(p);
                 if (b == null) Msg.send(p, "<red>Keine Tafel gefunden. Schau eine an oder nimm /kp tafel liste.");
                 else done(p, b, "<green>Tafel „" + b.kind.label + "“ gewählt.");
             }
-            case "links", "rechts", "hoch", "runter", "vor", "zurueck", "zurück", "drehen", "groesse", "größe", "hier", "entfernen" -> {
+            default -> {
+                if (!OPS.contains(sub) && !sub.equals("entfernen")) {
+                    help(p);
+                    return;
+                }
                 Board b = target(p);
                 if (b == null) {
                     Msg.send(p, "<red>Keine Tafel in der Nähe. Alle zeigt /kp tafel liste.");
                     return;
                 }
-                edit(p, b, sub, val);
+                if (sub.equals("entfernen")) {
+                    remove(b);
+                    Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
+                    Msg.send(p, "<green>Tafel „" + b.kind.label + "“ entfernt.");
+                    return;
+                }
+                double[] n = number(p, val);
+                if (n == null) return;
+                change(b, p, sub, val == null ? null : n[0]);
+                selected.put(p.getUniqueId(), b.id);
+                Msg.actionBar(p, "<green>" + b.kind.label + " <gray>· Größe <white>" + FineTune.label(b.size)
+                        + " <gray>· Drehung <white>" + FineTune.label(b.yaw) + "°");
             }
-            default -> help(p);
         }
+    }
+
+    /** Zahl eines Befehls; leer = {0}, null mit Meldung bei Unsinn. */
+    private static double[] number(Player p, String val) {
+        if (val == null) return new double[1];
+        Double n = FineTune.parse(val);
+        if (n != null && Math.abs(n) <= 360) return new double[]{n};
+        Msg.send(p, "<red>„" + Msg.escape(val) + "“ ist keine passende Zahl.");
+        return null;
     }
 
     private void help(Player p) {
         Msg.send(p, "<gold>Ranglisten-Tafeln");
+        Msg.send(p, "<gray><click:run_command:'/kp editor tafeln'>/kp editor tafeln</click> <dark_gray>- <gray>Menü: Abstand, Radius, Winkel, Größe, Position");
         Msg.send(p, "<gray><click:suggest_command:'/kp tafel halbkreis'>/kp tafel halbkreis</click> <dark_gray>- <gray>alle drei um dich herum aufstellen");
         Msg.send(p, "<gray>/kp tafel setzen <spielzeit|trophaeen|teams> <dark_gray>- <gray>eine Tafel vor dich stellen");
         Msg.send(p, "<gray>/kp tafel links|rechts|hoch|runter|vor|zurueck [Blöcke] <dark_gray>- <gray>verschieben");
         Msg.send(p, "<gray>/kp tafel drehen [Grad] · groesse <0.3-2> · hier <dark_gray>- <gray>drehen, Größe, zu dir holen");
+        Msg.send(p, "<gray>/kp tafel alle <dark_gray>- <gray>dasselbe für alle zusammen, dazu radius · abstand · winkel · form · ordnen");
         Msg.send(p, "<gray>/kp tafel liste · waehlen · entfernen <dark_gray>- <gray>alle zeigen, angeschaute wählen, löschen");
     }
 
@@ -768,11 +890,139 @@ public final class BoardService implements Listener {
             Msg.send(p, "<gray>Noch keine Tafel. Alle drei auf einmal: <white>/kp tafel halbkreis");
             return;
         }
-        Msg.send(p, "<gold>Tafeln: <white>" + boards.size());
+        Msg.send(p, "<gold>Tafeln: <white>" + boards.size() + " <white><click:run_command:'/kp tafel alle'>[Alle zusammen bearbeiten]</click>");
         for (Board b : boards.values()) {
             Msg.send(p, "<gray>- <white>" + b.id + " <dark_gray>(" + b.world + " " + Math.round(b.x) + " " + Math.round(b.y) + " " + Math.round(b.z)
                     + ") <white><click:run_command:'/kp tafel waehlen " + b.id + "'>[Bearbeiten]</click>");
         }
+    }
+
+    // =================================================================================================================
+    // Ändern (Befehl und Editor-Menü)
+    // =================================================================================================================
+
+    List<Board> all() {
+        return new ArrayList<>(boards.values());
+    }
+
+    Board board(String id) {
+        return boards.get(id);
+    }
+
+    void remove(Board b) {
+        down(b);
+        boards.remove(b.id);
+        selected.values().removeIf(b.id::equals);
+        save();
+    }
+
+    /** Die Tafeln, die zusammen angeordnet werden: je Art die erste, von links Spielzeit, Trophäen, Teams. */
+    private List<Board> group() {
+        List<Board> out = new ArrayList<>();
+        for (Kind k : Kind.values()) boards.values().stream().filter(b -> b.kind == k).findFirst().ifPresent(out::add);
+        return out;
+    }
+
+    /** Die gemerkte Anordnung; fehlt sie (oder steht dort nichts mehr), aus den Tafeln geschätzt, ohne Tafeln um den Spieler. */
+    BoardArrange arrange(Player p) {
+        List<Board> g = group();
+        if (g.isEmpty()) return arrange != null ? arrange : here(BoardArrange.first("", 0, 0, 0, 0, SIZE), p);
+        BoardArrange a = arrange;
+        if (a != null && g.stream().anyMatch(b -> b.world.equals(a.world()))) return a;
+        int mid = (g.size() - 1) / 2;
+        Board b = g.get(mid);
+        // Anker ist die mittlere Tafel; was bei den anderen abweicht, bleibt beim Ändern erhalten
+        BoardArrange f = BoardArrange.first(b.world, 0, b.y, 0, 0, b.size);
+        BoardArrange.Spot s = f.spot(mid, g.size());
+        f = f.turn(b.yaw - s.yaw());
+        s = f.spot(mid, g.size());
+        return f.at(b.world, b.x - s.x(), b.y, b.z - s.z(), f.yaw());
+    }
+
+    /** Dieselbe Anordnung um den Spieler herum. */
+    private static BoardArrange here(BoardArrange a, Player p) {
+        Location l = p.getLocation();
+        return a.at(l.getWorld().getName(), l.getX(), l.getY() + 0.5, l.getZ(), Math.round(l.getYaw() / 5) * 5);
+    }
+
+    /** Eine Änderung an allen zusammen; n null = Standardschritt. */
+    static BoardArrange changeAll(BoardArrange a, Player p, String op, Double n) {
+        double step = n == null ? 0.25 : n;
+        return switch (op) {
+            case "links" -> a.move(-step, 0, 0);
+            case "rechts" -> a.move(step, 0, 0);
+            case "hoch" -> a.move(0, step, 0);
+            case "runter" -> a.move(0, -step, 0);
+            case "vor" -> a.move(0, 0, step);
+            case "zurueck", "zurück" -> a.move(0, 0, -step);
+            case "drehen" -> a.turn(n == null ? 15 : n);
+            case "groesse", "größe" -> a.withSize(n == null ? SIZE : n);
+            case "radius" -> n == null ? a : a.withRadius(n);
+            case "abstand" -> n == null ? a : a.withGap(n);
+            case "winkel" -> n == null ? a : a.withAngle(n);
+            case "hier" -> here(a, p);
+            default -> a;
+        };
+    }
+
+    /**
+     * Anordnung übernehmen und speichern. {@code exact}: alle Tafeln genau auf ihren Platz, sonst bleibt erhalten, was
+     * einzelne Tafeln davon abweichen (und Tafeln in anderen Welten bleiben stehen).
+     */
+    void apply(BoardArrange to, boolean exact) {
+        List<Board> g = group();
+        // beim genauen Ordnen zählt der alte Platz nicht (frisch angelegte Tafeln haben noch keinen)
+        BoardArrange from = exact ? to : arrange(null);
+        for (int i = 0; i < g.size(); i++) {
+            Board b = g.get(i);
+            if (!exact && !b.world.equals(from.world())) continue;
+            down(b);
+            BoardArrange.Spot s = to.spot(i, g.size());
+            if (!exact) s = BoardArrange.carry(new BoardArrange.Spot(b.x, b.y, b.z, b.yaw), from.spot(i, g.size()), s);
+            b.world = to.world();
+            b.x = s.x();
+            b.y = s.y();
+            b.z = s.z();
+            b.yaw = (float) s.yaw();
+            b.size = exact ? to.size() : clampSize(b.size * to.size() / from.size());
+        }
+        arrange = to;
+        save();
+    }
+
+    /** Eine einzelne Tafel ändern und speichern; n null = Standardschritt. Richtungen aus Sicht des Betrachters. */
+    void change(Board b, Player p, String op, Double n) {
+        double rad = Math.toRadians(b.yaw), step = n == null ? 0.25 : n;
+        down(b);
+        switch (op) {
+            case "links", "rechts" -> {
+                double s = op.equals("rechts") ? step : -step;
+                b.x += Math.cos(rad) * s;
+                b.z += Math.sin(rad) * s;
+            }
+            case "hoch" -> b.y += step;
+            case "runter" -> b.y -= step;
+            case "vor", "zurueck", "zurück" -> {
+                double s = op.equals("vor") ? step : -step;
+                b.x -= Math.sin(rad) * s;
+                b.z += Math.cos(rad) * s;
+            }
+            case "drehen" -> b.yaw = Location.normalizeYaw((float) (b.yaw + (n == null ? 15 : n)));
+            case "groesse", "größe" -> b.size = clampSize(n == null ? SIZE : n);
+            default -> front(b, p, 5);
+        }
+        save();
+    }
+
+    /** Eine einzelne Tafel genau hinstellen. */
+    void put(Board b, double x, double y, double z, double yaw, double size) {
+        down(b);
+        b.x = x;
+        b.y = y;
+        b.z = z;
+        b.yaw = (float) BoardArrange.norm(yaw);
+        b.size = clampSize(size);
+        save();
     }
 
     private Board add(Kind k) {
@@ -784,11 +1034,11 @@ public final class BoardService implements Listener {
         return b;
     }
 
-    /** Vor den Spieler stellen (turn Grad nach rechts, dist Blöcke), Vorderseite zu ihm. */
-    private void front(Board b, Player p, double turn, double dist) {
+    /** Vor den Spieler stellen (dist Blöcke), Vorderseite zu ihm. */
+    private void front(Board b, Player p, double dist) {
         down(b);
         Location l = p.getLocation();
-        double yaw = Math.round((l.getYaw() + turn) / 5) * 5, rad = Math.toRadians(yaw);
+        double yaw = Math.round(l.getYaw() / 5) * 5, rad = Math.toRadians(yaw);
         b.world = l.getWorld().getName();
         b.x = l.getX() - Math.sin(rad) * dist;
         b.y = l.getY() + 0.5;
@@ -799,11 +1049,11 @@ public final class BoardService implements Listener {
     private Board looked(Player p) {
         Board best = null;
         double d = 64;
-        for (Board b : boards.values()) {
+        for (Board b : sides()) {
             double[] at = aim(b, p, 64);
             if (at != null && at[2] < d) {
                 d = at[2];
-                best = b;
+                best = boards.get(b.id);
             }
         }
         return best;
@@ -827,55 +1077,8 @@ public final class BoardService implements Listener {
         return b;
     }
 
-    private void edit(Player p, Board b, String sub, String val) {
-        if (sub.equals("entfernen")) {
-            down(b);
-            boards.remove(b.id);
-            selected.values().removeIf(b.id::equals);
-            save();
-            Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
-            Msg.send(p, "<green>Tafel „" + b.kind.label + "“ entfernt.");
-            return;
-        }
-        Double n = null;
-        if (val != null) {
-            try {
-                n = Double.parseDouble(val);
-            } catch (NumberFormatException ignored) {
-                // Meldung unten
-            }
-            if (n == null || n.isNaN() || Math.abs(n) > 360) {
-                Msg.send(p, "<red>„" + Msg.escape(val) + "“ ist keine passende Zahl.");
-                return;
-            }
-        }
-        double rad = Math.toRadians(b.yaw), step = n == null ? 0.25 : n;
-        down(b);
-        switch (sub) {
-            case "links", "rechts" -> {
-                double s = sub.equals("rechts") ? step : -step;
-                b.x += Math.cos(rad) * s;
-                b.z += Math.sin(rad) * s;
-            }
-            case "hoch" -> b.y += step;
-            case "runter" -> b.y -= step;
-            case "vor", "zurueck", "zurück" -> {
-                double s = sub.equals("vor") ? step : -step;
-                b.x -= Math.sin(rad) * s;
-                b.z += Math.cos(rad) * s;
-            }
-            case "drehen" -> b.yaw = Location.normalizeYaw((float) (b.yaw + (n == null ? 15 : n)));
-            case "groesse", "größe" -> b.size = clampSize(n == null ? SIZE : n);
-            default -> front(b, p, 0, 5);
-        }
-        selected.put(p.getUniqueId(), b.id);
-        save();
-        Msg.actionBar(p, "<green>" + b.kind.label + " <gray>· Größe <white>" + String.format(Locale.GERMANY, "%.2f", b.size)
-                + " <gray>· Drehung <white>" + Math.round(b.yaw) + "°");
-    }
-
     /** Meldung mit anklickbaren Knöpfen zum Feinschliff (Richtungen aus Sicht des Betrachters). */
-    private void done(Player p, Board b, String msg) {
+    void done(Player p, Board b, String msg) {
         selected.put(p.getUniqueId(), b.id);
         Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
         Msg.send(p, msg + " <gray>Zum Ausrichten anklicken:");
@@ -883,6 +1086,30 @@ public final class BoardService implements Listener {
         Msg.raw(p, " " + btn("näher", "vor") + btn("weiter weg", "zurueck") + btn("⟲ drehen", "drehen -5") + btn("⟳ drehen", "drehen 5"));
         Msg.raw(p, " " + btn("kleiner", "groesse " + round(clampSize(b.size - 0.1))) + btn("größer", "groesse " + round(clampSize(b.size + 0.1)))
                 + btn("zu mir holen", "hier") + "<red><click:suggest_command:'/kp tafel entfernen'>[entfernen]</click></red>");
+    }
+
+    /** Wie {@link #done}, für alle Tafeln zusammen: so sieht man die Tafeln, während man sie einstellt. */
+    void panel(Player p, String msg) {
+        BoardArrange a = arrange(p);
+        Sfx.play(plugin, p, Sfx.Kind.SUCCESS);
+        Msg.send(p, msg + " <gray>Zum Ausrichten anklicken:");
+        Msg.raw(p, " " + btn("← links", "alle links") + btn("rechts →", "alle rechts") + btn("↑ hoch", "alle hoch") + btn("↓ runter", "alle runter")
+                + btn("näher", "alle vor") + btn("weiter weg", "alle zurueck"));
+        Msg.raw(p, " " + set("Radius", "alle radius ", a.radius(), 0.5) + (a.row() ? "" : set("Winkel", "alle winkel ", a.angle(), 5))
+                + set("Abstand", "alle abstand ", a.gap(), 0.25) + set("Größe", "alle groesse ", a.size(), 0.1));
+        Msg.raw(p, " " + btn("⟲ drehen", "alle drehen -5") + btn("⟳ drehen", "alle drehen 5") + btn(a.row() ? "als Halbkreis" : "als Reihe",
+                "alle form " + (a.row() ? "halbkreis" : "reihe")) + btn("zu mir holen", "alle hier") + btn("genau ordnen", "alle ordnen")
+                + btn("Werte neu zeigen", "alle"));
+    }
+
+    private static String set(String label, String cmd, double now, double step) {
+        return "<gray>" + label + " <white>" + FineTune.label(now) + " " + btn("−", cmd + round(now - step)) + btn("+", cmd + round(now + step));
+    }
+
+    /** Werte der Anordnung in einer Zeile. */
+    static String facts(BoardArrange a) {
+        return "Radius <white>" + FineTune.label(a.radius()) + (a.row() ? "" : " <gray>· Winkel <white>" + FineTune.label(a.angle()) + "°")
+                + " <gray>· Abstand <white>" + FineTune.label(a.gap()) + " <gray>· Größe <white>" + FineTune.label(a.size());
     }
 
     private static String btn(String label, String cmd) {
@@ -895,7 +1122,7 @@ public final class BoardService implements Listener {
 
     /** Breiten, Plätze, Lücken, Blättern, Klickpunkte und Ränge mit Extremwerten. Leer = alles gut. */
     public static List<String> selfTest() {
-        List<String> bad = new ArrayList<>();
+        List<String> bad = new ArrayList<>(BoardArrange.selfTest());
         // Leerzeichen treffen jede Lücke auf 1 bis 3 px genau und werden nie zu breit
         for (int px = 0; px <= 260; px++) {
             int[] s = BoardLayout.spaces(px);
@@ -946,6 +1173,15 @@ public final class BoardService implements Listener {
             Vector back = goal.clone().multiply(2).subtract(eye);
             if (ray(back.getX(), back.getY(), back.getZ(), goal.clone().subtract(back).normalize(), rad, k, h, 12) != null)
                 bad.add("Klick von hinten bei Drehung " + yaw);
+        }
+        // vorn oder hinten: rund um die Tafel, die Rückseite schaut genau andersherum
+        for (int yaw = -180; yaw < 180; yaw += 15) {
+            Board b = new Board("t", Kind.TEAMS);
+            b.yaw = yaw;
+            double rad = Math.toRadians(yaw), nx = -Math.sin(rad), nz = Math.cos(rad);
+            Location front = new Location(null, nx + 3 * nz, 1, nz - 3 * nx), rear = new Location(null, 3 * nz - nx, 1, -nz - 3 * nx);
+            if (behind(b, front, false) || behind(b, front, true) || !behind(b, rear, false) || !behind(b, rear, true)
+                    || behind(back(b), rear, false) || !behind(back(b), front, false)) bad.add("Vorn und hinten bei Drehung " + yaw + " vertauscht");
         }
         // Rang: höchstes Gewicht, abgelaufene zählen nicht
         List<LuckPermsSetup.Group> gs = List.of(new LuckPermsSetup.Group("vip", 10, "", "VIP", "", List.of()),

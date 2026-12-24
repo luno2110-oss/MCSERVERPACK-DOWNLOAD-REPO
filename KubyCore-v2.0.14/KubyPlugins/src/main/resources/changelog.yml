@@ -75,12 +75,14 @@ versionen:
           - "Große Tafeln für Spielzeit, Trophäen und Teams"
           - "Mit ZURÜCK und WEITER bis Platz 100 blättern"
           - "Unten steht dein eigener Platz"
+          - "Von vorne und von hinten lesbar"
       - name: "Tafeln aufstellen"
         farbe: grau
         admin: true
         punkte:
           - "/kp tafel halbkreis stellt alle drei um dich auf"
-          - "/kp tafel zeigt Verschieben, Drehen und Löschen"
+          - "/kp editor tafeln: Abstand, Radius, Winkel"
+          - "Dort auch Größe, Position und Drehung"
   - id: "2026-12-24a"
     datum: "24.12.2026"
     titel: "Neue Truhen und kein Shop in Survival"

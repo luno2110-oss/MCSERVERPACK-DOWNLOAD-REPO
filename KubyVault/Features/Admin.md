@@ -9,7 +9,13 @@ Zurück: [[🏠 Start]]
   [liste|jetzt]`, `luckperms`, `bedrock`, `selftest`, `editor` (Config-Editor, v1.63), `befehle`.
 - **`/kp tafel`** (23.12.2026): Ranglisten-Tafeln aufstellen. `halbkreis` stellt alle drei um dich herum (vorhandene
   wandern mit), `setzen <spielzeit|trophaeen|teams>` eine einzelne, danach Knöpfe im Chat zum Schieben, Drehen,
-  Vergrößern, Löschen; auch im Config-Editor unter Welt & NPCs. Speicher `plugins/KubyCore/tafeln.yml`.
+  Vergrößern, Löschen. Speicher `plugins/KubyCore/tafeln.yml`.
+- **`/kp editor tafeln`** (24.12.2026, Luca: „Abstände, Radius, Größe, Position, Winkel usw anpassen“): Menü für die
+  Tafeln. Reiter „Alle“: Halbkreis oder Reihe, Radius, Abstand, Winkel, Größe, Verschieben, Drehen; dazu ein Reiter je
+  Tafel. „Eintippen“ für genaue Zahlen, „Im Chat“ für Knöpfe, bei denen man die Tafeln sieht, „Ordnen“ stellt alles genau
+  auf seinen Platz. Dasselbe als Befehl: `/kp tafel alle radius|winkel|abstand|form|groesse|drehen|links …|ordnen|hier`.
+  Gemerkt wird der freie Abstand, der Winkel folgt daraus: bei mehr Radius oder Größe überschneiden sich die Tafeln nie.
+  Einzeln verschobene Tafeln behalten ihren Versatz bis „Ordnen“. Code `BoardArrange` (Rechnung), `BoardEditor` (Menü).
 - **`/adminmodus`**: ADMIN über dem Namen, Fliegen, Godmode. **`/kubytest`**: Belastungstest (Klicks, Events).
 - **Team-Bereich** `/tb` (`/teambereich`, `/staff`): Kanäle (#allgemein, #moderation, #admin, #ankündigungen),
   Meldungen aus `/report`, Tickets aus `/support`, Spieler-Akten, Kadmin-Reiter. Rollen über Rechte (siehe

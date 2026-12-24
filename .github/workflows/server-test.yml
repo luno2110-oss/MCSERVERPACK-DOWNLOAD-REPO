@@ -102,7 +102,7 @@ jobs:
           # gleichzeitig die Ranglisten-Tafeln mit zwei eigenen Spielern
           echo "op TafelDe" >&3
           echo "op TafelEn" >&3
-          (cd ../tools/loadtest && timeout 110 node board_test.js) > board.log 2>&1 &
+          (cd ../tools/loadtest && timeout 140 node board_test.js) > board.log 2>&1 &
           BOARD=$!
           (cd ../tools/loadtest && timeout 310 node esc_test.js) > esc.log 2>&1 || true
           wait $BOARD || true

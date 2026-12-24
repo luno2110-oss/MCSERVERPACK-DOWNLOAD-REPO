@@ -4,6 +4,10 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 24.12.2026 – **Text-Anzeigen (TextDisplay) sind nur von vorn zu sehen.** Alles, um das Spieler herumgehen können, braucht
+  eine zweite, um 180 Grad gedrehte Anzeige am selben Ort. Jedem nur die Seite zeigen, vor der er steht (`BoardService.back`).
+- 24.12.2026 – **Anordnungen zum Einstellen: den Wert speichern, der nie etwas kaputt macht.** Bei Tafeln im Halbkreis ist
+  das der freie Abstand, nicht der Winkel, sonst überschneiden sie sich bei anderer Größe oder anderem Radius.
 - 23.12.2026 – **Geld zwischen zwei Dateien bewegen:** Kontostand und Geldbeutel liegen getrennt, ein Absturz dazwischen
   verdoppelt oder verliert Geld. Erst vormerken und speichern, dann den Geldbeutel mit Buchungsnummer speichern, dann
   abschließen. Beim Start entscheidet die Nummer. Den Test an jedem Schritt abbrechen lassen ([[SMP]], `BankCheck`).

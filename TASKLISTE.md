@@ -472,8 +472,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Ablauf: `KubyVault/UI-Neu/UI-Neu Start.md`, Vorlage: `Anforderungen an das Archiv (für ChatGPT).md`.
 - [~] **Ranglisten-Tafeln in der Welt** (23.12., Luca: „Kannst du noch solche Leaderboards erstellen“, drei Vorbilder):
   Spielzeit, Trophäen und SMP-Teams als große Tafeln, 10 Plätze je Seite, jeder blättert für sich, unten der eigene
-  Platz. Aufstellen mit `/kp tafel halbkreis`, Speicher `tafeln.yml`, Code `board/*`. Zweig `ui2-leaderboards`,
-  Netzwerk-Test `tools/loadtest/board_test.js`. Wartet auf Lucas Test; Idee: weitere Tafel für Geld
+  Platz. Aufstellen mit `/kp tafel halbkreis`, Speicher `tafeln.yml`, Code `board/*`.
+  Netzwerk-Test `tools/loadtest/board_test.js`. Idee: weitere Tafel für Geld
+  - [x] 24.12.: Bereich „Ranglisten-Tafeln“ in `/kp editor` (Luca): Form, Radius, Abstand, Winkel, Größe, Position,
+    alle zusammen oder einzeln, genaue Zahlen, Knöpfe im Chat (`BoardArrange`, `BoardEditor`)
+  - [x] 24.12.: Tafeln auch von hinten lesbar, Zeile unter „DEIN PLATZ“ zentriert (Luca)
 - [~] **Survival-Bank gegen Abstürze gesichert** (23.12., Luca): Einzahlen, Abheben, Auflösen und Scheidung verlieren oder
   verdoppeln kein Geld mehr, wenn der Server mittendrin ausgeht; eine kaputte `bank.yml` wird nicht mehr überschrieben.
   Zweig `ui2-survival-bank` (baut auf `ui2-smp-bank` auf), wartet auf Lucas Test und „passt“

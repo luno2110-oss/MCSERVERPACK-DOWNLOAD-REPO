@@ -158,12 +158,12 @@ public final class FineTune {
         return in;
     }
 
-    private static DialogInput text(String key, String label, String initial) {
+    public static DialogInput text(String key, String label, String initial) {
         return DialogInput.text(key, Msg.parse("<#F4D46A>" + label)).width(180).maxLength(16).initial(initial).build();
     }
 
     /** Zahl für das Eingabefeld (bis zu drei Nachkommastellen, Komma). */
-    static String exact(double v) {
+    public static String exact(double v) {
         return new java.text.DecimalFormat("0.###", java.text.DecimalFormatSymbols.getInstance(Locale.GERMANY)).format(v);
     }
 

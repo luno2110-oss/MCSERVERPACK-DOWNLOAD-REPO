@@ -580,6 +580,9 @@ public final class KubyPlugins extends JavaPlugin {
         boards = new de.kuby.kubyplugins.board.BoardService(this);
         getServer().getPluginManager().registerEvents(boards, this);
         registerKpSub("tafel", boards::command);
+        boardEditor = new de.kuby.kubyplugins.board.BoardEditor(this, boards);
+        getServer().getPluginManager().registerEvents(boardEditor, this);
+        de.kuby.kubyplugins.board.BoardEditor.samples(this::registerSelfTestCanvas);
         registerKpSub("tafeln", boards::command);
         registerSaver(beta::save);
         {
@@ -884,6 +887,8 @@ public final class KubyPlugins extends JavaPlugin {
 
     public de.kuby.kubyplugins.beta.BugBounty bugBounty() { return bugBounty; }
     private de.kuby.kubyplugins.board.BoardService boards;
+    private de.kuby.kubyplugins.board.BoardEditor boardEditor;
+    public de.kuby.kubyplugins.board.BoardEditor boardEditor() { return boardEditor; }
     private de.kuby.kubyplugins.beta.BetaBoard betaBoard;
     public de.kuby.kubyplugins.beta.BetaBoard betaBoard() { return betaBoard; }
 

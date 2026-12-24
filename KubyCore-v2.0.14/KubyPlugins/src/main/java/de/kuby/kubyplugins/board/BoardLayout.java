@@ -260,16 +260,19 @@ public final class BoardLayout {
         rows.add(head);
         Row r = new Row(), hint = new Row();
         if (o.line() == null) {
-            r.at(X0 + 12).text("—", DIM, false);
             if (k == Kind.TEAMS) {
-                r.at(RANK_X).text(en ? "No team" : "Kein Team", GRAY, false);
+                r.center(en ? "No team" : "Kein Team", GRAY, false);
                 hint.centerParts(List.of("/team", en ? " shows you how it works." : " zeigt dir, wie es geht."), List.of(GOLD, GRAY));
             } else {
-                r.at(RANK_X).text(en ? "Not ranked yet" : "Noch kein Platz", GRAY, false);
+                r.center(en ? "Not ranked yet" : "Noch kein Platz", GRAY, false);
                 hint.center(en ? "Just play, then you will show up here." : "Einfach spielen, dann stehst du bald hier.", GRAY, false);
             }
         } else {
-            line(r, k, o.line(), en, gfx);
+            // eigene Zeile in der Mitte statt in den Spalten der Liste (Luca 24.12.2026): erst messen, dann schreiben
+            Row probe = new Row();
+            ownLine(probe, k, o.line(), en, gfx);
+            r.at((W - (probe.x - X0)) / 2.0);
+            ownLine(r, k, o.line(), en, gfx);
             if (o.target() == 0) {
                 hint.center(en ? "First place! Nobody is ahead of you." : "Platz 1! Niemand ist vor dir.", GOLD, false);
             } else {
@@ -287,23 +290,54 @@ public final class BoardLayout {
         return table(rows, ownTop(paged) + 7);
     }
 
+    private static TextColor medal(Line l) {
+        return l.place() == 1 ? GOLD : l.place() == 2 ? SILVER : l.place() == 3 ? BRONZE : GRAY;
+    }
+
+    private static String members(Line l, boolean en) {
+        return l.members() + (en ? (l.members() == 1 ? " member" : " members") : (l.members() == 1 ? " Mitglied" : " Mitglieder"));
+    }
+
+    private static void badge(Row r, TabArt.Badge b, boolean gfx) {
+        if (gfx) r.glyph(TAB, b.glyph(), badgeWidth(b.id()));
+        else r.text(b.word(), b.id().equals("mitglied") ? GRAY : TextColor.color(b.nameColor()), false);
+    }
+
+    /** Eigene Zeile ohne Spalten, dicht hintereinander: Platz, Rang, Name, Wert. */
+    private static void ownLine(Row r, Kind k, Line l, boolean en, boolean gfx) {
+        String value = k == Kind.SPIELZEIT ? time(l.value(), en) : Msg.coins(l.value()), m = members(l, en);
+        boolean cup = k != Kind.SPIELZEIT && gfx;
+        int start = r.x, rest = 12 + width(value, false) + (cup ? 13 : 0) + (k == Kind.TEAMS ? 8 + width(m, false) : 0);
+        r.text(Msg.coins(l.place()) + ".", medal(l), false);
+        r.at(r.x + 8);
+        TextColor name = l.place() <= 3 ? medal(l) : WHITE;
+        if (k != Kind.TEAMS) {
+            TabArt.Badge b = TabArt.badge(l.rank());
+            badge(r, b, gfx);
+            r.at(r.x + 4);
+            name = b.id().equals("mitglied") ? MEMBER : TextColor.color(b.nameColor());
+        }
+        r.text(fit(l.name(), VALUE_R - X0 - (r.x - start) - rest), name, false);
+        if (k == Kind.TEAMS) r.at(r.x + 8).text(m, GRAY, false);
+        r.at(r.x + 12).text(value, TextColor.color(k.soft), false);
+        if (cup) r.text(" ", GRAY, false).trophy();
+    }
+
     private static void line(Row r, Kind k, Line l, boolean en, boolean gfx) {
-        TextColor num = l.place() == 1 ? GOLD : l.place() == 2 ? SILVER : l.place() == 3 ? BRONZE : GRAY;
+        TextColor num = medal(l);
         String n = Msg.coins(l.place()) + ".";
         r.at(NUM_R - width(n, false)).text(n, num, false);
         String value = k == Kind.SPIELZEIT ? time(l.value(), en) : Msg.coins(l.value());
         boolean cup = k != Kind.SPIELZEIT && gfx;
         int vx = VALUE_R - width(value, false) - (cup ? 13 : 0);
         if (k == Kind.TEAMS) {
-            String m = l.members() + (en ? (l.members() == 1 ? " member" : " members") : (l.members() == 1 ? " Mitglied" : " Mitglieder"));
+            String m = members(l, en);
             int mw = width(m, false);
             r.at(RANK_X).text(fit(l.name(), vx - 12 - mw - 8 - r.x), l.place() <= 3 ? num : WHITE, false);
             r.at(r.x + 8).text(m, GRAY, false);
         } else {
             TabArt.Badge b = TabArt.badge(l.rank());
-            r.at(RANK_X);
-            if (gfx) r.glyph(TAB, b.glyph(), badgeWidth(b.id()));
-            else r.text(b.word(), b.id().equals("mitglied") ? GRAY : TextColor.color(b.nameColor()), false);
+            badge(r.at(RANK_X), b, gfx);
             r.at(Math.max(NAME_X, r.x + 4)).text(fit(l.name(), vx - 4 - r.x), b.id().equals("mitglied") ? MEMBER : TextColor.color(b.nameColor()), false);
         }
         r.at(vx).text(value, TextColor.color(k.soft), false);

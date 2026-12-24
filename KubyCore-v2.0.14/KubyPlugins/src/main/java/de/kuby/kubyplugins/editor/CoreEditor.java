@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Kategorien des Kerns im Editor: Kisten, Modelle, Welt &amp; NPCs, Einstellungen. Addons tragen weitere ein. */
+/** Kategorien des Kerns im Editor: Kisten, Modelle, Welt &amp; NPCs, Ranglisten-Tafeln, Einstellungen. Addons tragen weitere ein. */
 public final class CoreEditor {
 
     private CoreEditor() {
@@ -28,7 +28,7 @@ public final class CoreEditor {
         // Selbsttest: Übersicht und jede Kategorie (Seite 1, dazu mit wartendem „Sicher? Ja!“), Addon-Kategorien inklusive
         plugin.registerSelfTestCanvas("Editor Übersicht", () -> de.kuby.kubyplugins.staff.KadminScreens.render(
                 EditorScreen.mainPage(plugin.editor().categories(), id -> p -> { })));
-        for (String cat : List.of("kisten", "modelle", "welt", "einstellungen", "skyblock")) {
+        for (String cat : List.of("kisten", "modelle", "welt", "tafeln", "einstellungen", "skyblock")) {
             plugin.registerSelfTestCanvas("Editor " + cat, () -> {
                 EditorService.Category c = plugin.editor().category(cat);
                 if (c == null) c = new EditorService.Category(cat, cat, "nicht installiert", Material.BARRIER, List::of);
@@ -92,16 +92,16 @@ public final class CoreEditor {
             // Feinsteuerung (13.12.2026): Casino-Teile Schritt 0,01 bis 5, Drehen 1° bis 90°, Werte genau eintippen
             out.add(EditorService.Tool.open("casino-teile", "Casino-Teile verschieben", "Tische, Automaten, Figuren: fein verschieben, drehen, Größe",
                     Material.GOLD_NUGGET, p -> de.kuby.kubyplugins.service.CasinoAdmin.open(plugin, p)));
-            out.add(EditorService.Tool.of("tafeln", "Ranglisten-Tafeln aufstellen", "Spielzeit, Trophäen und Teams im Halbkreis um dich (vorhandene wandern mit)",
-                    Material.OAK_SIGN, p -> p.performCommand("kp tafel halbkreis")));
-            out.add(EditorService.Tool.of("tafel-bearbeiten", "Tafel bearbeiten", "Zeigt im Chat alle Tafeln mit Knöpfen zum Verschieben, Drehen, Entfernen",
-                    Material.SPYGLASS, p -> p.performCommand("kp tafel liste")));
             out.add(EditorService.Tool.of("deko-weg", "Deko in der Nähe entfernen", "Deko-Figur oder Statue im Umkreis von 4 Blöcken",
                     Material.BARRIER, p -> p.performCommand("kp deko remove")));
             out.add(EditorService.Tool.of("bearbeiten", "Bearbeitungsmodus", "Bauen und Abbauen in geschützten Bereichen",
                     Material.GOLDEN_PICKAXE, p -> p.performCommand("kp edit")));
             return out;
         }));
+
+        // Luca 24.12.2026: „bei /kp editor noch einen bereich für die Ranglisten Tafeln“
+        ed.registerCategory(new EditorService.Category("tafeln", "Ranglisten-Tafeln", "Abstand, Radius, Winkel, Größe und Position der Tafeln",
+                Material.OAK_SIGN, () -> plugin.boardEditor().tools()));
 
         ed.registerCategory(new EditorService.Category("einstellungen", "Einstellungen & Shops", "Hub-Einstellungen und Juwelenshops bearbeiten",
                 Material.COMPARATOR, () -> List.of(
