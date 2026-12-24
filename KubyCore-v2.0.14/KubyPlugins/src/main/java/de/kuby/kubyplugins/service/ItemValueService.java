@@ -93,15 +93,15 @@ public final class ItemValueService {
                 double v = value(it);
                 if (v < 0) {
                     // alte Markierung (z. B. an Barren) entfernen, damit das Item wieder ein normales Item ist
-                    if (it.hasItemMeta() && it.getItemMeta().getPersistentDataContainer().has(key)) {
+                    // Ansicht ohne Kopie der Item-Daten (früher für jedes Item jedes Spielers alle 5 s eine Kopie)
+                    if (it.getPersistentDataContainer().has(key)) {
                         strip(it);
                         p.getInventory().setItem(i, it);
                     }
                     continue;
                 }
                 long rounded = Math.round(v);
-                ItemMeta meta = it.getItemMeta();
-                Long stored = meta.getPersistentDataContainer().get(key, PersistentDataType.LONG);
+                Long stored = it.getPersistentDataContainer().get(key, PersistentDataType.LONG);
                 if (stored != null && stored == rounded) continue;
                 update(it, rounded);
                 p.getInventory().setItem(i, it);

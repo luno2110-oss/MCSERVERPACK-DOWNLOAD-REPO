@@ -39,9 +39,19 @@ public final class TopListScreen {
         this.plugin = plugin;
     }
 
+    /** Gemerkte Namen: Offline-Spieler wurden sonst bei jedem Öffnen und Neuzeichnen einzeln aus der Spielerdatei gelesen. */
+    private static final java.util.Map<UUID, String> NAMES = new java.util.concurrent.ConcurrentHashMap<>();
+
     public static String name(UUID id) {
-        OfflinePlayer op = Bukkit.getOfflinePlayer(id);
-        return op.getName() == null ? "Unbekannt" : op.getName();
+        Player on = Bukkit.getPlayer(id);
+        if (on != null) {
+            NAMES.put(id, on.getName());
+            return on.getName();
+        }
+        return NAMES.computeIfAbsent(id, k -> {
+            OfflinePlayer op = Bukkit.getOfflinePlayer(k);
+            return op.getName() == null ? "Unbekannt" : op.getName();
+        });
     }
 
     /** /baltop: die reichsten Spieler. */
