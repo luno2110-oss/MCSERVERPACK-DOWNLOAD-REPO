@@ -79,6 +79,10 @@ public final class KpCommand implements CommandExecutor {
             case "setworld" -> {
                 String mode = modeArg(args, 1);
                 if (mode == null || args.length < 3) { Msg.send(p, "<red>Nutzung: /kp setworld <hub|smp|survival> <welt>"); return true; }
+                if (org.bukkit.Bukkit.getWorld(args[2]) == null) {
+                    Msg.send(p, "<red>Die Welt <white>" + Msg.escape(args[2]) + "</white> gibt es nicht. <gray>Neue Welt: /kp welt neu");
+                    return true;
+                }
                 plugin.getConfig().set("modes." + mode + ".world", args[2]);
                 // ein Spawn in einer eigenen Spawnwelt bleibt (v2.08), ein Spawn in der alten Spielwelt wird gelöscht
                 String sw = plugin.modes().spawnWorldOf(mode);

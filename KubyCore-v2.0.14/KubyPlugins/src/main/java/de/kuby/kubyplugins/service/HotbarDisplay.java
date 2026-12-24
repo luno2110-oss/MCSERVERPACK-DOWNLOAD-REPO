@@ -28,6 +28,9 @@ public final class HotbarDisplay {
     private final KubyPlugins plugin;
     private final Map<UUID, Flash> flashes = new HashMap<>();
     private long ticks;
+    /** Zuletzt gesendete Zeile je Spieler und wann: dieselbe Zeile geht nur einmal je Sekunde raus statt zehnmal. */
+    private final Map<UUID, String> lastLine = new HashMap<>();
+    private final Map<UUID, Long> lastSent = new HashMap<>();
 
     public HotbarDisplay(KubyPlugins plugin) {
         this.plugin = plugin;
@@ -54,6 +57,7 @@ public final class HotbarDisplay {
             if (f != null) {
                 if (f.until() > ticks) {
                     p.sendActionBar(f.text());
+                    lastLine.remove(id);   // nach der Meldung die normale Zeile sofort wieder zeigen
                     continue;
                 }
                 flashes.remove(id);
@@ -64,7 +68,17 @@ public final class HotbarDisplay {
             // Survival-Leiste oben zeigt Geld schon: dann nur Anzeigen ohne Geld (XP, Koordinaten, Uhrzeit)
             if (plugin.hotbarHidden(p) && (mode.equals("money_xp") || mode.equals("money") || mode.equals("all"))) continue;
             String mini = line(p, mode);
-            if (mini != null) p.sendActionBar(Msg.parse(mini));
+            if (mini == null) continue;
+            // unverändert: nur einmal je Sekunde auffrischen (der Client zeigt die Leiste rund 3 Sekunden)
+            Long sent = lastSent.get(id);
+            if (mini.equals(lastLine.get(id)) && sent != null && ticks - sent < 20) continue;
+            lastLine.put(id, mini);
+            lastSent.put(id, ticks);
+            p.sendActionBar(Msg.parse(mini));
+        }
+        if (ticks % 1200 == 0) {
+            lastLine.keySet().removeIf(u -> plugin.getServer().getPlayer(u) == null);
+            lastSent.keySet().removeIf(u -> plugin.getServer().getPlayer(u) == null);
         }
     }
 

@@ -5,6 +5,28 @@ Stand: **v2.07** (ungetestet)
 
 ---
 
+## Bug- und Performance-Prüfung (24.12.2026, Testzweig `ui2-audit-performance`, noch nicht in main)
+- [x] Pack: neun Menü-Schriften `k/h0` bis `k/h8` luden nicht (Großbuchstaben in Dateinamen); 29 Texturen mit ungerader
+  Größe schalteten die Mipmaps der Welt ab (Kino-Bilder nach `textures/cinehud/`, Casino-Knöpfe aufgefüllt);
+  `check_fonts.py` prüft beides. Im echten Client bestätigt: 0 Pack-Meldungen, Block-Atlas wieder mit Mipmaps
+- [x] Pack für Spieler über `tools/pack_zip.py`: Bilder verlustfrei neu gepackt (71 -> 60 MB), nie gebrauchte
+  Schrift-Einträge gestrichen (`tools/font_usage.py`, `tools/prune_fonts.py`, Tabelle `ui-font-usage.txt`)
+- [x] Server-Stopp: jeder Schritt in `onDisable` einzeln abgesichert; Items aus Verkaufs-, Markt-, Handelsfenstern und
+  offenen Totenkisten werden vorher zurückgelegt; Plinko-Kugel in der Luft brach das Speichern ab
+- [x] Geld/Items im falschen Modus: Moduswechsel mit offenem Casino-Einsatz gesperrt, wartendes Markt-Angebot kommt
+  zurück, Epic-Tester-Preis nicht mehr aufs Lobby-Konto
+- [x] Dupes: `/ec` bei offener Enderchest; Handel beim Tod; Cashback-Booster bleibt unter 4 %
+- [x] Kleineres: Spielregeln der Spawn-Welt (1.21.11), Wochen-Reset wird nachgeholt, Daily nach Tag 30, Glücksrad
+  zurücksetzen, Kisten-Menge, Pferderennen-Erstattung, Team-Auflösung durch Admin zahlt aus, Stumm für `/tc`,
+  `/kp setworld` und `/keys give` prüfen die Eingabe, `investments.yml` vollständig
+- [x] Performance: `LazySave` (casino, stats, abholbox, keys, enderchest schreiben gesammelt alle 2 s), Aktionsleiste
+  sendet unveränderte Zeilen nur einmal je Sekunde
+- [ ] Offen, Entscheidung des Besitzers: Börse (große Order bewegt den Kurs nur 8 %, Pump-and-Dump möglich), alte
+  Börse (`/investments`: erster Anleger nimmt den Topf), Battlepass verschenken an Spieler außerhalb des SMP,
+  Daily in der Lobby zahlt doppelt nach Survival, SMP-Spieler am Survival-Glücksrad
+- [ ] Offen: rund 95 weitere, noch nicht gegengeprüfte Funde (meist klein); Liste privat in
+  `KubyVault/Privat/Audit/`. 28 von 34 Code-Abschnitten sind noch nicht geprüft
+
 ## Bis zum Beta-Start am 12.12.2026 (Stand 06.12.)
 Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wichtigkeit.
 

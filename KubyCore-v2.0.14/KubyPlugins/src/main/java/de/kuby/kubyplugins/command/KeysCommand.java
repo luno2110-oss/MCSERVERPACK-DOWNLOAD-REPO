@@ -58,6 +58,10 @@ public final class KeysCommand implements CommandExecutor, TabCompleter {
             }
             String mode = args.length >= 5 ? args[4].toLowerCase(Locale.ROOT) : plugin.modes().modeOf(target.getUniqueId());
             if (ModeService.HUB.equals(mode)) mode = ModeService.SURVIVAL;
+            if (!ModeService.PLAY_MODES.contains(mode)) {
+                sender.sendMessage("Unbekannter Modus: " + mode + " (möglich: " + String.join(", ", ModeService.PLAY_MODES) + ")");
+                return true;
+            }
             boolean ok = sub.equals("give") ? plugin.keys().give(target.getUniqueId(), mode, t.id(), n)
                     : plugin.keys().take(target.getUniqueId(), mode, t.id(), n);
             sender.sendMessage((ok ? "OK: " : "Nicht möglich: ") + sub + " " + n + "x " + t.full() + " für " + target.getName()

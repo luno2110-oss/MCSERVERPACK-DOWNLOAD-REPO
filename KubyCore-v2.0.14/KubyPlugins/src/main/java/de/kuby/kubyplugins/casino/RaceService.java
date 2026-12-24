@@ -445,6 +445,8 @@ public final class RaceService implements Placeable, Listener {
 
     /** Neues Feld: Pferde zurück in die Boxen, neue Quoten, Wetten offen. */
     private void newField() {
+        // neue Wettrunde: noch nichts abgerechnet (sonst blieben Einsätze beim Stopp ohne Erstattung)
+        settled = false;
         field = HorseRace.field(RNG);
         phase = Phase.OPEN;
         plan = null;

@@ -673,6 +673,8 @@ public final class TeamService {
     /** Admin: Team ohne Rückfrage auflösen. */
     public synchronized String adminDisband(Team t) {
         if (teams.remove(key(t)) == null) return "Team nicht gefunden.";
+        // Kasse und Lager gehen an den Leiter, wie beim Auflösen durch den Spieler (waren sonst weg)
+        payOut(t, t.leader);
         for (UUID m : t.members) memberOf.remove(t.mode + "|" + m);
         save();
         return null;

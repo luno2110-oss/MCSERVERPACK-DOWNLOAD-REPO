@@ -347,7 +347,7 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
 
     /** Befehle, mit denen Stumme trotzdem schreiben könnten. */
     private static final Set<String> CHAT_COMMANDS = Set.of("msg", "tell", "w", "whisper", "r", "reply", "me", "say",
-            "minecraft:msg", "minecraft:tell", "minecraft:w", "minecraft:me", "minecraft:say", "teammsg", "tm", "minecraft:teammsg");
+            "minecraft:msg", "minecraft:tell", "minecraft:w", "minecraft:me", "minecraft:say", "teammsg", "tm", "minecraft:teammsg", "tc");
 
     private int muteMinutes() {
         return Math.max(1, plugin.getConfig().getInt("adminmodus.mute-minuten", 30));
@@ -459,7 +459,9 @@ public final class AdminMode implements Listener, CommandExecutor, TabCompleter 
     public void onChatCommand(org.bukkit.event.player.PlayerCommandPreprocessEvent e) {
         if (!isMuted(e.getPlayer().getUniqueId())) return;
         String cmd = e.getMessage().length() > 1 ? e.getMessage().substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT) : "";
-        if (!CHAT_COMMANDS.contains(cmd)) return;
+        // "kubycore:msg" wie "msg" behandeln (der Namensraum umging die Sperre)
+        int ns = cmd.indexOf(':');
+        if (!CHAT_COMMANDS.contains(cmd) && !(ns >= 0 && CHAT_COMMANDS.contains(cmd.substring(ns + 1)))) return;
         e.setCancelled(true);
         Msg.send(e.getPlayer(), "<#F2B829>Du bist stummgeschaltet. <gray>Noch " + minutesLeft(e.getPlayer().getUniqueId()) + " Min.");
     }

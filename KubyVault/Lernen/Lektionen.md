@@ -287,3 +287,24 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   WebGL2-Seite (Kopf `#version 300 es`, Minecraft-Importe durch Platzhalter ersetzt) übersetzt ihn und zeigt die Lage der Bilder.
 - 24.12.2026 – **Undurchsichtige Bildstücke nicht über Text legen, der weiter oben beginnt:** spätere Zeilen liegen immer darüber.
   Das Stück erst unter dem Text anfangen lassen (`Canvas.covered()` meldet es).
+
+## 24.12.2026: Bug- und Performance-Prüfung
+
+- **Erst `git fetch`, dann prüfen:** der lokale `main` kann weit hinter `origin/main` liegen (andere Sitzungen pushen).
+  Funde aus altem Stand vor dem Beheben am aktuellen Code gegenprüfen (ein gemeldeter Totenkisten-Dupe war schon behoben).
+- **Pack-Dateinamen nur klein** (`[a-z0-9/._-]`): ein einziger Großbuchstabe in einem Schrift-Eintrag lässt den Client
+  die ganze Schrift verwerfen (`k/h0` bis `k/h8` fehlten wegen `tinyCup.png`). `check_fonts.py` prüft das jetzt.
+- **Block-Atlas: Breite und Höhe durch 16 teilbar.** Eine einzige Textur mit ungerader Größe (49 x 16, 254 x 127) setzt
+  die Mipmap-Stufe des ganzen Atlas auf 0, die Welt flimmert dann bei allen. Reine Schrift-Bilder gehören nicht in
+  Ordner, die `atlases/blocks.json` einsammelt.
+- **Schriften kosten Ladezeit je Eintrag:** der Client dekodiert das Bild für jeden Bitmap-Eintrag einzeln, also je
+  Verschiebung neu (54 Verschiebungen x 158 Bilder = 848 Megapixel). Deshalb `tools/pack_zip.py` (streichen, was nie
+  gezeichnet wird; Tabelle aus dem SELFTEST mit `tools/font_usage.py`). Optik bleibt gleich: gleiche Position, nur
+  eine frühere Zeile.
+- **`onDisable` bricht beim ersten Fehler ab:** jeder Schritt läuft jetzt in `off(...)`. Im Abschalten nie
+  `runTask` aufrufen (wirft `IllegalPluginAccessException`), vorher `plugin.isEnabled()` prüfen.
+- **Fenster mit echten Items** (Verkaufen, Markt-Angebot, Handel, Totenkiste): beim Server-Stopp kommt kein
+  Schließen-Ereignis, die Items müssen in `onDisable` vor `saveData()` zurück (`returnOpenItems`).
+- **Datei nicht bei jeder Änderung schreiben:** `LazySave` (vormerken, alle 2 s und bei jedem Speichern schreiben).
+  Neue Dienste mit großer YAML-Datei gleich so bauen.
+- **`GameRule.getByName("doMobSpawning")` liefert seit 1.21.11 null:** die Konstanten nehmen (`GameRule.DO_MOB_SPAWNING`).

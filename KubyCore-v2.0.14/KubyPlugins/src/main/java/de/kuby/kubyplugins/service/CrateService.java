@@ -846,9 +846,15 @@ public final class CrateService implements Listener {
             case "item" -> {
                 Material m = Material.matchMaterial(material(r));
                 if (m != null) {
-                    ItemStack it = new ItemStack(m, (int) Math.min(r.amount(), m.getMaxStackSize()));
-                    enchant(it, r);
-                    plugin.abholbox().give(p, it);
+                    // volle Menge in Stapeln: "2 Totems" gab sonst nur eins (Stapelgröße 1)
+                    long left = Math.min(r.amount(), 64L * 54);
+                    while (left > 0) {
+                        int n = (int) Math.min(left, m.getMaxStackSize());
+                        ItemStack it = new ItemStack(m, n);
+                        enchant(it, r);
+                        plugin.abholbox().give(p, it);
+                        left -= n;
+                    }
                 }
             }
             case "cmd" -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), r.value().replace("%player%", p.getName()));
