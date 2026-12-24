@@ -49,6 +49,13 @@ public final class JewelShopScreen extends JewelShop {
         super.open(p, page);
     }
 
+    /** Ohne Grafik-Pack: Truhen-Shop für den Beschenkten. */
+    @Override
+    public void openGift(Player p, Player target) {
+        if (plugin.uiPack().active(p)) super.openGift(p, target);
+        else new JewelStoreMenu(plugin, ModeService.SMP, 0, target).open(p);
+    }
+
     // =================================================================================================================
     // Artikel
     // =================================================================================================================
