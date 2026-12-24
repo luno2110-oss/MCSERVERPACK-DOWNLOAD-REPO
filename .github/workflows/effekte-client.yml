@@ -29,7 +29,7 @@ jobs:
       - name: Xvfb, Mesa und Werkzeuge
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick xdotool ffmpeg \
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick xdotool ffmpeg pulseaudio \
             libxrandr2 libxinerama1 libxcursor1 libxi6 libxxf86vm1 libxtst6 > /dev/null
           pip install -q pillow pyyaml
 
@@ -113,10 +113,16 @@ jobs:
           for i in $(seq 1 300); do grep -q "Done (" server.log && break; kill -0 $PID 2>/dev/null || break; sleep 1; done
           Xvfb :99 -screen 0 1600x900x24 -nolisten tcp > xvfb.log 2>&1 &
           export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+          pulseaudio --start --exit-idle-time=-1 2>/dev/null || pulseaudio -D --exit-idle-time=-1 || true
+          pactl load-module module-null-sink sink_name=rec sink_properties=device.description=rec > /dev/null 2>&1 || true
+          pactl set-default-sink rec 2>/dev/null || true
           sleep 2
           ../client/launch.sh > client.log 2>&1 &
           CPID=$!
           shot() { import -window root "shots/$1.png"; echo "Bild $1"; }
+          # mit Ton (Töne zum Rangaufstieg): der Client spielt in eine virtuelle Soundkarte
+          tonclip() { ffmpeg -loglevel error -y -f x11grab -framerate 30 -video_size 1600x900 -i :99 -f pulse -i rec.monitor \
+            -t "$2" -c:v libx264 -preset ultrafast -crf 20 -pix_fmt yuv420p -c:a aac -b:a 128k "shots/$1.mp4" > /dev/null 2>&1 & }
           clip() { ffmpeg -loglevel error -y -f x11grab -framerate 30 -video_size 1600x900 -i :99 -t "$2" -c:v libx264 \
             -preset ultrafast -crf 20 -pix_fmt yuv420p "shots/$1.mp4" > /dev/null 2>&1 & }
           for i in $(seq 1 360); do grep -q "Kamera joined the game\|Kamera\[.*logged in" server.log && break; kill -0 $CPID 2>/dev/null || break; sleep 1; done
@@ -163,13 +169,13 @@ jobs:
           rise bronze_silber 60 134
           # in echter Geschwindigkeit, zweimal je Übergang (Video mit 30 Bildern je Sekunde)
           for run in 1 2; do
-            clip "video_aufstieg_platin_diamant_$run" 9
+            tonclip "video_aufstieg_platin_diamant_$run" 9
             sleep 1.5
             echo "kubytest rang Kamera 965 1580" >&3
             sleep 9
             xdotool key Escape 2>/dev/null || true; sleep 2
           done
-          clip video_aufstieg_diamant_champion 9
+          tonclip video_aufstieg_diamant_champion 9
           sleep 1.5
           echo "kubytest rang Kamera 1580 1834" >&3
           sleep 9
@@ -192,6 +198,10 @@ jobs:
           for i in $(seq 1 90); do kill -0 $PID 2>/dev/null || break; sleep 1; done
           kill $PID 2>/dev/null || true
           grep -E "\[Rang-Test\]" server.log | tail -20 || true
+          sleep 2
+          for f in shots/video_aufstieg_*.mp4; do
+            ffmpeg -hide_banner -i "$f" -af volumedetect -f null - 2>&1 | grep -E "mean_volume|max_volume" | sed "s#^#Ton $f: #" || true
+          done
           grep -iE "rendertype_text|shader.*(error|fail|compile)|Couldn't compile|Failed to (load|reload)|Missing textures|Unable to bake" client.log | head -30 || echo "Client: keine Shader- oder Pack-Fehler"
           grep -E "Could not load|Error occurred while|Exception.*de\.kuby|at de\.kuby|Rank animation stopped" server.log | head -20 || echo "Server: keine Fehler"
 

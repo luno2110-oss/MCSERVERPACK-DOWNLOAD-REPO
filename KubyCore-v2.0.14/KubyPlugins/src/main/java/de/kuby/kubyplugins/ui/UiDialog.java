@@ -112,14 +112,16 @@ public final class UiDialog {
     }
 
     private record Intro(int[] ticks, int end, java.util.function.IntFunction<Canvas> frame,
-                         Runnable seen, java.util.function.BooleanSupplier valid) {}
+                         Runnable seen, java.util.function.BooleanSupplier valid, java.util.function.IntConsumer cue) {}
 
     /** One shot. The final dialog owns the regular click session and navigation. */
     public static void showRank(Player p, Canvas finalView, int[] ticks, int end,
-            java.util.function.IntFunction<Canvas> render, Runnable seen, java.util.function.BooleanSupplier valid) {
+            java.util.function.IntFunction<Canvas> render, Runnable seen, java.util.function.BooleanSupplier valid,
+            java.util.function.IntConsumer cue) {
         if (bedrockShow(p, finalView, null)) return;
         Dialog d = dialog(p, finalView, 288);
-        open(p, d, new Intro(ticks.clone(), end, render, seen, valid));
+        // cue: Töne je Schritt (Tick), -1 = der Aufstieg wird ohne Animation gezeigt
+        open(p, d, new Intro(ticks.clone(), end, render, seen, valid, cue == null ? t -> { } : cue));
     }
 
     private static void playRank(Player p, Dialog fin, Intro intro) {
@@ -131,6 +133,7 @@ public final class UiDialog {
                 || !org.bukkit.Bukkit.getMinecraftVersion().equals("1.21.11") || !p.hasResourcePack()
                 || p.getProtocolVersion() != org.bukkit.Bukkit.getUnsafe().getProtocolVersion()) {
             p.showDialog(fin);
+            intro.cue().accept(-1);
             if (intro.valid().getAsBoolean()) intro.seen().run();
             return;
         }
@@ -159,6 +162,7 @@ public final class UiDialog {
                     Component body = pad(c.build(null), lines, c.width());
                     Dialog d = Dialog.create(b -> b.empty().base(base(c, body)).type(DialogType.serverLinks(back, 1, 100)));
                     p.showDialog(d);
+                    intro.cue().accept(t);
                     if (factor > 1) plugin.getLogger().info("[Rang-Test] Tick " + t);   // Takt für die Bilder im Test-Client
                     int next = index < intro.ticks().length ? intro.ticks()[index] : intro.end();
                     plugin.getServer().getScheduler().runTaskLater(plugin, this, (long) Math.max(1, next - t) * factor);

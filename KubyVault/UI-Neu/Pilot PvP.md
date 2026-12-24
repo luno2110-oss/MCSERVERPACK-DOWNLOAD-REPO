@@ -44,6 +44,10 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
   alte Konten starten mit dem aktuellen Stand). `UiDialog.showRank` zeigt 32 Zwischenbilder in 110 Ticks
   (`PvpPanel.RISE_TICKS`), ab Tick 40 mit den Bildern `block/fx/rise/<Rang>_<Tick>` (256 × 256 bei 52, 30; Blau 240 bis 244,
   Grün = Tick). Bei ausgeschalteter Menü-Animation, ohne Pack oder mit anderer Version kommt gleich die normale Ansicht.
+- Töne (Luca 24.12.: „passende Soundeffekte, wenn man den Rankup bekommt“): `SmpScreens.rankSound` spielt je Schritt
+  `Sfx.Kind.RANK_*` (Zähler immer höher, Leiste voll bei Tick 40, Rückstoß 43, Funken 46, Lichtströme 49 bis 59, Blitz 61,
+  Fanfare beim neuen Wappen 65, Rest zählt leise hoch). Ohne Animation kommt nur die Fanfare. Die Einstellung „Sounds“ gilt.
+  `UiDialog.showRank` hat dafür den Auslöser `cue` (Tick, -1 = ohne Animation).
 - Schalter: `-Dkuby.ui.noParticles=true` (keine Partikel), `-Dkuby.ui.rankSweep=true` (früherer Wappenglanz dazu).
 - Test: `/kubytest rang <Spieler> <von> <nach> [x<Faktor>]` setzt Trophäen und öffnet „Mein Rang“; mit Faktor steht jeder
   Schritt länger und der Server schreibt `[Rang-Test] Tick <n>`. CI „Effekte im Client“ (`effekte-client.yml`, läuft bei Push

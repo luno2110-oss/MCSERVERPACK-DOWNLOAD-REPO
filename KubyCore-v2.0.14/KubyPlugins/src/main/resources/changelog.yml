@@ -22,6 +22,7 @@ versionen:
         punkte:
           - "Rangaufstieg: Leiste lädt auf, Wappen wechselt"
           - "Läuft einmal, wenn du „Mein Rang“ öffnest"
+          - "Mit Tönen: Aufladen, Blitz und Fanfare"
           - "Lichtpartikel an Wappen, Laternen und Pokalen"
           - "Ohne Menü-Animation entfällt der Aufstieg"
   - id: "2026-12-23d"

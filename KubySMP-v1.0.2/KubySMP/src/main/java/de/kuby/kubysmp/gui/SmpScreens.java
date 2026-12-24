@@ -125,7 +125,27 @@ public final class SmpScreens {
         }
         UiDialog.showRank(p, rankView, PvpPanel.RISE_TICKS, 110,
                 tick -> I18n.as(p, () -> PvpPanel.rankFrame(v, start, previous, target, tick)),
-                acknowledge, () -> s.trophies == finish && plugin.stats().get(p.getUniqueId()) == s);
+                acknowledge, () -> s.trophies == finish && plugin.stats().get(p.getUniqueId()) == s, tick -> rankSound(p, tick));
+    }
+
+    /**
+     * Töne zum Rangaufstieg, je Schritt passend zur Phase: Zähler lädt auf (immer höher), Leiste voll, Rückstoß, Funken,
+     * Lichtströme steigen zum Wappen, Blitz, neues Wappen, Rest zählt hoch. -1 = Aufstieg ohne Animation gezeigt.
+     * Sfx beachtet die Einstellung „Sounds“ des Spielers.
+     */
+    private void rankSound(Player p, int tick) {
+        switch (tick) {
+            case -1, 65 -> Sfx.play(plugin, p, Sfx.Kind.RANK_UP);
+            case 0, 6, 11, 16, 20, 24, 28, 31, 34, 37 -> Sfx.play(plugin, p, Sfx.Kind.RANK_CHARGE, 0.7f + tick / 37f * 1.1f);
+            case 40 -> Sfx.play(plugin, p, Sfx.Kind.RANK_READY);
+            case 43 -> Sfx.play(plugin, p, Sfx.Kind.RANK_RECOIL);
+            case 46 -> Sfx.play(plugin, p, Sfx.Kind.RANK_SPARKS);
+            case 49 -> Sfx.play(plugin, p, Sfx.Kind.RANK_STREAM);
+            case 52, 55, 57, 59 -> Sfx.play(plugin, p, Sfx.Kind.RANK_CHIME, 1.0f + (tick - 52) / 7f * 0.8f);
+            case 61 -> Sfx.play(plugin, p, Sfx.Kind.RANK_FLASH);
+            case 74, 80, 89 -> Sfx.play(plugin, p, Sfx.Kind.RANK_CHARGE, 1.2f + (tick - 74) / 15f * 0.4f);
+            default -> { }
+        }
     }
 
     // =================================================================================================================
