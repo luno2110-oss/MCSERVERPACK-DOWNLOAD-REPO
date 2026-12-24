@@ -1,6 +1,12 @@
-# Kuby · Effektarchiv V1
+# Kuby · Effektarchiv V2
 
-Öffne **Kuby-Effektarchiv.html** im Browser. Die Vorschau läuft lokal und enthält Beispieldaten. Der Film **Kuby-Rangaufstieg.mp4** zeigt Platin → Diamant und Diamant → Champion in 1080 × 864.
+Öffne die separat bereitgestellte **Kuby-Effektarchiv-V2.html** im Browser. Die Vorschau läuft lokal und enthält Beispieldaten. Der Film **Kuby-Rangaufstieg-60fps.mp4** zeigt Platin → Diamant und Diamant → Champion in 1080 × 864.
+
+## Neu in V2
+
+Alle sechs Ligen sind frei von flachen Lichtovalen. Der Ordner **Nur-Ovale** enthält dieselben 33 Basisbilder mit ihren relativen Zielpfaden. Für eine reine Grafikkorrektur dessen Inhalte im Testzweig übernehmen und das Menüpack neu aufbauen. Bei der vollständigen Installation dieselben Dateien nur einmal kopieren. Details in Einbau.md.
+
+Platin bekommt bewegte türkise Lichtflügel, Diamant fallende Kristalle und Champion violette und goldene Blitze. Die 60-fps-Vorschau und das Java-Testfenster haben getrennte Zeitsteuerungen.
 
 ## Rangaufstieg ausprobieren
 
@@ -12,7 +18,7 @@ Wähle eine der fünf Stufen aus. Mit „Im Menü testen“ landest du mit genü
 
 | Effekt | Wo er läuft | Baustein |
 | --- | --- | --- |
-| Rangaufstieg | Mein Rang | Aufstieg, Takt und 105 Einzelbilder |
+| Rangaufstieg | Mein Rang | Aufstieg, Takt und 295 Einzelbilder |
 | Rangpartikel | Große Wappen aller sechs Ligen | Particles.java · h0 bis h5 |
 | Auswahl | Detailwappen und aktive Belohnungskarte | Particles.java · s0 bis s5 und c0 bis c5 |
 | Wappenglanz | Optional über Metall und Edelsteinen | RankFX.java |
@@ -21,6 +27,6 @@ Wähle eine der fünf Stufen aus. Mit „Im Menü testen“ landest du mit genü
 | Energiespitze | Fortschrittsbalken | PROGRESS |
 | Pokalfunkeln | Gold, Silber und Bronze | STAR_A, STAR_B, STAR_C |
 
-**Partikel** enthält die bisherigen Quellen, Grundmotive und 206 Sprite-Animationen mit Metadaten. **Aufstieg** ergänzt das zeitgesteuerte Ereignis mit den fünf Zielfarben. Die Quellen der Browserdemo liegen unter **Aufstieg/src**. **Einbau.md** erklärt die beiden alternativen Patch-Dateien und die Tests.
+**Partikel** enthält die bisherigen Quellen, Grundmotive und 206 Sprite-Animationen mit Metadaten. **Aufstieg** ergänzt das zeitgesteuerte Ereignis mit den fünf Zielfarben. Unter **Aufstieg/src** finden sich die wesentlichen Zeichenroutinen der Demo. **Einbau.md** erklärt die drei alternativen Patch-Dateien und die Tests.
 
 Zum Wiederverwenden in anderen Menüs kann die Integration beispielsweise `canvas.sparkAt(Canvas.Spark.LANTERN_A, x, y)` oder `canvas.sparkAt(Canvas.Spark.STAR_A, x, y)` einmal beim Aufbau aufrufen. Der Ursprung liegt in der Mitte der gewünschten Lichtquelle. Das Abspielen der wiederkehrenden Animationen übernimmt der Client.

@@ -13,6 +13,18 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-24f"
+    datum: "24.12.2026"
+    titel: "Rangaufstieg flüssiger"
+    abschnitte:
+      - name: "Trophäen"
+        farbe: gold
+        punkte:
+          - "Der Rangaufstieg läuft jetzt flüssiger"
+          - "Platin mit bewegten Lichtflügeln"
+          - "Diamant mit fallenden Kristallen"
+          - "Champion mit violetten und goldenen Blitzen"
+          - "Wappen ohne helle Flecken im Hintergrund"
   - id: "2026-12-24e"
     datum: "24.12.2026"
     titel: "Rangaufstieg mit Effekten"

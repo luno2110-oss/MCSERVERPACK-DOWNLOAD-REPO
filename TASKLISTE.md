@@ -484,6 +484,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Einzahlen, Abheben, Mitgliedern, Einladen, Umbenennen, Austreten, Auflösen und Verlauf; 2 Konten je Spieler, 5 Leute je
   Konto (`smp-bank` in config.yml), Bankier mit `/kp smpbank bankier`. Seit 24.12. in `main` (Luca), Test im Spiel offen
 - [x] **/rank statt /trophaeen** (23.12., Luca): öffnet „Mein Rang“; alte config.yml werden beim Start angepasst
+- [~] **Effektarchiv V2: Rangaufstieg flüssiger, Wappen ohne Licht-Ovale** (24.12., Luca, Archiv „Kuby-Effektarchiv-V2“ von
+  Astra; Zweig `ui2-effekte-v2`, noch nicht in `main`): `Update-V1.patch` passte ohne Abweichung. 110 statt 32
+  Zwischenbilder (jeder Tick), 295 statt 105 Bilder im Pack, 33 Basisbilder ohne Ovale, neue Partikel für Platin, Diamant
+  und Champion. Töne je Phase unverändert (der SELFTEST prüft, dass jeder Ton im Takt liegt). Offen: Test im Spiel und
+  „passt“ von Luca; besonders Ruckeln und Netzlast, weil jetzt 20 Fenster je Sekunde geschickt werden
 - [~] **Effektarchiv V1: Rangaufstieg und Lichtpartikel** (24.12., Luca, Archiv „Kuby-Effektarchiv-V1“ von Astra; seit
   24.12. in `main`): `Gesamt.patch` passte ohne Abweichung. Lichtpartikel an Wappen, Laternen,
   Eisfunken, Leisten-Spitze und Pokalen (`Canvas.sceneMotion`, `sparkAt`), Rangaufstieg in „Mein Rang“ (32 Zwischenbilder

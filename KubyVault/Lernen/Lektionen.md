@@ -4,6 +4,8 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 24.12.2026 – **Töne an festen Ticks prüfen, wenn sich der Takt einer Animation ändert:** Ein Ton spielt nur, wenn sein Tick
+  im Takt vorkommt. Beim Rangaufstieg prüft das jetzt der SELFTEST („SMP Rangaufstieg Töne“).
 - 24.12.2026 – **Ein Test, der mal grün und mal rot ist, wird untersucht, nicht nur wiederholt.** Dahinter steckte ein echter
   Fehler: Menü mit ESC geschlossen, dann ein Truhen-Menü per Befehl geöffnet, und ESC führte dort nicht mehr zurück
   (`UiDialog.containerOpened`). Der Test löst den Fall jetzt gezielt aus.

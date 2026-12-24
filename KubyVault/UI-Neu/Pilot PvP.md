@@ -53,5 +53,11 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
   Schritt länger und der Server schreibt `[Rang-Test] Tick <n>`. Braucht `kubytest.erlaubt: true`. Bilder aus der CI gibt es
   dazu nicht: Luca am 24.12. „lass die Bilder weg“, er sieht es sich selbst an (der Ablauf „Effekte im Client“ ist wieder
   entfernt). Im Spiel ungeprüft: Sichtbarkeit der Energiepartikel, Rückstoß der Leiste, Flüssigkeit, Töne.
+- **V2 (24.12.2026, Zweig `ui2-effekte-v2`, noch nicht in `main`):** `Update-V1.patch` passte. `RISE_TICKS` hat jetzt jeden
+  Tick von 0 bis 109, `frames/` 59 Bilder je Zielrang (Tick 40 bis 98). 33 Basisbilder ohne Licht-Ovale (`teile/`, `pack/`);
+  keine Ellipse unter die Wappen zeichnen. 55 Partikel-Bilder mit neuem Inhalt (Platin Lichtflügel, Diamant Kristalle,
+  Champion Blitze). Die Töne hängen an festen Ticks (`SmpScreens.SOUND_TICKS`), alle liegen im neuen Takt.
+  Kosten: die Aufstiegsbilder belegen im Bild-Atlas des Clients 19 statt 7 Millionen Punkte (rund 50 MB mehr Grafikspeicher),
+  dazu 20 Fenster je Sekunde. Ruckelt es, den Takt in `RISE_TICKS` ausdünnen, die Bilder dürfen bleiben.
 - Pack lokal bauen ohne volles Werkzeug: nur `tools/build_fx.py` und `tools/build_ui2_menu.py` laufen lassen, danach Dateien
   mit gleichen Bildpunkten zurücksetzen (anderes Pillow packt PNGs anders).

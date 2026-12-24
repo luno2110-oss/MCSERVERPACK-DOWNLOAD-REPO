@@ -344,8 +344,16 @@ public final class SmpScreens {
         UiDialog.show(p, bounties(list, new Canvas.Paging(page, pg -> pl -> bounties(pl, pg))), 300);
     }
 
+    /** Schritte, bei denen {@link #rankSound} etwas spielt. Fehlt einer im Takt des Aufstiegs, bliebe er stumm. */
+    private static final int[] SOUND_TICKS = {0, 6, 11, 16, 20, 24, 28, 31, 34, 37, 40, 43, 46, 49, 52, 55, 57, 59, 61, 65, 74, 80, 89};
+
     /** Selbsttest: alle SMP-Seiten mit Grenzwerten und leer. */
     public static void samples(java.util.function.BiConsumer<String, java.util.function.Supplier<Canvas>> reg) {
+        reg.accept("SMP Rangaufstieg Töne", () -> {
+            for (int tick : SOUND_TICKS)
+                if (java.util.Arrays.binarySearch(PvpPanel.RISE_TICKS, tick) < 0) throw new IllegalStateException("Ton bei Tick " + tick + " fehlt im Takt");
+            return bounties(List.of());
+        });
         Consumer<Player> no = p -> { };
         IntFunction<Consumer<Player>> any = i -> no;
         List<TrophyBoard.Line> best = new ArrayList<>();
@@ -368,7 +376,7 @@ public final class SmpScreens {
                 int from = ls[own - 1].min() + (ls[own].min() - ls[own - 1].min()) / 2, now = ls[own].min() + 34;
                 Trophies end = new Trophies(999_999_999_999L, 99_999_999L, now, .1, Integer.MAX_VALUE, Integer.MAX_VALUE, rungs, PvpPanel.RANK, own,
                         new TrophyBoard.View(best, own), any, any);
-                for (int tick : new int[]{0, 20, 46, 55, 63, 80, 103})
+                for (int tick : new int[]{0, 20, 41, 46, 55, 63, 65, 80, 98, 109})
                     reg.accept("SMP Rangaufstieg " + ls[own].label() + " Tick " + tick, () -> PvpPanel.rankFrame(end, from, own - 1, own, tick));
             }
             if (own == 0) reg.accept("SMP Rangliste leer", () -> PvpPanel.trophies(new Trophies(0, 0, 0, 0, 0, 0, rungs, PvpPanel.BOARD, 0,

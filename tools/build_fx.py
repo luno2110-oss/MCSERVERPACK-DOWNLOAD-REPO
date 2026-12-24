@@ -293,7 +293,7 @@ def build(out):
             name = str(i) + suffix
             shutil.copyfile(os.path.join(motes, name), os.path.join(out, rel, name))
     rise = os.path.join(HERE, "assets", "ui2", "pvp", "aufstieg", "frames")
-    rise_files = [str(n) + "_" + str(t) + ".png" for n in range(1, 6) for t in [40,43,46,49,52,55,57,59,61,63,65,67,69,71,74,77,80,84,89,94,98]]
+    rise_files = [str(n) + "_" + str(t) + ".png" for n in range(1, 6) for t in [40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98]]
     rise_out = os.path.join(out, "assets/kuby/textures/block/fx/rise")
     os.makedirs(rise_out, exist_ok=True)
     for name in rise_files:

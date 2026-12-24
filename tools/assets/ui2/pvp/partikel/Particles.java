@@ -79,10 +79,57 @@ public class Particles {
             }
             dot(ix,iy,size<1.6?mix(tint,0xffffff,.45):white,min(1,b*1.25));
         }
-        void aura(int tier,int mode,int f) {
+        void aura(int tier,int mode,double f) {
             double t=f/(double)frames;
             double scale=W/128.;
             int base=accent[tier], bright=core[tier];
+            if(tier>=3){
+              double size=W/128.;
+              for(int side:new int[]{-1,1}){
+                if(tier==3){
+                  // Double helix of emerald filaments, moving out along each wing.
+                  for(int ribbon=0;ribbon<2;ribbon++)for(int j=0;j<52;j++){
+                    double a=phase(t*2+.48*ribbon-j*.006+.08*side);
+                    double k=gate(a)*pow(1-j/52.,1.4);
+                    double x=W*(.5+side*(.205+.196*sin(PI*a)+.038*wave(a*2+ribbon*.5)));
+                    double y=H*(.925-.82*a);
+                    dot((int)x,(int)y,ribbon==0?0x3dfbd9:0x98faff,k);
+                    if(j%5==0)halo(x,y,4.6*size,0x04f7cf,k*.67);
+                    if(j==0)spark(x,y,0x01fdce,0xcfffff,k,4*size,1);
+                  }
+                } else if(tier==4){
+                  for(int j=0;j<5;j++){
+                    double q=phase(t+j*.2+side*.055), a=gate(q);
+                    double x=W*(.5+side*(.343+.064*wave(q+j*.2)));
+                    double y=H*(.06+.87*q);
+                    double r=(2.7+1.5*wave(q*2+j*.2))*size;
+                    halo(x,y,9*size,0x0866ff,.5*a);
+                    for(int dy=-(int)(1.55*r);dy<=1.55*r;dy++)for(int dx=-(int)r;dx<=r;dx++){
+                       double d=abs(dx)+abs(dy)*.64;
+                       if(d<r)dot((int)x+dx,(int)y+dy,d>r-1?0x91ffff:dx*side<0?0x36baff:0x3845fd,a);
+                    }
+                    spark(x,y-r*.8,0x229fff,0xfaffff,a*soft((q-.44)/.11),4*size,1);
+                  }
+                } else {
+                  // Violet sparks and two successive gold lightning forks.
+                  for(int k=0;k<3;k++){
+                    double q=phase(t*2+k*.29+.065*side);
+                    double a=gate(q)*soft((q-.25)/.24);
+                    if(a<.03)continue;
+                    for(int j=0;j<70;j++){
+                      double v=j/70., bend=.03*wave(v*3+t*2+k*.2)+.016*wave(v*8+k*.24);
+                      double x=W*(.5+side*(.16+.221*sin(PI*v)+k*.018+bend)),y=H*(.9-v*.79);
+                      int c=k==0?0xffbc28:0xcd32ff;
+                      double b=a*soft((v-1.42*q)/.31);
+                      if(j%3==0)halo(x,y,7*size,c,b*.65);
+                      dot((int)x,(int)y,c,b);dot((int)x+side,(int)y,k==0?0xffeda5:0xffddff,b*.96);
+                      if(j%18==0)spark(x,y,c,0xffdfff,b,4*size,1);
+                    }
+                  }
+                }
+              }
+            }
+
             int count=mode==0?44+tier*2:mode==1?23:15;
             Random rnd=new Random(4097+71*tier+mode*91);
             for(int side:new int[]{-1,1}){
@@ -137,7 +184,7 @@ public class Particles {
             }
         }
 
-        void ambient(int variant,int f) {
+        void ambient(int variant,double f) {
             double t=f/(double)frames;
             boolean lamp=variant<4, icy=variant==2||variant==3, bar=variant==4;
             int edge=bar?0x15cfff:icy?0x048fff:variant==7?0xe07125:0xff7d10;
@@ -216,6 +263,14 @@ public class Particles {
                 least=min(count,least);
             }
             if(least==0)throw new AssertionError("no light "+id);
+            if(sheets!=null){
+                preview=new BufferedImage(W,H*frames*3,2);
+                for(int f=0;f<frames*3;f++){
+                   Arrays.fill(px,0);
+                   if(variant<0)aura(tier,mode,f/3.);else ambient(variant,f/3.);
+                   preview.setRGB(0,H*f,W,H,px,0,W);
+                }
+            }
             if(sheets!=null)ImageIO.write(preview,"png",sheets.resolve(id+".png").toFile());
             System.out.printf("%s %d frames. Min lit %d%n",id,frames,least);
         }
@@ -225,6 +280,10 @@ public class Particles {
         if(args.length>0)sheets=Files.createDirectories(Path.of(args[0]));
         for(int t=0;t<6;t++){
             Hero.crest(t);
+            var neighbour=Hero.blank(234,177);
+            var gg=neighbour.createGraphics();
+            gg.drawImage(Hero.cast(Hero.fit(Hero.read("art/wappen"+t),138,138,1),6,4,4,198),42,13,null);gg.dispose();
+            ImageIO.write(neighbour,"png",Path.of("basis","nachbar"+t+".png").toFile());
             var art=Hero.read("art/wappen"+t);
             var big=new Field("h"+t,32,28,4,3,64);
             big.protect(Hero.scale(art,223,223),81,15);
