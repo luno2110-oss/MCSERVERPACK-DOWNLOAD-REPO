@@ -502,7 +502,14 @@ public final class UiDialog {
 
     /** Ein Truhen-Menü geht auf; reopen öffnet es wieder (null = im Verlauf überspringen). */
     static void containerOpened(Player p, String key, java.util.function.Consumer<Player> reopen) {
-        push(p, new Hist(key, null, 0, reopen), fromMenu(p) && !CLOSED.contains(p.getUniqueId()));
+        // Vorher ein Menü ganz geschlossen: neuer Verlauf. Steht oben aber schon eine Truhe, begann der neue Verlauf mit
+        // ihr, ein Klick darin gehört dazu (sonst führte ESC nach „Menü zu, dann Truhe per Befehl“ nie zurück)
+        java.util.Deque<Hist> d = HISTORY.get(p.getUniqueId());
+        boolean chest = false;
+        if (d != null) synchronized (d) {
+            chest = !d.isEmpty() && d.peekFirst().canvas() == null;
+        }
+        push(p, new Hist(key, null, 0, reopen), fromMenu(p) && (chest || !CLOSED.contains(p.getUniqueId())));
     }
 
     /** Nimmt die Seite mit diesem Titel oben aus dem Verlauf, dazu alles, was sich nicht wieder öffnen lässt. */

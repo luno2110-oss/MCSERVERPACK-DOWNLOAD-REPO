@@ -4,6 +4,9 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 24.12.2026 – **Ein Test, der mal grün und mal rot ist, wird untersucht, nicht nur wiederholt.** Dahinter steckte ein echter
+  Fehler: Menü mit ESC geschlossen, dann ein Truhen-Menü per Befehl geöffnet, und ESC führte dort nicht mehr zurück
+  (`UiDialog.containerOpened`). Der Test löst den Fall jetzt gezielt aus.
 - 24.12.2026 – **Text-Anzeigen (TextDisplay) sind nur von vorn zu sehen.** Alles, um das Spieler herumgehen können, braucht
   eine zweite, um 180 Grad gedrehte Anzeige am selben Ort. Jedem nur die Seite zeigen, vor der er steht (`BoardService.back`).
 - 24.12.2026 – **Anordnungen zum Einstellen: den Wert speichern, der nie etwas kaputt macht.** Bei Tafeln im Halbkreis ist

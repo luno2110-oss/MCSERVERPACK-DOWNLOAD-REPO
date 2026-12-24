@@ -159,6 +159,11 @@ async function menus() {
     const items = w.slots.slice(0, w.inventoryStart).map((i, n) => i ? n + ':' + i.name : null).filter(Boolean);
     return w.inventoryStart + ' Fächer, ' + items.length + ' Items, ' + items.slice(9, 14).join(' ');
   };
+  // vorher ein Menü mit ESC ganz schließen: danach muss ESC in der Truhe trotzdem zurückführen
+  await command('/menu');
+  esc(false);
+  await sleep(900);
+  check(!dialog, 'Truhen-Menü: Hauptmenü vorher mit ESC geschlossen');
   await command('/kadmin truhe');
   if (!bot.currentWindow) { check(false, 'Admin-Panel öffnet sich nicht'); return; }
   const top = winTitle();
@@ -173,9 +178,13 @@ async function menus() {
   await enter();
   const second = winTitle();
   check(second !== top && second !== '-', 'Admin-Panel „' + top + '“ → „' + second + '“');
+  const t0 = Date.now();
   close(false);
+  while (!bot.currentWindow && Date.now() - t0 < 4000) await sleep(50);
+  const ms = Date.now() - t0;
   await sleep(900);
-  check(winTitle() === top, 'Truhen-Menü: ESC führt zu „' + winTitle() + '“');
+  check(winTitle() === top, 'Truhen-Menü: ESC führt zu „' + winTitle() + '“ (nach ' + ms + ' ms)');
+  if (!bot.currentWindow) return;
   await enter();
   close(true);
   await sleep(1200);
