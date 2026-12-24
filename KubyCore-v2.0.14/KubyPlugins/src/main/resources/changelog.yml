@@ -24,6 +24,10 @@ versionen:
           - "Suche direkt im Shop mit eigener Seite"
           - "Rückfrage vor Wieder-Aufnehmen und Neuwurf"
           - "Deine Abholbox zeigt, wie viel darin liegt"
+      - name: "Behoben"
+        farbe: gruen
+        punkte:
+          - "Ranglisten-Tafeln fehlen nicht mehr manchmal"
   - id: "2026-12-24g"
     datum: "24.12.2026"
     titel: "Neuer Juwelenshop"

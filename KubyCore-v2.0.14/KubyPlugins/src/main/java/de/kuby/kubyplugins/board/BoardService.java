@@ -18,6 +18,7 @@ import de.kuby.kubyplugins.util.Msg;
 import de.kuby.kubyplugins.util.Sfx;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Color;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -95,6 +96,8 @@ public final class BoardService implements Listener {
         final TextDisplay[] hover = new TextDisplay[2];
         /** Rückseite: dieselbe Tafel andersherum, nur solange jemand dahinter steht. */
         Board back;
+        /** Wie oft hintereinander ein naher Spieler die Anzeigen nicht bekommen hat, und wie oft deshalb neu gebaut wurde. */
+        int blind, rebuilt;
         /** Seite, mit der ein Spieler hier anfängt, der gerade um die Tafel herumgegangen ist. */
         final Map<UUID, Integer> from = new HashMap<>();
 
@@ -365,6 +368,9 @@ public final class BoardService implements Listener {
                     View front = b.views.get(id), rear = b.back == null ? null : b.back.views.get(id);
                     double r = range + (front != null || rear != null ? 4 : 0);
                     if (p.getLocation().distanceSquared(new Location(w, b.x, b.y, b.z)) > r * r) continue;
+                    // Nach Teleport oder Betreten ist der Spieler oft eher da als der Chunk bei ihm. Anzeigen, die davor
+                    // gezeigt werden, kommen manchmal nie an: warten, bis der Chunk geschickt ist
+                    if (!p.isChunkSent(Chunk.getChunkKey((int) Math.floor(b.x) >> 4, (int) Math.floor(b.z) >> 4))) continue;
                     // Bedrock-Text dreht sich immer zum Spieler, da gibt es kein Hinten
                     boolean hind = !Bedrock.is(p) && behind(b, p.getEyeLocation(), rear != null);
                     (hind ? behind : ps).add(p);
@@ -421,7 +427,28 @@ public final class BoardService implements Listener {
             show(b, p, refresh);
             hover(b, p);
         }
-        if (ticks % 5 == 0) bar(b);
+        if (ticks % 5 != 0) return;
+        bar(b);
+        if (!blind(b, ps)) {
+            b.blind = b.rebuilt = 0;
+        } else if (++b.blind >= 3 && b.rebuilt < 3) {
+            plugin.getLogger().warning("Tafel „" + b.id + "“ kam bei einem Spieler nicht an und wird neu aufgebaut");
+            b.blind = 0;
+            b.rebuilt++;
+            Map<UUID, Integer> pages = new HashMap<>();
+            b.views.forEach((id, v) -> pages.put(id, v.page));
+            clear(b);
+            b.from.putAll(pages);
+        }
+    }
+
+    /** Steht ein Java-Spieler direkt davor, dem der Server die Tafel nicht geschickt hat? */
+    private boolean blind(Board b, List<Player> ps) {
+        for (Player p : ps) {
+            View v = b.views.get(p.getUniqueId());
+            if (v != null && !v.bedrock && p.getLocation().distanceSquared(base(b)) < 16 * 16 && !b.shared.get(0).isTrackedBy(p)) return true;
+        }
+        return false;
     }
 
     /** Titel, Seite und eigenen Platz passend zu Sprache, Pack und Seite zeigen. */
