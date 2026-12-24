@@ -13,7 +13,7 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
-  - id: "2026-12-24a"
+  - id: "2026-12-24d"
     datum: "24.12.2026"
     titel: "Neuer Modus: Hardcore SMP"
     abschnitte:
