@@ -23,8 +23,7 @@ versionen:
           - "Neuer Modus: /hardcore oder Modus-Wahl"
           - "Eigene Welt, eigenes Inventar und Konto"
           - "3 Leben je Woche, am Montag gibt es neue"
-          - "Tod: 1 Stunde Sperre, nur für Hardcore"
-          - "Letztes Leben weg: Sperre bis Montag"
+          - "Tod: 1 Stunde Sperre, letzter bis Montag"
           - "Totems wirken dort nicht"
       - name: "Belohnung"
         farbe: gold
