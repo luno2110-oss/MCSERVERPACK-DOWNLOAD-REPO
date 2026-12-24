@@ -192,13 +192,29 @@ public final class BattlepassService implements ModeData {
     // Season, Tag, Woche
     // =================================================================================================================
 
+    /** Tages- und Wochenschlüssel gelten je eine Sekunde: count() fragt sie bei jedem abgebauten Block. */
+    private static volatile String[] keys;
+    private static volatile long keysAt;
+
+    private static String[] keys() {
+        long now = System.currentTimeMillis();
+        String[] k = keys;
+        if (k == null || now / 1000 != keysAt) {
+            ZonedDateTime z = ZonedDateTime.now(ZONE);
+            k = new String[]{z.toLocalDate().toString(),
+                    z.get(IsoFields.WEEK_BASED_YEAR) + "-W" + z.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR)};
+            keys = k;
+            keysAt = now / 1000;
+        }
+        return k;
+    }
+
     public static String dayKey() {
-        return LocalDate.now(ZONE).toString();
+        return keys()[0];
     }
 
     public static String weekKey() {
-        ZonedDateTime now = ZonedDateTime.now(ZONE);
-        return now.get(IsoFields.WEEK_BASED_YEAR) + "-W" + now.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR);
+        return keys()[1];
     }
 
     /** Millisekunden bis zum nächsten Wechsel der Tages- bzw. Wochenaufgaben (Mitternacht, Montag). */

@@ -300,6 +300,7 @@ public final class ModeService {
         // Schließen, sonst landete ihr Inhalt nach dem Wechsel im neuen Modus; das Item am Mauszeiger kommt ins Inventar
         p.closeInventory();
         closeWatchers(p);
+        de.kuby.kubyplugins.ui.UiClicks.invalidate(p);   // Knöpfe eines Menüs aus dem alten Modus gelten nicht weiter
         // wartendes Markt-Angebot (Preis-Eingabe offen) zurück ins Inventar dieses Modus, sonst käme es im neuen an
         de.kuby.kubyplugins.gui.MarketListMenu.giveBack(plugin, id);
         plugin.enderchests().closeAdmin(id);   // Admin-Ansicht der Endertruhe vor dem Tausch speichern (sonst Doppel)

@@ -166,13 +166,19 @@ public final class TechnoBunker {
         return s == null || s.isBlank() ? null : s.trim();
     }
 
+    /** Zeilen von Tanzflächen, deren Welt beim Laden fehlte: unverändert wieder mitschreiben. */
+    private final List<String> unresolved = new ArrayList<>();
+
     private void load() {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(file);
         for (String line : y.getStringList("bunker")) {
             String[] p = line.split(";");
             if (p.length < 7) continue;
             World w = plugin.getServer().getWorld(p[1]);
-            if (w == null) continue;
+            if (w == null) {
+                unresolved.add(line);                       // Welt (noch) nicht geladen: Zeile behalten, save() löschte sie sonst
+                continue;
+            }
             try {
                 Floor f = new Floor(p[0], new Location(w, Double.parseDouble(p[2]), Double.parseDouble(p[3]), Double.parseDouble(p[4])),
                         Float.parseFloat(p[5]), Double.parseDouble(p[6]));
@@ -190,6 +196,7 @@ public final class TechnoBunker {
             out.add(String.format(Locale.ROOT, "%s;%s;%.2f;%.2f;%.2f;%.1f;%.1f;%s", f.id, f.center.getWorld().getName(), f.center.getX(),
                     f.center.getY(), f.center.getZ(), f.yaw, f.radius, f.on ? "an" : "aus"));
         }
+        out.addAll(unresolved);
         y.set("bunker", out);
         try {
             y.save(file);
@@ -388,6 +395,7 @@ public final class TechnoBunker {
                 wallBlocks++;
                 total += 0.5 * Math.min(1, cost);          // jede weitere Blockreihe derselben Wand: +0,5
             }
+            if (total >= 4) return total;                  // ab 4 ist es die höchste Stufe (stumm): Rest des Strahls sparen
         }
         return total;
     }

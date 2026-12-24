@@ -31,7 +31,10 @@ Stand: **v2.07** (ungetestet)
   Daily in der Lobby zahlt doppelt nach Survival, SMP-Spieler am Survival-Glücksrad
 - [x] Letzte Runde: Glücksrad-Hinweis ohne Spam, Casino-Gruppen reden wieder, Slot-Automat verrutscht nicht mehr,
   Rubbellos zeigt den Gewinn erst nach dem Rubbeln, Team-Lager beim Aufstieg, Kit-Vorschau, Bug-Tafel, Discord-Haken
-- [ ] Offen: rund 25 kleine Funde (meist Feinschliff an der Leistung); Liste privat in `KubyVault/Privat/Audit/`.
+- [x] Neunte Runde: Bunker-Ton spart Strahlen, Battlepass-Schlüssel je Sekunde, Juwelen-Datei baut der Schreib-Faden,
+  Bereichs-Bonus der Beta auch offline, Doppelklick auf „Zurück“, alte Menü-Knöpfe gelten nach Moduswechsel nicht mehr,
+  `/befehle` und das Truhen-Hauptmenü zeigen nur, was es im Modus gibt
+- [ ] Offen: 12 kleine Funde (Leistung im Detail, drei mit sichtbarer Änderung); Liste privat in `KubyVault/Privat/Audit/`.
   28 von 34 Code-Abschnitten (alle Addons, große Teile des Kerns) hat die zweite Prüfung nicht mehr erreicht
 
 ## Bis zum Beta-Start am 12.12.2026 (Stand 06.12.)

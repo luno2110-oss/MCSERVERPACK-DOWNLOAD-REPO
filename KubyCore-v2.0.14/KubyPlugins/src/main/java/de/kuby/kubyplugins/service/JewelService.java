@@ -30,7 +30,8 @@ public final class JewelService {
     private final KubyPlugins plugin;
     private final File file;
     private final Map<UUID, Long> balances = new ConcurrentHashMap<>();
-    private final AtomicReference<String> pending = new AtomicReference<>();
+    /** Kopie der Stände, die auf das Schreiben wartet; den Text baut erst der Schreib-Faden (nicht der Server-Tick). */
+    private final AtomicReference<java.util.Map<UUID, Long>> pending = new AtomicReference<>();
     /** eigenes Lock fürs Schreiben, damit add/take im Server-Tick nie auf die Platte warten */
     private final Object writeLock = new Object();
     private final ExecutorService io = Executors.newSingleThreadExecutor(r -> {
@@ -66,10 +67,8 @@ public final class JewelService {
 
     /** Stand kopieren und zum Schreiben vormerken (kehrt sofort zurück). */
     public synchronized void save() {
-        YamlConfiguration out = new YamlConfiguration();
-        balances.forEach((id, v) -> out.set(id.toString(), v));
         // nur wenn noch nichts wartet, einen Schreibauftrag starten; sonst nimmt der wartende den neuesten Stand mit
-        if (pending.getAndSet(out.saveToString()) == null) {
+        if (pending.getAndSet(new java.util.HashMap<>(balances)) == null) {
             try {
                 io.execute(this::flush);
             } catch (java.util.concurrent.RejectedExecutionException e) {
@@ -80,7 +79,11 @@ public final class JewelService {
 
     private void flush() {
         synchronized (writeLock) {
-            write(pending.getAndSet(null));
+            java.util.Map<UUID, Long> copy = pending.getAndSet(null);
+            if (copy == null) return;
+            YamlConfiguration out = new YamlConfiguration();
+            copy.forEach((id, v) -> out.set(id.toString(), v));
+            write(out.saveToString());
         }
     }
 

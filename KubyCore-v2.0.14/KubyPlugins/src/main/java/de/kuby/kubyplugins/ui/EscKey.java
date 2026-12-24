@@ -95,7 +95,10 @@ public final class EscKey implements Listener {
 
     /** Ein Knopf unter einem Dialog wurde gemeldet: angeklickt oder mit ESC ausgelöst, das ist nicht zu unterscheiden. */
     static void button(Player p) {
-        mark(p);
+        // Doppelklick: den Zeitstempel des ersten Klicks behalten, sonst verfällt dessen wartender Schritt und der
+        // Knopf tut gar nichts mehr
+        Long old = CLOSED.get(p.getUniqueId());
+        if (old == null || System.nanoTime() - old > 150_000_000L) mark(p);
         UiDialog.touch(p);
         BUTTON.add(p.getUniqueId());
         Bukkit.getScheduler().runTask(plugin, () -> BUTTON.remove(p.getUniqueId()));

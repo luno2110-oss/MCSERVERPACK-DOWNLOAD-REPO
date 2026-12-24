@@ -71,6 +71,13 @@ public final class MainMenu extends GuiMenu {
         if (!de.kuby.kubyplugins.service.ModeService.SMP.equals(mode)) {
             list.removeIf(en -> en.name().equals("Battlepass") || en.name().equals("Duo-RTP"));
         }
+        // wie im Bild-Menü: in der Lobby nichts anbieten, was dort nicht geht; in Skyblock keine Wildnis und Homes
+        if (de.kuby.kubyplugins.service.ModeService.HUB.equals(mode)) {
+            java.util.Set<String> off = java.util.Set.of("Börse", "Homes", "Team", "Markt", "Wildnis", "Kits", "Enderchest");
+            list.removeIf(en -> off.contains(en.name()));
+        } else if (de.kuby.kubyplugins.service.ModeService.SKYBLOCK.equals(mode)) {
+            list.removeIf(en -> en.name().equals("Wildnis") || en.name().equals("Homes"));
+        }
         return list;
     }
 

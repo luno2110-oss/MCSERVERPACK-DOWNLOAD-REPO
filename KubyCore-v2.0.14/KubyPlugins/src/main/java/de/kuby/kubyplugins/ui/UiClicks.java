@@ -152,6 +152,13 @@ public final class UiClicks implements Listener {
         }
     }
 
+    /** Alle Klick-Tokens des Spielers verwerfen (Moduswechsel): ein altes Menü im Chat-Verlauf darf nichts mehr auslösen. */
+    public static void invalidate(Player p) {
+        SESSIONS.remove(p.getUniqueId());
+        PREVIOUS.remove(p.getUniqueId());
+        PREVIOUS_UNTIL.remove(p.getUniqueId());
+    }
+
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         UUID id = event.getPlayer().getUniqueId();
