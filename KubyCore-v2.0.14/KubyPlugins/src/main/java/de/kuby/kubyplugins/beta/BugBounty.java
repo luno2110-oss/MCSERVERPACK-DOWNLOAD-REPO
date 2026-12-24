@@ -913,7 +913,8 @@ public final class BugBounty implements Listener {
         com.google.gson.JsonObject o = new com.google.gson.JsonObject();
         o.addProperty("content", cut(text, 1900));
         o.addProperty("username", "Kuby Beta");
-        io.execute(() -> {
+        // eigener Faden: auf dem Datenbank-Faden hielt ein langsames Discord Schreiben und Auszahlungen auf
+        java.util.concurrent.CompletableFuture.runAsync(() -> {
             try {
                 java.net.http.HttpClient client = java.net.http.HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(5)).build();
                 java.net.http.HttpRequest req = java.net.http.HttpRequest.newBuilder(java.net.URI.create(url.strip()))

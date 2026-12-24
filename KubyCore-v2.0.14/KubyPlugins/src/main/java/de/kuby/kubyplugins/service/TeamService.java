@@ -268,8 +268,20 @@ public final class TeamService {
         Team t = of(member);
         if (t == null || amount <= 0) return;
         int before = level(t);
+        int rowsBefore = storageRows(t);
+        // wächst das Lager durch den Aufstieg, erst den offenen Inhalt sichern (wie beim Kauf einer Reihe)
         t.xp += amount;
+        boolean grows = storageRows(t) > rowsBefore;
+        if (grows) {
+            t.xp -= amount;
+            syncStorage(t);
+            t.xp += amount;
+        }
         int after = level(t);
+        if (grows) {
+            // Sperrscheiben der neuen Reihe durch echten Lagerplatz ersetzen (waren sonst herausnehmbar)
+            for (int pg = 0; pg < PAGES; pg++) if (t.pages[pg] != null) renderPage(t, pg);
+        }
         if (after > before) {
             for (UUID m : t.members) {
                 Player p = Bukkit.getPlayer(m);

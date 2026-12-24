@@ -23,10 +23,17 @@ public final class BetaBoard {
     private final KubyPlugins plugin;
     private TextDisplay display;
     private BukkitTask task;
+    private BukkitTask quick;
 
     public BetaBoard(KubyPlugins plugin) {
         this.plugin = plugin;
         task = Bukkit.getScheduler().runTaskTimer(plugin, this::refresh, 100L, 600L);
+        // Tafel fehlt nach dem Entladen ihres Chunks: alle 2 s nur prüfen, ob sie wieder hin muss (statt bis zu 30 s Lücke)
+        quick = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
+            if (display != null && display.isValid()) return;
+            Location l = location();
+            if (l != null && l.getWorld().isChunkLoaded(l.getBlockX() >> 4, l.getBlockZ() >> 4)) refresh();
+        }, 140L, 40L);
     }
 
     public Location location() {
@@ -93,6 +100,7 @@ public final class BetaBoard {
 
     public void shutdown() {
         if (task != null) task.cancel();
+        if (quick != null) quick.cancel();
         remove();
     }
 }

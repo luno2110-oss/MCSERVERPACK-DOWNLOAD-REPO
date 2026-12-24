@@ -830,15 +830,28 @@ public final class WheelService implements Placeable, Listener {
     }
 
     /** Dreh auf der Bühne starten. test = Wartezeit übergehen (Belastungstest, Bilder). Fehlermeldung oder null. */
+    /** Letzter Hinweis je Spieler: gedrückt gehaltener Rechtsklick füllte sonst Chat und Ton in jedem Tick. */
+    private final Map<UUID, Long> lastHint = new java.util.HashMap<>();
+
+    private boolean hintNow(Player p) {
+        long now = System.currentTimeMillis();
+        Long at = lastHint.get(p.getUniqueId());
+        if (at != null && now - at < 2000) return false;
+        lastHint.put(p.getUniqueId(), now);
+        return true;
+    }
+
     private String stageSpin(Player p, Stage b, boolean test) {
         if (b.spin != null) {
-            if (!b.spin.player.equals(p.getUniqueId())) CasinoText.error(p, "Das Glücksrad dreht gerade für " + b.spin.name + ". Gleich bist du dran!");
+            if (!b.spin.player.equals(p.getUniqueId()) && hintNow(p)) CasinoText.error(p, "Das Glücksrad dreht gerade für " + b.spin.name + ". Gleich bist du dran!");
             return "dreht schon";
         }
         String err = check(p, Wheel.CASINO, test);
         if ("WAIT".equals(err)) {
-            waitHint(p, Wheel.CASINO);
-            info(p);
+            if (hintNow(p)) {
+                waitHint(p, Wheel.CASINO);
+                info(p);
+            }
             return "Wartezeit";
         }
         if (err != null) {
@@ -1219,6 +1232,7 @@ public final class WheelService implements Placeable, Listener {
         Spin s = uiSpins.remove(id);
         if (s != null) finish(s, null, false);
         uiAngle.remove(id);
+        lastHint.remove(id);
     }
 
     /** Gewinn auszahlen, Ansage, Gewinner-Tafel (effects: Feuerwerk, Töne, Titel). */

@@ -548,6 +548,7 @@ public final class People implements Placeable, Listener {
     /** Laufzeit-Zustand einer animierten Figur. */
     static final class Npc {
         final UUID id;
+        long nextTalk;         // eigener Takt fürs Gespräch (teilte sich früher „next“ mit dem Trinken: Gruppe blieb stumm)
         boolean near = true;   // Spieler in 40 Blöcken (alle 10 Takte geprüft statt in jedem)
         Act act;               // null = Personal (Rolle aus CasinoNpc)
         CasinoNpc.Role role;
@@ -1042,12 +1043,12 @@ public final class People implements Placeable, Listener {
         if (g.size() < 2) return;
         Npc lead = g.get(0);
         for (Npc n : g) if (n.id.compareTo(lead.id) < 0) lead = n;
-        if (tick < lead.next) return;
+        if (tick < lead.nextTalk) return;
         List<Mannequin> ms = new ArrayList<>();
         g.sort((a, b) -> a.id.compareTo(b.id));
         for (Npc n : g) if (plugin.getServer().getEntity(n.id) instanceof Mannequin m) ms.add(m);
         if (ms.size() < 2 || !playerNear(ms.get(0).getLocation(), 24)) {
-            lead.next = tick + 100;
+            lead.nextTalk = tick + 100;
             return;
         }
         if (lead.script < 0 || lead.line >= TALKS[lead.script].length) {
@@ -1065,7 +1066,7 @@ public final class People implements Placeable, Listener {
                 }
                 lead.script = -1;
                 lead.line = 0;
-                lead.next = tick + 300 + RND.nextInt(400);
+                lead.nextTalk = tick + 300 + RND.nextInt(400);
                 return;
             }
             lead.script = RND.nextInt(TALKS.length);
@@ -1087,7 +1088,7 @@ public final class People implements Placeable, Listener {
             }
         }
         lead.line++;
-        lead.next = tick + 60 + TALKS[lead.script][Math.max(0, lead.line - 1)].length() * 2;
+        lead.nextTalk = tick + 60 + TALKS[lead.script][Math.max(0, lead.line - 1)].length() * 2;
     }
 
     // ---------- Personal (Kasse, Croupier, Losbude, Chip-Shop, Mia, Barkeeper) ----------

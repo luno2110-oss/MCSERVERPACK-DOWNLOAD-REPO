@@ -139,6 +139,8 @@ public final class Losbude {
     private static void show(KubyPlugins plugin, Player p) {
         long chips = plugin.casino().chips(p.getUniqueId());
         Ticket t = TICKETS.get(p.getUniqueId());
+        // der Gewinn ist schon gebucht: bis das Los fertig gerubbelt ist, den Stand ohne ihn zeigen (verriet sonst das Ergebnis)
+        if (t != null && !t.told && t.prize > 0) chips = Math.max(0, chips - t.prize);
         UiDialog.show(p, t == null ? home(plugin, chips) : scratch(plugin, t, chips), HEIGHT);
     }
 

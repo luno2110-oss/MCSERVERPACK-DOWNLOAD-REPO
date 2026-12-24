@@ -164,7 +164,10 @@ public final class TeleportEffectScreen {
             plugin.teleportFx().chime(p);
             plugin.teleportFx().burst(base, s, pt);
             Bukkit.getScheduler().runTaskLater(plugin, () -> {
-                if (p.isOnline()) open(plugin, p, page);
+                // nur zurück ins Menü, wenn der Spieler inzwischen nichts anderes offen hat (Truhe, Kiste, Shop)
+                if (p.isOnline() && p.getOpenInventory().getTopInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING) {
+                    open(plugin, p, page);
+                }
             }, 30L);
         }, 0L, 1L).getTaskId();
     }

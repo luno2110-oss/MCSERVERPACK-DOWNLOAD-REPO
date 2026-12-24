@@ -518,13 +518,22 @@ public final class SlotMachine {
         return new org.bukkit.util.Vector(n.x, 0, n.z);
     }
 
+    private final java.util.Map<Display, Location> shakeRest = new java.util.HashMap<>();
+    private int shakeRuns;
+
     /**
      * Gehäuse wackeln lassen (Rumpeln beim Gewinn, kurzer Ruck beim Einrasten): alle Anzeigen springen um ihre
      * Ruheposition, die Stärke klingt ab. amp in Blöcken.
      */
     public void shake(org.bukkit.plugin.Plugin plugin, int ticks, double amp) {
-        java.util.Map<Display, Location> base = new java.util.HashMap<>();
-        for (Display d : parts) if (d.isValid()) base.put(d, d.getLocation());
+        // Ruheposition nur merken, wenn gerade nichts wackelt: ein zweites Wackeln nahm sonst die verschobene Lage
+        // als Ruhelage, die Teile wanderten dauerhaft
+        if (shakeRuns == 0) {
+            shakeRest.clear();
+            for (Display d : parts) if (d.isValid()) shakeRest.put(d, d.getLocation());
+        }
+        shakeRuns++;
+        java.util.Map<Display, Location> base = shakeRest;
         java.util.Random rnd = new java.util.Random();
         for (int t = 0; t <= ticks; t++) {
             final int tt = t;
@@ -537,6 +546,7 @@ public final class SlotMachine {
                     d.setTeleportDuration(1);
                     d.teleport(e.getValue().clone().add(dx, dy, dz));
                 }
+                if (tt >= ticks) shakeRuns = Math.max(0, shakeRuns - 1);
             }, t);
         }
     }

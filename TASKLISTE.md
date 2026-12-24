@@ -29,7 +29,9 @@ Stand: **v2.07** (ungetestet)
 - [ ] Offen, Entscheidung des Besitzers: Börse (große Order bewegt den Kurs nur 8 %, Pump-and-Dump möglich), alte
   Börse (`/investments`: erster Anleger nimmt den Topf), Battlepass verschenken an Spieler außerhalb des SMP,
   Daily in der Lobby zahlt doppelt nach Survival, SMP-Spieler am Survival-Glücksrad
-- [ ] Offen: rund 40 kleinere, noch nicht gegengeprüfte Funde; Liste privat in `KubyVault/Privat/Audit/`.
+- [x] Letzte Runde: Glücksrad-Hinweis ohne Spam, Casino-Gruppen reden wieder, Slot-Automat verrutscht nicht mehr,
+  Rubbellos zeigt den Gewinn erst nach dem Rubbeln, Team-Lager beim Aufstieg, Kit-Vorschau, Bug-Tafel, Discord-Haken
+- [ ] Offen: rund 25 kleine Funde (meist Feinschliff an der Leistung); Liste privat in `KubyVault/Privat/Audit/`.
   28 von 34 Code-Abschnitten (alle Addons, große Teile des Kerns) hat die zweite Prüfung nicht mehr erreicht
 
 ## Bis zum Beta-Start am 12.12.2026 (Stand 06.12.)

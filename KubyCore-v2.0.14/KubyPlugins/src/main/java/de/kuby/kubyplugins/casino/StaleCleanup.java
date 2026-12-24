@@ -60,7 +60,8 @@ public final class StaleCleanup implements Listener {
 
     /** Tisch-Teil: Markierung eines Tischs (Roulette, Poker, Blackjack) oder ein Teil der Dealer-Figur. */
     static boolean stale(Entity e, String ns) {
-        for (NamespacedKey k : e.getPersistentDataContainer().getKeys()) {
+        // die meisten Wesen tragen keine Markierung: dann gar nicht erst die Schlüsselmenge anlegen
+        if (!e.getPersistentDataContainer().isEmpty()) for (NamespacedKey k : e.getPersistentDataContainer().getKeys()) {
             if (!k.getNamespace().equals(ns)) continue;
             String n = k.getKey();
             if (n.startsWith("roulette_table") || n.startsWith("kp_poker") || n.equals("bj_table")) return true;

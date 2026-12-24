@@ -25,6 +25,9 @@ versionen:
           - "Wochen-Wertung wird nicht mehr übersprungen"
           - "Daily-Kalender nach Tag 30 geht wieder"
           - "Moduswechsel erst nach offenem Casino-Einsatz"
+          - "Tagespot-Ziehung fällt bei Lag nicht mehr aus"
+          - "Rubbellos verrät den Gewinn nicht mehr vorab"
+          - "Team-Lager: neue Reihe beim Aufstieg nutzbar"
       - name: "Technik"
         farbe: blau
         punkte:

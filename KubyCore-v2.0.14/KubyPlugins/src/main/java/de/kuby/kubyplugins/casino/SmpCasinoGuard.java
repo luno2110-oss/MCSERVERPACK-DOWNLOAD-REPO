@@ -89,6 +89,11 @@ public final class SmpCasinoGuard implements Listener {
         tell(p);
     }
 
+    @EventHandler
+    public void onQuit(org.bukkit.event.player.PlayerQuitEvent e) {
+        told.remove(e.getPlayer().getUniqueId());
+    }
+
     @EventHandler(ignoreCancelled = true, priority = EventPriority.HIGH)
     public void onMove(PlayerMoveEvent e) {
         Location to = e.getTo();

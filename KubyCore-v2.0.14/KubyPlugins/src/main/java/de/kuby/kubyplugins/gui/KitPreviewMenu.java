@@ -36,7 +36,9 @@ public final class KitPreviewMenu extends GuiMenu {
             if (k.id().equals(kitId)) kit = k;
         }
         if (kit == null) {
-            new KitMenu(plugin).open(p);
+            // Kit inzwischen gelöscht: Hinweis und Zurück-Knopf statt aus dem Aufbau heraus ein zweites Menü zu öffnen
+            set(13, Items.make(Material.BARRIER, "<red>Dieses Kit gibt es nicht mehr", List.of()), null);
+            set(22, Items.make(Material.ARROW, "<gray>Zurück zu den Kits", List.of()), e -> { p.closeInventory(); new ProgressScreens(plugin).kits(p); });
             return;
         }
         if (kit.items().isEmpty()) {

@@ -935,6 +935,7 @@ public final class RouletteGame implements Placeable, org.bukkit.event.Listener 
     public void onQuit(org.bukkit.event.player.PlayerQuitEvent e) {
         hovering.remove(e.getPlayer().getUniqueId());
         lastClick.remove(e.getPlayer().getUniqueId());
+        sessions.remove(e.getPlayer().getUniqueId());   // nur Einstellungen (Chip, letzte Einsätze), wuchs sonst endlos
         table.hoverOff(e.getPlayer().getUniqueId());
     }
 
