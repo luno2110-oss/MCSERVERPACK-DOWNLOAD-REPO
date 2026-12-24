@@ -491,6 +491,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Mengenrabatt auf Schlüssel (3/5/10/15 %), Battlepass „Premium +“ (2.200, Upgrade 1.450), Verschenken mit Spielerauswahl,
   Quittung, Bewegungen im Shader (Art 5). Notiz:
   `KubyVault/UI-Neu/Pilot Juwelenshop.md`
+- [x] **Effektarchiv V2: Rangaufstieg flüssiger, Wappen ohne Licht-Ovale** (24.12., Luca, Archiv „Kuby-Effektarchiv-V2“ von
+  Astra; Luca „V2 passt“, seit 24.12. in `main`): `Update-V1.patch` passte ohne Abweichung. 110 statt 32
+  Zwischenbilder (jeder Tick), 295 statt 105 Bilder im Pack, 33 Basisbilder ohne Ovale, neue Partikel für Platin, Diamant
+  und Champion. Töne je Phase unverändert (der SELFTEST prüft, dass jeder Ton im Takt liegt). Beobachten: Ruckeln
+  und Netzlast bei schlechtem Internet, weil jetzt 20 Fenster je Sekunde geschickt werden
 - [~] **Effektarchiv V1: Rangaufstieg und Lichtpartikel** (24.12., Luca, Archiv „Kuby-Effektarchiv-V1“ von Astra; seit
   24.12. in `main`): `Gesamt.patch` passte ohne Abweichung. Lichtpartikel an Wappen, Laternen,
   Eisfunken, Leisten-Spitze und Pokalen (`Canvas.sceneMotion`, `sparkAt`), Rangaufstieg in „Mein Rang“ (32 Zwischenbilder

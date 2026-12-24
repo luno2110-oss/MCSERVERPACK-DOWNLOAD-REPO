@@ -40,7 +40,7 @@ function still(n){
 }
 const packPair=async i=>Promise.all([still(i),still(i+1)]);
 function drawTick(ctx,k,x,y,t,h){
-  const img=cacheImgs['fx'+k],f=Math.floor(t*20)%(img.height/h);
+  const img=cacheImgs['fx'+k],f=Math.floor(t*60)%(img.height/h);
   ctx.drawImage(img,0,f*h,img.width,h,3*x,3*y,img.width*3,h*3);
 }
 function moment(t,i,pair,particlesOn=true){
@@ -94,8 +94,10 @@ function moment(t,i,pair,particlesOn=true){
 }
 let serial=0,request,from=3,pair=null,intent=null,playTime=0,running=false,archiving=false;
 const events=[
-  ['h3','Rangpartikel','Alle sechs Ränge','T30R','liga3'],
+  ['h3','Platin','Türkise Lichtflügel','T30R','liga3'],
   ['gh2','Wappenglanz','Lichtreflex auf Metall','T20R','liga2'],
+  ['h4','Diamant','Kristallsplitter','T40R','liga4'],
+  ['h5','Champion','Kronenblitze','T50R','liga5'],
   ['c5','Auswahl','Belohnung und Rangkarte','T50B5','liga5'],
   ['a5','Pokalfunkeln','Gold, Silber und Bronze','T30L','trophaeen'],
   ['a3','Feuer und Eis','Duelle · Banner','Duelle','duelle'],

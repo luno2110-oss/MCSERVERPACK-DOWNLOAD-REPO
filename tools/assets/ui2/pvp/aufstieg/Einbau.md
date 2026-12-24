@@ -1,49 +1,49 @@
-# Kuby UI · Einbau und Abnahme
+# Kuby · Rangaufstieg und Partikel V2
 
-Für den separaten Testzweig mit Kuby PvP V2, früherem Rangschimmer und Java 1.21.11. Dieses Archiv enthält die Ergänzungen. Es ist kein installierbares Komplettpack. Der Serverstand wurde nicht bearbeitet.
+Die Dateien sind für Claude und einen eigenen Testzweig mit Kuby PvP V2, Rangschimmer und Java 1.21.11 bestimmt. Diese Lieferung enthält Quelländerungen und Packmaterial. Ein Serverstart und ein Deployment gehören nicht zur Lieferung.
 
-## Update für bereits eingebauten Rangaufstieg
+## Nur die Ovale entfernen
 
-Wenn der Rangaufstieg aus der ersten Ausgabe schon läuft, ersetze nur die 105 PNGs aus **Aufstieg/frames/** unter `tools/assets/ui2/pvp/aufstieg/frames/` und baue das Pack neu. Die Dateinamen, Kennungen, Java-Patches und Zeitpunkte sind unverändert. Die Patches in diesem Fall kein zweites Mal anwenden.
+Die Korrektur ist für alle sechs Ligen gleich. Kopiere die 33 PNGs aus `Partikel/basis/` wie unten aufgeteilt. Die Zielpfade stehen auch in `Dateiliste.json`. Danach das Menüpack mit `tools/build_ui2_menu.py` im normalen Projektablauf neu bauen. Dieser Teilschritt funktioniert unabhängig vom Aufstiegspatch. Ein Kopieren in den fertigen Atlas allein würde beim nächsten Bau überschrieben.
 
-Die Welle am rechten Anschlag startet bei Tick 40. Bei Tick 43 federt die Leiste zurück, bei Tick 46 schlägt die Welle links an. Prüfe bei Tick 49, 52 und 55 beide Lichtströme neben den Rangnamen. Die Funken laufen vor dem weichen Hintergrundlicht. Beim Export dürfen dort keine rechteckigen Flächen für Text aus der fertigen Ebene gelöscht werden.
+| Dateien | Zahl | Ziel im Projekt |
+| --- | ---: | --- |
+| nachbar0.png bis nachbar5.png | 6 | `tools/assets/ui2/pvp/pack/` |
+| rang0_0.png bis rang5_1.png | 12 | `tools/assets/ui2/pvp/teile/` |
+| row_klasse0_0.png bis row_klasse5_1.png | 12 | `tools/assets/ui2/pvp/teile/` |
+| box_0_0.png bis box_2_0.png | 3 | `tools/assets/ui2/pvp/teile/` |
 
-## Ersteinbau mit einer der beiden Patchdateien
+Die Seitensymbole werden auch in der Belohnungsansicht genutzt. Darunter liegen die drei Teile des Detailkastens. Der Menübau erzeugt aus den übrigen Teilen die großen Wappen und sechs Kartenstreifen. Die Kontakt- und Metallschatten folgen der Silhouette. Keine zusätzliche Ellipse unter die Grafiken zeichnen. Bei ausgeschalteten Partikeln bleiben die Wappen ohne Funken sichtbar.
 
-- **Gesamt.patch** passt zum lokal geprüften Stand mit PvpPanel und Rangschimmer. Er enthält die Lichtpartikel und den Rangaufstieg.
-- **Aufstieg/Nach-Lichtpartikeln.patch** ist für einen Zweig vorgesehen, der den letzten Patch Kuby-Lichtpartikel.patch bereits unverändert enthält.
+## Gesamtes Update mit Animationen
 
-Im Stammordner von Kuby die passende Datei zuerst mit `git apply --check` prüfen. Bei Abweichungen die Änderungen anhand der aktuellen Quellen zusammenführen. Im Testzweig mit `git apply` anwenden. Das optionale Java-Testmaterial unter Aufstieg/Tests kommt nicht in die Produktionsquellen.
+1. Im Stammverzeichnis des Testzweigs genau eine passende Patchdatei mit `git apply --check <Datei>` prüfen. Bei positivem Ergebnis `git apply <Datei>` nutzen. Bei Abweichungen die Änderungen anhand des aktuellen Branches zusammenführen. Bereits eingebaute Teile berücksichtigen.
+2. Die 33 Basisbilder wie oben zuordnen. Den Inhalt von `Partikel/pack/` inklusive assets-Unterverzeichnis nach `tools/assets/ui2/pvp/partikel/pack/` übernehmen. Erwartet werden 206 Texturen mit jeweils einer .png.mcmeta. Die Schleifen laufen in der Packvariante mit einem Tick pro Bild ohne Interpolation. Die Kennpixel mit Alpha 1 müssen erhalten bleiben.
+3. Die 295 PNGs aus `Aufstieg/frames/` nach `tools/assets/ui2/pvp/aufstieg/frames/` übernehmen. Pro Zielrang liegen 59 transparente Ebenen für Tick 40 bis 98 vor. Größe 256 × 256 bei Position (52, 30) im 360 × 288 großen Dialog. Blau 240 bis 244 kennzeichnet den Zielrang, Grün den Tick. Die wiederkehrenden Lichtpartikel verwenden Blau 249. Keine automatische Bildoptimierung der Kennpixel.
+4. Menü und FX mit den Projektwerkzeugen `tools/build_ui2_menu.py` und `tools/build_fx.py` neu erzeugen. KubyCore und KubySMP zusammen bauen. Nur auf der Testinstanz mit exakt dieser Packrevision testen. Den vorhandenen Abgleich für Pack und Client beibehalten.
+5. Die Tests unter `Aufstieg/Tests/` gehören ins Testumfeld. Die Java-Generatoren und die Browserquellen sind als Referenz beigefügt. Die fertigen PNGs liegen bei. Zum Einbau müssen sie nicht neu erzeugt werden.
 
-## Ressourcen
-
-1. Den Inhalt von **Partikel/pack/** nach `tools/assets/ui2/pvp/partikel/pack/` übernehmen. Erwartet sind die 206 nummerierten Texturen unter `assets/kuby/textures/block/fx/motes/` mit je einer .png.mcmeta.
-2. Die zwölf Wappenhälften aus **Partikel/basis/** nach `tools/assets/ui2/pvp/teile/` übernehmen. Sie behalten das Licht des ursprünglichen Wappens. Die fest gezeichneten Sterne entfallen, damit die bewegten Partikel sie ersetzen können.
-3. **Aufstieg/frames/** nach `tools/assets/ui2/pvp/aufstieg/frames/` kopieren. Das sind 21 transparente Ebenen pro Zielrang. Die Namen bestehen aus Rangindex und Tick. Die erste Zeile enthält die FX-Kennung mit Alpha 1. Beim Optimieren der Grafiken diese Werte exakt erhalten.
-4. Menü- und FX-Pack neu bauen. Das Bauwerkzeug kopiert die 105 Aufstiegsbilder nach `assets/kuby/textures/block/fx/rise/`. Die neuen Bilder sind 256 × 256 groß und starten bei (52, 30) im 360 × 288 großen Dialog. Die Vertexshader-Erweiterung unterscheidet die Aufstiegsbilder über Blau 240 bis 244, Grün ist der Tick. Die weiterhin vorhandenen Lichtpartikel verwenden Blau 249.
-5. KubyCore und KubySMP gemeinsam bauen. Zuerst auf einem Testsystem mit dieser Packrevision testen. Ein gemeldeter Packstatus bestätigt allein nicht die Revision. Den vorhandenen Pack-Abgleich beibehalten, besonders bei Proxys oder mehreren Packs.
-
-## Verhalten
-
-Die Ranggrenzen kommen im Spiel aus League und den angezeigten Stufen. Die Vorschau nutzt 0, 100, 300, 700, 1.300 und 1.800. Das neue Feld `last-rank-view` in stats.yml speichert den letzten angezeigten Trophäenstand. Beim ersten Laden bestehender Konten wird der aktuelle Stand als Ausgangspunkt übernommen. Neue Konten beginnen wie im Projekt mit 100. So bekommt niemand beim Update einen rückwirkenden Aufstieg.
-
-Nur der Reiter „Mein Rang“ startet die Sequenz, wenn der aktuelle Rang höher ist als der zuletzt angezeigte. Beim Überspringen mehrerer Ligen führt ein Durchlauf direkt zum höchsten erreichten Rang. Ein Abstieg wird beim nächsten Besuch als neuer Ausgangspunkt übernommen. Der Abschluss bestätigt die Anzeige nur bei unverändertem Spielstand. Abbruch vor dem Ende lässt den Aufstieg für den nächsten Besuch offen. Die Belohnungen und die tatsächlichen Trophäen werden von der Animation nicht verändert.
-
-| Zeit | Phase |
+| Ausgangspunkt | Patch |
 | --- | --- |
-| 0–2,00 s | Das alte Wappen bleibt sichtbar. Leiste und Trophäenzähler füllen sich. |
-| 2,00–3,25 s | Die volle Leiste federt zurück. Eine goldene Welle wirft Funken von beiden Enden auf. Zwei Lichtströme steigen zum Wappen auf. |
-| 3,25–4,80 s | Das neue Wappen erscheint mit Lichtwelle und Rangaufstieg-Schriftzug. |
-| 4,80–5,50 s | Restfortschritt und Ziel werden sichtbar. Champion zeigt den Höchstrang. |
+| V1 mit Rangaufstieg bereits installiert | `Update-V1.patch` |
+| Lichtpartikel vorhanden, Aufstieg fehlt | `Aufstieg/Nach-Lichtpartikeln.patch` |
+| PvP V2 mit ursprünglichem Rangschimmer | `Gesamt.patch` |
 
-Der Browser rendert die Animation kontinuierlich und vergrößert das neue Wappen kurz. Der Java-Testpatch nutzt 32 zeitversetzte Zwischenansichten in 110 Ticks und behält die normale Größe des Wappens. Er verwendet den vorhandenen Fenstermechanismus mit planmäßigen Dialogwechseln. Die serverseitige Bildfolge ist damit gröber. Die ersten Schritte laden die reguläre Leiste, die transparenten Aufstiegseffekte kommen ab Tick 40 hinzu. Die Zwischenschritte haben keine aktiven Spielaktionen. Das normale Menü ist am Ende wieder bedienbar. Das ist eine zu testende Last pro Aufstieg, während sich die dauerhaften Partikel im Client wiederholen.
+## Ablauf und Grenzen
 
-Die Aufstiegssequenz beachtet die bestehende Einstellung für Menüanimationen. Bei ausgeschalteter Animation oder inkompatibler Version führt sie direkt in die normale Ansicht. Die optionalen JVM-Schalter `-Dkuby.ui.noParticles=true` für die wiederkehrenden Partikel und `-Dkuby.ui.rankSweep=true` für den früheren Wappenglanz gelten separat.
+Nur „Mein Rang“ spielt bei genügend Trophäen die Sequenz ab. Der Spielstand kommt aus League und den angezeigten Stufen. Das Feld last-rank-view in stats.yml nimmt beim ersten Laden alter Konten den aktuellen Stand. Bei mehreren übersprungenen Ligen wird der höchste erreichte Rang gezeigt. Abbruch vor dem Ende lässt die Anzeige offen. Bei Abschluss muss der Stand noch stimmen. Die Animation vergibt keine Trophäen und zahlt keine Belohnungen aus.
 
-## Stand der Prüfung
+| Tick | Anzeige |
+| --- | --- |
+| 0–39 | Altes Wappen, Leiste und Trophäenzähler füllen sich. |
+| 40–64 | Die Leiste federt zurück. Licht und Funken steigen an beiden Seiten auf. |
+| 65–95 | Das neue Wappen erscheint mit Lichtwelle und Schriftzug. |
+| 96–109 | Restfortschritt oder Höchstrang, danach normale Bedienung. |
 
-- Für das Update wurden beide Ströme bei allen fünf Übergängen zwischen 2,52 und 2,83 Sekunden geprüft. In 190 Stichproben blieben die Bahnen neben den Beschriftungen durchgängig sichtbar. Die Alphawerte der 105 exportierten Texturen stimmen beim Vergleich mit derselben Browser-Zeichenmethode mit der Effektebene überein. Ausgenommen sind die fünf Kennpixel für den Shader.
+Der Java-Versuch plant 110 Dialogzustände über 5,5 Sekunden. Das bedeutet bei 20 TPS höchstens 20 geplante Wechsel pro Sekunde. Die Browservorschau animiert zeitbasiert und lässt das Wappen kurz größer werden. Java hält die Wappengröße konstant. Die MP4 zeigt die Browserversion mit 60 fps. Die tatsächliche Bildrate im Spiel und die Netzlast sind noch offen. Bei hoher Last den Tickplan ausdünnen und die Position zeitbasiert beibehalten. Das Abschalten der Menüanimationen muss zur normalen Ansicht führen. JVM-Schalter für isolierte Tests sind `-Dkuby.ui.noParticles=true` und `-Dkuby.ui.rankSweep=true`.
 
-- Der Gesamtpatch ließ sich im Prüfmodus auf den lokalen Quellstand anwenden. Die geänderten Java-Klassen wurden mit Java-21-Ziel und den verwendeten Projektabhängigkeiten kompiliert. 960 Zwischenansichten deckten alle 15 aufsteigenden Rangpaare ab, jeweils an der Schwelle und 34 Trophäen darüber. Die Layoutprüfung meldete keine Abweichungen.
-- Die Vorschau wurde mit allen fünf Übergängen getestet. Wiedergabe, Pause, Zeitleiste, Schließen, Einmal-Auslösung, reduzierte Bewegung, sieben Effektbeispiele und die 113 Menüansichten wurden im Browser geprüft. Das isolierte Shader-Experiment mit 16 aneinanderliegenden 256er Testtexturen lief unter WebGL 2 mit angepassten Umgebungsfunktionen.
-- Offen bleiben der vollständige Build beider Plugins und des Packs im Projekt, echte Minecraft-Fenster, Nachrichtenvolumen und Bildrate. Bei GUI 2, 3, 4 und Auto prüfen, ob der Client Bilder überspringt oder Scrollpositionen zurücksetzt. ESC, Serverwechsel und Abmeldung während der Aufladung testen. Kein Fenster darf ungewollt erneut erscheinen. Im Testkonto auch unveränderten Stand, neue Trophäen während der Wiedergabe, mehrfaches Öffnen, Serverneustart und separat abgeholte Belohnungen testen.
+## Prüfung vor der Freigabe
+
+- Geprüft wurden der Gesamtpatch gegen die lokale Projektbasis sowie das V1-Update gegen eine Kopie des alten Standes. Alle 33 Abmessungen stimmen mit den gleichnamigen Projektdateien überein. 3.300 Java-Zwischenansichten aus 15 Rangpaaren mit zwei Kontoständen und 110 Schritten bestanden die Layoutprüfung. Der isolierte WebGL-Test meldete bei 1.048.576 Stichproben keine Abweichungen.
+- Die Browservorschau wurde mit 113 Ansichten, fünf Übergängen, neun Effektbeispielen, Pause, Zeitleiste, Schließen und reduzierter Bewegung geprüft. Unter Vergleich liegen direkt gerenderte Beispiele. T20R zeigt Gold zwischen Silber und Platin. T20B1 zeigt die Silberbelohnung unten links.
+- Offen bleiben Projekt-Gesamtbuild und echter Minecraft-Test. Alle sechs Ligen mit und ohne Partikel bei GUI 2, 3, 4 und Auto prüfen. Beim Wechsel der Reiter dürfen weder Ovale noch ein zweiter Aufstieg erscheinen. Die Aufladung darf keine Texte oder Funken abschneiden. Bei ESC, Weltwechsel und Abmeldung darf sich kein Fenster erneut öffnen. Dialogwechsel, Datenmenge, Scrollposition, Klicks, Serverneustart und Trophäenänderung während des Ablaufs prüfen.

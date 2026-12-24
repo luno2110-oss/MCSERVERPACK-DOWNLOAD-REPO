@@ -5,7 +5,7 @@ Archiv von ChatGPT Astra (23.12.2026): `Kuby-Juwelenshop-Upgrade-Claude.zip`. �
 Vermögensrangliste bleiben unverändert.“
 
 ## Wo es liegt
-- Seit 24.12.2026 in `main` (Luca: „passt“), ohne das Effektarchiv V2. Testzweig war `ui2-juwelenshop-upgrade` (mit V2).
+- Seit 24.12.2026 in `main` (Luca: „passt“), zusammen mit dem Effektarchiv V2. Testzweig war `ui2-juwelenshop-upgrade`.
 - `gui/JewelShop` ist der gemeinsame Ablauf (Auswahl, Kauf in zwei Klicks, Verschenken, Quittung), `gui/JewelPages` zeichnet,
   `ui/JewelUi` ist der Stift dafür. Je Modus eine Klasse mit den Artikeln: `gui/JewelShopScreen` (SMP), `shop/SurvivalShop`
   (KubySurvival, ersetzt auch `ShopCanvas`), `shop/SkyblockShop` (KubySkyblock, neu). Ohne Pack bleibt der Truhen-Shop.

@@ -35,6 +35,18 @@ versionen:
         punkte:
           - "Rabattstufen: jewelshop-mengenrabatt"
           - "Premium +: jewelshop-smp.battlepass-plus"
+  - id: "2026-12-24f"
+    datum: "24.12.2026"
+    titel: "Rangaufstieg flüssiger"
+    abschnitte:
+      - name: "Trophäen"
+        farbe: gold
+        punkte:
+          - "Der Rangaufstieg läuft jetzt flüssiger"
+          - "Platin mit bewegten Lichtflügeln"
+          - "Diamant mit fallenden Kristallen"
+          - "Champion mit violetten und goldenen Blitzen"
+          - "Wappen ohne helle Flecken im Hintergrund"
   - id: "2026-12-24e"
     datum: "24.12.2026"
     titel: "Rangaufstieg mit Effekten"

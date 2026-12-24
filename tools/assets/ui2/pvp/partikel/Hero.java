@@ -48,7 +48,7 @@ class Hero {
     static BufferedImage read(String f)throws Exception{return ImageIO.read(new File(f+".png"));}
     static void crest(int t)throws Exception{
         int c=jewel[t];var b=blank(390,294);var g=b.createGraphics();
-        glow(g,195,147,195,147,c,142);glow(g,195,147,149,121,c,157);
+        
         Random random=new Random(345);
         for(int i=0;i<48;i++){
             double a=2*Math.PI*random.nextDouble(),tx=Math.cos(a),ty=Math.sin(a);
