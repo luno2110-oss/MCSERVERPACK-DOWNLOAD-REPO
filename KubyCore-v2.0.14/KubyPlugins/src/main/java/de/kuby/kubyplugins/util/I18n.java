@@ -223,6 +223,18 @@ public final class I18n {
         }
     }
 
+    /** Führt s auf Englisch aus (Selbsttest). */
+    public static <T> T english(Supplier<T> s) {
+        Boolean before = CONTEXT.get();
+        CONTEXT.set(true);
+        try {
+            return s.get();
+        } finally {
+            if (before == null) CONTEXT.remove();
+            else CONTEXT.set(before);
+        }
+    }
+
     /** Setzt den Kontext für die Dauer eines Ereignisses (Gegenstück: clear). */
     public static void enter(Player p) {
         CONTEXT.set(english(p));

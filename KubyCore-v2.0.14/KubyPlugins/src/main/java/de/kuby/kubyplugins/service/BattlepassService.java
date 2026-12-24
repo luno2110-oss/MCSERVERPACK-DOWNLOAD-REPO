@@ -93,6 +93,8 @@ public final class BattlepassService implements ModeData {
         int claimedFree;
         int claimedPremium;
         boolean premium;
+        /** Stufen aus dem Paket „Premium +“ (Juwelenshop), 0 = nicht gekauft. Einmal je Season. */
+        int plus;
         int season;
         String day = "";
         String week = "";
@@ -126,6 +128,7 @@ public final class BattlepassService implements ModeData {
             d.claimedFree = yml.getInt(key + ".claimedFree", yml.getInt(key + ".claimed"));
             d.claimedPremium = yml.getInt(key + ".claimedPremium");
             d.premium = yml.getBoolean(key + ".premium");
+            d.plus = yml.getInt(key + ".plus");
             d.season = yml.getInt(key + ".season");
             d.day = yml.getString(key + ".day", "");
             d.week = yml.getString(key + ".week", "");
@@ -682,6 +685,7 @@ public final class BattlepassService implements ModeData {
             d.claimedFree = 0;
             d.claimedPremium = 0;
             d.premium = false;
+            d.plus = 0;
             d.dayProgress.clear();
             d.dayDone.clear();
             d.progress.clear();
@@ -781,6 +785,57 @@ public final class BattlepassService implements ModeData {
         return true;
     }
 
+    /** Stufen aus dem Paket „Premium +“ in dieser Season, 0 = noch nicht gekauft. */
+    public synchronized int plusLevels(UUID id) {
+        return data(id).plus;
+    }
+
+    /** Laufende Season des Passes, den der Spieler gerade hat (für die Kaufbestätigung im Juwelenshop). */
+    public synchronized int seasonOf(UUID id) {
+        return season(passOf(id));
+    }
+
+    public enum Buy { DONE, OWNED, NO_PREMIUM, NO_ROOM, NO_JEWELS }
+
+    /**
+     * Kauf im Juwelenshop für to, bezahlt von payer: Premium (plus = false) oder „Premium +“ (plus = true, mit upgrade nur das
+     * Stufenpaket für einen vorhandenen Premium-Pass). Prüfen, Bezahlen und Freischalten sind ein Vorgang: entweder kommt alles
+     * an oder nichts, und das Paket gibt es je Empfänger und Season einmal. Punkte und erspielte Stufen bleiben.
+     */
+    public synchronized Buy buyPack(UUID payer, UUID to, boolean plus, boolean upgrade, int levels, long price) {
+        Data d = data(to);
+        Buy no = check(d.premium, d.plus, level(d, passOf(to)), levelDailyLimit(passOf(to)) - d.boughtToday, plus, upgrade, levels);
+        if (no != Buy.DONE) return no;
+        if (!plugin.jewels().take(payer, price)) return Buy.NO_JEWELS;
+        d.premium = true;
+        d.bought += levels;
+        d.boughtToday += levels;
+        if (plus) d.plus = levels;
+        save();
+        return Buy.DONE;
+    }
+
+    private static Buy check(boolean premium, int owned, int level, int leftToday, boolean plus, boolean upgrade, int levels) {
+        if (levels < 0 || plus && levels == 0) return Buy.NO_ROOM;
+        if (plus ? owned > 0 : premium) return Buy.OWNED;
+        if (plus && upgrade != premium) return Buy.NO_PREMIUM;       // Besitz hat sich seit der Anzeige geändert
+        if (level + levels > MAX_LEVEL || levels > leftToday) return Buy.NO_ROOM;
+        return Buy.DONE;
+    }
+
+    /** Selbsttest: Kaufregeln der Pakete. Fehlerbeschreibung oder null. */
+    public static String checkPacks() {
+        if (check(false, 0, 0, 999, true, false, 25) != Buy.DONE) return "Premium + ohne Pass";
+        if (check(true, 0, 75, 999, true, true, 25) != Buy.DONE) return "Upgrade auf Stufe 75";
+        if (check(true, 0, 76, 999, true, true, 25) != Buy.NO_ROOM) return "Upgrade auf Stufe 76";
+        if (check(true, 25, 25, 999, true, true, 25) != Buy.OWNED) return "zweites Paket";
+        if (check(true, 0, 0, 999, true, false, 25) != Buy.NO_PREMIUM) return "Direktkauf mit Pass";
+        if (check(false, 0, 0, 999, true, true, 25) != Buy.NO_PREMIUM) return "Upgrade ohne Pass";
+        if (check(true, 0, 0, 999, false, false, 0) != Buy.OWNED) return "zweites Premium";
+        if (check(false, 0, 0, 24, true, false, 25) != Buy.NO_ROOM) return "Tageslimit";
+        return null;
+    }
+
     /** Kauft n Stufen für Juwelen (ohne Punkte). Gibt null bei Erfolg zurück. */
     public synchronized String buyLevels(Player p, int n) {
         UUID id = p.getUniqueId();
@@ -841,6 +896,7 @@ public final class BattlepassService implements ModeData {
             out.set(k + ".claimedFree", d.claimedFree);
             out.set(k + ".claimedPremium", d.claimedPremium);
             out.set(k + ".premium", d.premium);
+            if (d.plus > 0) out.set(k + ".plus", d.plus);
             out.set(k + ".season", d.season);
             out.set(k + ".day", d.day);
             out.set(k + ".week", d.week);
@@ -872,6 +928,7 @@ public final class BattlepassService implements ModeData {
         m.put("claimedFree", d.claimedFree);
         m.put("claimedPremium", d.claimedPremium);
         m.put("premium", d.premium);
+        if (d.plus > 0) m.put("plus", d.plus);
         m.put("season", d.season);
         m.put("day", d.day);
         m.put("week", d.week);
@@ -895,6 +952,7 @@ public final class BattlepassService implements ModeData {
             d.claimedFree = ModeData.integer(m.get("claimedFree"));
             d.claimedPremium = ModeData.integer(m.get("claimedPremium"));
             d.premium = Boolean.TRUE.equals(m.get("premium"));
+            d.plus = ModeData.integer(m.get("plus"));
             d.season = ModeData.integer(m.get("season"));
             d.day = string(m.get("day"));
             d.week = string(m.get("week"));

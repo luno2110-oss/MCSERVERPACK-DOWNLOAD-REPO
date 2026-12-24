@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "grid": "row-major",
+  "anchor": "top-left",
+  "reference": [
+    1080,
+    864
+  ],
+  "scale": 3,
+  "sampling": "nearest",
+  "timeUnit": "ms",
+  "targetFps": 60,
+  "blend": "source-over",
+  "assets": {
+    "fackel": {
+      "sheet": "effects/fackel.png",
+      "durationMs": 2400,
+      "frameWidth": 38,
+      "frameHeight": 42,
+      "columns": 13,
+      "rows": 12,
+      "frames": 144
+    },
+    "kronenlicht": {
+      "sheet": "effects/kronenlicht.png",
+      "durationMs": 1850,
+      "frameWidth": 142,
+      "frameHeight": 88,
+      "columns": 9,
+      "rows": 13,
+      "frames": 111
+    },
+    "siegelkante": {
+      "sheet": "effects/siegelkante.png",
+      "durationMs": 750,
+      "frameWidth": 116,
+      "frameHeight": 31,
+      "columns": 4,
+      "rows": 12,
+      "frames": 45
+    },
+    "muenzrand": {
+      "sheet": "effects/muenzrand.png",
+      "durationMs": 1050,
+      "frameWidth": 144,
+      "frameHeight": 112,
+      "columns": 7,
+      "rows": 9,
+      "frames": 63
+    },
+    "eissplitter": {
+      "sheet": "effects/eissplitter.png",
+      "durationMs": 1150,
+      "frameWidth": 144,
+      "frameHeight": 112,
+      "columns": 8,
+      "rows": 9,
+      "frames": 69
+    },
+    "rubin": {
+      "sheet": "effects/rubin.png",
+      "durationMs": 1150,
+      "frameWidth": 144,
+      "frameHeight": 112,
+      "columns": 8,
+      "rows": 9,
+      "frames": 69
+    },
+    "paketlinie": {
+      "sheet": "effects/paketlinie.png",
+      "durationMs": 1550,
+      "frameWidth": 166,
+      "frameHeight": 40,
+      "columns": 5,
+      "rows": 19,
+      "frames": 93
+    },
+    "aktionsband": {
+      "sheet": "effects/aktionsband.png",
+      "durationMs": 980,
+      "frameWidth": 72,
+      "frameHeight": 63,
+      "columns": 8,
+      "rows": 8,
+      "frames": 59
+    },
+    "bonus": {
+      "sheet": "effects/bonus.png",
+      "durationMs": 1150,
+      "frameWidth": 93,
+      "frameHeight": 36,
+      "columns": 6,
+      "rows": 12,
+      "frames": 69
+    },
+    "fluegel": {
+      "sheet": "effects/fluegel.png",
+      "durationMs": 1250,
+      "frameWidth": 77,
+      "frameHeight": 52,
+      "columns": 8,
+      "rows": 10,
+      "frames": 75
+    },
+    "ernte": {
+      "sheet": "effects/ernte.png",
+      "durationMs": 1500,
+      "frameWidth": 110,
+      "frameHeight": 99,
+      "columns": 9,
+      "rows": 10,
+      "frames": 90
+    },
+    "schatzstern": {
+      "sheet": "effects/schatzstern.png",
+      "durationMs": 3000,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "columns": 14,
+      "rows": 13,
+      "frames": 180
+    },
+    "funkeln": {
+      "sheet": "effects/funkeln.png",
+      "durationMs": 1300,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "columns": 9,
+      "rows": 9,
+      "frames": 78
+    },
+    "eiskrone": {
+      "sheet": "effects/eiskrone.png",
+      "durationMs": 2350,
+      "frameWidth": 111,
+      "frameHeight": 63,
+      "columns": 9,
+      "rows": 16,
+      "frames": 141
+    },
+    "goldflug": {
+      "sheet": "effects/goldflug.png",
+      "durationMs": 1650,
+      "frameWidth": 184,
+      "frameHeight": 100,
+      "columns": 8,
+      "rows": 13,
+      "frames": 99
+    },
+    "passstern": {
+      "sheet": "effects/passstern.png",
+      "durationMs": 1330,
+      "frameWidth": 94,
+      "frameHeight": 88,
+      "columns": 9,
+      "rows": 9,
+      "frames": 80
+    },
+    "lorbeer": {
+      "sheet": "effects/lorbeer.png",
+      "durationMs": 1750,
+      "frameWidth": 200,
+      "frameHeight": 111,
+      "columns": 8,
+      "rows": 14,
+      "frames": 105
+    },
+    "sakurawind": {
+      "sheet": "effects/sakurawind.png",
+      "durationMs": 5400,
+      "frameWidth": 90,
+      "frameHeight": 132,
+      "columns": 22,
+      "rows": 15,
+      "frames": 324
+    },
+    "bluetenflug": {
+      "sheet": "effects/bluetenflug.png",
+      "durationMs": 9000,
+      "frameWidth": 76,
+      "frameHeight": 83,
+      "columns": 25,
+      "rows": 22,
+      "frames": 540
+    }
+  }
+}

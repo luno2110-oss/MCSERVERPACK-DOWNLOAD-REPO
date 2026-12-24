@@ -486,6 +486,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Einzahlen, Abheben, Mitgliedern, Einladen, Umbenennen, Austreten, Auflösen und Verlauf; 2 Konten je Spieler, 5 Leute je
   Konto (`smp-bank` in config.yml), Bankier mit `/kp smpbank bankier`. Seit 24.12. in `main` (Luca), Test im Spiel offen
 - [x] **/rank statt /trophaeen** (23.12., Luca): öffnet „Mein Rang“; alte config.yml werden beim Start angepasst
+- [x] **Juwelenshop-Upgrade in UI 2.0** (24.12., Luca, Archiv „Kuby-Juwelenshop-Upgrade“ von Astra; auf dem
+  Testserver angesehen, Luca „passt“, seit 24.12. in `main`): neuer Shop für SMP, Survival und Skyblock (`gui/JewelShop`, `JewelPages`),
+  Mengenrabatt auf Schlüssel (3/5/10/15 %), Battlepass „Premium +“ (2.200, Upgrade 1.450), Verschenken mit Spielerauswahl,
+  Quittung, Bewegungen im Shader (Art 5). Notiz:
+  `KubyVault/UI-Neu/Pilot Juwelenshop.md`
 - [~] **Effektarchiv V1: Rangaufstieg und Lichtpartikel** (24.12., Luca, Archiv „Kuby-Effektarchiv-V1“ von Astra; seit
   24.12. in `main`): `Gesamt.patch` passte ohne Abweichung. Lichtpartikel an Wappen, Laternen,
   Eisfunken, Leisten-Spitze und Pokalen (`Canvas.sceneMotion`, `sparkAt`), Rangaufstieg in „Mein Rang“ (32 Zwischenbilder

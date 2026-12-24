@@ -260,10 +260,8 @@ public final class KubySurvival extends JavaPlugin {
                         new de.kuby.kubysurvival.angeln.AngelScreens.WorldView(cards, mode == 0 ? 100 : 1, mode != 2), an);
             });
         }
-        for (de.kuby.kubysurvival.shop.ShopCanvas.Page pg : de.kuby.kubysurvival.shop.ShopCanvas.Page.values()) {
-            core.registerSelfTestCanvas("Survival-Juwelenshop " + pg,
-                    () -> de.kuby.kubysurvival.shop.ShopCanvas.canvas(shop.sample(pg), null));
-        }
+        shop.samples("Survival-Juwelenshop", SurvivalShop.PAGES, core::registerSelfTestCanvas);
+        core.registerSelfTestCheck("Survival-Juwelenshop Ebenen", () -> shop.checkLayers(SurvivalShop.PAGES));
         // Profil: alle Reiter, mit hohen Zahlen (große Ziffern, lange Balken)
         de.kuby.kubysurvival.stats.ProfileScreen.Head ph = new de.kuby.kubysurvival.stats.ProfileScreen.Head("Test", "Legend", true, 123);
         de.kuby.kubysurvival.stats.ProfileScreen.Actions pa = t -> p -> { };
@@ -353,7 +351,7 @@ public final class KubySurvival extends JavaPlugin {
         });
         core.registerSelfTestCheck("Survival-Shop Schlüssel", () -> {
             for (String key : List.of("episch", "farm")) if (core.keys().type(key) == null) return "Schlüssel-Art " + key + " fehlt in keys.types";
-            return shop.sample(de.kuby.kubysurvival.shop.ShopCanvas.Page.CRATES).rows().size() >= 3 ? null : "Kisten fehlen in jewelshop-survival.crates";
+            return shop.sample(de.kuby.kubyplugins.gui.JewelPages.Page.CRATES).items.stream().filter(java.util.Objects::nonNull).count() >= 3 ? null : "Kisten fehlen in jewelshop-survival.crates";
         });
         core.registerSelfTestCheck("Quests je Modus", () -> {
             if (allQuests().size() != 3) return "Quests fehlen für einen Modus";
@@ -698,7 +696,7 @@ public final class KubySurvival extends JavaPlugin {
             }
 
             public boolean gift(Player p, Player target) {
-                return shop.openGift(p, target);
+                return shop.gift(p, target);
             }
         });
         selfTests();

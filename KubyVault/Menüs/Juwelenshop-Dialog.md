@@ -1,6 +1,8 @@
 # Juwelenshop-Dialog
 Zurück: [[Menü-Übersicht]] · [[Shops und Währungen]]
 
+> Stand in `main`. Die neue Fassung in UI 2.0 (alle drei Modi) liegt auf einem Testzweig: [[Pilot Juwelenshop]].
+
 - **SMP**: Übersicht mit Schriftzug, Smaragd, „Deine Juwelen“, Karten Ränge, Battlepass, Crates, Vorteilspakete;
   „Als Geschenk“. Pakete SMP: Profi 1.400, Ultimate 2.900 (jedes Paket billiger als Inhalt einzeln).
 - **Survival** (Release „Referenz2“, 34 Bilder, pixelgenau): Karten Ränge, Farmpass, Crates, Vorteilspakete, Möbel,

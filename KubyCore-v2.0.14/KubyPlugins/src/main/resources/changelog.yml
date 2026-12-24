@@ -13,6 +13,28 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-24g"
+    datum: "24.12.2026"
+    titel: "Neuer Juwelenshop"
+    abschnitte:
+      - name: "Juwelenshop"
+        farbe: gruen
+        punkte:
+          - "Neues Aussehen in SMP, Survival und Skyblock"
+          - "Mengenrabatt: 3 bis 25 Schlüssel, bis -15 %"
+          - "Verschenken: Spieler direkt auswählen"
+          - "Quittung nach jedem Kauf"
+      - name: "Battlepass"
+        farbe: gold
+        punkte:
+          - "Premium +: Premium und 25 Stufen sofort"
+          - "Upgrade für alle, die Premium schon haben"
+      - name: "Für Admins"
+        farbe: grau
+        admin: true
+        punkte:
+          - "Rabattstufen: jewelshop-mengenrabatt"
+          - "Premium +: jewelshop-smp.battlepass-plus"
   - id: "2026-12-24e"
     datum: "24.12.2026"
     titel: "Rangaufstieg mit Effekten"

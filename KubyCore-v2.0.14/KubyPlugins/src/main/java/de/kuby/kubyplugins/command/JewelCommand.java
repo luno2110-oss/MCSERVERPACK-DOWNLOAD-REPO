@@ -52,12 +52,12 @@ public final class JewelCommand implements CommandExecutor {
             if (smp) {
                 // SMP: Dialog wie in der Referenz (Seite direkt: /juwelenshop raenge|battlepass|crates|pakete)
                 String sub = args.length > 0 ? args[0].toLowerCase(Locale.ROOT) : "";
-                de.kuby.kubyplugins.gui.JewelShopScreen.Page page = switch (sub) {
-                    case "raenge", "ränge", "ranks" -> de.kuby.kubyplugins.gui.JewelShopScreen.Page.RANKS;
-                    case "battlepass", "pass" -> de.kuby.kubyplugins.gui.JewelShopScreen.Page.PASS;
-                    case "crates", "kisten", "keys" -> de.kuby.kubyplugins.gui.JewelShopScreen.Page.CRATES;
-                    case "pakete", "packages" -> de.kuby.kubyplugins.gui.JewelShopScreen.Page.PACKS;
-                    default -> de.kuby.kubyplugins.gui.JewelShopScreen.Page.HOME;
+                de.kuby.kubyplugins.gui.JewelPages.Page page = switch (sub) {
+                    case "raenge", "ränge", "ranks" -> de.kuby.kubyplugins.gui.JewelPages.Page.RANKS;
+                    case "battlepass", "pass" -> de.kuby.kubyplugins.gui.JewelPages.Page.PASS;
+                    case "crates", "kisten", "keys" -> de.kuby.kubyplugins.gui.JewelPages.Page.CRATES;
+                    case "pakete", "packages" -> de.kuby.kubyplugins.gui.JewelPages.Page.PACKS;
+                    default -> de.kuby.kubyplugins.gui.JewelPages.Page.HOME;
                 };
                 plugin.jewelShop().open(p, page);
                 return true;

@@ -360,6 +360,9 @@ public final class KubyPlugins extends JavaPlugin {
         getServer().getPluginManager().registerEvents(translator, this);
         settingsScreen = new de.kuby.kubyplugins.gui.SettingsScreen(this);
         jewelShop = new de.kuby.kubyplugins.gui.JewelShopScreen(this);
+        registerSelfTestCheck("Juwelenshop Ebenen", () -> jewelShop.checkLayers(de.kuby.kubyplugins.gui.JewelShopScreen.PAGES));
+        registerSelfTestCheck("Juwelenshop Mengenrabatt", de.kuby.kubyplugins.service.ShopPricing::check);
+        registerSelfTestCheck("Juwelenshop Premium +", de.kuby.kubyplugins.service.BattlepassService::checkPacks);
         battlepassScreen = new de.kuby.kubyplugins.gui.BattlepassScreen(this);
         xpShopScreen = new de.kuby.kubyplugins.gui.XpShopScreen(this);
         guide = new de.kuby.kubyplugins.gui.GuideScreen(this);

@@ -636,7 +636,7 @@ public final class GeneratorScreen {
             })));
         }
         offers.add(new Offer(KitData.Sprite.JS_GIFT, "Weitere Angebote", "Ränge, Schlüssel und Pakete", 0, null, true,
-                run(pl -> new de.kuby.kubyplugins.gui.JewelStoreMenu(sb().core(), de.kuby.kubyplugins.service.ModeService.SKYBLOCK, 0).open(pl))));
+                run(pl -> sb().jewelShop().open(pl, ""))));
         UiDialog.show(p, shop(offers, "Juwelenshop", Msg.coins(jewels) + " Juwelen", JEWEL, run(GeneratorScreen::island)), 330);
     }
 

@@ -35,6 +35,8 @@ public final class KubySkyblock extends JavaPlugin {
     private ProgressService progress;
     private de.kuby.kubyskyblock.service.GeneratorService generators;
     private de.kuby.kubyskyblock.hud.SkyblockHud hud;
+    private de.kuby.kubyskyblock.shop.SkyblockShop jewelShop;
+    public de.kuby.kubyskyblock.shop.SkyblockShop jewelShop() { return jewelShop; }
     private SkyblockCommand command;
     private final Map<UUID, Location[]> corners = new HashMap<>();
 
@@ -255,19 +257,21 @@ public final class KubySkyblock extends JavaPlugin {
         // Insel-Leiste oben (wie in Survival, eigene Rahmen und Elemente; Einstellungen in /bossbar)
         hud = new de.kuby.kubyskyblock.hud.SkyblockHud(this, core);
         getServer().getPluginManager().registerEvents(hud, this);
+        jewelShop = new de.kuby.kubyskyblock.shop.SkyblockShop(core);
+        getServer().getPluginManager().registerEvents(jewelShop, this);
         core.registerJewelShop(ModeService.SKYBLOCK, new KubyPlugins.JewelShopHook() {
             @Override
             public boolean open(org.bukkit.entity.Player p, String sub) {
-                if (!core.uiPack().active(p)) return false;
-                de.kuby.kubyskyblock.gui.GeneratorScreen.jewels(p);
-                return true;
+                return jewelShop.open(p, sub);
             }
 
             @Override
             public boolean gift(org.bukkit.entity.Player p, org.bukkit.entity.Player target) {
-                return false;
+                return jewelShop.gift(p, target);
             }
         });
+        jewelShop.samples("Skyblock-Juwelenshop", de.kuby.kubyskyblock.shop.SkyblockShop.PAGES, core::registerSelfTestCanvas);
+        core.registerSelfTestCheck("Skyblock-Juwelenshop Ebenen", () -> jewelShop.checkLayers(de.kuby.kubyskyblock.shop.SkyblockShop.PAGES));
         if (getCommand("skyblock") != null) getCommand("skyblock").setExecutor(new SkyblockPlayerCommand(core));
         var combo = getCommand("combo");
         if (combo != null) combo.setExecutor(new de.kuby.kubyskyblock.command.ComboCommand(this, core));
