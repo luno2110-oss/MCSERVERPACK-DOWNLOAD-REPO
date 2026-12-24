@@ -511,8 +511,9 @@ def write(out):
     for old in (os.path.join(tex, "rv_bowl.png"), os.path.join(models, "rv_bowl.json"), os.path.join(items, "rv_bowl.json")):
         if os.path.exists(old):
             os.remove(old)
-    ball_tex().save(os.path.join(tex, "rv_ball.png"))
-    dolly_tex().save(os.path.join(tex, "rv_dolly.png"))
+    # 4 x 4 Pixel würden die Mipmaps des ganzen Block-Atlas auf Stufe 2 drücken: vierfach vergrößert (gleiches Bild)
+    ball_tex().resize((16, 16), Image.NEAREST).save(os.path.join(tex, "rv_ball.png"))
+    dolly_tex().resize((16, 16), Image.NEAREST).save(os.path.join(tex, "rv_dolly.png"))
     item("rv_layout", flat(B + "rv_layout"))
     # High-Roller (rot) und Elite (violett), v2.07: gleiches Tableau und gleicher Filz in der Tischfarbe
     for suf, felt in (("_red", px.FELT_RED), ("_violet", px.FELT_VIOLET)):

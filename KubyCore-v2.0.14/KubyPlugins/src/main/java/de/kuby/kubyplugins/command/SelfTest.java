@@ -1834,6 +1834,17 @@ final class SelfTest {
         } catch (java.io.IOException ignored) {
             // nur zum Nachsehen
         }
+        // Schrift-Tabelle (Ladezeit des Packs): was die Menüs gezeichnet haben, und ob eine Verschiebung im Pack fehlte
+        for (String m : de.kuby.kubyplugins.ui.FontUsage.misses()) {
+            fails.add("Schrift-Tabelle veraltet: Zeichen und Verschiebung " + m + " fehlen im Pack (tools/font_usage.py)");
+        }
+        try {
+            int n = de.kuby.kubyplugins.ui.FontUsage.dump(new java.io.File(plugin.getDataFolder(), "font-usage-seen.txt"));
+            out.sendMessage("SELFTEST SCHRIFT " + n + " Flächen-Zeichen gezeichnet, " + de.kuby.kubyplugins.ui.FontUsage.size()
+                    + " in der Tabelle");
+        } catch (java.io.IOException e) {
+            out.sendMessage("SELFTEST SCHRIFT font-usage-seen.txt: " + e.getMessage());
+        }
         out.sendMessage("SELFTEST " + ok[0] + " Dialoge gebaut, " + fails.size() + " Fehler");
         for (String f : fails) out.sendMessage("SELFTEST FEHLER " + f);
         plugin.getLogger().info("SELFTEST " + (fails.isEmpty() ? "OK" : "FEHLER (" + fails.size() + ")"));

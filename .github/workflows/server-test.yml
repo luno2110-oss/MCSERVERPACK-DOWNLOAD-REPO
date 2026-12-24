@@ -118,6 +118,8 @@ jobs:
           sed 's/^/LOG /' esc.log | cut -c1-400 | head -200
           sed 's/^/LOG /' board.log | cut -c1-1600 | head -60
           sed 's/^/LOG tafeln.yml /' plugins/KubyCore/tafeln.yml || true
+          # Grundlage für tools/font_usage.py (welche Flächen-Grafik in welcher Verschiebung gezeichnet wurde)
+          cp plugins/KubyCore/font-usage-seen.txt font-usage-seen.txt 2>/dev/null || echo "# nicht erzeugt" > font-usage-seen.txt
           {
             echo "## Server-Test"
             grep -m1 "This server is running" server.log || true
@@ -166,4 +168,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: server-log
-          path: server/server.log
+          path: |
+            server/server.log
+            server/font-usage-seen.txt

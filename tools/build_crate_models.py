@@ -44,6 +44,9 @@ def write(out):
             for k, v in list(tex.items()):
                 name = v.split("/")[-1].split(":")[-1]
                 tex[k] = "kuby:item/crate/" + name
+            if tex:
+                # ohne "particle" meldet der Client bei jedem Laden „Missing texture references“
+                tex.setdefault("particle", next(iter(tex.values())))
             with open(os.path.join(mdir, "%s_%s.json" % (el, part)), "w", encoding="utf-8") as fh:
                 json.dump(m, fh, separators=(",", ":"))
             shutil.copyfile(os.path.join(SRC, "textures", src + ".png"), os.path.join(tdir, src + ".png"))

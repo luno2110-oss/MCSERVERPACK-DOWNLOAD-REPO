@@ -175,7 +175,10 @@ def _sprites():
                     entry = (entry, 1, 1)
                 name, cols, rows = entry[:3]
                 path = os.path.join(UI2, src, name + ".png")
-                s = dict(name=prefix + name, src=path, file="%s/%s.png" % (tex, name), bg=bg, cols=cols, rows=rows,
+                # Pack-Pfade dürfen nur a-z, 0-9 und / . _ - enthalten: ein Großbuchstabe ("tinyCup.png") lässt den
+                # Client die ganze Schrift verwerfen. Der Name im Code (MenuArt) bleibt, nur die Datei wird klein
+                s = dict(name=prefix + name, src=path, file="%s/%s.png" % (tex, name.lower()), bg=bg, cols=cols,
+                         rows=rows,
                          high=entry[3] if len(entry) > 3 else None)
                 with Image.open(path) as img:
                     key = (img.size, img.convert("RGBA").tobytes())
