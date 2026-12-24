@@ -13,6 +13,17 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-24h"
+    datum: "24.12.2026"
+    titel: "Neuer Itemshop im SMP"
+    abschnitte:
+      - name: "Itemshop"
+        farbe: gold
+        punkte:
+          - "Neues Aussehen für alle Bereiche"
+          - "Suche direkt im Shop mit eigener Seite"
+          - "Rückfrage vor Wieder-Aufnehmen und Neuwurf"
+          - "Deine Abholbox zeigt, wie viel darin liegt"
   - id: "2026-12-24g"
     datum: "24.12.2026"
     titel: "Neuer Juwelenshop"

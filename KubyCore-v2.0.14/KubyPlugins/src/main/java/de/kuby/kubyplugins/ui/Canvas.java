@@ -40,7 +40,7 @@ public final class Canvas {
 
     private static final int LINE = 9;
 
-    private enum Kind { TEXT, BG, ICON, ITEM, HEAD, FX, JEWEL }
+    private enum Kind { TEXT, BG, ICON, ITEM, HEAD, FX, JEWEL, SHOP }
 
     private static final class Glyph {
         final Kind kind;
@@ -238,10 +238,14 @@ public final class Canvas {
     public void jewelPlate(String name, TextColor tint) {
         String codes = JewelArt.plate(name);
         if (codes == null) throw new IllegalArgumentException("Juwelenshop-Platte fehlt: " + name);
+        plate(Kind.JEWEL, codes, JewelArt::tileAdvance, tint);
+    }
+
+    private void plate(Kind kind, String codes, java.util.function.ToIntFunction<Character> advance, TextColor tint) {
         for (int i = 0; i < codes.length(); i++) {
             int row = i / JewelArt.COLS, y = row * JewelArt.TILE_H, shift = Math.min(JewelArt.SHIFT, y);
-            Glyph g = new Glyph(Kind.JEWEL, i % JewelArt.COLS * JewelArt.TILE_W, y, JewelArt.TILE_W, JewelArt.TILE_H,
-                    JewelArt.tileAdvance(codes.charAt(i)), Z_PLATE, codes.substring(i, i + 1),
+            Glyph g = new Glyph(kind, i % JewelArt.COLS * JewelArt.TILE_W, y, JewelArt.TILE_W, JewelArt.TILE_H,
+                    advance.applyAsInt(codes.charAt(i)), Z_PLATE, codes.substring(i, i + 1),
                     tint == null ? NamedTextColor.WHITE : tint, false, shift, shift, y, y + JewelArt.TILE_H);
             g.inert = true;
             glyphs.add(g);
@@ -250,13 +254,16 @@ public final class Canvas {
 
     /** Bild des Juwelenshops mit der linken oberen Ecke x, y. Die Höhe muss im Pack stehen (JewelArt.Art#at). */
     public void jewelArt(int x, int y, String name, int z) {
-        JewelArt.Art a = JewelArt.get(name);
-        if (a == null) throw new IllegalArgumentException("Juwelenshop-Bild fehlt: " + name);
-        if (!a.at(y)) throw new IllegalArgumentException("Juwelenshop-Bild " + name + " gibt es nicht in Höhe " + y);
+        shopArt(Kind.JEWEL, JewelArt.get(name), x, y, name, z);
+    }
+
+    private void shopArt(Kind kind, JewelArt.Art a, int x, int y, String name, int z) {
+        if (a == null) throw new IllegalArgumentException("Shop-Bild fehlt: " + name);
+        if (!a.at(y)) throw new IllegalArgumentException("Shop-Bild " + name + " gibt es nicht in Höhe " + y);
         if (x < 0 || y < 0 || x + a.w() > width || y + a.h() > Aurora.HEIGHT)
-            throw new IllegalArgumentException("Juwelenshop-Bild außerhalb: " + name);
+            throw new IllegalArgumentException("Shop-Bild außerhalb: " + name);
         for (JewelArt.Row r : a.rows()) for (int i = 0; i < r.adv().length; i++) {
-            Glyph g = new Glyph(Kind.JEWEL, x + i * a.cell(), y + r.y(), a.cell(), r.h(), r.adv()[i], z,
+            Glyph g = new Glyph(kind, x + i * a.cell(), y + r.y(), a.cell(), r.h(), r.adv()[i], z,
                     String.valueOf((char) (r.code() + i)), NamedTextColor.WHITE, false, 0, 8, y + r.y(), y + r.y() + r.h());
             g.inert = a.hollow();
             glyphs.add(g);
@@ -285,7 +292,35 @@ public final class Canvas {
 
     /** Bewegung aus JewelArt#fx, ox/oy: Ausgangspunkt der Szene. Nur mit Pack und Client der passenden Version (build). */
     public void jewelFx(String scene, int ox, int oy) {
-        for (JewelArt.Fx f : JewelArt.fx(scene)) {
+        shopFx(JewelArt.fx(scene), ox, oy);
+    }
+
+    // ---- Itemshop (Archiv „Kuby-Itemshop“): dieselbe Technik, Bilder aus ItemShopArt (tools/build_ui2_ishop.py) ----
+
+    public void itemShopPlate(String name) {
+        String codes = ItemShopArt.plate(name);
+        if (codes == null) throw new IllegalArgumentException("Itemshop-Platte fehlt: " + name);
+        plate(Kind.SHOP, codes, ItemShopArt::tileAdvance, null);
+    }
+
+    public void itemShopArt(int x, int y, String name, int z) {
+        shopArt(Kind.SHOP, ItemShopArt.get(name), x, y, name, z);
+    }
+
+    public void itemShopFx(String scene, int ox, int oy) {
+        shopFx(ItemShopArt.fx(scene), ox, oy);
+    }
+
+    /** Bild eines Shop-Artikels (Material oder Kuby-Werkzeug) in 25, 29, 48 oder 58 px. False, wenn es keines gibt. */
+    public boolean itemShopItem(int x, int y, String id, int size, TextColor tint) {
+        if (!ItemShopArt.has(id)) return false;
+        glyphs.add(new Glyph(Kind.SHOP, x, y, size, size, ItemShopArt.itemAdvance(id, size), Z_ICON,
+                String.valueOf(ItemShopArt.itemCode(id, size)), tint, false, 0, 8, y, y + size));
+        return true;
+    }
+
+    private void shopFx(List<JewelArt.Fx> tiles, int ox, int oy) {
+        for (JewelArt.Fx f : tiles) {
             int x = ox + f.x(), y = oy + f.y();
             glyphs.add(new Glyph(Kind.FX, x, y, f.w(), f.h(), 8, Z_FX, "shop/" + f.sprite(), NamedTextColor.WHITE, false, 0, 0,
                     y, y + f.h()));
@@ -1232,7 +1267,17 @@ public final class Canvas {
     /** Macht ein Rechteck zu einem Link (Minecraft fragt vor dem Öffnen im Browser nach). */
     /** Ausdrücklich: dieses Fenster hat einen eigenen Zurück-Knopf (UiDialog setzt dann keinen darunter). */
     private boolean backMarked;
-    private Consumer<Player> backStep;
+    private Consumer<Player> backStep, reopen;
+
+    /** Kommt der Spieler mit ESC aus einem anderen Fenster hierher zurück, baut step die Seite neu (sonst steht der alte Stand da). */
+    public void onReturn(Consumer<Player> step) {
+        reopen = step;
+    }
+
+    public Consumer<Player> onReturn() {
+        return reopen;
+    }
+
 
     public Canvas markBack() {
         backMarked = true;
@@ -1344,7 +1389,7 @@ public final class Canvas {
 
     private static String name(Glyph g) {
         if (g.plain != null || g.kind == Kind.TEXT) return "\"" + (g.plain != null ? g.plain : g.chars.strip()) + "\"";
-        if (g.kind == Kind.JEWEL) for (JewelArt.Art a : JewelArt.all().values()) for (JewelArt.Row r : a.rows()) {
+        if (g.kind == Kind.JEWEL || g.kind == Kind.SHOP) for (JewelArt.Art a : (g.kind == Kind.SHOP ? ItemShopArt.all() : JewelArt.all()).values()) for (JewelArt.Row r : a.rows()) {
             if (g.chars.charAt(0) >= r.code() && g.chars.charAt(0) < r.code() + r.adv().length) return a.name();
         }
         return g.kind.toString();
@@ -1385,7 +1430,7 @@ public final class Canvas {
         }
         double span = maxY + 0.35 * maxX;
         for (Glyph g : glyphs) {
-            if ((g.kind == Kind.BG || g.kind == Kind.JEWEL) && g.z <= Z_BOX) {
+            if ((g.kind == Kind.BG || g.kind == Kind.JEWEL || g.kind == Kind.SHOP) && g.z <= Z_BOX) {
                 c.glyphs.add(g);
                 continue;
             }
@@ -1468,9 +1513,7 @@ public final class Canvas {
         List<List<Glyph>> lines = new ArrayList<>();
         for (int i = 0; i <= maxLine; i++) lines.add(new ArrayList<>());
 
-        boolean allowMotes = viewer == null || (org.bukkit.Bukkit.getMinecraftVersion().equals("1.21.11")
-                && viewer.getProtocolVersion() == org.bukkit.Bukkit.getUnsafe().getProtocolVersion()
-                && viewer.hasResourcePack());
+        boolean allowMotes = viewer == null || motions(viewer);
         for (Glyph g : glyphs) if (g.line >= 0) {
             if (!allowMotes && g.kind == Kind.FX && (g.chars.startsWith("motes/") || g.chars.startsWith("rise/")
                     || g.chars.startsWith("shop/"))) continue;
@@ -1483,6 +1526,13 @@ public final class Canvas {
             all.append(buildLine(lines.get(i), tokens));
         }
         return all.build();
+    }
+
+    /** Zeigt der Client dieses Spielers die Bewegungen aus dem Pack? */
+    public static boolean motions(Player viewer) {
+        return org.bukkit.Bukkit.getMinecraftVersion().equals("1.21.11")
+                && viewer.getProtocolVersion() == org.bukkit.Bukkit.getUnsafe().getProtocolVersion()
+                && viewer.hasResourcePack();
     }
 
     /** Zeilen so spät wie möglich, aber vor allem, was darüber liegt. */
@@ -1637,6 +1687,7 @@ public final class Canvas {
                 case ITEM -> "k/x" + shift;
                 case HEAD -> "k/h" + shift;
                 case JEWEL -> "k/j" + shift;
+                case SHOP -> "k/s" + shift;
                 case FX -> "k/t0";
             });
             int gap = g.x - cursor;

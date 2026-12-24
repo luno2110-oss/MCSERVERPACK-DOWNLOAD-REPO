@@ -1,0 +1,2898 @@
+{
+ "source": "Minecraft Java 1.21.11",
+ "cell": 64,
+ "cols": 24,
+ "rows": 20,
+ "materials": {
+  "COBBLESTONE": {
+   "model": "minecraft:cobblestone",
+   "column": 0,
+   "row": 0,
+   "kind": "model"
+  },
+  "OAK_PLANKS": {
+   "model": "minecraft:oak_planks",
+   "column": 1,
+   "row": 0,
+   "kind": "model"
+  },
+  "GLASS": {
+   "model": "minecraft:glass",
+   "column": 2,
+   "row": 0,
+   "kind": "model"
+  },
+  "STONE_BRICKS": {
+   "model": "minecraft:stone_bricks",
+   "column": 3,
+   "row": 0,
+   "kind": "model"
+  },
+  "SPRUCE_PLANKS": {
+   "model": "minecraft:spruce_planks",
+   "column": 4,
+   "row": 0,
+   "kind": "model"
+  },
+  "BIRCH_PLANKS": {
+   "model": "minecraft:birch_planks",
+   "column": 5,
+   "row": 0,
+   "kind": "model"
+  },
+  "JUNGLE_PLANKS": {
+   "model": "minecraft:jungle_planks",
+   "column": 6,
+   "row": 0,
+   "kind": "model"
+  },
+  "ACACIA_PLANKS": {
+   "model": "minecraft:acacia_planks",
+   "column": 7,
+   "row": 0,
+   "kind": "model"
+  },
+  "DARK_OAK_PLANKS": {
+   "model": "minecraft:dark_oak_planks",
+   "column": 8,
+   "row": 0,
+   "kind": "model"
+  },
+  "MANGROVE_PLANKS": {
+   "model": "minecraft:mangrove_planks",
+   "column": 9,
+   "row": 0,
+   "kind": "model"
+  },
+  "CHERRY_PLANKS": {
+   "model": "minecraft:cherry_planks",
+   "column": 10,
+   "row": 0,
+   "kind": "model"
+  },
+  "PALE_OAK_PLANKS": {
+   "model": "minecraft:pale_oak_planks",
+   "column": 11,
+   "row": 0,
+   "kind": "model"
+  },
+  "BAMBOO_PLANKS": {
+   "model": "minecraft:bamboo_planks",
+   "column": 12,
+   "row": 0,
+   "kind": "model"
+  },
+  "CRIMSON_PLANKS": {
+   "model": "minecraft:crimson_planks",
+   "column": 13,
+   "row": 0,
+   "kind": "model"
+  },
+  "WARPED_PLANKS": {
+   "model": "minecraft:warped_planks",
+   "column": 14,
+   "row": 0,
+   "kind": "model"
+  },
+  "OAK_LOG": {
+   "model": "minecraft:oak_log",
+   "column": 15,
+   "row": 0,
+   "kind": "model"
+  },
+  "SPRUCE_LOG": {
+   "model": "minecraft:spruce_log",
+   "column": 16,
+   "row": 0,
+   "kind": "model"
+  },
+  "BIRCH_LOG": {
+   "model": "minecraft:birch_log",
+   "column": 17,
+   "row": 0,
+   "kind": "model"
+  },
+  "JUNGLE_LOG": {
+   "model": "minecraft:jungle_log",
+   "column": 18,
+   "row": 0,
+   "kind": "model"
+  },
+  "ACACIA_LOG": {
+   "model": "minecraft:acacia_log",
+   "column": 19,
+   "row": 0,
+   "kind": "model"
+  },
+  "DARK_OAK_LOG": {
+   "model": "minecraft:dark_oak_log",
+   "column": 20,
+   "row": 0,
+   "kind": "model"
+  },
+  "MANGROVE_LOG": {
+   "model": "minecraft:mangrove_log",
+   "column": 21,
+   "row": 0,
+   "kind": "model"
+  },
+  "CHERRY_LOG": {
+   "model": "minecraft:cherry_log",
+   "column": 22,
+   "row": 0,
+   "kind": "model"
+  },
+  "PALE_OAK_LOG": {
+   "model": "minecraft:pale_oak_log",
+   "column": 23,
+   "row": 0,
+   "kind": "model"
+  },
+  "STRIPPED_OAK_LOG": {
+   "model": "minecraft:stripped_oak_log",
+   "column": 0,
+   "row": 1,
+   "kind": "model"
+  },
+  "STRIPPED_SPRUCE_LOG": {
+   "model": "minecraft:stripped_spruce_log",
+   "column": 1,
+   "row": 1,
+   "kind": "model"
+  },
+  "STRIPPED_BIRCH_LOG": {
+   "model": "minecraft:stripped_birch_log",
+   "column": 2,
+   "row": 1,
+   "kind": "model"
+  },
+  "STRIPPED_DARK_OAK_LOG": {
+   "model": "minecraft:stripped_dark_oak_log",
+   "column": 3,
+   "row": 1,
+   "kind": "model"
+  },
+  "STRIPPED_CHERRY_LOG": {
+   "model": "minecraft:stripped_cherry_log",
+   "column": 4,
+   "row": 1,
+   "kind": "model"
+  },
+  "BAMBOO_MOSAIC": {
+   "model": "minecraft:bamboo_mosaic",
+   "column": 5,
+   "row": 1,
+   "kind": "model"
+  },
+  "STONE": {
+   "model": "minecraft:stone",
+   "column": 6,
+   "row": 1,
+   "kind": "model"
+  },
+  "SMOOTH_STONE": {
+   "model": "minecraft:smooth_stone",
+   "column": 7,
+   "row": 1,
+   "kind": "model"
+  },
+  "MOSSY_STONE_BRICKS": {
+   "model": "minecraft:mossy_stone_bricks",
+   "column": 8,
+   "row": 1,
+   "kind": "model"
+  },
+  "CRACKED_STONE_BRICKS": {
+   "model": "minecraft:cracked_stone_bricks",
+   "column": 9,
+   "row": 1,
+   "kind": "model"
+  },
+  "CHISELED_STONE_BRICKS": {
+   "model": "minecraft:chiseled_stone_bricks",
+   "column": 10,
+   "row": 1,
+   "kind": "model"
+  },
+  "MOSSY_COBBLESTONE": {
+   "model": "minecraft:mossy_cobblestone",
+   "column": 11,
+   "row": 1,
+   "kind": "model"
+  },
+  "ANDESITE": {
+   "model": "minecraft:andesite",
+   "column": 12,
+   "row": 1,
+   "kind": "model"
+  },
+  "POLISHED_ANDESITE": {
+   "model": "minecraft:polished_andesite",
+   "column": 13,
+   "row": 1,
+   "kind": "model"
+  },
+  "DIORITE": {
+   "model": "minecraft:diorite",
+   "column": 14,
+   "row": 1,
+   "kind": "model"
+  },
+  "POLISHED_DIORITE": {
+   "model": "minecraft:polished_diorite",
+   "column": 15,
+   "row": 1,
+   "kind": "model"
+  },
+  "GRANITE": {
+   "model": "minecraft:granite",
+   "column": 16,
+   "row": 1,
+   "kind": "model"
+  },
+  "POLISHED_GRANITE": {
+   "model": "minecraft:polished_granite",
+   "column": 17,
+   "row": 1,
+   "kind": "model"
+  },
+  "DEEPSLATE": {
+   "model": "minecraft:deepslate",
+   "column": 18,
+   "row": 1,
+   "kind": "model"
+  },
+  "COBBLED_DEEPSLATE": {
+   "model": "minecraft:cobbled_deepslate",
+   "column": 19,
+   "row": 1,
+   "kind": "model"
+  },
+  "POLISHED_DEEPSLATE": {
+   "model": "minecraft:polished_deepslate",
+   "column": 20,
+   "row": 1,
+   "kind": "model"
+  },
+  "DEEPSLATE_BRICKS": {
+   "model": "minecraft:deepslate_bricks",
+   "column": 21,
+   "row": 1,
+   "kind": "model"
+  },
+  "DEEPSLATE_TILES": {
+   "model": "minecraft:deepslate_tiles",
+   "column": 22,
+   "row": 1,
+   "kind": "model"
+  },
+  "CHISELED_DEEPSLATE": {
+   "model": "minecraft:chiseled_deepslate",
+   "column": 23,
+   "row": 1,
+   "kind": "model"
+  },
+  "TUFF": {
+   "model": "minecraft:tuff",
+   "column": 0,
+   "row": 2,
+   "kind": "model"
+  },
+  "POLISHED_TUFF": {
+   "model": "minecraft:polished_tuff",
+   "column": 1,
+   "row": 2,
+   "kind": "model"
+  },
+  "TUFF_BRICKS": {
+   "model": "minecraft:tuff_bricks",
+   "column": 2,
+   "row": 2,
+   "kind": "model"
+  },
+  "CHISELED_TUFF": {
+   "model": "minecraft:chiseled_tuff",
+   "column": 3,
+   "row": 2,
+   "kind": "model"
+  },
+  "CALCITE": {
+   "model": "minecraft:calcite",
+   "column": 4,
+   "row": 2,
+   "kind": "model"
+  },
+  "DRIPSTONE_BLOCK": {
+   "model": "minecraft:dripstone_block",
+   "column": 5,
+   "row": 2,
+   "kind": "model"
+  },
+  "BLACKSTONE": {
+   "model": "minecraft:blackstone",
+   "column": 6,
+   "row": 2,
+   "kind": "model"
+  },
+  "POLISHED_BLACKSTONE": {
+   "model": "minecraft:polished_blackstone",
+   "column": 7,
+   "row": 2,
+   "kind": "model"
+  },
+  "POLISHED_BLACKSTONE_BRICKS": {
+   "model": "minecraft:polished_blackstone_bricks",
+   "column": 8,
+   "row": 2,
+   "kind": "model"
+  },
+  "CHISELED_POLISHED_BLACKSTONE": {
+   "model": "minecraft:chiseled_polished_blackstone",
+   "column": 9,
+   "row": 2,
+   "kind": "model"
+  },
+  "BASALT": {
+   "model": "minecraft:basalt",
+   "column": 10,
+   "row": 2,
+   "kind": "model"
+  },
+  "SMOOTH_BASALT": {
+   "model": "minecraft:smooth_basalt",
+   "column": 11,
+   "row": 2,
+   "kind": "model"
+  },
+  "POLISHED_BASALT": {
+   "model": "minecraft:polished_basalt",
+   "column": 12,
+   "row": 2,
+   "kind": "model"
+  },
+  "SAND": {
+   "model": "minecraft:sand",
+   "column": 13,
+   "row": 2,
+   "kind": "model"
+  },
+  "RED_SAND": {
+   "model": "minecraft:red_sand",
+   "column": 14,
+   "row": 2,
+   "kind": "model"
+  },
+  "SANDSTONE": {
+   "model": "minecraft:sandstone",
+   "column": 15,
+   "row": 2,
+   "kind": "model"
+  },
+  "SMOOTH_SANDSTONE": {
+   "model": "minecraft:smooth_sandstone",
+   "column": 16,
+   "row": 2,
+   "kind": "model"
+  },
+  "CUT_SANDSTONE": {
+   "model": "minecraft:cut_sandstone",
+   "column": 17,
+   "row": 2,
+   "kind": "model"
+  },
+  "CHISELED_SANDSTONE": {
+   "model": "minecraft:chiseled_sandstone",
+   "column": 18,
+   "row": 2,
+   "kind": "model"
+  },
+  "RED_SANDSTONE": {
+   "model": "minecraft:red_sandstone",
+   "column": 19,
+   "row": 2,
+   "kind": "model"
+  },
+  "SMOOTH_RED_SANDSTONE": {
+   "model": "minecraft:smooth_red_sandstone",
+   "column": 20,
+   "row": 2,
+   "kind": "model"
+  },
+  "CUT_RED_SANDSTONE": {
+   "model": "minecraft:cut_red_sandstone",
+   "column": 21,
+   "row": 2,
+   "kind": "model"
+  },
+  "BRICKS": {
+   "model": "minecraft:bricks",
+   "column": 22,
+   "row": 2,
+   "kind": "model"
+  },
+  "MUD_BRICKS": {
+   "model": "minecraft:mud_bricks",
+   "column": 23,
+   "row": 2,
+   "kind": "model"
+  },
+  "PACKED_MUD": {
+   "model": "minecraft:packed_mud",
+   "column": 0,
+   "row": 3,
+   "kind": "model"
+  },
+  "NETHER_BRICKS": {
+   "model": "minecraft:nether_bricks",
+   "column": 1,
+   "row": 3,
+   "kind": "model"
+  },
+  "RED_NETHER_BRICKS": {
+   "model": "minecraft:red_nether_bricks",
+   "column": 2,
+   "row": 3,
+   "kind": "model"
+  },
+  "CHISELED_NETHER_BRICKS": {
+   "model": "minecraft:chiseled_nether_bricks",
+   "column": 3,
+   "row": 3,
+   "kind": "model"
+  },
+  "QUARTZ_BLOCK": {
+   "model": "minecraft:quartz_block",
+   "column": 4,
+   "row": 3,
+   "kind": "model"
+  },
+  "SMOOTH_QUARTZ": {
+   "model": "minecraft:smooth_quartz",
+   "column": 5,
+   "row": 3,
+   "kind": "model"
+  },
+  "QUARTZ_BRICKS": {
+   "model": "minecraft:quartz_bricks",
+   "column": 6,
+   "row": 3,
+   "kind": "model"
+  },
+  "QUARTZ_PILLAR": {
+   "model": "minecraft:quartz_pillar",
+   "column": 7,
+   "row": 3,
+   "kind": "model"
+  },
+  "CHISELED_QUARTZ_BLOCK": {
+   "model": "minecraft:chiseled_quartz_block",
+   "column": 8,
+   "row": 3,
+   "kind": "model"
+  },
+  "PRISMARINE": {
+   "model": "minecraft:prismarine",
+   "column": 9,
+   "row": 3,
+   "kind": "model"
+  },
+  "PRISMARINE_BRICKS": {
+   "model": "minecraft:prismarine_bricks",
+   "column": 10,
+   "row": 3,
+   "kind": "model"
+  },
+  "DARK_PRISMARINE": {
+   "model": "minecraft:dark_prismarine",
+   "column": 11,
+   "row": 3,
+   "kind": "model"
+  },
+  "COPPER_BLOCK": {
+   "model": "minecraft:copper_block",
+   "column": 12,
+   "row": 3,
+   "kind": "model"
+  },
+  "CUT_COPPER": {
+   "model": "minecraft:cut_copper",
+   "column": 13,
+   "row": 3,
+   "kind": "model"
+  },
+  "EXPOSED_COPPER": {
+   "model": "minecraft:exposed_copper",
+   "column": 14,
+   "row": 3,
+   "kind": "model"
+  },
+  "WEATHERED_COPPER": {
+   "model": "minecraft:weathered_copper",
+   "column": 15,
+   "row": 3,
+   "kind": "model"
+  },
+  "OXIDIZED_COPPER": {
+   "model": "minecraft:oxidized_copper",
+   "column": 16,
+   "row": 3,
+   "kind": "model"
+  },
+  "WAXED_COPPER_BLOCK": {
+   "model": "minecraft:waxed_copper_block",
+   "column": 17,
+   "row": 3,
+   "kind": "model"
+  },
+  "WAXED_CUT_COPPER": {
+   "model": "minecraft:waxed_cut_copper",
+   "column": 18,
+   "row": 3,
+   "kind": "model"
+  },
+  "CHISELED_COPPER": {
+   "model": "minecraft:chiseled_copper",
+   "column": 19,
+   "row": 3,
+   "kind": "model"
+  },
+  "COPPER_GRATE": {
+   "model": "minecraft:copper_grate",
+   "column": 20,
+   "row": 3,
+   "kind": "model"
+  },
+  "WHITE_CONCRETE": {
+   "model": "minecraft:white_concrete",
+   "column": 21,
+   "row": 3,
+   "kind": "model"
+  },
+  "WHITE_CONCRETE_POWDER": {
+   "model": "minecraft:white_concrete_powder",
+   "column": 22,
+   "row": 3,
+   "kind": "model"
+  },
+  "WHITE_TERRACOTTA": {
+   "model": "minecraft:white_terracotta",
+   "column": 23,
+   "row": 3,
+   "kind": "model"
+  },
+  "WHITE_GLAZED_TERRACOTTA": {
+   "model": "minecraft:white_glazed_terracotta",
+   "column": 0,
+   "row": 4,
+   "kind": "model"
+  },
+  "WHITE_WOOL": {
+   "model": "minecraft:white_wool",
+   "column": 1,
+   "row": 4,
+   "kind": "model"
+  },
+  "WHITE_STAINED_GLASS": {
+   "model": "minecraft:white_stained_glass",
+   "column": 2,
+   "row": 4,
+   "kind": "model"
+  },
+  "LIGHT_GRAY_CONCRETE": {
+   "model": "minecraft:light_gray_concrete",
+   "column": 3,
+   "row": 4,
+   "kind": "model"
+  },
+  "LIGHT_GRAY_CONCRETE_POWDER": {
+   "model": "minecraft:light_gray_concrete_powder",
+   "column": 4,
+   "row": 4,
+   "kind": "model"
+  },
+  "LIGHT_GRAY_TERRACOTTA": {
+   "model": "minecraft:light_gray_terracotta",
+   "column": 5,
+   "row": 4,
+   "kind": "model"
+  },
+  "LIGHT_GRAY_GLAZED_TERRACOTTA": {
+   "model": "minecraft:light_gray_glazed_terracotta",
+   "column": 6,
+   "row": 4,
+   "kind": "model"
+  },
+  "LIGHT_GRAY_WOOL": {
+   "model": "minecraft:light_gray_wool",
+   "column": 7,
+   "row": 4,
+   "kind": "model"
+  },
+  "LIGHT_GRAY_STAINED_GLASS": {
+   "model": "minecraft:light_gray_stained_glass",
+   "column": 8,
+   "row": 4,
+   "kind": "model"
+  },
+  "GRAY_CONCRETE": {
+   "model": "minecraft:gray_concrete",
+   "column": 9,
+   "row": 4,
+   "kind": "model"
+  },
+  "GRAY_CONCRETE_POWDER": {
+   "model": "minecraft:gray_concrete_powder",
+   "column": 10,
+   "row": 4,
+   "kind": "model"
+  },
+  "GRAY_TERRACOTTA": {
+   "model": "minecraft:gray_terracotta",
+   "column": 11,
+   "row": 4,
+   "kind": "model"
+  },
+  "GRAY_GLAZED_TERRACOTTA": {
+   "model": "minecraft:gray_glazed_terracotta",
+   "column": 12,
+   "row": 4,
+   "kind": "model"
+  },
+  "GRAY_WOOL": {
+   "model": "minecraft:gray_wool",
+   "column": 13,
+   "row": 4,
+   "kind": "model"
+  },
+  "GRAY_STAINED_GLASS": {
+   "model": "minecraft:gray_stained_glass",
+   "column": 14,
+   "row": 4,
+   "kind": "model"
+  },
+  "BLACK_CONCRETE": {
+   "model": "minecraft:black_concrete",
+   "column": 15,
+   "row": 4,
+   "kind": "model"
+  },
+  "BLACK_CONCRETE_POWDER": {
+   "model": "minecraft:black_concrete_powder",
+   "column": 16,
+   "row": 4,
+   "kind": "model"
+  },
+  "BLACK_TERRACOTTA": {
+   "model": "minecraft:black_terracotta",
+   "column": 17,
+   "row": 4,
+   "kind": "model"
+  },
+  "BLACK_GLAZED_TERRACOTTA": {
+   "model": "minecraft:black_glazed_terracotta",
+   "column": 18,
+   "row": 4,
+   "kind": "model"
+  },
+  "BLACK_WOOL": {
+   "model": "minecraft:black_wool",
+   "column": 19,
+   "row": 4,
+   "kind": "model"
+  },
+  "BLACK_STAINED_GLASS": {
+   "model": "minecraft:black_stained_glass",
+   "column": 20,
+   "row": 4,
+   "kind": "model"
+  },
+  "BROWN_CONCRETE": {
+   "model": "minecraft:brown_concrete",
+   "column": 21,
+   "row": 4,
+   "kind": "model"
+  },
+  "BROWN_CONCRETE_POWDER": {
+   "model": "minecraft:brown_concrete_powder",
+   "column": 22,
+   "row": 4,
+   "kind": "model"
+  },
+  "BROWN_TERRACOTTA": {
+   "model": "minecraft:brown_terracotta",
+   "column": 23,
+   "row": 4,
+   "kind": "model"
+  },
+  "BROWN_GLAZED_TERRACOTTA": {
+   "model": "minecraft:brown_glazed_terracotta",
+   "column": 0,
+   "row": 5,
+   "kind": "model"
+  },
+  "BROWN_WOOL": {
+   "model": "minecraft:brown_wool",
+   "column": 1,
+   "row": 5,
+   "kind": "model"
+  },
+  "BROWN_STAINED_GLASS": {
+   "model": "minecraft:brown_stained_glass",
+   "column": 2,
+   "row": 5,
+   "kind": "model"
+  },
+  "RED_CONCRETE": {
+   "model": "minecraft:red_concrete",
+   "column": 3,
+   "row": 5,
+   "kind": "model"
+  },
+  "RED_CONCRETE_POWDER": {
+   "model": "minecraft:red_concrete_powder",
+   "column": 4,
+   "row": 5,
+   "kind": "model"
+  },
+  "RED_TERRACOTTA": {
+   "model": "minecraft:red_terracotta",
+   "column": 5,
+   "row": 5,
+   "kind": "model"
+  },
+  "RED_GLAZED_TERRACOTTA": {
+   "model": "minecraft:red_glazed_terracotta",
+   "column": 6,
+   "row": 5,
+   "kind": "model"
+  },
+  "RED_WOOL": {
+   "model": "minecraft:red_wool",
+   "column": 7,
+   "row": 5,
+   "kind": "model"
+  },
+  "RED_STAINED_GLASS": {
+   "model": "minecraft:red_stained_glass",
+   "column": 8,
+   "row": 5,
+   "kind": "model"
+  },
+  "ORANGE_CONCRETE": {
+   "model": "minecraft:orange_concrete",
+   "column": 9,
+   "row": 5,
+   "kind": "model"
+  },
+  "ORANGE_CONCRETE_POWDER": {
+   "model": "minecraft:orange_concrete_powder",
+   "column": 10,
+   "row": 5,
+   "kind": "model"
+  },
+  "ORANGE_TERRACOTTA": {
+   "model": "minecraft:orange_terracotta",
+   "column": 11,
+   "row": 5,
+   "kind": "model"
+  },
+  "ORANGE_GLAZED_TERRACOTTA": {
+   "model": "minecraft:orange_glazed_terracotta",
+   "column": 12,
+   "row": 5,
+   "kind": "model"
+  },
+  "ORANGE_WOOL": {
+   "model": "minecraft:orange_wool",
+   "column": 13,
+   "row": 5,
+   "kind": "model"
+  },
+  "ORANGE_STAINED_GLASS": {
+   "model": "minecraft:orange_stained_glass",
+   "column": 14,
+   "row": 5,
+   "kind": "model"
+  },
+  "YELLOW_CONCRETE": {
+   "model": "minecraft:yellow_concrete",
+   "column": 15,
+   "row": 5,
+   "kind": "model"
+  },
+  "YELLOW_CONCRETE_POWDER": {
+   "model": "minecraft:yellow_concrete_powder",
+   "column": 16,
+   "row": 5,
+   "kind": "model"
+  },
+  "YELLOW_TERRACOTTA": {
+   "model": "minecraft:yellow_terracotta",
+   "column": 17,
+   "row": 5,
+   "kind": "model"
+  },
+  "YELLOW_GLAZED_TERRACOTTA": {
+   "model": "minecraft:yellow_glazed_terracotta",
+   "column": 18,
+   "row": 5,
+   "kind": "model"
+  },
+  "YELLOW_WOOL": {
+   "model": "minecraft:yellow_wool",
+   "column": 19,
+   "row": 5,
+   "kind": "model"
+  },
+  "YELLOW_STAINED_GLASS": {
+   "model": "minecraft:yellow_stained_glass",
+   "column": 20,
+   "row": 5,
+   "kind": "model"
+  },
+  "LIME_CONCRETE": {
+   "model": "minecraft:lime_concrete",
+   "column": 21,
+   "row": 5,
+   "kind": "model"
+  },
+  "LIME_CONCRETE_POWDER": {
+   "model": "minecraft:lime_concrete_powder",
+   "column": 22,
+   "row": 5,
+   "kind": "model"
+  },
+  "LIME_TERRACOTTA": {
+   "model": "minecraft:lime_terracotta",
+   "column": 23,
+   "row": 5,
+   "kind": "model"
+  },
+  "LIME_GLAZED_TERRACOTTA": {
+   "model": "minecraft:lime_glazed_terracotta",
+   "column": 0,
+   "row": 6,
+   "kind": "model"
+  },
+  "LIME_WOOL": {
+   "model": "minecraft:lime_wool",
+   "column": 1,
+   "row": 6,
+   "kind": "model"
+  },
+  "LIME_STAINED_GLASS": {
+   "model": "minecraft:lime_stained_glass",
+   "column": 2,
+   "row": 6,
+   "kind": "model"
+  },
+  "GREEN_CONCRETE": {
+   "model": "minecraft:green_concrete",
+   "column": 3,
+   "row": 6,
+   "kind": "model"
+  },
+  "GREEN_CONCRETE_POWDER": {
+   "model": "minecraft:green_concrete_powder",
+   "column": 4,
+   "row": 6,
+   "kind": "model"
+  },
+  "GREEN_TERRACOTTA": {
+   "model": "minecraft:green_terracotta",
+   "column": 5,
+   "row": 6,
+   "kind": "model"
+  },
+  "GREEN_GLAZED_TERRACOTTA": {
+   "model": "minecraft:green_glazed_terracotta",
+   "column": 6,
+   "row": 6,
+   "kind": "model"
+  },
+  "GREEN_WOOL": {
+   "model": "minecraft:green_wool",
+   "column": 7,
+   "row": 6,
+   "kind": "model"
+  },
+  "GREEN_STAINED_GLASS": {
+   "model": "minecraft:green_stained_glass",
+   "column": 8,
+   "row": 6,
+   "kind": "model"
+  },
+  "CYAN_CONCRETE": {
+   "model": "minecraft:cyan_concrete",
+   "column": 9,
+   "row": 6,
+   "kind": "model"
+  },
+  "CYAN_CONCRETE_POWDER": {
+   "model": "minecraft:cyan_concrete_powder",
+   "column": 10,
+   "row": 6,
+   "kind": "model"
+  },
+  "CYAN_TERRACOTTA": {
+   "model": "minecraft:cyan_terracotta",
+   "column": 11,
+   "row": 6,
+   "kind": "model"
+  },
+  "CYAN_GLAZED_TERRACOTTA": {
+   "model": "minecraft:cyan_glazed_terracotta",
+   "column": 12,
+   "row": 6,
+   "kind": "model"
+  },
+  "CYAN_WOOL": {
+   "model": "minecraft:cyan_wool",
+   "column": 13,
+   "row": 6,
+   "kind": "model"
+  },
+  "CYAN_STAINED_GLASS": {
+   "model": "minecraft:cyan_stained_glass",
+   "column": 14,
+   "row": 6,
+   "kind": "model"
+  },
+  "LIGHT_BLUE_CONCRETE": {
+   "model": "minecraft:light_blue_concrete",
+   "column": 15,
+   "row": 6,
+   "kind": "model"
+  },
+  "LIGHT_BLUE_CONCRETE_POWDER": {
+   "model": "minecraft:light_blue_concrete_powder",
+   "column": 16,
+   "row": 6,
+   "kind": "model"
+  },
+  "LIGHT_BLUE_TERRACOTTA": {
+   "model": "minecraft:light_blue_terracotta",
+   "column": 17,
+   "row": 6,
+   "kind": "model"
+  },
+  "LIGHT_BLUE_GLAZED_TERRACOTTA": {
+   "model": "minecraft:light_blue_glazed_terracotta",
+   "column": 18,
+   "row": 6,
+   "kind": "model"
+  },
+  "LIGHT_BLUE_WOOL": {
+   "model": "minecraft:light_blue_wool",
+   "column": 19,
+   "row": 6,
+   "kind": "model"
+  },
+  "LIGHT_BLUE_STAINED_GLASS": {
+   "model": "minecraft:light_blue_stained_glass",
+   "column": 20,
+   "row": 6,
+   "kind": "model"
+  },
+  "BLUE_CONCRETE": {
+   "model": "minecraft:blue_concrete",
+   "column": 21,
+   "row": 6,
+   "kind": "model"
+  },
+  "BLUE_CONCRETE_POWDER": {
+   "model": "minecraft:blue_concrete_powder",
+   "column": 22,
+   "row": 6,
+   "kind": "model"
+  },
+  "BLUE_TERRACOTTA": {
+   "model": "minecraft:blue_terracotta",
+   "column": 23,
+   "row": 6,
+   "kind": "model"
+  },
+  "BLUE_GLAZED_TERRACOTTA": {
+   "model": "minecraft:blue_glazed_terracotta",
+   "column": 0,
+   "row": 7,
+   "kind": "model"
+  },
+  "BLUE_WOOL": {
+   "model": "minecraft:blue_wool",
+   "column": 1,
+   "row": 7,
+   "kind": "model"
+  },
+  "BLUE_STAINED_GLASS": {
+   "model": "minecraft:blue_stained_glass",
+   "column": 2,
+   "row": 7,
+   "kind": "model"
+  },
+  "PURPLE_CONCRETE": {
+   "model": "minecraft:purple_concrete",
+   "column": 3,
+   "row": 7,
+   "kind": "model"
+  },
+  "PURPLE_CONCRETE_POWDER": {
+   "model": "minecraft:purple_concrete_powder",
+   "column": 4,
+   "row": 7,
+   "kind": "model"
+  },
+  "PURPLE_TERRACOTTA": {
+   "model": "minecraft:purple_terracotta",
+   "column": 5,
+   "row": 7,
+   "kind": "model"
+  },
+  "PURPLE_GLAZED_TERRACOTTA": {
+   "model": "minecraft:purple_glazed_terracotta",
+   "column": 6,
+   "row": 7,
+   "kind": "model"
+  },
+  "PURPLE_WOOL": {
+   "model": "minecraft:purple_wool",
+   "column": 7,
+   "row": 7,
+   "kind": "model"
+  },
+  "PURPLE_STAINED_GLASS": {
+   "model": "minecraft:purple_stained_glass",
+   "column": 8,
+   "row": 7,
+   "kind": "model"
+  },
+  "MAGENTA_CONCRETE": {
+   "model": "minecraft:magenta_concrete",
+   "column": 9,
+   "row": 7,
+   "kind": "model"
+  },
+  "MAGENTA_CONCRETE_POWDER": {
+   "model": "minecraft:magenta_concrete_powder",
+   "column": 10,
+   "row": 7,
+   "kind": "model"
+  },
+  "MAGENTA_TERRACOTTA": {
+   "model": "minecraft:magenta_terracotta",
+   "column": 11,
+   "row": 7,
+   "kind": "model"
+  },
+  "MAGENTA_GLAZED_TERRACOTTA": {
+   "model": "minecraft:magenta_glazed_terracotta",
+   "column": 12,
+   "row": 7,
+   "kind": "model"
+  },
+  "MAGENTA_WOOL": {
+   "model": "minecraft:magenta_wool",
+   "column": 13,
+   "row": 7,
+   "kind": "model"
+  },
+  "MAGENTA_STAINED_GLASS": {
+   "model": "minecraft:magenta_stained_glass",
+   "column": 14,
+   "row": 7,
+   "kind": "model"
+  },
+  "PINK_CONCRETE": {
+   "model": "minecraft:pink_concrete",
+   "column": 15,
+   "row": 7,
+   "kind": "model"
+  },
+  "PINK_CONCRETE_POWDER": {
+   "model": "minecraft:pink_concrete_powder",
+   "column": 16,
+   "row": 7,
+   "kind": "model"
+  },
+  "PINK_TERRACOTTA": {
+   "model": "minecraft:pink_terracotta",
+   "column": 17,
+   "row": 7,
+   "kind": "model"
+  },
+  "PINK_GLAZED_TERRACOTTA": {
+   "model": "minecraft:pink_glazed_terracotta",
+   "column": 18,
+   "row": 7,
+   "kind": "model"
+  },
+  "PINK_WOOL": {
+   "model": "minecraft:pink_wool",
+   "column": 19,
+   "row": 7,
+   "kind": "model"
+  },
+  "PINK_STAINED_GLASS": {
+   "model": "minecraft:pink_stained_glass",
+   "column": 20,
+   "row": 7,
+   "kind": "model"
+  },
+  "TERRACOTTA": {
+   "model": "minecraft:terracotta",
+   "column": 21,
+   "row": 7,
+   "kind": "model"
+  },
+  "TINTED_GLASS": {
+   "model": "minecraft:tinted_glass",
+   "column": 22,
+   "row": 7,
+   "kind": "model"
+  },
+  "GLASS_PANE": {
+   "model": "minecraft:glass_pane",
+   "column": 23,
+   "row": 7,
+   "kind": "sprite"
+  },
+  "DIRT": {
+   "model": "minecraft:dirt",
+   "column": 0,
+   "row": 8,
+   "kind": "model"
+  },
+  "COARSE_DIRT": {
+   "model": "minecraft:coarse_dirt",
+   "column": 1,
+   "row": 8,
+   "kind": "model"
+  },
+  "ROOTED_DIRT": {
+   "model": "minecraft:rooted_dirt",
+   "column": 2,
+   "row": 8,
+   "kind": "model"
+  },
+  "GRASS_BLOCK": {
+   "model": "minecraft:grass_block",
+   "column": 3,
+   "row": 8,
+   "kind": "model"
+  },
+  "PODZOL": {
+   "model": "minecraft:podzol",
+   "column": 4,
+   "row": 8,
+   "kind": "model"
+  },
+  "MYCELIUM": {
+   "model": "minecraft:mycelium",
+   "column": 5,
+   "row": 8,
+   "kind": "model"
+  },
+  "MUD": {
+   "model": "minecraft:mud",
+   "column": 6,
+   "row": 8,
+   "kind": "model"
+  },
+  "CLAY": {
+   "model": "minecraft:clay",
+   "column": 7,
+   "row": 8,
+   "kind": "model"
+  },
+  "GRAVEL": {
+   "model": "minecraft:gravel",
+   "column": 8,
+   "row": 8,
+   "kind": "model"
+  },
+  "MOSS_BLOCK": {
+   "model": "minecraft:moss_block",
+   "column": 9,
+   "row": 8,
+   "kind": "model"
+  },
+  "PALE_MOSS_BLOCK": {
+   "model": "minecraft:pale_moss_block",
+   "column": 10,
+   "row": 8,
+   "kind": "model"
+  },
+  "SNOW_BLOCK": {
+   "model": "minecraft:snow_block",
+   "column": 11,
+   "row": 8,
+   "kind": "model"
+  },
+  "PACKED_ICE": {
+   "model": "minecraft:packed_ice",
+   "column": 12,
+   "row": 8,
+   "kind": "model"
+  },
+  "BLUE_ICE": {
+   "model": "minecraft:blue_ice",
+   "column": 13,
+   "row": 8,
+   "kind": "model"
+  },
+  "OBSIDIAN": {
+   "model": "minecraft:obsidian",
+   "column": 14,
+   "row": 8,
+   "kind": "model"
+  },
+  "CRYING_OBSIDIAN": {
+   "model": "minecraft:crying_obsidian",
+   "column": 15,
+   "row": 8,
+   "kind": "model"
+  },
+  "NETHERRACK": {
+   "model": "minecraft:netherrack",
+   "column": 16,
+   "row": 8,
+   "kind": "model"
+  },
+  "SOUL_SAND": {
+   "model": "minecraft:soul_sand",
+   "column": 17,
+   "row": 8,
+   "kind": "model"
+  },
+  "SOUL_SOIL": {
+   "model": "minecraft:soul_soil",
+   "column": 18,
+   "row": 8,
+   "kind": "model"
+  },
+  "GLOWSTONE": {
+   "model": "minecraft:glowstone",
+   "column": 19,
+   "row": 8,
+   "kind": "model"
+  },
+  "SEA_LANTERN": {
+   "model": "minecraft:sea_lantern",
+   "column": 20,
+   "row": 8,
+   "kind": "model"
+  },
+  "SHROOMLIGHT": {
+   "model": "minecraft:shroomlight",
+   "column": 21,
+   "row": 8,
+   "kind": "model"
+  },
+  "OCHRE_FROGLIGHT": {
+   "model": "minecraft:ochre_froglight",
+   "column": 22,
+   "row": 8,
+   "kind": "model"
+  },
+  "VERDANT_FROGLIGHT": {
+   "model": "minecraft:verdant_froglight",
+   "column": 23,
+   "row": 8,
+   "kind": "model"
+  },
+  "PEARLESCENT_FROGLIGHT": {
+   "model": "minecraft:pearlescent_froglight",
+   "column": 0,
+   "row": 9,
+   "kind": "model"
+  },
+  "HAY_BLOCK": {
+   "model": "minecraft:hay_block",
+   "column": 1,
+   "row": 9,
+   "kind": "model"
+  },
+  "HONEYCOMB_BLOCK": {
+   "model": "minecraft:honeycomb_block",
+   "column": 2,
+   "row": 9,
+   "kind": "model"
+  },
+  "BONE_BLOCK": {
+   "model": "minecraft:bone_block",
+   "column": 3,
+   "row": 9,
+   "kind": "model"
+  },
+  "AMETHYST_BLOCK": {
+   "model": "minecraft:amethyst_block",
+   "column": 4,
+   "row": 9,
+   "kind": "model"
+  },
+  "RESIN_BRICKS": {
+   "model": "minecraft:resin_bricks",
+   "column": 5,
+   "row": 9,
+   "kind": "model"
+  },
+  "BREAD": {
+   "model": "minecraft:bread",
+   "column": 6,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "COOKED_BEEF": {
+   "model": "minecraft:cooked_beef",
+   "column": 7,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "GOLDEN_CARROT": {
+   "model": "minecraft:golden_carrot",
+   "column": 8,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "APPLE": {
+   "model": "minecraft:apple",
+   "column": 9,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "COOKED_PORKCHOP": {
+   "model": "minecraft:cooked_porkchop",
+   "column": 10,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "COOKED_CHICKEN": {
+   "model": "minecraft:cooked_chicken",
+   "column": 11,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "COOKED_MUTTON": {
+   "model": "minecraft:cooked_mutton",
+   "column": 12,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "COOKED_RABBIT": {
+   "model": "minecraft:cooked_rabbit",
+   "column": 13,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "COOKED_COD": {
+   "model": "minecraft:cooked_cod",
+   "column": 14,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "COOKED_SALMON": {
+   "model": "minecraft:cooked_salmon",
+   "column": 15,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "BAKED_POTATO": {
+   "model": "minecraft:baked_potato",
+   "column": 16,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "CARROT": {
+   "model": "minecraft:carrot",
+   "column": 17,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "POTATO": {
+   "model": "minecraft:potato",
+   "column": 18,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "BEETROOT": {
+   "model": "minecraft:beetroot",
+   "column": 19,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "MELON_SLICE": {
+   "model": "minecraft:melon_slice",
+   "column": 20,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "DRIED_KELP": {
+   "model": "minecraft:dried_kelp",
+   "column": 21,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "COOKIE": {
+   "model": "minecraft:cookie",
+   "column": 22,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "PUMPKIN_PIE": {
+   "model": "minecraft:pumpkin_pie",
+   "column": 23,
+   "row": 9,
+   "kind": "sprite"
+  },
+  "CAKE": {
+   "model": "minecraft:cake",
+   "column": 0,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "MUSHROOM_STEW": {
+   "model": "minecraft:mushroom_stew",
+   "column": 1,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "BEETROOT_SOUP": {
+   "model": "minecraft:beetroot_soup",
+   "column": 2,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "RABBIT_STEW": {
+   "model": "minecraft:rabbit_stew",
+   "column": 3,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "HONEY_BOTTLE": {
+   "model": "minecraft:honey_bottle",
+   "column": 4,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "MILK_BUCKET": {
+   "model": "minecraft:milk_bucket",
+   "column": 5,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "GOLDEN_APPLE": {
+   "model": "minecraft:golden_apple",
+   "column": 6,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "GLISTERING_MELON_SLICE": {
+   "model": "minecraft:glistering_melon_slice",
+   "column": 7,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "WHEAT_SEEDS": {
+   "model": "minecraft:wheat_seeds",
+   "column": 8,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "BEETROOT_SEEDS": {
+   "model": "minecraft:beetroot_seeds",
+   "column": 9,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "PUMPKIN_SEEDS": {
+   "model": "minecraft:pumpkin_seeds",
+   "column": 10,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "MELON_SEEDS": {
+   "model": "minecraft:melon_seeds",
+   "column": 11,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "COCOA_BEANS": {
+   "model": "minecraft:cocoa_beans",
+   "column": 12,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "TORCHFLOWER_SEEDS": {
+   "model": "minecraft:torchflower_seeds",
+   "column": 13,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "PITCHER_POD": {
+   "model": "minecraft:pitcher_pod",
+   "column": 14,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "WHEAT": {
+   "model": "minecraft:wheat",
+   "column": 15,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "SUGAR": {
+   "model": "minecraft:sugar",
+   "column": 16,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "EGG": {
+   "model": "minecraft:egg",
+   "column": 17,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "PUMPKIN": {
+   "model": "minecraft:pumpkin",
+   "column": 18,
+   "row": 10,
+   "kind": "model"
+  },
+  "MELON": {
+   "model": "minecraft:melon",
+   "column": 19,
+   "row": 10,
+   "kind": "model"
+  },
+  "REDSTONE": {
+   "model": "minecraft:redstone",
+   "column": 20,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "REPEATER": {
+   "model": "minecraft:repeater",
+   "column": 21,
+   "row": 10,
+   "kind": "sprite"
+  },
+  "PISTON": {
+   "model": "minecraft:piston",
+   "column": 22,
+   "row": 10,
+   "kind": "model"
+  },
+  "OBSERVER": {
+   "model": "minecraft:observer",
+   "column": 23,
+   "row": 10,
+   "kind": "model"
+  },
+  "HOPPER": {
+   "model": "minecraft:hopper",
+   "column": 0,
+   "row": 11,
+   "kind": "sprite"
+  },
+  "REDSTONE_TORCH": {
+   "model": "minecraft:redstone_torch",
+   "column": 1,
+   "row": 11,
+   "kind": "sprite"
+  },
+  "REDSTONE_BLOCK": {
+   "model": "minecraft:redstone_block",
+   "column": 2,
+   "row": 11,
+   "kind": "model"
+  },
+  "COMPARATOR": {
+   "model": "minecraft:comparator",
+   "column": 3,
+   "row": 11,
+   "kind": "sprite"
+  },
+  "STICKY_PISTON": {
+   "model": "minecraft:sticky_piston",
+   "column": 4,
+   "row": 11,
+   "kind": "model"
+  },
+  "DISPENSER": {
+   "model": "minecraft:dispenser",
+   "column": 5,
+   "row": 11,
+   "kind": "model"
+  },
+  "DROPPER": {
+   "model": "minecraft:dropper",
+   "column": 6,
+   "row": 11,
+   "kind": "model"
+  },
+  "LEVER": {
+   "model": "minecraft:lever",
+   "column": 7,
+   "row": 11,
+   "kind": "sprite"
+  },
+  "STONE_BUTTON": {
+   "model": "minecraft:stone_button",
+   "column": 8,
+   "row": 11,
+   "kind": "model"
+  },
+  "OAK_BUTTON": {
+   "model": "minecraft:oak_button",
+   "column": 9,
+   "row": 11,
+   "kind": "model"
+  },
+  "STONE_PRESSURE_PLATE": {
+   "model": "minecraft:stone_pressure_plate",
+   "column": 10,
+   "row": 11,
+   "kind": "model"
+  },
+  "OAK_PRESSURE_PLATE": {
+   "model": "minecraft:oak_pressure_plate",
+   "column": 11,
+   "row": 11,
+   "kind": "model"
+  },
+  "LIGHT_WEIGHTED_PRESSURE_PLATE": {
+   "model": "minecraft:light_weighted_pressure_plate",
+   "column": 12,
+   "row": 11,
+   "kind": "model"
+  },
+  "HEAVY_WEIGHTED_PRESSURE_PLATE": {
+   "model": "minecraft:heavy_weighted_pressure_plate",
+   "column": 13,
+   "row": 11,
+   "kind": "model"
+  },
+  "TRIPWIRE_HOOK": {
+   "model": "minecraft:tripwire_hook",
+   "column": 14,
+   "row": 11,
+   "kind": "sprite"
+  },
+  "STRING": {
+   "model": "minecraft:string",
+   "column": 15,
+   "row": 11,
+   "kind": "sprite"
+  },
+  "DAYLIGHT_DETECTOR": {
+   "model": "minecraft:daylight_detector",
+   "column": 16,
+   "row": 11,
+   "kind": "model"
+  },
+  "TARGET": {
+   "model": "minecraft:target",
+   "column": 17,
+   "row": 11,
+   "kind": "model"
+  },
+  "TRAPPED_CHEST": {
+   "model": "minecraft:trapped_chest",
+   "column": 18,
+   "row": 11,
+   "kind": "entity"
+  },
+  "SLIME_BLOCK": {
+   "model": "minecraft:slime_block",
+   "column": 19,
+   "row": 11,
+   "kind": "model"
+  },
+  "HONEY_BLOCK": {
+   "model": "minecraft:honey_block",
+   "column": 20,
+   "row": 11,
+   "kind": "model"
+  },
+  "SCULK_SENSOR": {
+   "model": "minecraft:sculk_sensor",
+   "column": 21,
+   "row": 11,
+   "kind": "model"
+  },
+  "CALIBRATED_SCULK_SENSOR": {
+   "model": "minecraft:calibrated_sculk_sensor",
+   "column": 22,
+   "row": 11,
+   "kind": "model"
+  },
+  "RAIL": {
+   "model": "minecraft:rail",
+   "column": 23,
+   "row": 11,
+   "kind": "sprite"
+  },
+  "POWERED_RAIL": {
+   "model": "minecraft:powered_rail",
+   "column": 0,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "DETECTOR_RAIL": {
+   "model": "minecraft:detector_rail",
+   "column": 1,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "ACTIVATOR_RAIL": {
+   "model": "minecraft:activator_rail",
+   "column": 2,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "MINECART": {
+   "model": "minecraft:minecart",
+   "column": 3,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "CHEST_MINECART": {
+   "model": "minecraft:chest_minecart",
+   "column": 4,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "HOPPER_MINECART": {
+   "model": "minecraft:hopper_minecart",
+   "column": 5,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "FURNACE_MINECART": {
+   "model": "minecraft:furnace_minecart",
+   "column": 6,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "FLOWER_POT": {
+   "model": "minecraft:flower_pot",
+   "column": 7,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "PAINTING": {
+   "model": "minecraft:painting",
+   "column": 8,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "LANTERN": {
+   "model": "minecraft:lantern",
+   "column": 9,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "CANDLE": {
+   "model": "minecraft:candle",
+   "column": 10,
+   "row": 12,
+   "kind": "sprite"
+  },
+  "WHITE_CARPET": {
+   "model": "minecraft:white_carpet",
+   "column": 11,
+   "row": 12,
+   "kind": "model"
+  },
+  "LIGHT_GRAY_CARPET": {
+   "model": "minecraft:light_gray_carpet",
+   "column": 12,
+   "row": 12,
+   "kind": "model"
+  },
+  "GRAY_CARPET": {
+   "model": "minecraft:gray_carpet",
+   "column": 13,
+   "row": 12,
+   "kind": "model"
+  },
+  "BLACK_CARPET": {
+   "model": "minecraft:black_carpet",
+   "column": 14,
+   "row": 12,
+   "kind": "model"
+  },
+  "BROWN_CARPET": {
+   "model": "minecraft:brown_carpet",
+   "column": 15,
+   "row": 12,
+   "kind": "model"
+  },
+  "RED_CARPET": {
+   "model": "minecraft:red_carpet",
+   "column": 16,
+   "row": 12,
+   "kind": "model"
+  },
+  "ORANGE_CARPET": {
+   "model": "minecraft:orange_carpet",
+   "column": 17,
+   "row": 12,
+   "kind": "model"
+  },
+  "YELLOW_CARPET": {
+   "model": "minecraft:yellow_carpet",
+   "column": 18,
+   "row": 12,
+   "kind": "model"
+  },
+  "LIME_CARPET": {
+   "model": "minecraft:lime_carpet",
+   "column": 19,
+   "row": 12,
+   "kind": "model"
+  },
+  "GREEN_CARPET": {
+   "model": "minecraft:green_carpet",
+   "column": 20,
+   "row": 12,
+   "kind": "model"
+  },
+  "CYAN_CARPET": {
+   "model": "minecraft:cyan_carpet",
+   "column": 21,
+   "row": 12,
+   "kind": "model"
+  },
+  "LIGHT_BLUE_CARPET": {
+   "model": "minecraft:light_blue_carpet",
+   "column": 22,
+   "row": 12,
+   "kind": "model"
+  },
+  "BLUE_CARPET": {
+   "model": "minecraft:blue_carpet",
+   "column": 23,
+   "row": 12,
+   "kind": "model"
+  },
+  "PURPLE_CARPET": {
+   "model": "minecraft:purple_carpet",
+   "column": 0,
+   "row": 13,
+   "kind": "model"
+  },
+  "MAGENTA_CARPET": {
+   "model": "minecraft:magenta_carpet",
+   "column": 1,
+   "row": 13,
+   "kind": "model"
+  },
+  "PINK_CARPET": {
+   "model": "minecraft:pink_carpet",
+   "column": 2,
+   "row": 13,
+   "kind": "model"
+  },
+  "DANDELION": {
+   "model": "minecraft:dandelion",
+   "column": 3,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "POPPY": {
+   "model": "minecraft:poppy",
+   "column": 4,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "BLUE_ORCHID": {
+   "model": "minecraft:blue_orchid",
+   "column": 5,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "ALLIUM": {
+   "model": "minecraft:allium",
+   "column": 6,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "AZURE_BLUET": {
+   "model": "minecraft:azure_bluet",
+   "column": 7,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "RED_TULIP": {
+   "model": "minecraft:red_tulip",
+   "column": 8,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "ORANGE_TULIP": {
+   "model": "minecraft:orange_tulip",
+   "column": 9,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "WHITE_TULIP": {
+   "model": "minecraft:white_tulip",
+   "column": 10,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "PINK_TULIP": {
+   "model": "minecraft:pink_tulip",
+   "column": 11,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "OXEYE_DAISY": {
+   "model": "minecraft:oxeye_daisy",
+   "column": 12,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "CORNFLOWER": {
+   "model": "minecraft:cornflower",
+   "column": 13,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "LILY_OF_THE_VALLEY": {
+   "model": "minecraft:lily_of_the_valley",
+   "column": 14,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "WITHER_ROSE": {
+   "model": "minecraft:wither_rose",
+   "column": 15,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "TORCHFLOWER": {
+   "model": "minecraft:torchflower",
+   "column": 16,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "PINK_PETALS": {
+   "model": "minecraft:pink_petals",
+   "column": 17,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "WILDFLOWERS": {
+   "model": "minecraft:wildflowers",
+   "column": 18,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "SUNFLOWER": {
+   "model": "minecraft:sunflower",
+   "column": 19,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "LILAC": {
+   "model": "minecraft:lilac",
+   "column": 20,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "ROSE_BUSH": {
+   "model": "minecraft:rose_bush",
+   "column": 21,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "PEONY": {
+   "model": "minecraft:peony",
+   "column": 22,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "PITCHER_PLANT": {
+   "model": "minecraft:pitcher_plant",
+   "column": 23,
+   "row": 13,
+   "kind": "sprite"
+  },
+  "SPORE_BLOSSOM": {
+   "model": "minecraft:spore_blossom",
+   "column": 0,
+   "row": 14,
+   "kind": "model"
+  },
+  "FLOWERING_AZALEA": {
+   "model": "minecraft:flowering_azalea",
+   "column": 1,
+   "row": 14,
+   "kind": "model"
+  },
+  "AZALEA": {
+   "model": "minecraft:azalea",
+   "column": 2,
+   "row": 14,
+   "kind": "model"
+  },
+  "CACTUS_FLOWER": {
+   "model": "minecraft:cactus_flower",
+   "column": 3,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "OPEN_EYEBLOSSOM": {
+   "model": "minecraft:open_eyeblossom",
+   "column": 4,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "CLOSED_EYEBLOSSOM": {
+   "model": "minecraft:closed_eyeblossom",
+   "column": 5,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "FERN": {
+   "model": "minecraft:fern",
+   "column": 6,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "LARGE_FERN": {
+   "model": "minecraft:large_fern",
+   "column": 7,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "SHORT_GRASS": {
+   "model": "minecraft:short_grass",
+   "column": 8,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "TALL_GRASS": {
+   "model": "minecraft:tall_grass",
+   "column": 9,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "DEAD_BUSH": {
+   "model": "minecraft:dead_bush",
+   "column": 10,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "BUSH": {
+   "model": "minecraft:bush",
+   "column": 11,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "FIREFLY_BUSH": {
+   "model": "minecraft:firefly_bush",
+   "column": 12,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "LILY_PAD": {
+   "model": "minecraft:lily_pad",
+   "column": 13,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "VINE": {
+   "model": "minecraft:vine",
+   "column": 14,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "GLOW_LICHEN": {
+   "model": "minecraft:glow_lichen",
+   "column": 15,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "HANGING_ROOTS": {
+   "model": "minecraft:hanging_roots",
+   "column": 16,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "MOSS_CARPET": {
+   "model": "minecraft:moss_carpet",
+   "column": 17,
+   "row": 14,
+   "kind": "model"
+  },
+  "PALE_MOSS_CARPET": {
+   "model": "minecraft:pale_moss_carpet",
+   "column": 18,
+   "row": 14,
+   "kind": "model"
+  },
+  "PALE_HANGING_MOSS": {
+   "model": "minecraft:pale_hanging_moss",
+   "column": 19,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "BIG_DRIPLEAF": {
+   "model": "minecraft:big_dripleaf",
+   "column": 20,
+   "row": 14,
+   "kind": "model"
+  },
+  "SMALL_DRIPLEAF": {
+   "model": "minecraft:small_dripleaf",
+   "column": 21,
+   "row": 14,
+   "kind": "model"
+  },
+  "SEA_PICKLE": {
+   "model": "minecraft:sea_pickle",
+   "column": 22,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "KELP": {
+   "model": "minecraft:kelp",
+   "column": 23,
+   "row": 14,
+   "kind": "sprite"
+  },
+  "SEAGRASS": {
+   "model": "minecraft:seagrass",
+   "column": 0,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "BAMBOO": {
+   "model": "minecraft:bamboo",
+   "column": 1,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "SUGAR_CANE": {
+   "model": "minecraft:sugar_cane",
+   "column": 2,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "CACTUS": {
+   "model": "minecraft:cactus",
+   "column": 3,
+   "row": 15,
+   "kind": "model"
+  },
+  "SWEET_BERRIES": {
+   "model": "minecraft:sweet_berries",
+   "column": 4,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "GLOW_BERRIES": {
+   "model": "minecraft:glow_berries",
+   "column": 5,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "BROWN_MUSHROOM": {
+   "model": "minecraft:brown_mushroom",
+   "column": 6,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "RED_MUSHROOM": {
+   "model": "minecraft:red_mushroom",
+   "column": 7,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "CRIMSON_FUNGUS": {
+   "model": "minecraft:crimson_fungus",
+   "column": 8,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "WARPED_FUNGUS": {
+   "model": "minecraft:warped_fungus",
+   "column": 9,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "CRIMSON_ROOTS": {
+   "model": "minecraft:crimson_roots",
+   "column": 10,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "WARPED_ROOTS": {
+   "model": "minecraft:warped_roots",
+   "column": 11,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "NETHER_SPROUTS": {
+   "model": "minecraft:nether_sprouts",
+   "column": 12,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "TWISTING_VINES": {
+   "model": "minecraft:twisting_vines",
+   "column": 13,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "WEEPING_VINES": {
+   "model": "minecraft:weeping_vines",
+   "column": 14,
+   "row": 15,
+   "kind": "sprite"
+  },
+  "OAK_LEAVES": {
+   "model": "minecraft:oak_leaves",
+   "column": 15,
+   "row": 15,
+   "kind": "model"
+  },
+  "SPRUCE_LEAVES": {
+   "model": "minecraft:spruce_leaves",
+   "column": 16,
+   "row": 15,
+   "kind": "model"
+  },
+  "BIRCH_LEAVES": {
+   "model": "minecraft:birch_leaves",
+   "column": 17,
+   "row": 15,
+   "kind": "model"
+  },
+  "JUNGLE_LEAVES": {
+   "model": "minecraft:jungle_leaves",
+   "column": 18,
+   "row": 15,
+   "kind": "model"
+  },
+  "ACACIA_LEAVES": {
+   "model": "minecraft:acacia_leaves",
+   "column": 19,
+   "row": 15,
+   "kind": "model"
+  },
+  "DARK_OAK_LEAVES": {
+   "model": "minecraft:dark_oak_leaves",
+   "column": 20,
+   "row": 15,
+   "kind": "model"
+  },
+  "MANGROVE_LEAVES": {
+   "model": "minecraft:mangrove_leaves",
+   "column": 21,
+   "row": 15,
+   "kind": "model"
+  },
+  "CHERRY_LEAVES": {
+   "model": "minecraft:cherry_leaves",
+   "column": 22,
+   "row": 15,
+   "kind": "model"
+  },
+  "PALE_OAK_LEAVES": {
+   "model": "minecraft:pale_oak_leaves",
+   "column": 23,
+   "row": 15,
+   "kind": "model"
+  },
+  "AZALEA_LEAVES": {
+   "model": "minecraft:azalea_leaves",
+   "column": 0,
+   "row": 16,
+   "kind": "model"
+  },
+  "FLOWERING_AZALEA_LEAVES": {
+   "model": "minecraft:flowering_azalea_leaves",
+   "column": 1,
+   "row": 16,
+   "kind": "model"
+  },
+  "OAK_SAPLING": {
+   "model": "minecraft:oak_sapling",
+   "column": 2,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "SPRUCE_SAPLING": {
+   "model": "minecraft:spruce_sapling",
+   "column": 3,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "BIRCH_SAPLING": {
+   "model": "minecraft:birch_sapling",
+   "column": 4,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "JUNGLE_SAPLING": {
+   "model": "minecraft:jungle_sapling",
+   "column": 5,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "CHERRY_SAPLING": {
+   "model": "minecraft:cherry_sapling",
+   "column": 6,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "PALE_OAK_SAPLING": {
+   "model": "minecraft:pale_oak_sapling",
+   "column": 7,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "TUBE_CORAL_BLOCK": {
+   "model": "minecraft:tube_coral_block",
+   "column": 8,
+   "row": 16,
+   "kind": "model"
+  },
+  "BRAIN_CORAL_BLOCK": {
+   "model": "minecraft:brain_coral_block",
+   "column": 9,
+   "row": 16,
+   "kind": "model"
+  },
+  "BUBBLE_CORAL_BLOCK": {
+   "model": "minecraft:bubble_coral_block",
+   "column": 10,
+   "row": 16,
+   "kind": "model"
+  },
+  "FIRE_CORAL_BLOCK": {
+   "model": "minecraft:fire_coral_block",
+   "column": 11,
+   "row": 16,
+   "kind": "model"
+  },
+  "HORN_CORAL_BLOCK": {
+   "model": "minecraft:horn_coral_block",
+   "column": 12,
+   "row": 16,
+   "kind": "model"
+  },
+  "TORCH": {
+   "model": "minecraft:torch",
+   "column": 13,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "SOUL_TORCH": {
+   "model": "minecraft:soul_torch",
+   "column": 14,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "SOUL_LANTERN": {
+   "model": "minecraft:soul_lantern",
+   "column": 15,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "CAMPFIRE": {
+   "model": "minecraft:campfire",
+   "column": 16,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "SOUL_CAMPFIRE": {
+   "model": "minecraft:soul_campfire",
+   "column": 17,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "REDSTONE_LAMP": {
+   "model": "minecraft:redstone_lamp",
+   "column": 18,
+   "row": 16,
+   "kind": "model"
+  },
+  "IRON_CHAIN": {
+   "model": "minecraft:iron_chain",
+   "column": 19,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "COPPER_BULB": {
+   "model": "minecraft:copper_bulb",
+   "column": 20,
+   "row": 16,
+   "kind": "model"
+  },
+  "LIGHTNING_ROD": {
+   "model": "minecraft:lightning_rod",
+   "column": 21,
+   "row": 16,
+   "kind": "model"
+  },
+  "WHITE_CANDLE": {
+   "model": "minecraft:white_candle",
+   "column": 22,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "RED_CANDLE": {
+   "model": "minecraft:red_candle",
+   "column": 23,
+   "row": 16,
+   "kind": "sprite"
+  },
+  "ORANGE_CANDLE": {
+   "model": "minecraft:orange_candle",
+   "column": 0,
+   "row": 17,
+   "kind": "sprite"
+  },
+  "YELLOW_CANDLE": {
+   "model": "minecraft:yellow_candle",
+   "column": 1,
+   "row": 17,
+   "kind": "sprite"
+  },
+  "LIME_CANDLE": {
+   "model": "minecraft:lime_candle",
+   "column": 2,
+   "row": 17,
+   "kind": "sprite"
+  },
+  "LIGHT_BLUE_CANDLE": {
+   "model": "minecraft:light_blue_candle",
+   "column": 3,
+   "row": 17,
+   "kind": "sprite"
+  },
+  "PURPLE_CANDLE": {
+   "model": "minecraft:purple_candle",
+   "column": 4,
+   "row": 17,
+   "kind": "sprite"
+  },
+  "PINK_CANDLE": {
+   "model": "minecraft:pink_candle",
+   "column": 5,
+   "row": 17,
+   "kind": "sprite"
+  },
+  "BLACK_CANDLE": {
+   "model": "minecraft:black_candle",
+   "column": 6,
+   "row": 17,
+   "kind": "sprite"
+  },
+  "DECORATED_POT": {
+   "model": "minecraft:decorated_pot",
+   "column": 7,
+   "row": 17,
+   "kind": "entity"
+  },
+  "ITEM_FRAME": {
+   "model": "minecraft:item_frame",
+   "column": 8,
+   "row": 17,
+   "kind": "sprite"
+  },
+  "GLOW_ITEM_FRAME": {
+   "model": "minecraft:glow_item_frame",
+   "column": 9,
+   "row": 17,
+   "kind": "sprite"
+  },
+  "ARMOR_STAND": {
+   "model": "minecraft:armor_stand",
+   "column": 10,
+   "row": 17,
+   "kind": "sprite"
+  },
+  "BOOKSHELF": {
+   "model": "minecraft:bookshelf",
+   "column": 11,
+   "row": 17,
+   "kind": "model"
+  },
+  "CHISELED_BOOKSHELF": {
+   "model": "minecraft:chiseled_bookshelf",
+   "column": 12,
+   "row": 17,
+   "kind": "model"
+  },
+  "LECTERN": {
+   "model": "minecraft:lectern",
+   "column": 13,
+   "row": 17,
+   "kind": "model"
+  },
+  "BARREL": {
+   "model": "minecraft:barrel",
+   "column": 14,
+   "row": 17,
+   "kind": "model"
+  },
+  "CHEST": {
+   "model": "minecraft:chest",
+   "column": 15,
+   "row": 17,
+   "kind": "entity"
+  },
+  "CRAFTING_TABLE": {
+   "model": "minecraft:crafting_table",
+   "column": 16,
+   "row": 17,
+   "kind": "model"
+  },
+  "LOOM": {
+   "model": "minecraft:loom",
+   "column": 17,
+   "row": 17,
+   "kind": "model"
+  },
+  "CARTOGRAPHY_TABLE": {
+   "model": "minecraft:cartography_table",
+   "column": 18,
+   "row": 17,
+   "kind": "model"
+  },
+  "SMOKER": {
+   "model": "minecraft:smoker",
+   "column": 19,
+   "row": 17,
+   "kind": "model"
+  },
+  "BLAST_FURNACE": {
+   "model": "minecraft:blast_furnace",
+   "column": 20,
+   "row": 17,
+   "kind": "model"
+  },
+  "ANVIL": {
+   "model": "minecraft:anvil",
+   "column": 21,
+   "row": 17,
+   "kind": "model"
+  },
+  "GRINDSTONE": {
+   "model": "minecraft:grindstone",
+   "column": 22,
+   "row": 17,
+   "kind": "model"
+  },
+  "STONECUTTER": {
+   "model": "minecraft:stonecutter",
+   "column": 23,
+   "row": 17,
+   "kind": "model"
+  },
+  "BELL": {
+   "model": "minecraft:bell",
+   "column": 0,
+   "row": 18,
+   "kind": "sprite"
+  },
+  "CAULDRON": {
+   "model": "minecraft:cauldron",
+   "column": 1,
+   "row": 18,
+   "kind": "sprite"
+  },
+  "COMPOSTER": {
+   "model": "minecraft:composter",
+   "column": 2,
+   "row": 18,
+   "kind": "model"
+  },
+  "BEEHIVE": {
+   "model": "minecraft:beehive",
+   "column": 3,
+   "row": 18,
+   "kind": "model"
+  },
+  "SCAFFOLDING": {
+   "model": "minecraft:scaffolding",
+   "column": 4,
+   "row": 18,
+   "kind": "model"
+  },
+  "LADDER": {
+   "model": "minecraft:ladder",
+   "column": 5,
+   "row": 18,
+   "kind": "sprite"
+  },
+  "IRON_BARS": {
+   "model": "minecraft:iron_bars",
+   "column": 6,
+   "row": 18,
+   "kind": "sprite"
+  },
+  "OAK_FENCE": {
+   "model": "minecraft:oak_fence",
+   "column": 7,
+   "row": 18,
+   "kind": "model"
+  },
+  "SPRUCE_FENCE": {
+   "model": "minecraft:spruce_fence",
+   "column": 8,
+   "row": 18,
+   "kind": "model"
+  },
+  "DARK_OAK_FENCE": {
+   "model": "minecraft:dark_oak_fence",
+   "column": 9,
+   "row": 18,
+   "kind": "model"
+  },
+  "CHERRY_FENCE": {
+   "model": "minecraft:cherry_fence",
+   "column": 10,
+   "row": 18,
+   "kind": "model"
+  },
+  "OAK_TRAPDOOR": {
+   "model": "minecraft:oak_trapdoor",
+   "column": 11,
+   "row": 18,
+   "kind": "model"
+  },
+  "SPRUCE_TRAPDOOR": {
+   "model": "minecraft:spruce_trapdoor",
+   "column": 12,
+   "row": 18,
+   "kind": "model"
+  },
+  "IRON_TRAPDOOR": {
+   "model": "minecraft:iron_trapdoor",
+   "column": 13,
+   "row": 18,
+   "kind": "model"
+  },
+  "COPPER_TRAPDOOR": {
+   "model": "minecraft:copper_trapdoor",
+   "column": 14,
+   "row": 18,
+   "kind": "model"
+  },
+  "OAK_DOOR": {
+   "model": "minecraft:oak_door",
+   "column": 15,
+   "row": 18,
+   "kind": "sprite"
+  },
+  "SPRUCE_DOOR": {
+   "model": "minecraft:spruce_door",
+   "column": 16,
+   "row": 18,
+   "kind": "sprite"
+  },
+  "IRON_DOOR": {
+   "model": "minecraft:iron_door",
+   "column": 17,
+   "row": 18,
+   "kind": "sprite"
+  },
+  "WHITE_BED": {
+   "model": "minecraft:white_bed",
+   "column": 18,
+   "row": 18,
+   "kind": "entity"
+  },
+  "RED_BED": {
+   "model": "minecraft:red_bed",
+   "column": 19,
+   "row": 18,
+   "kind": "entity"
+  },
+  "BLUE_BED": {
+   "model": "minecraft:blue_bed",
+   "column": 20,
+   "row": 18,
+   "kind": "entity"
+  },
+  "WHITE_BANNER": {
+   "model": "minecraft:white_banner",
+   "column": 21,
+   "row": 18,
+   "kind": "entity"
+  },
+  "RED_BANNER": {
+   "model": "minecraft:red_banner",
+   "column": 22,
+   "row": 18,
+   "kind": "entity"
+  },
+  "BLUE_BANNER": {
+   "model": "minecraft:blue_banner",
+   "column": 23,
+   "row": 18,
+   "kind": "entity"
+  },
+  "BLACK_BANNER": {
+   "model": "minecraft:black_banner",
+   "column": 0,
+   "row": 19,
+   "kind": "entity"
+  },
+  "OAK_SIGN": {
+   "model": "minecraft:oak_sign",
+   "column": 1,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "OAK_HANGING_SIGN": {
+   "model": "minecraft:oak_hanging_sign",
+   "column": 2,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "CHERRY_HANGING_SIGN": {
+   "model": "minecraft:cherry_hanging_sign",
+   "column": 3,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "POINTED_DRIPSTONE": {
+   "model": "minecraft:pointed_dripstone",
+   "column": 4,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "AMETHYST_CLUSTER": {
+   "model": "minecraft:amethyst_cluster",
+   "column": 5,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "JUKEBOX": {
+   "model": "minecraft:jukebox",
+   "column": 6,
+   "row": 19,
+   "kind": "model"
+  },
+  "NOTE_BLOCK": {
+   "model": "minecraft:note_block",
+   "column": 7,
+   "row": 19,
+   "kind": "model"
+  },
+  "CRAFTER": {
+   "model": "minecraft:crafter",
+   "column": 8,
+   "row": 19,
+   "kind": "model"
+  },
+  "HEAVY_CORE": {
+   "model": "minecraft:heavy_core",
+   "column": 9,
+   "row": 19,
+   "kind": "model"
+  },
+  "CREAKING_HEART": {
+   "model": "minecraft:creaking_heart",
+   "column": 10,
+   "row": 19,
+   "kind": "model"
+  },
+  "VAULT": {
+   "model": "minecraft:vault",
+   "column": 11,
+   "row": 19,
+   "kind": "model"
+  },
+  "ENCHANTED_GOLDEN_APPLE": {
+   "model": "minecraft:enchanted_golden_apple",
+   "column": 12,
+   "row": 19,
+   "kind": "sprite",
+   "glint": true
+  },
+  "TNT": {
+   "model": "minecraft:tnt",
+   "column": 13,
+   "row": 19,
+   "kind": "model"
+  },
+  "TOTEM_OF_UNDYING": {
+   "model": "minecraft:totem_of_undying",
+   "column": 14,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "ENDER_PEARL": {
+   "model": "minecraft:ender_pearl",
+   "column": 15,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "TRIDENT": {
+   "model": "minecraft:trident",
+   "column": 16,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "MACE": {
+   "model": "minecraft:mace",
+   "column": 17,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "SNIFFER_EGG": {
+   "model": "minecraft:sniffer_egg",
+   "column": 18,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "OMINOUS_TRIAL_KEY": {
+   "model": "minecraft:ominous_trial_key",
+   "column": 19,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "EXPERIENCE_BOTTLE": {
+   "model": "minecraft:experience_bottle",
+   "column": 20,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "SADDLE": {
+   "model": "minecraft:saddle",
+   "column": 21,
+   "row": 19,
+   "kind": "sprite"
+  },
+  "NAME_TAG": {
+   "model": "minecraft:name_tag",
+   "column": 22,
+   "row": 19,
+   "kind": "sprite"
+  }
+ },
+ "custom": [
+  "bohrer3",
+  "bohrer5",
+  "sellaxt_eisen",
+  "sellaxt_gold",
+  "sellaxt_diamant",
+  "sellaxt_netherit",
+  "holzfaeller",
+  "waldfresser",
+  "schmelzhacke",
+  "erntesense",
+  "vampirklinge",
+  "donnerklinge",
+  "enterhaken"
+ ]
+}

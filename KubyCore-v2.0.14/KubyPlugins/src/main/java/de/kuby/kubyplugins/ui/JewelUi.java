@@ -16,7 +16,7 @@ import static de.kuby.kubyplugins.ui.Aurora.Face.*;
  * Bilder kommen aus {@link JewelArt}, Texte aus den Schriften der UI 2.0. Zu lange Texte bekommen erst eine schmalere Schrift,
  * dann „…“.
  */
-public final class JewelUi {
+public class JewelUi {
 
     public static final int WHITE = 0xf5f4ff, GOLD = 0xffdd69, SOFT = 0xb7c5df, AQUA = 0x6aefff, VIOLET = 0xe09aff, RED = 0xff727c,
             GREEN = 0x70f6a0, BLUE = 0x90ceff, CREAM = 0xfff0c8;
@@ -24,7 +24,7 @@ public final class JewelUi {
     public static final int TITLE_INK = -1;
     private static final Consumer<Player> NOTHING = p -> { };
 
-    private final Canvas c;
+    protected final Canvas c;
 
     public JewelUi(String heading) {
         c = new Canvas(Aurora.WIDTH).heading(heading, TextColor.color(0xF2C84A));
@@ -118,11 +118,11 @@ public final class JewelUi {
         c.jewelFx(scene, x, y);
     }
 
-    private static int row(double v) {
+    protected static int row(double v) {
         return (int) Math.round(v / 9) * 9;
     }
 
-    private static Component tip(String s) {
+    protected static Component tip(String s) {
         return Component.text(Canvas.isLit(s) ? s.substring(1) : I18n.ctx(s), NamedTextColor.GRAY);
     }
 

@@ -4,6 +4,10 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 24.12.2026 – **Bilder, die übereinander liegen, ohne durchsichtigen Rand ausschneiden:** Im Dialog zählt die Zeile, in der ein
+  Bild beginnt. 3 px leerer Rand über einer Taste reichten, und sie lag unter dem Preis statt darüber ([[Pilot Itemshop]]).
+- 24.12.2026 – `main` und einen `ui2-*`-Zweig **nie gleichzeitig hochladen**: Beide Builds schreiben ins Release `ui-packs`, einer
+  bricht mit HTTP 404 ab. Erst den einen Build abwarten.
 - 24.12.2026 – **Töne an festen Ticks prüfen, wenn sich der Takt einer Animation ändert:** Ein Ton spielt nur, wenn sein Tick
   im Takt vorkommt. Beim Rangaufstieg prüft das jetzt der SELFTEST („SMP Rangaufstieg Töne“).
 - 24.12.2026 – **Ein Test, der mal grün und mal rot ist, wird untersucht, nicht nur wiederholt.** Dahinter steckte ein echter

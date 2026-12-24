@@ -285,7 +285,6 @@ public final class KubyPlugins extends JavaPlugin {
         registerStat("votes", id -> votes.votesOf(id));
         registerStat("kills", id -> (long) stats().get(id).kills);
         registerStat("casino_plus", id -> Math.max(0L, casinoLog.netOf(id)));
-        de.kuby.kubyplugins.gui.TradeScreens.samples(this::registerSelfTestCanvas);
         // Cookie Clicker (alle Modi, eigener Stand ohne Coins und XP)
         instance = this;
         cookies = new de.kuby.kubyplugins.cookie.CookieService(this);
@@ -361,6 +360,7 @@ public final class KubyPlugins extends JavaPlugin {
         settingsScreen = new de.kuby.kubyplugins.gui.SettingsScreen(this);
         jewelShop = new de.kuby.kubyplugins.gui.JewelShopScreen(this);
         registerSelfTestCheck("Juwelenshop Ebenen", () -> jewelShop.checkLayers(de.kuby.kubyplugins.gui.JewelShopScreen.PAGES));
+        registerSelfTestCheck("Itemshop Ebenen", de.kuby.kubyplugins.gui.ShopItemScreen::checkLayers);
         registerSelfTestCheck("Juwelenshop Mengenrabatt", de.kuby.kubyplugins.service.ShopPricing::check);
         registerSelfTestCheck("Juwelenshop Premium +", de.kuby.kubyplugins.service.BattlepassService::checkPacks);
         battlepassScreen = new de.kuby.kubyplugins.gui.BattlepassScreen(this);
