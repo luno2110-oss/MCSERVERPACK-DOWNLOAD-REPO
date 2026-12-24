@@ -6,6 +6,8 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
 - 24.12.2026 – **Bilder, die übereinander liegen, ohne durchsichtigen Rand ausschneiden:** Im Dialog zählt die Zeile, in der ein
   Bild beginnt. 3 px leerer Rand über einer Taste reichten, und sie lag unter dem Preis statt darüber ([[Pilot Itemshop]]).
+- 24.12.2026 – **Server-Test eines Testzweigs erst starten, wenn „Build plugins“ fertig ist.** Sonst findet er keinen Build und prüft still
+  den Stand von `main` (im Protokoll: „Build-Lauf“ ohne Nummer, „Stand: Commit“ zeigt den falschen).
 - 24.12.2026 – `main` und einen `ui2-*`-Zweig **nie gleichzeitig hochladen**: Beide Builds schreiben ins Release `ui-packs`, einer
   bricht mit HTTP 404 ab. Erst den einen Build abwarten.
 - 24.12.2026 – **Töne an festen Ticks prüfen, wenn sich der Takt einer Animation ändert:** Ein Ton spielt nur, wenn sein Tick
