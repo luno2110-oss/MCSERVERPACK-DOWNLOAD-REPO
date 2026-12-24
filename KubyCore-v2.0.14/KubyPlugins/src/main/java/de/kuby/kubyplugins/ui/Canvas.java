@@ -1501,6 +1501,11 @@ public final class Canvas {
             }
             if (line < 0) line = 0;                  // ganz oben: in derselben Zeile darunter einordnen (buildLine)
             if (line < earliest) line = earliest;    // zu weit verschoben: Schrift fehlt
+            // große Flächen liegen nur in den Verschiebungen im Pack, die gebraucht werden (FontUsage): fehlt diese,
+            // eine frühere Zeile nehmen (liegt weiter unter allem darüber; was darunter liegt, ordnet sich danach ein)
+            if (g.kind == Kind.BG && FontUsage.restricted(g.chars.charAt(0))) {
+                line = FontUsage.fit(g.chars.charAt(0), g.y, line, Math.max(earliest, 0), LINE);
+            }
             g.line = line;
             placed.add(g);
             minLine = Math.min(minLine, line);
@@ -1639,6 +1644,7 @@ public final class Canvas {
                 case JEWEL -> "k/j" + shift;
                 case FX -> "k/t0";
             });
+            if (g.kind == Kind.BG) FontUsage.seen(g.chars.charAt(0), shift);
             int gap = g.x - cursor;
             if (gap != 0) {
                 Style last = styles.isEmpty() ? null : styles.get(styles.size() - 1);

@@ -24,7 +24,7 @@ GRADES = {}
 
 def grade(name):
     if name not in GRADES:
-        f = os.path.join(r3d.PACK, "assets/kuby/textures/cine/grade_%s.png" % name)
+        f = os.path.join(r3d.PACK, "assets/kuby/textures/cinehud/grade_%s.png" % name)
         GRADES[name] = Image.open(f).convert("RGBA") if os.path.exists(f) else None
     return GRADES[name]
 

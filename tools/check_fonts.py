@@ -5,8 +5,13 @@ Aufruf: python3 tools/check_fonts.py <pack-ordner>   (Exit-Code 1 bei Fehlern)
 """
 import json
 import os
+import re
 import struct
 import sys
+
+# erlaubte Zeichen in Pack-Pfaden (Minecraft „resource location“): Kleinbuchstaben, Ziffern und / . _ -
+VALID_PATH = re.compile(r"^[a-z0-9/._-]+$")
+VALID_NS = re.compile(r"^[a-z0-9._-]+$")
 
 
 def png_size(path):
@@ -45,6 +50,11 @@ def check_fonts(root):
                 if p["type"] != "bitmap":
                     continue
                 where = "%s:%s %s" % (ns, fn, p["file"])
+                # ein einziger ungültiger Name (z. B. ein Großbuchstabe wie in "tinyCup.png") lässt den Client die GANZE
+                # Schrift verwerfen: so fielen im Dezember 2026 alle neun Schriften k/h0 bis k/h8 aus
+                pns, _, ppath = p["file"].rpartition(":")
+                if not VALID_PATH.match(ppath) or (pns and not VALID_NS.match(pns)):
+                    problems.append("%s: ungültiger Name (nur a-z, 0-9 und / . _ - erlaubt)" % where)
                 height = p.get("height", 8)
                 if p["ascent"] > height:
                     problems.append("%s: ascent %d > height %d" % (where, p["ascent"], height))
@@ -90,9 +100,61 @@ def check_atlases(root):
     return problems
 
 
+def check_names(root):
+    """Jede Datei unter assets/ braucht einen gültigen Namen. Minecraft lehnt Großbuchstaben, Leerzeichen und Umlaute
+    ab: eine Textur lädt dann nicht, und eine Schrift oder ein Modell, das sie nutzt, fällt ganz aus."""
+    problems = []
+    base = os.path.join(root, "assets")
+    for d, _, names in os.walk(base):
+        for n in names:
+            rel = os.path.relpath(os.path.join(d, n), base).replace(os.sep, "/")
+            ns, _, path = rel.partition("/")
+            if not VALID_NS.match(ns) or not VALID_PATH.match(path):
+                problems.append("assets/%s: ungültiger Dateiname (nur a-z, 0-9 und / . _ - erlaubt)" % rel)
+    return problems
+
+
+def check_mips(root):
+    """Im Block-Atlas bestimmt die „ungeradeste“ Textur die Mipmap-Stufe für ALLE Blöcke: eine Textur, deren Breite
+    oder Höhe nicht durch 16 teilbar ist, senkt die Stufe von 4 auf bis zu 0 („limits mip level from 4 to 0“), dann
+    flimmert die ganze Welt in der Ferne. Geprüft werden textures/block/ und die Ordner aus atlases/blocks.json."""
+    problems = []
+    base = os.path.join(root, "assets")
+    folders = {"block"}
+    for ns in os.listdir(base):
+        atlas = os.path.join(base, ns, "atlases", "blocks.json")
+        if os.path.exists(atlas):
+            with open(atlas, encoding="utf-8") as f:
+                for s in json.load(f).get("sources", []):
+                    if s.get("type", "").split(":")[-1] == "directory":
+                        folders.add(s["source"])
+    for ns in sorted(os.listdir(base)):
+        for folder in sorted(folders):
+            top = os.path.join(base, ns, "textures", folder)
+            for d, _, names in os.walk(top):
+                for n in sorted(names):
+                    if not n.endswith(".png"):
+                        continue
+                    path = os.path.join(d, n)
+                    w, h = png_size(path)
+                    if os.path.exists(path + ".mcmeta"):        # animiert: es zählt die Größe eines Einzelbilds
+                        with open(path + ".mcmeta", encoding="utf-8") as f:
+                            anim = json.load(f).get("animation")
+                        if anim is not None:
+                            side = min(w, h)
+                            w, h = anim.get("width", side), anim.get("height", side)
+                    if w % 16 or h % 16:
+                        problems.append("%s: %dx%d im Block-Atlas, Breite und Höhe müssen durch 16 teilbar sein "
+                                        "(schaltet sonst die Mipmaps der Welt ab)"
+                                        % (os.path.relpath(path, root).replace(os.sep, "/"), w, h))
+    return problems
+
+
 if __name__ == "__main__":
     found = check_fonts(sys.argv[1] if len(sys.argv) > 1 else "resourcepack/KubyUI")
     found += check_atlases(sys.argv[1] if len(sys.argv) > 1 else "resourcepack/KubyUI")
+    found += check_names(sys.argv[1] if len(sys.argv) > 1 else "resourcepack/KubyUI")
+    found += check_mips(sys.argv[1] if len(sys.argv) > 1 else "resourcepack/KubyUI")
     for x in found:
         print("FEHLER " + x)
     print("Schriften geprüft: " + ("ok" if not found else "%d Fehler" % len(found)))

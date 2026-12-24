@@ -582,16 +582,19 @@ def build_fx():
 def build_fonts():
     os.makedirs(os.path.join(A, "font"), exist_ok=True)
     bar = Image.new("RGBA", (128, 16), (0, 0, 0, 255))
-    save(bar, "cine/bar")
+    # Balken, Blitz und Farbstimmungen sind reine Schrift-Bilder. Sie liegen in textures/cinehud/ und nicht in
+    # textures/cine/: den Ordner cine/ zieht atlases/blocks.json komplett in den Block-Atlas, und dort schaltet schon
+    # ein einziges Bild mit ungerader Größe (254 x 127) bei allen Spielern die Mipmaps der ganzen Welt ab.
+    save(bar, "cinehud/bar")
     flash = Image.new("RGBA", (64, 16), (255, 255, 255, 255))
-    save(flash, "cine/flash")
+    save(flash, "cinehud/flash")
     prov = [{"type": "space", "advances": {" ": 4}}]
     for i, T in enumerate((11, 22, 33, 44)):
         # oben (Bossbar-Titel, Text bei y = 3): Glyphe von T - 256 bis T
-        prov.append({"type": "bitmap", "file": "kuby:cine/bar.png", "height": 256, "ascent": 266 - T, "chars": [chr(0xE000 + i)]})
+        prov.append({"type": "bitmap", "file": "kuby:cinehud/bar.png", "height": 256, "ascent": 266 - T, "chars": [chr(0xE000 + i)]})
         # unten (Actionbar, Text bei y = H - 72): Glyphe von H - T nach unten
-        prov.append({"type": "bitmap", "file": "kuby:cine/bar.png", "height": 256, "ascent": T - 65, "chars": [chr(0xE010 + i)]})
-    prov.append({"type": "bitmap", "file": "kuby:cine/flash.png", "height": 300, "ascent": 150, "chars": [""]})
+        prov.append({"type": "bitmap", "file": "kuby:cinehud/bar.png", "height": 256, "ascent": T - 65, "chars": [chr(0xE010 + i)]})
+    prov.append({"type": "bitmap", "file": "kuby:cinehud/flash.png", "height": 300, "ascent": 150, "chars": [""]})
     grades = {
         # Name: (Farbe Mitte RGBA-Anteil, Farbe Rand, Deckkraft Mitte, Deckkraft Rand)
         "red": ((150, 18, 10), (40, 0, 0), 0.20, 0.62),
@@ -635,8 +638,8 @@ def build_fonts():
         alpha = np.clip(255 * a, 0, 255)
         alpha[a < 0.02] = 0
         arr[..., 3] = alpha.astype(np.uint8)
-        save(Image.fromarray(arr, "RGBA"), "cine/grade_" + name)
-        prov.append({"type": "bitmap", "file": "kuby:cine/grade_%s.png" % name, "height": 256, "ascent": 125, "chars": [chr(codes[name])]})
+        save(Image.fromarray(arr, "RGBA"), "cinehud/grade_" + name)
+        prov.append({"type": "bitmap", "file": "kuby:cinehud/grade_%s.png" % name, "height": 256, "ascent": 125, "chars": [chr(codes[name])]})
     write("font/cine.json", {"providers": prov})
     # Titelkarte: die Gold-Titelschrift klein
     with open(os.path.join(A, "font/title.json"), encoding="utf-8") as f:

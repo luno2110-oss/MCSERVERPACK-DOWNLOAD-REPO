@@ -771,6 +771,12 @@ public final class KubyPlugins extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        // welche Flächen-Grafiken in welcher Verschiebung gezeichnet wurden (Grundlage für tools/font_usage.py)
+        try {
+            de.kuby.kubyplugins.ui.FontUsage.dump(new java.io.File(getDataFolder(), "font-usage-seen.txt"));
+        } catch (java.io.IOException | RuntimeException e) {
+            getLogger().fine("font-usage-seen.txt: " + e);
+        }
         if (adminMode != null) adminMode.shutdown();
         if (boards != null) boards.shutdown();
         if (betaBoard != null) betaBoard.shutdown();

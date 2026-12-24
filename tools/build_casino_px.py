@@ -655,9 +655,28 @@ def slot_front(style):
 # Schreiben
 # ---------------------------------------------------------------------------------------------------------------------
 
-def flat_model(tex, x0, z0, x1, z1):
+def mip_pad(img):
+    """Block-Atlas: Breite und Höhe jeder Textur müssen durch 16 teilbar sein, sonst senkt der Client die Mipmap-Stufe
+    des ganzen Atlas (die Welt flimmert in der Ferne bei allen Spielern). Füllt rechts und unten bis zum nächsten
+    Vielfachen von 16 auf (Randpixel wiederholt, damit in den Mipmaps kein durchsichtiger Rand einblutet) und gibt
+    (Bild, uv) zurück: das Modell zeigt über die uv weiter nur den ursprünglichen Ausschnitt, pixelgleich."""
+    w, h = img.size
+    W, H = -(-w // 16) * 16, -(-h // 16) * 16
+    if (W, H) == (w, h):
+        return img, [0, 0, 16, 16]
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    out.paste(img, (0, 0))
+    for x in range(w, W):
+        out.paste(img.crop((w - 1, 0, w, h)), (x, 0))
+    for y in range(h, H):
+        out.paste(out.crop((0, h - 1, W, h)), (0, y))
+    return out, [0, 0, 16.0 * w / W, 16.0 * h / H]
+
+
+def flat_model(tex, x0, z0, x1, z1, uv=None):
     return {"textures": {"top": tex, "particle": tex},
-            "elements": [{"from": [x0, 8, z0], "to": [x1, 8.02, z1], "faces": {"up": {"texture": "#top", "uv": [0, 0, 16, 16]}}}]}
+            "elements": [{"from": [x0, 8, z0], "to": [x1, 8.02, z1],
+                          "faces": {"up": {"texture": "#top", "uv": uv or [0, 0, 16, 16]}}}]}
 
 
 def cube_model(tex):
@@ -711,11 +730,13 @@ def write(out):
         chip_side(name).save(os.path.join(tex, "chipside_" + name + ".png"))
         item("c3chip_" + name, chip_model(name))
     for name in BUTTONS:
-        action_button(name).save(os.path.join(tex, "btn_" + name + ".png"))
-        item("bj_btn_" + name, flat_model(B + "btn_" + name, 0, 16 / 3, 16, 32 / 3))
+        img, uv = mip_pad(action_button(name))
+        img.save(os.path.join(tex, "btn_" + name + ".png"))
+        item("bj_btn_" + name, flat_model(B + "btn_" + name, 0, 16 / 3, 16, 32 / 3, uv))
     for name in PK_BUTTONS:
-        action_button(name).save(os.path.join(tex, "pk_" + name + ".png"))
-        item("pk_btn_" + name, flat_model(B + "pk_" + name, 0, 16 / 3, 16, 32 / 3))
+        img, uv = mip_pad(action_button(name))
+        img.save(os.path.join(tex, "pk_" + name + ".png"))
+        item("pk_btn_" + name, flat_model(B + "pk_" + name, 0, 16 / 3, 16, 32 / 3, uv))
     for kind in ("repeat", "clear", "chips", "jewels"):
         control_button(kind).save(os.path.join(tex, "ctl_" + kind + ".png"))
         item("bj_ctl_" + kind, flat_model(B + "ctl_" + kind, 0, 0, 16, 16))
@@ -740,8 +761,9 @@ def write(out):
     jukebox_side().save(os.path.join(tex, "jukebox_side.png"))
     item("jukebox", jukebox_model())
     for style in ("gold", "neon", "ozean", "klassik", "vulkan"):
-        slot_top(style).save(os.path.join(tex, "sl_" + style + "_top.png"))
-        item("sl_" + style + "_top", flat_model(B + "sl_" + style + "_top", 0, 5, 16, 11))
+        img, uv = mip_pad(slot_top(style))
+        img.save(os.path.join(tex, "sl_" + style + "_top.png"))
+        item("sl_" + style + "_top", flat_model(B + "sl_" + style + "_top", 0, 5, 16, 11, uv))
         slot_front(style).save(os.path.join(tex, "sl_" + style + "_front.png"))
         item("sl_" + style + "_front", flat_model(B + "sl_" + style + "_front", 0, 4, 16, 12))
 

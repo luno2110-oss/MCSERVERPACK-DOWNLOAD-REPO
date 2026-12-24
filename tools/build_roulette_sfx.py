@@ -6,7 +6,7 @@ Quelle (Wunsch des Besitzers: „passendere Töne, notfalls aus dem Internet“)
     https://commons.wikimedia.org/wiki/File:Roulette_-_SoundCloud_-_Beeld_en_Geluid.ogg
     Lizenz CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). 11 Minuten, 82 echte Würfe:
     Einwurf, Rollen in der Bahn (bis 4,5 s), Klappern über Rauten und Fächer (2–4 s), Liegenbleiben.
-    Die Ausschnitte im Pack stehen ebenfalls unter CC BY-SA 3.0 (sounds/casino/roulette/LIZENZ.txt).
+    Die Ausschnitte im Pack stehen ebenfalls unter CC BY-SA 3.0 (sounds/casino/roulette/lizenz.txt).
 
 Bearbeitung: Brummen entfernt (Hochpass 140 Hz, Kerbfilter 248/371/495/619/743 Hz), Würfe automatisch gefunden
 (Pegel über 0,006, Pausen über 0,7 s), Rollende = Grundpegel fällt dauerhaft unter 30 % (ab da nur noch Klicks),
@@ -353,7 +353,7 @@ def main(argv):
             names.append({"name": "kuby:casino/roulette/%s%d" % (name, i + 1)})
         data["casino.roulette_" + name] = {"sounds": names}
         report.append("%s %d" % (name, len(xs)))
-    with open(os.path.join(snd, "LIZENZ.txt"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(snd, "lizenz.txt"), "w", encoding="utf-8") as fh:
         fh.write(LICENSE)
     if chips:
         cdir = os.path.join(pack, "assets/kuby/sounds/casino")

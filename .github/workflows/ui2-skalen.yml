@@ -28,15 +28,15 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick xdotool \
             libxrandr2 libxinerama1 libxcursor1 libxi6 libxxf86vm1 libxtst6 > /dev/null
-          pip install -q pillow pyyaml
+          pip install -q pillow pyyaml pyoxipng==9.1.1
 
       - name: Pack packen und KubyCore bauen
         run: |
-          python3 tools/check_fonts.py resourcepack/KubyUI
-          find resourcepack/KubyUI -exec touch -d '2026-01-01 00:00:00' {} +
+          # gleiches Pack wie für die Spieler (geprüft, ausgedünnt, Bilder verlustfrei neu gepackt)
           mkdir -p dist
-          (cd resourcepack/KubyUI && find . -type f | sort | zip -X -q -@ ../../dist/KubyUI-Pack.zip)
-          SHA=$(sha1sum dist/KubyUI-Pack.zip | cut -c1-40)
+          python3 tools/pack_zip.py dist/KubyUI-Pack.zip | tee pack.log
+          SHA=$(sed -n 's/^sha1=//p' pack.log)
+          [ ${#SHA} -eq 40 ]
           echo "sha1=$SHA" > KubyCore-v2.0.14/KubyPlugins/src/main/resources/ui-pack.properties
           echo "UI-Pack $SHA"
           (cd KubyCore-v2.0.14/KubyPlugins && mvn -B -ntp -q package)
@@ -167,6 +167,38 @@ jobs:
               print("%s: %dx%d, Helligkeit %.0f, Kontrast %.0f" % (os.path.basename(f), im.width, im.height, sum(st.mean) / 3, sum(st.stddev) / 3))
           PY
           cp *.log shots/ 2>/dev/null || true
+          cp plugins/KubyCore/font-usage-seen.txt shots/ 2>/dev/null || true
+          # Pack im echten Client: Ladezeit je Lauf und Meldungen, die auf kaputte Pack-Teile zeigen. Eine Schrift, die
+          # nicht lädt, lässt alle ihre Zeichen im Spiel fehlen: das ist ein Fehler dieses Laufs.
+          python3 - <<'PY'
+          import glob, re, sys
+          from datetime import datetime
+          bad = 0
+          for f in sorted(glob.glob("client_*.log")):
+              lines = open(f, encoding="utf-8", errors="replace").read().splitlines()
+              start = end = None
+              for l in lines:
+                  m = re.match(r"\[(\d\d:\d\d:\d\d)\]", l)
+                  if not m:
+                      continue
+                  t = datetime.strptime(m.group(1), "%H:%M:%S")
+                  if "Reloading ResourceManager" in l and "server/" in l:
+                      start, end = t, None
+                  elif start is not None and end is None and "Sound engine started" in l:
+                      end = t
+              took = "%d s" % (end - start).seconds if start and end else "nicht gemessen"
+              atlas = [l.split("Created: ")[1] for l in lines if "blocks.png-atlas" in l]
+              warn = [l for l in lines if re.search(r"Unable to load font|Not a valid resource location|limits mip level|"
+                                                    r"Missing texture references|Invalid path in datapack|Multiple atlases", l)]
+              fatal = [l for l in warn if "Unable to load font" in l or "Not a valid resource location" in l]
+              bad += len(fatal)
+              print("PACK %s: Laden %s, Block-Atlas %s, %d Meldungen" % (f, took, atlas[-1] if atlas else "?", len(warn)))
+              for l in warn[:12]:
+                  print("PACK   " + l[:220])
+          if bad:
+              print("::error::Pack: %d Schrift-Fehler im echten Client (siehe PACK-Zeilen)" % bad)
+              sys.exit(1)
+          PY
 
       - uses: actions/upload-artifact@v4
         if: always()
