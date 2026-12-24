@@ -852,7 +852,7 @@ public final class BugBounty implements Listener {
                 paying.remove(id);
                 return;
             }
-            Bukkit.getScheduler().runTask(plugin, () -> {
+            Runnable book = () -> {
                 paying.remove(id);
                 if (got.isEmpty()) return;
                 long sum = 0;
@@ -871,7 +871,16 @@ public final class BugBounty implements Listener {
                         Title.Times.times(java.time.Duration.ofMillis(200), java.time.Duration.ofMillis(3500), java.time.Duration.ofMillis(600))));
                 Msg.send(p, PREFIX + "<white>Deine Beta-Belohnung ist da: <light_purple>+" + sum + " Juwelen <gray>(" + got.size()
                         + (got.size() == 1 ? " Gutschrift" : " Gutschriften") + "). Danke fürs Testen!");
-            });
+            };
+            try {
+                Bukkit.getScheduler().runTask(plugin, book);
+            } catch (org.bukkit.plugin.IllegalPluginAccessException stopping) {
+                // Server stoppt gerade: die Gutschriften sind in der Datenbank schon als bezahlt vermerkt, also die
+                // Juwelen jetzt direkt buchen (sonst wären sie für immer weg); Titel und Meldung entfallen
+                long sum = 0;
+                for (BountyStore.Credit g : got) sum += g.amount;
+                if (sum > 0) plugin.jewels().add(id, sum);
+            }
         });
     }
 

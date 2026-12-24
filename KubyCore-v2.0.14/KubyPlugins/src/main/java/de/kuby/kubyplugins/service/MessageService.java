@@ -32,8 +32,9 @@ public final class MessageService {
         if (to != null) {
             Msg.send(to, "<gray>[<white>" + from.getName() + " <gray>→ <white>dir<gray>] " + Msg.escape(text)); Sfx.play(plugin, to, Sfx.Kind.PING);
         } else {
-            inbox.computeIfAbsent(toId, k -> new ArrayList<>())
-                    .add(new Entry(from.getName(), text, System.currentTimeMillis()));
+            var box = inbox.computeIfAbsent(toId, k -> new ArrayList<>());
+            box.add(new Entry(from.getName(), text, System.currentTimeMillis()));
+            while (box.size() > 50) box.remove(0);   // Obergrenze: die ältesten fallen weg
         }
         Msg.send(from, "<gray>[<white>dir <gray>→ <white>" + toName + "<gray>] " + Msg.escape(text));
     }

@@ -176,6 +176,10 @@ public final class OrdersMenu extends ListMenu<OrderService.Order> {
         } catch (ArithmeticException ex) {
             return "Der Gesamtpreis ist zu hoch.";
         }
+        // Obergrenze je Spieler: orders.yml wuchs sonst unbegrenzt und wird bei jeder Order ganz neu geschrieben
+        int maxOrders = plugin.getConfig().getInt("orders.max-je-spieler", 20);
+        long mine = plugin.orders().all().stream().filter(o -> o.buyer().equals(p.getUniqueId())).count();
+        if (mine >= maxOrders) return "Du hast schon " + mine + " offene Orders (höchstens " + maxOrders + ").";
         if (!plugin.economy().withdraw(p.getUniqueId(), total)) {
             return "Du brauchst <gold>" + Msg.coins(total) + "$ <red>für diese Order.";
         }

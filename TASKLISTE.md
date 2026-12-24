@@ -9,8 +9,10 @@ Stand: **v2.07** (ungetestet)
 - [x] Pack: neun Menü-Schriften `k/h0` bis `k/h8` luden nicht (Großbuchstaben in Dateinamen); 29 Texturen mit ungerader
   Größe schalteten die Mipmaps der Welt ab (Kino-Bilder nach `textures/cinehud/`, Casino-Knöpfe aufgefüllt);
   `check_fonts.py` prüft beides. Im echten Client bestätigt: 0 Pack-Meldungen, Block-Atlas wieder mit Mipmaps
-- [x] Pack für Spieler über `tools/pack_zip.py`: Bilder verlustfrei neu gepackt (71 -> 60 MB), nie gebrauchte
-  Schrift-Einträge gestrichen (`tools/font_usage.py`, `tools/prune_fonts.py`, Tabelle `ui-font-usage.txt`)
+- [x] Pack für Spieler über `tools/pack_zip.py`: Bilder verlustfrei neu gepackt (71 -> 60 MB)
+- [ ] Schriften ausdünnen (`tools/font_usage.py`, `tools/prune_fonts.py`): gebaut und gemessen (Laden 13 bis 18 s statt
+  23 bis 30 s), aber **aus**: der Selbsttest erfasst nicht jede Stelle, an der eine Menü-Grafik gezeichnet wird; 18
+  hätten gefehlt. Ohne Tabelle `ui-font-usage.txt` wird nichts gestrichen. Entscheidung des Besitzers
 - [x] Server-Stopp: jeder Schritt in `onDisable` einzeln abgesichert; Items aus Verkaufs-, Markt-, Handelsfenstern und
   offenen Totenkisten werden vorher zurückgelegt; Plinko-Kugel in der Luft brach das Speichern ab
 - [x] Geld/Items im falschen Modus: Moduswechsel mit offenem Casino-Einsatz gesperrt, wartendes Markt-Angebot kommt
@@ -19,13 +21,16 @@ Stand: **v2.07** (ungetestet)
 - [x] Kleineres: Spielregeln der Spawn-Welt (1.21.11), Wochen-Reset wird nachgeholt, Daily nach Tag 30, Glücksrad
   zurücksetzen, Kisten-Menge, Pferderennen-Erstattung, Team-Auflösung durch Admin zahlt aus, Stumm für `/tc`,
   `/kp setworld` und `/keys give` prüfen die Eingabe, `investments.yml` vollständig
-- [x] Performance: `LazySave` (casino, stats, abholbox, keys, enderchest schreiben gesammelt alle 2 s), Aktionsleiste
-  sendet unveränderte Zeilen nur einmal je Sekunde
+- [x] Performance: `LazySave` (15 Datendateien schreiben gesammelt alle 2 s statt bei jeder Änderung), Aktionsleiste
+  sendet unveränderte Zeilen nur einmal je Sekunde, Dealer und Casino-Leute rechnen nur mit Spielern in der Nähe
+- [x] Weitere Runden: Doppelklick bestätigt keine Rückfragen mehr, Discord-Haken je Konto, kaputte Datendateien werden
+  beim Start gesichert, Admin-Befehle prüfen Eingaben, Tagespot-Fenster, Keyall auf der vollen Stunde, Beta-Auszahlung
+  beim Stopp, Obergrenzen für Orders und Inbox
 - [ ] Offen, Entscheidung des Besitzers: Börse (große Order bewegt den Kurs nur 8 %, Pump-and-Dump möglich), alte
   Börse (`/investments`: erster Anleger nimmt den Topf), Battlepass verschenken an Spieler außerhalb des SMP,
   Daily in der Lobby zahlt doppelt nach Survival, SMP-Spieler am Survival-Glücksrad
-- [ ] Offen: rund 95 weitere, noch nicht gegengeprüfte Funde (meist klein); Liste privat in
-  `KubyVault/Privat/Audit/`. 28 von 34 Code-Abschnitten sind noch nicht geprüft
+- [ ] Offen: rund 40 kleinere, noch nicht gegengeprüfte Funde; Liste privat in `KubyVault/Privat/Audit/`.
+  28 von 34 Code-Abschnitten (alle Addons, große Teile des Kerns) hat die zweite Prüfung nicht mehr erreicht
 
 ## Bis zum Beta-Start am 12.12.2026 (Stand 06.12.)
 Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wichtigkeit.
