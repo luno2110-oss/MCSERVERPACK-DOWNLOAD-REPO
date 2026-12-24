@@ -188,6 +188,8 @@ public final class KubyPlugins extends JavaPlugin {
     public void onEnable() {
         // vorgemerktes Backup einspielen, bevor irgendein Dienst Daten lädt (/kp backup zurueck)
         de.kuby.kubyplugins.service.BackupService.applyPending(this);
+        de.kuby.kubyplugins.service.LazySave.start(this);
+        getServer().getScheduler().runTaskTimer(this, de.kuby.kubyplugins.service.LazySave::flushAll, 40L, 40L);
         saveDefaultConfig();
         if (renameTrophyCommand(getConfig()) | closeSurvivalShop(getConfig())) saveConfig();
         Msg.setPrefix(getConfig().getString("prefix", ""));
@@ -906,6 +908,8 @@ public final class KubyPlugins extends JavaPlugin {
         battlepass.save();
         cosmetics.save();
         if (staff != null) staff.save();
+        // gesammelte Schreibvorgänge (LazySave) jetzt auf die Platte: nach jedem Speichern ist alles geschrieben
+        de.kuby.kubyplugins.service.LazySave.flushAll();
     }
 
     private de.kuby.kubyplugins.service.EconomyLog economyLog;

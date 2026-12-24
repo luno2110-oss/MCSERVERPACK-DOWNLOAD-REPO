@@ -228,7 +228,14 @@ public final class KeyService {
         return true;
     }
 
-    public synchronized void save() {
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final LazySave lazy = new LazySave(this::writeNow);
+
+    public void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         YamlConfiguration out = new YamlConfiguration();
         keys.forEach((key, m) -> m.forEach((t, n) -> {
             if (n > 0) out.set(key.replace('|', '_') + "." + t, n);

@@ -204,7 +204,14 @@ public final class AbholboxService {
         }
     }
 
-    public synchronized void save() {
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final LazySave lazy = new LazySave(this::writeNow);
+
+    public void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         YamlConfiguration out = new YamlConfiguration();
         boxes.forEach((id, items) -> {
             if (!items.isEmpty()) out.set(id.toString(), items);

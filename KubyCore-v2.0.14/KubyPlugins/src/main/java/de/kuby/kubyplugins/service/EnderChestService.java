@@ -338,7 +338,7 @@ public final class EnderChestService {
             unlocked.put(id, s.unlocked().clone());
             stored.put(id, s.items().clone());
         }
-        writeFile();
+        lazy.mark();
     }
 
     /** Speichert den Inhalt der freien Plätze. Ohne Inventar wird nur der Freischaltstand geschrieben. */
@@ -352,8 +352,15 @@ public final class EnderChestService {
                 items[slot] = isDisplay(it) ? null : it;
             }
         }
-        writeFile();
+        lazy.mark();
     }
+
+    /** Sammelt das Schreiben (siehe LazySave): Join, Moduswechsel und Schließen schrieben sonst jedes Mal alle Truhen. */
+    private final LazySave lazy = new LazySave(() -> {
+        synchronized (this) {
+            writeFile();
+        }
+    });
 
     private void writeFile() {
         YamlConfiguration out = new YamlConfiguration();

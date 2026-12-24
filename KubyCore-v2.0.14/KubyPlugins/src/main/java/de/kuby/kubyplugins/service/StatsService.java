@@ -60,7 +60,14 @@ public final class StatsService {
         return list.subList(0, Math.min(n, list.size()));
     }
 
-    public synchronized void save() {
+    /** Sammelt das Schreiben (siehe LazySave): viele Änderungen kurz nacheinander schreiben die Datei nur einmal. */
+    private final LazySave lazy = new LazySave(this::writeNow);
+
+    public void save() {
+        lazy.mark();
+    }
+
+    private synchronized void writeNow() {
         YamlConfiguration out = new YamlConfiguration();
         data.forEach((id, s) -> {
             out.set(id + ".kills", s.kills);
