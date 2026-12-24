@@ -1048,6 +1048,9 @@ Entscheidungen: Einstellungen in allen Modi (für Survival angepasst), Juwelensh
 - [x] 6.12 /rtp in der Welt des aktuellen Modus (v1.33; Duo-RTP folgt)
 - [x] 6.13 Sounds für Bearbeitungsmodus und Hub-Editor (v1.31)
 - [~] 6.14 **Hardcore SMP, Basis** (24.12., Luca; Testzweig `ui2-hardcore-smp`, Test im Spiel offen, nicht in `main`)
+  - [x] 24.12. Luca im Test: „ich bekomme keinen Schaden, egal wo, /kill geht auch nicht“. Ursache: Spawn in der Lobby
+    gesetzt, die Lobby wurde zur Hardcore-Welt. Behoben: Sperre in `/kp setspawn hardcore`, Reparatur in
+    `/kp welt einrichten`. Auf dem Testserver liegt der Sammelzweig `ui2-alles-hardcore`.
   - [x] Eigener Modus `hardcore`: Welt mit Nether und End, eigenes Inventar und Konto, `/hardcore`, `/modus hardcore`,
     Zeile in der Modus-Wahl, Eintrag im Hauptmenü
   - [x] 3 Leben je Woche (Montag 00:00), Tod = 1 Stunde Sperre nur für den Modus, letztes Leben = Sperre bis zum

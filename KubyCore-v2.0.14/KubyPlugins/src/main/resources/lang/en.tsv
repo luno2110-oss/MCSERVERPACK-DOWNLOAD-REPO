@@ -6982,3 +6982,5 @@ Leben {} von 	Lives {} of
 Du bist hier	You are here
 <gray>/hardcore <dark_gray>- <gray>betreten · <white>/hardcore info <dark_gray>- <gray>Leben, Sperre und Regeln	<gray>/hardcore <dark_gray>- <gray>enter · <white>/hardcore info <dark_gray>- <gray>lives, lock and rules
 Leben, Sperre, Streak und Regeln	Lives, lock, streak and rules
+<red>Hardcore SMP braucht eine eigene Welt, hier geht das nicht. <gray>Nutze <white>/kp welt einrichten<gray>: das legt die Welten an und setzt den Spawn.	<red>Hardcore SMP needs its own world, this does not work here. <gray>Use <white>/kp welt einrichten<gray>: it creates the worlds and sets the spawn.
+<yellow>{}: Spielwelt war {} (Lobby oder anderer Modus), jetzt 	<yellow>{}: play world was {} (lobby or another mode), now 

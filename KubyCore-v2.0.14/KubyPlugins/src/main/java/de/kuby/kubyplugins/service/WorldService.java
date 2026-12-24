@@ -187,6 +187,12 @@ public final class WorldService {
             String label = ModeService.label(m);
             // Spielwelt mit Gelände
             String play = plugin.modes().worldOf(m);
+            if (m.equals(ModeService.HARDCORE) && plugin.modes().foreignForHardcore(play)) {
+                // z. B. Spawn in der Lobby gesetzt: dann wäre die Lobby die Hardcore-Welt (kein Schaden, falsche Schwierigkeit)
+                plugin.getConfig().set("modes." + m + ".world", m);
+                out.add("<yellow>" + label + ": Spielwelt war " + play + " (Lobby oder anderer Modus), jetzt " + m);
+                play = m;
+            }
             if (isSpawnWorld(play) || plugin.getConfig().getStringList("worldbuilder.created").contains(play)) {
                 String def = m.equals(ModeService.SMP) ? Bukkit.getWorlds().get(0).getName() : m;
                 plugin.getConfig().set("modes." + m + ".world", def);
@@ -214,7 +220,7 @@ public final class WorldService {
             }
             markSpawnWorld(spawnName);
             String sp = plugin.modes().spawnWorldOf(m);
-            if (sp == null || Bukkit.getWorld(sp) == null) {
+            if (sp == null || Bukkit.getWorld(sp) == null || (m.equals(ModeService.HARDCORE) && plugin.modes().foreignForHardcore(sp))) {
                 World sw = Bukkit.getWorld(spawnName);
                 plugin.getConfig().set("modes." + m + ".spawn", sw.getName() + ";0.5;64;0.5;0;0");
                 out.add("<green>" + label + ": Spawn auf die Plattform in " + spawnName + " gesetzt");
