@@ -252,6 +252,7 @@ public final class DisplaySettings implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         plugin.hotbar().forget(e.getPlayer().getUniqueId());
+        de.kuby.kubyplugins.gui.MainScreen.forget(e.getPlayer().getUniqueId());
         if (plugin.jewelShop() != null) plugin.jewelShop().forget(e.getPlayer().getUniqueId());
         if (plugin.battlepassScreen() != null) plugin.battlepassScreen().forget(e.getPlayer().getUniqueId());
         if (plugin.xpShopScreen() != null) plugin.xpShopScreen().forget(e.getPlayer().getUniqueId());

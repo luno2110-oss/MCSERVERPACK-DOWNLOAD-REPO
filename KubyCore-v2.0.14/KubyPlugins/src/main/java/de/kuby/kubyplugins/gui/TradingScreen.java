@@ -412,7 +412,10 @@ public final class TradingScreen {
             try {
                 String s = raw == null ? "" : raw.trim().replace(" ", "").replace("$", "");
                 if (s.endsWith("k")) v = Double.parseDouble(s.substring(0, s.length() - 1).replace(".", "").replace(',', '.')) * 1000;
+                // "12.500" ohne Komma sind Tausenderpunkte (wurde als 12,5 gelesen)
+                else if (!s.contains(",") && s.matches("\\d{1,3}(\\.\\d{3})+")) v = Double.parseDouble(s.replace(".", ""));
                 else v = Double.parseDouble(s.replace(".", s.contains(",") ? "" : ".").replace(',', '.'));
+                if (!Double.isFinite(v)) throw new NumberFormatException("keine Zahl");
             } catch (NumberFormatException e) {
                 feedback(pl, "Bitte eine Zahl eingeben.", "");
                 open(pl);

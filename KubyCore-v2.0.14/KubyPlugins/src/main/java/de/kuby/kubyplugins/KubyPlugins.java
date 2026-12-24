@@ -189,6 +189,7 @@ public final class KubyPlugins extends JavaPlugin {
         // vorgemerktes Backup einspielen, bevor irgendein Dienst Daten lädt (/kp backup zurueck)
         de.kuby.kubyplugins.service.BackupService.applyPending(this);
         de.kuby.kubyplugins.service.LazySave.start(this);
+        rescueBrokenFiles();
         getServer().getScheduler().runTaskTimer(this, de.kuby.kubyplugins.service.LazySave::flushAll, 40L, 40L);
         saveDefaultConfig();
         if (renameTrophyCommand(getConfig()) | closeSurvivalShop(getConfig())) saveConfig();
@@ -838,6 +839,32 @@ public final class KubyPlugins extends JavaPlugin {
             }
         }
         de.kuby.kubyplugins.gui.MarketListMenu.giveBackAll(this);
+    }
+
+    /**
+     * Kaputte Datendatei retten, bevor ein Dienst sie lädt: Bukkit liest eine fehlerhafte YAML-Datei still als leer, und
+     * das nächste Speichern überschriebe sie mit leeren Daten. Die Kopie „<name>.kaputt-<Zeit>“ bleibt liegen.
+     */
+    private void rescueBrokenFiles() {
+        java.io.File[] files = getDataFolder().listFiles((d, n) -> n.endsWith(".yml") && !n.equals("config.yml"));
+        if (files == null) return;
+        for (java.io.File f : files) {
+            if (f.length() == 0) continue;
+            try {
+                new org.bukkit.configuration.file.YamlConfiguration().load(f);
+            } catch (org.bukkit.configuration.InvalidConfigurationException e) {
+                java.io.File copy = new java.io.File(f.getParentFile(), f.getName() + ".kaputt-" + System.currentTimeMillis());
+                try {
+                    java.nio.file.Files.copy(f.toPath(), copy.toPath());
+                    getLogger().severe("Datei " + f.getName() + " ist beschädigt und würde als leer geladen. Kopie gesichert: "
+                            + copy.getName() + " (" + e.getMessage().lines().findFirst().orElse("") + ")");
+                } catch (java.io.IOException io) {
+                    getLogger().severe("Datei " + f.getName() + " ist beschädigt, die Kopie ist fehlgeschlagen: " + io);
+                }
+            } catch (java.io.IOException | RuntimeException e) {
+                getLogger().warning("Datei " + f.getName() + " konnte nicht geprüft werden: " + e);
+            }
+        }
     }
 
     /** Ein Schritt beim Abschalten: ein Fehler darin darf die übrigen Schritte (vor allem das Speichern) nicht überspringen. */

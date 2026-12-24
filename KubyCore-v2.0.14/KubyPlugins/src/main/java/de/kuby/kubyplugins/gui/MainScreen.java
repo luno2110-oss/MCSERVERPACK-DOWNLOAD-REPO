@@ -132,6 +132,11 @@ public final class MainScreen {
     /** Gewählter Reiter je Spieler {Reiter, Seite}: /menu öffnet wieder dort. */
     private static final java.util.Map<java.util.UUID, int[]> TAB = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Spieler ist weg: gemerkten Reiter vergessen. */
+    public static void forget(java.util.UUID id) {
+        TAB.remove(id);
+    }
+
     private final KubyPlugins plugin;
 
     public MainScreen(KubyPlugins plugin) {

@@ -25,6 +25,7 @@ public final class JewelStoreMenu extends GuiMenu {
     private final java.util.UUID giftTo;
     /** Zweimal klicken beim Verschenken: welcher Artikel scharf ist. */
     private String armed;
+    private long armedAt;
 
     public JewelStoreMenu(KubyPlugins plugin, String mode, int cat) {
         this(plugin, mode, cat, null);
@@ -53,7 +54,16 @@ public final class JewelStoreMenu extends GuiMenu {
                     c.active() ? "<gray>Geöffnet" : "<gray>Demnächst"));
             if (i == cat) glint(tab);
             int idx = i;
-            set(TABS[i], tab, e -> new JewelStoreMenu(plugin, mode, idx, giftTo == null ? null : org.bukkit.Bukkit.getPlayer(giftTo)).open(p));
+            set(TABS[i], tab, e -> {
+                Player to = giftTo == null ? null : org.bukkit.Bukkit.getPlayer(giftTo);
+                // Beschenkter weg: nicht still zum normalen Shop werden (der nächste Klick kaufte sonst für einen selbst)
+                if (giftTo != null && to == null) {
+                    Msg.send(p, "<red>Der Beschenkte ist nicht mehr online. Das Geschenk ist beendet.");
+                    p.closeInventory();
+                    return;
+                }
+                new JewelStoreMenu(plugin, mode, idx, to).open(p);
+            });
         }
         if (cats.isEmpty()) return;
         var c = cats.get(Math.min(cat, cats.size() - 1));
@@ -87,10 +97,14 @@ public final class JewelStoreMenu extends GuiMenu {
                     set(CONTENT[i], gift, e -> {
                         if (!it.id().equals(armed)) {
                             armed = it.id();
+                            armedAt = System.currentTimeMillis();
                             Sfx.play(plugin, p, Sfx.Kind.TICK);
                             refresh(p);
                             return;
                         }
+                        // ein Doppelklick ist keine Bestätigung: der zweite Klick zählt erst nach kurzer Pause
+                        if (e.getClick() == org.bukkit.event.inventory.ClickType.DOUBLE_CLICK
+                                || System.currentTimeMillis() - armedAt < 400) return;
                         armed = null;
                         Player t = org.bukkit.Bukkit.getPlayer(giftTo);
                         String err = plugin.jewelStore().buyFor(p, t, mode, it);
