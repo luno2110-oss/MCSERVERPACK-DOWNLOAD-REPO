@@ -477,6 +477,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [x] 24.12.: Bereich „Ranglisten-Tafeln“ in `/kp editor` (Luca): Form, Radius, Abstand, Winkel, Größe, Position,
     alle zusammen oder einzeln, genaue Zahlen, Knöpfe im Chat (`BoardArrange`, `BoardEditor`)
   - [x] 24.12.: Tafeln auch von hinten lesbar, Zeile unter „DEIN PLATZ“ zentriert (Luca)
+- [x] **ESC in Truhen-Menüs** (24.12.): führt jetzt auch zurück, wenn vorher ein Menü mit ESC geschlossen wurde
+  (`UiDialog.containerOpened`). Server-Test wartet auf den Selbsttest und lässt die Test-Spieler nacheinander laufen
 - [~] **Survival-Bank gegen Abstürze gesichert** (23.12., Luca): Einzahlen, Abheben, Auflösen und Scheidung verlieren oder
   verdoppeln kein Geld mehr, wenn der Server mittendrin ausgeht; eine kaputte `bank.yml` wird nicht mehr überschrieben.
   Seit 24.12. in `main` (Luca), Test im Spiel offen
