@@ -159,7 +159,8 @@ public final class ScoreboardService {
         boolean bedrock = !textured && plugin.getConfig().getBoolean("bedrock.scoreboard", true)
                 && de.kuby.kubyplugins.bedrock.Bedrock.is(p);
         // Neues Aussehen (UI 2.0): KubyHud liest dieselben Zeilen; passt die Zeilenzahl nicht, bleibt das alte
-        boolean hud2 = textured && addon.getConfig().getBoolean("scoreboard.hud2", true);
+        // (Hardcore SMP hat noch kein eigenes Bild: dort gleich das alte mit seiner Schreibweise)
+        boolean hud2 = textured && addon.getConfig().getBoolean("scoreboard.hud2", true) && !ModeService.HARDCORE.equals(mode);
         List<String> lines = lines(p, mode, shown, textured, hud2);
         // Immer die Fassung Klar (Luca 23.12.2026: „nur das klare Scoreboard“)
         KubyHud.Board hud = hud2 ? KubyHud.make(mode, lines, true) : null;
@@ -284,7 +285,7 @@ public final class ScoreboardService {
     /** Bedrock-Titel: Modus-Logo als Glyph und der Titel aus der Config in normalen Buchstaben. */
     private String bedrockTitle(String mode) {
         char logo = switch (mode) {
-            case "smp" -> '\ue050';
+            case "smp", "hardcore" -> '\ue050';
             case "survival" -> '\ue051';
             case "skyblock" -> '\ue054';
             case "casino" -> '\ue053';
@@ -344,6 +345,28 @@ public final class ScoreboardService {
                 String count = online;
                 out.add(textured ? SbUi.center(head) : ScoreboardText.center(head, w));
                 out.add(textured ? SbUi.center(count) : ScoreboardText.center(count, w));
+            }
+            case ModeService.HARDCORE -> {
+                // Hardcore SMP: Leben und Streak statt Trophäen und Keyall (weniger Boni, mehr Überleben)
+                var st = plugin.stats().get(id);
+                var hc = plugin.hardcore() == null ? null : plugin.hardcore().view(id);
+                String lives = hc == null ? "—" : (hc.lives() > 1 ? "<green>" : "<red>") + hc.lives() + "<white>/" + hc.maxLives();
+                out.add(ind.apply(row(ScoreboardText.I_RANK, "RANG", "<gray>" + rank)));
+                out.add(ind.apply(row(ScoreboardText.I_TEAM, "TEAM", "<white>" + teamName)));
+                out.add("");
+                out.add(ind.apply(row(ScoreboardText.I_COIN, "COINS", money)));
+                out.add(ind.apply(row(ScoreboardText.I_GEM, "JUWELEN", "<light_purple>" + ScoreboardText.number(jewels))));
+                out.add(ind.apply(row(ScoreboardText.I_XP, "XP", "<green>" + ScoreboardText.number(xp))));
+                out.add("");
+                out.add(ind.apply(row(ScoreboardText.I_LEVEL, "LEBEN", lives)));
+                out.add(ind.apply(row(ScoreboardText.I_TROPHY, "STREAK", "<gold>" + (hc == null ? 0 : hc.streak()))));
+                out.add(ind.apply(row(ScoreboardText.I_SWORD, "KILLS", "<red>" + ScoreboardText.number(st.kills))));
+                out.add(ind.apply(row(ScoreboardText.I_SKULL, "TODE", "<gold>" + ScoreboardText.number(st.deaths))));
+                out.add("");
+                int w = addon.getConfig().getInt("scoreboard.max-width", 140);
+                String head = "<green>" + SmallCaps.of("SPIELER ONLINE");
+                out.add(textured ? SbUi.center(head) : ScoreboardText.center(head, w));
+                out.add(textured ? SbUi.center(online) : ScoreboardText.center(online, w));
             }
             case ModeService.SURVIVAL -> {
                 out.add(ind.apply(row(ScoreboardText.I_RANK, "RANG", "<gray>" + rank)));
@@ -473,6 +496,11 @@ public final class ScoreboardService {
                 long lvl = plugin.hasStat("island_level") ? plugin.statValue("island_level", id) : 0;
                 yield "<white>" + (team == null ? "<gray>" + w.apply("Kein Team") : team.name()) + " <dark_gray>· <gold>"
                         + w.apply("Insel-Level") + " " + lvl;
+            }
+            case ModeService.HARDCORE -> {
+                if (plugin.hardcore() == null) yield null;
+                var hc = plugin.hardcore().view(id);
+                yield "<#FF5A4A>" + hc.lives() + "/" + hc.maxLives() + " " + w.apply("Leben") + " <dark_gray>· <gold>" + w.apply("Streak") + " " + hc.streak();
             }
             case ModeService.HUB -> {
                 var role = plugin.staff() == null ? null : plugin.staff().role(t);

@@ -1047,6 +1047,20 @@ Entscheidungen: Einstellungen in allen Modi (für Survival angepasst), Juwelensh
 - [x] 6.11 Daten pro Modus: Battlepass, Kosmetik, Homes, Kits (v1.33)
 - [x] 6.12 /rtp in der Welt des aktuellen Modus (v1.33; Duo-RTP folgt)
 - [x] 6.13 Sounds für Bearbeitungsmodus und Hub-Editor (v1.31)
+- [~] 6.14 **Hardcore SMP, Basis** (24.12., Luca; Testzweig `ui2-hardcore-smp`, Test im Spiel offen, nicht in `main`)
+  - [x] Eigener Modus `hardcore`: Welt mit Nether und End, eigenes Inventar und Konto, `/hardcore`, `/modus hardcore`,
+    Zeile in der Modus-Wahl, Eintrag im Hauptmenü
+  - [x] 3 Leben je Woche (Montag 00:00), Tod = 1 Stunde Sperre nur für den Modus, letztes Leben = Sperre bis zum
+    Wochenwechsel; Stand in `hardcore.yml`, übersteht Neustart und Ausloggen; Kampf-Logout kostet ein Leben
+  - [x] Totems wirken nicht (Haupt- und Nebenhand)
+  - [x] Woche ohne Tod (mindestens 120 aktive Minuten): Coins und XP aufs Hardcore-Konto, Streak erhöht den
+    Multiplikator je Woche um 1, Meilensteine mit Juwelen und Rang auf Zeit (Werte in `config.yml`, Abschnitt `hardcore`)
+  - [x] Fenster `/hardcore info`, Scoreboard mit Leben und Streak, Admin: `/kp hardcore …` (ansehen, Leben setzen,
+    entsperren, zurücksetzen, Woche sofort abrechnen)
+  - [x] SELFTEST „Hardcore SMP“: Leben, Sperrzeiten, Wochenwechsel (auch Zeitumstellung), Streak, Belohnung, Meilensteine
+  - [ ] (?) Werte bestätigen: 120 Minuten, 2.500 Coins und 500 XP, Meilensteine 2/4/8 Wochen, Rang VIP, keine Obergrenze
+  - [ ] DANACH (Luca): kein Shop, keine Duelle oder Wettbewerbe, Leaderboard für die Standardwerte
+  - [ ] Später: eigenes Scoreboard-Bild und Logo, Modus-NPC, eigenes Menü von Astra. Details: `KubyVault/Features/Hardcore SMP.md`
 
 ## Ordnergruppe 7 – Spielerfortschritt (Stand)
 - [x] 7.1 Spielzeit-Belohnungen mit eigenem Menü (Tags: Neuling, Arbeitslos, Hobbylos, Sweater)

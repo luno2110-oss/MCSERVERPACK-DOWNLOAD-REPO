@@ -33,6 +33,11 @@ public final class ModeService {
     public static final String SMP = "smp";
     public static final String SURVIVAL = "survival";
     public static final String SKYBLOCK = "skyblock";
+    /** Hardcore SMP (24.12.2026): eigener Modus mit Leben und Sperre, Regeln in {@link de.kuby.kubyplugins.hardcore.HardcoreService}. */
+    public static final String HARDCORE = "hardcore";
+    /** Spielmodi ohne die Lobby, und alle Modi. Neue Modi hier eintragen, dann kennen sie Welten, Teleports und Befehle. */
+    public static final List<String> PLAY_MODES = List.of(SMP, SURVIVAL, SKYBLOCK, HARDCORE);
+    public static final List<String> ALL_MODES = List.of(HUB, SMP, SURVIVAL, SKYBLOCK, HARDCORE);
 
     public record Snap(long money, long xp, int trophies, int kills, int deaths, ItemStack[] inv,
                        EnderChestService.State ec, List<ItemStack> ab, Map<String, Map<String, Object>> extras) {}
@@ -122,7 +127,7 @@ public final class ModeService {
      */
     public int healWorlds() {
         int n = 0;
-        for (String mode : List.of(HUB, SMP, SURVIVAL, SKYBLOCK)) {
+        for (String mode : ALL_MODES) {
             String set = worldOf(mode);
             String sp = spawnWorldOf(mode);
             if (sp == null || sp.equals(set) || isSpawnWorld(sp) || Bukkit.getWorld(set) != null || Bukkit.getWorld(sp) == null) continue;
@@ -182,14 +187,14 @@ public final class ModeService {
         if (target == null) return false;
         String mode = modeOf(id);
         if (belongsTo(mode, target)) return false;
-        for (String m : List.of(SMP, SURVIVAL, SKYBLOCK)) if (!m.equals(mode) && belongsTo(m, target)) return true;
+        for (String m : PLAY_MODES) if (!m.equals(mode) && belongsTo(m, target)) return true;
         return false;
     }
 
     /** Welt eines anderen Modus (oder der Lobby), in der dieser Modus nichts verloren hat? */
     private boolean foreign(String mode, World w) {
         if (w == null || belongsTo(mode, w)) return false;
-        for (String m : List.of(HUB, SMP, SURVIVAL, SKYBLOCK)) if (!m.equals(mode) && belongsTo(m, w)) return true;
+        for (String m : ALL_MODES) if (!m.equals(mode) && belongsTo(m, w)) return true;
         return false;
     }
 
@@ -225,6 +230,36 @@ public final class ModeService {
 
     /** Gibt null bei Erfolg zurück, sonst eine Fehlermeldung. */
     public synchronized String switchTo(Player p, String target) {
+        return switchTo(p, target, false);
+    }
+
+    /**
+     * Wechsel ohne Rückfrage bei Kampf, Handel, Casino oder Zutritts-Sperre: für Regeln, die einen Spieler aus einem Modus
+     * holen (Hardcore: wer stirbt, kommt in die Lobby). Nur der fehlende Spawn hält ihn noch auf.
+     */
+    public synchronized String forceSwitch(Player p, String target) {
+        return switchTo(p, target, true);
+    }
+
+    /** Zutritt je Modus: liefert eine Meldung, wenn der Spieler gerade nicht hinein darf (sonst null). */
+    private final Map<String, java.util.function.Function<Player, String>> gates = new HashMap<>();
+
+    public void registerGate(String mode, java.util.function.Function<Player, String> gate) {
+        gates.put(mode, gate);
+    }
+
+    private String gate(String mode, Player p) {
+        java.util.function.Function<Player, String> g = gates.get(mode);
+        return g == null ? null : g.apply(p);
+    }
+
+    /** Vergisst den letzten Ort in einem Modus: beim nächsten Betreten geht es an den Spawn. */
+    public synchronized void forgetLocation(UUID id, String mode) {
+        Map<String, String> m = lastLocs.get(id);
+        if (m != null) m.remove(mode);
+    }
+
+    private synchronized String switchTo(Player p, String target, boolean force) {
         UUID id = p.getUniqueId();
         String from = modeOf(id);
         Location loc = spawnOf(target);
@@ -235,10 +270,14 @@ public final class ModeService {
             de.kuby.kubyplugins.util.Teleports.delayed(plugin, p, loc, "Spawn");
             return null;
         }
-        if (busy(p)) return "Du kannst den Modus gerade nicht wechseln.";
-        // Chip-Konten sind je Modus getrennt: im Casino kein Wechsel, sonst landen offene Gewinne im anderen Modus
-        if (plugin.casino() != null && plugin.casino().inAnyCasino(p.getLocation()) && !p.hasPermission("kuby.admin")) {
-            return "Verlass erst das Casino (/spawn), dann kannst du den Modus wechseln.";
+        if (!force) {
+            String closed = gate(target, p);
+            if (closed != null) return closed;
+            if (busy(p)) return "Du kannst den Modus gerade nicht wechseln.";
+            // Chip-Konten sind je Modus getrennt: im Casino kein Wechsel, sonst landen offene Gewinne im anderen Modus
+            if (plugin.casino() != null && plugin.casino().inAnyCasino(p.getLocation()) && !p.hasPermission("kuby.admin")) {
+                return "Verlass erst das Casino (/spawn), dann kannst du den Modus wechseln.";
+            }
         }
 
         plugin.edit().forget(p);
@@ -326,7 +365,7 @@ public final class ModeService {
     public static boolean hasCurrency(String mode, String currency) {
         if (currency == null) return false;
         return switch (currency.toLowerCase(java.util.Locale.ROOT)) {
-            case "xp" -> SMP.equals(mode) || SKYBLOCK.equals(mode);
+            case "xp" -> SMP.equals(mode) || SKYBLOCK.equals(mode) || HARDCORE.equals(mode);
             case "tokens", "token" -> SURVIVAL.equals(mode);
             default -> true;
         };
@@ -358,6 +397,7 @@ public final class ModeService {
             case SMP -> "SMP";
             case SURVIVAL -> "Survival";
             case SKYBLOCK -> "Skyblock";
+            case HARDCORE -> "Hardcore SMP";
             default -> "Hub";
         };
     }
@@ -449,6 +489,17 @@ public final class ModeService {
             current.put(id, HUB);
             mode = HUB;
             save();
+        }
+        String closed = HUB.equals(mode) || spawnOf(HUB) == null ? null : gate(mode, p);
+        if (closed != null) {
+            // Zutritt gesperrt (Hardcore: Sperre nach einem Tod): in die Lobby, der Stand im Modus bleibt gespeichert
+            capture(p, mode);
+            forgetLocation(id, mode);
+            current.put(id, HUB);
+            mode = HUB;
+            save();
+            String text = closed;
+            Bukkit.getScheduler().runTaskLater(plugin, () -> { if (p.isOnline()) Msg.send(p, "<red>" + text); }, 40L);
         }
         apply(p, mode);
         // Bug-Meldung 14.12.2026: an den letzten Ort statt an den Spawn. Steht der Spieler schon in einer Welt seines

@@ -1296,7 +1296,7 @@ trading:
   # Short: der Betrag ist die Sicherheit; Gewinn, wenn der Kurs fällt. Bei 90 % Verlust der Sicherheit wird der Short
   # automatisch geschlossen (Liquidation). Long und Short im selben Wert gleichzeitig geht nicht.
 
-# Befehle nur in bestimmten Modi (smp, survival, skyblock, hub); in anderen Modi kommt eine Meldung. Admins dürfen überall.
+# Befehle nur in bestimmten Modi (smp, survival, skyblock, hardcore, hub); in anderen Modi kommt eine Meldung. Admins dürfen überall.
 modus-befehle:
   # SMP
   battlepass: [smp]
@@ -1581,6 +1581,36 @@ modes:
     world: world
   survival:
     world: survival
+  hardcore:
+    world: hardcore
+
+# Hardcore SMP (/hardcore): eigener Modus mit eigener Welt, eigenem Inventar und eigenem Konto.
+# Jede Woche (Montag 00:00 Uhr) gibt es wieder alle Leben. Jeder Tod kostet ein Leben und sperrt nur diesen Modus für
+# sperre-minuten (man landet in der Lobby). Der Tod mit dem letzten Leben sperrt bis zum Wochenwechsel, mindestens aber
+# sperre-minuten. Welten anlegen: /kp welt einrichten (hardcore, hardcore_nether, hardcore_the_end, spawn_hardcore).
+# Admins: /kp hardcore (Leben, Sperre, Streak ansehen und setzen, Wochenwechsel testen).
+hardcore:
+  aktiv: true                   # false: nur Admins kommen hinein
+  leben: 3
+  sperre-minuten: 60
+  keine-totems: true            # Totems und andere Items mit Todesschutz wirken nicht
+  pvp: true
+  kill-befehl-zaehlt: false     # Tod durch /kill (Admin-Befehl) kostet kein Leben
+  schwierigkeit: HARD           # wird bei /kp welt einrichten in den Hardcore-Welten gesetzt
+  # Woche ohne Tod: Streak +1 und Belohnung aufs Hardcore-Konto, coins und xp mal Streak (Woche 1 mal 1, Woche 2 mal 2 …).
+  # Nur wer in der Woche mindestens mindest-minuten aktiv im Modus gespielt hat. Ein Tod setzt die Streak auf 0.
+  belohnung:
+    mindest-minuten: 120
+    coins: 2500
+    xp: 500
+    multiplikator-max: 0        # 0 = ohne Grenze
+    pause-behaelt-streak: true  # Woche ohne genug Spielzeit: keine Belohnung, die Streak bleibt (false: sie fällt auf 0)
+    # Meilensteine: "Streak;Belohnung;Belohnung" mit jewels:N, coins:N, xp:N, rang:<gruppe>:<tage>, cmd:<Befehl mit %player%>
+    meilensteine:
+      - "2;jewels:50"
+      - "4;jewels:100;rang:vip:7"
+      - "8;jewels:250;rang:vip:30"
+    rang-befehl: "lp user %uuid% parent addtemp %rang% %tage%d accumulate"
 
 # Spielzeit (/playtime): Stufen nach aktiver Zeit im jeweiligen Modus (wer sich idle-minutes lang nicht bewegt,
 # zählt nicht). Format: "Stunden;Name;Farbe;Belohnung,Belohnung,..." mit coins:N, tokens:N (Survival), jewels:N,

@@ -140,6 +140,7 @@ public final class PlaytimeService implements Listener {
                 reached = active.merge(k(mode, id), 1L, Long::sum);
             }
             de.kuby.kubyplugins.listener.XpSourceListener.activeMinute(plugin, p);   // XP für aktive Zeit (19.12.2026)
+            if (plugin.hardcore() != null) plugin.hardcore().activeMinute(p);   // Hardcore SMP: Spielzeit der Woche
             for (Stage s : stages(mode)) {
                 if (s.minutes() == reached) {
                     Msg.send(p, "<#F2C84A><b>SPIELZEIT</b> <dark_gray>▶ <gray>Stufe <white>" + s.number()

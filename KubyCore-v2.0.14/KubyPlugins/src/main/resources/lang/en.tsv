@@ -6935,3 +6935,50 @@ Schon erhalten	Already received
 Bereit für dich	Ready for you
 Du · Noch kein Platz	You · No place yet
 Läuft · Runde {}	Running · Round {}
+Hardcore SMP ist gerade geschlossen.	Hardcore SMP is closed right now.
+Hardcore SMP: Alle Leben sind weg. Du bist noch {} gesperrt, dann hast du wieder {} Leben.	Hardcore SMP: All your lives are gone. You are locked out for another {}, then you have {} lives again.
+Hardcore SMP: Du bist noch {} gesperrt. Leben: {} von {}.	Hardcore SMP: You are locked out for another {}. Lives: {} of {}.
+ <gray>Deine Streak von <white>{}</white> ist weg.	 <gray>Your streak of <white>{}</white> is gone.
+<red>Das war dein letztes Leben. <gray>Du bist <white>{}</white> gesperrt, dann hast du wieder <white>{}</white> Leben.	<red>That was your last life. <gray>You are locked out for <white>{}</white>, then you have <white>{}</white> lives again.
+<red>Du bist gestorben. <gray>Noch <white>{} von {}</white> Leben. Hardcore SMP ist für dich <white>{}</white> gesperrt.	<red>You died. <gray><white>{} of {}</white> lives left. Hardcore SMP is locked for you for <white>{}</white>.
+<gray>Genug gespielt für diese Woche. Überlebst du bis Montag, gibt es <gold>{} Coins</gold> und <green>{} XP</green>.	<gray>You played enough this week. Survive until Monday to get <gold>{} coins</gold> and <green>{} XP</green>.
+<gray>Neue Woche: Du hast wieder <white>{}</white> Leben.	<gray>New week: you have <white>{}</white> lives again.
+<green>Woche überlebt! <gray>Streak <white>{}</white>, Belohnung mal <white>{}</white>: <gold>{} Coins</gold> und <green>{} XP</green> auf dein Hardcore-Konto.	<green>Week survived! <gray>Streak <white>{}</white>, reward times <white>{}</white>: <gold>{} coins</gold> and <green>{} XP</green> to your Hardcore account.
+<gray>Meilenstein <white>{} Wochen</white>: <light_purple>{} Juwelen	<gray>Milestone <white>{} weeks</white>: <light_purple>{} jewels
+<gray>Meilenstein <white>{} Wochen</white>: <gold>{} Coins	<gray>Milestone <white>{} weeks</white>: <gold>{} coins
+<gray>Meilenstein <white>{} Wochen</white>: <aqua>Rang {}</aqua> für <white>{} Tage	<gray>Milestone <white>{} weeks</white>: <aqua>{} rank</aqua> for <white>{} days
+<gray>Meilenstein <white>{} Wochen</white>: 	<gray>Milestone <white>{} weeks</white>: 
+<gray>Leben: <white>{} von {}</white> · Streak: <white>{}</white> · <click:run_command:'/hardcore info'><#FF5A4A>[Regeln]</click>	<gray>Lives: <white>{} of {}</white> · Streak: <white>{}</white> · <click:run_command:'/hardcore info'><#FF5A4A>[Rules]</click>
+ <gray>(noch <white>{} von {}</white> Leben).	 <gray>(<white>{} of {}</white> lives left).
+ <gray>und hat <red>kein Leben <gray>mehr.	 <gray>and has <red>no lives <gray>left.
+<gray>Dieser Tod kostet kein Leben.	<gray>This death does not cost a life.
+<gray>Du hast <white>{} <gray>besiegt.	<gray>You defeated <white>{}<gray>.
+<red>Totems wirken im Hardcore SMP nicht.	<red>Totems do not work in Hardcore SMP.
+<white>{} <gray>hat sich im Kampf ausgeloggt und verliert ein Leben	<white>{} <gray>logged out in combat and loses a life
+<white>{} <gray>ist gestorben	<white>{} <gray>died
+Das End ist im Hardcore SMP noch nicht eingerichtet.	The End is not set up in Hardcore SMP yet.
+Der Nether ist im Hardcore SMP noch nicht eingerichtet.	The Nether is not set up in Hardcore SMP yet.
+Wenige Leben, echtes Risiko	Few lives, real risk
+Deine Leben	Your lives
+Zutritt	Access
+Gesperrt: noch 	Locked for another 
+Streak {} · Rekord 	Streak {} · best 
+Belohnung mal {}: {} Coins und {} XP	Reward times {}: {} coins and {} XP
+Diese Woche gab es einen Tod: keine Belohnung	You died this week: no reward
+Genug gespielt, jetzt bis Montag überleben	Played enough, now survive until Monday
+Gespielt: {} von {} Min für die Belohnung	Played: {} of {} min for the reward
+Hardcore SMP betreten	Enter Hardcore SMP
+Neue Woche in 	New week in 
+ Leben je Woche, am Montag gibt es neue	 lives per week, new ones every Monday
+Jeder Tod sperrt dich {}, der letzte bis Montag	Each death locks you out for {}, the last one until Monday
+Totems wirken nicht, dein Inventar fällt zu Boden	Totems do not work, your inventory drops
+Woche ohne Tod: Coins und XP, jede Woche mehr	Week without dying: coins and XP, more every week
+<gray>Leben: <white>{} von {}</white> · Zutritt: 	<gray>Lives: <white>{} of {}</white> · Access: 
+<gray>Streak: <white>{}</white> (Rekord {}) · gespielt: <white>{} von {} Min</white> · neue Woche in <white>	<gray>Streak: <white>{}</white> (best {}) · played: <white>{} of {} min</white> · new week in <white>
+<gray>Belohnung für diese Woche ohne Tod: <gold>{} Coins und {} XP</gold> (mal {})	<gray>Reward for this week without dying: <gold>{} coins and {} XP</gold> (times {})
+ Leben je Woche · Tod = {} Sperre	 lives per week · death = {} lock
+Leben {} von {} · Streak {} · {} Spieler	Lives {} of {} · Streak {} · {} players
+Leben {} von 	Lives {} of 
+Du bist hier	You are here
+<gray>/hardcore <dark_gray>- <gray>betreten · <white>/hardcore info <dark_gray>- <gray>Leben, Sperre und Regeln	<gray>/hardcore <dark_gray>- <gray>enter · <white>/hardcore info <dark_gray>- <gray>lives, lock and rules
+Leben, Sperre, Streak und Regeln	Lives, lock, streak and rules

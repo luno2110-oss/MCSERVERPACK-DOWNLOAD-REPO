@@ -215,3 +215,16 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - 23.12.2026 – **Anzeigen nur bei echter Änderung bewegen:** `setInterpolationDelay` geht immer an den Client, auch mit gleichem
   Wert (`force = true`), und startet dort die letzte Bewegung neu. In Dauerschleifen vorher mit `getTransformation()` vergleichen
   (`CrateRigs.same`). Client-Verhalten im Quelltext (Release „client-sources“) nachlesen und nachrechnen, statt zu raten.
+- 24.12.2026 – **`check_public.py` und `i18n_extract.py` laufen mit dem Blender-Python** (reine Textskripte, kein Pillow
+  nötig). Der Eintrag vom 13.12. („lässt sich lokal nicht starten“) gilt dafür nicht mehr.
+- 24.12.2026 – **Neuer Modus: an einer Stelle eintragen.** Die Modi standen als feste Listen in sieben Klassen (Welten,
+  Teams, Freunde, Spawn-Schutz, `/kp`). Seit dem Hardcore SMP gibt es `ModeService.PLAY_MODES` und `ALL_MODES`; neue
+  Modi dort eintragen und nach weiteren festen Listen suchen (`SMP, SURVIVAL, SKYBLOCK`).
+- 24.12.2026 – **Neue config-Schlüssel statt Listen erweitern:** `saveDefaultConfig` ergänzt eine vorhandene `config.yml`
+  nicht. Ein neuer Eintrag in einer alten Liste (z. B. `pvp.modi`) käme auf dem Server nie an. Eigener Schlüssel mit
+  Standardwert im Code (`hardcore.pvp`) wirkt sofort.
+- 24.12.2026 – **Regeln mit Zeit als reine Klasse bauen** (`HardcoreRules`: Stand + Zeitpunkt rein, neuer Stand raus).
+  So prüft der SELFTEST Wochenwechsel, Zeitumstellung und Grenzfälle mit festen Daten. Auszahlungen im SELFTEST über
+  eine austauschbare Senke laufen lassen (`HardcoreService.dryRun`), sonst bekäme ein erfundener Spieler echte Coins.
+- 24.12.2026 – **Übersetzung: keine Rechnung mitten im Text.** `"… <green>" + a * b + " XP"` schneidet der Extraktor
+  ab, die Vorlage passt dann nicht. Wert vorher in eine Variable legen.

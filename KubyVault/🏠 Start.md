@@ -13,7 +13,7 @@ In Obsidian: Strg/Cmd + G. Farben: 🟡 Start · 🔵 Features · 🩵 Menüs ·
 - [[Server und Deploy]] · [[Zusammenarbeit Claude und Codex]]
 
 ## Modi und Welten
-- [[Welten und Modi]] · [[SMP]] · [[Survival]] · [[Skyblock]]
+- [[Welten und Modi]] · [[SMP]] · [[Survival]] · [[Skyblock]] · [[Hardcore SMP]]
 
 ## Features
 - **Casino** – [[Casino]]: [[Roulette]] · [[Blackjack]] · [[Slots]] · [[Poker]] · [[Crash]] · [[Glücksrad]] ·

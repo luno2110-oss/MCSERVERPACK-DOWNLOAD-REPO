@@ -234,7 +234,7 @@ public final class TabListService implements Listener {
     /** Logo des Modus: SMP in kubytab:ui, Hub/Survival/Skyblock in kubytab:modi. */
     static Component logo(String mode) {
         return switch (mode) {
-            case ModeService.SMP -> glyph(TAB, TabArt.LOGO_SMP);
+            case ModeService.SMP, ModeService.HARDCORE -> glyph(TAB, TabArt.LOGO_SMP);   // Hardcore: vorerst das SMP-Logo
             case ModeService.SURVIVAL -> glyph(MODI, TabArt.LOGO_SURVIVAL);
             case ModeService.SKYBLOCK -> glyph(MODI, TabArt.LOGO_SKYBLOCK);
             default -> glyph(MODI, TabArt.LOGO_HUB);

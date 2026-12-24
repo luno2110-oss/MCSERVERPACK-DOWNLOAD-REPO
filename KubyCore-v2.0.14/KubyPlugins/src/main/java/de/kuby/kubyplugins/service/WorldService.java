@@ -35,11 +35,13 @@ public final class WorldService {
      */
     public void loadModeWorlds() {
         java.util.Set<String> names = new java.util.LinkedHashSet<>();
-        for (String m : List.of(ModeService.HUB, ModeService.SMP, ModeService.SURVIVAL, ModeService.SKYBLOCK)) names.add(plugin.modes().worldOf(m));
+        for (String m : ModeService.ALL_MODES) names.add(plugin.modes().worldOf(m));
         names.addAll(plugin.getConfig().getStringList("worldbuilder.created"));
         names.addAll(plugin.getConfig().getStringList(SPAWN_LIST));
         names.addAll(plugin.getConfig().getStringList(NORMAL_LIST));
-        for (String m : List.of(ModeService.HUB, ModeService.SMP, ModeService.SURVIVAL, ModeService.SKYBLOCK)) {
+        names.addAll(plugin.getConfig().getStringList(NETHER_LIST));
+        names.addAll(plugin.getConfig().getStringList(END_LIST));
+        for (String m : ModeService.ALL_MODES) {
             String sp = plugin.modes().spawnWorldOf(m);
             if (sp != null) names.add(sp);
         }
@@ -60,6 +62,9 @@ public final class WorldService {
 
     public static final String SPAWN_LIST = "worldbuilder.spawn";
     public static final String NORMAL_LIST = "worldbuilder.normal";
+    /** Von uns angelegte Nether- und End-Welten (Hardcore SMP): beim Laden mit der richtigen Umgebung. */
+    public static final String NETHER_LIST = "worldbuilder.nether";
+    public static final String END_LIST = "worldbuilder.end";
 
     public boolean isSpawnWorld(String name) {
         return name != null && plugin.getConfig().getStringList(SPAWN_LIST).contains(name);
@@ -81,7 +86,7 @@ public final class WorldService {
 
     /** Ist die Welt die Spielwelt irgendeines Modus? Solche Welten werden nie zur Spawnwelt. */
     public boolean isPlayWorld(String name) {
-        for (String m : List.of(ModeService.HUB, ModeService.SMP, ModeService.SURVIVAL, ModeService.SKYBLOCK)) {
+        for (String m : ModeService.ALL_MODES) {
             if (plugin.modes().worldOf(m).equals(name)) return true;
         }
         return false;
@@ -109,13 +114,19 @@ public final class WorldService {
      * Gibt null bei Erfolg zurück, sonst eine Fehlermeldung.
      */
     public String createNamed(String name, boolean empty) {
+        return createNamed(name, empty, World.Environment.NORMAL);
+    }
+
+    /** Wie {@link #createNamed(String, boolean)}, mit Gelände auch als Nether oder End. */
+    public String createNamed(String name, boolean empty, World.Environment env) {
         if (!name.matches("[a-z0-9_\\-]{1,32}")) return "Weltname nur mit a-z, 0-9, _ und - (höchstens 32 Zeichen).";
         if (Bukkit.getWorld(name) != null) return "Die Welt " + name + " ist schon geladen.";
         if (new File(Bukkit.getWorldContainer(), name).exists()) {
+            listEnvironment(name, empty ? World.Environment.NORMAL : env);
             World w = load(name);
             return w == null ? "Ein Ordner " + name + " liegt schon da, ließ sich aber nicht laden." : null;
         }
-        WorldCreator c = new WorldCreator(name).environment(World.Environment.NORMAL);
+        WorldCreator c = new WorldCreator(name).environment(empty ? World.Environment.NORMAL : env);
         if (empty) c.generator(new VoidGenerator()).generateStructures(false);
         World w;
         try {
@@ -128,6 +139,7 @@ public final class WorldService {
         List<String> l = new ArrayList<>(plugin.getConfig().getStringList(list));
         if (!l.contains(name)) l.add(name);
         plugin.getConfig().set(list, l);
+        if (!empty) listEnvironment(name, env);
         if (empty) {
             for (int dx = -3; dx <= 3; dx++) {
                 for (int dz = -3; dz <= 3; dz++) {
@@ -141,13 +153,37 @@ public final class WorldService {
         return null;
     }
 
+    /** Merkt sich Nether und End, damit {@link #load} sie nach einem Neustart mit der richtigen Umgebung lädt. */
+    private void listEnvironment(String name, World.Environment env) {
+        String list = env == World.Environment.NETHER ? NETHER_LIST : env == World.Environment.THE_END ? END_LIST : null;
+        if (list == null) return;
+        List<String> l = new ArrayList<>(plugin.getConfig().getStringList(list));
+        if (!l.contains(name)) l.add(name);
+        plugin.getConfig().set(list, l);
+    }
+
+    private World.Environment environmentOf(String name) {
+        if (plugin.getConfig().getStringList(NETHER_LIST).contains(name)) return World.Environment.NETHER;
+        if (plugin.getConfig().getStringList(END_LIST).contains(name)) return World.Environment.THE_END;
+        return World.Environment.NORMAL;
+    }
+
+    /** Nether und End eines Modus mit eigenen Welten (Name der Spielwelt plus _nether und _the_end). */
+    public static String netherOf(String playWorld) {
+        return playWorld + "_nether";
+    }
+
+    public static String endOf(String playWorld) {
+        return playWorld + "_the_end";
+    }
+
     /**
      * /kp welt einrichten: für SMP und Survival je eine leere Spawnwelt (spawn_smp, spawn_survival) und eine Welt mit
      * Gelände. Vorhandenes bleibt: eine geladene Spielwelt wird nicht ersetzt, ein schon gesetzter Spawn nicht verlegt.
      */
     public List<String> setupModeWorlds() {
         List<String> out = new ArrayList<>();
-        for (String m : List.of(ModeService.SMP, ModeService.SURVIVAL)) {
+        for (String m : List.of(ModeService.SMP, ModeService.SURVIVAL, ModeService.HARDCORE)) {
             String label = ModeService.label(m);
             // Spielwelt mit Gelände
             String play = plugin.modes().worldOf(m);
@@ -163,6 +199,7 @@ public final class WorldService {
             } else {
                 out.add("<gray>" + label + ": Spielwelt " + play + " (vorhanden)");
             }
+            if (m.equals(ModeService.HARDCORE)) setupHardcoreDimensions(play, label, out);
             // leere Spawnwelt
             String spawnName = "spawn_" + m;
             if (Bukkit.getWorld(spawnName) == null) {
@@ -192,6 +229,33 @@ public final class WorldService {
         return out;
     }
 
+    /**
+     * Hardcore SMP hat einen eigenen Nether und ein eigenes End (die Welten des Servers gehören zum SMP), dazu die
+     * eingestellte Schwierigkeit (hardcore.schwierigkeit) in allen drei Welten.
+     */
+    private void setupHardcoreDimensions(String play, String label, List<String> out) {
+        String[] names = {netherOf(play), endOf(play)};
+        World.Environment[] envs = {World.Environment.NETHER, World.Environment.THE_END};
+        for (int i = 0; i < names.length; i++) {
+            if (Bukkit.getWorld(names[i]) != null) {
+                out.add("<gray>" + label + ": " + names[i] + " (vorhanden)");
+                continue;
+            }
+            String err = createNamed(names[i], false, envs[i]);
+            out.add(err == null ? "<green>" + label + ": " + names[i] + " angelegt" : "<red>" + label + ": " + err);
+        }
+        org.bukkit.Difficulty d;
+        try {
+            d = org.bukkit.Difficulty.valueOf(plugin.getConfig().getString("hardcore.schwierigkeit", "HARD").toUpperCase(java.util.Locale.ROOT));
+        } catch (IllegalArgumentException e) {
+            d = org.bukkit.Difficulty.HARD;
+        }
+        for (String n : new String[]{play, names[0], names[1]}) {
+            World w = Bukkit.getWorld(n);
+            if (w != null) w.setDifficulty(d);
+        }
+    }
+
     /** Welt eines Modus laden, wenn sie auf der Platte liegt, aber nicht geladen ist; sonst die geladene oder null. */
     public World loadExisting(String mode) {
         String name = plugin.modes().worldOf(mode);
@@ -210,7 +274,7 @@ public final class WorldService {
     }
 
     private World load(String name) {
-        WorldCreator c = new WorldCreator(name).environment(World.Environment.NORMAL);
+        WorldCreator c = new WorldCreator(name).environment(isVoid(name) ? World.Environment.NORMAL : environmentOf(name));
         if (isVoid(name)) c.generator(new VoidGenerator()).generateStructures(false);
         try {
             return c.createWorld();

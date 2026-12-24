@@ -33,6 +33,12 @@ public final class PvpModeListener implements Listener {
         if (a == null || a.equals(victim)) return;
         List<String> modes = plugin.getConfig().getStringList("pvp.modi");
         if (modes.isEmpty()) modes = List.of("smp", "skyblock");
-        if (!modes.contains(plugin.modes().modeOf(victim.getUniqueId()))) e.setCancelled(true);
+        String mode = plugin.modes().modeOf(victim.getUniqueId());
+        // Hardcore SMP hat einen eigenen Schalter: bestehende config.yml kennen den Modus in pvp.modi noch nicht
+        if (de.kuby.kubyplugins.service.ModeService.HARDCORE.equals(mode)) {
+            if (!plugin.getConfig().getBoolean("hardcore.pvp", true)) e.setCancelled(true);
+            return;
+        }
+        if (!modes.contains(mode)) e.setCancelled(true);
     }
 }

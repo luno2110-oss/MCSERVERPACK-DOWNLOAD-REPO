@@ -92,9 +92,12 @@ Luca: Der Server ist erstmal Java-only (Geyser/Floodgate entfernt), weil wir Sim
 Komplikationen wollen. In Zukunft eine Verbindung beider Seiten ansteuern, zusammen mit Simple Voice Chat und dem
 Server. Offen: wie Geyser und Voice Chat nebeneinander laufen (exaroton hat nur einen UDP-Port). Siehe [[Bedrock]].
 
-## Hardcore-SMP (21.12.2026, Zukunft)
-Luca: „Hardcore SMP: Tot = 24H Ban“. Eigener Modus, wer stirbt, ist 24 Stunden gesperrt. Offen: eigene Welt oder
-neben dem SMP, was mit Inventar/Konto passiert, ob Ränge den Bann verkürzen.
+## Hardcore-SMP (21.12.2026, Basis gebaut am 24.12.2026)
+Luca am 21.12.: „Hardcore SMP: Tot = 24H Ban“. Am 24.12. neu festgelegt: 3 Leben je Woche, jeder Tod 1 Stunde Sperre,
+letztes Leben = gesperrt für die restliche Woche, keine Totems, Belohnung für jede Woche ohne Tod mit Streak.
+Die Basis steht im Testzweig `ui2-hardcore-smp`, siehe [[Hardcore SMP]]. Offen: Test im Spiel, Werte bestätigen,
+ob Ränge die Sperre verkürzen, und der Teil DANACH (kein Shop, keine Duelle oder Wettbewerbe, nur Leaderboard für die
+Standardwerte).
 
 ## Drei kleine Minigames (21.12.2026, Zukunft)
 Luca: „3 kleine Minigames: Bedwars / Buildbattle / Murder Mystery“. Eigene Arenen, Warteschlange, Belohnungen.
