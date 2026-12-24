@@ -392,7 +392,7 @@ public final class RankAdmin {
     // =================================================================================================================
 
     /** Direkte Gruppen (group.x-Knoten mit Wert true) eines Spielers, auch offline. */
-    CompletableFuture<List<Member>> load(UUID id) {
+    public CompletableFuture<List<Member>> load(UUID id) {
         try {
             ClassLoader cl = Bukkit.getPluginManager().getPlugin("LuckPerms").getClass().getClassLoader();
             Class<?> prov = Class.forName("net.luckperms.api.LuckPermsProvider", true, cl);

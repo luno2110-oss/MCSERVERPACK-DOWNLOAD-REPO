@@ -30,6 +30,12 @@ Zurück: [[Welten und Modi]]
 - Kits Mitglied (30 Min), VIP, Ultimate, Warrior, Legend (bis 240 Min). Siehe [[Ränge und Kits]].
 - Duelle, Turnier und Trophäen (Mein Rang, Belohnungen, Rangliste) seit 23.12. in UI 2.0 (in `main`), siehe
   [[Pilot PvP]].
+- **Ranglisten-Tafeln in der Welt** (23.12.2026, Luca, Vorbild drei Bildschirmfotos eines anderen Servers): Spielzeit
+  (alle Modi), Trophäen und Teams (nur SMP-Teams, Summe der Trophäen aller Mitglieder). Plätze 100/10/100, 10 je Seite,
+  ZURÜCK/WEITER je Spieler, unten der eigene Platz mit Abstand zu Platz 10 oder zum nächsten Platz. Nutzt die Daten von
+  `PlaytimeService`, `StatsService` und `TeamService`, keine eigene Zählung. Aufstellen: [[Admin]]. Code `board/*`,
+  Werte `tafeln.*`. Nur vorhandene Schriften, keine neuen Pack-Grafiken. Bedrock: einfacher Text, antippen blättert
+  (nie auf Bedrock getestet). Stand: Zweig `ui2-leaderboards`, wartet auf Lucas Test.
 - Menü: rote Kacheln (Duelle, Turnier, Trophäen, Versicherung, Stats, Battlepass, Duo-RTP). Guide `/guide` (12 Seiten).
 - Prüfung auf Exploits v1.42 (Kampf-Logout-Dupe, Markt, Orders, Kristall-Tausch, Versicherung behoben).
 - Stand: Test im Spiel offen (Beta-Checkliste: Kampf, Duell, Turnier, Kopfgeld, Versicherung, Trophäen, Handel).

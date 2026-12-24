@@ -225,3 +225,9 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   Items (Totenkiste). Entweder ein gemeinsames Inventar (Team-Lager) oder nur ein Zuschauer.
 - 24.12.2026 – **Vor einer Antwort nachsehen, was ein Befehl je Modus tut:** `/sell` öffnet in Survival die Truhe „Verkaufen“,
   keinen Shop. Einen eigenen Shop (`ShopHook`) meldet nur Skyblock an.
+- 23.12.2026 – **Große Tafeln aus Text-Anzeigen bauen:** Der Hintergrund einer Anzeige mit einem Leerzeichen ist genau 5 x 10
+  Pixel (von 2 links bis 3 rechts der Mitte, unten am Ursprung), Text beginnt bei 1 - Breite/2; ein Pixel ist 0,025 Blöcke.
+  Durchscheinende Flächen nie überlappen lassen (Reihenfolge wechselt je nach Blick), sondern nebeneinander legen.
+  Spalten mit normalen (4 px) und fetten (5 px) Leerzeichen ausrichten: geht ohne Pack und spart Anzeigen. Code `BoardLayout`.
+- 23.12.2026 – **Klicks auf Anzeigen:** Linksklick über `PlayerArmSwingEvent` und Schnitt des Blicks mit der Fläche (geht aus jeder
+  Entfernung); Rechtsklick in die Luft meldet der Client nicht, dafür braucht es `Interaction`-Flächen.

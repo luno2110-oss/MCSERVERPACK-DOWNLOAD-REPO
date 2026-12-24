@@ -67,6 +67,20 @@ jobs:
           # für den Modus-Wechsel im Test nimmt er die Farmwelt
           mkdir -p plugins/KubyCore
           unzip -p plugins/KubyCore.jar config.yml | python3 -c "import sys,yaml; c=yaml.safe_load(sys.stdin); c.setdefault('ui',{})['custom-textures']='on'; c['modes']['survival']['world']='farmwelt'; print(yaml.safe_dump(c,allow_unicode=True,sort_keys=False))" > plugins/KubyCore/config.yml
+          # Tafel-Test: Spielzeiten von 25 erfundenen Spielern und den beiden Bots, dazu eine gespeicherte Tafel
+          python3 - > plugins/KubyCore/playtime.yml <<'PY'
+          import hashlib, uuid
+          def offline(name):
+              h = bytearray(hashlib.md5(("OfflinePlayer:" + name).encode()).digest())
+              h[6], h[8] = h[6] & 0x0F | 0x30, h[8] & 0x3F | 0x80
+              return uuid.UUID(bytes=bytes(h))
+          print("gesamt:")
+          for i in range(25):
+              print(f"  {offline('Platz' + str(i))}: {90000 - i * 3000}")
+          print(f"  {offline('TafelDe')}: 700")
+          print(f"  {offline('TafelEn')}: 600")
+          PY
+          printf "tafeln:\n  trophaeen:\n    art: trophaeen\n    welt: world\n    x: 0.5\n    y: 200.5\n    z: 7.0\n    drehung: 180.0\n    groesse: 0.8\n" > plugins/KubyCore/tafeln.yml
 
       - name: Server starten, Selbsttest, stoppen
         working-directory: server
@@ -85,7 +99,13 @@ jobs:
           sleep 10
           # Menü-Tasten: ESC, Shift + ESC und Kisten sortieren mit einem echten Netzwerk-Spieler
           echo "op EscTest" >&3
+          # gleichzeitig die Ranglisten-Tafeln mit zwei eigenen Spielern
+          echo "op TafelDe" >&3
+          echo "op TafelEn" >&3
+          (cd ../tools/loadtest && timeout 110 node board_test.js) > board.log 2>&1 &
+          BOARD=$!
           (cd ../tools/loadtest && timeout 310 node esc_test.js) > esc.log 2>&1 || true
+          wait $BOARD || true
           echo "stop" >&3
           for i in $(seq 1 60); do kill -0 $PID 2>/dev/null || break; sleep 1; done
           kill $PID 2>/dev/null || true
@@ -96,6 +116,8 @@ jobs:
           # Selbsttest und zu hohe Menüs ([Scrollen]) auch im Job-Log, damit man sie ohne Artefakt lesen kann
           grep -E "SELFTEST|\[Scrollen\]|\[ESC\]" server.log | sed 's/^/LOG /' || true
           sed 's/^/LOG /' esc.log | cut -c1-400 | head -200
+          sed 's/^/LOG /' board.log | cut -c1-1600 | head -60
+          sed 's/^/LOG tafeln.yml /' plugins/KubyCore/tafeln.yml || true
           {
             echo "## Server-Test"
             grep -m1 "This server is running" server.log || true
@@ -108,12 +130,18 @@ jobs:
             echo
             echo "### Menü-Tasten"
             grep "ESC-TEST" esc.log | sed 's/^/    /' || echo "    (keine Ausgabe)"
+            echo
+            echo "### Ranglisten-Tafeln"
+            grep "TAFEL-TEST" board.log | sed 's/^/    /' || echo "    (keine Ausgabe)"
           } >> "$GITHUB_STEP_SUMMARY"
           # Fehler: Plugin lädt/aktiviert nicht, Exceptions aus Kuby-Klassen, Selbsttest-Fehler
           grep -nE "Could not load|Error occurred while enabling|SELFTEST FEHLER|Exception.*de\.kuby|de\.kuby\..*Exception|at de\.kuby|at KubyCore|at KubySurvival|at KubySMP|at KubySkyblock|at KubyScoreboard|at Kuby[A-Za-z]*\.jar//|Command exception|Could not pass event|Fehler bei Menü-Klick" server.log > problems.txt || true
           if ! grep -q "SELFTEST OK" server.log; then echo "Selbsttest nicht OK oder nicht gelaufen" >> problems.txt; fi
           grep "ESC-TEST FEHLER" esc.log >> problems.txt || true
           grep -q "ESC-TEST ENDE" esc.log || echo "Menü-Tasten-Test nicht zu Ende gelaufen" >> problems.txt
+          grep "TAFEL-TEST FEHLER" board.log >> problems.txt || true
+          grep -q "TAFEL-TEST ENDE" board.log || echo "Tafel-Test nicht zu Ende gelaufen" >> problems.txt
+          grep -q "art: teams" plugins/KubyCore/tafeln.yml || echo "tafeln.yml: aufgestellte Tafel nicht gespeichert" >> problems.txt
           if [ -s problems.txt ]; then
             { echo; echo "### Probleme"; sed 's/^/    /' problems.txt | head -80; } >> "$GITHUB_STEP_SUMMARY"
             head -20 problems.txt | while IFS= read -r l; do echo "::error::${l:0:300}"; done

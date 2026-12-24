@@ -92,6 +92,10 @@ public final class CoreEditor {
             // Feinsteuerung (13.12.2026): Casino-Teile Schritt 0,01 bis 5, Drehen 1° bis 90°, Werte genau eintippen
             out.add(EditorService.Tool.open("casino-teile", "Casino-Teile verschieben", "Tische, Automaten, Figuren: fein verschieben, drehen, Größe",
                     Material.GOLD_NUGGET, p -> de.kuby.kubyplugins.service.CasinoAdmin.open(plugin, p)));
+            out.add(EditorService.Tool.of("tafeln", "Ranglisten-Tafeln aufstellen", "Spielzeit, Trophäen und Teams im Halbkreis um dich (vorhandene wandern mit)",
+                    Material.OAK_SIGN, p -> p.performCommand("kp tafel halbkreis")));
+            out.add(EditorService.Tool.of("tafel-bearbeiten", "Tafel bearbeiten", "Zeigt im Chat alle Tafeln mit Knöpfen zum Verschieben, Drehen, Entfernen",
+                    Material.SPYGLASS, p -> p.performCommand("kp tafel liste")));
             out.add(EditorService.Tool.of("deko-weg", "Deko in der Nähe entfernen", "Deko-Figur oder Statue im Umkreis von 4 Blöcken",
                     Material.BARRIER, p -> p.performCommand("kp deko remove")));
             out.add(EditorService.Tool.of("bearbeiten", "Bearbeitungsmodus", "Bauen und Abbauen in geschützten Bereichen",
