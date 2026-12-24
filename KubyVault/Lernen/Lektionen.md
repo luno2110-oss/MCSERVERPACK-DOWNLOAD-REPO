@@ -301,6 +301,13 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   Verschiebung neu (54 Verschiebungen x 158 Bilder = 848 Megapixel). Deshalb `tools/pack_zip.py` (streichen, was nie
   gezeichnet wird; Tabelle aus dem SELFTEST mit `tools/font_usage.py`). Optik bleibt gleich: gleiche Position, nur
   eine frühere Zeile.
+- **Ausdünnen ist aus, die Tabelle fehlt mit Absicht:** der SELFTEST im UI2-Skalen-Lauf baut 717 Dialoge, der im
+  Server-Test mit allen Addons 1091. Eine Tabelle aus dem kleineren Lauf ließ 18 Grafiken weg. Vor dem Einschalten die
+  Tabelle aus dem Server-Test holen und trotzdem bedenken: gezeichnet wird auch außerhalb des Selbsttests.
+- **Viele Pushes hintereinander verstopfen die Tests:** jeder Push auf `ui2-*` startet den langen Client-Test. Überholte
+  Läufe abbrechen, und nicht mit `gh run watch` warten (das verbraucht das Anfrage-Limit von GitHub in Minuten).
+- **`LazySave` für Datendateien:** `save()` merkt nur vor, geschrieben wird gesammelt alle 2 s und beim Stopp. Neue
+  Dienste mit eigener YAML-Datei gleich so bauen, statt bei jeder Änderung die ganze Datei zu schreiben.
 - **`onDisable` bricht beim ersten Fehler ab:** jeder Schritt läuft jetzt in `off(...)`. Im Abschalten nie
   `runTask` aufrufen (wirft `IllegalPluginAccessException`), vorher `plugin.isEnabled()` prüfen.
 - **Fenster mit echten Items** (Verkaufen, Markt-Angebot, Handel, Totenkiste): beim Server-Stopp kommt kein
