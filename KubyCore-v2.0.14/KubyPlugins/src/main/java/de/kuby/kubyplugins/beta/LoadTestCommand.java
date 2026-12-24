@@ -302,6 +302,27 @@ public final class LoadTestCommand implements CommandExecutor {
                     plugin.getLogger().info("[Glücksrad-Test] Fenster-Dreh: " + (err == null ? "läuft" : err));
                 }
             }
+            case "rang" -> {
+                // /kubytest rang <Spieler> <von> <nach> [x<Faktor>]: Trophäen setzen und „Mein Rang“ öffnen, damit der
+                // Rangaufstieg (Effektarchiv V1) im echten Client läuft; x<Faktor> = Zeitlupe für stehende Bilder
+                Player rp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : null;
+                if (rp == null || args.length < 4) {
+                    sender.sendMessage("/kubytest rang <Spieler> <von> <nach> [x<Faktor>]");
+                    return true;
+                }
+                try {
+                    var st = plugin.stats().get(rp.getUniqueId());
+                    st.lastRankView = Math.max(0, Integer.parseInt(args[2]));
+                    st.trophies = Math.max(0, Integer.parseInt(args[3]));
+                    if (args.length > 4 && args[4].startsWith("x"))
+                        de.kuby.kubyplugins.ui.UiDialog.slowNextAnimation(rp, Integer.parseInt(args[4].substring(1)));
+                } catch (NumberFormatException e) {
+                    sender.sendMessage("/kubytest rang <Spieler> <von> <nach> [x<Faktor>]");
+                    return true;
+                }
+                rp.performCommand("rank");
+                plugin.getLogger().info("[Rang-Test] " + rp.getName() + " von " + args[2] + " nach " + args[3]);
+            }
             case "schliessen" -> {
                 // /kubytest schliessen <Spieler>: offenes Fenster (Dialog) schließen
                 Player wp = args.length > 1 ? Bukkit.getPlayerExact(args[1]) : sender instanceof Player sp ? sp : null;

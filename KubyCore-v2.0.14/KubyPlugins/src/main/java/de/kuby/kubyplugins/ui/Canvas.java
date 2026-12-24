@@ -1367,7 +1367,14 @@ public final class Canvas {
         for (Glyph g : glyphs) maxLine = Math.max(maxLine, g.line);
         List<List<Glyph>> lines = new ArrayList<>();
         for (int i = 0; i <= maxLine; i++) lines.add(new ArrayList<>());
-        for (Glyph g : glyphs) if (g.line >= 0) lines.get(g.line).add(g);
+
+        boolean allowMotes = viewer == null || (org.bukkit.Bukkit.getMinecraftVersion().equals("1.21.11")
+                && viewer.getProtocolVersion() == org.bukkit.Bukkit.getUnsafe().getProtocolVersion()
+                && viewer.hasResourcePack());
+        for (Glyph g : glyphs) if (g.line >= 0) {
+            if (!allowMotes && g.kind == Kind.FX && (g.chars.startsWith("motes/") || g.chars.startsWith("rise/"))) continue;
+            lines.get(g.line).add(g);
+        }
 
         TextComponent.Builder all = Component.text();
         for (int i = 0; i < lines.size(); i++) {
@@ -1406,11 +1413,84 @@ public final class Canvas {
         }
     }
 
+    // PvP V2. One field can span several synchronized atlas sprites.
+    private void moteGrid(int first, int x, int y, int w, int h, int columns, int rows) {
+        for (int i = 0; i < columns * rows; i++) {
+            int left = x + w * (i % columns), top = y + h * (i / columns) - 1;
+            glyphs.add(new Glyph(Kind.FX, left, top, w, h + 2, 8, Z_FX, "motes/" + (first + i),
+                    NamedTextColor.WHITE, false, 0, 0, top, top + h + 2));
+        }
+    }
+
+    /** Reusable accents for 360 x 288 or custom screens. The coordinates refer to the light source. */
+    public enum Spark {
+        LANTERN_A, LANTERN_B, ICE_A, ICE_B, PROGRESS, STAR_A, STAR_B, STAR_C
+    }
+
+    public Canvas sparkAt(Spark effect, int cx, int cy) {
+        int id = effect.ordinal();
+        moteGrid(121 + id, cx - 16, cy - (id < 4 ? 21 : 15), 32, 30, 1, 1);
+        return this;
+    }
+
+    public enum MotionScene { RANK, REWARDS, PODIUM, DUELS, TOURNAMENT }
+    public void rankFlash(int target, int tick) {
+        if (target < 1 || target > 5 || tick < 40 || tick > 98) return;
+        glyphs.add(new Glyph(Kind.FX, 52, 30, 256, 256, 8, Z_FX, "rise/" + target + "_" + tick,
+                NamedTextColor.WHITE, false, 0, 0, 30, 286));
+    }
+    private boolean hasSceneMotion;
+
+    /** Call once after drawing the screen, gated by support for the matching pack. */
+    public Canvas sceneMotion(MotionScene scene, int tier, int barX, boolean lights, boolean sweep) {
+        if (hasSceneMotion || (!lights && !sweep) || highlights >= HIGHLIGHTS) return this;
+        boolean crest = scene == MotionScene.RANK || scene == MotionScene.REWARDS;
+        if ((crest && (tier < 0 || tier > 5)) || (!lights && !crest)) return this;
+        hasSceneMotion = true;
+        highlights++;
+        switch (scene) {
+            case RANK -> {
+                if (lights) {
+                    moteGrid(1 + 12 * tier, 116, 86, 32, 28, 4, 3);
+                    sparkAt(Spark.LANTERN_A,42,181).sparkAt(Spark.LANTERN_B,318,181);
+                    if (tier < 5 && barX > 75 && barX <= 284) sparkAt(Spark.PROGRESS,barX,224);
+                }
+                if (sweep) moteGrid(129 + 9 * tier, 141, 89, 26, 26, 3, 3);
+            }
+            case REWARDS -> {
+                if (lights) {
+                    moteGrid(73 + 4 * tier,14,203,32,28,2,2);
+                    moteGrid(97 + 4 * tier,13 + tier * 57,100,24,20,2,2);
+                }
+                if (sweep) moteGrid(183 + 4 * tier,22,207,24,24,2,2);
+            }
+            case PODIUM -> sparkAt(Spark.STAR_A,154,87).sparkAt(Spark.STAR_B,205,87)
+                    .sparkAt(Spark.STAR_B,114,111).sparkAt(Spark.STAR_C,70,144)
+                    .sparkAt(Spark.STAR_C,245,114).sparkAt(Spark.STAR_A,288,149)
+                    .sparkAt(Spark.LANTERN_A,32,159).sparkAt(Spark.LANTERN_B,328,159);
+            case DUELS -> sparkAt(Spark.LANTERN_A,19,84).sparkAt(Spark.LANTERN_B,61,84)
+                    .sparkAt(Spark.ICE_A,307,85).sparkAt(Spark.ICE_B,324,84);
+            case TOURNAMENT -> sparkAt(Spark.LANTERN_A,42,107).sparkAt(Spark.LANTERN_B,317,107)
+                    .sparkAt(Spark.LANTERN_B,48,78).sparkAt(Spark.LANTERN_A,312,78);
+        }
+        return this;
+    }
+
     /**
      * Effekt als Sprite-Objekt; die Farbe trägt die Unterkante des Kastens gegen die Zeile (R = dy + h + 128) und die
      * Größe (G = w / 2, B = h / 2).
      */
     private static Component fxObject(Glyph g, int dy) {
+    if (g.chars.startsWith("rise/")) {
+            int target = g.chars.charAt(5) - '0', tick = Integer.parseInt(g.chars.substring(7));
+            return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
+                    .color(TextColor.color(dy + g.h + 128, tick, 239 + target)).shadowColor(ShadowColor.none());
+        }
+        if (g.chars.startsWith("motes/")) {
+            int tag = Integer.parseInt(g.chars.substring(6));
+            return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
+                    .color(TextColor.color(dy + g.h + 128, tag, 249)).shadowColor(ShadowColor.none());
+        }
         return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
                 .color(TextColor.color(dy + g.h + 128, g.w / 2, g.h / 2)).shadowColor(ShadowColor.none());
     }

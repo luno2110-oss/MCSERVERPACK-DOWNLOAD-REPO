@@ -284,12 +284,26 @@ def build(out):
     ranks = os.path.join(HERE, "assets", "ui2", "pvp", "schimmer", "pack", "assets/kuby/textures/block/fx")
     for f in sorted(os.listdir(ranks)):
         shutil.copyfile(os.path.join(ranks, f), os.path.join(out, "assets/kuby/textures/block/fx", f))
+    # Lichtpartikel: Steuertags und Nutzdaten unverändert übernehmen.
+    rel = "assets/kuby/textures/block/fx/motes"
+    motes = os.path.join(HERE, "assets", "ui2", "pvp", "partikel", "pack", rel)
+    os.makedirs(os.path.join(out, rel), exist_ok=True)
+    for i in range(1, 207):
+        for suffix in (".png", ".png.mcmeta"):
+            name = str(i) + suffix
+            shutil.copyfile(os.path.join(motes, name), os.path.join(out, rel, name))
+    rise = os.path.join(HERE, "assets", "ui2", "pvp", "aufstieg", "frames")
+    rise_files = [str(n) + "_" + str(t) + ".png" for n in range(1, 6) for t in [40,43,46,49,52,55,57,59,61,63,65,67,69,71,74,77,80,84,89,94,98]]
+    rise_out = os.path.join(out, "assets/kuby/textures/block/fx/rise")
+    os.makedirs(rise_out, exist_ok=True)
+    for name in rise_files:
+        shutil.copyfile(os.path.join(rise, name), os.path.join(rise_out, name))
     # Shader als Overlay nur für 1.21.11 (Pack-Format 75): ältere oder neuere Clients behalten den Vanilla-Shader
     core = os.path.join(out, OVERLAY, "assets/minecraft/shaders/core")
     os.makedirs(core, exist_ok=True)
     for f in ("rendertype_text.vsh", "rendertype_text.fsh"):
         shutil.copyfile(os.path.join(HERE, "fx_shaders", f), os.path.join(core, f))
-    return len(EFFECTS) + len(ICONS) + len(os.listdir(ranks)) // 2
+    return len(EFFECTS) + len(ICONS) + len(os.listdir(ranks)) // 2 + 206 + len(rise_files)
 
 
 def overlay_entry():

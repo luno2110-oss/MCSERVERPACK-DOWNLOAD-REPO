@@ -1,0 +1,205 @@
+# Effektarchiv V1 (Testzweig ui2-effekte*): Rangaufstieg und Lichtpartikel der PvP-Menüs im echten Minecraft-Client
+# 1.21.11 (Vanilla, Xvfb, Software-Grafik). Nimmt die Jars aus dem Build desselben Commits; das Pack lädt der Client
+# vom Server (Release "ui-packs"). Ergebnis: Artefakt "effekte-client" mit Bildern je Takt-Schritt und Videos.
+# Die Bildrate der Software-Grafik sagt nichts über die Flüssigkeit auf einem echten Rechner.
+name: Effekte im Client
+
+on:
+  push:
+    branches: ['ui2-effekte*']
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            tools/clientshot
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Xvfb, Mesa und Werkzeuge
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils imagemagick xdotool ffmpeg \
+            libxrandr2 libxinerama1 libxcursor1 libxi6 libxxf86vm1 libxtst6 > /dev/null
+          pip install -q pillow pyyaml
+
+      - name: Client-Dateien aus dem Cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            client/libraries
+            client/versions
+            client/assets
+          key: mc-client-1.21.11-v1
+
+      - name: Minecraft-Client holen (Vanilla 1.21.11)
+        run: |
+          python3 tools/clientshot/prepare.py 1.21.11 "$PWD/client" localhost:25565
+          # wie im Referenzvideo: GUI-Größe 3 (360 x 288 wird 1080 x 864)
+          find client -name options.txt -exec sed -i 's/^guiScale:.*/guiScale:3/' {} +
+
+      - name: Paper und Plugins dieses Commits holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p server/plugins
+          cd server
+          UA="KubyPlugins-CI (github.com/${GITHUB_REPOSITORY})"
+          curl -sSf -A "$UA" https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds -o builds.json
+          URL=$(python3 -c "import json;b=json.load(open('builds.json'));print(b[0]['downloads']['server:default']['url'])")
+          curl -sSfL -A "$UA" "$URL" -o paper.jar
+          RUN=""
+          for i in $(seq 1 90); do
+            RUN=$(gh run list -R "$GITHUB_REPOSITORY" -w "Build plugins" -c "$GITHUB_SHA" -s success -L 1 --json databaseId -q '.[0].databaseId' || true)
+            [ -n "$RUN" ] && break
+            sleep 20
+          done
+          [ -n "$RUN" ] || { echo "kein erfolgreicher Build für $GITHUB_SHA"; exit 1; }
+          echo "Build-Lauf $RUN"
+          gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n kuby-plugins -D artefakt
+          unzip -q artefakt/KubyPlugins.zip -d kuby
+          cp kuby/*.jar plugins/
+          echo "eula=true" > eula.txt
+          printf "online-mode=false\nallow-flight=true\nspawn-protection=0\nview-distance=4\nsimulation-distance=4\n" > server.properties
+          printf "settings:\n  connection-throttle: -1\n" > bukkit.yml
+
+      - name: Erster Start (Configs anlegen)
+        working-directory: server
+        run: |
+          mkfifo console
+          java -Xmx3G -jar paper.jar --nogui < console > first.log 2>&1 &
+          PID=$!
+          exec 3>console
+          for i in $(seq 1 300); do grep -q "Done (" first.log && break; kill -0 $PID 2>/dev/null || break; sleep 1; done
+          sleep 5
+          echo "stop" >&3
+          for i in $(seq 1 60); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          kill $PID 2>/dev/null || true
+          rm console
+          python3 - <<'PYEOF'
+          import yaml
+          p = "plugins/KubyCore/config.yml"
+          c = yaml.safe_load(open(p, encoding="utf-8"))
+          c.setdefault("modes", {})
+          for i, m in enumerate(["hub", "smp", "survival", "skyblock"]):
+              c["modes"].setdefault(m, {})
+              c["modes"][m]["world"] = "world"
+              c["modes"][m]["spawn"] = "world;%d;110;0;0;0" % (i * 300)
+          c.setdefault("beta", {})["alle-tester"] = True
+          c.setdefault("kubytest", {})["erlaubt"] = True   # Testbefehle nur im Testserver
+          c.setdefault("einfuehrung", {})["aktiv"] = False
+          c.setdefault("casino", {}).setdefault("rundgang", {})["aktiv"] = False
+          yaml.safe_dump(c, open(p, "w", encoding="utf-8"), allow_unicode=True, sort_keys=False)
+          PYEOF
+
+      - name: Server und Client starten, Bilder aufnehmen
+        working-directory: server
+        run: |
+          mkdir -p shots
+          mkfifo console
+          java -Xmx3G -jar paper.jar --nogui < console > server.log 2>&1 &
+          PID=$!
+          exec 3>console
+          for i in $(seq 1 300); do grep -q "Done (" server.log && break; kill -0 $PID 2>/dev/null || break; sleep 1; done
+          Xvfb :99 -screen 0 1600x900x24 -nolisten tcp > xvfb.log 2>&1 &
+          export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+          sleep 2
+          ../client/launch.sh > client.log 2>&1 &
+          CPID=$!
+          shot() { import -window root "shots/$1.png"; echo "Bild $1"; }
+          clip() { ffmpeg -loglevel error -y -f x11grab -framerate 30 -video_size 1600x900 -i :99 -t "$2" -c:v libx264 \
+            -preset ultrafast -crf 20 -pix_fmt yuv420p "shots/$1.mp4" > /dev/null 2>&1 & }
+          for i in $(seq 1 360); do grep -q "Kamera joined the game\|Kamera\[.*logged in" server.log && break; kill -0 $CPID 2>/dev/null || break; sleep 1; done
+          grep -m1 "Kamera" server.log || { echo "Client nicht beigetreten"; tail -60 client.log; }
+          echo "op Kamera" >&3
+          sleep 45
+          shot 00_beitritt
+          # dauerhafte Lichtpartikel: Mein Rang ohne Aufstieg, je drei Bilder zu verschiedenen Zeiten und ein Video
+          for liga in "50 50" "200 200" "500 500" "965 965" "1500 1500" "2000 2000"; do
+            echo "kubytest rang Kamera $liga" >&3
+            sleep 4
+            n=${liga%% *}
+            for k in 1 2 3; do shot "10_rang_${n}_$k"; sleep 0.7; done
+            xdotool key Escape 2>/dev/null || true; sleep 1.5
+          done
+          echo "kubytest rang Kamera 965 965" >&3
+          sleep 3
+          clip video_rang_partikel 8
+          sleep 9
+          xdotool key Escape 2>/dev/null || true; sleep 1.5
+          for m in duell turnier ranking; do
+            echo "kubytest zeige Kamera $m" >&3
+            sleep 4
+            for k in 1 2 3; do shot "20_${m}_$k"; sleep 0.7; done
+            xdotool key Escape 2>/dev/null || true; sleep 1.5
+          done
+          # Rangaufstieg in Zeitlupe (Faktor 20): je Takt-Schritt ein stehendes Bild, der Server meldet jeden Schritt
+          rise() {
+            : > mark.txt
+            L0=$(wc -l < server.log)
+            echo "kubytest rang Kamera $2 $3 x20" >&3
+            for t in 0 6 11 16 20 24 28 31 34 37 40 43 46 49 52 55 57 59 61 63 65 67 69 71 74 77 80 84 89 94 98 103; do
+              for i in $(seq 1 600); do tail -n +"$((L0 + 1))" server.log | grep -q "\[Rang-Test\] Tick $t\$" && break; sleep 0.1; done
+              sleep 0.9
+              shot "$(printf '50_%s_t%03d' "$1" "$t")"
+            done
+            for i in $(seq 1 300); do tail -n +"$((L0 + 1))" server.log | grep -q "\[Rang-Test\] Ende" && break; sleep 0.1; done
+            sleep 1.5
+            shot "50_$1_ende"
+            xdotool key Escape 2>/dev/null || true; sleep 2
+          }
+          rise platin_diamant 965 1580
+          rise diamant_champion 1580 1834
+          rise bronze_silber 60 134
+          # in echter Geschwindigkeit, zweimal je Übergang (Video mit 30 Bildern je Sekunde)
+          for run in 1 2; do
+            clip "video_aufstieg_platin_diamant_$run" 9
+            sleep 1.5
+            echo "kubytest rang Kamera 965 1580" >&3
+            sleep 9
+            xdotool key Escape 2>/dev/null || true; sleep 2
+          done
+          clip video_aufstieg_diamant_champion 9
+          sleep 1.5
+          echo "kubytest rang Kamera 1580 1834" >&3
+          sleep 9
+          # ESC während des Aufladens: es darf kein Fenster von selbst wiederkommen
+          xdotool key Escape 2>/dev/null || true; sleep 2
+          echo "kubytest rang Kamera 965 1580" >&3
+          sleep 1.2
+          xdotool key Escape 2>/dev/null || true
+          sleep 1; shot 60_esc_nach_1s
+          sleep 6; shot 60_esc_nach_7s
+          # der Aufstieg blieb offen: beim nächsten Öffnen läuft er wieder (ohne die Trophäen neu zu setzen)
+          echo "kubytest zeige Kamera rank" >&3
+          sleep 8; shot 61_nach_esc_erneut
+          xdotool key Escape 2>/dev/null || true; sleep 2
+          echo "kubytest zeige Kamera rank" >&3
+          sleep 4; shot 62_danach_ohne_aufstieg
+          xdotool key Escape 2>/dev/null || true; sleep 2
+          kill $CPID 2>/dev/null || true
+          echo "stop" >&3
+          for i in $(seq 1 90); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          kill $PID 2>/dev/null || true
+          grep -E "\[Rang-Test\]" server.log | tail -20 || true
+          grep -iE "rendertype_text|shader.*(error|fail|compile)|Couldn't compile|Failed to (load|reload)|Missing textures|Unable to bake" client.log | head -30 || echo "Client: keine Shader- oder Pack-Fehler"
+          grep -E "Could not load|Error occurred while|Exception.*de\.kuby|at de\.kuby|Rank animation stopped" server.log | head -20 || echo "Server: keine Fehler"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: effekte-client
+          path: |
+            server/shots
+            server/client.log
+            server/server.log

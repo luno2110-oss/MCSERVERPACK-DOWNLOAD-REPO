@@ -13,6 +13,17 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-24e"
+    datum: "24.12.2026"
+    titel: "Rangaufstieg mit Effekten"
+    abschnitte:
+      - name: "Trophäen"
+        farbe: gold
+        punkte:
+          - "Rangaufstieg: Leiste lädt auf, Wappen wechselt"
+          - "Läuft einmal, wenn du „Mein Rang“ öffnest"
+          - "Lichtpartikel an Wappen, Laternen und Pokalen"
+          - "Ohne Menü-Animation entfällt der Aufstieg"
   - id: "2026-12-23d"
     datum: "23.12.2026"
     titel: "PvP-Menüs neu"

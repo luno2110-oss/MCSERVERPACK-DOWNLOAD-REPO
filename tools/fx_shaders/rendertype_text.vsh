@@ -31,9 +31,12 @@ out vec2 fxLocal;
 
 const float FX_SIZE = 32.0;
 
-bool fxSignature(ivec2 p, ivec2 ts) {
+bool fxSignature(ivec2 p, ivec2 ts, ivec2 tag) {
     if (p.x < 0 || p.y < 0 || p.x + 5 > ts.x || p.y >= ts.y) return false;
     ivec4 s = ivec4(round(texelFetch(Sampler0, p, 0) * 255.0));
+    // Same UV can mark four adjacent sprites. Verify the per-tile id before choosing the corner.
+    if (tag.y >= 240 && tag.y <= 244) return s == ivec4(255, tag.x, tag.y, 1);
+    if (tag.y == 249) return s == ivec4(255, tag.x, 253, 1);
     return s == ivec4(255, 0, 254, 1);
 }
 
@@ -49,13 +52,15 @@ void main() {
     // nur in der Oberflaeche (orthografisch), nie auf Schildern in der Welt
     if (ProjMat[3][3] == 1.0) {
         ivec2 ts = textureSize(Sampler0, 0);
-        vec2 sp = FX_SIZE / vec2(ts);
+        int mark = int(round(Color.b * 255.0));
+        bool rise = mark >= 240 && mark <= 244;
+        vec2 sp = (rise ? 256.0 : FX_SIZE) / vec2(ts);
         vec2 corner = vec2(-1.0);
         ivec2 p0 = ivec2(0);
         for (int i = 0; i < 4; i++) {
             vec2 c = vec2(float(i == 2 || i == 3), float(i == 1 || i == 2));
             ivec2 p = ivec2(round((UV0 - c * sp) * vec2(ts)));
-            if (corner.x < 0.0 && fxSignature(p, ts)) {
+            if (corner.x < 0.0 && fxSignature(p, ts, ivec2(round(Color.gb * 255.0)))) {
                 corner = c;
                 p0 = p;
             }
@@ -67,6 +72,8 @@ void main() {
             ivec4 c = ivec4(round(Color * 255.0));
             float dy = float(c.r) - 128.0;
             vec2 size = vec2(float(c.g), float(c.b)) * 2.0;
+            if (rise) size = vec2(256.0);
+            else if (c.b == 249) size = round(tint.rg * 255.0);
             float margin = float(kind.g);
             vec2 glyphTopLeft = Position.xy - corner * 8.0;
             vec2 boxTopLeft = vec2(glyphTopLeft.x, glyphTopLeft.y + 1.0 + dy - size.y);

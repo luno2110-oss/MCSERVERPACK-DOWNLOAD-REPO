@@ -19,6 +19,7 @@ public final class StatsService {
         public int kills;
         public int deaths;
         public int trophies = 100;
+        public int lastRankView = 100;
         public long xp;
         public long firstJoin;
         public final java.util.Set<String> claimed = new java.util.HashSet<>();
@@ -37,6 +38,7 @@ public final class StatsService {
             s.kills = yml.getInt(key + ".kills");
             s.deaths = yml.getInt(key + ".deaths");
             s.trophies = yml.getInt(key + ".trophies");
+            s.lastRankView = yml.getInt(key + ".last-rank-view", s.trophies);
             s.xp = yml.getLong(key + ".xp");
             s.firstJoin = yml.getLong(key + ".firstJoin");
             for (String c : yml.getStringList(key + ".claimed")) s.claimed.add(c);
@@ -64,6 +66,7 @@ public final class StatsService {
             out.set(id + ".kills", s.kills);
             out.set(id + ".deaths", s.deaths);
             out.set(id + ".trophies", s.trophies);
+            out.set(id + ".last-rank-view", s.lastRankView);
             out.set(id + ".xp", s.xp);
             out.set(id + ".firstJoin", s.firstJoin);
             out.set(id + ".claimed", new java.util.ArrayList<>(s.claimed));
