@@ -186,12 +186,20 @@ public final class CosmeticService implements ModeData {
         return list;
     }
 
-    public Item find(String id) {
+    /** Nachschlagen über eine Tabelle, die 5 s gilt: Hüte und Spuren fragen je Spieler mehrmals pro Sekunde. */
+    private Map<String, Item> byId;
+    private long byIdAt;
+
+    public synchronized Item find(String id) {
         if (id == null) return null;
-        for (Item i : catalogue()) {
-            if (i.id().equals(id)) return i;
+        long now = System.currentTimeMillis();
+        if (byId == null || now - byIdAt > 5000) {
+            Map<String, Item> m = new HashMap<>();
+            for (Item i : catalogue()) m.putIfAbsent(i.id(), i);   // wie bisher: der erste Treffer gilt
+            byId = m;
+            byIdAt = now;
         }
-        return null;
+        return byId.get(id);
     }
 
     /** Freischalten ohne Bezahlen (Kisten, Events, /cosmetics give). */
