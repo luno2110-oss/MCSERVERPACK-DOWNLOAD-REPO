@@ -242,7 +242,9 @@ public final class BugBounty implements Listener {
             }
         } catch (Throwable e) {
             error = e.getClass().getSimpleName() + ": " + e.getMessage();
-            plugin.getLogger().warning("Bug-Belohnungen: Datenbank (" + type + ") nicht erreichbar, nutze beta-belohnungen.yml (" + error + ")");
+            plugin.getLogger().severe("Bug-Belohnungen: Datenbank (" + type + ") nicht erreichbar, nutze beta-belohnungen.yml (" + error
+                    + "). ACHTUNG: was in dieser Sitzung gemeldet und bewertet wird, steht nur in der Datei und wird NICHT"
+                    + " in die Datenbank übernommen. Datenbank prüfen und neu starten.");
             store = new BountyStore.Yaml(new File(dir, "beta-belohnungen.yml"));
         }
         try {

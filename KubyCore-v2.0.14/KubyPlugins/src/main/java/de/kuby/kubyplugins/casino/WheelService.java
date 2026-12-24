@@ -553,7 +553,8 @@ public final class WheelService implements Placeable, Listener {
 
     @EventHandler
     public void onChunkLoad(ChunkLoadEvent e) {
-        Location il = parseInfo();
+        // die Info-Tafel nur auswerten, wenn sie in dieser Welt steht (lief sonst bei jedem geladenen Chunk aller Welten)
+        Location il = infoRaw != null && infoRaw.startsWith(e.getWorld().getName() + ";") ? parseInfo() : null;
         if (il != null && il.getWorld().equals(e.getWorld()) && (il.getBlockX() >> 4) == e.getChunk().getX()
                 && (il.getBlockZ() >> 4) == e.getChunk().getZ()) {
             plugin.getServer().getScheduler().runTaskLater(plugin, this::buildInfo, 5L);
