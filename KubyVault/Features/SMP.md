@@ -44,7 +44,7 @@ Zurück: [[Welten und Modi]]
 Verwandt: [[Battlepass und Skypass]] · [[Shops und Währungen]]
 
 ## Bankkonten (23.12.2026)
-Luca: „für SMP noch ein Bankkonto system ohne Heirat“. Zweig `ui2-smp-bank`, wartet auf Lucas Test.
+Luca: „für SMP noch ein Bankkonto system ohne Heirat“. Seit 24.12. in `main`, Test im Spiel offen.
 
 - `/bank` und `/konto` öffnen im SMP die SMP-Bank, im Survival wie bisher das Ehe- und Freundeskonto. Eigene Datei
   `plugins/KubySMP/smp-bank.yml`, eigenes Geld (nur SMP), kein Bonus für Verheiratete, kein Farmpass-Bonus.

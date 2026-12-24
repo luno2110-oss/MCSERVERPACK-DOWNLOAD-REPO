@@ -479,13 +479,13 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   - [x] 24.12.: Tafeln auch von hinten lesbar, Zeile unter „DEIN PLATZ“ zentriert (Luca)
 - [~] **Survival-Bank gegen Abstürze gesichert** (23.12., Luca): Einzahlen, Abheben, Auflösen und Scheidung verlieren oder
   verdoppeln kein Geld mehr, wenn der Server mittendrin ausgeht; eine kaputte `bank.yml` wird nicht mehr überschrieben.
-  Zweig `ui2-survival-bank` (baut auf `ui2-smp-bank` auf), wartet auf Lucas Test und „passt“
+  Seit 24.12. in `main` (Luca), Test im Spiel offen
 - [~] **Bankkonten im SMP** (23.12., Luca: „für SMP noch ein Bankkonto system ohne Heirat“): `/bank` im SMP mit Übersicht,
   Einzahlen, Abheben, Mitgliedern, Einladen, Umbenennen, Austreten, Auflösen und Verlauf; 2 Konten je Spieler, 5 Leute je
-  Konto (`smp-bank` in config.yml), Bankier mit `/kp smpbank bankier`. Zweig `ui2-smp-bank`, wartet auf Lucas Test und „passt“
+  Konto (`smp-bank` in config.yml), Bankier mit `/kp smpbank bankier`. Seit 24.12. in `main` (Luca), Test im Spiel offen
 - [x] **/rank statt /trophaeen** (23.12., Luca): öffnet „Mein Rang“; alte config.yml werden beim Start angepasst
-- [~] **Effektarchiv V1: Rangaufstieg und Lichtpartikel** (24.12., Luca, Archiv „Kuby-Effektarchiv-V1“ von Astra; Testzweig
-  `ui2-effekte`, nicht in `main`, nichts live): `Gesamt.patch` passte ohne Abweichung. Lichtpartikel an Wappen, Laternen,
+- [~] **Effektarchiv V1: Rangaufstieg und Lichtpartikel** (24.12., Luca, Archiv „Kuby-Effektarchiv-V1“ von Astra; seit
+  24.12. in `main`): `Gesamt.patch` passte ohne Abweichung. Lichtpartikel an Wappen, Laternen,
   Eisfunken, Leisten-Spitze und Pokalen (`Canvas.sceneMotion`, `sparkAt`), Rangaufstieg in „Mein Rang“ (32 Zwischenbilder
   in 110 Ticks, 105 Bilder im Pack, `last-rank-view` in stats.yml), dazu Töne je Phase (Luca 24.12.). Testbefehl `/kubytest rang`.
   Keine CI-Bilder (Luca: „lass die Bilder weg“). Offen: Test im Spiel und Freigabe durch Luca (Energiepartikel, Rückstoß der
@@ -495,12 +495,12 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   `ui2-pvp`, pixelgleich zu allen 113 Vorlagen; von Luca freigegeben, seit 23.12. in `main`
 - [~] **Sechs weitere Truhen** (24.12., Luca: „Alle sechs“, Vorschau mit „Ja, einbauen“ freigegeben): Enderchest, Totenkiste,
   Team-Lager, Rucksack, Kistenladen (Kunde und Besitzer), Köpfe. Dabei behoben: zwei Zuschauer konnten in der Totenkiste
-  Items verdoppeln. Zweig `ui2-truhen`, wartet auf Lucas Test
+  Items verdoppeln. Seit 24.12. in `main` (Luca), Test im Spiel offen
 - [~] **Kein Server-Shop in Survival** (24.12., Luca: „Server-Shop, /sell bleibt“): `/shop`, Kachel, Hilfe und Guide-Zeile
-  sind dort weg, `/sell`, Markt, Kistenläden und Börse bleiben (`modus-befehle.shop`). Zweig `ui2-truhen`
+  sind dort weg, `/sell`, Markt, Kistenläden und Börse bleiben (`modus-befehle.shop`). Seit 24.12. in `main`
 - [~] **Neue Truhen: Markt, Orders, Abholbox, Anbieten, Verkaufen** (23.12., Luca: „wir nehmen A ohne Item Preise“, Entwurf
   freigegeben mit „Ja, einbauen“): Titelschild und Symbol-Leiste, Suche, Sortierung, Seiten, nur eigene Einträge, neue Order per
-  Knopf. Zweig `ui2-truhen`, wartet auf Lucas Test
+  Knopf. Seit 24.12. in `main` (Luca), Test im Spiel offen
 - [x] **Scoreboard in UI 2.0** (23.12., Archiv „Kuby-Scoreboard-Transparent-Claude“): durchsichtig, alle fünf Modi in zwei
   Fassungen (`/sbstil glas` oder `klar`) auf Zweig `ui2-scoreboard`, pixelgleich zur Vorlage, dazu
   schwarze Kontur um alle Zeichen (Luca); seit 23.12. in `main`. Luca: „nur das klare Scoreboard“, `/sbstil` entfernt
@@ -1074,10 +1074,10 @@ Entscheidungen: Einstellungen in allen Modi (für Survival angepasst), Juwelensh
 - [x] 6.11 Daten pro Modus: Battlepass, Kosmetik, Homes, Kits (v1.33)
 - [x] 6.12 /rtp in der Welt des aktuellen Modus (v1.33; Duo-RTP folgt)
 - [x] 6.13 Sounds für Bearbeitungsmodus und Hub-Editor (v1.31)
-- [~] 6.14 **Hardcore SMP, Basis** (24.12., Luca; Testzweig `ui2-hardcore-smp`, Test im Spiel offen, nicht in `main`)
+- [~] 6.14 **Hardcore SMP, Basis** (24.12., Luca; seit 24.12. in `main`, Test im Spiel offen)
   - [x] 24.12. Luca im Test: „ich bekomme keinen Schaden, egal wo, /kill geht auch nicht“. Ursache: Spawn in der Lobby
     gesetzt, die Lobby wurde zur Hardcore-Welt. Behoben: Sperre in `/kp setspawn hardcore`, Reparatur in
-    `/kp welt einrichten`. Auf dem Testserver liegt der Sammelzweig `ui2-alles-hardcore`.
+    `/kp welt einrichten`.
   - [x] Lobby-Schutz bei geteilter Welt (Luca 24.12.: „Ja, ändern“): liegen Lobby und ein Spielmodus in derselben Welt
     (Testserver: hub, smp und survival in `world`), gilt „kein Schaden, kein Hunger“ nur noch für Spieler im Lobby-Modus.
     Mit eigener Hub-Welt ändert sich nichts. Bauen in der Lobby-Welt bleibt wie bisher gesperrt. Im Spiel ungeprüft.

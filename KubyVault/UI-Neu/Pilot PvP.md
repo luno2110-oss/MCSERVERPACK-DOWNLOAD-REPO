@@ -32,7 +32,7 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
 - 23.12.2026: eingebaut. Lokal geprüft: alle 113 Ansichten ohne abweichenden Pixel, Klickflächen vollständig, deutsch und
   englisch, Extremwerte; Schimmer liegt auf allen 12 Wappen richtig. Ältere Menüs unverändert. Im Spiel noch nicht geprüft.
 
-## Effektarchiv V1 (24.12.2026, Testzweig `ui2-effekte`, nicht in `main`)
+## Effektarchiv V1 (24.12.2026, in `main`)
 - Archiv „Kuby-Effektarchiv-V1“ von Astra: `Gesamt.patch` passte ohne Abweichung auf `main` (db49d3aa). Quellen und Anleitung
   liegen unter `tools/assets/ui2/pvp/partikel/` (206 Sprite-Animationen, `Particles.java`, `Hero.java`, `RankFX.java`, `art/`) und
   `tools/assets/ui2/pvp/aufstieg/` (105 Bilder `frames/<Rang>_<Tick>.png`, `takt.json`, `Einbau.md`, `README.md`, `src/`).

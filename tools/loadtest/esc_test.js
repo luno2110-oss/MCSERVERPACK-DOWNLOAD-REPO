@@ -94,9 +94,13 @@ async function dialogs() {
     tested++;
     if (!escAction(dialog)) { check(false, '„' + name + '“ hat keinen Knopf für ESC'); continue; }
     sub = r.hover;
+    // ein ausgelasteter Server antwortet auch mal später als nach 0,9 s: bis 4 s warten, die Zeit steht im Ergebnis
+    const t0 = Date.now();
     esc(false);
+    while (!dialog && Date.now() - t0 < 4000) await sleep(50);
+    const ms = Date.now() - t0;
     await sleep(900);
-    check(title() === main, '„' + name + '“: ESC führt zu „' + title() + '“');
+    check(title() === main, '„' + name + '“: ESC führt zu „' + title() + '“ (nach ' + ms + ' ms)');
   }
   check(tested >= 3, tested + ' Unterseiten geprüft');
   if (!sub) return;

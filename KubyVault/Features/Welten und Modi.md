@@ -1,11 +1,11 @@
 # Welten und Modi
-Zurück: [[🏠 Start]] · Modi: [[SMP]] · [[Survival]] · [[Skyblock]] · [[Hardcore SMP]] (Testzweig)
+Zurück: [[🏠 Start]] · Modi: [[SMP]] · [[Survival]] · [[Skyblock]] · [[Hardcore SMP]]
 
 ## Mechanik
 - Modi **Hub (Lobby), SMP, Survival, Skyblock**. Getrennt je Modus: Inventar, Enderchest, Geld, XP, Homes, Abholbox,
   Battlepass, Kosmetik, Kits, Tags, Teams, Freunde, Markt, Orders, Kopfgelder, Quests.
 - Grundsatz: **SMP = viel Geld, PvP · Survival = wenig Geld, ruhig, Farmen** (Ordnergruppe 6).
-- **Hardcore SMP** (24.12.2026, Testzweig `ui2-hardcore-smp`): fünfter Modus mit 3 Leben je Woche und Sperre nach dem
+- **Hardcore SMP** (24.12.2026): fünfter Modus mit 3 Leben je Woche und Sperre nach dem
   Tod, eigene Welt mit Nether und End. Modi stehen seitdem in `ModeService.PLAY_MODES` und `ALL_MODES`, ein neuer Modus
   wird dort eingetragen. Zutritt je Modus über `ModeService.registerGate`. Siehe [[Hardcore SMP]].
 - PvP nur in SMP und Skyblock (`pvp.modi`; Skyblock außer am Spawn), Survival und Lobby ohne Spielerschaden.

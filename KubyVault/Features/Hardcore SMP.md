@@ -1,7 +1,7 @@
 # Hardcore SMP
 Zurück: [[Welten und Modi]] · verwandt: [[SMP]]
 
-Stand 24.12.2026: **Basis gebaut, Testzweig `ui2-hardcore-smp`, im Spiel noch nicht getestet, nicht in `main`.**
+Stand 24.12.2026: **Basis gebaut, in `main` (Luca: nichts soll mehr auf Testzweigen liegen), Test im Spiel offen.**
 
 ## Lucas Auftrag (24.12.2026)
 - BASIS: keine Totems · 3 Leben jede Woche · jeder Tod = 1 Stunde Sperre vom Hardcore SMP · letztes Leben weg = gesperrt
@@ -60,8 +60,8 @@ Stand 24.12.2026: **Basis gebaut, Testzweig `ui2-hardcore-smp`, im Spiel noch ni
   die Meilensteine oben, keine Obergrenze für den Multiplikator.
 - Ränge verkürzen die Sperre **nicht** (Luca 24.12.2026: „Nein, für alle gleich“). So ist es gebaut, keine Ausnahme
   für Ränge einbauen.
-- DANACH: Shop sperren (Zweig `ui2-truhen` hat dafür `modus-befehle.shop` und `ShopService.openFor`), Juwelenshop,
-  Markt und Orders im Hardcore SMP prüfen, Leaderboard (Zweig `ui2-leaderboards`). Duelle, Turnier, Kopfgelder,
+- DANACH: Shop sperren (`modus-befehle.shop` und `ShopService.openFor`), Juwelenshop,
+  Markt und Orders im Hardcore SMP prüfen, Leaderboard (`board/*`). Duelle, Turnier, Kopfgelder,
   Battlepass, Quests, Skills, Glücksrad und Cookie-Shop sind dort schon jetzt nicht erreichbar.
 - Später: eigenes Scoreboard-Bild und Logo (bis dahin das SMP-Logo im alten Rahmen), Modus-NPC in der Lobby, eigenes
   Menü von Astra.

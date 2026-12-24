@@ -8,7 +8,7 @@ Verkaufen** („A ohne Item-Preise“). Den Entwurf hat hier Claude gezeichnet, 
 Am 24.12.2026 kamen auf Lucas „Alle sechs“ dazu: **Enderchest, Totenkiste, Team-Lager, Rucksack, Kistenladen (Kunde und
 Besitzer), Köpfe**. Freigegeben mit „Ja, einbauen“.
 
-**Stand:** Zweig `ui2-truhen`, noch nicht in `main`. Luca testet zuerst auf dem Testserver.
+**Stand:** seit 24.12.2026 in `main`, Lucas Test im Spiel offen.
 
 ## Was die Knöpfe tun
 | Truhe | Leiste (Platz 0 bis 8 der letzten Reihe) |
