@@ -82,6 +82,13 @@ public final class WheelService implements Placeable, Listener {
     private static final int SETTLE = 8;
     private static final int WINNERS = 5;
 
+    /** Dreht gerade ein Rad für diesen Spieler (Fenster oder Bühne)? Dann kein Moduswechsel: der Preis käme im falschen Modus an. */
+    public synchronized boolean spinning(UUID id) {
+        if (uiSpins.containsKey(id)) return true;
+        for (Stage b : stages.values()) if (b.spin != null && b.spin.player.equals(id)) return true;
+        return false;
+    }
+
     static final class Spin {
         final UUID player;
         final String name;

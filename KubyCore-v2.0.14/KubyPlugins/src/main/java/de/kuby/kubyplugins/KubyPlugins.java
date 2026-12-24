@@ -343,6 +343,7 @@ public final class KubyPlugins extends JavaPlugin {
         // offener Einsatz (Roulette, Rennen, Crash …): die Chip-Konten sind je Modus getrennt, die Auszahlung landete
         // sonst im Konto des neuen Modus
         modes.registerBusyCheck(p -> casinoPlay != null && casinoPlay.hasOpen(p.getUniqueId()));
+        modes.registerBusyCheck(p -> wheel != null && wheel.spinning(p.getUniqueId()));
         modes.registerBusyCheck(p -> pokerTables().stream().anyMatch(s -> s.isSeated(p.getUniqueId())));
         modes.registerExtras(java.util.List.of(homes, battlepass, cosmetics, kits, tags, daily, investments, shopStorage));
         keys = new KeyService(this);
