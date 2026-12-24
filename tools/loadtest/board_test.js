@@ -56,6 +56,7 @@ async function goTo(bot, x, y, z) {
 (async () => {
   const de = await join('TafelDe', 'de_DE'), en = await join('TafelEn', 'en_US');
   await sleep(4000);
+  const from = de.entity.position.floored().toString();
   for (const b of [de, en]) b.chat('/einfuehrung ueberspringen');
   await sleep(2500);
   for (const b of [de, en]) { b.chat('/minecraft:gamemode creative'); await sleep(400); b.creative.startFlying(); }
@@ -66,7 +67,13 @@ async function goTo(bot, x, y, z) {
   await goTo(en, ...STAND);
 
   // gespeicherte Tafel (tafeln.yml) nach dem Serverstart
-  check(await until(() => shown(de).length > 5), 'gespeicherte Tafel steht nach dem Start (' + shown(de).length + ' Anzeigen)');
+  // (die Zeit zählt ab hier; wer weit weg startet, für den erzeugt der Testrechner die Welt um die Tafel erst noch)
+  const t0 = Date.now(), here = () => !!de.world.getColumn(0, 0);
+  const land = here();
+  const up = await until(() => shown(de).length > 5, 20000);
+  check(up, 'gespeicherte Tafel steht nach dem Start (' + shown(de).length + ' Anzeigen, nach ' + (Date.now() - t0)
+    + ' ms, Chunk beim Spieler: ' + land + ' -> ' + here() + ', Anzeigen insgesamt '
+    + Object.values(de.entities).filter((e) => e.name === 'text_display').length + ', Start ' + from + ')');
 
   de.chat('/kp tafel halbkreis');
   await until(() => sees(de, /Seite 1 \/ 3/) && sees(en, /Page 1 \/ 3/));
@@ -193,4 +200,4 @@ async function goTo(bot, x, y, z) {
   console.log('TAFEL-TEST ENDE ' + errors + ' Fehler');
   setTimeout(() => process.exit(errors ? 1 : 0), 500);
 });
-setTimeout(() => { check(false, 'nach 130 s nicht fertig'); process.exit(1); }, 130000);
+setTimeout(() => { check(false, 'nach 130 s nicht fertig'); process.exit(1); }, 150000);
