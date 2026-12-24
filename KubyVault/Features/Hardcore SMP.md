@@ -30,7 +30,7 @@ Stand 24.12.2026: **Basis gebaut, Testzweig `ui2-hardcore-smp`, im Spiel noch ni
   Grundwert mal Streak (2.500 Coins und 500 XP mal 1, 2, 3 …). Ein Tod setzt die Streak auf 0. Eine Woche mit zu wenig
   Spielzeit (ohne Tod) pausiert die Streak nur. Ausgezahlt wird auch an Spieler, die gerade nicht online sind; die
   Meldung kommt beim nächsten Betreten.
-- **Meilensteine** (Vorschlag, in der config): 2 Wochen 50 Juwelen · 4 Wochen 100 Juwelen und Rang VIP 7 Tage ·
+- **Meilensteine** (von Luca am 24.12.2026 bestätigt, in der config): 2 Wochen 50 Juwelen · 4 Wochen 100 Juwelen und Rang VIP 7 Tage ·
   8 Wochen 250 Juwelen und Rang VIP 30 Tage. Rang über einen Konsolen-Befehl (`hardcore.belohnung.rang-befehl`, LuckPerms).
 - **Anzeige:** Fenster `/hardcore info` (Leben als Herzen, Zutritt, Streak, Spielzeit-Balken, Belohnung, Regeln),
   Scoreboard mit Leben und Streak, Zeile unter dem Namen, Hinweis beim Betreten, erstes Betreten öffnet die Regeln.
@@ -53,8 +53,9 @@ Stand 24.12.2026: **Basis gebaut, Testzweig `ui2-hardcore-smp`, im Spiel noch ni
 ## Offen
 - Test im Spiel: Tod und Sperre, Totems, Kampf-Logout, Portale (Nether und End brauchen `allow-nether` und das End am
   Server), Welten anlegen, Scoreboard-Zeilen.
-- Fragen an Luca: Mindest-Spielzeit (120 Min), Höhe der Belohnung, Meilensteine und welcher Rang, Obergrenze für den
-  Multiplikator, ob Ränge die Sperre verkürzen.
+- Luca hat am 24.12.2026 bestätigt („Passt so“): Mindest-Spielzeit 120 Minuten, 2.500 Coins und 500 XP mal Streak,
+  die Meilensteine oben, keine Obergrenze für den Multiplikator.
+- Frage an Luca: Sollen Ränge die Sperre verkürzen?
 - DANACH: Shop sperren (Zweig `ui2-truhen` hat dafür `modus-befehle.shop` und `ShopService.openFor`), Juwelenshop,
   Markt und Orders im Hardcore SMP prüfen, Leaderboard (Zweig `ui2-leaderboards`). Duelle, Turnier, Kopfgelder,
   Battlepass, Quests, Skills, Glücksrad und Cookie-Shop sind dort schon jetzt nicht erreichbar.
