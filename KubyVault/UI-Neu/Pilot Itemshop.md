@@ -29,5 +29,5 @@ vier Bereiche, Suche, Rückfrage.
 - Mehr als 4 Wochenend- oder 6 Daily-Angebote (Config) blättern über einen Klick auf den Untertitel.
 
 ## Stand
-- 24.12.2026: eingebaut. Ohne Server geprüft: alle Seiten deutsch und englisch auf Ebenen, alle 492 deutschen Namen passen
+- 24.12.2026: eingebaut. Ohne Server geprüft: alle Seiten deutsch und englisch auf Ebenen, alle 492 Namen passen (beide Sprachen)
   auf die Karten. Im Spiel noch nicht angesehen.
