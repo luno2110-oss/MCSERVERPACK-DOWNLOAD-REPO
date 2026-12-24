@@ -99,7 +99,7 @@ async function goTo(bot, x, y, z) {
     await goTo(de, x + 0.5, 200, x + 0.5);
     const t = Date.now(), ok = await until(() => far().length > 5, 10000);
     check(ok, 'ferne Tafel bei ' + x + ' erscheint (' + far().length + ' Anzeigen, nach ' + (1500 + Date.now() - t) + ' ms)');
-    de.chat('/kp tafel waehlen fern' + x);
+    de.chat('/kp tafel waehlen trophaeen-' + x);
     await sleep(300);
     de.chat('/kp tafel entfernen');
     await sleep(500);

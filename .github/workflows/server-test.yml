@@ -82,7 +82,7 @@ jobs:
           PY
           printf "tafeln:\n  trophaeen:\n    art: trophaeen\n    welt: world\n    x: 3000.5\n    y: 200.5\n    z: 3007.0\n    drehung: 180.0\n    groesse: 0.8\n" > plugins/KubyCore/tafeln.yml
           for X in 6000 9000 12000; do
-            printf "  fern$X:\n    art: trophaeen\n    welt: world\n    x: $X.5\n    y: 200.5\n    z: $((X + 7)).0\n    drehung: 180.0\n    groesse: 0.8\n" >> plugins/KubyCore/tafeln.yml
+            printf "  trophaeen-$X:\n    art: trophaeen\n    welt: world\n    x: $X.5\n    y: 200.5\n    z: $((X + 7)).0\n    drehung: 180.0\n    groesse: 0.8\n" >> plugins/KubyCore/tafeln.yml
           done
 
       - name: Server starten, Selbsttest, stoppen
