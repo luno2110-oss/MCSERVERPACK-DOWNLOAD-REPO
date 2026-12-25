@@ -52,6 +52,7 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
 21. Spawner, zweite Fassung mit glimmenden Käfigen und bewegter Mine: [[Pilot Spawner]] (Testzweig `ui2-spawner2`).
 22. Juwelenshop mit bewegten Kulissen: [[Pilot Juwelenshop]] (Testzweig `ui2-juwelenshop2`).
 23. Itemshop mit bewegtem Abendmarkt: [[Pilot Itemshop]] (Testzweig `ui2-itemshop2`).
+24. Duelle und Turnier mit bewegten Arenen: [[Pilot PvP]] (Testzweig `ui2-duelle-turnier`).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

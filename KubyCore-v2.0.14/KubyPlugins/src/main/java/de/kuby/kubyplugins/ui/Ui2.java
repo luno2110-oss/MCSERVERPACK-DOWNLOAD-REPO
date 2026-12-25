@@ -214,6 +214,24 @@ public final class Ui2 {
         c.ui2Art(x, y, set + name, flat(x, y, art(name)), false);
     }
 
+    /**
+     * Banner aus drei Stücken name0 bis name2 nebeneinander (wie {@link #layer}). live: Sprite, das ein Client mit Bewegungen
+     * stattdessen sieht (tools/build_ui2_arena.py), null: immer das Standbild.
+     */
+    public void banner(String name, int x, int y, String live) {
+        rows = true;
+        java.util.List<String> parts = new java.util.ArrayList<>();
+        int z = 0, w = 0;
+        for (int i = 0; i < 3; i++) {
+            MenuArt.Art a = art(name + i);
+            z = Math.max(z, flat(x + w, y, a));
+            parts.add(set + name + i);
+            w += a.w();
+        }
+        if (live != null) c.liveArt(x, y, parts, z, live, 216);
+        else for (int i = 0; i < 3; i++) c.ui2Art(x + i * w / 3, y, parts.get(i), z, false);
+    }
+
     /** Bild auf einer festen Ebene (Canvas.Z_…). */
     public void at(String name, int x, int y, int z) {
         art(name);

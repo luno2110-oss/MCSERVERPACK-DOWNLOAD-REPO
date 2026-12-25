@@ -1,0 +1,384 @@
+{
+  "panel": [
+    1080,
+    864
+  ],
+  "scale": 3,
+  "logical": [
+    360,
+    288
+  ],
+  "scenes": {
+    "Duelle": {
+      "variants": [
+        "Duelle",
+        "Duelle2",
+        "Anfrage",
+        "Anfrage2",
+        "Allein",
+        "Langtest"
+      ],
+      "periodMs": 16000,
+      "sourceSize": [
+        1044,
+        153
+      ],
+      "logicalRect": [
+        6,
+        51,
+        348,
+        51
+      ],
+      "panelRect": [
+        18,
+        153,
+        1044,
+        153
+      ],
+      "tiles": [
+        {
+          "key": "banner_0_0",
+          "file": "Original/Duelle/banner_0_0.png",
+          "logicalXY": [
+            6,
+            51
+          ],
+          "sourceRect": [
+            0,
+            0,
+            348,
+            153
+          ]
+        },
+        {
+          "key": "banner_0_1",
+          "file": "Original/Duelle/banner_0_1.png",
+          "logicalXY": [
+            122,
+            51
+          ],
+          "sourceRect": [
+            348,
+            0,
+            348,
+            153
+          ]
+        },
+        {
+          "key": "banner_0_2",
+          "file": "Original/Duelle/banner_0_2.png",
+          "logicalXY": [
+            238,
+            51
+          ],
+          "sourceRect": [
+            696,
+            0,
+            348,
+            153
+          ]
+        }
+      ],
+      "foreground": {
+        "Duelle": [
+          [
+            "text13",
+            114,
+            61
+          ],
+          [
+            "text14",
+            112,
+            79
+          ]
+        ],
+        "Duelle2": [
+          [
+            "text13",
+            114,
+            61
+          ],
+          [
+            "text14",
+            112,
+            79
+          ]
+        ],
+        "Anfrage": [
+          [
+            "text19",
+            104,
+            58
+          ],
+          [
+            "btn_98_17_green",
+            128,
+            69
+          ],
+          [
+            "text20",
+            156,
+            75
+          ]
+        ],
+        "Anfrage2": [
+          [
+            "text19",
+            104,
+            58
+          ],
+          [
+            "btn_98_17_green",
+            128,
+            69
+          ],
+          [
+            "text20",
+            156,
+            75
+          ]
+        ],
+        "Allein": [
+          [
+            "text13",
+            114,
+            61
+          ],
+          [
+            "text14",
+            112,
+            79
+          ]
+        ],
+        "Langtest": [
+          [
+            "text54",
+            79,
+            58
+          ],
+          [
+            "btn_98_17_green",
+            128,
+            69
+          ],
+          [
+            "text20",
+            156,
+            75
+          ]
+        ]
+      }
+    },
+    "Turnier": {
+      "variants": [
+        "Turnier",
+        "Turnier2",
+        "Dabei",
+        "Dabei2",
+        "Runde",
+        "Runde2",
+        "Vorbei",
+        "Admin"
+      ],
+      "periodMs": 16000,
+      "sourceSize": [
+        1044,
+        207
+      ],
+      "logicalRect": [
+        6,
+        51,
+        348,
+        69
+      ],
+      "panelRect": [
+        18,
+        153,
+        1044,
+        207
+      ],
+      "tiles": [
+        {
+          "key": "banner_1_0",
+          "file": "Original/Turnier/banner_1_0.png",
+          "logicalXY": [
+            6,
+            51
+          ],
+          "sourceRect": [
+            0,
+            0,
+            348,
+            207
+          ]
+        },
+        {
+          "key": "banner_1_1",
+          "file": "Original/Turnier/banner_1_1.png",
+          "logicalXY": [
+            122,
+            51
+          ],
+          "sourceRect": [
+            348,
+            0,
+            348,
+            207
+          ]
+        },
+        {
+          "key": "banner_1_2",
+          "file": "Original/Turnier/banner_1_2.png",
+          "logicalXY": [
+            238,
+            51
+          ],
+          "sourceRect": [
+            696,
+            0,
+            348,
+            207
+          ]
+        }
+      ],
+      "foreground": {
+        "Turnier": [
+          [
+            "text4",
+            126,
+            58
+          ],
+          [
+            "text45",
+            113,
+            77
+          ],
+          [
+            "text6",
+            127,
+            96
+          ]
+        ],
+        "Turnier2": [
+          [
+            "text4",
+            126,
+            58
+          ],
+          [
+            "text45",
+            113,
+            77
+          ],
+          [
+            "text6",
+            127,
+            96
+          ]
+        ],
+        "Dabei": [
+          [
+            "text4",
+            126,
+            58
+          ],
+          [
+            "text45",
+            113,
+            77
+          ],
+          [
+            "text6",
+            127,
+            96
+          ]
+        ],
+        "Dabei2": [
+          [
+            "text4",
+            126,
+            58
+          ],
+          [
+            "text45",
+            113,
+            77
+          ],
+          [
+            "text6",
+            127,
+            96
+          ]
+        ],
+        "Runde": [
+          [
+            "text57",
+            155,
+            58
+          ],
+          [
+            "text45",
+            113,
+            77
+          ],
+          [
+            "text6",
+            127,
+            96
+          ]
+        ],
+        "Runde2": [
+          [
+            "text57",
+            155,
+            58
+          ],
+          [
+            "text45",
+            113,
+            77
+          ],
+          [
+            "text6",
+            127,
+            96
+          ]
+        ],
+        "Vorbei": [
+          [
+            "text207",
+            141,
+            58
+          ],
+          [
+            "text45",
+            113,
+            77
+          ],
+          [
+            "text6",
+            127,
+            96
+          ]
+        ],
+        "Admin": [
+          [
+            "text4",
+            126,
+            58
+          ],
+          [
+            "text5",
+            85,
+            77
+          ],
+          [
+            "text6",
+            127,
+            96
+          ]
+        ]
+      }
+    }
+  }
+}

@@ -534,6 +534,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   auf Lucas Test): offene Käfige mit Glut und Funken, bewegte Kristallmine, neue Symbole, Drops im Minecraft-Look, eine breite
   Taste „Alle verkaufen“ (Sammeltasten für Items und Erfahrung entfallen in der Übersicht). Die Bewegung rechnet der Shader
   selbst. Notiz: `KubyVault/UI-Neu/Pilot Spawner.md`
+- [~] **Duelle und Turnier: bewegte Arenen** (25.12., Luca, Archiv „Kuby-Duelle-Turnier-Claude“ von Astra; Testzweig
+  `ui2-duelle-turnier`, wartet auf Lucas Test): Fahnen, Girlanden, Feuer, Wolken, Eis und Lichtstrahlen in den beiden Bannern, sonst
+  ist nichts anders. Die Bewegung rechnet der Shader selbst. Notiz: `KubyVault/UI-Neu/Pilot PvP.md`
 - [~] **Itemshop: bewegter Abendmarkt** (25.12., Luca, Archiv „Kuby-Itemshop-Animiert-Claude“ von Astra; Testzweig
   `ui2-itemshop2`, wartet auf Lucas Test): Wolken, Vögel, Markisen, Fahnen, Laub, Laternen und Wasserfall in der Übersicht, sonst ist
   nichts anders. Die Bewegung rechnet der Shader selbst. Notiz: `KubyVault/UI-Neu/Pilot Itemshop.md`

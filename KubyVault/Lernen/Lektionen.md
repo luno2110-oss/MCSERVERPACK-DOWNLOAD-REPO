@@ -363,3 +363,6 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - **Neues Archiv zu einem fertigen Menü:** zuerst mit dem alten Archiv vergleichen. Oft ist nur ein Teil neu, der Rest bleibt unangetastet.
 - **Entwurf arbeitet auf ganzen Bildpunkten:** im Shader ebenfalls auf ganze Punkte runden und wie JavaScript runden (`jround`), dann
   stimmt die Bewegung fast Punkt für Punkt. Masken ohne eigenes Bild passen in die Deckkraft des Grundbilds (nahe 255 bleiben).
+- **Farben nach jedem Schritt runden wie der Entwurf** (`Uint8ClampedArray`): im Shader mit 0 bis 255 rechnen und nach jedem Auftrag
+  runden, dann bleibt auch bei vielen schwachen Lichtern höchstens eine Stufe Unterschied. Bei genau halben Werten ein Tausendstel
+  dazugeben, sonst springt die Grafikkarte auf die andere Reihe (Girlanden im Turnier). Beispiel: `tools/build_ui2_arena.py`.

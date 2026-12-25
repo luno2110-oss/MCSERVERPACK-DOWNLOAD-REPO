@@ -23,6 +23,11 @@ versionen:
           - "Abendmarkt: Wolken und Vögel ziehen vorbei"
           - "Markisen und Fahnen wehen im Wind"
           - "Laternen flackern, der Wasserfall fließt"
+      - name: "Duelle und Turnier (SMP)"
+        farbe: rot
+        punkte:
+          - "Beide Arenen bewegen sich jetzt"
+          - "Fahnen wehen, Feuer lodern, Funken fliegen"
   - id: "2026-12-25c"
     datum: "25.12.2026"
     titel: "Neues Bug-Menü, lebendige Quests"

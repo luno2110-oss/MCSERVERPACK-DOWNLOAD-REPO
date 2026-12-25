@@ -252,6 +252,9 @@ def main():
     # Spawner mit glimmenden Käfigen und bewegter Mine: block/fx/spw, ui/SpawnerArt.java
     import build_ui2_spawner  # noqa: E402
     build_ui2_spawner.apply(PACK)
+    # Bewegte Arena-Banner in Duelle und Turnier: block/fx/pvp
+    import build_ui2_arena  # noqa: E402
+    build_ui2_arena.apply(PACK)
 
 
 if __name__ == "__main__":

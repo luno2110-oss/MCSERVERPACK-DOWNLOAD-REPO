@@ -10,7 +10,8 @@
 // 8 Kaefig mit Glut und Funken, 9 Kristallmine (Spawner): laufend berechnet nach ui/glut.js und ui/mine.js aus dem Archiv
 //   "Kuby-Spawner", siehe tools/build_ui2_spawner.py,
 // 10 bewegte Kulissen im Juwelenshop, ebenso berechnet nach ui/scenery.js (tools/build_ui2_kulisse.py),
-// darin Kulisse 5: der Abendmarkt im Itemshop.
+// darin Kulisse 5: der Abendmarkt im Itemshop,
+// 11 Arena-Banner in Duelle und Turnier, ebenso nach Quelle/arena.js (tools/build_ui2_arena.py).
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -997,6 +998,260 @@ vec4 stage() {
     return vec4(mix(c, top.rgb, top.a), 1.0);
 }
 
+// ---- Arena-Banner in Duelle und Turnier (Art 11): Quelle/arena.js aus dem Archiv "Kuby-Duelle-Turnier", Bildpunkt fuer
+// Bildpunkt. Farben laufen hier von 0 bis 255 und werden wie im Entwurf nach jedem Schritt gerundet.
+// Lage der Stoffe im Sprite: tools/assets/ui2/pvp/arena/lage.txt, von tools/build_ui2_arena.py geprueft.
+
+// Fahnen 0 bis 4 Duelle, 5 bis 10 Turnier: Ort im Wind, Oberkante, Unterkante, Ausschlag; Kasten im Banner; x im Sprite
+const vec4 BANNER[11] = vec4[11](vec4(97.0, 56.5, 113.0, 5.4), vec4(177.0, 29.5, 75.0, 4.0), vec4(227.0, 73.5, 112.0, 2.7), vec4(867.0, 74.0, 115.0, 3.3), vec4(917.0, 32.0, 80.0, 4.6), vec4(31.0, 66.0, 162.0, 7.6), vec4(978.0, 66.5, 162.0, 7.6), vec4(418.0, 17.0, 67.0, 3.0), vec4(602.0, 17.0, 67.0, 3.0), vec4(415.0, 97.0, 172.0, 3.7), vec4(603.0, 97.0, 172.0, 3.7));
+const ivec4 BANNER_BOX[11] = ivec4[11](ivec4(97, 54, 29, 59), ivec4(177, 27, 22, 48), ivec4(227, 72, 16, 40), ivec4(867, 72, 18, 43), ivec4(917, 29, 23, 52), ivec4(24, 60, 43, 103), ivec4(978, 60, 42, 103), ivec4(418, 17, 25, 51), ivec4(602, 17, 25, 51), ivec4(415, 97, 27, 76), ivec4(603, 97, 27, 76));
+const int BANNER_AT[11] = int[11](0, 31, 55, 73, 93, 0, 45, 89, 116, 143, 172);
+const ivec4 SWAG[4] = ivec4[4](ivec4(149, 202, 105, 201), ivec4(267, 332, 130, 255), ivec4(712, 777, 130, 321), ivec4(843, 893, 105, 387));
+// Feuerstellen 0 bis 11 Duelle, 12 bis 29 Turnier: Mitte, Unterkante, Breite, Hoehe
+const vec4 HEARTH[30] = vec4[30](vec4(39.0, 109.0, 20.0, 22.0), vec4(163.0, 109.0, 18.0, 21.0), vec4(209.0, 114.0, 12.0, 15.0), vec4(271.0, 124.0, 11.0, 13.0), vec4(333.0, 132.0, 9.0, 10.0),
+    vec4(389.0, 126.0, 10.0, 10.0), vec4(417.0, 132.0, 9.0, 9.0), vec4(642.0, 132.0, 9.0, 9.0), vec4(668.0, 126.0, 10.0, 10.0), vec4(724.0, 132.0, 9.0, 9.0),
+    vec4(799.0, 125.0, 11.0, 12.0), vec4(133.0, 31.0, 7.0, 9.0), vec4(62.0, 42.0, 18.0, 16.0), vec4(126.0, 56.0, 13.0, 16.0), vec4(171.0, 72.0, 12.0, 12.0),
+    vec4(279.0, 90.0, 9.0, 10.0), vec4(110.0, 159.0, 20.0, 26.0), vec4(233.0, 173.0, 14.0, 18.0), vec4(381.0, 180.0, 11.0, 12.0), vec4(455.0, 175.0, 12.0, 17.0),
+    vec4(485.0, 51.0, 12.0, 13.0), vec4(560.0, 51.0, 12.0, 13.0), vec4(589.0, 175.0, 12.0, 17.0), vec4(664.0, 180.0, 11.0, 12.0), vec4(811.0, 173.0, 14.0, 18.0),
+    vec4(934.0, 159.0, 20.0, 26.0), vec4(765.0, 90.0, 9.0, 10.0), vec4(873.0, 72.0, 12.0, 13.0), vec4(918.0, 56.0, 13.0, 16.0), vec4(981.0, 42.0, 17.0, 16.0));
+const float HEARTH_V[30] = float[30](0.95, 0.94, 0.78, 0.57, 0.4, 0.43, 0.36, 0.36, 0.43, 0.36, 0.57, 0.9, 1.0, 1.0, 0.91, 0.7, 0.88, 0.64, 0.41, 0.39, 0.38, 0.38, 0.39, 0.41, 0.64, 0.88, 0.7, 0.91, 1.0, 1.0);
+const vec4 ICEBERG[9] = vec4[9](vec4(819.0, 17.0, 28.0, 32.0), vec4(835.0, 71.0, 26.0, 34.0), vec4(896.0, 96.0, 14.0, 16.0), vec4(921.0, 104.0, 17.0, 19.0),
+    vec4(944.0, 85.0, 22.0, 23.0), vec4(977.0, 94.0, 12.0, 23.0), vec4(970.0, 42.0, 49.0, 47.0), vec4(973.0, 17.0, 39.0, 23.0), vec4(997.0, 100.0, 29.0, 30.0));
+const vec3 SHAFT[5] = vec3[5](vec3(193.0, 8.0, 0.35), vec3(238.0, 17.0, 0.59), vec3(264.0, 4.0, 0.28), vec3(300.0, 9.0, 0.21), vec3(799.0, 11.0, 0.17));
+const vec3 FLECK[11] = vec3[11](vec3(148.0, 168.0, 6.0), vec3(350.0, 169.0, 5.0), vec3(694.0, 169.0, 5.0), vec3(841.0, 166.0, 6.0), vec3(349.0, 104.0, 5.0),
+    vec3(697.0, 127.0, 5.0), vec3(705.0, 78.0, 5.0), vec3(197.0, 75.0, 4.0), vec3(320.0, 83.0, 4.0), vec3(725.0, 84.0, 4.0), vec3(347.0, 66.0, 2.0));
+
+void aset(vec3 c) {
+    stC = floor(clamp(c, 0.0, 255.0) + 0.5);
+}
+
+// Quadrat auf ganzen Bildpunkten, nie im 17 breiten Rand
+void adot(ivec2 q, float x, float y, vec3 col, float v, float s) {
+    x = jround(x);
+    y = jround(y);
+    vec2 d = vec2(q) - vec2(x, y);
+    if (d.x < -0.5 || d.y < -0.5 || d.x > s - 0.5 || d.y > s - 0.5 || v <= 0.0) return;
+    if (x < 17.0 || y < 17.0 || x + s > float(stSize.x) - 17.0 || y + s > float(stSize.y) - 17.0) return;
+    aset(mix(stC, col, v));
+}
+
+void aspark(ivec2 q, float x, float y, float v, bool cold) {
+    if (v < 0.025 || abs(float(q.x) - x) > 6.0 || abs(float(q.y) - y) > 6.0) return;
+    adot(q, x, y, cold ? vec3(245.0, 251.0, 255.0) : vec3(245.0, 251.0, 206.0), v, 2.0);
+    vec3 c = cold ? vec3(159.0, 234.0, 255.0) : vec3(255.0, 201.0, 74.0);
+    for (float k = 1.0; k < 3.5; k++) {
+        float f = v * v * (1.0 - k * 0.26);
+        adot(q, x + k + 1.0, y, c, f, 1.0);
+        adot(q, x - k, y + 1.0, c, f, 1.0);
+        adot(q, x, y - k, c, f, 1.0);
+        adot(q, x + 1.0, y + k + 1.0, c, f, 1.0);
+    }
+}
+
+// Schein: aussen null, zur Mitte in der dritten Potenz
+void abounce(ivec2 q, float x, float y, float r, float tall, vec3 col, float v) {
+    vec2 d = vec2(q) - vec2(x, y);
+    d.y /= tall;
+    float f = 1.0 - dot(d, d) / (r * r);
+    if (f > 0.0) aset(stC + col * v * f * f * f);
+}
+
+float agust(float a, float x) {
+    return 0.33 + 0.52 * sin(4.0 * a - x * 0.012) + 0.23 * sin(9.0 * a - x * 0.018 + 1.4) + 0.15 * sin(2.0 * a - x * 0.005);
+}
+
+void abanners(ivec2 q, float a, int from, int to) {
+    for (int n = from; n < to; n++) {
+        ivec4 b = BANNER_BOX[n];
+        int j = q.y - b.y;
+        if (j < 0 || j >= b.w || q.x < b.x - 14 || q.x > b.x + b.z + 14) continue;
+        vec4 k = BANNER[n];
+        ivec2 at = ivec2(BANNER_AT[n], stSize.y + j);
+        // erster und letzter Bildpunkt der Reihe, linker Rand und Breite der Bahn
+        vec4 e = round(stTexel(at + ivec2(b.z, 0)) * 255.0);
+        float wide = round(stTexel(at + ivec2(b.z + 1, 0)).r * 255.0), v = clamp((float(q.y) - k.y) / (k.z - k.y), 0.0, 1.0);
+        float z = 5.0 * a - 0.017 * k.x - v * 5.7, w = 0.47 * sin(z) + 0.21 * sin(z * 2.0 + 2.0 * a) + 0.52 * agust(a, k.x) + 0.2;
+        float go = min(float(stSize.x - 18 - b.x) - e.g, max(float(17 - b.x) - e.r, v * k.w * w)), dx = floor(go), part = go - dx;
+        int i = q.x - b.x - int(dx);
+        vec4 here = i >= 0 && i < b.z ? stTexel(at + ivec2(i, 0)) : vec4(0.0);
+        vec4 prev = i >= 1 && i <= b.z ? stTexel(at + ivec2(i - 1, 0)) : vec4(0.0);
+        if (here.a < 0.5 && prev.a < 0.5) continue;
+        // hinter dem letzten Bildpunkt der Bahn laeuft der Stoff mit dem Rest des Versatzes aus
+        float f = (float(here.a > 0.5 ? i : i - 1) + 16.0 - e.b) / wide;
+        float face = 255.0 * (1.0 + v * (0.135 * sin(f * 6.28 - z) + 0.07 * sin(z + 1.7) + sin(z + 0.6) * 0.17 * (0.5 - f)));
+        if (here.a > 0.5) aset(mix(here.rgb * face, prev.a > 0.5 ? prev.rgb * face : stC, part));
+        else aset(mix(stC, prev.rgb * face, part));
+    }
+}
+
+void aswags(ivec2 q, float a) {
+    for (int n = 0; n < 4; n++) {
+        ivec4 b = SWAG[n];
+        if (q.x < b.x || q.x > b.y || q.y < b.z || q.y > b.z + 70) continue;
+        ivec2 at = ivec2(b.w + q.x - b.x, stSize.y);
+        vec4 e = round(stTexel(at) * 255.0);
+        float x = float(q.x), y = float(q.y - b.z), size = e.g - e.r;
+        if (e.a < 1.0 || y < e.r || y > e.g + 2.0) continue;
+        float f = (x - float(b.x)) / float(b.y - b.x), s = sin(3.14159265 * f), k = sin(6.0 * a - 0.016 * x - 2.0 * f);
+        float dy = jround(s * (1.9 * k + 0.72 * sin(11.0 * a + 0.04 * x)));
+        bool inside = y <= e.g + dy;
+        float row = inside ? jround((y - e.r) * size / (size + dy) + 0.0005) : y <= e.g ? size + 2.0 : y - e.r;
+        aset(stTexel(at + ivec2(0, 1 + int(row + e.r))).rgb * 255.0 * (inside ? 1.0 + 0.13 * k * s * (y - e.r) / size : 1.0));
+    }
+}
+
+float aridge(float x) {
+    vec2 r = round(stTexel(ivec2(int(x), 222)).rg * 255.0);
+    return r.x + r.y / 256.0;
+}
+
+void asky(ivec2 q, float a) {
+    if (q.x < 262 || q.x >= 817 || q.y > 58) return;
+    float x = float(q.x), y = float(q.y), top = aridge(x);
+    if (y < top - 1.0 && stC.r >= 46.0 && stC.b >= 52.0) {
+        int bx = q.x >> 1, slow = (bx + 136 - int(jround(a * 136.0 / TAU))) % 136, far = (bx + 87 - int(jround(a * 87.0 / TAU))) % 87;
+        int t = slow < 14 ? 22 : slow < 32 ? 20 : slow < 38 ? 23 : slow < 49 ? 26 : slow < 56 ? 27 : slow < 87 ? 31 : slow < 105 ? 29 : slow < 123 ? 27 : 24;
+        int low = slow < 50 ? 28 : slow < 57 ? 29 : slow < 84 ? 20 : slow < 112 ? 33 : slow < 133 ? 30 : 28;
+        int high = far < 10 ? 40 : far < 25 ? 37 : far < 35 ? 34 : far < 41 ? 37 : far < 57 ? 39 : 45;
+        float v = clamp((x - 262.0) / 22.0, 0.0, 1.0) * clamp((817.0 - x) / 22.0, 0.0, 1.0) * clamp((top - y) * 0.38, 0.0, 1.0);
+        float red = clamp(1.0 - (x - 268.0) / 500.0, 0.0, 1.0);
+        aset(stC + vec3(9.0, 4.0, -3.0) * sin(2.0 * a - x * 0.017) * v);
+        if (q.y >= t && q.y <= low) aset(mix(stC, vec3(62.0 + 98.0 * red, 31.0 + 34.0 * red, 97.0), 0.36 * v));
+        if (q.y == low + 1 && low - t >= 3) aset(mix(stC, vec3(139.0 + 110.0 * red, 80.0 + 34.0 * red, 145.0), 0.21 * v));
+        if (q.y >= high && q.y <= 40) aset(mix(stC, vec3(149.0 + 98.0 * red, 84.0 + 24.0 * red, 155.0), 0.25 * v));
+    }
+    for (int j = 0; j < 21; j++) {
+        float sx = float(275 + j * 127 % 541), sy = float(19 + j * 31 % 32);
+        if (abs(x - sx) > 2.0 || abs(y - sy) > 2.0 || sy > aridge(sx) - 2.0) continue;
+        float s = 0.5 + 0.5 * sin(a * float(4 + j % 3) + float(j) * 5.0);
+        adot(q, sx, sy, vec3(255.0, 225.0, 199.0), 0.72 * s * s * s * s, j % 3 != 0 ? 1.0 : 2.0);
+    }
+    for (int j = 0; j < 2; j++) {
+        float u = fract(a / TAU + 0.47 * float(j)) / 0.36;
+        if (u > 1.0) continue;
+        for (float k = 0.0; k < 2.5; k++) {
+            float bx = j == 1 ? 813.0 - u * 161.0 - 8.0 * k : 268.0 + u * 115.0 - 9.0 * k, by = jround(30.0 + 5.0 * sin(u * 5.0 + float(j)) + k * 3.0);
+            if (abs(x - bx) > 4.0 || bx < 263.0 || bx > 814.0 || by > aridge(jround(bx)) - 3.0) continue;
+            float v = clamp(5.0 * u, 0.0, 1.0) * clamp((1.0 - u) * 7.0, 0.0, 1.0) * 0.81, flap = jround(sin(a * 46.0 + k * 1.7));
+            vec3 col = vec3(30.0, 16.0, 42.0);
+            adot(q, bx, by, col, v, 1.0);
+            for (float s = -1.0; s < 1.5; s += 2.0) {
+                adot(q, bx + s, by + flap, col, v, 1.0);
+                adot(q, bx + 2.0 * s, by + flap - 1.0, col, v * 0.82, 1.0);
+            }
+        }
+    }
+}
+
+void afrost(ivec2 q, bool icy, float a) {
+    if (q.x < 720) return;
+    for (int n = 0; n < 9; n++) {
+        vec4 r = ICEBERG[n];
+        float b = sin(4.0 * a + r.x * 0.04);
+        abounce(q, r.x + r.z * 0.5, r.y + r.w * 0.5, r.z * 0.9 + 9.0, 1.0, vec3(3.0, 33.0, 39.0), 0.46 * b);
+        vec2 l = vec2(q) - r.xy;
+        if (!icy || l.x < 0.0 || l.y < 0.0 || l.x >= r.z || l.y >= r.w) continue;
+        float s = fract(3.0 * a / TAU - r.x * 0.012) * 1.94 - 0.46;
+        float shine = clamp(1.0 - abs((l.x + 0.37 * l.y) / (r.z + 0.37 * r.w) - s) * 10.0, 0.0, 1.0);
+        aset(stC + vec3(64.0, 36.0, 24.0) * shine + vec3(7.0, 16.0, 11.0) * b);
+    }
+    for (int k = 0; k < 25; k++) {
+        float n = float(k), u = fract(float(2 + k % 3) * a / TAU + n * 0.392), x = float(770 + k * 157 % 218) + u * 21.0 + sin(3.0 * a + 5.0 * n) * 4.0;
+        if (abs(float(q.x) - x) > 3.0) continue;
+        adot(q, x, 18.0 + float(63 + k * 37 % 57) * u, vec3(162.0, 232.0, 255.0), sin(u * 3.14159265) * (0.47 + 0.24 * sin(a * 7.0 + n)), k % 4 != 0 ? 1.0 : 2.0);
+    }
+    for (int k = 0; k < 4; k++) {
+        vec3 s = k == 0 ? vec3(827.0, 33.0, 0.0) : k == 1 ? vec3(956.0, 95.0, 1.8) : k == 2 ? vec3(999.0, 60.0, 3.8) : vec3(904.0, 101.0, 5.1);
+        aspark(q, s.x, s.y, pow(max(0.5 + 0.5 * sin(5.0 * a + s.z), 0.0), 14.0), true);
+    }
+}
+
+void atheatre(ivec2 q, float a) {
+    float x = float(q.x), y = float(q.y), u = (y - 18.0) / 151.0;
+    if (q.y >= 18 && q.y < 169) for (int n = 0; n < 5; n++) {
+        vec3 s = SHAFT[n];
+        float x0 = s.x + (s.x > 500.0 ? -1.0 : 1.0) * u * (162.0 + sin(a * 2.0 + s.x) * 14.0), r = s.y * (0.7 + u * 1.6);
+        if (x < floor(x0 - r) || x > x0 + r) continue;
+        float gain = s.z * (0.66 + 0.31 * sin(3.0 * a + s.x * 0.031) + 0.13 * sin(5.0 * a + 0.28));
+        aset(stC + vec3(76.0, 52.0, 21.0) * gain * pow(1.0 - u, 1.55) * clamp((1.0 - abs(x - x0) / r) * 1.5, 0.0, 1.0));
+    }
+    for (int k = 0; k < 11; k++) {
+        vec3 s = FLECK[k];
+        if (abs(x - s.x) > 24.0 || abs(y - s.y) > 24.0) continue;
+        float n = float(k), f = fract(float(2 + k % 2) * a / TAU + n * 0.227), px = s.x + 26.0 * (f - 0.5) + 3.0 * sin(4.0 * a + n), py = s.y - 28.0 * (f - 0.5);
+        float v = 0.66 * pow(max(sin(3.14159265 * f), 0.0), 1.6) * (0.62 + 0.38 * sin(7.0 * a + 0.59 * n));
+        adot(q, px, py, vec3(255.0, 207.0, 75.0), v, 2.0);
+        if (s.z > 4.0) aspark(q, px, py, v * 0.84, false);
+    }
+    for (int j = 0; j < 35; j++) {
+        float n = float(j), f = fract(a * float(2 + j % 3) / TAU + 0.181 * n), px = float((j % 3 == 0 ? 665 : 145) + j * 91 % 181) + f * 39.0;
+        if (abs(x - px) > 3.0) continue;
+        float s = sin(3.14159265 * f);
+        adot(q, px, 30.0 + float(j * 67 % 127) + 23.0 * f + 3.0 * sin(4.0 * a + n), vec3(255.0, 208.0, 99.0), 0.58 * s * s, j % 6 != 0 ? 1.0 : 2.0);
+    }
+}
+
+void aflames(ivec2 q, float a, int from, int to) {
+    for (int n = from; n < to; n++) {
+        vec4 r = HEARTH[n];
+        float x = r.x, y = r.y, w = r.z, h = r.w;
+        if (abs(float(q.x) - x) > 2.4 * h || float(q.y) < y - 2.9 * h || float(q.y) > y + 1.3 * h) continue;
+        int j = n - from;
+        float glow = HEARTH_V[n], f = float(j) * 7.31 + x * 0.23, wind = agust(a, x), s = a * float(27 + j % 7) + f;
+        float lift = 1.008 + 0.14 * sin(s) + 0.09 * sin(49.0 * a + 2.0 * f) + 0.09 * sin(a * 13.0 + f);
+        float left = 0.655 + 0.14 * sin(23.0 * a + f) + 0.125 * sin(42.0 * a + f), right = 0.62 + 0.15 * sin(31.0 * a - 2.0 * f) + 0.125 * sin(54.0 * a - f);
+        float heat = (lift - 1.0) * 1.6 + 0.11 * sin(a * 66.0 + f) + 0.105 * sin(22.0 * a - f);
+        abounce(q, x, y - h * 0.37, 1.58 * h, 0.98, vec3(92.0, 54.0, 18.0), glow * (heat + 0.12));
+        float cell = h >= 22.0 ? 2.0 : 1.0, row = floor((y - float(q.y) - 1.0) / cell) * cell, start = -ceil(w * 0.52);
+        float d = floor((float(q.x) - x - start) / cell) * cell + start;
+        if (row >= 0.0 && row < min(y - 17.0, ceil(max(lift, max(left, right)) * h)) && d >= start && d <= w * 0.65 && y - row - cell >= 17.0) {
+            float u = (row + 0.5) / h, z = sin(44.0 * a - 7.0 * u + f), curl = u * (0.16 * wind + 0.094 * z + 0.044 * sin(s - 12.0 * u));
+            float mid = curl + 0.036 * sin(s - 6.0 * u), l0 = -0.29 + curl * 0.71 + 0.045 * sin(s + 2.0 * u), r0 = 0.295 + curl * 0.9 - 0.041 * sin(2.0 * s - u * 8.0);
+            float r1 = (1.0 - u / lift) * (0.305 + 0.066 * sin(42.0 * a - 6.0 * u + f)), r2 = (1.0 - u / left) * 0.218, r3 = (1.0 - u / right) * 0.2;
+            float b = (d + cell * 0.5) / w, hot = max((r1 - abs(b - mid)) / 0.29, max((r2 - abs(b - l0)) / 0.22, (r3 - abs(b - r0)) / 0.21));
+            if (u < 0.19) hot = max(hot, (0.48 - abs(b)) / 0.48 - 0.28 * u);
+            if (hot >= -0.25 && hot < -0.018) aset(mix(stC, vec3(255.0, 109.0, 14.0), glow * clamp(1.0 + 5.0 * hot, 0.0, 1.0) * 0.56));
+            else if (hot >= -0.018) {
+                float k = clamp(hot + 0.071 * z + 0.118 * (1.0 - u), 0.0, 1.0);
+                vec3 col = vec3((242.0 + 13.0 * clamp(k * 4.0, 0.0, 1.0)) * glow, (78.0 + 171.0 * clamp(k * 2.35, 0.0, 1.0)) * glow,
+                        (from == 0 ? 13.0 : 5.0) + (210.0 * clamp((k - 0.29) * 1.61, 0.0, 1.0) + 22.0) * glow);
+                if (h > 15.0 && u > 0.55) col *= vec3(1.0, 1.0, 0.72);
+                if (h > 15.0 && u > 0.55) col.g -= 16.0;
+                if (u > 0.46 && r1 > 0.025 && r1 < 0.14 && abs(b - mid) < r1 * 0.38) col.g = min(255.0, col.g + 34.0 * glow);
+                aset(mix(stC, col, clamp(4.0 * hot + 0.56, 0.0, 1.0)));
+            }
+        }
+        if (h >= 12.0) for (int e = 0; e < (h >= 20.0 ? 3 : 1); e++) {
+            float b = float(e), t = fract(a / TAU * float(9 + (j + e) % 4) + 0.392 * b + float(j) * 0.612);
+            float dx = w * (0.28 * sin(f + b * 21.0) + t * (0.53 * wind + 0.212 * sin(a * float(13 + j % 3) + f - 5.0 * t + 4.0 * b)));
+            adot(q, x + dx, y - (0.46 + 1.79 * t) * h, vec3(255.0, 162.0 + 48.0 * t, 49.0), pow(max(sin(3.14159265 * t), 0.0), 1.4) * glow, h > 16.0 && e == 0 ? 2.0 : 1.0);
+        }
+    }
+}
+
+vec4 arena() {
+    stSize = ivec2(fxParam.xy + 0.5);
+    stAt = ivec2(fxUv.xy);
+    ivec2 q = clamp(ivec2(floor(fxLocal)), ivec2(0), stSize - 1);
+    vec4 base = stTexel(q);
+    // Rand und Ecken bleiben das Standbild
+    if (q.x < 17 || q.y < 17 || q.x >= stSize.x - 17 || q.y >= stSize.y - 17) return base.a < 0.1 ? vec4(0.0) : base;
+    stC = round(base.rgb * 255.0);
+    float a = fxParam.z * TAU / 16.0;
+    if (fxParam.w < 0.5) {
+        abanners(q, a, 0, 5);
+        asky(q, a);
+        afrost(q, base.a < 0.998, a);
+        aflames(q, a, 0, 12);
+    } else {
+        abanners(q, a, 5, 11);
+        aswags(q, a);
+        atheatre(q, a);
+        aflames(q, a, 12, 30);
+    }
+    return vec4(stC / 255.0, 1.0);
+}
+
 vec4 fx() {
     vec2 size = fxParam.xy;
     float t = fxParam.z;
@@ -1153,6 +1408,7 @@ vec4 fx() {
     if (fxType == 8) return ember();
     if (fxType == 9) return mine();
     if (fxType == 10) return stage();
+    if (fxType == 11) return arena();
     return vec4(0.0);
 }
 

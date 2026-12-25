@@ -246,17 +246,31 @@ public final class Canvas {
 
     /**
      * Grafik, die ein Client mit Bewegungen lebendig zeigt (Käfige und Mine der Spawner, Sprite block/fx/spw/…, siehe
-     * tools/build_ui2_spawner.py): je Reihe ein Effekt genau in Zeile und Ebene des Standbilds; alle anderen sehen das Standbild.
+     * tools/build_ui2_spawner.py, und die Arena-Banner, block/fx/pvp/…, tools/build_ui2_arena.py): je Reihe ein Effekt genau in Zeile und Ebene des Standbilds; alle anderen sehen das Standbild.
      */
     void liveArt(int x,int y,String name,int z,String sprite,int mark) {
-        int from=glyphs.size();
-        ui2Art(x,y,name,z,false);
-        MenuArt.Art a=MenuArt.get(name);
+        liveArt(x,y,List.of(name),z,"spw/"+sprite,mark);
+    }
+
+    /** names: gleich geteilte Stücke nebeneinander, die ein einziger Effekt ersetzt. */
+    void liveArt(int x,int y,List<String> names,int z,String sprite,int mark) {
+        MenuArt.Art a=MenuArt.get(names.get(0));
+        List<List<Glyph>> rows=new ArrayList<>();
+        for(int r=0;r<a.rows();r++) rows.add(new ArrayList<>());
+        int w=0;
+        for(String name:names) {
+            MenuArt.Art b=MenuArt.get(name);
+            if(b.rows()!=a.rows()||b.ph()!=a.ph()) throw new IllegalArgumentException("Stück anders geteilt: "+name);
+            int from=glyphs.size();
+            ui2Art(x+w,y,name,z,false);
+            for(int r=0;r<b.rows();r++) rows.get(r).addAll(glyphs.subList(from+r*b.cols(),from+(r+1)*b.cols()));
+            w+=b.w();
+        }
         for(int r=0;r<a.rows();r++) {
-            List<Glyph> row=new ArrayList<>(glyphs.subList(from+r*a.cols(),from+(r+1)*a.cols()));
+            List<Glyph> row=rows.get(r);
             for(Glyph g:row) { g.motion=-1; g.row=row; }
             int top=y+r*a.ph();
-            Glyph fx=new Glyph(Kind.FX,x,top,a.w(),a.ph(),8,z,"spw/"+sprite,NamedTextColor.WHITE,false,0,0,top,top+a.ph());
+            Glyph fx=new Glyph(Kind.FX,x,top,w,a.ph(),8,z,sprite,NamedTextColor.WHITE,false,0,0,top,top+a.ph());
             fx.still=row.get(0);
             fx.mark=mark+r;
             fx.motion=1;
@@ -1765,7 +1779,7 @@ public final class Canvas {
         return this;
     }
 
-    public enum MotionScene { RANK, REWARDS, PODIUM, DUELS, TOURNAMENT }
+    public enum MotionScene { RANK, REWARDS, PODIUM }
     public void rankFlash(int target, int tick) {
         if (target < 1 || target > 5 || tick < 40 || tick > 98) return;
         glyphs.add(new Glyph(Kind.FX, 52, 30, 256, 256, 8, Z_FX, "rise/" + target + "_" + tick,
@@ -1800,10 +1814,6 @@ public final class Canvas {
                     .sparkAt(Spark.STAR_B,114,111).sparkAt(Spark.STAR_C,70,144)
                     .sparkAt(Spark.STAR_C,245,114).sparkAt(Spark.STAR_A,288,149)
                     .sparkAt(Spark.LANTERN_A,32,159).sparkAt(Spark.LANTERN_B,328,159);
-            case DUELS -> sparkAt(Spark.LANTERN_A,19,84).sparkAt(Spark.LANTERN_B,61,84)
-                    .sparkAt(Spark.ICE_A,307,85).sparkAt(Spark.ICE_B,324,84);
-            case TOURNAMENT -> sparkAt(Spark.LANTERN_A,42,107).sparkAt(Spark.LANTERN_B,317,107)
-                    .sparkAt(Spark.LANTERN_B,48,78).sparkAt(Spark.LANTERN_A,312,78);
         }
         return this;
     }
@@ -1842,7 +1852,8 @@ public final class Canvas {
                     .color(TextColor.color(dy + g.h + 128, g.code, g.mark)).shadowColor(ShadowColor.none());
         }
         if (g.still != null) {
-            // Spawner: die Nummer nennt dem Shader die Größe des Sprites, die Kennung Platz oder Streifen
+            // Spawner und Arena-Banner (gleich lange Ordnernamen): die Nummer nennt dem Shader die Größe des Sprites, die Kennung
+            // Platz oder Streifen
             return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
                     .color(TextColor.color(dy + g.h + 128, Integer.parseInt(g.chars.substring(5)), g.mark)).shadowColor(ShadowColor.none());
         }

@@ -17,6 +17,18 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
 - Schimmer: `tools/assets/ui2/pvp/schimmer/`, kopiert von `build_fx.py`, gezeigt mit `Canvas.rankShimmer(liga, klein)`. Ein
   Lichtlauf dauert 1,6 s, danach 3 s Pause. Nur mit Java 1.21.11 sichtbar, sonst bleibt das Wappen still.
 
+## Bewegte Arenen (Archiv `Kuby-Duelle-Turnier-Claude.zip`, 25.12.2026)
+- Zweig `ui2-duelle-turnier` (baut auf `ui2-itemshop2` auf). Neu ist nur die Bewegung der beiden Banner; Grafiken, Texte, Tasten und
+  Klickflächen sind der eingebaute Stand. Auftrag und Code des Entwurfs: `tools/assets/ui2/pvp/arena/` (`Einbau.md`, `arena.js`).
+- Duelle: Fahnen, Feuer, Wolken, Vögel, Schnee und Glanz auf dem Eis. Turnier: Fahnen, Girlanden, Feuer, Sonnenstrahlen, Staub.
+  Umlauf 16 s, für alle Spieler dieselbe Uhr, läuft beim Blättern weiter.
+- **Technik** wie bei den Minen der Spawner ([[Pilot Spawner]]): Art 11 im Text-Shader, Sprites `block/fx/pvp/h3` und `h4` (zusammen
+  0,5 MB), Kennung 216 + Reihe, gebaut von `tools/build_ui2_arena.py`. `Ui2.banner(…)` legt je Reihe einen Effekt genau in Zeile und
+  Ebene des Standbilds. Die früheren Lichtpunkte auf den beiden Bannern (`DUELS`, `TOURNAMENT`) sind weg.
+- Nach einem neuen Entwurf: `arena/ausgabe.py`, dann `build_ui2_arena.py uebernehmen`, Zahlen aus `lage.txt` in den Shader (der Bau
+  bricht ab, wenn sie nicht passen), dann `build_ui2_arena.py resourcepack/KubyUI`.
+- Ohne Bewegungen, in anderen Versionen und auf Bedrock steht das bisherige Bild.
+
 ## Gelernt
 1. **Kanten an die Rahmenreihen legen:** Kulisse, Wappen und Kasten kamen in Teilen, deren Kanten versetzt zu den 36 px hohen
    Rahmenreihen lagen. Übereinander reichte der Weg von 53 px nicht. Lösung: Teile zu einem Bild zusammensetzen, das an einer
@@ -31,6 +43,9 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
 ## Stand
 - 23.12.2026: eingebaut. Lokal geprüft: alle 113 Ansichten ohne abweichenden Pixel, Klickflächen vollständig, deutsch und
   englisch, Extremwerte; Schimmer liegt auf allen 12 Wappen richtig. Ältere Menüs unverändert. Im Spiel noch nicht geprüft.
+- 25.12.2026: bewegte Arenen eingebaut (Testzweig). Geprüft: Shader auf einer echten Grafikkarte gegen den Entwurf, je 12 Zeitpunkte:
+  höchstens 4 Bildpunkte je Bild sichtbar daneben. 0,14 ms je Bild bei GUI 3, rund 0,6 ms bei GUI 6 (RX 5700 XT). 36 Ansichten deutsch
+  und englisch in richtiger Reihenfolge, Standbilder unverändert. Im Spiel noch nicht geprüft.
 
 ## Effektarchiv V1 (24.12.2026, in `main`)
 - Archiv „Kuby-Effektarchiv-V1“ von Astra: `Gesamt.patch` passte ohne Abweichung auf `main` (db49d3aa). Quellen und Anleitung

@@ -87,7 +87,7 @@ final class PvpPanel {
 
     static Canvas duels(Duels v) {
         Ui2 u = ui("Duelle", "duelle", "DUELS", "Eins gegen eins", v.coins(), v.jewels());
-        for (int i = 0; i < 3; i++) u.layer("banner_0_" + i, 6 + 116 * i, 51);
+        u.banner("banner_0_", 6, 51, LIGHTS ? "pvp/h3" : null);
         if (v.challenger() == null) {
             u.center(AXIS, 64, "Wähle deinen Gegner", FEATURE, 196, CREAM);
             u.center(AXIS, 81, "Klick für ein Duell ohne Einsatz", REGULAR, 192, WHITE);
@@ -115,7 +115,7 @@ final class PvpPanel {
         }
         pager(u, v.paging(), page, n, per);
         if (n <= per) u.center(AXIS, 261, "Duell ohne Einsatz", REGULAR, 225, SOFT);
-        return u.canvas().sceneMotion(Canvas.MotionScene.DUELS, 0, -1, LIGHTS, false);
+        return u.canvas();
     }
 
     // ---------------------------------------------------------------------------------------------------------------
@@ -124,7 +124,7 @@ final class PvpPanel {
 
     static Canvas tournament(Tournament v) {
         Ui2 u = ui("Turnier", "turnier", "TOURNAMENT", "K.-o.-Turnier · SMP", v.coins(), v.jewels());
-        for (int i = 0; i < 3; i++) u.layer("banner_1_" + i, 6 + 116 * i, 51);
+        u.banner("banner_1_", 6, 51, LIGHTS ? "pvp/h4" : null);
         u.center(AXIS, 61, v.state(), FEATURE, 199, v.stateColor());
         u.center(AXIS, 80, t("Siegerpreis · ", "Winner's prize · ") + num(v.reward()) + " $", FEATURE, 200, GOLD);
         u.center(AXIS, 98, t("+" + num(v.trophiesPerWin()) + " Trophäen je Sieg", "+" + num(v.trophiesPerWin()) + " trophies per win"), STRONG, 194, WHITE);
@@ -148,7 +148,7 @@ final class PvpPanel {
         }
         pager(u, v.paging(), page, n, per);
         if (n <= per) u.center(AXIS, 261, "Wer verliert, scheidet aus.", REGULAR, 301, SOFT);
-        return u.canvas().sceneMotion(Canvas.MotionScene.TOURNAMENT, 0, -1, LIGHTS, false);
+        return u.canvas();
     }
 
     // ---------------------------------------------------------------------------------------------------------------
