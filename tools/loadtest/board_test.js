@@ -10,7 +10,7 @@ const { Vec3 } = require('vec3');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let errors = 0;
 const check = (ok, what) => { if (!ok) errors++; console.log('TAFEL-TEST ' + (ok ? 'OK ' : 'FEHLER ') + what); };
-const STAND = [0.5, 200, 0.5];
+const STAND = [0.5, 200, 0.5], FERN = 3000;
 
 const plain = (t) => t == null ? '' : typeof t === 'string' ? t : Array.isArray(t) ? t.map(plain).join('')
   : (t.text || t[''] || '') + (t.extra ? plain(t.extra) : '');
@@ -61,20 +61,44 @@ async function goTo(bot, x, y, z) {
   await sleep(2500);
   for (const b of [de, en]) { b.chat('/minecraft:gamemode creative'); await sleep(400); b.creative.startFlying(); }
   await goTo(de, ...STAND);
-  de.chat('/minecraft:fill -9 199 -9 9 199 9 minecraft:barrier');
-  await sleep(500);
+  // Boden unter den Spielern: /fill schlägt fehl, solange die Gegend noch nicht geladen ist, darum wiederholen
+  const floor = async (x, z) => {
+    const lies = () => { const b = de.blockAt(new Vec3(x, 199, z)); return !!b && b.name === 'barrier'; };
+    for (let i = 0; i < 20 && !lies(); i++) {
+      de.chat('/minecraft:fill ' + (x - 9) + ' 199 ' + (z - 9) + ' ' + (x + 9) + ' 199 ' + (z + 9) + ' minecraft:barrier');
+      await sleep(1000);
+      await goTo(de, x + 0.5, 200, z + 0.5);
+    }
+    check(lies(), 'Boden für die Test-Spieler liegt bei ' + x + ' ' + z);
+  };
+
+  // gespeicherte Tafel (tafeln.yml) nach dem Serverstart. Sie steht weit weg vom Start, wo noch nie jemand war: so ist es
+  // auch nach einem Neustart für den ersten Spieler, der hinkommt
+  await goTo(de, FERN + 0.5, 200, FERN + 0.5);
+  const far = () => Object.values(de.entities).filter((e) => e.name === 'text_display');
+  let spawned = 0, gone = 0;
+  de._client.on('spawn_entity', () => { spawned++; });
+  de._client.on('entity_destroy', (p) => { gone += p.entityIds.length; });
+  await floor(FERN, FERN);
+  const t0 = Date.now(), up = await until(() => far().length > 5, 20000), ms = Date.now() - t0;
+  const n0 = de.chatLog.length;
+  de.chat('/minecraft:execute if entity @e[type=minecraft:text_display,distance=..30]');
+  de.chat('/minecraft:data get entity @e[type=minecraft:text_display,distance=..30,limit=1,sort=nearest] Pos');
+  await sleep(1000);
+  check(up, 'gespeicherte Tafel steht nach dem Start (' + far().length + ' Anzeigen, nach ' + ms + ' ms, Spieler '
+    + de.entity.position.floored() + ', erschienen ' + spawned + ', verschwunden ' + gone + ', Server: '
+    + de.chatLog.slice(n0).join(' / ').slice(0, 300) + ', Start ' + from + ')');
+  if (!up) {
+    await goTo(de, FERN + 200.5, 200, FERN + 0.5);
+    await goTo(de, FERN + 0.5, 200, FERN + 0.5);
+    await sleep(3000);
+    console.log('TAFEL-TEST Info nach Weggehen und Wiederkommen: ' + far().length + ' Anzeigen');
+  }
+
+  await goTo(de, ...STAND);
+  await floor(0, 0);
   await goTo(de, ...STAND);
   await goTo(en, ...STAND);
-
-  // gespeicherte Tafel (tafeln.yml) nach dem Serverstart
-  // (die Zeit zählt ab hier; wer weit weg startet, für den erzeugt der Testrechner die Welt um die Tafel erst noch)
-  const t0 = Date.now(), here = () => !!de.world.getColumn(0, 0);
-  const land = here();
-  const up = await until(() => shown(de).length > 5, 20000);
-  check(up, 'gespeicherte Tafel steht nach dem Start (' + shown(de).length + ' Anzeigen, nach ' + (Date.now() - t0)
-    + ' ms, Chunk beim Spieler: ' + land + ' -> ' + here() + ', Anzeigen insgesamt '
-    + Object.values(de.entities).filter((e) => e.name === 'text_display').length + ', Start ' + from + ')');
-
   de.chat('/kp tafel halbkreis');
   await until(() => sees(de, /Seite 1 \/ 3/) && sees(en, /Page 1 \/ 3/));
   console.log('TAFEL-TEST Info Texte: ' + JSON.stringify(shown(de).filter((t) => t.trim())).slice(0, 1500));

@@ -1,0 +1,244 @@
+{
+  "canvas": [
+    1080,
+    864
+  ],
+  "scale": 2,
+  "fps": 60,
+  "order": "row-major",
+  "anchor": "center",
+  "reactions": {
+    "blocks": [
+      152,
+      533
+    ],
+    "food": [
+      389,
+      518
+    ],
+    "redstone": [
+      708,
+      565
+    ],
+    "deco": [
+      901,
+      583
+    ]
+  },
+  "tracks": [
+    {
+      "id": "dial",
+      "file": "dial.png",
+      "drawPx": [
+        72,
+        72
+      ],
+      "framePx": [
+        36,
+        36
+      ],
+      "cols": 27,
+      "rows": 27,
+      "frames": 720,
+      "ms": 12000,
+      "loop": true
+    },
+    {
+      "id": "lantern",
+      "file": "lantern.png",
+      "drawPx": [
+        56,
+        56
+      ],
+      "framePx": [
+        28,
+        28
+      ],
+      "cols": 13,
+      "rows": 12,
+      "frames": 156,
+      "ms": 2600,
+      "loop": true
+    },
+    {
+      "id": "cascade",
+      "file": "cascade.png",
+      "drawPx": [
+        34,
+        68
+      ],
+      "framePx": [
+        17,
+        34
+      ],
+      "cols": 15,
+      "rows": 7,
+      "frames": 102,
+      "ms": 1700,
+      "loop": true
+    },
+    {
+      "id": "jewel",
+      "file": "jewel.png",
+      "drawPx": [
+        88,
+        90
+      ],
+      "framePx": [
+        44,
+        45
+      ],
+      "cols": 20,
+      "rows": 18,
+      "frames": 360,
+      "ms": 6000,
+      "loop": true
+    },
+    {
+      "id": "redstone",
+      "file": "redstone.png",
+      "drawPx": [
+        72,
+        98
+      ],
+      "framePx": [
+        36,
+        49
+      ],
+      "cols": 9,
+      "rows": 6,
+      "frames": 53,
+      "ms": 890,
+      "loop": false
+    },
+    {
+      "id": "deco",
+      "file": "deco.png",
+      "drawPx": [
+        118,
+        90
+      ],
+      "framePx": [
+        59,
+        45
+      ],
+      "cols": 9,
+      "rows": 11,
+      "frames": 92,
+      "ms": 1530,
+      "loop": false
+    },
+    {
+      "id": "food",
+      "file": "food.png",
+      "drawPx": [
+        90,
+        72
+      ],
+      "framePx": [
+        45,
+        36
+      ],
+      "cols": 9,
+      "rows": 10,
+      "frames": 89,
+      "ms": 1480,
+      "loop": false
+    },
+    {
+      "id": "blocks",
+      "file": "blocks.png",
+      "drawPx": [
+        86,
+        84
+      ],
+      "framePx": [
+        43,
+        42
+      ],
+      "cols": 8,
+      "rows": 9,
+      "frames": 65,
+      "ms": 1080,
+      "loop": false
+    },
+    {
+      "id": "shuffle",
+      "file": "shuffle.png",
+      "drawPx": [
+        152,
+        152
+      ],
+      "framePx": [
+        76,
+        76
+      ],
+      "cols": 7,
+      "rows": 6,
+      "frames": 39,
+      "ms": 645,
+      "loop": false
+    },
+    {
+      "id": "check",
+      "file": "check.png",
+      "drawPx": [
+        48,
+        42
+      ],
+      "framePx": [
+        24,
+        21
+      ],
+      "cols": 8,
+      "rows": 9,
+      "frames": 66,
+      "ms": 1100,
+      "loop": false
+    },
+    {
+      "id": "proceeds",
+      "file": "proceeds.png",
+      "drawPx": [
+        80,
+        84
+      ],
+      "framePx": [
+        40,
+        42
+      ],
+      "cols": 8,
+      "rows": 8,
+      "frames": 59,
+      "ms": 980,
+      "loop": false
+    },
+    {
+      "id": "arrival",
+      "file": "arrival.png",
+      "drawPx": [
+        84,
+        64
+      ],
+      "framePx": [
+        42,
+        32
+      ],
+      "cols": 6,
+      "rows": 6,
+      "frames": 36,
+      "ms": 600,
+      "loop": false
+    }
+  ],
+  "delivery": {
+    "source": "ui/assets/box.png",
+    "durationMs": 680,
+    "flight": "ui/effects.js#fly",
+    "to": [
+      590,
+      790
+    ],
+    "onEnd": "arrival"
+  }
+}

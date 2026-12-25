@@ -409,7 +409,7 @@ public final class UiDialog {
     /** Zeit des letzten Menü-Klicks je Spieler (Menüs, die nach einem Klick etwas später aufgehen, zählen noch dazu). */
     private static final java.util.Map<java.util.UUID, Long> LAST_CLICK = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** Eine Seite im Verlauf: Dialog (canvas) oder Truhen-Menü (reopen); beides null = nicht wieder zu öffnen. */
+    /** Eine Seite im Verlauf: Dialog (canvas, mit reopen neu gebaut) oder Truhen-Menü (nur reopen); beides null = nicht wieder zu öffnen. */
     private record Hist(String title, Canvas canvas, int minHeight, java.util.function.Consumer<Player> reopen) {}
 
     private static final java.util.Map<java.util.UUID, java.util.Deque<Hist>> HISTORY = new java.util.concurrent.ConcurrentHashMap<>();
@@ -424,7 +424,7 @@ public final class UiDialog {
     /** Merkt sich das Menü im Verlauf und baut den Knopf unten, den auch ESC auslöst. */
     private static ActionButton backButton(Player p, Canvas canvas, int minHeight, java.util.function.Consumer<Player> onExit) {
         String title = title(canvas);
-        push(p, new Hist(title, canvas, minHeight, null), fromMenu(p));
+        push(p, new Hist(title, canvas, minHeight, canvas.onReturn()), fromMenu(p));
         java.util.function.Consumer<Player> step;
         boolean previous = true;
         if (canvas.hasBack()) {
@@ -550,8 +550,8 @@ public final class UiDialog {
         de.kuby.kubyplugins.util.Sfx.play(de.kuby.kubyplugins.KubyPlugins.get(), p, de.kuby.kubyplugins.util.Sfx.Kind.CLICK);
         Hist prev = drop(p, fromTitle);
         if (prev == null) close(p);
-        else if (prev.canvas() != null) show(p, prev.canvas(), prev.minHeight());
-        else prev.reopen().accept(p);
+        else if (prev.reopen() != null) prev.reopen().accept(p);
+        else show(p, prev.canvas(), prev.minHeight());
     }
 
     public static void show(Player player, Canvas canvas) {

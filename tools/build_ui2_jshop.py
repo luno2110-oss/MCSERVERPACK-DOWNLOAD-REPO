@@ -581,21 +581,8 @@ def neutral(face, white):
     return img
 
 
-def apply(pack, write_java=True):
-    OVERLAYS.clear()
-    plates = {"home_smp": home("smp"), "home_surv": home("surv"), "home_sky": home("sky"), "pakete": pakete(),
-              "raenge_smp": raenge("smp"), "raenge_surv": raenge("surv"), "keys_smp": schluessel("smp"),
-              "keys_surv": schluessel("surv"), "keys_sky": schluessel("sky"), "pass": battlepass(False),
-              "pass_aktion": battlepass(True), "farmpass": farmpass(), "tokens": tokens(), "moebel": regal("art_ov_furniture", 7),
-              "pets": regal("art_ov_pets", 6), "geschenk": geschenk(), "store": store()}
-    auflagen(plates)
-    tex = os.path.join(pack, "assets/kuby/textures/k/jshop")
-    shutil.rmtree(tex, ignore_errors=True)
-    os.makedirs(tex)
-    codes = Codes()
-    fonts = {s: [] for s in list(range(9)) + [36, 72, 90]}
-
-    # Kacheln der Platten: je Verschiebung ein Bogen, gleiche Kacheln einmal
+def kacheln(plates, codes, fonts, tex):
+    """Kacheln der Platten: je Verschiebung ein Bogen, gleiche Kacheln einmal."""
     cols, rows = W // TW, H // TH
     tiles = {0: {}, 36: {}, 72: {}, 90: {}}
     java_plates = []
@@ -623,10 +610,13 @@ def apply(pack, write_java=True):
             advs[code] = adv(ink(t)[0], 1 / D)
         sheet.save(os.path.join(tex, "platte%d.png" % shift))
         fonts[shift].append(dict(file="platte%d" % shift, height=TH, chars=["".join(r) for r in chars], shift=shift))
+    return java_plates, advs
 
-    # Auflagen: je Reihe eine Datei
+
+def reihen(overlays, codes, fonts, tex):
+    """Auflagen: je Reihe eine Datei."""
     java_arts = []
-    for o in OVERLAYS:
+    for o in overlays:
         n = -(-o["w"] // 85)
         cw = -(-o["w"] // n)
         parts, y0 = [], 0
@@ -643,6 +633,25 @@ def apply(pack, write_java=True):
             parts.append((y0, h, code, [adv(b[0], 1 / D) for b in box], sum(1 << s for s in shifts)))
             y0 += h
         java_arts.append((o, cw, parts))
+    return java_arts
+
+
+def apply(pack, write_java=True):
+    OVERLAYS.clear()
+    plates = {"home_smp": home("smp"), "home_surv": home("surv"), "home_sky": home("sky"), "pakete": pakete(),
+              "raenge_smp": raenge("smp"), "raenge_surv": raenge("surv"), "keys_smp": schluessel("smp"),
+              "keys_surv": schluessel("surv"), "keys_sky": schluessel("sky"), "pass": battlepass(False),
+              "pass_aktion": battlepass(True), "farmpass": farmpass(), "tokens": tokens(), "moebel": regal("art_ov_furniture", 7),
+              "pets": regal("art_ov_pets", 6), "geschenk": geschenk(), "store": store()}
+    auflagen(plates)
+    tex = os.path.join(pack, "assets/kuby/textures/k/jshop")
+    shutil.rmtree(tex, ignore_errors=True)
+    os.makedirs(tex)
+    codes = Codes()
+    fonts = {s: [] for s in list(range(9)) + [36, 72, 90]}
+
+    java_plates, advs = kacheln(plates, codes, fonts, tex)
+    java_arts = reihen(OVERLAYS, codes, fonts, tex)
 
     # Möbel und Pets (30 × 30 Pixel): der Client vergrößert sie, 40 px auf der Seite, 60 px auf der Quittung
     java_items = []
@@ -753,74 +762,106 @@ def effekte(pack):
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     tags = {32: 0, 64: 0}
+
+    def bild(s, i):
+        a = assets[s["id"]]
+        fw, fh = a["frameWidth"], a["frameHeight"]
+        x, y = i % a["columns"] * fw, i // a["columns"] * fh
+        return _atlas(os.path.join(SRC, "effekte", s["id"] + ".png")).crop((x, y, x + fw, y + fh))
     result = []
     for name, (ox, oy, spuren) in szenen().items():
         tiles = []
         for s in spuren:
             a = assets[s["id"]]
-            fw, fh, n, dur = a["frameWidth"], a["frameHeight"], a["frames"], a["durationMs"]
-            sheet = Image.open(os.path.join(SRC, "effekte", s["id"] + ".png")).convert("RGBA")
-            ticks = round(s["loop"] / TICK)
-            seq = []
-            for t in range(ticks):
-                dt = (t // s["step"] * s["step"] * TICK - s["at"] + s["offset"]) % s["loop"]
-                seq.append(int(dt * n / dur) if dt < dur else -1)
-            used = sorted({i for i in seq if i >= 0})
-            frames = {i: sheet.crop((i % a["columns"] * fw, i // a["columns"] * fh, i % a["columns"] * fw + fw,
-                                     i // a["columns"] * fh + fh)) for i in used}
-            if s["mirror"]:
-                frames = {i: f.transpose(Image.FLIP_LEFT_RIGHT) for i, f in frames.items()}
-            box = None
-            for f in frames.values():
-                b = f.getchannel("A").getbbox()
-                if b:
-                    box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
-            bw, bh = box[2] - box[0], box[3] - box[1]
-            size = 32 if bw <= 32 and bh <= 31 else 64
-            kx, ky = s["w"] / fw, s["h"] / fh
-            for ty in range(box[1], box[3], size - 1):
-                for tx in range(box[0], box[2], size):
-                    cw, ch = min(size, box[2] - tx), min(size - 1, box[3] - ty)
-                    cut = {i: f.crop((tx, ty, tx + cw, ty + ch)) for i, f in frames.items()}
-                    if not any(c.getchannel("A").getbbox() for c in cut.values()):
-                        continue
-                    tag = tags[size]
-                    tags[size] += 1
-                    if tag > 255:
-                        raise SystemExit("zu viele Bewegungen")
-                    # Lage in GUI-Pixeln; der Bruchteil geht in die Steuerpixel
-                    x, y = (s["x"] + tx * kx) / D - ox, (s["y"] + ty * ky) / D - oy
-                    gx, gy = math.floor(x), math.floor(y)
-                    w, h = cw * kx / D, ch * ky / D
-                    gh = math.ceil(y - gy + h)
-                    head = [(255, tag, 252 if size == 32 else 251), (128, 255, 0), (5, 0, 0),
-                            (int(w), int(w % 1 * 256), gh), (int(h), int(h % 1 * 256), 0),
-                            (int((x - gx) * 256), int((y - gy) * 256), 0), (cw, ch, 0)]
-                    strip, index, order = [], {}, []
-                    for i in seq:
-                        img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-                        for px, c in enumerate(head):
-                            img.putpixel((px, 0), c + (1,))
-                        if i >= 0:
-                            img.paste(cut[i], (0, 1))
-                        key = img.tobytes()
-                        if key not in index:
-                            index[key] = len(strip)
-                            strip.append(img)
-                        if order and order[-1]["index"] == index[key]:
-                            order[-1]["time"] += 1
-                        else:
-                            order.append({"index": index[key], "time": 1})
-                    long = Image.new("RGBA", (size, size * len(strip)), (0, 0, 0, 0))
-                    for j, img in enumerate(strip):
-                        long.paste(img, (0, j * size))
-                    file = "%s%d" % ("a" if size == 32 else "b", tag)
-                    long.save(os.path.join(out, file + ".png"))
-                    with open(os.path.join(out, file + ".png.mcmeta"), "w", encoding="utf-8") as f:
-                        json.dump({"animation": {"frames": order}}, f, separators=(",", ":"))
-                    tiles.append((file, gx, gy, math.ceil(x - gx + w), gh))
+            tiles += streifen(out, tags, s, a["frames"], a["durationMs"], bild, ox, oy)
         result.append((name, tiles))
+    if max(tags.values()) > 128:
+        raise SystemExit("zu viele Bewegungen (ab 128 gehören sie dem Itemshop)")
     return result
+
+
+_atlanten = {}
+
+
+def _atlas(path):
+    if path not in _atlanten:
+        _atlanten[path] = Image.open(path).convert("RGBA")
+    return _atlanten[path]
+
+
+def streifen(out, tags, s, n, dur, bild, ox, oy):
+    """Eine Bewegung (spur) als Atlas-Streifen mit .mcmeta schreiben. bild(s, i): Einzelbild i von n. Liefert die Kacheln
+    (Datei, x, y, w, h)."""
+    ticks = round(s["loop"] / TICK)
+    seq = []
+    for t in range(ticks):
+        dt = (t // s["step"] * s["step"] * TICK - s["at"] + s["offset"]) % s["loop"]
+        seq.append(int(dt * n / dur) if dt < dur else -1)
+    frames = {i: bild(s, i) for i in sorted({i for i in seq if i >= 0})}
+    fw, fh = next(iter(frames.values())).size
+    if s["mirror"]:
+        frames = {i: f.transpose(Image.FLIP_LEFT_RIGHT) for i, f in frames.items()}
+    box = None
+    for f in frames.values():
+        b = f.getchannel("A").getbbox()
+        if b:
+            box = b if box is None else (min(box[0], b[0]), min(box[1], b[1]), max(box[2], b[2]), max(box[3], b[3]))
+    bw, bh = box[2] - box[0], box[3] - box[1]
+    size = 32 if bw <= 32 and bh <= 31 else 64
+    kx, ky = s["w"] / fw, s["h"] / fh
+    tiles = []
+    for ty in range(box[1], box[3], size - 1):
+        for tx in range(box[0], box[2], size):
+            cw, ch = min(size, box[2] - tx), min(size - 1, box[3] - ty)
+            cut = {i: f.crop((tx, ty, tx + cw, ty + ch)) for i, f in frames.items()}
+            if not any(c.getchannel("A").getbbox() for c in cut.values()):
+                continue
+            tag = tags[size]
+            tags[size] += 1
+            if tag > 255:
+                raise SystemExit("zu viele Bewegungen")
+            # Lage in GUI-Pixeln; der Bruchteil geht in die Steuerpixel
+            x, y = (s["x"] + tx * kx) / D - ox, (s["y"] + ty * ky) / D - oy
+            gx, gy = math.floor(x), math.floor(y)
+            w, h = cw * kx / D, ch * ky / D
+            gh = math.ceil(y - gy + h)
+            head = [(255, tag, 252 if size == 32 else 251), (128, 255, 0), (5, 0, 0),
+                    (int(w), int(w % 1 * 256), gh), (int(h), int(h % 1 * 256), 0),
+                    (int((x - gx) * 256), int((y - gy) * 256), 0), (cw, ch, 0)]
+            strip, index, order = [], {}, []
+            for i in seq:
+                img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+                for px, c in enumerate(head):
+                    img.putpixel((px, 0), c + (1,))
+                if i >= 0:
+                    img.paste(cut[i], (0, 1))
+                key = img.tobytes()
+                if key not in index:
+                    index[key] = len(strip)
+                    strip.append(img)
+                if order and order[-1]["index"] == index[key]:
+                    order[-1]["time"] += 1
+                else:
+                    order.append({"index": index[key], "time": 1})
+            long = Image.new("RGBA", (size, size * len(strip)), (0, 0, 0, 0))
+            for j, img in enumerate(strip):
+                long.paste(img, (0, j * size))
+            file = "%s%d" % ("a" if size == 32 else "b", tag)
+            long.save(os.path.join(out, file + ".png"))
+            with open(os.path.join(out, file + ".png.mcmeta"), "w", encoding="utf-8") as f:
+                json.dump({"animation": {"frames": order}}, f, separators=(",", ":"))
+            tiles.append((file, gx, gy, math.ceil(x - gx + w), gh))
+    return tiles
+
+
+def java_arts(arts):
+    arr = lambda v: ", ".join(str(a) for a in v)  # noqa: E731
+    art = []
+    for o, cw, parts in arts:
+        rows = ", ".join("new Row(%d, %d, 0x%04X, 0x%X, %s)" % (y, h, code, mask, arr(a)) for y, h, code, a, mask in parts)
+        art.append('        put(new Art("%s", %d, %d, %d, %d, %s, %s));' % (o["name"], o["w"], o["h"], cw, o.get("x", -1),
+                                                                      "true" if o.get("hollow") else "false", rows))
+    return art
 
 
 def java(plates, advs, arts, items, fx):
@@ -829,12 +870,7 @@ def java(plates, advs, arts, items, fx):
     lines = []
     for name, codes in plates:
         lines.append('        PLATES.put("%s", "%s");' % (name, text(codes)))
-    arr = lambda v: ", ".join(str(a) for a in v)  # noqa: E731
-    art = []
-    for o, cw, parts in arts:
-        rows = ", ".join("new Row(%d, %d, 0x%04X, 0x%X, %s)" % (y, h, code, mask, arr(a)) for y, h, code, a, mask in parts)
-        art.append('        put(new Art("%s", %d, %d, %d, %d, %s, %s));' % (o["name"], o["w"], o["h"], cw, o.get("x", -1),
-                                                                      "true" if o["hollow"] else "false", rows))
+    art = java_arts(arts)
     blocks = [art[i:i + 60] for i in range(0, len(art), 60)]
     methods = "\n\n".join("    private static void arts%d() {\n%s\n    }" % (i, "\n".join(b)) for i, b in enumerate(blocks))
     order = sorted(advs)

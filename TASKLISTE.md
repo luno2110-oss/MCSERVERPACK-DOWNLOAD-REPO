@@ -520,6 +520,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Einzahlen, Abheben, Mitgliedern, Einladen, Umbenennen, Austreten, Auflösen und Verlauf; 2 Konten je Spieler, 5 Leute je
   Konto (`smp-bank` in config.yml), Bankier mit `/kp smpbank bankier`. Seit 24.12. in `main` (Luca), Test im Spiel offen
 - [x] **/rank statt /trophaeen** (23.12., Luca): öffnet „Mein Rang“; alte config.yml werden beim Start angepasst
+- [x] **Pack-Reparatur** (24.12., aus `ui2-audit-performance`): neun Menü-Schriften laden wieder, Blöcke in der Ferne flimmern nicht
+  mehr, Pack 60 statt 71 MB. Die weiteren Fehlerbehebungen dieses Zweigs sind noch nicht in `main`
+- [x] **Itemshop im SMP in UI 2.0** (24.12., Luca, Archiv „Kuby-Itemshop“ von Astra; auf dem Testserver angesehen,
+  Luca „Passt, mergen“, seit 24.12. in `main`): Übersicht mit Daily Shop und Wochenende als Marktstände, vier Bereiche, eigene Suchseite, Rückfrage vor
+  Wieder-Aufnehmen und Neuwurf, Anzahl an der Abholbox. Notiz: `KubyVault/UI-Neu/Pilot Itemshop.md`
 - [x] **Juwelenshop-Upgrade in UI 2.0** (24.12., Luca, Archiv „Kuby-Juwelenshop-Upgrade“ von Astra; auf dem
   Testserver angesehen, Luca „passt“, seit 24.12. in `main`): neuer Shop für SMP, Survival und Skyblock (`gui/JewelShop`, `JewelPages`),
   Mengenrabatt auf Schlüssel (3/5/10/15 %), Battlepass „Premium +“ (2.200, Upgrade 1.450), Verschenken mit Spielerauswahl,

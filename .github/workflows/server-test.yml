@@ -80,7 +80,7 @@ jobs:
           print(f"  {offline('TafelDe')}: 700")
           print(f"  {offline('TafelEn')}: 600")
           PY
-          printf "tafeln:\n  trophaeen:\n    art: trophaeen\n    welt: world\n    x: 0.5\n    y: 200.5\n    z: 7.0\n    drehung: 180.0\n    groesse: 0.8\n" > plugins/KubyCore/tafeln.yml
+          printf "tafeln:\n  trophaeen:\n    art: trophaeen\n    welt: world\n    x: 3000.5\n    y: 200.5\n    z: 3007.0\n    drehung: 180.0\n    groesse: 0.8\n" > plugins/KubyCore/tafeln.yml
 
       - name: Server starten, Selbsttest, stoppen
         working-directory: server
@@ -104,7 +104,7 @@ jobs:
           # davor die Ranglisten-Tafeln mit zwei eigenen Spielern (nacheinander, sonst bremsen sie sich gegenseitig)
           echo "op TafelDe" >&3
           echo "op TafelEn" >&3
-          (cd ../tools/loadtest && timeout 160 node board_test.js) > board.log 2>&1 || true
+          (cd ../tools/loadtest && timeout 230 node board_test.js) > board.log 2>&1 || true
           (cd ../tools/loadtest && timeout 310 node esc_test.js) > esc.log 2>&1 || true
           echo "stop" >&3
           for i in $(seq 1 60); do kill -0 $PID 2>/dev/null || break; sleep 1; done

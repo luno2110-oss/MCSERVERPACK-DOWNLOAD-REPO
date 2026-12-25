@@ -39,7 +39,12 @@ public final class ItemNames {
     public static String de(Material m) {
         if (m == null) return "?";
         String n = DE.get(m);
-        if (n != null) return n;
+        return n != null ? n : en(m);
+    }
+
+    /** Lesbarer englischer Name aus der ID: OAK_PLANKS → Oak Planks. */
+    public static String en(Material m) {
+        if (m == null) return "?";
         StringBuilder b = new StringBuilder();
         for (String w : m.name().toLowerCase(Locale.ROOT).split("_")) {
             if (w.isEmpty()) continue;
