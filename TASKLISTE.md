@@ -524,30 +524,27 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   `main` (Luca: „Ja, übernehmen“). Test: vorher 5 von 12 Besuchen ohne Tafel, danach 0 von 28
 - [x] **Pack-Reparatur** (24.12., aus `ui2-audit-performance`): neun Menü-Schriften laden wieder, Blöcke in der Ferne flimmern nicht
   mehr, Pack 60 statt 71 MB. Die weiteren Fehlerbehebungen dieses Zweigs sind noch nicht in `main`
-- [~] **Statistik (SMP) und Duo-RTP in UI 2.0** (25.12., Luca, Archiv „Kuby-Stats-Duo-RTP“ von Astra; Testzweig `ui2-stats-duo`, wartet
-  auf Lucas Test): `/stats` mit Liga, Fortschritt und sechs Werten, Duo-RTP mit sieben Zuständen, die sich im offenen Fenster von
+- [x] **Statistik (SMP) und Duo-RTP in UI 2.0** (25.12., Luca, Archiv „Kuby-Stats-Duo-RTP“ von Astra; seit 25.12. in `main`, Luca: „Passt“): `/stats` mit Liga, Fortschritt und sechs Werten, Duo-RTP mit sieben Zuständen, die sich im offenen Fenster von
   selbst ändern, Namen fahren beim Öffnen und beim Treffer herein. Notiz: `KubyVault/UI-Neu/Pilot Statistik und Duo-RTP.md`
-- [~] **Bug-Menü `/bug` in UI 2.0** (25.12., Luca, Archiv „Kuby-Bugmenue“ von Astra; Testzweig `ui2-bugmenue`, wartet auf Lucas Test):
+- [x] **Bug-Menü `/bug` in UI 2.0** (25.12., Luca, Archiv „Kuby-Bugmenue“ von Astra; seit 25.12. in `main`, Luca: „Passt“):
   Melden, Art und Bereich wählen, Meine Bugs, Einzelansicht, Bug-Jäger mit Podest, Belohnungen mit Bewegung; Entwurf bleibt
   erhalten. Notiz: `KubyVault/UI-Neu/Pilot Bug-Menü.md`
-- [~] **Spawner-Menüs, zweite Fassung** (25.12., Luca, Archiv „Kuby-Spawner-Claude“ von Astra; Testzweig `ui2-spawner2`, wartet
-  auf Lucas Test): offene Käfige mit Glut und Funken, bewegte Kristallmine, neue Symbole, Drops im Minecraft-Look, eine breite
+- [x] **Spawner-Menüs, zweite Fassung** (25.12., Luca, Archiv „Kuby-Spawner-Claude“ von Astra; seit 25.12. in `main`, Luca: „Passt“): offene Käfige mit Glut und Funken, bewegte Kristallmine, neue Symbole, Drops im Minecraft-Look, eine breite
   Taste „Alle verkaufen“ (Sammeltasten für Items und Erfahrung entfallen in der Übersicht). Die Bewegung rechnet der Shader
   selbst. Notiz: `KubyVault/UI-Neu/Pilot Spawner.md`
-- [~] **Duelle und Turnier: bewegte Arenen** (25.12., Luca, Archiv „Kuby-Duelle-Turnier-Claude“ von Astra; Testzweig
-  `ui2-duelle-turnier`, wartet auf Lucas Test): Fahnen, Girlanden, Feuer, Wolken, Eis und Lichtstrahlen in den beiden Bannern, sonst
+- [x] **Duelle und Turnier: bewegte Arenen** (25.12., Luca, Archiv „Kuby-Duelle-Turnier-Claude“ von Astra; seit 25.12.
+  in `main`, Luca: „Passt“): Fahnen, Girlanden, Feuer, Wolken, Eis und Lichtstrahlen in den beiden Bannern, sonst
   ist nichts anders. Die Bewegung rechnet der Shader selbst. Notiz: `KubyVault/UI-Neu/Pilot PvP.md`
-- [~] **Itemshop: bewegter Abendmarkt** (25.12., Luca, Archiv „Kuby-Itemshop-Animiert-Claude“ von Astra; Testzweig
-  `ui2-itemshop2`, wartet auf Lucas Test): Wolken, Vögel, Markisen, Fahnen, Laub, Laternen und Wasserfall in der Übersicht, sonst ist
+- [x] **Itemshop: bewegter Abendmarkt** (25.12., Luca, Archiv „Kuby-Itemshop-Animiert-Claude“ von Astra; seit 25.12.
+  in `main`, Luca: „Passt“): Wolken, Vögel, Markisen, Fahnen, Laub, Laternen und Wasserfall in der Übersicht, sonst ist
   nichts anders. Die Bewegung rechnet der Shader selbst. Notiz: `KubyVault/UI-Neu/Pilot Itemshop.md`
-- [~] **Juwelenshop: bewegte Kulissen** (25.12., Luca, Archiv „Kuby-Juwelenshop-Animiert-Claude“ von Astra; Testzweig
-  `ui2-juwelenshop2`, wartet auf Lucas Test): Schatzkammer, Winterburg, Rubinhalle, Kristallmine und Eis leben hinter Texten und
+- [x] **Juwelenshop: bewegte Kulissen** (25.12., Luca, Archiv „Kuby-Juwelenshop-Animiert-Claude“ von Astra; seit 25.12.
+  in `main`, Luca: „Passt“): Schatzkammer, Winterburg, Rubinhalle, Kristallmine und Eis leben hinter Texten und
   Truhen, sonst ist nichts anders. Die Bewegung rechnet der Shader selbst. Notiz: `KubyVault/UI-Neu/Pilot Juwelenshop.md`
-- [~] **Bewegte Schatzkammer im Battlepass** (25.12., Luca, Archiv „Kuby-Battlepass“ von Astra; Testzweig
-  `ui2-battlepassbanner`, wartet auf Lucas Test): Fackeln, Wimpel, Vorhang, Edelsteine und Staub bei Belohnungen und Premium.
+- [x] **Bewegte Schatzkammer im Battlepass** (25.12., Luca, Archiv „Kuby-Battlepass“ von Astra; seit 25.12.
+  in `main`, Luca: „Passt“): Fackeln, Wimpel, Vorhang, Edelsteine und Staub bei Belohnungen und Premium.
   Notiz: `KubyVault/UI-Neu/Pilot Battlepass und Quests.md`
-- [~] **Bewegte Questbanner im SMP** (25.12., Luca, Archiv „Kuby-Quests“ von Astra; Testzweig `ui2-questbanner`, wartet auf Lucas
-  Test): Abendtal und Gildenhaus mit Wolken, Fahnen, Umhängen, Wasser und Licht; übrige Questseiten unverändert.
+- [x] **Bewegte Questbanner im SMP** (25.12., Luca, Archiv „Kuby-Quests“ von Astra; seit 25.12. in `main`, Luca: „Passt“): Abendtal und Gildenhaus mit Wolken, Fahnen, Umhängen, Wasser und Licht; übrige Questseiten unverändert.
   Notiz: `KubyVault/UI-Neu/Pilot Battlepass und Quests.md`
 - [x] **Itemshop im SMP in UI 2.0** (24.12., Luca, Archiv „Kuby-Itemshop“ von Astra; auf dem Testserver angesehen,
   Luca „Passt, mergen“, seit 24.12. in `main`): Übersicht mit Daily Shop und Wochenende als Marktstände, vier Bereiche, eigene Suchseite, Rückfrage vor

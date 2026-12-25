@@ -42,6 +42,6 @@ Spawner-Shop, Lager eines Spawners (Rechtsklick) und Drop-Filter.
 - 23.12.2026: eingebaut. Lokal geprüft: alle 19 Ansichten ohne abweichenden Pixel, Klickflächen vollständig, alle 26 Tiere in
   4 Qualitäten, deutsch und englisch, Extremwerte. Hauptmenü, Homes, Battlepass und Quests unverändert. Im Spiel noch
   nicht geprüft.
-- 25.12.2026: zweite Fassung eingebaut (Testzweig). Geprüft: 19 Ansichten ohne abweichenden Pixel, 189 Ansichten (alle Tiere und
+- 25.12.2026: zweite Fassung eingebaut, am selben Tag in `main` (Luca: „Passt“). Geprüft: 19 Ansichten ohne abweichenden Pixel, 189 Ansichten (alle Tiere und
   Qualitäten, deutsch und englisch) ohne verdeckte Teile, Shader auf einer echten Grafikkarte gegen `glut.js` und `mine.js`: im Mittel
-  höchstens 0,2 von 255 daneben, 0,1 ms je Bild bei GUI 3. Im Spiel noch nicht geprüft.
+  höchstens 0,2 von 255 daneben, 0,1 ms je Bild bei GUI 3. Auf dem Testserver von Luca freigegeben.

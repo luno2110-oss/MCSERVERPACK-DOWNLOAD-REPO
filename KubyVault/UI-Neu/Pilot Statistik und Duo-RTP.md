@@ -5,7 +5,7 @@ Archiv von ChatGPT Astra (25.12.2026): `Kuby-Stats-Duo-RTP-Claude.zip`. Zwei Men
 (Statistik), zwei Portale bei Nacht (Duo-RTP).
 
 ## Wo es liegt
-- Testzweig `ui2-stats-duo`, wartet auf Lucas Test.
+- Seit 25.12.2026 in `main` (Luca: „Passt“). Testzweig war `ui2-stats-duo`.
 - Statistik: `gui/StatsPage` zeichnet, `gui/StatsScreen` liefert Daten und Wege. Nur im SMP; Survival, Skyblock und Spawn behalten
   die bisherige Ansicht. Ohne Pack: wie bisher.
 - Duo-RTP: `gui/DuoScreen` (Ablauf und Darstellung). Ohne Pack: `RtpQueueMenu` (Truhe). `/rtpqueue` tritt weiter direkt bei, das

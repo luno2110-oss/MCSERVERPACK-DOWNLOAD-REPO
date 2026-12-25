@@ -42,6 +42,6 @@ vier Bereiche, Suche, Rückfrage.
 ## Stand
 - 24.12.2026: eingebaut. Ohne Server geprüft: alle Seiten deutsch und englisch auf Ebenen, alle 492 Namen passen (beide Sprachen)
   auf die Karten. Auf dem lokalen Testserver von Luca angesehen und freigegeben.
-- 25.12.2026: bewegter Abendmarkt eingebaut (Testzweig). Geprüft: Shader auf einer echten Grafikkarte gegen den Entwurf, 12 Zeitpunkte:
+- 25.12.2026: bewegter Abendmarkt eingebaut, am selben Tag in `main` (Luca: „Passt“). Geprüft: Shader auf einer echten Grafikkarte gegen den Entwurf, 12 Zeitpunkte:
   im Mittel 0,1 von 255 daneben, einzelne Punkte am Saum der Markisen. 0,1 ms je Bild bei GUI 3, 0,4 ms bei GUI 6 (RX 5700 XT). 72
-  Ansichten deutsch und englisch in richtiger Reihenfolge. Im Spiel noch nicht geprüft.
+  Ansichten deutsch und englisch in richtiger Reihenfolge. Auf dem Testserver von Luca freigegeben.

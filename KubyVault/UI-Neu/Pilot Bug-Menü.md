@@ -5,7 +5,7 @@ Archiv von ChatGPT Astra (25.12.2026): `Kuby-Bugmenue-Claude.zip`. Das ganze `/b
 Bereich, Meine Bugs, Einzelansicht, Bug-Jäger, dazu Bewegung für die Seite Belohnungen.
 
 ## Wo es liegt
-- Testzweig `ui2-bugmenue` (baut auf `ui2-stats-duo` auf), wartet auf Lucas Test.
+- Seit 25.12.2026 in `main` (Luca: „Passt“). Testzweig war `ui2-bugmenue`.
 - `beta/BugScreen` (Ablauf und Seiten), `beta/RewardPanel` (Inhalt der Belohnungen, Kopf und Reiter kommen aus `BugScreen.page`).
 - Stift `ui/BugUi` (erbt von `JewelUi`), Grafiken `tools/build_ui2_bug.py` (Teile in `tools/assets/ui2/bug/`), Schriften `k/v*`,
   Code-Seite `ui/BugArt.java` (erzeugt), Bewegungen `block/fx/bug`.

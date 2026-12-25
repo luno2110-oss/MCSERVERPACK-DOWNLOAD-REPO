@@ -32,7 +32,7 @@ Abholbox, Hilfe).
 - Klick auf die verfolgte Hauptquest blendet sie aus (Übersicht zeigt dann den Rang).
 - Zählerstände ab 10.000 kurz („16k/50k“), wenn sie sonst abgeschnitten würden.
 
-## Bewegte Questbanner (25.12.2026, Archiv „Kuby-Quests-Claude“, Testzweig `ui2-questbanner`)
+## Bewegte Questbanner (25.12.2026, Archiv „Kuby-Quests-Claude“, seit 25.12.2026 in `main`)
 - Nur die zwei Banner bewegen sich: Abendtal (Übersicht, Serie) und Gildenhaus (Team). Alles andere ist unverändert.
 - `tools/build_ui2_quest.py` (Teile in `tools/assets/ui2/quest/`, Aufnahme mit `ausgabe/`), Sprites `block/fx/qst`, Code-Seite
   `ui/QuestArt.java`. Kennung 245 (32 px), 250 ab Nummer 128 (64 px), Himmel 247 mit Nummer 5 und 6. **245 ist damit voll.**
@@ -41,7 +41,7 @@ Abholbox, Hilfe).
 - Mit dem echten Shader gegen acht Bilder des Entwurfs verglichen: im Mittel 0,4 von 255 Abweichung. 20 statt 60 Bilder je Sekunde.
 - Bewegung aus (Einstellungen): das Standbild wie bisher.
 
-## Bewegte Schatzkammer im Battlepass (25.12.2026, Archiv „Kuby-Battlepass-Claude“, Testzweig `ui2-battlepassbanner`)
+## Bewegte Schatzkammer im Battlepass (25.12.2026, Archiv „Kuby-Battlepass-Claude“, seit 25.12.2026 in `main`)
 - Nur die zwei Banner bewegen sich: schmal bei Belohnungen, hoch bei Premium. Fackeln mit Feuerschein, drei Wimpel, Vorhang,
   Reflexe auf Edelsteinen und Kette, Staub. Aufgaben haben kein Banner. Skypass bleibt alt.
 - Gebaut mit denselben Werkzeugen wie die Questbanner (`build_ui2_quest.py`, Szenen `schatz` und `schatz_hoch`, Teile in

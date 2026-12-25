@@ -43,9 +43,9 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
 ## Stand
 - 23.12.2026: eingebaut. Lokal geprüft: alle 113 Ansichten ohne abweichenden Pixel, Klickflächen vollständig, deutsch und
   englisch, Extremwerte; Schimmer liegt auf allen 12 Wappen richtig. Ältere Menüs unverändert. Im Spiel noch nicht geprüft.
-- 25.12.2026: bewegte Arenen eingebaut (Testzweig). Geprüft: Shader auf einer echten Grafikkarte gegen den Entwurf, je 12 Zeitpunkte:
+- 25.12.2026: bewegte Arenen eingebaut, am selben Tag in `main` (Luca: „Passt“). Geprüft: Shader auf einer echten Grafikkarte gegen den Entwurf, je 12 Zeitpunkte:
   höchstens 4 Bildpunkte je Bild sichtbar daneben. 0,14 ms je Bild bei GUI 3, rund 0,6 ms bei GUI 6 (RX 5700 XT). 36 Ansichten deutsch
-  und englisch in richtiger Reihenfolge, Standbilder unverändert. Im Spiel noch nicht geprüft.
+  und englisch in richtiger Reihenfolge, Standbilder unverändert. Auf dem Testserver von Luca freigegeben.
 
 ## Effektarchiv V1 (24.12.2026, in `main`)
 - Archiv „Kuby-Effektarchiv-V1“ von Astra: `Gesamt.patch` passte ohne Abweichung auf `main` (db49d3aa). Quellen und Anleitung

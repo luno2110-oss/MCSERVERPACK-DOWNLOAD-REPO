@@ -47,6 +47,6 @@ dort „Zurzeit nicht im Angebot“, eine unbekannte ID meldet die Konsole einma
 - 24.12.2026: eingebaut. Ohne Server geprüft: 764 Ansichten deutsch und englisch, arm und reich, Bestätigen, Quittung, Geschenk,
   Aktionen, Pass-Zustände, alle Möbel- und Pet-Seiten. Shader im Browser (WebGL) übersetzt. Auf dem
   lokalen Testserver von Luca angesehen und freigegeben, danach in `main`.
-- 25.12.2026: bewegte Kulissen eingebaut (Testzweig). Geprüft: Shader auf einer echten Grafikkarte gegen den Entwurf, 9 Ausschnitte zu
+- 25.12.2026: bewegte Kulissen eingebaut, am selben Tag in `main` (Luca: „Passt“). Geprüft: Shader auf einer echten Grafikkarte gegen den Entwurf, 9 Ausschnitte zu
   je 11 Zeitpunkten: im Mittel höchstens 1,7 von 255 daneben (Rundung beim Verkleinern). 0,1 bis 0,2 ms je Bild bei GUI 3, bis 0,6 ms
-  bei GUI 6 (RX 5700 XT). 90 Ansichten deutsch und englisch in richtiger Reihenfolge. Im Spiel noch nicht geprüft.
+  bei GUI 6 (RX 5700 XT). 90 Ansichten deutsch und englisch in richtiger Reihenfolge. Auf dem Testserver von Luca freigegeben.

@@ -45,14 +45,14 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
 15. [[Pilot Juwelenshop]]: Juwelenshop in SMP, Survival und Skyblock aus dem Archiv „Kuby-Juwelenshop-Upgrade“ (Zweig
     `ui2-juwelenshop-upgrade`, seit 24.12. in `main`).
 16. [[Pilot Itemshop]]: Itemshop im SMP aus dem Archiv „Kuby-Itemshop“ (seit 24.12. in `main`).
-17. [[Pilot Statistik und Duo-RTP]]: `/stats` im SMP und Duo-RTP aus dem Archiv „Kuby-Stats-Duo-RTP“ (Testzweig `ui2-stats-duo`).
-18. [[Pilot Bug-Menü]]: das ganze `/bug` aus dem Archiv „Kuby-Bugmenue“ (Testzweig `ui2-bugmenue`).
-19. Bewegte Questbanner im SMP: siehe [[Pilot Battlepass und Quests]] (Testzweig `ui2-questbanner`).
-20. Bewegte Schatzkammer im Battlepass: ebenfalls [[Pilot Battlepass und Quests]] (Testzweig `ui2-battlepassbanner`).
-21. Spawner, zweite Fassung mit glimmenden Käfigen und bewegter Mine: [[Pilot Spawner]] (Testzweig `ui2-spawner2`).
-22. Juwelenshop mit bewegten Kulissen: [[Pilot Juwelenshop]] (Testzweig `ui2-juwelenshop2`).
-23. Itemshop mit bewegtem Abendmarkt: [[Pilot Itemshop]] (Testzweig `ui2-itemshop2`).
-24. Duelle und Turnier mit bewegten Arenen: [[Pilot PvP]] (Testzweig `ui2-duelle-turnier`).
+17. [[Pilot Statistik und Duo-RTP]]: `/stats` im SMP und Duo-RTP aus dem Archiv „Kuby-Stats-Duo-RTP“ (seit 25.12.2026 in `main`).
+18. [[Pilot Bug-Menü]]: das ganze `/bug` aus dem Archiv „Kuby-Bugmenue“ (seit 25.12.2026 in `main`).
+19. Bewegte Questbanner im SMP: siehe [[Pilot Battlepass und Quests]] (seit 25.12.2026 in `main`).
+20. Bewegte Schatzkammer im Battlepass: ebenfalls [[Pilot Battlepass und Quests]] (seit 25.12.2026 in `main`).
+21. Spawner, zweite Fassung mit glimmenden Käfigen und bewegter Mine: [[Pilot Spawner]] (seit 25.12.2026 in `main`).
+22. Juwelenshop mit bewegten Kulissen: [[Pilot Juwelenshop]] (seit 25.12.2026 in `main`).
+23. Itemshop mit bewegtem Abendmarkt: [[Pilot Itemshop]] (seit 25.12.2026 in `main`).
+24. Duelle und Turnier mit bewegten Arenen: [[Pilot PvP]] (seit 25.12.2026 in `main`).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.
