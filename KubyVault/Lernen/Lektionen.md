@@ -8,6 +8,10 @@ Neue Einträge oben. Veraltetes durchstreichen statt löschen.
   Bild beginnt. 3 px leerer Rand über einer Taste reichten, und sie lag unter dem Preis statt darüber ([[Pilot Itemshop]]).
 - 24.12.2026 – **Der Server-Test läuft in einer Zufallswelt.** Über der Truhe konnte ein Block stehen, dann ging sie nicht auf. Tests räumen sich
   ihren Platz jetzt selbst frei.
+- 25.12.2026 – **Vor dem Aufspielen prüfen, aus welchem Commit „latest“ stammt.** Zwischen grünem Test und Aufspielen kam eine andere Session mit
+  vielen Korrekturen nach `main`; das Testergebnis galt damit nicht mehr. Test, `main` und „latest“ müssen derselbe Commit sein.
+- 25.12.2026 – **GitHub-Abfragen sparsam** (`gh run watch -i 45`): alle Sessions teilen sich 5.000 Abfragen je Stunde. „Ende 1“ von `gh run watch`
+  kann auch die Sperre sein, nicht ein roter Test.
 - 24.12.2026 – **Anzeigen erst zeigen, wenn der Chunk beim Spieler ist** (`Player.isChunkSent`), nicht schon, wenn er auf dem Server geladen ist
   (`World.isChunkLoaded`). Sonst fehlt die Ranglisten-Tafel nach Teleport oder Betreten manchmal, bis man weggeht und wiederkommt. Der mal rote, mal
   grüne Tafel-Test war ein echter Fehler; die erste Deutung „nur die Testwelt“ war falsch. `BoardService` baut die Tafel außerdem neu auf, wenn sie bei

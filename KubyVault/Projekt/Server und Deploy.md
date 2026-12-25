@@ -3,6 +3,11 @@ Zurück: [[🏠 Start]]
 
 - Hoster exaroton. Upload über den Skill `exaroton-deploy` bzw. die exaroton-Agent-Sitzung; erst `plan`, dann `deploy`.
 - **Upload und Neustart nur nach ausdrücklichem Okay von Luca** – jedes Mal neu.
+- **Live seit 25.12.2026: `ea8d8f76`** auf Apfelsaft (nur Java, ohne Bedrock-Dateien), von der Cloud-Session aufgespielt
+  (laut deren Bericht: 6 Kuby-Jars per Größe geprüft, 0 Fehlerzeilen beim Start, Welten, Daten und Configs nicht
+  angefasst). Enthält den neuen Itemshop, die Pack-Reparatur, die Tafel-Reparatur und die Korrekturen der Bug-Prüfung.
+  Server-Test vorher grün; die Korrekturen der Bug-Prüfung hat vorher niemand im Spiel ausprobiert.
+  Offen: Lucas Blick auf Geld, Items und Moduswechsel; `/kp welt einrichten` für Hardcore SMP, falls dort nie gelaufen.
 - 13.12.: Stand b48d8ab (alle Kisten-Modelle) wurde auf **Apfelsaft** hochgeladen, 0 Fehler; Kisten-Kinoszene in der
   Server-config aus. **Apfelsaft ist der aktuelle Beta-Server** (Luca, 13.12.).
 - Nächster Upload erst, wenn das neue Bug-Fenster fertig ist; Luca bestätigt ihn direkt.
