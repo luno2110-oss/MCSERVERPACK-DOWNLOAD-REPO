@@ -23,6 +23,8 @@ Archiv von ChatGPT Astra (25.12.2026): `Kuby-Stats-Duo-RTP-Claude.zip`. Zwei Men
 
 ## Technik
 - Bewegungen dürfen jetzt UNTER Karten und Texten liegen: `Canvas.duoFx(szene, zeile, reihenfolge)` begrenzt die Textzeile.
+  Dazu gehört das Rahmen-Zeichen `U+E07D` (Schrift `kuby:fxb`), das auch nach unten reicht. Mit dem alten `U+E07F` lag im
+  Spiel das Portal über dem Trophäen-Schild (Luca, 25.12.2026, behoben).
 - Ziehende Wolken (Shader-Art 6, Kennung 247): ein Bild mit Himmel, Wolkenband und Maske, nur die Uhr darin läuft (vier Bilder, der
   Client überblendet). Spart gegenüber fertigen Bildfolgen viele tausend Bilder.
 - Kennungen im Shader: 248 und 246 (32 px), 250 (64 px), 247 (Wolken); Shops behalten 251 und 252.

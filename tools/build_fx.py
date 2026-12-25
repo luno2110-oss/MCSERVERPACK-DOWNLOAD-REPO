@@ -59,7 +59,9 @@ def bounds_font(out):
     """Schrift kuby:fxb: U+E07F ist ein unsichtbares Zeichen, 512 x 512 Pixel groß (ragt 505 Pixel über die Zeile),
     danach U+E07E mit Vorschub -9. Canvas setzt es an den Anfang jeder Zeile mit Effekten: der Client legt eine
     Textzeile in eine Ebene über allen früheren Zeilen, deren Rahmen sie schneidet, so liegt die Effekt-Zeile über dem
-    ganzen Kasten. Alpha 1: jeder Text-Shader verwirft den Pixel, die Glyphe zählt trotzdem für den Rahmen."""
+    ganzen Kasten. U+E07D ist dasselbe Zeichen, ragt aber auch 256 Pixel nach unten: für Effekte, die unter späteren
+    Zeilen liegen sollen (Canvas, Glyph.cap). Mit U+E07F träfe eine Zeile knapp darunter den Rahmen nicht und rutschte
+    im Client unter den Effekt (Trophäen-Schild hinter dem Portal, 25.12.2026). Alpha 1: jeder Text-Shader verwirft den Pixel, die Glyphe zählt trotzdem für den Rahmen."""
     tex = os.path.join(out, "assets/kuby/textures/font")
     os.makedirs(tex, exist_ok=True)
     img = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
@@ -71,6 +73,7 @@ def bounds_font(out):
     with open(os.path.join(font, "fxb.json"), "w", encoding="utf-8") as f:
         json.dump({"providers": [
             {"type": "bitmap", "file": "kuby:font/fx_bounds.png", "height": 512, "ascent": 512, "chars": ["\ue07f"]},
+            {"type": "bitmap", "file": "kuby:font/fx_bounds.png", "height": 512, "ascent": 256, "chars": ["\ue07d"]},
             {"type": "space", "advances": {"\ue07e": -9}}]}, f)
 
 

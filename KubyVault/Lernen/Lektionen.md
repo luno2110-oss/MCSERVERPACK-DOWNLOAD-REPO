@@ -338,3 +338,6 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - **`lang/en.tsv` nicht sortieren:** die Datei ist nicht streng alphabetisch, ein Neusortieren ändert 1.400 Zeilen und stört
   andere Zweige. Neue Zeilen nur einfügen.
 - **Offenes Menü und Teleport:** Live-Menüs prüfen die Blickrichtung. Meldungen vor dem Teleport schicken, danach ist sie anders.
+- **Ebenen im Spiel (1.21.11):** eine Textzeile liegt nur dann sicher über einer früheren, wenn sich ihre Rahmen schneiden. Sonst
+  rutscht sie tiefer. Effekte, die UNTER etwas liegen sollen, brauchen `U+E07D` (Rahmen nach oben und unten), Effekte obenauf
+  `U+E07F`. Eine Vorschau, die nur nach Zeilen zeichnet, sieht diesen Fehler nicht.

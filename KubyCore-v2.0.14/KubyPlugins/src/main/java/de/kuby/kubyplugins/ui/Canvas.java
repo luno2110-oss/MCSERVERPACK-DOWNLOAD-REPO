@@ -1722,9 +1722,12 @@ public final class Canvas {
      * Unsichtbares Rahmen-Zeichen (Schrift kuby:fxb, 512 px hoch, Vorschub 0) am Anfang jeder Zeile mit Effekten: der
      * Client legt jede Textzeile in eine Ebene über allen früheren Zeilen, deren Rahmen sie schneidet. Ohne das Zeichen
      * ist der Rahmen der Effekt-Zeile nur so groß wie das Sprite vor dem Shader, und die Röhre lag mal über, mal unter
-     * dem Kasten (Sortierung nach Textur).
+     * dem Kasten (Sortierung nach Textur). Es ragt nur nach oben: eine spätere Zeile, die ganz darunter liegt, trifft den
+     * Rahmen nicht und kann im Client unter dem Effekt landen.
      */
     private static final Component FX_BOUNDS = Component.text("\uE07F\uE07E").font(Key.key("kuby", "fxb")).shadowColor(ShadowColor.none());
+    /** Für Zeilen mit fester Obergrenze ({@link Glyph#cap}): der Rahmen reicht auch nach unten, alles Spätere liegt darüber. */
+    private static final Component FX_BOUNDS_UNDER = Component.text("\uE07D\uE07E").font(Key.key("kuby", "fxb")).shadowColor(ShadowColor.none());
 
     private Component buildLine(List<Glyph> line, List<String> tokens) {
         // erst nach Ebene, dann von links nach rechts: Überlappendes in einer Zeile liegt so richtig übereinander
@@ -1793,12 +1796,13 @@ public final class Canvas {
             }
         }
         TextComponent.Builder b = Component.text();
+        boolean fx = false, under = false;
         for (Glyph g : line) {
-            if (g.kind == Kind.FX) {
-                b.append(FX_BOUNDS);
-                break;
-            }
+            if (g.kind != Kind.FX) continue;
+            fx = true;
+            under |= g.cap != Integer.MAX_VALUE;
         }
+        if (fx) b.append(under ? FX_BOUNDS_UNDER : FX_BOUNDS);
         for (int i = 0; i < styles.size(); i++) {
             Style s = styles.get(i);
             if (s.object() != null) {
