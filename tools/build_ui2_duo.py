@@ -362,7 +362,7 @@ STERNE = [(176, 5), (230, 43), (381, 15), (418, 82), (291, 16), (298, 36), (532,
 
 class Kacheln:
     """Schreibt Bildfolgen als Atlas-Kacheln und vergibt die Nummern."""
-    SORTEN = {"a": (32, 248), "d": (32, 246), "b": (64, 250), "e": (32, 245)}
+    SORTEN = {"a": (32, 248), "d": (32, 246), "b": (64, 250), "e": (32, 245), "f": (32, 239)}
 
     def __init__(self, out):
         self.out, self.tags, self.texel = out, {"a": 0, "d": 0, "b": 0}, 0

@@ -51,6 +51,8 @@ public final class Canvas {
         /** Sichtbares Rechteck (für Überdeckung). */
         final int top, bottom;
         int line;
+        /** 1: nur mit Bewegungen, -1: nur ohne, 0: immer. */
+        int motion;
         Region region;
         /** Ohne eigenen Klick (Rahmen der UI-2.0-Menüs, liegt unter allem). */
         boolean inert;
@@ -376,6 +378,16 @@ public final class Canvas {
         plate(Kind.BUG, codes, BugArt::tileAdvance, null);
     }
 
+    /** Platte eines bewegten Banners; gibt es dazu „_still“, bekommt ein Client ohne Bewegungen dieses Bild. */
+    void bannerPlate(String name) {
+        int from = glyphs.size();
+        bugPlate(name);
+        if (BugArt.plate(name + "_still") == null) return;
+        int mid = glyphs.size();
+        bugPlate(name + "_still");
+        for (int i = from; i < glyphs.size(); i++) glyphs.get(i).motion = i < mid ? 1 : -1;
+    }
+
     void bugArt(int x, int y, String name, int z) {
         shopArt(Kind.BUG, BugArt.get(name), x, y, name, z, 0);
     }
@@ -390,7 +402,7 @@ public final class Canvas {
         }
     }
 
-    /** Bewegung eines Questbanners („tal“, „gilde“) über seinem Bild; line wie bei {@link #duoFx}. */
+    /** Bewegung eines Banners („tal“, „gilde“, „schatz“, „schatz_hoch“) über seinem Bild; line wie bei {@link #duoFx}. */
     void questFx(String scene, int line) {
         for (JewelArt.Fx f : QuestArt.fx(scene)) {
             Glyph g = new Glyph(Kind.FX, f.x(), f.y(), f.w(), f.h(), 8, Z_FX, "qst/" + f.sprite(), NamedTextColor.WHITE, false,
@@ -1597,6 +1609,7 @@ public final class Canvas {
 
         boolean allowMotes = viewer == null || motions(viewer);
         for (Glyph g : glyphs) if (g.line >= 0) {
+            if (g.motion != 0 && g.motion > 0 != allowMotes) continue;
             if (!allowMotes && g.kind == Kind.FX && (g.chars.startsWith("motes/") || g.chars.startsWith("rise/")
                     || g.chars.startsWith("shop/") || g.chars.startsWith("duo/") || g.chars.startsWith("bug/") || g.chars.startsWith("qst/"))) continue;
             lines.get(g.line).add(g);
@@ -1731,12 +1744,13 @@ public final class Canvas {
                     .shadowColor(ShadowColor.none());
         }
         if (g.chars.startsWith("duo/") || g.chars.startsWith("bug/") || g.chars.startsWith("qst/")) {
-            // Statistik, Duo-RTP, Bug-Menü und Questbanner (gleich lange Ordnernamen): a, d und e 32 px, b 64 px, c Wolken
+            // Statistik, Duo-RTP, Bug-Menü und Banner (gleich lange Ordnernamen): a, d, e und f 32 px, b 64 px, c Wolken
             int mark = switch (g.chars.charAt(4)) {
                 case 'a' -> 248;
                 case 'b' -> 250;
                 case 'c' -> 247;
                 case 'e' -> 245;
+                case 'f' -> 239;
                 default -> 246;
             };
             return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))

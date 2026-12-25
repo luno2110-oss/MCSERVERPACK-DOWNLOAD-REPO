@@ -1,5 +1,5 @@
 """Zeichnet die beiden Questbanner mit dem Code des Entwurfs (Edge ohne Fenster): python ausgabe.py <Archiv> <Zielordner>,
-danach tools/build_ui2_quest.py aufnehmen <Zielordner>. Das Browser-Profil liegt im Zielordner."""
+danach tools/build_ui2_quest.py aufnehmen quest <Zielordner>. Das Browser-Profil liegt im Zielordner."""
 import base64, http.server, json, os, subprocess, sys, threading, urllib.parse, time, tempfile
 ui, out = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]); os.makedirs(out, exist_ok=True)
 here = os.path.dirname(os.path.abspath(__file__))

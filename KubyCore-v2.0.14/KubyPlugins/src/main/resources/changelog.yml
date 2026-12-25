@@ -25,10 +25,11 @@ versionen:
           - "Dein Text bleibt beim Blättern erhalten"
           - "Meine Bugs: anklicken zeigt alle Details"
           - "Bug-Jäger mit Podest und Pokalen"
-      - name: "Quests (SMP)"
+      - name: "Quests und Battlepass (SMP)"
         farbe: gold
         punkte:
-          - "Banner bewegen sich: Wolken, Fahnen, Umhänge"
+          - "Quests: Wolken, Fahnen und Umhänge bewegen sich"
+          - "Battlepass: Schatzkammer mit Fackeln und Glanz"
   - id: "2026-12-25b"
     datum: "25.12.2026"
     titel: "Neue Statistik und neues Duo-RTP"

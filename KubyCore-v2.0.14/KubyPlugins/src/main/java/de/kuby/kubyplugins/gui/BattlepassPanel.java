@@ -42,6 +42,11 @@ final class BattlepassPanel {
 
     static Canvas render(View v, Actions a) {
         Ui2 u = new Ui2(v.look().name());
+        u.questBanner(switch (v.tab()) {
+            case REWARDS -> "schatz";
+            case PREMIUM -> "schatz_hoch";
+            case QUESTS -> null;
+        });
         head(u, v, a);
         switch (v.tab()) {
             case REWARDS -> rewards(u, v, a);
@@ -79,7 +84,6 @@ final class BattlepassPanel {
 
     private static void rewards(Ui2 u, View v, Actions a) {
         boolean en = v.english(), max = v.level() >= BattlepassService.MAX_LEVEL;
-        u.sprite("row_vault_51", BANNER_X, 82);
         u.banner(90, (en ? "Level " : "Stufe ") + v.level(), FEATURE, 160, TITLE_GOLD);
         u.meter(AXIS - BAR / 2, 105, BAR, max ? 1 : (double) v.points() / Math.max(1, v.perLevel()), false, true);
         u.banner(117, max ? en ? "Highest level reached" : "Höchste Stufe erreicht"
@@ -258,7 +262,6 @@ final class BattlepassPanel {
 
     private static void premium(Ui2 u, View v, Actions a) {
         boolean en = v.english(), yes = "premium".equals(v.armed()) && !v.premium(), confirm = "levels".equals(v.armed());
-        u.sprite("row_vault_80", BANNER_X, 82);
         u.banner(92, "Premium-Pass", FEATURE, 168, TITLE_GOLD);
         u.banner(106, v.perks(), REGULAR, 179, CREAM);
         u.banner(118, v.premCount() + (en ? " instead of " : " statt ") + v.freeCount() + (en ? " reward levels" : " Belohnungsstufen"), COMPACT, 178, 0xffdbad);

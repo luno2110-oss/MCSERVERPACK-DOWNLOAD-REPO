@@ -530,6 +530,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [~] **Bug-Menü `/bug` in UI 2.0** (25.12., Luca, Archiv „Kuby-Bugmenue“ von Astra; Testzweig `ui2-bugmenue`, wartet auf Lucas Test):
   Melden, Art und Bereich wählen, Meine Bugs, Einzelansicht, Bug-Jäger mit Podest, Belohnungen mit Bewegung; Entwurf bleibt
   erhalten. Notiz: `KubyVault/UI-Neu/Pilot Bug-Menü.md`
+- [~] **Bewegte Schatzkammer im Battlepass** (25.12., Luca, Archiv „Kuby-Battlepass“ von Astra; Testzweig
+  `ui2-battlepassbanner`, wartet auf Lucas Test): Fackeln, Wimpel, Vorhang, Edelsteine und Staub bei Belohnungen und Premium.
+  Notiz: `KubyVault/UI-Neu/Pilot Battlepass und Quests.md`
 - [~] **Bewegte Questbanner im SMP** (25.12., Luca, Archiv „Kuby-Quests“ von Astra; Testzweig `ui2-questbanner`, wartet auf Lucas
   Test): Abendtal und Gildenhaus mit Wolken, Fahnen, Umhängen, Wasser und Licht; übrige Questseiten unverändert.
   Notiz: `KubyVault/UI-Neu/Pilot Battlepass und Quests.md`

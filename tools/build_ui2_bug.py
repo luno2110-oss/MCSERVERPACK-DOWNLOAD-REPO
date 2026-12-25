@@ -306,13 +306,16 @@ def apply(pack, write_java=True):
         b = J.Blatt()
         b.im = bild("platten", f)
         plates[f[:-4]] = b
-    # Fläche der Questseiten mit Banner (tools/build_ui2_quest.py): als Platte liegen Rahmen und Banner so früh im Text, dass die
+    # Fläche der Quest- und Battlepass-Seiten mit bewegtem Banner (tools/build_ui2_quest.py): als Platte liegen Rahmen und Banner so früh im Text, dass die
     # Bewegungen darüber und die Schrift darüber Platz haben
     quelle = os.path.join(J.ROOT, "tools", "assets", "ui2", "pass", "pack")
-    for name, banner, y in (("quest_tal", "row_trail_66", 156), ("quest_gilde", "row_guild_66", 240)):
+    schatz = os.path.join(J.ROOT, "tools", "assets", "ui2", "schatz", "wolken")
+    for name, ordner, banner, y in (("quest_tal", quelle, "row_trail_66", 156), ("quest_gilde", quelle, "row_guild_66", 240),
+                                    ("quest_schatz", schatz, "p_grund", 237), ("quest_schatz_still", quelle, "row_vault_51", 237),
+                                    ("quest_schatz_hoch", schatz, "q_grund", 237), ("quest_schatz_hoch_still", quelle, "row_vault_80", 237)):
         b = J.Blatt()
         b.im = Image.open(os.path.join(quelle, "rahmen.png")).convert("RGBA")
-        b.im.alpha_composite(Image.open(os.path.join(quelle, banner + ".png")).convert("RGBA"), (18, y))
+        b.im.alpha_composite(Image.open(os.path.join(ordner, banner + ".png")).convert("RGBA"), (18, y))
         plates[name] = b
     tex = os.path.join(pack, "assets/kuby/textures/k/bug")
     shutil.rmtree(tex, ignore_errors=True)

@@ -41,6 +41,15 @@ Abholbox, Hilfe).
 - Mit dem echten Shader gegen acht Bilder des Entwurfs verglichen: im Mittel 0,4 von 255 Abweichung. 20 statt 60 Bilder je Sekunde.
 - Bewegung aus (Einstellungen): das Standbild wie bisher.
 
+## Bewegte Schatzkammer im Battlepass (25.12.2026, Archiv „Kuby-Battlepass-Claude“, Testzweig `ui2-battlepassbanner`)
+- Nur die zwei Banner bewegen sich: schmal bei Belohnungen, hoch bei Premium. Fackeln mit Feuerschein, drei Wimpel, Vorhang,
+  Reflexe auf Edelsteinen und Kette, Staub. Aufgaben haben kein Banner. Skypass bleibt alt.
+- Gebaut mit denselben Werkzeugen wie die Questbanner (`build_ui2_quest.py`, Szenen `schatz` und `schatz_hoch`, Teile in
+  `tools/assets/ui2/schatz/`). Eigene Kennung 239 (32 px), 207 von 256 Nummern belegt; 250 bis Nummer 136.
+- Mit Bewegung liegt darunter ein Bild ohne Flammen und Wimpel, sonst sähe man sie doppelt. Clients ohne Bewegung bekommen die
+  Platte `…_still` (`Canvas.bannerPlate`). Diese Fassung hat keinen abweichenden Pixel zur Vorlage.
+- Echter Shader gegen zwölf Bilder des Entwurfs: im Mittel höchstens 0,1 von 255 Abweichung. 20 statt 60 Bilder je Sekunde.
+
 ## Stand
 - 23.12.2026: eingebaut. Lokal geprüft: alle 60 Ansichten ohne abweichenden Pixel zur Vorlage, Klickflächen wie in der
   Vorlage, alle 73 SMP-Aufgaben deutsch und englisch, Extremwerte. Hauptmenü und Homes unverändert. Im Spiel noch nicht

@@ -347,3 +347,6 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   dann Aurora, Menüs, Juwelenshop, Itemshop und Duo in dieser Reihenfolge neu bauen (Juwelenshop räumt den Ordner `fx/shop` leer).
 - **Bewegung in ein bestehendes `Ui2`-Menü einbauen:** der Rahmen liegt in Reihen, die im Text spät kommen, und deckt Effekte zu. Die
   Prüfung `covered()` meldet das nicht. Rahmen und Bild als Platte bauen (Reihen bis 90 px nach oben gezogen).
+- **Licht, das ein Entwurf addiert:** der Client kann nur normal überblenden. Ist der Untergrund bekannt, Farbe und Deckkraft je
+  Bildpunkt so ausrechnen, dass dasselbe herauskommt (`licht()` in `tools/assets/ui2/schatz/ausgabe/ausgabe.js`). Deckkraft
+  mindestens 28 von 255, darunter zeigt der Text-Shader nichts.

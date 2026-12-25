@@ -278,7 +278,10 @@ public final class Ui2 {
     // Bausteine
     // ---------------------------------------------------------------------------------------------------------------
 
-    /** Vor {@link #header}: Rahmen mit bewegtem Questbanner („tal“ ab y 55, „gilde“ ab y 83). Ohne Bewegung bleibt das Bild stehen. */
+    /**
+     * Vor {@link #header}: Rahmen mit bewegtem Banner („tal“ ab y 55, „gilde“ ab y 83, „schatz“ und „schatz_hoch“ ab y 82). Ohne
+     * Bewegung bleibt das Bild stehen.
+     */
     public void questBanner(String name) {
         banner = name;
     }
@@ -287,7 +290,7 @@ public final class Ui2 {
     public void header(String picture, String title, String sub, int rgb) {
         // höhere Rahmenteile, wenn ein Menü viele Ebenen übereinander hat (Spawner-Übersicht)
         if (banner != null) {
-            c.bugPlate("quest_" + banner);
+            c.bannerPlate("quest_" + banner);
             c.questFx(banner, banner.equals("tal") ? 5 : 8);
         } else if (frame != null) c.ui2Art(0, 0, set + frame, Z_FRAME, false);
         else if (has("rahmen_hoch")) c.ui2Art(0, 0, set + "rahmen_hoch", Z_FRAME, false);
