@@ -357,3 +357,7 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   wo sie für das Standbild stimmt, und ohne Bewegung bleibt einfach das Bild stehen.
 - **Grafikkarten-Zeit messen:** einzelne Bilder schwanken stark (die Karte taktet herunter). Viele Wiederholungen in einem Aufruf
   zeichnen und teilen.
+- **Großes Bild hinter fertigem Inhalt bewegen:** Kulisse in Streifen je Kachelreihe teilen, jeder Streifen eine Textzeile nach seinen
+  Kacheln. Was auf der Platte vor der Kulisse gemalt ist, als durchsichtigen Vordergrund ins Sprite legen. Vorher alle Auflagen prüfen:
+  Bilder mit eingebranntem Hintergrund (Schlüssel im Juwelenshop) decken die Bewegung sonst zu. Beispiel: `tools/build_ui2_kulisse.py`.
+- **Neues Archiv zu einem fertigen Menü:** zuerst mit dem alten Archiv vergleichen. Oft ist nur ein Teil neu, der Rest bleibt unangetastet.

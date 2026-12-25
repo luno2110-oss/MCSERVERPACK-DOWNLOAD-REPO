@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "durationMs": 16000,
+  "referenceFps": 60,
+  "referencePx": [
+    1080,
+    864
+  ],
+  "scale": 3,
+  "scope": "mural",
+  "timing": "realtime",
+  "source": "ui/scenery.js",
+  "scenes": {
+    "treasury": {
+      "texture": "ui/assets/treasury.png",
+      "width": 1008,
+      "height": 336
+    },
+    "castle": {
+      "texture": "ui/assets/castle.png",
+      "width": 1254,
+      "height": 414
+    },
+    "mine": {
+      "texture": "ui/assets/mine.png",
+      "width": 1254,
+      "height": 414
+    },
+    "ruby": {
+      "texture": "ui/assets/ruby.png",
+      "width": 1254,
+      "height": 414
+    },
+    "frost": {
+      "texture": "ui/assets/frost.png",
+      "width": 1008,
+      "height": 124
+    }
+  },
+  "views": {
+    "layout/Skyblock-home.json": [
+      {
+        "mural": "castle",
+        "x": 12,
+        "y": 60,
+        "w": 336,
+        "h": 92,
+        "dim": 0.03,
+        "anchor": 0.38,
+        "fit": "cover",
+        "sourceRect": [
+          0,
+          26.84429,
+          1254,
+          343.35714
+        ]
+      }
+    ],
+    "layout/Skyblock-keys.json": [
+      {
+        "mural": "castle",
+        "x": 12,
+        "y": 122,
+        "w": 107,
+        "h": 124,
+        "dim": 0.38,
+        "anchor": 0.5,
+        "fit": "cover",
+        "sourceRect": [
+          448.37903,
+          0,
+          357.24194,
+          414
+        ]
+      }
+    ],
+    "layout/Skyblock-ranks.json": [
+      {
+        "mural": "frost",
+        "x": 12,
+        "y": 108.5,
+        "w": 336,
+        "h": 41,
+        "dim": 0,
+        "anchor": 0.5,
+        "fit": "cover",
+        "sourceRect": [
+          0,
+          0.5,
+          1008,
+          123
+        ]
+      }
+    ],
+    "layout/Skyblock-store.json": [
+      {
+        "mural": "mine",
+        "x": 12,
+        "y": 60,
+        "w": 336,
+        "h": 90,
+        "dim": 0,
+        "anchor": 0.5,
+        "fit": "cover",
+        "sourceRect": [
+          0,
+          39.05357,
+          1254,
+          335.89286
+        ]
+      }
+    ],
+    "layout/SMP-gift.json": [
+      {
+        "mural": "ruby",
+        "x": 12,
+        "y": 60,
+        "w": 108,
+        "h": 185,
+        "dim": 0.32,
+        "anchor": 0.5,
+        "fit": "cover",
+        "sourceRect": [
+          506.15676,
+          0,
+          241.68649,
+          414
+        ]
+      }
+    ],
+    "layout/SMP-home.json": [
+      {
+        "mural": "treasury",
+        "x": 12,
+        "y": 60,
+        "w": 336,
+        "h": 107,
+        "dim": 0,
+        "anchor": 0,
+        "fit": "cover",
+        "sourceRect": [
+          0,
+          0,
+          1008,
+          321
+        ]
+      }
+    ],
+    "layout/SMP-keys.json": [
+      {
+        "mural": "castle",
+        "x": 12,
+        "y": 122,
+        "w": 107,
+        "h": 124,
+        "dim": 0.38,
+        "anchor": 0.5,
+        "fit": "cover",
+        "sourceRect": [
+          448.37903,
+          0,
+          357.24194,
+          414
+        ]
+      }
+    ],
+    "layout/SMP-pass.json": [
+      {
+        "mural": "castle",
+        "x": 12,
+        "y": 60,
+        "w": 164,
+        "h": 92,
+        "dim": 0.2,
+        "anchor": 0.52,
+        "fit": "cover",
+        "sourceRect": [
+          258,
+          0,
+          738,
+          414
+        ]
+      },
+      {
+        "mural": "ruby",
+        "x": 184,
+        "y": 60,
+        "w": 164,
+        "h": 92,
+        "dim": 0.08,
+        "anchor": 0.52,
+        "fit": "cover",
+        "sourceRect": [
+          258,
+          0,
+          738,
+          414
+        ]
+      }
+    ],
+    "layout/SMP-ranks.json": [
+      {
+        "mural": "frost",
+        "x": 12,
+        "y": 108.5,
+        "w": 336,
+        "h": 41,
+        "dim": 0,
+        "anchor": 0.5,
+        "fit": "cover",
+        "sourceRect": [
+          0,
+          0.5,
+          1008,
+          123
+        ]
+      }
+    ],
+    "layout/SMP-store.json": [
+      {
+        "mural": "mine",
+        "x": 12,
+        "y": 60,
+        "w": 336,
+        "h": 90,
+        "dim": 0,
+        "anchor": 0.5,
+        "fit": "cover",
+        "sourceRect": [
+          0,
+          39.05357,
+          1254,
+          335.89286
+        ]
+      }
+    ],
+    "layout/Survival-gift.json": [
+      {
+        "mural": "ruby",
+        "x": 12,
+        "y": 60,
+        "w": 108,
+        "h": 185,
+        "dim": 0.32,
+        "anchor": 0.5,
+        "fit": "cover",
+        "sourceRect": [
+          506.15676,
+          0,
+          241.68649,
+          414
+        ]
+      }
+    ],
+    "layout/Survival-home.json": [
+      {
+        "mural": "treasury",
+        "x": 12,
+        "y": 60,
+        "w": 336,
+        "h": 107,
+        "dim": 0,
+        "anchor": 0,
+        "fit": "cover",
+        "sourceRect": [
+          0,
+          0,
+          1008,
+          321
+        ]
+      }
+    ],
+    "layout/Survival-keys.json": [
+      {
+        "mural": "castle",
+        "x": 12,
+        "y": 122,
+        "w": 107,
+        "h": 124,
+        "dim": 0.38,
+        "anchor": 0.5,
+        "fit": "cover",
+        "sourceRect": [
+          448.37903,
+          0,
+          357.24194,
+          414
+        ]
+      }
+    ],
+    "layout/Survival-pass.json": [
+      {
+        "mural": "castle",
+        "x": 12,
+        "y": 60,
+        "w": 336,
+        "h": 61,
+        "dim": 0.19,
+        "anchor": 0.51,
+        "fit": "cover",
+        "sourceRect": [
+          0,
+          95.03304,
+          1254,
+          227.66071
+        ]
+      }
+    ],
+    "layout/Survival-store.json": [
+      {
+        "mural": "mine",
+        "x": 12,
+        "y": 60,
+        "w": 336,
+        "h": 90,
+        "dim": 0,
+        "anchor": 0.5,
+        "fit": "cover",
+        "sourceRect": [
+          0,
+          39.05357,
+          1254,
+          335.89286
+        ]
+      }
+    ]
+  }
+}

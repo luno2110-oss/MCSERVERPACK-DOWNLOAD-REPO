@@ -43,6 +43,8 @@ bool fxSignature(ivec2 p, ivec2 ts, ivec2 tag) {
     if (tag.y == 239 || tag.y == 245 || tag.y == 246 || tag.y == 247 || tag.y == 248 || tag.y == 250) return s == ivec4(255, tag.x, tag.y, 1);
     // Spawner: Kaefige mit Glut (200, die Kennung in der Farbe zaehlt den Platz im Menue dazu) und die Mine (216, dazu der Streifen)
     if (tag.y >= 200 && tag.y <= 219) return s == ivec4(255, tag.x, tag.y >= 216 ? 216 : 200, 1);
+    // Kulissen im Juwelenshop: 220 und der Streifen, Nummer = Motiv * 32 + Ausschnitt
+    if (tag.y >= 220 && tag.y <= 224) return s == ivec4(255, tag.x >> 5, 220, 1);
     if (tag.y == 249) return s == ivec4(255, tag.x, 253, 1);
     return s == ivec4(255, 0, 254, 1);
 }
@@ -77,6 +79,13 @@ void main() {
             int which = int(round(Color.g * 255.0));
             if (mark >= 216) sp = vec2(1056.0, which == 0 ? 640.0 : which == 1 ? 480.0 : 352.0);
             else sp = vec2(which == 104 ? 272.0 : which == 105 ? 96.0 : 240.0);
+        }
+        // Kulissen im Juwelenshop: GROESSE in tools/build_ui2_kulisse.py
+        bool stage = mark >= 220 && mark <= 224;
+        if (stage) {
+            int which = int(round(Color.g * 255.0)) >> 5;
+            sp = which == 0 ? vec2(1008.0, 784.0) : which == 1 ? vec2(1264.0, 1440.0) : which == 2 ? vec2(1264.0, 832.0)
+                    : which == 3 ? vec2(1264.0, 976.0) : vec2(1008.0, 256.0);
         }
         sp /= vec2(ts);
         vec2 corner = vec2(-1.0);
@@ -132,6 +141,39 @@ void main() {
                     fxParam = vec4(whole, fract(GameTime * 75.0) * 16.0, b.b);
                 }
                 fxUv = vec4(vec2(p0 + ivec2(0, 1)), 0.0, 0.0);
+            }
+            if (stage) {
+                // Steuer-Pixel je Ausschnitt ab (3 + 12 n, 0): Breite und Abdunklung, Hoehe und Versatz, Vordergrund x und y, Anfang im
+                // Motiv x und y, Schrittweite, danach fuenf Streifen (oben, Hoehe)
+                ivec2 at = p0 + ivec2(3 + 12 * (c.g & 31), 0);
+                vec4 d[7];
+                for (int i = 0; i < 7; i++) d[i] = round(texelFetch(Sampler0, at + ivec2(i, 0), 0) * 255.0);
+                vec4 e = round(texelFetch(Sampler0, at + ivec2(7 + mark - 220, 0), 0) * 255.0);
+                const vec3 LONG = vec3(65536.0, 256.0, 1.0);
+                vec2 whole = vec2(d[0].r * 256.0 + d[0].g, d[1].r * 256.0 + d[1].g);
+                pos.xy = vec2(glyphTopLeft.x, glyphTopLeft.y + 1.0 + dy - e.g) + corner * vec2(whole.x / 3.0, e.g);
+                fxLocal = vec2(corner.x * whole.x, (e.r + corner.y * e.g) * 3.0 - d[1].b);
+                float t = fract(GameTime * 75.0) * 16.0;
+                fxParam = vec4(whole, t, float(kind.g));
+                fxColor = vec4(dot(d[4].rgb, LONG) / 4096.0, dot(d[5].rgb, LONG) / 4096.0, dot(d[6].rgb, LONG) / 4194304.0, d[0].b / 255.0);
+                fxColor2 = vec4(0.0);
+                fxUv = vec4(vec2(p0 + ivec2(0, 1)), d[2].r * 256.0 + d[2].g, d[3].r * 256.0 + d[3].g);
+                float ride = fract((t - 1.6) / 16.0) * 16.0 / 9.3;
+                if (kind.g == 2 && ride < 1.0) {
+                    // Lore: die Schiene liegt als 257 Stellen im Sprite (x, y, Breite)
+                    vec3 way[3];
+                    for (int i = 0; i < 3; i++) {
+                        float f = clamp(ride + (i == 1 ? 0.014 : i == 2 ? -0.014 : 0.0), 0.0, 1.0) * 256.0, n = min(floor(f), 255.0);
+                        vec3 ends[2];
+                        for (int j = 0; j < 2; j++) {
+                            ivec2 q = p0 + ivec2(2 * (int(n) + j), 416);
+                            vec3 a = round(texelFetch(Sampler0, q, 0).rgb * 255.0), b = round(texelFetch(Sampler0, q + ivec2(1, 0), 0).rgb * 255.0);
+                            ends[j] = vec3((a.r * 256.0 + a.g) / 64.0, (a.b * 256.0 + b.r) / 128.0, (b.g * 256.0 + b.b) / 1024.0);
+                        }
+                        way[i] = mix(ends[0], ends[1], f - n);
+                    }
+                    fxColor2 = vec4(way[0], atan(way[1].y - way[2].y, way[1].x - way[2].x));
+                }
             }
             if (shop) {
                 // Groesse und Lage in Bruchteilen eines GUI-Pixels: (3,0) Breite und Hoehe der Zeile, (4,0) Hoehe, (5,0) Versatz,

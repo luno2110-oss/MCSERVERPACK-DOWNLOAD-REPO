@@ -8,7 +8,8 @@
 // 6 ziehende Wolken (Himmel mit Maske, darunter Wolkenband, darunter eine Zeile Abdunklung),
 // 7 mehrere Wolkenbaender hinter einer Maske, die in einem Umlauf je einmal durchlaufen (Bug-Menue),
 // 8 Kaefig mit Glut und Funken, 9 Kristallmine (Spawner): laufend berechnet nach ui/glut.js und ui/mine.js aus dem Archiv
-//   "Kuby-Spawner", siehe tools/build_ui2_spawner.py.
+//   "Kuby-Spawner", siehe tools/build_ui2_spawner.py,
+// 10 bewegte Kulissen im Juwelenshop, ebenso berechnet nach ui/scenery.js (tools/build_ui2_kulisse.py).
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -366,6 +367,438 @@ vec4 mine() {
     return vec4(clamp(c, 0.0, 1.0), base.a);
 }
 
+// ---- Kulissen im Juwelenshop (Art 10): Zeile fuer Zeile nach ui/scenery.js aus dem Archiv "Kuby-Juwelenshop-Animiert".
+// Gerechnet wird in Bildpunkten des Motivs. Texturen werden wie im Entwurf aus vier Bildpunkten gemittelt.
+// Lage der Teile im Sprite: TEILE in tools/build_ui2_kulisse.py.
+
+const float PI = 3.14159265;
+
+vec3 stC;       // Farbe
+vec2 stS;       // Stelle im Motiv
+ivec2 stAt;     // Anfang des Grundbilds im Atlas
+ivec2 stSize;
+float stT, stU; // Sekunden, Winkel
+
+float jround(float v) {
+    return floor(v + 0.5);
+}
+
+float smoother(float x) {
+    x = clamp(x, 0.0, 1.0);
+    return x * x * (3.0 - 2.0 * x);
+}
+
+float hash(int n) {
+    uint v = uint(n + 16801) * 0x793f5e1bu;
+    v = (v ^ (v >> 15)) * 0x92d68ca3u;
+    return float(v ^ (v >> 13)) / 4294967296.0;
+}
+
+float gust(float t, float x) {
+    float u = t * TAU / 16.0, p = 0.0019 * x;
+    return 0.57 * sin(3.0 * u - p) + 0.31 * sin(5.0 * u + 0.44 - p) + 0.19 * sin(8.0 * u - 1.42 - p);
+}
+
+// Gewicht und Bildpunkt der vier Nachbarn
+float tap(int k, out ivec2 q) {
+    vec2 s = stS - 0.5, i = floor(s), f = s - i;
+    ivec2 o = ivec2(k & 1, k >> 1);
+    q = ivec2(i) + o;
+    return (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
+}
+
+vec4 stTexel(ivec2 q) {
+    return texelFetch(Sampler0, stAt + q, 0);
+}
+
+bool near(float x, float y, float rx, float ry) {
+    return abs(stS.x - x) < rx && abs(stS.y - y) < ry;
+}
+
+void light(float x, float y, float r, vec3 col, float strength) {
+    float d = length(stS - vec2(x, y)) / r;
+    if (d >= 1.0 || strength < 0.001) return;
+    float a = d < 0.4 ? mix(1.0, 0.5333, d / 0.4) : 0.5333 * (1.0 - (d - 0.4) / 0.6);
+    stC = min(stC + col / 255.0 * a * min(strength, 1.0), vec3(1.0));
+}
+
+// Rechteck auf ganzen Bildpunkten, wie im Entwurf gerundet
+float cover(float x, float y, float w, float h) {
+    x = jround(x);
+    y = jround(y);
+    vec2 a = clamp(stS - vec2(x, y) + 0.5, 0.0, 1.0), b = clamp(vec2(x + jround(w), y + jround(h)) - stS + 0.5, 0.0, 1.0);
+    return min(a.x, b.x) * min(a.y, b.y);
+}
+
+void bar(float x, float y, float w, float h, vec3 col, float a) {
+    stC = mix(stC, col / 255.0, cover(x, y, w, h) * clamp(a, 0.0, 1.0));
+}
+
+void pin(float x, float y, float r, float a, vec3 col) {
+    if (a < 0.018 || !near(x, y, 2.1 * r + 2.0, 2.1 * r + 2.0)) return;
+    light(x, y, 2.1 * r, col, a * 0.19);
+    float w = max(1.0, jround(a * r * 0.74)), h = max(1.0, jround(a * r));
+    bar(x - w, y, 2.0 * w + 1.0, 1.0, col, a * 0.93);
+    bar(x, y - h, 1.0, 2.0 * h + 1.0, col, a * 0.93);
+    bar(x - 1.0, y - 1.0, 3.0, 3.0, col, a * 0.68);
+    bar(x, y, 1.0, 1.0, vec3(255.0), a);
+}
+
+// r: Lage und Groesse im Motiv, tex: Lage im Sprite
+void cloth(ivec4 r, ivec2 tex, float amp, float phase) {
+    if (stS.x < float(r.x) - 17.0 || stS.x > float(r.x + r.z) + 17.0 || stS.y < float(r.y) - 1.0 || stS.y > float(r.y + r.w) + 1.0) return;
+    float x = float(r.x), w = float(r.z), h = float(r.w), b = gust(stT, x), f = 0.5 + 0.24 * sin(phase + stU * 3.0 - x * 0.002 - 0.8);
+    vec3 mid = vec3(255.0, 247.0, 213.0);
+    float shine = amp >= 7.0 ? 0.0745 : 0.0431;
+    vec4 sum = vec4(0.0);
+    for (int k = 0; k < 4; k++) {
+        ivec2 q;
+        float m = tap(k, q);
+        int j = q.y - r.y;
+        if (j < 0 || j >= r.w || m <= 0.0) continue;
+        float s = float(j) / h;
+        float d = jround(amp * s * (0.42 + 0.9 * gust(stT - s * 0.74, x) + 0.36 * sin(6.0 * stU - 5.0 * s + phase) + 0.17 * b));
+        int i = q.x - r.x - int(d);
+        if (i < 0 || i >= r.z) continue;
+        vec4 v = stTexel(tex + ivec2(i, j));
+        float p = ((float(i) + 0.5) * w + (float(j) + 0.5) * h * 0.34) / (w * w + h * h * 0.1156);
+        vec4 g0 = vec4(44.0, 6.0, 17.0, 33.0), g1 = vec4(14.0, 0.0, 20.0, 43.0), g2 = vec4(mid, shine * 255.0), g3 = vec4(20.0, 1.0, 22.0, 46.0),
+                g4 = vec4(5.0, 6.0, 27.0, 0.0);
+        vec4 g = p < f - 0.24 ? mix(g0, g1, clamp(p / (f - 0.24), 0.0, 1.0)) : p < f ? mix(g1, g2, (p - f + 0.24) / 0.24)
+                : p < f + 0.22 ? mix(g2, g3, (p - f) / 0.22) : mix(g3, g4, clamp((p - f - 0.22) / (0.78 - f), 0.0, 1.0));
+        g /= 255.0;
+        sum += vec4(mix(v.rgb, g.rgb, g.a) * v.a, v.a) * m;
+    }
+    stC = sum.rgb + stC * (1.0 - sum.a);
+}
+
+// Faltenlicht: nur auf den roten Stoffpixeln
+void velvet(float x, float w, float h, float sign_) {
+    if (stS.x < x - 3.0 || stS.x > x + w + 3.0 || stS.y > h + 1.0) return;
+    vec3 sum = vec3(0.0);
+    for (int k = 0; k < 4; k++) {
+        ivec2 q;
+        float m = tap(k, q), j = floor(float(q.y) / 3.0) * 3.0;
+        if (q.y < 0 || float(q.y) >= h || m <= 0.0) continue;
+        float f = gust(stT - j * 0.009, x);
+        int i = q.x - int(jround(f * j / h * sign_ * 2.0));
+        if (float(i) < x || float(i) >= x + w) continue;
+        vec3 v = stTexel(ivec2(i, q.y)).rgb * 255.0;
+        if (v.r > 32.0 && v.r > v.g * 3.4 && v.r > v.b * 1.6)
+            sum += v / 255.0 * min(245.0, v.r + 43.0) / 255.0 * m * (0.084 + 0.075 * sin(stU * 4.0 - 0.035 * j + sign_));
+    }
+    stC = min(stC + sum, vec3(1.0));
+}
+
+// kind: 0 Burg, 1 Schatzkammer, 2 Rubinhalle
+void brazier(float cx, float by, float size, float seed, int kind) {
+    if (!near(cx, by - size * 0.6, size * 1.9, size * 2.4)) return;
+    float hw = kind == 1 ? 22.0 : kind == 2 ? 13.0 : 29.0, hh = kind == 1 ? 44.0 : kind == 2 ? 26.0 : 72.0, cell = kind == 0 ? 4.0 : 2.0;
+    float u = stU, ph = seed * 2.41, air = gust(stT, cx);
+    float lift = sin(21.0 * u + ph) * 0.075 + 0.074 * sin(39.0 * u + ph) + 0.041 * sin(61.0 * u - ph) + 0.036 * sin(9.0 * u + ph);
+    float wide = size * (1.0 + lift), power = 0.72 + lift + 0.09 * cos(33.0 * u + ph);
+    float tilt = size * (0.1 + 0.19 * air + 0.06 * sin(17.0 * u + ph));
+    light(cx + tilt * 0.5, by - size * 0.37, size * 1.58, vec3(255.0, 118.0, 15.0), power * 0.29);
+    light(cx, by - size * 0.22, size * 0.8, vec3(255.0, 155.0, 10.0), power * 0.52);
+    if (near(cx, by - hh * 0.5, hw + 1.0, hh * 0.5 + 17.0)) {
+        vec4 sum = vec4(0.0);
+        for (int k = 0; k < 4; k++) {
+            ivec2 q;
+            float m = tap(k, q);
+            vec2 p = vec2(q) + 0.5 - vec2(cx, by);
+            float rim = kind == 1 ? jround(max(0.0, (seed > 0.5 ? -p.x : p.x) - 1.0) * 0.185) : 0.0;
+            if (m <= 0.0 || abs(p.x) > hw || p.y > rim || p.y < -hh - 16.0) continue;
+            float j = -floor(p.y / cell), i = floor(p.x / cell);
+            if (j < 0.0 || j * cell >= wide * 1.22) continue;
+            float v = j * cell / wide, l = v * v;
+            float shear = tilt * l + size * v * (0.071 * sin(32.0 * u - 5.0 * v + ph) + 0.043 * sin(50.0 * u - 9.0 * v - ph));
+            float d = ((i + 0.5) * cell - shear) / size;
+            float flame = 1.02 - v - abs(d) * 2.28 + (0.044 + 0.06 * v) * sin(i * 1.95 + ph + 28.0 * u - 7.0 * v);
+            float left = 0.55 - v - abs(d + 0.24 + 0.06 * sin(20.0 * u - 6.0 * v + ph)) * 3.25 + 0.095 * sin(26.0 * u + ph - 2.0 * v);
+            float right = 0.65 - v - abs(d - 0.18 - 0.072 * sin(27.0 * u + 5.0 * v - ph)) * 3.75 + 0.115 * sin(32.0 * u - ph - 4.0 * v);
+            float hot = max(flame, max(left, right)) + 0.034 * sin(i + u * 51.0 - j + ph);
+            hot += 0.085 * sin(i * 1.41 + 4.3 * sin(24.0 * u + ph) + v * 3.1) * max(0.0, 1.14 - v);
+            if (hot < 0.015) continue;
+            float level = clamp(floor(hot * 6.8 + (0.23 - v * 0.2)), 0.0, 5.0);
+            vec3 col = level < 0.5 ? vec3(233.0, 81.0, 12.0) : level < 1.5 ? vec3(255.0, 133.0, 17.0) : level < 2.5 ? vec3(255.0, 180.0, 20.0)
+                    : level < 3.5 ? vec3(255.0, 220.0, 49.0) : level < 4.5 ? vec3(255.0, 245.0, 139.0) : vec3(255.0, 253.0, 232.0);
+            float a = (level < 0.5 ? 0.86 : 1.0) * m;
+            sum += vec4(col / 255.0 * a, a);
+        }
+        stC = sum.rgb + stC * (1.0 - sum.a);
+    }
+    if (kind != 2) for (int i = 0; i < 3; i++) {
+        float n = float(i), z = fract((i == 0 ? 10.0 : 7.0) * stT / 16.0 + n * 0.37 + seed * 0.13);
+        float ix = cx + size * (0.17 * sin(n * 7.0 + seed + z * 2.9) + 0.14 * (n - 1.0)) + tilt * z * 2.0, iy = by - size * (0.54 + z * 0.87);
+        if (kind == 1 && iy <= by - 57.0) continue;
+        bar(ix, iy, cell * 0.83, cell * (i == 0 ? 1.38 : 0.79), i == 0 ? vec3(255.0, 247.0, 154.0) : vec3(255.0, 205.0, 66.0),
+                pow(max(sin(z * PI), 0.0), 1.35) * 0.96);
+    }
+    light(cx, by - 2.0, size * 0.42, vec3(255.0, 183.0, 42.0), power * 0.4);
+}
+
+void cloud(ivec4 r, ivec2 tex, float dx, float phase) {
+    if (stS.x < float(r.x) - dx - 1.0 || stS.x > float(r.x + r.z) + dx + 1.0 || stS.y < float(r.y) - 3.0 || stS.y > float(r.y + r.w) + 3.0) return;
+    ivec2 to = r.xy + ivec2(int(jround(dx * sin(stU + phase))), int(jround(1.7 * sin(2.0 * (stU + phase) + phase))));
+    vec4 sum = vec4(0.0);
+    for (int k = 0; k < 4; k++) {
+        ivec2 q;
+        float m = tap(k, q);
+        ivec2 l = q - to;
+        if (l.x < 0 || l.y < 0 || l.x >= r.z || l.y >= r.w || q.y < 0 || m <= 0.0) continue;
+        vec4 v = stTexel(tex + l);
+        // Deckkraft des Grundbilds: wo die Wolke hinter Tuermen verschwindet
+        v.a *= clamp((stTexel(q).a * 255.0 - 128.0) / 127.0, 0.0, 1.0);
+        sum += vec4(v.rgb * v.a, v.a) * m;
+    }
+    stC = sum.rgb + stC * (1.0 - sum.a);
+}
+
+const vec2 STARS[18] = vec2[18](vec2(353.0, 25.0), vec2(393.0, 98.0), vec2(490.0, 16.0), vec2(520.0, 115.0), vec2(530.0, 35.0), vec2(562.0, 58.0),
+    vec2(588.0, 27.0), vec2(646.0, 19.0), vec2(667.0, 94.0), vec2(707.0, 16.0), vec2(751.0, 68.0), vec2(805.0, 32.0), vec2(844.0, 14.0),
+    vec2(691.0, 150.0), vec2(593.0, 140.0), vec2(632.0, 70.0), vec2(478.0, 87.0), vec2(504.0, 150.0));
+const vec4 WINDOWS[9] = vec4[9](vec4(190.0, 79.0, 31.0, 76.0), vec4(207.0, 243.0, 38.0, 78.0), vec4(310.0, 161.0, 10.0, 37.0),
+    vec4(379.0, 276.0, 12.0, 25.0), vec4(1094.0, 79.0, 29.0, 79.0), vec4(1093.0, 244.0, 30.0, 74.0), vec4(977.0, 229.0, 9.0, 28.0),
+    vec4(921.0, 130.0, 6.0, 12.0), vec4(421.0, 141.0, 6.0, 14.0));
+
+void castle() {
+    if (stS.y < 162.0 && stS.x > 340.0 && stS.x < 870.0) for (int i = 0; i < 18; i++) {
+        vec2 p = STARS[i];
+        if (!near(p.x, p.y, 12.0, 12.0)) continue;
+        float n = float(i), a = sin(stU * float(2 + i % 4) + n * 2.7);
+        if (a > 0.0) pin(p.x, p.y, float(2 + i % 3), 0.64 * a * a * a, vec3(184.0, 228.0, 255.0));
+        else bar(p.x - 3.0, p.y - 3.0, 7.0, 7.0, vec3(6.0, 24.0, 67.0), -a * 0.46);
+    }
+    cloud(ivec4(332, 26, 163, 63), ivec2(145, 415), 26.0, 0.42);
+    cloud(ivec4(719, 54, 196, 80), ivec2(310, 415), 18.0, -0.74);
+    cloud(ivec4(455, 130, 123, 42), ivec2(510, 415), 15.0, -0.32);
+    float streak = fract((stT - 4.3) / 16.0) * 16.0 / 0.99;
+    if (streak < 1.0 && near(862.0 - 188.0 * streak, 10.0 + 75.0 * streak, 42.0, 24.0)) for (int j = 0; j < 20; j++) {
+        float n = float(j), f = streak - n * 0.009;
+        if (f < 0.0) break;
+        bar(862.0 - 188.0 * f, 10.0 + 75.0 * f, 3.0, j < 3 ? 2.0 : 1.0, vec3(196.0, 246.0, 255.0), sin(streak * PI) * pow(1.0 - n / 20.0, 1.8));
+    }
+    for (int i = 0; i < 9; i++) {
+        vec4 w = WINDOWS[i];
+        if (!near(w.x, w.y, w.w, w.w)) continue;
+        float n = float(i), a = 0.5 + 0.3 * sin(stU * float(3 + i % 3) + n) + 0.15 * sin(stU * 10.0 - 2.0 * n);
+        light(w.x, w.y, w.w * 0.91, vec3(255.0, 145.0, 42.0), a * 0.25);
+        stC = min(stC + vec3(255.0, 142.0, 39.0) / 255.0 * cover(w.x - w.z * 0.5, w.y - w.w * 0.5, w.z, w.w) * a * 0.092, vec3(1.0));
+    }
+    cloth(ivec4(27, 98, 75, 188), ivec2(0, 415), 7.3, 0.24);
+    cloth(ivec4(1177, 109, 61, 177), ivec2(80, 415), 7.8, 1.27);
+    brazier(155.0, 300.0, 57.0, 4.0, 0);
+    brazier(1134.0, 300.0, 55.0, 7.0, 0);
+    for (int i = 0; i < 63; i++) {
+        float x = 20.0 + 1190.0 * hash(i + 22);
+        if (stS.x < x - 21.0 || stS.x > x + 78.0) continue;
+        float n = float(i), depth = hash(i + 322), v = fract(hash(i * 5 + 4) + (1.0 + floor(3.0 * depth)) * stT / 16.0), y = v * 428.0 - 10.0;
+        if (abs(stS.y - y) > 5.0) continue;
+        float cell = depth > 0.83 ? 3.0 : depth > 0.41 ? 2.0 : 1.0;
+        bar(x + 54.0 * v + 9.0 * sin(7.0 * v + n) + 9.0 * gust(stT, n * 21.0), y, cell, cell, vec3(225.0, 250.0, 255.0),
+                pow(max(sin(PI * v), 0.0), 0.8) * (0.28 + depth * 0.59));
+    }
+}
+
+void treasury() {
+    velvet(0.0, 43.0, 143.0, 1.0);
+    velvet(968.0, 40.0, 148.0, -1.0);
+    cloth(ivec4(41, 0, 71, 108), ivec2(0, 337), 5.0, 0.2);
+    cloth(ivec4(897, 0, 72, 109), ivec2(72, 337), 5.0, 0.74);
+    cloth(ivec4(209, 0, 33, 118), ivec2(146, 337), 4.5, 2.09);
+    cloth(ivec4(373, 37, 28, 87), ivec2(180, 337), 4.5, 3.73);
+    cloth(ivec4(606, 37, 28, 87), ivec2(210, 337), 4.5, 6.06);
+    cloth(ivec4(768, 0, 33, 118), ivec2(240, 337), 4.5, 7.68);
+    brazier(145.0, 77.0, 32.0, 0.0, 1);
+    brazier(862.0, 77.0, 33.0, 1.0, 1);
+    for (int i = 0; i < 2; i++) {
+        float n = float(i), a = 0.52 + 0.22 * sin(stU * 21.0 + 2.41 * n) + 0.14 * sin(stU * 39.0 + 2.41 * n) + 0.1 * sin(6.0 * stU + n);
+        light(i == 1 ? 919.0 : 88.0, i == 1 ? 179.0 : 157.0, 92.0, vec3(255.0, 155.0, 34.0), a * 0.16);
+        light(i == 1 ? 951.0 : 59.0, i == 1 ? 245.0 : 231.0, 42.0, vec3(113.0, 237.0, 255.0), a * 0.094);
+    }
+}
+
+void pendulum(ivec4 r, ivec2 tex, vec2 pivot, vec2 centre, float phase, float dir) {
+    if (!near(centre.x, centre.y, 88.0, 106.0)) return;
+    float b = dir * (0.041 * sin(5.0 * stU + phase) + 0.014 * sin(7.0 * stU - phase) + 0.022 * gust(stT, centre.x));
+    float lx = centre.x - sin(b) * (centre.y - pivot.y), s = sin(b), c = cos(b);
+    float p = 0.55 + 0.19 * sin(17.0 * stU + phase) + 0.14 * sin(23.0 * stU - phase) + 0.1 * sin(6.0 * stU + 3.0 * phase);
+    light(lx, centre.y, 77.0, vec3(255.0, 145.0, 42.0), p * 0.18);
+    vec4 sum = vec4(0.0);
+    for (int k = 0; k < 4; k++) {
+        ivec2 q;
+        float m = tap(k, q);
+        vec2 d = vec2(q) + 0.5 - pivot;
+        ivec2 l = ivec2(floor(vec2(c * d.x + s * d.y, c * d.y - s * d.x) + pivot)) - r.xy;
+        if (l.x < 0 || l.y < 0 || l.x >= r.z || l.y >= r.w) continue;
+        vec4 v = stTexel(tex + l);
+        sum += vec4(v.rgb * v.a, v.a) * m;
+    }
+    stC = sum.rgb + stC * (1.0 - sum.a);
+    light(lx, centre.y, 31.0, vec3(255.0, 182.0, 52.0), p * 0.52);
+}
+
+// Deckung eines Vierecks (gegen den Uhrzeiger oder mit ihm), Kanten auf einen Bildpunkt weich
+float patch4(vec2 a, vec2 b, vec2 c, vec2 d) {
+    vec2 v[4] = vec2[4](a, b, c, d);
+    float turn = sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)), m = 1.0;
+    for (int i = 0; i < 4; i++) {
+        vec2 p = v[i], e = v[(i + 1) % 4] - p;
+        if (dot(e, e) < 0.0001) continue;
+        vec2 g = stS - p;
+        m = min(m, clamp((e.x * g.y - e.y * g.x) * turn / length(e) + 0.5, 0.0, 1.0));
+    }
+    return m;
+}
+
+void crystal(vec4 g, float ang, float dir, float u) {
+    light(g.x, g.y + 33.0, g.z * 1.3, vec3(0.0, 250.0, 144.0), 0.104 + 0.082 * sin(u));
+    if (!near(g.x, g.y + g.w * 0.5, g.z * 0.5 + g.w * 0.3 + 14.0, g.w * 0.6 + 14.0)) return;
+    float s = sin(ang), c = cos(ang);
+    mat2 turn = mat2(c * g.z, s * g.z, -s * g.w, c * g.w);
+    vec2 d = stS - g.xy, l = vec2((c * d.x + s * d.y) / g.z, (c * d.y - s * d.x) / g.w);
+    vec2 left = g.xy + turn * vec2(-0.46, 0.14), right = g.xy + turn * vec2(0.46, 0.14), mid = g.xy + turn * vec2(-0.07, 0.252);
+    vec3 sum = vec3(60.0, 255.0, 190.0) / 255.0 * (0.07 + 0.07 * cos(u)) * patch4(g.xy, left, mid, mid);
+    sum += vec3(100.0, 255.0, 215.0) / 255.0 * (0.09 + 0.08 * sin(u)) * patch4(g.xy, right, mid, mid);
+    for (int i = 0; i < 2; i++) {
+        float n = i == 0 ? -1.0 : 1.0, m = patch4(i == 0 ? left : right, mid, g.xy + turn * vec2(-0.055, 0.99), g.xy + turn * vec2(n * 0.45, 0.96));
+        if (m <= 0.0) continue;
+        // Verlauf von (0, v) nach (-0.08 n, v + 0.25)
+        float v = fract(dir + 0.025 * n) * 2.2 - 0.58, p = (-0.08 * n * l.x + 0.25 * (l.y - v)) / (0.0064 + 0.0625);
+        if (p <= 0.0 || p >= 1.0) continue;
+        vec4 k = p < 0.33 ? mix(vec4(104.0, 255.0, 222.0, 0.0), vec4(118.0, 255.0, 226.0, 76.0), p / 0.33)
+                : p < 0.44 ? mix(vec4(118.0, 255.0, 226.0, 76.0), vec4(236.0, 255.0, 255.0, 139.0), (p - 0.33) / 0.11)
+                : p < 0.5 ? mix(vec4(236.0, 255.0, 255.0, 139.0), vec4(180.0, 255.0, 237.0, 46.0), (p - 0.44) / 0.06)
+                : p < 0.8 ? mix(vec4(180.0, 255.0, 237.0, 46.0), vec4(91.0, 255.0, 207.0, 10.0), (p - 0.5) / 0.3)
+                : mix(vec4(91.0, 255.0, 207.0, 10.0), vec4(67.0, 255.0, 217.0, 0.0), (p - 0.8) / 0.2);
+        k /= 255.0;
+        sum += k.rgb * k.a * m;
+    }
+    stC = min(stC + sum, vec3(1.0));
+    float k = clamp(1.0 - abs(fract(dir) - 0.346) * 22.0, 0.0, 1.0);
+    if (k > 0.0) pin(jround(g.x - g.z * 0.07 - g.w * 0.25 * s), jround(g.y + g.w * 0.24), 7.0, k, vec3(188.0, 255.0, 246.0));
+}
+
+// Kristalle: Spitze, Breite, Hoehe; Neigung, Beginn
+const vec4 GEMS[8] = vec4[8](vec4(56.0, 98.0, 87.0, 177.0), vec4(159.0, 181.0, 48.0, 94.0), vec4(1100.0, 201.0, 60.0, 115.0),
+    vec4(1196.0, 124.0, 80.0, 169.0), vec4(1183.0, 247.0, 49.0, 84.0), vec4(1033.0, 290.0, 42.0, 79.0), vec4(250.0, 293.0, 38.0, 64.0),
+    vec4(49.0, 323.0, 78.0, 144.0));
+const vec2 GEMS_T[8] = vec2[8](vec2(-0.022, 0.18), vec2(0.32, 0.05), vec2(-0.153, 0.80), vec2(0.03, 0.93), vec2(0.16, 0.84), vec2(-0.41, 0.69),
+    vec2(-0.03, 0.97), vec2(-0.07, 0.99));
+const vec3 FAR[4] = vec3[4](vec3(600.0, 193.0, 15.0), vec3(689.0, 291.0, 13.0), vec3(784.0, 209.0, 10.0), vec3(887.0, 166.0, 13.0));
+const vec4 DRIPS[3] = vec4[3](vec4(522.0, 137.0, 311.0, 2.1), vec4(889.0, 73.0, 137.0, 9.7), vec4(425.0, 73.0, 172.0, 13.3));
+
+void crystalMine() {
+    pendulum(ivec4(253, 24, 64, 134), ivec2(0, 416), vec2(285.0, 24.0), vec2(284.0, 129.0), 0.45, 1.0);
+    pendulum(ivec4(1007, 54, 54, 108), ivec2(66, 416), vec2(1034.0, 54.0), vec2(1034.0, 138.0), 1.39, -1.0);
+    for (int i = 0; i < 8; i++) {
+        vec4 g = GEMS[i];
+        if (near(g.x, g.y + g.w * 0.5, g.z * 1.3 + 4.0, g.w * 0.5 + g.z * 1.3)) crystal(g, GEMS_T[i].x, 2.0 * stT / 16.0 + GEMS_T[i].y, stU * 3.0 - float(i) * 0.84);
+    }
+    for (int i = 0; i < 4; i++) {
+        float n = float(i);
+        light(FAR[i].x, FAR[i].y, FAR[i].z * 1.6, vec3(255.0, 155.0, 55.0), 0.27 + 0.12 * sin(14.0 * stU + n) + 0.09 * sin(25.0 * stU + 3.0 * n));
+    }
+    // Lore: Lage, Breite und Richtung kommen aus dem Vertex-Shader (Schiene im Sprite)
+    vec4 ride = fxColor2;
+    float z = fract((stT - 1.6) / 16.0) * 16.0 / 9.3;
+    if (z < 1.0 && near(ride.x, ride.y - ride.z * 0.5, ride.z * 1.7, ride.z * 1.9)) {
+        float side = cos(ride.w), face = abs(sin(ride.w)), fade = smoother(z / 0.085) * smoother((1.0 - z) / 0.105);
+        float w = ride.z, y = ride.y + 3.1, width = w * (1.0 - 0.23 * face);
+        light(ride.x, y - w * 0.62, w * 1.6, vec3(32.0, 255.0, 149.0), 0.18 * fade);
+        vec4 sum = vec4(0.0);
+        for (int k = 0; k < 36; k++) {
+            vec2 o = (vec2(float(k % 6), float(k / 6)) + 0.5) / 6.0 - 0.5;
+            ivec2 l = ivec2(floor(((stS + o - vec2(ride.x, y)) / vec2(width, w) * 24.0 + vec2(14.0, 22.0)) * 4.0));
+            if (l.x < 0 || l.y < 0 || l.x >= 112 || l.y >= 96) continue;
+            vec4 v = stTexel(ivec2(side > 0.0 ? 122 : 236, 416) + l);
+            sum += vec4(v.rgb * v.a, v.a) / 36.0;
+        }
+        sum *= fade;
+        stC = sum.rgb + stC * (1.0 - sum.a);
+        light(ride.x + width * 0.12 * side, y - 0.68 * w, w * 0.49, vec3(72.0, 255.0, 153.0), 0.24 * fade);
+    }
+    for (int i = 0; i < 32; i++) {
+        float left = 105.0 + 1040.0 * hash(i + 44);
+        if (stS.x < left - 11.0 || stS.x > left + 23.0) continue;
+        float n = float(i), f = fract(hash(i + 5) + stT / 16.0 * float(i % 2 + 1)), x = left + 8.0 * sin(5.0 * f + n) + 11.0 * f;
+        if (abs(x - 630.0) < 120.0) continue;
+        float s = sin(PI * f), w = i % 3 == 0 ? 1.0 : 2.0;
+        bar(x, 351.0 - 280.0 * f, w, w, x < 320.0 || x > 980.0 ? vec3(255.0, 220.0, 135.0) : vec3(121.0, 255.0, 214.0),
+                0.55 * s * s * (0.68 + 0.29 * sin(5.0 * stU + n)));
+    }
+    for (int i = 0; i < 3; i++) {
+        vec4 d = DRIPS[i];
+        float v = fract((stT - d.w) / 16.0) * 16.0;
+        if (v >= 2.0 || abs(stS.x - d.x) > 8.0) continue;
+        float f = clamp((v - 1.15) / 0.78, 0.0, 1.0), y = d.y + f * f * (d.z - d.y), a = smoother(v / 0.68) * (1.0 - smoother((f - 0.78) / 0.22));
+        bar(d.x - 1.0, y, 2.0, 2.0 + jround(f * 6.0), vec3(178.0, 255.0, 239.0), a * 0.82);
+        light(d.x, y, 6.0, vec3(47.0, 255.0, 205.0), a * 0.18);
+    }
+}
+
+void ruby() {
+    cloth(ivec4(343, 31, 66, 171), ivec2(0, 415), 5.0, 0.0);
+    cloth(ivec4(843, 31, 66, 171), ivec2(68, 415), 5.0, 1.0);
+    brazier(313.0, 154.0, 18.0, 7.0, 2);
+    brazier(448.0, 184.0, 18.0, 8.0, 2);
+    brazier(805.0, 184.0, 18.0, 9.0, 2);
+    brazier(941.0, 154.0, 18.0, 10.0, 2);
+    for (int i = 0; i < 2; i++) {
+        float n = float(i), f = 0.5 + 0.24 * sin(stU * 7.0 + n) + 0.14 * sin(stU * 18.0 - 1.6 * n) + 0.105 * sin(stU * 23.0 + 0.3 + n);
+        light(i == 1 ? 848.0 : 400.0, 283.0, 88.0, vec3(255.0, 145.0, 42.0), 0.035 + 0.14 * f);
+        light(i == 1 ? 740.0 : 514.0, 222.0, 158.0, vec3(255.0, 114.0, 32.0), 0.045 + 0.115 * f);
+        light(i == 1 ? 724.0 : 530.0, 344.0, 108.0, vec3(255.0, 172.0, 41.0), 0.027 + 0.068 * f);
+    }
+    for (int i = 0; i < 12; i++) {
+        float n = float(i), left = (i % 2 == 1 ? 705.0 : 514.0) + 32.0 * hash(i);
+        if (stS.x < left - 10.0 || stS.x > left + 21.0) continue;
+        float f = fract(hash(i + 75) + stT / 16.0 * float(i % 2 + 1)), s = sin(PI * f);
+        bar(left + 6.0 * gust(stT, n * 66.0) + 10.0 * f, 357.0 - f * 262.0, 2.0, 2.0, vec3(255.0, 213.0, 122.0), 0.57 * s * s);
+    }
+}
+
+const vec3 ICE[5] = vec3[5](vec3(27.0, 38.0, 3.0), vec3(160.0, 31.0, 9.0), vec3(848.0, 31.0, 6.0), vec3(947.0, 24.0, 1.0), vec3(979.0, 46.0, 13.0));
+
+void frost() {
+    for (int i = 0; i < 19; i++) {
+        float n = float(i), a = fract(hash(i + 75) + float(2 + i % 4) * stT / 16.0);
+        bar((i % 2 == 1 ? 913.0 : 8.0) + 84.0 * hash(i + 498) + 9.0 * gust(stT, n * 25.0) + 12.0 * a, 4.0 + a * 121.0, i % 3 == 0 ? 1.0 : 2.0, 2.0,
+                vec3(179.0, 237.0, 255.0), 0.83 * sin(a * PI));
+    }
+    for (int i = 0; i < 5; i++) {
+        float u = fract((stT - ICE[i].z) / 16.0) * 16.0, s = sin(u * PI / 1.6);
+        if (u < 1.6) pin(ICE[i].x, ICE[i].y, 5.0, s * s * s, vec3(175.0, 250.0, 255.0));
+    }
+}
+
+vec4 stage() {
+    ivec2 px = ivec2(floor(fxLocal)), size = ivec2(fxParam.xy + 0.5);
+    if (px.x < 0 || px.y < 0 || px.x >= size.x || px.y >= size.y) return vec4(0.0);
+    stAt = ivec2(fxUv.xy);
+    // Vordergrund der Platte: Rahmen, Krone, Schilder
+    vec4 top = stTexel(ivec2(fxUv.zw) + px);
+    if (top.a > 0.999) return vec4(top.rgb, 1.0);
+    int scene = int(fxParam.w + 0.5);
+    stSize = scene == 0 ? ivec2(1008, 336) : scene == 4 ? ivec2(1008, 124) : ivec2(1254, 414);
+    stT = fxParam.z;
+    stU = stT * TAU / 16.0;
+    stS = fxColor.xy + (vec2(px) + 0.5) * fxColor.z;
+    stC = vec3(0.0);
+    for (int k = 0; k < 4; k++) {
+        ivec2 q;
+        float m = tap(k, q);
+        stC += stTexel(clamp(q, ivec2(0), stSize - 1)).rgb * m;
+    }
+    if (scene == 0) treasury();
+    else if (scene == 1) castle();
+    else if (scene == 2) crystalMine();
+    else if (scene == 3) ruby();
+    else frost();
+    vec3 c = mix(stC, vec3(6.0, 16.0, 43.0) / 255.0, fxColor.w);
+    return vec4(mix(c, top.rgb, top.a), 1.0);
+}
+
 vec4 fx() {
     vec2 size = fxParam.xy;
     float t = fxParam.z;
@@ -521,6 +954,7 @@ vec4 fx() {
     }
     if (fxType == 8) return ember();
     if (fxType == 9) return mine();
+    if (fxType == 10) return stage();
     return vec4(0.0);
 }
 

@@ -35,6 +35,10 @@ versionen:
         punkte:
           - "Käfige glimmen, die Kristallmine lebt"
           - "Übersicht: große Taste „Alle verkaufen“"
+      - name: "Juwelenshop"
+        farbe: blau
+        punkte:
+          - "Banner leben: Feuer, Fahnen, Schnee, Lore"
   - id: "2026-12-25b"
     datum: "25.12.2026"
     titel: "Neue Statistik und neues Duo-RTP"

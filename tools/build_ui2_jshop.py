@@ -23,6 +23,9 @@ import sys
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_ui2_kulisse  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "tools", "assets", "ui2", "jshop")
 FONT = os.path.join(ROOT, "tools", "assets", "ui2", "menu", "font")
@@ -86,6 +89,7 @@ class Blatt:
 
     def __init__(self, base=None, w=W, h=H):
         self.im = base.im.copy() if base else Image.new("RGBA", (w * D, h * D), (0, 0, 0, 0))
+        self.kulissen = []   # Lage jeder wand() und alles, was danach davor kommt (build_ui2_kulisse.py)
 
     def mask(self, points, width=0):
         """Maske eines Vielecks (width: nur die Linie), vierfach überabgetastet."""
@@ -117,6 +121,11 @@ class Blatt:
         self._over(layer, x, y)
 
     def _over(self, layer, x, y):
+        for k in self.kulissen:
+            kx, ky, kw, kh = k["box"]
+            box = (max(0, kx - x), max(0, ky - y), min(layer.width, kx + kw - x), min(layer.height, ky + kh - y))
+            if box[0] < box[2] and box[1] < box[3]:
+                k["vorn"].alpha_composite(layer.crop(box), (x + box[0] - kx, y + box[1] - ky))
         cx, cy = max(0, -x), max(0, -y)
         if cx < layer.width and cy < layer.height and x < self.im.width and y < self.im.height:
             layer = layer.crop((cx, cy, min(layer.width, self.im.width - x), min(layer.height, self.im.height - y)))
@@ -173,7 +182,11 @@ class Blatt:
             layer = Image.new("RGBA", (a, b), (0, 0, 0, 0))
             layer.paste(part, (2, 2))
             return layer
-        self.fill(schnitt(x0 / D, y0 / D, bw / D, bh / D), paint)
+        ecken = schnitt(x0 / D, y0 / D, bw / D, bh / D)
+        self.fill(ecken, paint)
+        m, mx, my = self.mask(ecken)
+        self.kulissen.append(dict(name=name, box=(x0, y0, bw, bh), dim=dim, anker=anchor, vorn=Image.new("RGBA", (bw, bh), (0, 0, 0, 0)),
+                                  maske=m.crop((x0 - mx, y0 - my, x0 - mx + bw, y0 - my + bh))))
 
     def kante(self, x, y, w, h, colors, cut=3, glow=None):
         stops = colors if isinstance(colors[0], tuple) else [(i / (len(colors) - 1), c) for i, c in enumerate(colors)]
@@ -502,8 +515,11 @@ def auflagen(plates):
             OVERLAYS[-1]["x"] = x0
     for k in KEYS:
         b = Blatt(plates["keys_smp"])
+        burg = dict(plates["keys_smp"].kulissen[0], vorn=Image.new("RGBA", (107 * D, 124 * D), (0, 0, 0, 0)))
+        b.kulissen = [burg]
         portrait(b, k)
         auflage("bild_" + k, b.stueck(12, 122, 107, 124), [122], [84, 40])
+        auflage("frei_" + k, burg["vorn"], [122], [84, 40])   # ohne Hintergrund, vor der bewegten Burg
     for i in range(5):
         b = Blatt(plates["keys_smp"])
         x = 134 + i * 41.4
@@ -692,9 +708,10 @@ def apply(pack, write_java=True):
         with open(os.path.join(fdir, "j%d.json" % shift), "w", encoding="utf-8") as f:
             json.dump({"providers": out}, f, ensure_ascii=True, separators=(",", ":"))
     fx = effekte(pack)
+    kulissen = build_ui2_kulisse.apply(pack, plates)
     if write_java:
         with open(JAVA, "w", encoding="utf-8", newline="\n") as f:
-            f.write(java(java_plates, advs, java_arts, java_items, fx))
+            f.write(java(java_plates, advs, java_arts, java_items, fx, kulissen))
     print("ok Juwelenshop: %d Seiten, %d Kacheln, %d Auflagen, %d Artikel, %d Bewegungs-Kacheln"
           % (len(plates), len(advs), len(java_arts), len(java_items), sum(len(t) for _, t in fx)))
 
@@ -713,7 +730,7 @@ def szenen():
     regie.js. Der Client spielt sie als Endlosschleife, die nicht beim Öffnen beginnt: was im Entwurf einmal beim Öffnen
     läuft (Paketlinie, Schilder, Pass), kommt hier ruhig alle 9,6 s wieder."""
     out = {}
-    home = [spur("fackel", 142, 192, 76, 84, 2400), spur("fackel", 860, 192, 76, 84, 2400, 917, mirror=True)]
+    home = []   # die Fackeln brennen in der Kulisse (build_ui2_kulisse.py)
     for x, y, d, phase in ((246, 308, 52, 450), (408, 328, 40, 1520), (306, 205, 36, 0), (675, 329, 46, 810), (838, 326, 54, 2050),
                            (440, 277, 59, 3500), (682, 309, 47, 4340), (644, 293, 57, 5150), (411, 326, 52, 6500),
                            (774, 205, 34, 7100), (247, 304, 58, 7600), (432, 333, 37, 8510), (839, 328, 46, 9000)):
@@ -864,7 +881,7 @@ def java_arts(arts):
     return art
 
 
-def java(plates, advs, arts, items, fx):
+def java(plates, advs, arts, items, fx, kulissen):
     def text(v):
         return "".join("\\u%04x" % c for c in v)
     lines = []
@@ -908,6 +925,10 @@ public final class JewelArt {
     /** Kachel einer Bewegung: Atlas-Bild, Lage ab dem Ausgangspunkt der Szene, belegte Fläche. */
     public record Fx(String sprite, int x, int y, int w, int h) {}
 
+    /** Streifen einer bewegten Kulisse: Atlas-Bild, Nummer und Kennung für den Shader, Lage, Textzeile zwischen Platte und Inhalt. */
+    public record Stage(String sprite, int code, int mark, int x, int y, int w, int h, int line) {}
+
+    private static final Map<String, List<Stage>> STAGES = new LinkedHashMap<>();
     private static final Map<String, String> PLATES = new LinkedHashMap<>();
     private static final Map<String, Art> ARTS = new LinkedHashMap<>();
     private static final Map<String, Item> ITEMS = new LinkedHashMap<>();
@@ -928,6 +949,7 @@ public final class JewelArt {
 %s
         items();
         fx();
+        stages();
     }
 
 %s
@@ -937,6 +959,10 @@ public final class JewelArt {
     }
 
     private static void fx() {
+%s
+    }
+
+    private static void stages() {
 %s
     }
 
@@ -969,11 +995,18 @@ public final class JewelArt {
     public static List<Fx> fx(String scene) {
         return FX.getOrDefault(scene, List.of());
     }
+
+    /** Bewegte Kulissen einer Platte. */
+    public static List<Stage> stages(String plate) {
+        return STAGES.getOrDefault(plate, List.of());
+    }
 }
 """ % (TW, TH, W // TW, PLATE, TW, TH, W // TW, PLATE, text(order), text(0x100 + advs[c] for c in order), "\n".join(lines),
        "\n".join("        arts%d();" % i for i in range(len(blocks))), methods,
        "\n".join('        item("%s", 0x%04X, %d, 0x%04X, %d);' % i for i in items),
-       "\n".join('        FX.put("%s", List.of(%s));' % (n, ", ".join('new Fx("%s", %d, %d, %d, %d)' % t for t in ts)) for n, ts in fx))
+       "\n".join('        FX.put("%s", List.of(%s));' % (n, ", ".join('new Fx("%s", %d, %d, %d, %d)' % t for t in ts)) for n, ts in fx),
+       "\n".join('        STAGES.put("%s", List.of(%s));' % (n, ", ".join('new Stage("%s", %d, %d, %d, %d, %d, %d, %d)' % t for t in ts))
+                 for n, ts in kulissen.items()))
 
 
 if __name__ == "__main__":

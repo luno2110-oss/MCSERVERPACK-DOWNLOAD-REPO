@@ -151,6 +151,7 @@ public final class JewelPages {
             return u.canvas();
         }
         u.plate(plate, false);
+        if (calm(v)) u.stages(plate);
         switch (v.page) {
             case HOME -> home(u, v, a);
             case PACKS -> packs(u, v, a);
@@ -416,7 +417,10 @@ public final class JewelPages {
             return;
         }
         String skin = o.keys.size() > 1 ? "paket" : o.keys.isEmpty() ? "" : o.keys.get(0).skin();
-        if (JewelArt.get("bild_" + skin) != null) u.art("bild_" + skin, 12, 122, Canvas.Z_BOX);
+        if (JewelArt.get("bild_" + skin) != null) {
+            if (calm(v)) u.artStaged("bild_" + skin, "frei_" + skin, 12, 122, Canvas.Z_BOX);
+            else u.art("bild_" + skin, 12, 122, Canvas.Z_BOX);
+        }
         int sum = 0;
         for (Count k : o.keys) sum += k.amount();
         u.text(o.keys.size() > 1 ? sum + " Schlüssel" : sum + "× Schlüssel", 65, 232, 99, STRONG, CREAM);

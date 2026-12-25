@@ -50,6 +50,7 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
 19. Bewegte Questbanner im SMP: siehe [[Pilot Battlepass und Quests]] (Testzweig `ui2-questbanner`).
 20. Bewegte Schatzkammer im Battlepass: ebenfalls [[Pilot Battlepass und Quests]] (Testzweig `ui2-battlepassbanner`).
 21. Spawner, zweite Fassung mit glimmenden Käfigen und bewegter Mine: [[Pilot Spawner]] (Testzweig `ui2-spawner2`).
+22. Juwelenshop mit bewegten Kulissen: [[Pilot Juwelenshop]] (Testzweig `ui2-juwelenshop2`).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

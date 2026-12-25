@@ -60,8 +60,14 @@ public final class Canvas {
         int cap = Integer.MAX_VALUE;
         /** Standbild, an dessen Stelle dieser Effekt gezeichnet wird: gleiche Zeile, gleiche Ebene. */
         Glyph still;
-        /** Kennung des Effekts für den Shader (nur mit {@link #still}). */
+        /** Kennung des Effekts für den Shader (nur mit {@link #still} und bei Kulissen). */
         int mark;
+        /** Kulissen: Motiv und Ausschnitt für den Shader. */
+        int code;
+        boolean stage() {
+            return kind == Kind.FX && chars.startsWith("stg/");
+        }
+
         /** Teile nebeneinander, die in derselben Zeile liegen müssen, weil ein Effekt sie zusammen ersetzt. */
         List<Glyph> row;
         /** Lesbarer Text bei Titel- und Überschrift-Schriften (für die Bedrock-Formulare). */
@@ -99,6 +105,7 @@ public final class Canvas {
             g.cap = cap;
             g.still = still;
             g.mark = mark;
+            g.code = code;
             return g;
         }
     }
@@ -309,6 +316,15 @@ public final class Canvas {
         }
     }
 
+    /** Bild vor einer bewegten Kulisse: free ohne Hintergrund, wenn sie sich bewegt, sonst name mit gemaltem Hintergrund. */
+    void jewelArtStaged(int x, int y, String name, String free, int z) {
+        int from = glyphs.size();
+        jewelArt(x, y, name, z);
+        int mid = glyphs.size();
+        jewelArt(x, y, free, z);
+        for (int i = from; i < glyphs.size(); i++) glyphs.get(i).motion = i < mid ? -1 : 1;
+    }
+
     /** Möbel- oder Pet-Bild, 40 px (Seite) oder 60 px (Quittung). False, wenn es kein Bild gibt. */
     public boolean jewelItem(int x, int y, String id, boolean big, int z) {
         JewelArt.Item it = JewelArt.item(id);
@@ -332,6 +348,22 @@ public final class Canvas {
     /** Bewegung aus JewelArt#fx, ox/oy: Ausgangspunkt der Szene. Nur mit Pack und Client der passenden Version (build). */
     public void jewelFx(String scene, int ox, int oy) {
         shopFx(JewelArt.fx(scene), ox, oy);
+    }
+
+    /**
+     * Bewegte Kulissen einer Platte (tools/build_ui2_kulisse.py): Streifen genau zwischen der Platte und allem, was darauf liegt.
+     * Ohne Bewegungen bleibt das Standbild der Platte.
+     */
+    void jewelStages(String plate) {
+        for (JewelArt.Stage s : JewelArt.stages(plate)) {
+            Glyph g = new Glyph(Kind.FX, s.x(), s.y(), s.w(), s.h(), 8, Z_PLATE + 1, s.sprite(), NamedTextColor.WHITE, false, 0, 0,
+                    s.y(), s.y() + s.h());
+            g.motion = 1;
+            g.cap = s.line();
+            g.mark = s.mark();
+            g.code = s.code();
+            glyphs.add(g);
+        }
     }
 
     // ---- Itemshop (Archiv „Kuby-Itemshop“): dieselbe Technik, Bilder aus ItemShopArt (tools/build_ui2_ishop.py) ----
@@ -1498,6 +1530,11 @@ public final class Canvas {
         layout();
         List<String> out = new ArrayList<>();
         for (Glyph g : glyphs) {
+            // Kulissen: nach ihren Kacheln, vor allem anderen
+            if (g.stage()) for (Glyph o : glyphs) {
+                if (o.stage() || o.z <= Z_HIT || !g.overlaps(o) || (o.z <= Z_PLATE ? o.line < g.line : o.line > g.line)) continue;
+                out.add("Kulisse " + g.x + "," + g.y + " (Zeile " + g.line + ") gegen " + name(o) + " " + o.x + "," + o.y + " (Zeile " + o.line + ")");
+            }
             if (g.kind == Kind.FX || g.z <= Z_HIT) continue;
             int latest = Math.floorDiv(g.y - g.minShift, LINE);
             if (g.line > latest || g.y - g.line * LINE > g.maxShift) out.add(name(g) + " " + g.x + "," + g.y + " ohne passende Zeile");
@@ -1555,7 +1592,7 @@ public final class Canvas {
         double span = maxY + 0.35 * maxX;
         for (Glyph g : glyphs) {
             Kind kind = g.still == null ? g.kind : g.still.kind;
-            if ((kind == Kind.BG || kind == Kind.JEWEL || kind == Kind.SHOP || kind == Kind.DUO || kind == Kind.BUG) && g.z <= Z_BOX) {
+            if (g.stage() || (kind == Kind.BG || kind == Kind.JEWEL || kind == Kind.SHOP || kind == Kind.DUO || kind == Kind.BUG) && g.z <= Z_BOX) {
                 c.glyphs.add(g);
                 continue;
             }
@@ -1794,6 +1831,10 @@ public final class Canvas {
             };
             return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
                     .color(TextColor.color(dy + g.h + 128, Integer.parseInt(g.chars.substring(5)), mark)).shadowColor(ShadowColor.none());
+        }
+        if (g.stage()) {
+            return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
+                    .color(TextColor.color(dy + g.h + 128, g.code, g.mark)).shadowColor(ShadowColor.none());
         }
         if (g.still != null) {
             // Spawner: die Nummer nennt dem Shader die Größe des Sprites, die Kennung Platz oder Streifen

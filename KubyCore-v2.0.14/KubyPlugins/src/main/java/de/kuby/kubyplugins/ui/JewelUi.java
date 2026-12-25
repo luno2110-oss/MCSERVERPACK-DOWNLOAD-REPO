@@ -106,8 +106,18 @@ public class JewelUi {
         c.jewelPlate(name, dark ? TextColor.color(0x333338) : null);
     }
 
+    /** Die Kulissen der Platte bewegen sich (nur auf einer hellen Platte). */
+    public void stages(String name) {
+        c.jewelStages(name);
+    }
+
     public void art(String name, int x, int y, int z) {
         c.jewelArt(x, y, name, z);
+    }
+
+    /** Bild vor einer bewegten Kulisse, free: dasselbe ohne Hintergrund. */
+    public void artStaged(String name, String free, int x, int y, int z) {
+        c.jewelArtStaged(x, y, name, free, z);
     }
 
     /** Taste mit w × h sichtbaren Pixeln (das Bild hat 3 px Schattenrand je Seite). */
