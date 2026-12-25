@@ -13,6 +13,16 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-25d"
+    datum: "25.12.2026"
+    titel: "Der Itemshop lebt"
+    abschnitte:
+      - name: "Itemshop (SMP)"
+        farbe: gruen
+        punkte:
+          - "Abendmarkt: Wolken und Vögel ziehen vorbei"
+          - "Markisen und Fahnen wehen im Wind"
+          - "Laternen flackern, der Wasserfall fließt"
   - id: "2026-12-25c"
     datum: "25.12.2026"
     titel: "Neues Bug-Menü, lebendige Quests"

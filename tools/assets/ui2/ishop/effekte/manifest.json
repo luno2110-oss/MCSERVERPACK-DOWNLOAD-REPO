@@ -44,40 +44,6 @@
       "loop": true
     },
     {
-      "id": "lantern",
-      "file": "lantern.png",
-      "drawPx": [
-        56,
-        56
-      ],
-      "framePx": [
-        28,
-        28
-      ],
-      "cols": 13,
-      "rows": 12,
-      "frames": 156,
-      "ms": 2600,
-      "loop": true
-    },
-    {
-      "id": "cascade",
-      "file": "cascade.png",
-      "drawPx": [
-        34,
-        68
-      ],
-      "framePx": [
-        17,
-        34
-      ],
-      "cols": 15,
-      "rows": 7,
-      "frames": 102,
-      "ms": 1700,
-      "loop": true
-    },
-    {
       "id": "jewel",
       "file": "jewel.png",
       "drawPx": [

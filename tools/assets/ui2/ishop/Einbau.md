@@ -2,6 +2,18 @@
 
 Entwurf für den Spieler-Shop und seine Kaufwege. Die Vorschau läuft nach dem Entpacken über **Vorschau.html** lokal im Browser. Über „Ansicht“ lassen sich einzelne Seiten direkt öffnen. „Testkonto“ stellt auch Grenzfälle bereit. „Zurücksetzen“ beginnt mit den Anfangswerten des ausgewählten Kontos. Alle Änderungen verfallen beim Schließen. Es gibt keine Verbindung zu Minecraft oder einer Zahlungsfunktion.
 
+## Abendmarkt · animierte Variante
+
+Die Änderung betrifft die Übersicht des Itemshops. Mit „Bannerlupe“ lässt sich der Ausschnitt vergrößern. Ein Klick aufs Banner oder Escape führt wieder zur Gesamtansicht. Die Lupe und die Testkonten gehören ausschließlich zur Vorschau.
+
+- **Motiv und Takt.** `ui/market.js` berechnet die Szene aus `ui/assets/bazaar.png`. `Market.scene(ms)` gibt ein wiederverwendetes Canvas mit 1008 × 336 Pixeln zurück. Beim Speichern mehrerer Bilder den Inhalt sofort kopieren. Der Himmel benötigt 60 Sekunden für einen Umlauf. Die übrigen Bewegungen wiederholen sich nach 20 Sekunden. Die Zeiger und der Geschenkreflex behalten ihre unabhängigen Zeiten. Den Bildindex aus der verstrichenen Zeit berechnen. Sichtbare Bewegung bleibt so auch bei ausgelassenen Bildern gleich schnell.
+- **Ebenen.** Nur die Ebene `mural: bazaar` in `layout/home.json` austauschen. Das Panorama liegt unter Uhr, Geschenk und Schildern. Die Referenz zeichnet den sichtbaren Bereich von (0, 18) bis (1008, 318) in den bestehenden Rahmenschnitt. Die zwei Angebote behalten ihre Trefferflächen. Licht, Ketten, Lampen, Wasser und Stoff sind bereits Teil der Szene. Die alten Effekte `lantern` und `cascade` entfallen vollständig. Die beiden verbleibenden Cues der Übersicht bleiben oben. Alle anderen Seiten verwenden die bisherige Darstellung.
+- **Standbild.** Wenn Animationen ausgeschaltet sind, das unveränderte `bazaar.png` mit dem ursprünglichen Zuschnitt und den Zeigern von Bild 0 verwenden. Den Hintergrund nach Verlassen der Übersicht anhalten. Die Vorschau berücksichtigt reduzierte Bewegung im Betriebssystem.
+- **Export.** `banners.json` beschreibt die Platzierung. Im entpackten Ordner mit Node.js und Playwright sowie Chromium oder Edge zuerst `node banner-export.cjs 60 8` für acht textfreie Testbilder ausführen. `node banner-export.cjs 60 all` rendert die vollständige Schleife als 3.600 PNGs samt timing.json. Nur für den Offline-Export verwenden. Die Dateien brauchen viel Speicher. Für die spätere Integration nur die bewegten Bildbereiche übertragen und die tatsächlich unterstützte Abspielrate im Client messen.
+- **Abnahme.** Die Köpfe der Ketten bleiben am Balken. Die Fahnen hängen am Mast. Vögel und Wolken verschwinden hinter den Türmen. Am Wasserfall liegt kein Glanz auf den Felsen. Uhr und Geschenk müssen auch während der Bewegung anklickbar sein. Zum Test der originalen statischen Übersicht die Animationen abschalten. Die UI im Spiel erst auf einer Testinstanz abnehmen.
+
+
+
 ## Welche Icons im Spiel erscheinen
 
 Alle **479 regulären Materialien** verwenden die normalen Inventarmodelle aus Minecraft Java 1.21.11. Das gilt auch im Daily Shop, bei den Wochenendangeboten, in der Suche, der Abholbox, der Kursliste und beim Verkauf. Für die **13 Kuby-Spezialitems** bleiben die eigenen Sprites erhalten. Entscheidend ist die Spezialkennung des konkreten Gegenstands. Ein normaler Gegenstand im Wochenendangebot wird damit nicht automatisch zum Kuby-Item.
@@ -13,11 +25,11 @@ Alle **479 regulären Materialien** verwenden die normalen Inventarmodelle aus M
 
 ## Inhalt
 
-- **ui/** enthält die vollständige Browserreferenz. Mit `node ui/build.cjs` entsteht in diesem Ordner eine eigenständige Kuby-Itemshop.html ohne externe Abhängigkeiten. Alle Ressourcen sind lokal.
+- **ui/** enthält die vollständige Browserreferenz. Mit `node ui/build.cjs` entsteht in diesem Ordner eine eigenständige Kuby-Itemshop-Animiert.html ohne externe Abhängigkeiten. Alle Ressourcen sind lokal.
 - **ui/assets/** enthält die 13 eigenen Artikelbilder, den Inventarvorschauatlas, die Zeichnungen des Abendmarkts, den Kuby-Rahmen, die Schaltflächen und acht Schriftatlanten. **materialien.json** ordnet die 492 Artikel-IDs zu. **Artikelbogen.png** zeigt ihre Reihenfolge von links nach rechts mit 24 Spalten. Die Felder column und row am Eintrag bezeichnen den Artikelbogen. Für die Inventarvorschau gelten die separaten Indizes unter preview. Im Browser die Schreibweise der Dateinamen beibehalten.
 - **ui/catalog.json** enthält die Glyphen und den Beispielkatalog. Pro Eintrag stehen id für die Angebotskennung, mat für das zugrunde liegende Material, num für die ursprüngliche Suchnummer, q für die Menge, p für den Preis der gesamten Menge und sec für den Shopbereich. Werkzeuge über die Angebotskennung auflösen.
 - **layout/** enthält Zeichenreihenfolge, Positionen, Texte, aktive und inaktive Trefferbereiche sowie Effektpositionen. Die regulären Seiten tragen den Bereichsnamen und ab Seite 2 eine Seitennummer. Die Daten sind Referenzzustände. Beim Einbau dieselbe Vorlage mit den tatsächlichen Spielern und Angeboten füllen. **views/** enthält 27 verlustfreie Vergleichsbilder. Bei der Suche ist der Inhalt des HTML-Eingabefelds im Bild ergänzt.
-- **fx/** enthält 12 transparente Sprite-Atlanten und manifest.json. Die Paketbewegung wird außerdem entlang einer berechneten Bahn gerendert. Die Effektquellen stehen in ui/effects.js.
+- **fx/** enthält 10 transparente Sprite-Atlanten und manifest.json. Die Paketbewegung wird außerdem entlang einer berechneten Bahn gerendert. Die Effektquellen stehen in ui/effects.js.
 
 ## Anbindung in KubyPlugins
 
@@ -36,7 +48,7 @@ Alle **479 regulären Materialien** verwenden die normalen Inventarmodelle aus M
 - Das Banner proportional in den Ausschnitt 336 × 100 ab (12, 57) einpassen. Die Quelle hat 1008 × 336 Pixel. Vertikal überstehende Bildteile werden abgeschnitten. Nur die beiden Stände teilen sich die Klickfläche. Das Panorama bleibt zusammenhängend.
 - Die Koordinaten von `clock`, `cues`, `reactions` und der Paketbahn sind **Bildpixel** der 1080er-Vorlage. Für die logischen Positionen durch drei teilen. Reihenfolge von hinten nach vorn wie in ui/shop.js, dann die transparente Effektebene. Dialoge entfernen die darunterliegenden Interaktionen und Bewegungen. Die Uhr einmal zeichnen, als laufenden Effekt oder bei ruhender Darstellung mit Bild 0.
 - Die Atlanten zeilenweise ab Index 0 lesen, mit `framePx` ausschneiden und pixelgenau in `drawPx` zentrieren. Laufzeiten in Millisekunden. `delay` verzögert den Start, `shift` verschiebt die Phase. Bei Schleifen den Index modulo Bildzahl wählen. Bei Einzelereignissen die Ebene nach Ablauf entfernen. Freie Zellen nach `frames` ignorieren. Die Vorschau rechnet zeitbasiert, die Atlanten sind mit 60 Abtastungen pro Sekunde exportiert. Bei niedrigerer Aktualisierungsrate über die verstrichene Zeit das aktuelle Bild auswählen. Keine periodischen Neueröffnungen des Dialogs für Animationen. Die Dateien sind Quellmaterial für die bestehende Rendertechnik, kein installierbares Ressourcenpaket.
-- Uhr, Laternen, Wasserfall und der kurze Reflex am Geschenk laufen im Hintergrund. Die vier Kategorien reagieren pro Fokus oder Mausberührung einmal mit Blättern, Dampf, Redstone-Funken oder Blüten. Fehlt im Client ein entsprechendes Ereignis, die Kategorie ruhig lassen. Die Paketbahn in `fly` beginnt beim Artikel, endet nach 680 ms an (590, 790) und startet dort `arrival`. Der Neuwurf spielt `shuffle` versetzt an den vier neuen Artikeln. Das Häkchen bestätigt das Abholen und die Freischaltung. Münzen gehören zum Verkaufserlös.
+- Die Zeiger und der kurze Reflex am Geschenk liegen über dem animierten Marktplatz. Die vier Kategorien reagieren pro Fokus oder Mausberührung einmal mit Blättern, Dampf, Redstone-Funken oder Blüten. Fehlt im Client ein entsprechendes Ereignis, die Kategorie ruhig lassen. Die Paketbahn in `fly` beginnt beim Artikel, endet nach 680 ms an (590, 790) und startet dort `arrival`. Der Neuwurf spielt `shuffle` versetzt an den vier neuen Artikeln. Das Häkchen bestätigt das Abholen und die Freischaltung. Münzen gehören zum Verkaufserlös.
 - Für echte Packpfade die verfügbaren Glyphen des aktuellen Projekts vergeben. Vorhandene Schrift-IDs und Serverdaten unberührt lassen.
 
 ## Prüfen

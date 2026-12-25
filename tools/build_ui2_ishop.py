@@ -19,6 +19,7 @@ import sys
 from PIL import Image
 
 import build_ui2_jshop as J
+import build_ui2_kulisse
 from build_ui2_jshop import D, H, PLATE, TH, TW, W, Blatt, adv, ink, leer, rgba, schnitt, spur, streifen
 
 SRC = os.path.join(J.ROOT, "tools", "assets", "ui2", "ishop")
@@ -224,9 +225,7 @@ def szenen(m):
     def mitte(ident, x, y, loop=None, **k):
         w, h = m[ident]["drawPx"]
         return spur(ident, x - w / 2, y - h / 2, w, h, loop or m[ident]["ms"], **k)
-    shop = [mitte("dial", 252, 340), mitte("jewel", 814, 351, at=950), mitte("cascade", 550, 304)]
-    for x, y, t in ((100, 309, 0), (978, 309, 902), (440, 367, 410), (642, 367, 1090)):
-        shop.append(mitte("lantern", x, y, offset=t))
+    shop = [mitte("dial", 252, 340), mitte("jewel", 814, 351, at=950)]   # Laternen und Wasser: Kulisse
     for (k, x, y), at in zip((("blocks", 152, 533), ("food", 389, 518), ("redstone", 708, 565), ("deco", 901, 583)),
                              (900, 3300, 5700, 8000)):
         shop.append(mitte(k, x, y, 9600, at=at))
@@ -323,14 +322,15 @@ def apply(pack, write_java=True):
         with open(os.path.join(fdir, "s%d.json" % shift), "w", encoding="utf-8") as f:
             json.dump({"providers": out}, f, ensure_ascii=True, separators=(",", ":"))
     fx = effekte(pack, vanilla, meta)
+    kulissen = build_ui2_kulisse.apply(pack, plates, ["bazaar"])   # der Abendmarkt der Übersicht
     if write_java:
         with open(JAVA, "w", encoding="utf-8", newline="\n") as f:
-            f.write(java(java_plates, advs, java_arts, ids, base, fx))
+            f.write(java(java_plates, advs, java_arts, ids, base, fx, kulissen))
     print("ok Itemshop: %d Seiten, %d Kacheln, %d Auflagen, %d Items, %d Bewegungs-Kacheln"
           % (len(plates), len(advs), len(java_arts), len(ids), sum(len(t) for _, t in fx)))
 
 
-def java(plates, advs, arts, ids, base, fx):
+def java(plates, advs, arts, ids, base, fx, kulissen):
     def text(v):
         return "".join("\\u%04x" % c for c in v)
     order = sorted(advs)
@@ -345,6 +345,7 @@ import java.util.Map;
 import de.kuby.kubyplugins.ui.JewelArt.Art;
 import de.kuby.kubyplugins.ui.JewelArt.Fx;
 import de.kuby.kubyplugins.ui.JewelArt.Row;
+import de.kuby.kubyplugins.ui.JewelArt.Stage;
 
 /**
  * Bilder des Itemshops (Schriften kuby:k/s*). ERZEUGT von tools/build_ui2_ishop.py aus tools/assets/ui2/ishop/, nicht von Hand
@@ -360,6 +361,7 @@ public final class ItemShopArt {
     private static final Map<String, Art> ARTS = new LinkedHashMap<>();
     private static final Map<String, Item> ITEMS = new HashMap<>();
     private static final Map<String, List<Fx>> FX = new LinkedHashMap<>();
+    private static final Map<String, List<Stage>> STAGES = new LinkedHashMap<>();
     private static final String TILE_CODES = "%s";
     private static final String TILE_ADV = "%s";
     /** Material oder Kuby-Werkzeug : Zellgröße : letzte deckende Spalte. */
@@ -416,11 +418,18 @@ public final class ItemShopArt {
     public static List<Fx> fx(String scene) {
         return FX.getOrDefault(scene, List.of());
     }
+
+    /** Bewegte Kulissen einer Platte. */
+    static List<Stage> stages(String plate) {
+        return STAGES.getOrDefault(plate, List.of());
+    }
 }
 """ % (text(order), text(0x100 + advs[c] for c in order), "\n            + ".join('"%s%s"' % (w, " " if i < len(words) - 1 else "")
                                                                                     for i, w in enumerate(words)),
        "\n".join('        PLATES.put("%s", "%s");' % (n, text(c)) for n, c in plates), "\n".join(J.java_arts(arts)),
-       "\n".join('        FX.put("%s", List.of(%s));' % (n, ", ".join('new Fx("%s", %d, %d, %d, %d)' % t for t in ts)) for n, ts in fx),
+       "\n".join('        FX.put("%s", List.of(%s));' % (n, ", ".join('new Fx("%s", %d, %d, %d, %d)' % t for t in ts)) for n, ts in fx) + "\n"
+       + "\n".join('        STAGES.put("%s", List.of(%s));' % (n, ", ".join('new Stage("%s", %d, %d, %d, %d, %d, %d, %d)' % t for t in ts))
+                   for n, ts in kulissen.items()),
        "\n".join("            case %d -> 0x%04X;" % i for i in base.items()))
 
 

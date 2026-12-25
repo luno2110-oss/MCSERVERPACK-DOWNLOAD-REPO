@@ -355,7 +355,11 @@ public final class Canvas {
      * Ohne Bewegungen bleibt das Standbild der Platte.
      */
     void jewelStages(String plate) {
-        for (JewelArt.Stage s : JewelArt.stages(plate)) {
+        stages(JewelArt.stages(plate));
+    }
+
+    private void stages(List<JewelArt.Stage> stages) {
+        for (JewelArt.Stage s : stages) {
             Glyph g = new Glyph(Kind.FX, s.x(), s.y(), s.w(), s.h(), 8, Z_PLATE + 1, s.sprite(), NamedTextColor.WHITE, false, 0, 0,
                     s.y(), s.y() + s.h());
             g.motion = 1;
@@ -372,6 +376,7 @@ public final class Canvas {
         String codes = ItemShopArt.plate(name);
         if (codes == null) throw new IllegalArgumentException("Itemshop-Platte fehlt: " + name);
         plate(Kind.SHOP, codes, ItemShopArt::tileAdvance, null);
+        stages(ItemShopArt.stages(name));
     }
 
     public void itemShopArt(int x, int y, String name, int z) {

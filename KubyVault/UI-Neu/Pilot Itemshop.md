@@ -14,6 +14,16 @@ vier Bereiche, Suche, Rückfrage.
 - Bewegungen wie im Juwelenshop (`block/fx/shop`), Nummern ab 128. Darunter gehören sie dem Juwelenshop.
 - 492 Artikelbilder in 25, 29, 48 und 58 px. Im Editor ergänzte Items ohne Bild bekommen das bisherige Item-Bild.
 
+## Bewegter Abendmarkt (Archiv `Kuby-Itemshop-Animiert-Claude.zip`, 25.12.2026)
+- Zweig `ui2-itemshop2` (baut auf `ui2-juwelenshop2` auf). Neu ist nur das Bild oben in der Übersicht, alles andere im Archiv ist der
+  eingebaute Stand. Auftrag: `tools/assets/ui2/ishop/Einbau.md`, Code des Entwurfs: `tools/assets/ui2/ishop/markt/market.js`.
+- Wolken (Umlauf 60 s), Vögel, Fahnen, Wimpel, Markisen, Laub, Laternen, Fenster und Wasserfall (Umlauf 20 s) hinter Uhr, Geschenk und
+  Schildern. Die alten Effekte `lantern` und `cascade` sind weg, das steckt jetzt im Bild.
+- **Technik** wie bei den Kulissen im Juwelenshop ([[Pilot Juwelenshop]]): Motiv 5, Sprite `block/fx/stg/k5.png` (0,7 MB), Szene
+  `market()` im Text-Shader. Die Deckkraft des Grundbilds trägt zwei Masken (Himmel, Wasserfall).
+- Nach einem neuen Entwurf: `markt/ausgabe.py`, dann `build_ui2_kulisse.py markt`, dann Juwelenshop und Itemshop neu bauen.
+- Ohne Bewegungen, in anderen Versionen und auf Bedrock steht das bisherige Bild.
+
 ## Verhalten
 - Normaler Kauf mit einem Klick, das Item liegt in der Abholbox, Meldung gut 2 Sekunden im Kopf (Fehler zusätzlich im Chat).
 - Rückfrage nur vor „Aufnehmen“ (vom Markt genommen, Preis × `economy.reactivate-multiplier`) und vor dem Neuwurf.
@@ -32,3 +42,6 @@ vier Bereiche, Suche, Rückfrage.
 ## Stand
 - 24.12.2026: eingebaut. Ohne Server geprüft: alle Seiten deutsch und englisch auf Ebenen, alle 492 Namen passen (beide Sprachen)
   auf die Karten. Auf dem lokalen Testserver von Luca angesehen und freigegeben.
+- 25.12.2026: bewegter Abendmarkt eingebaut (Testzweig). Geprüft: Shader auf einer echten Grafikkarte gegen den Entwurf, 12 Zeitpunkte:
+  im Mittel 0,1 von 255 daneben, einzelne Punkte am Saum der Markisen. 0,1 ms je Bild bei GUI 3, 0,4 ms bei GUI 6 (RX 5700 XT). 72
+  Ansichten deutsch und englisch in richtiger Reihenfolge. Im Spiel noch nicht geprüft.

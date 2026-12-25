@@ -534,6 +534,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   auf Lucas Test): offene Käfige mit Glut und Funken, bewegte Kristallmine, neue Symbole, Drops im Minecraft-Look, eine breite
   Taste „Alle verkaufen“ (Sammeltasten für Items und Erfahrung entfallen in der Übersicht). Die Bewegung rechnet der Shader
   selbst. Notiz: `KubyVault/UI-Neu/Pilot Spawner.md`
+- [~] **Itemshop: bewegter Abendmarkt** (25.12., Luca, Archiv „Kuby-Itemshop-Animiert-Claude“ von Astra; Testzweig
+  `ui2-itemshop2`, wartet auf Lucas Test): Wolken, Vögel, Markisen, Fahnen, Laub, Laternen und Wasserfall in der Übersicht, sonst ist
+  nichts anders. Die Bewegung rechnet der Shader selbst. Notiz: `KubyVault/UI-Neu/Pilot Itemshop.md`
 - [~] **Juwelenshop: bewegte Kulissen** (25.12., Luca, Archiv „Kuby-Juwelenshop-Animiert-Claude“ von Astra; Testzweig
   `ui2-juwelenshop2`, wartet auf Lucas Test): Schatzkammer, Winterburg, Rubinhalle, Kristallmine und Eis leben hinter Texten und
   Truhen, sonst ist nichts anders. Die Bewegung rechnet der Shader selbst. Notiz: `KubyVault/UI-Neu/Pilot Juwelenshop.md`

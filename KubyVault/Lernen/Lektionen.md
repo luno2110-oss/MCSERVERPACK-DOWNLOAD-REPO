@@ -361,3 +361,5 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   Kacheln. Was auf der Platte vor der Kulisse gemalt ist, als durchsichtigen Vordergrund ins Sprite legen. Vorher alle Auflagen prüfen:
   Bilder mit eingebranntem Hintergrund (Schlüssel im Juwelenshop) decken die Bewegung sonst zu. Beispiel: `tools/build_ui2_kulisse.py`.
 - **Neues Archiv zu einem fertigen Menü:** zuerst mit dem alten Archiv vergleichen. Oft ist nur ein Teil neu, der Rest bleibt unangetastet.
+- **Entwurf arbeitet auf ganzen Bildpunkten:** im Shader ebenfalls auf ganze Punkte runden und wie JavaScript runden (`jround`), dann
+  stimmt die Bewegung fast Punkt für Punkt. Masken ohne eigenes Bild passen in die Deckkraft des Grundbilds (nahe 255 bleiben).

@@ -9,7 +9,8 @@
 // 7 mehrere Wolkenbaender hinter einer Maske, die in einem Umlauf je einmal durchlaufen (Bug-Menue),
 // 8 Kaefig mit Glut und Funken, 9 Kristallmine (Spawner): laufend berechnet nach ui/glut.js und ui/mine.js aus dem Archiv
 //   "Kuby-Spawner", siehe tools/build_ui2_spawner.py,
-// 10 bewegte Kulissen im Juwelenshop, ebenso berechnet nach ui/scenery.js (tools/build_ui2_kulisse.py).
+// 10 bewegte Kulissen im Juwelenshop, ebenso berechnet nach ui/scenery.js (tools/build_ui2_kulisse.py),
+// darin Kulisse 5: der Abendmarkt im Itemshop.
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -772,6 +773,199 @@ void frost() {
     }
 }
 
+// ---- Abendmarkt im Itemshop (Kulisse 5): ui/market.js aus dem Archiv "Kuby-Itemshop-Animiert", Bildpunkt fuer Bildpunkt
+
+// Deckt das Rechteck auf ganzen Bildpunkten?
+void mbox(ivec2 q, float x, float y, float w, float h, vec3 col, float a) {
+    vec2 d = vec2(q) - vec2(x, y);
+    if (d.x > -0.5 && d.y > -0.5 && d.x < w - 0.5 && d.y < h - 0.5) stC = mix(stC, col / 255.0, clamp(a, 0.0, 1.0));
+}
+
+void mshine(float x, float y, float r, vec3 col, float v) {
+    float d = length(stS - vec2(x, y)) / r;
+    if (d >= 1.0 || v < 0.002) return;
+    vec3 p = col / 255.0 * v * (d < 0.4 ? 1.0 - 1.25 * d : 0.5 - (d - 0.4) / 1.2);
+    stC += p - stC * p;
+}
+
+void mpart(ivec2 tex, ivec2 size, ivec2 l) {
+    if (l.x < 0 || l.y < 0 || l.x >= size.x || l.y >= size.y) return;
+    vec4 v = stTexel(tex + l);
+    if (v.a > 0.5) stC = v.rgb;
+}
+
+float mwind(float u, float x) {
+    return sin(4.0 * u - x * 0.009) + 0.48 * sin(7.0 * u + 0.7 - x * 0.014) + 0.22 * sin(13.0 * u - x * 0.024);
+}
+
+// Laub: Lage und Groesse im Motiv, x im Sprite steht in LEAF_AT
+const ivec4 LEAF[10] = ivec4[10](ivec4(11, 34, 31, 43), ivec4(85, 18, 36, 43), ivec4(884, 18, 36, 44), ivec4(965, 34, 32, 44), ivec4(0, 206, 20, 53),
+    ivec4(984, 206, 24, 51), ivec4(370, 250, 31, 57), ivec4(606, 249, 31, 58), ivec4(85, 261, 32, 23), ivec4(893, 261, 27, 19));
+const int LEAF_AT[10] = int[10](536, 567, 603, 639, 671, 691, 715, 746, 777, 809);
+const vec3 SPARK[13] = vec3[13](vec3(492.0, 105.0, 6.0), vec3(517.0, 90.0, 8.0), vec3(533.0, 102.0, 6.0), vec3(451.0, 166.0, 9.0), vec3(443.0, 143.0, 5.0),
+    vec3(531.0, 166.0, 5.0), vec3(561.0, 213.0, 7.0), vec3(472.0, 207.0, 6.0), vec3(394.0, 190.0, 8.0), vec3(550.0, 174.0, 6.0), vec3(448.0, 236.0, 10.0),
+    vec3(545.0, 237.0, 10.0), vec3(507.0, 212.0, 5.0));
+
+void msky(ivec2 q, float mask, float u) {
+    if (mask < 0.5) return;
+    int i = (q.x - 324 - int(jround(360.0 * stT / 60.0)) + 720) % 360;
+    mpart(ivec2(0, 336), ivec2(360, 68), ivec2(i, q.y));
+    float t = fract(stT / 20.0 + 0.048);
+    for (int k = 0; k < 4; k++) {
+        float n = float(k), x = 324.0 + jround(-45.0 + 570.0 * t + (k == 0 ? 0.0 : k == 1 ? -15.0 : k == 2 ? -25.0 : -39.0));
+        if (abs(float(q.x) - x) > 6.0) continue;
+        float y = jround(58.0 + (k == 0 ? 0.0 : k == 1 ? 6.0 : k == 2 ? -6.0 : 3.0) + 8.0 * sin(5.0 * t + n * 0.15) + 2.0 * cos(24.0 * t + n));
+        float wing = sin(49.0 * u - n * 2.7 + 0.7 * cos(u * 9.0 + n));
+        bool odd = k % 2 == 1;
+        vec3 col = odd ? vec3(49.0, 34.0, 93.0) : vec3(33.0, 23.0, 76.0);
+        float a = odd ? 0.8549 : 0.8784;
+        mbox(q, x - 1.0, y, 3.0, 1.0, col, a);
+        for (float s = -1.0; s < 2.0; s += 2.0) {
+            mbox(q, x + s * 2.0 - 1.0, y - jround(wing), 2.0, 1.0, col, a);
+            mbox(q, x + s * 3.0 - 1.0, y - jround(wing * 2.0), odd ? 1.0 : 2.0, 1.0, col, a);
+        }
+    }
+}
+
+void mflag(ivec2 q, ivec4 r, int at, float u) {
+    int i = q.x - r.x;
+    if (i < 0 || i >= r.z || abs(q.y - r.y - r.w / 2) > r.w / 2 + 6) return;
+    float n = float(i), x = float(r.x);
+    int dy = int(jround(n / float(r.z) * (1.7 * sin(u * 13.0 - n * 0.38 + x) + 0.7 * sin(u * 21.0 - n * 0.26) + 0.5 * mwind(u, x))));
+    mpart(ivec2(at, 378), r.zw, ivec2(i, q.y - r.y - dy));
+}
+
+void mwater(ivec2 q, float u) {
+    float s;
+    q -= ivec2(501, 113);
+    for (int b = 0; b < 2; b++) {
+        float x = b == 0 ? 28.0 : 12.0, y = b == 0 ? 4.0 : 26.0, h = b == 0 ? 19.0 : 28.0;
+        for (int i = 0; i < 9; i++) {
+            s = fract(u / TAU * (i % 2 == 1 ? 7.0 : 9.0) + float(i) * 0.3819 + float(b) * 0.44);
+            float j = x + float(i * 7 % 10) - jround(s * 2.0), k = y + jround((h - 4.0) * s), a = 0.6 * sin(PI * s);
+            vec3 col = i % 3 != 0 ? vec3(162.0, 237.0, 255.0) : vec3(57.0, 106.0, 223.0);
+            mbox(q, j, k, 2.0, float(2 + i % 4), col, a);
+            mbox(q, j - 1.0, k - 2.0, float(1 + i % 3), 2.0, col, a * 0.5);
+        }
+        for (int i = 0; i < 6; i++) {
+            s = fract(11.0 * u / TAU + float(i) * 0.34 + float(b) * 0.42);
+            mbox(q, x - 2.0 + float(i * 3 % 10) + jround((i % 2 == 1 ? 3.0 : -3.0) * s), y + h - 2.0 - jround(sin(s * 3.14) * float(i % 4)), 2.0, float(1 + i % 2),
+                    vec3(206.0, 247.0, 255.0), 0.65 * sin(PI * s));
+        }
+    }
+    for (int i = 0; i < 4; i++) {
+        s = fract(8.0 * u / TAU + float(i) / 4.0);
+        mbox(q, 29.0 - jround(17.0 * s), 22.0 + jround(5.0 * s), 3.0, float(1 + i % 2), vec3(190.0, 239.0, 255.0), 0.71 * sin(PI * s));
+    }
+}
+
+void mcloths(ivec2 q, float u) {
+    for (int k = 0; k < 2; k++) {
+        float x = k == 0 ? 2.0 : 967.0;
+        int j = q.y - 107, i = q.x - int(x);
+        if (j < 0 || j >= 92 || i < -6 || i > 46) continue;
+        float n = float(j);
+        mpart(ivec2(456 + 40 * k, 378), ivec2(40, 92), ivec2(i - int(jround(n / 92.0 * (1.9 * mwind(u, x + n * 0.9) + 1.2 * sin(8.0 * u - 0.1 * n - x * 0.019)))), j));
+    }
+    for (int k = 0; k < 2; k++) {
+        int x = k == 0 ? 73 : 639, i = q.x - x;
+        if (i < 0 || i >= 296 || q.y < 88 || q.y > 136) continue;
+        float n = float(i / 2 * 2), dx = float(x) + n;
+        float dy = jround((0.95 * mwind(u, dx) + 1.25 * sin(5.0 * u - dx * 0.044) + 0.52 * cos(9.0 * u - dx * 0.076)) * min(1.0, min(n / 32.0, (296.0 - n) / 32.0)));
+        mpart(ivec2(360 + 296 * k, 336), ivec2(296, 42), ivec2(i, int(floor((float(q.y - 88) + 0.5) * 42.0 / (42.0 + dy)))));
+    }
+}
+
+void mleaves(ivec2 q, float u) {
+    for (int k = 0; k < 10; k++) {
+        ivec4 r = LEAF[k];
+        int j = q.y - r.y;
+        if (j < 0 || j >= r.w || q.x < r.x - 6 || q.x > r.x + r.z + 6) continue;
+        float n = float(j), x = float(r.x), f = n / float(r.w);
+        bool lower = r.y > 200;
+        if (lower && r.x > 30 && r.x < 970) f = 1.0 - f;
+        int d = int(jround((lower ? 0.94 : 1.55) * f * (mwind(u, x) + 0.63 * sin(u * 11.0 - 0.11 * n + x))));
+        mpart(ivec2(LEAF_AT[k], 378), r.zw, ivec2(q.x - r.x - d, j));
+    }
+    for (int k = 0; k < 3; k++) {
+        vec4 r = k == 0 ? vec4(35.0, 60.0, 0.19, 1.0) : k == 1 ? vec4(909.0, 50.0, 0.62, 1.0) : vec4(105.0, 51.0, 0.9, -1.0);
+        float t = fract(u / TAU - r.z) * 4.7;
+        if (t >= 1.0 || abs(float(q.x) - r.x) > 64.0) continue;
+        float x = jround(r.x + r.w * (13.0 * sin(12.0 * t) + 42.0 * t)), y = jround(r.y + t * 170.0 - 4.0 * sin(13.0 * t)), size = jround(2.0 * cos(22.0 * t));
+        float a = min(1.0, min(t * 18.0, (1.0 - t) * 9.0)) * 0.92;
+        mbox(q, x, y, 4.0, 2.0, vec3(86.0, 113.0, 19.0), a);
+        mbox(q, x + size, y - 2.0, 3.0, 2.0, vec3(86.0, 113.0, 19.0), a);
+        mbox(q, x + size, y - 2.0, 2.0, 1.0, vec3(203.0, 207.0, 79.0), a);
+    }
+}
+
+// Rechteck im gedrehten Laternenbild
+void mglass(vec2 l, float x, float y, float w, float h, vec3 col, float a) {
+    vec2 p = clamp(l - vec2(x, y) + 0.5, 0.0, 1.0) * clamp(vec2(x + w, y + h) - l + 0.5, 0.0, 1.0);
+    stC = mix(stC, col / 255.0, p.x * p.y * clamp(a, 0.0, 1.0));
+}
+
+void mlamps(ivec2 q, float u) {
+    for (int n = 0; n < 2; n++) {
+        float x = n == 0 ? 64.0 : 943.0, k = n == 0 ? -3.0 : 3.0;
+        if (!near(x, 158.0, 64.0, 76.0)) continue;
+        float th = 0.054 * sin(7.0 * u - 0.004 * x) + 0.022 * sin(4.0 * u - 0.008 * x) + 0.009 * cos(12.0 * u - x);
+        float pulse = 0.44 + 0.21 * sin(22.0 * u + x) + 0.14 * sin(37.0 * u + 0.1 * x) + 0.12 * sin(14.0 * u + x) + 0.07 * sin(62.0 * u + x);
+        float s = sin(th), c = cos(th);
+        vec2 d = stS - vec2(x, 84.0), l = vec2(c * d.x - s * d.y, s * d.x + c * d.y);
+        mpart(ivec2(360 + 48 * n, 378), ivec2(48, 94), ivec2(floor(l + vec2(24.0, 0.0))));
+        mglass(l, k - 8.0, 64.0, 16.0, 19.0, vec3(149.0, 37.0, 0.0), 0.34 * (1.0 - pulse));
+        mglass(l, k - 7.0, 66.0, 14.0, 16.0, vec3(255.0, 244.0, 126.0), pulse * 0.59);
+        mglass(l, k - 3.0 + jround(sin(29.0 * u + x) * 2.0), 72.0 - jround(pulse * 5.0), 6.0, 9.0 + jround(pulse * 4.0), vec3(255.0, 255.0, 199.0), pulse * 0.51 + 0.1);
+        mshine(x + 73.0 * s, 84.0 + 73.0 * c, 36.0, vec3(255.0, 115.0, 8.0), 0.22 + pulse * 0.45);
+        mshine(x + 73.0 * s, 84.0 + 73.0 * c, 16.0, vec3(255.0, 186.0, 32.0), pulse * 0.4);
+        mshine(x + (k < 0.0 ? 15.0 : -15.0) + jround(th * 40.0), 174.0, 43.0, vec3(248.0, 119.0, 24.0), 0.07 + 0.17 * pulse);
+    }
+    for (int n = 0; n < 2; n++) {
+        float x = n == 0 ? 404.0 : 603.0, m = n == 0 ? 1.0 : -1.0;
+        if (!near(x, 250.0, 36.0, 62.0)) continue;
+        float f = 0.5 + 0.22 * sin(32.0 * u + x) + 0.18 * cos(22.0 * u - x) + 0.1 * cos(43.0 * u + x);
+        mbox(q, x - 9.0, 206.0, 18.0, 16.0, vec3(155.0, 47.0, 10.0), (1.0 - f) * 0.43);
+        mshine(x, 214.0, 24.0, vec3(255.0, 141.0, 13.0), 0.15 + f * 0.56);
+        mshine(x + 14.0 * m, 231.0, 20.0, vec3(255.0, 147.0, 36.0), 0.29 * f);
+        for (int i = 0; i < 5; i++) {
+            float e = float(i);
+            vec2 g = vec2(q) - vec2(x + 4.0 * (e + 1.0) * m - 6.0, 295.0 + e * 2.0);
+            if (abs(g.y) < 0.5 && g.x > -0.5 && g.x < 7.5 + e) {
+                vec3 p = vec3(255.0, 198.0, 62.0) / 255.0 * 0.3 * f;
+                stC += p - stC * p;
+            }
+        }
+    }
+}
+
+void market() {
+    // stS liegt auf Bildpunkten: der Ausschnitt ist nicht skaliert
+    ivec2 q = ivec2(floor(stS));
+    stS = vec2(q) + 0.5;
+    vec4 base = stTexel(q);
+    stC = base.rgb;
+    // Deckkraft: 128 Himmel (Wolken und Voegel), 64 Wasserfall fehlen je von 255
+    int m = 255 - int(round(base.a * 255.0));
+    float u = fract(stT / 20.0) * TAU;
+    if (q.x >= 324 && q.x < 684) {
+        if (q.y < 116) msky(q, (m & 128) != 0 ? 1.0 : 0.0, u);
+        mflag(q, ivec4(529, 30, 16, 8), 836, u);
+        mflag(q, ivec4(488, 71, 10, 7), 852, u);
+        mflag(q, ivec4(554, 70, 10, 7), 862, u);
+        for (int i = 0; i < 13; i++) {
+            vec3 p = SPARK[i];
+            if (!near(p.x, p.y, p.z, p.z)) continue;
+            float w = 0.5 + 0.5 * sin(u * (3.0 + float(int(p.x) % 9)) + p.x);
+            mshine(p.x, p.y, p.z, vec3(255.0, 149.0, 43.0), 0.12 + 0.2 * w * w);
+        }
+        if ((m & 64) != 0) mwater(q, u);
+    }
+    mcloths(q, u);
+    mleaves(q, u);
+    mlamps(q, u);
+}
+
 vec4 stage() {
     ivec2 px = ivec2(floor(fxLocal)), size = ivec2(fxParam.xy + 0.5);
     if (px.x < 0 || px.y < 0 || px.x >= size.x || px.y >= size.y) return vec4(0.0);
@@ -784,6 +978,10 @@ vec4 stage() {
     stT = fxParam.z;
     stU = stT * TAU / 16.0;
     stS = fxColor.xy + (vec2(px) + 0.5) * fxColor.z;
+    if (scene == 5) {
+        market();
+        return vec4(mix(stC, top.rgb, top.a), 1.0);
+    }
     stC = vec3(0.0);
     for (int k = 0; k < 4; k++) {
         ivec2 q;

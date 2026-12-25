@@ -11,25 +11,33 @@ Ein Streifen je Kachelreihe der Platte: er steht eine Zeile nach seinen Kacheln 
 Wird von build_ui2_jshop.py aufgerufen. Nach einem neuen Entwurf:
     python3 tools/assets/ui2/jshop/kulissen/ausgabe.py <Archiv> <Ausgabe>
     python3 tools/build_ui2_kulisse.py <Ausgabe>
+
+Dazu der Abendmarkt des Itemshops (bazaar, Archiv „Kuby-Itemshop-Animiert-Claude“, Umlauf 60 s, Aufruf in build_ui2_ishop.py):
+    python3 tools/assets/ui2/ishop/markt/ausgabe.py <Archiv> <Ausgabe>
+    python3 tools/build_ui2_kulisse.py markt <Ausgabe>
 """
 import json
 import os
-import shutil
 import sys
 
 from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "tools", "assets", "ui2", "jshop", "kulissen")
-NAMEN = ["treasury", "castle", "mine", "ruby", "frost"]
+MARKT = os.path.join(ROOT, "tools", "assets", "ui2", "ishop", "markt")
+NAMEN = ["treasury", "castle", "mine", "ruby", "frost", "bazaar"]
 # Maße der Sprites (durch 16 teilbar) und Lage der Teile: dieselben Zahlen stehen im Shader (STAGE_SIZE im .vsh, Teile im .fsh)
-GROESSE = {"treasury": (1008, 784), "castle": (1264, 1440), "mine": (1264, 832), "ruby": (1264, 976), "frost": (1008, 256)}
+GROESSE = {"treasury": (1008, 784), "castle": (1264, 1440), "mine": (1264, 832), "ruby": (1264, 976), "frost": (1008, 256), "bazaar": (1008, 784)}
 TEILE = {
     "treasury": [("tuch0", 0, 337), ("tuch1", 72, 337), ("tuch2", 146, 337), ("tuch3", 180, 337), ("tuch4", 210, 337), ("tuch5", 240, 337)],
     "castle": [("tuch3", 0, 415), ("tuch4", 80, 415), ("wolke0", 145, 415), ("wolke1", 310, 415), ("wolke2", 510, 415)],
     "mine": [("laterne0", 0, 416), ("laterne1", 66, 416), ("lore0", 122, 416), ("lore1", 236, 416)],
     "ruby": [("tuch0", 0, 415), ("tuch1", 68, 415)],
     "frost": [],
+    "bazaar": [("wolken", 0, 336), ("dach0", 360, 336), ("dach1", 656, 336), ("lampe0", 360, 378), ("lampe1", 408, 378), ("wimpel0", 456, 378),
+               ("wimpel1", 496, 378), ("laub0", 536, 378), ("laub1", 567, 378), ("laub2", 603, 378), ("laub3", 639, 378), ("laub4", 671, 378),
+               ("laub5", 691, 378), ("laub6", 715, 378), ("laub7", 746, 378), ("laub8", 777, 378), ("laub9", 809, 378), ("fahne0", 836, 378),
+               ("fahne1", 852, 378), ("fahne2", 862, 378)],
 }
 SCHIENE = (0, 415)                     # 257 Stellen der Lore, je zwei Bildpunkte
 # Platz für den Vordergrund je Ausschnitt: Platte, wievielte Kulisse darauf
@@ -39,6 +47,7 @@ VORN = {
     "mine": [("store", 0, 0, 550)],
     "ruby": [("pass", 1, 470, 415), ("pass_aktion", 1, 470, 692), ("geschenk", 0, 144, 415)],
     "frost": [("raenge_smp", 0, 0, 125)],
+    "bazaar": [("home", 0, 0, 472)],
 }
 GLEICH = {"home_surv": "home_smp", "keys_surv": "keys_smp", "keys_sky": "keys_smp"}
 REIHE, ZEILE, PLATTE = 36, 9, 90       # Kachelhöhe, Zeilenhöhe, Verschiebung der Platten (build_ui2_jshop.py)
@@ -74,13 +83,20 @@ def vordergrund(platte, k):
     return vorn
 
 
-def apply(pack, platten):
-    """Schreibt die Sprites und liefert je Platte die Streifen: (Sprite, Nummer, Kennung, x, y, w, h, Zeile)."""
+def quelle(name, teil=None):
+    if name == "bazaar":
+        return os.path.join(MARKT, (teil or "grund") + ".png")
+    return os.path.join(SRC, "teil_%s_%s.png" % (name, teil) if teil else "grund_%s.png" % name)
+
+
+def apply(pack, platten, namen=NAMEN[:5]):
+    """Schreibt die Sprites der Motive und liefert je Platte die Streifen: (Sprite, Nummer, Kennung, x, y, w, h, Zeile)."""
     out = os.path.join(pack, "assets/kuby/textures/block/fx/stg")
-    shutil.rmtree(out, ignore_errors=True)
-    os.makedirs(out)
+    os.makedirs(out, exist_ok=True)
     stellen = {}
     for m, name in enumerate(NAMEN):
+        if name not in namen:
+            continue
         w, h = GROESSE[name]
         assert w % 16 == 0 and h % 16 == 0
         img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
@@ -92,10 +108,10 @@ def apply(pack, platten):
             belegt.append(box)
             img.paste(teil, (x, y))
 
-        grund = Image.open(os.path.join(SRC, "grund_%s.png" % name)).convert("RGBA")
+        grund = Image.open(quelle(name)).convert("RGBA")
         setze(grund, 0, 1)
         for teil, x, y in TEILE[name]:
-            setze(Image.open(os.path.join(SRC, "teil_%s_%s.png" % (name, teil))).convert("RGBA"), x, y + 1)
+            setze(Image.open(quelle(name, teil)).convert("RGBA"), x, y + 1)
         if name == "mine":
             with open(os.path.join(SRC, "schiene.json"), encoding="utf-8") as f:
                 gleis = Image.new("RGBA", (514, 1))
@@ -125,18 +141,32 @@ def apply(pack, platten):
         for i, c in enumerate(kopf):
             img.putpixel((i, 0), c + (1,))
         img.save(os.path.join(out, "k%d.png" % m), optimize=True)
-    for a, b in GLEICH.items():
+    for a, b in GLEICH.items() if NAMEN[0] in namen else ():
         x = platten[a].kulissen[0]
         assert x["box"] == platten[b].kulissen[0]["box"] and x["vorn"].tobytes() == platten[b].kulissen[0]["vorn"].tobytes(), a
         stellen[a] = stellen[b]
-    print("ok Kulissen: 5 Motive, %d Seiten, %.1f MB" % (len(stellen), sum(e.stat().st_size for e in os.scandir(out)) / 1e6))
+    print("ok Kulissen: %d Motive, %d Seiten" % (len(namen), len(stellen)))
     return stellen
+
+
+def uebernehmen_markt(ausgabe):
+    """Grundbild mit den beiden Masken in der Deckkraft (ohne Himmel 255, Himmel 128 weniger, Wasserfall 64 weniger) und die Teile."""
+    grund = Image.open(os.path.join(ausgabe, "grund.png")).convert("RGB")
+    deck = Image.new("L", grund.size, 255)
+    for datei, x, y, v in (("maske_himmel", 324, 0, 128), ("maske_wasser", 501, 113, 64)):
+        maske = Image.open(os.path.join(ausgabe, datei + ".png")).getchannel("A").point(lambda a: 255 if a > 127 else 0)
+        weniger = deck.crop((x, y, x + maske.width, y + maske.height)).point(lambda a, v=v: a - v)
+        deck.paste(weniger, (x, y), maske)
+    grund.putalpha(deck)
+    grund.save(os.path.join(MARKT, "grund.png"), optimize=True)
+    for t, _, _ in TEILE["bazaar"]:
+        Image.open(os.path.join(ausgabe, t + ".png")).convert("RGBA").save(os.path.join(MARKT, t + ".png"), optimize=True)
 
 
 def uebernehmen(ausgabe):
     with open(os.path.join(ausgabe, "liste.json"), encoding="utf-8") as f:
         teile = json.load(f)["teile"]
-    for name in NAMEN:
+    for name in NAMEN[:5]:
         img = Image.open(os.path.join(ausgabe, "grund_%s.png" % name)).convert("RGBA")
         assert img.getextrema()[3] == (255, 255)
         if name == "castle":
@@ -156,4 +186,7 @@ def uebernehmen(ausgabe):
 
 
 if __name__ == "__main__":
-    uebernehmen(sys.argv[1])
+    if sys.argv[1] == "markt":
+        uebernehmen_markt(sys.argv[2])
+    else:
+        uebernehmen(sys.argv[1])

@@ -1,0 +1,53 @@
+{
+  "units": "rect = x, y, width, height",
+  "scenes": {
+    "bazaar": {
+      "source": "ui/assets/bazaar.png",
+      "renderer": "ui/market.js",
+      "entry": "Market.scene(ms)",
+      "dimensions": [
+        1008,
+        336
+      ],
+      "sourceCropPx": [
+        0,
+        18,
+        1008,
+        300
+      ],
+      "panelCropPx": [
+        36,
+        171,
+        1008,
+        300
+      ],
+      "logical": [
+        12,
+        57,
+        336,
+        100
+      ],
+      "durationMs": 60000,
+      "windPeriodMs": 20000,
+      "loop": true,
+      "composite": "replaceMural",
+      "supersedes": [
+        "lantern",
+        "cascade"
+      ],
+      "foregroundCues": [
+        {
+          "id": "dial",
+          "x": 252,
+          "y": 340
+        },
+        {
+          "id": "jewel",
+          "x": 814,
+          "y": 351,
+          "delay": 950
+        }
+      ]
+    }
+  }
+}

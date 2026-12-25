@@ -8,6 +8,7 @@ import java.util.Map;
 import de.kuby.kubyplugins.ui.JewelArt.Art;
 import de.kuby.kubyplugins.ui.JewelArt.Fx;
 import de.kuby.kubyplugins.ui.JewelArt.Row;
+import de.kuby.kubyplugins.ui.JewelArt.Stage;
 
 /**
  * Bilder des Itemshops (Schriften kuby:k/s*). ERZEUGT von tools/build_ui2_ishop.py aus tools/assets/ui2/ishop/, nicht von Hand
@@ -23,6 +24,7 @@ public final class ItemShopArt {
     private static final Map<String, Art> ARTS = new LinkedHashMap<>();
     private static final Map<String, Item> ITEMS = new HashMap<>();
     private static final Map<String, List<Fx>> FX = new LinkedHashMap<>();
+    private static final Map<String, List<Stage>> STAGES = new LinkedHashMap<>();
     private static final String TILE_CODES = "\ue100\ue101\ue102\ue103\ue104\ue105\ue106\ue107\ue108\ue109\ue10a\ue10b\ue10c\ue10d\ue10e\ue10f\ue110\ue111\ue112\ue113\ue114\ue115\ue116\ue117\ue118\ue119\ue11a\ue11b\ue11c\ue11d\ue11e\ue11f\ue120\ue121\ue122\ue123\ue124\ue125\ue126\ue127\ue128\ue129\ue12a\ue12b\ue12c\ue12d\ue12e\ue12f\ue130\ue131\ue132\ue133\ue134\ue135\ue136\ue137\ue138\ue139\ue13a\ue13b\ue13c\ue13d\ue13e\ue13f\ue140\ue141\ue142\ue143\ue144\ue145\ue146\ue147\ue148\ue149\ue14a\ue14b\ue14c\ue14d\ue14e\ue14f\ue150\ue151\ue152\ue153\ue154\ue155\ue156\ue157\ue158\ue159\ue15a\ue15b\ue15c\ue15d\ue15e\ue15f\ue160\ue161\ue162\ue163\ue164\ue165\ue166\ue167\ue168\ue169\ue16a\ue16b\ue16c\ue16d\ue16e\ue16f\ue170\ue171\ue172\ue173\ue174\ue175\ue176\ue177\ue178\ue179\ue17a\ue17b\ue17c\ue17d\ue17e\ue17f\ue180\ue181\ue182\ue183\ue184\ue185\ue186\ue187\ue188\ue189\ue18a\ue18b\ue18c\ue18d\ue18e\ue18f\ue190\ue191\ue192\ue193\ue194\ue195\ue196\ue197\ue198\ue199\ue19a\ue19b\ue19c\ue19d\ue19e\ue19f\ue1a0\ue1a1\ue1a2\ue1a3\ue1a4\ue1a5\ue1a6\ue1a7\ue1a8\ue1a9\ue1aa\ue1ab\ue1ac\ue1ad\ue1ae\ue1af\ue1b0\ue1b1\ue1b2\ue1b3\ue1b4\ue1b5\ue1b6\ue1b7\ue1b8\ue1b9\ue1ba\ue1bb\ue1bc\ue1bd\ue1be\ue1bf\ue1c0\ue1c1\ue1c2\ue1c3\ue1c4\ue1c5\ue1c6\ue1c7\ue1c8\ue1c9\ue1ca\ue1cb\ue1cc\ue1cd\ue1ce\ue1cf\ue1d0\ue1d1\ue1d2\ue1d3\ue1d4\ue1d5\ue1d6\ue1d7\ue1d8\ue1d9\ue1da\ue1db\ue1dc\ue1dd\ue1de\ue1df\ue1e0\ue1e1\ue1e2\ue1e3\ue1e4\ue1e5\ue1e6\ue1e7\ue1e8\ue1e9\ue1ea\ue1eb\ue1ec\ue1ed\ue1ee\ue1ef\ue1f0\ue1f1\ue1f2\ue1f3\ue1f4\ue1f5\ue1f6\ue1f7\ue1f8\ue1f9\ue1fa\ue1fb\ue1fc\ue1fd\ue1fe\ue1ff\ue200\ue201\ue202\ue203\ue204\ue205\ue206\ue207\ue208\ue209\ue20a\ue20b\ue20c\ue20d\ue20e\ue20f\ue210\ue211\ue212\ue213\ue214\ue215\ue216\ue217\ue218\ue219\ue21a\ue21b\ue21c\ue21d\ue21e\ue21f\ue220\ue221\ue222\ue223\ue224\ue225\ue226\ue227\ue228\ue229\ue22a\ue22b\ue22c\ue22d\ue22e\ue22f\ue230\ue231\ue232\ue233\ue234\ue235\ue236\ue237\ue238\ue239\ue23a\ue23b\ue23c\ue23d\ue23e\ue23f\ue240\ue241";
     private static final String TILE_ADV = "\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129\u0129";
     /** Material oder Kuby-Werkzeug : Zellgröße : letzte deckende Spalte. */
@@ -167,11 +169,12 @@ public final class ItemShopArt {
         put(new Art("strich", 258, 9, 65, -1, false, new Row(0, 9, 0xE264, 0x10, 66, 66, 66, 64)));
         put(new Art("leer", 56, 56, 56, -1, false, new Row(0, 56, 0xE268, 0x40, 53)));
         put(new Art("zeiger", 24, 24, 24, -1, false, new Row(0, 24, 0xE269, 0x84, 15)));
-        FX.put("start", List.of(new Fx("a128", 75, 104, 19, 19), new Fx("b128", 263, 103, 21, 22), new Fx("a129", 180, 94, 7, 16), new Fx("a130", 24, 94, 18, 18), new Fx("a131", 317, 94, 18, 18), new Fx("a132", 138, 113, 18, 19), new Fx("a133", 205, 113, 18, 19), new Fx("b129", 39, 171, 23, 14), new Fx("a134", 120, 164, 19, 19), new Fx("b130", 227, 173, 18, 24), new Fx("b131", 291, 185, 26, 22)));
-        FX.put("uhr", List.of(new Fx("a135", 22, 19, 19, 19)));
+        FX.put("start", List.of(new Fx("a128", 75, 104, 19, 19), new Fx("b128", 263, 103, 21, 22), new Fx("b129", 39, 171, 23, 14), new Fx("a129", 120, 164, 19, 19), new Fx("b130", 227, 173, 18, 24), new Fx("b131", 291, 185, 26, 22)));
+        FX.put("uhr", List.of(new Fx("a130", 22, 19, 19, 19)));
         FX.put("ankunft", List.of(new Fx("b132", 184, 254, 26, 10)));
         FX.put("neuwurf", List.of(new Fx("b133", 27, 104, 43, 43), new Fx("b134", 69, 104, 7, 43), new Fx("b135", 27, 146, 43, 6), new Fx("b136", 113, 104, 43, 43), new Fx("b137", 155, 104, 6, 43), new Fx("b138", 113, 146, 43, 6), new Fx("b139", 199, 104, 43, 43), new Fx("b140", 241, 104, 6, 43), new Fx("b141", 199, 146, 43, 6), new Fx("b142", 285, 104, 43, 43), new Fx("b143", 327, 104, 7, 43), new Fx("b144", 285, 146, 43, 6)));
-        FX.put("glanz", List.of(new Fx("a136", 6, 3, 36, 42)));
+        FX.put("glanz", List.of(new Fx("a131", 6, 3, 36, 42)));
+        STAGES.put("home", List.of(new Stage("stg/k5", 160, 220, 12, 57, 336, 51, 1), new Stage("stg/k5", 160, 221, 12, 108, 336, 36, 3), new Stage("stg/k5", 160, 222, 12, 144, 336, 13, 7)));
         for (String s : IDS.split(" ")) {
             String[] p = s.split(":");
             ITEMS.put(p[0], new Item(ITEMS.size(), Integer.parseInt(p[1]), Integer.parseInt(p[2])));
@@ -217,5 +220,10 @@ public final class ItemShopArt {
 
     public static List<Fx> fx(String scene) {
         return FX.getOrDefault(scene, List.of());
+    }
+
+    /** Bewegte Kulissen einer Platte. */
+    static List<Stage> stages(String plate) {
+        return STAGES.getOrDefault(plate, List.of());
     }
 }

@@ -85,7 +85,7 @@ void main() {
         if (stage) {
             int which = int(round(Color.g * 255.0)) >> 5;
             sp = which == 0 ? vec2(1008.0, 784.0) : which == 1 ? vec2(1264.0, 1440.0) : which == 2 ? vec2(1264.0, 832.0)
-                    : which == 3 ? vec2(1264.0, 976.0) : vec2(1008.0, 256.0);
+                    : which == 3 ? vec2(1264.0, 976.0) : which == 4 ? vec2(1008.0, 256.0) : vec2(1008.0, 784.0);
         }
         sp /= vec2(ts);
         vec2 corner = vec2(-1.0);
@@ -153,7 +153,8 @@ void main() {
                 vec2 whole = vec2(d[0].r * 256.0 + d[0].g, d[1].r * 256.0 + d[1].g);
                 pos.xy = vec2(glyphTopLeft.x, glyphTopLeft.y + 1.0 + dy - e.g) + corner * vec2(whole.x / 3.0, e.g);
                 fxLocal = vec2(corner.x * whole.x, (e.r + corner.y * e.g) * 3.0 - d[1].b);
-                float t = fract(GameTime * 75.0) * 16.0;
+                // Abendmarkt: Umlauf 60 s
+                float t = kind.g == 5 ? fract(GameTime * 20.0) * 60.0 : fract(GameTime * 75.0) * 16.0;
                 fxParam = vec4(whole, t, float(kind.g));
                 fxColor = vec4(dot(d[4].rgb, LONG) / 4096.0, dot(d[5].rgb, LONG) / 4096.0, dot(d[6].rgb, LONG) / 4194304.0, d[0].b / 255.0);
                 fxColor2 = vec4(0.0);
