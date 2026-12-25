@@ -198,51 +198,9 @@ public final class ExtraScreens {
     // Duo-RTP
     // =================================================================================================================
 
+    /** Menü der Warteschlange (SMP), siehe {@link DuoScreen}. */
     public void rtp(Player p) {
-        if (!plugin.uiPack().active(p)) {
-            new RtpQueueMenu(plugin).open(p);
-            return;
-        }
-        boolean queued = plugin.rtpQueue().inQueue(p.getUniqueId());
-        UiDialog.show(p, rtp(queued, pl -> {
-            String err = plugin.rtpQueue().join(pl);
-            if (err != null) Msg.send(pl, "<red>" + err);
-            rtp(pl);
-        }, pl -> {
-            String err = plugin.rtpQueue().leave(pl.getUniqueId());
-            Msg.send(pl, err == null ? "<gray>Aus der Warteschlange entfernt." : "<red>" + err);
-            rtp(pl);
-        }), 220);
-    }
-
-    public static Canvas rtp(boolean queued, Consumer<Player> join, Consumer<Player> leave) {
-        Canvas c = new Canvas(W).heading("Duo-RTP", EMBER);
-        c.box(0, 0, W, 54, KitData.Box.EMBER);
-        c.icon(10, 11, KitData.Icon.FIRE_CHARGE, true);
-        c.headline(50, 12, "Duo-RTP", EMBER);
-        c.text(50, 36, "Zwei Spieler, ein Zufallsort, ein Kampf", ASH, false);
-        int y = 60;
-        c.box(0, y, W, 80, KitData.Box.EMBER_CARD);
-        // Du gegen jemanden
-        c.icon(70, y + 14, KitData.Icon.IRON_SWORD, true);
-        c.title(W / 2 - Canvas.titleWidth("VS") / 2, y + 22, "VS", true, null);
-        c.icon(W - 70 - 32, y + 14, KitData.Icon.IRON_SWORD, true);
-        c.textCenter(86, y + 52, "Du", CREAM, true);
-        c.textCenter(W - 86, y + 52, queued ? "wird gesucht …" : "?", queued ? EMBER : ASH, true);
-        c.textCenter(W / 2, y + 66, queued ? "Du wartest. Sobald jemand beitritt, geht es los." : "Nicht in der Warteschlange.",
-                queued ? GOLD : ASH, false);
-        y += 80 + 8;
-        int bw = (W - 3) / 2;
-        c.button(0, y, bw, queued ? KitData.Button.DARK : KitData.Button.GREEN);
-        if (queued) c.textCenter(bw / 2, y + 7, "Wartet …", ASH, true);
-        else {
-            c.textFlat(bw / 2 - Canvas.width("Beitreten", true) / 2, y + 7, "Beitreten", DARK, true);
-            c.action(0, y, bw, 22, join, "In die Warteschlange");
-        }
-        c.button(bw + 3, y, bw, queued ? KitData.Button.RED : KitData.Button.DARK);
-        c.text(bw + 3 + bw / 2 - Canvas.width("Verlassen", true) / 2, y + 7, "Verlassen", queued ? WHITE : ASH, true);
-        if (queued) c.action(bw + 3, y, bw, 22, leave, "Warteschlange verlassen");
-        return c;
+        new DuoScreen(plugin).open(p);
     }
 
     // =================================================================================================================

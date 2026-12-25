@@ -26,6 +26,11 @@ public final class RtpQueueService {
     private final Deque<UUID> queue = new ArrayDeque<>();
     private final Map<UUID, Long> queuedAt = new HashMap<>();
     private final Map<UUID, UUID> pairs = new HashMap<>();
+    /** Wartende, für die zuletzt kein sicherer Ort zu finden war (nur für die Anzeige). */
+    private final java.util.Set<UUID> unsafe = new java.util.HashSet<>();
+
+    /** Stand eines Spielers für das Menü. EXPIRED gibt es nur als Meldung im Moment des Ablaufs. */
+    public enum State { OPEN, WAITING, RETRY, PAIRED, EXPIRED, BUSY, COMBAT }
 
     public RtpQueueService(KubyPlugins plugin) {
         this.plugin = plugin;
@@ -34,6 +39,23 @@ public final class RtpQueueService {
 
     public synchronized boolean inQueue(UUID id) {
         return queuedAt.containsKey(id);
+    }
+
+    public synchronized State state(UUID id) {
+        if (pairs.containsKey(id)) return State.PAIRED;
+        if (queuedAt.containsKey(id)) return unsafe.contains(id) ? State.RETRY : State.WAITING;
+        if (plugin.pvp().isDueling(id) || plugin.trades().inTrade(id)) return State.BUSY;
+        return plugin.pvp().inCombat(id) ? State.COMBAT : State.OPEN;
+    }
+
+    /** Gegner im laufenden Duo-Kampf oder null. */
+    public synchronized UUID partner(UUID id) {
+        return pairs.get(id);
+    }
+
+    /** Sagt einem offenen Duo-Menü Bescheid. */
+    private void tell(UUID id, State s) {
+        de.kuby.kubyplugins.gui.DuoScreen.changed(plugin, id, s);
     }
 
     public synchronized boolean inPair(UUID a, UUID b) {
@@ -69,6 +91,7 @@ public final class RtpQueueService {
     public synchronized String leave(UUID id) {
         if (queuedAt.remove(id) == null) return "Du bist nicht in der Warteschlange.";
         queue.remove(id);
+        unsafe.remove(id);
         return null;
     }
 
@@ -101,22 +124,33 @@ public final class RtpQueueService {
         }
         if (pa == null || pb == null) {
             if (pa != null) enqueue(a);
+            else tell(a, state(a));
             if (pb != null) enqueue(b);
+            else tell(b, state(b));
             return;
         }
         Location spot = Teleports.randomSafeLocation(plugin);
         if (spot == null) {
             enqueue(a);
             enqueue(b);
+            unsafe.add(a);
+            unsafe.add(b);
             Msg.send(pa, "<red>Kein sicherer Ort gefunden, du bleibst in der Warteschlange.");
             Msg.send(pb, "<red>Kein sicherer Ort gefunden, du bleibst in der Warteschlange.");
+            tell(a, State.RETRY);
+            tell(b, State.RETRY);
             return;
         }
 
         pairs.put(a, b);
         pairs.put(b, a);
+        unsafe.remove(a);
+        unsafe.remove(b);
         plugin.pvp().tagCombat(a);
         plugin.pvp().tagCombat(b);
+        // vor dem Teleport: danach ist die Blickrichtung anders und das Menü hielte sich für verlassen
+        tell(a, State.PAIRED);
+        tell(b, State.PAIRED);
         de.kuby.kubyplugins.util.Teleports.free(pa).teleportAsync(spot);
         de.kuby.kubyplugins.util.Teleports.free(pb).teleportAsync(spot.clone().add(4, 0, 0));
         Msg.send(pa, "<red>Duo-Kampf gegen <white>" + pb.getName() + "<red>! Viel Glück.");
@@ -149,8 +183,10 @@ public final class RtpQueueService {
             for (UUID id : expired) {
                 queuedAt.remove(id);
                 queue.remove(id);
+                unsafe.remove(id);
                 Player p = Bukkit.getPlayer(id);
                 if (p != null) Msg.send(p, "<gray>Warteschlange abgelaufen, niemand hat sich gefunden.");
+                tell(id, State.EXPIRED);
             }
         }
     }

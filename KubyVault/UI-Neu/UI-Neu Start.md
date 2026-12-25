@@ -45,6 +45,7 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
 15. [[Pilot Juwelenshop]]: Juwelenshop in SMP, Survival und Skyblock aus dem Archiv „Kuby-Juwelenshop-Upgrade“ (Zweig
     `ui2-juwelenshop-upgrade`, seit 24.12. in `main`).
 16. [[Pilot Itemshop]]: Itemshop im SMP aus dem Archiv „Kuby-Itemshop“ (seit 24.12. in `main`).
+17. [[Pilot Statistik und Duo-RTP]]: `/stats` im SMP und Duo-RTP aus dem Archiv „Kuby-Stats-Duo-RTP“ (Testzweig `ui2-stats-duo`).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

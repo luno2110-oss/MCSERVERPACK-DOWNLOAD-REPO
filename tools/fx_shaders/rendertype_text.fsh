@@ -4,7 +4,8 @@
 // Arten: 0 Neon-Rahmen (Leuchten aussen, pulsierend, Schalter 1: Funke laeuft rundum), 1 Glanz-Streifen,
 // 2 pulsierender Punkt, 3 Icon (Sprite in voller Groesse, Animation ueber .mcmeta),
 // 4 Neon-Roehre (der Rand selbst leuchtet, Schalter 1: Flackern, Schalter 2: Farbverlauf laeuft rundum),
-// 5 Bewegung im Juwelenshop (Bildfolge ueber .mcmeta, Lage auf Bruchteile eines Pixels genau).
+// 5 Bewegung im Juwelenshop (Bildfolge ueber .mcmeta, Lage auf Bruchteile eines Pixels genau),
+// 6 ziehende Wolken (Himmel mit Maske, darunter Wolkenband, darunter eine Zeile Abdunklung).
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -142,6 +143,21 @@ vec4 fx() {
         // Bewegung im Juwelenshop: Ausschnitt in dreifacher Dichte, ohne Weichzeichnen
         vec2 p = clamp(fxLocal / size, vec2(0.0), vec2(0.9999));
         return textureLod(Sampler0, fxUv.xy + p * fxColor.rg, 0.0);
+    }
+    if (fxType == 6) {
+        ivec2 at = ivec2(fxUv.xy);
+        ivec2 cells = ivec2(fxColor.rg);
+        int wrap = int(fxColor.b);
+        ivec2 c = clamp(ivec2(floor(fxLocal / size * fxColor.rg)), ivec2(0), cells - 1);
+        int n = int(floor(t));
+        float f = t - float(n);
+        vec4 sky = texelFetch(Sampler0, at + c, 0);
+        vec4 a = texelFetch(Sampler0, at + ivec2((c.x + n) % wrap, cells.y + c.y), 0);
+        vec4 b = texelFetch(Sampler0, at + ivec2((c.x + n + 1) % wrap, cells.y + c.y), 0);
+        float cover = mix(a.a, b.a, f);
+        vec3 col = sky.rgb * (1.0 - cover) + mix(a.rgb * a.a, b.rgb * b.a, f);
+        vec4 dim = texelFetch(Sampler0, at + ivec2(c.x, 2 * cells.y), 0);
+        return vec4(mix(col, dim.rgb, dim.a), sky.a);
     }
     return vec4(0.0);
 }

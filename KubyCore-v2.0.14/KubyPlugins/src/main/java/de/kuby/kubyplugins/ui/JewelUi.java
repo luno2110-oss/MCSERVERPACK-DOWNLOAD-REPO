@@ -69,8 +69,9 @@ public class JewelUi {
         put(s, x, y, max, f, rgb, 0);
     }
 
-    public void left(String s, double x, double y, int max, Aurora.Face f, int rgb) {
-        put(s, x, y, max, f, rgb, 1);
+    /** Liefert die Breite. */
+    public int left(String s, double x, double y, int max, Aurora.Face f, int rgb) {
+        return put(s, x, y, max, f, rgb, 1);
     }
 
     public void right(String s, double x, double y, int max, Aurora.Face f, int rgb) {

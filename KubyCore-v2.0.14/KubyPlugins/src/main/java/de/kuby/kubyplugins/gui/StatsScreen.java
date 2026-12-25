@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 /**
  * /stats [Spieler] auf dem Dialog-Kit: Kacheln mit Icon, Bezeichnung und Wert für den Modus, in dem man gerade ist
  * (Survival: Spielzeit, Coins, Level, Job, abgebaut, Tode, Monster, Fische, Quests, Tokens, Grundstücke, Votes;
- * SMP: Kills, Tode, K/D, Trophäen, Liga, XP, Coins, Spielzeit, Votes), auch für Offline-Spieler. Unten die Ranglisten.
+ * SMP: {@link StatsPage}), auch für Offline-Spieler. Unten die Ranglisten.
  */
 public final class StatsScreen {
 
@@ -108,6 +108,10 @@ public final class StatsScreen {
         String name = target.getName() == null ? "Unbekannt" : target.getName();
         Player on = target.getPlayer();
         boolean online = on != null && viewer.canSee(on);
+        if (ModeService.SMP.equals(mode) && plugin.uiPack().active(viewer)) {
+            smp(viewer, target, name, online);
+            return;
+        }
         String sub = online ? "Gerade online in " + ModeService.label(plugin.modes().modeOf(id))
                 : target.getLastSeen() > 0 ? "Zuletzt online " + ago(target.getLastSeen()) : "Noch nie online";
         View v = new View(name, sub, online, cells, boards);
@@ -120,6 +124,33 @@ public final class StatsScreen {
             de.kuby.kubyplugins.ui.UiDialog.close(pl);
             pl.performCommand(cmd);
         }), HEIGHT);
+    }
+
+    /** SMP: Statistik der UI 2.0 (Archiv „Kuby-Stats-Duo-RTP“). */
+    private void smp(Player viewer, OfflinePlayer target, String name, boolean online) {
+        UUID id = target.getUniqueId();
+        StatsService.Stats s = plugin.stats().get(id);
+        // sichtbar offline heißt auch: ein versteckter Teamler steht mit seinem letzten Besuch da
+        String status = online ? "Online" : target.getLastSeen() > 0 ? seen(target.getLastSeen()) : "Noch nie online";
+        StatsPage.View v = new StatsPage.View(name, status, online, viewer.getUniqueId().equals(id), plugin.playtime().minutesOf(id),
+                s.kills, s.deaths, s.trophies, s.xp, plugin.modes().moneyIn(id, ModeService.SMP), Math.max(0, stat("votes", id)),
+                Canvas.motions(viewer));
+        UiDialog.show(viewer, de.kuby.kubyplugins.util.I18n.as(viewer, () -> {
+            Canvas c = StatsPage.canvas(v, cmd -> p -> {
+                UiDialog.close(p);
+                p.performCommand(cmd);
+            }, UiDialog::close);
+            c.onReturn(p -> open(p, target));
+            return c;
+        }), 288);
+    }
+
+    /** „Vor 3 Tagen online“. */
+    private static String seen(long at) {
+        long min = Math.max(1, (System.currentTimeMillis() - at) / 60_000), h = min / 60, d = h / 24;
+        if (h < 1) return "Vor " + min + " Min. online";
+        if (d < 1) return h == 1 ? "Vor 1 Stunde online" : "Vor " + h + " Stunden online";
+        return d == 1 ? "Vor 1 Tag online" : "Vor " + d + " Tagen online";
     }
 
     private static String ago(long at) {

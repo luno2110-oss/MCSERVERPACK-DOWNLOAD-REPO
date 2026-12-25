@@ -13,6 +13,22 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-25b"
+    datum: "25.12.2026"
+    titel: "Neue Statistik und neues Duo-RTP"
+    abschnitte:
+      - name: "Statistik (SMP)"
+        farbe: tuerkis
+        punkte:
+          - "/stats im neuen Look mit deiner Liga"
+          - "Balken zeigt, was zur nächsten Liga fehlt"
+          - "Trophäen, Vermögen, Casino mit einem Klick"
+      - name: "Duo-RTP"
+        farbe: lila
+        punkte:
+          - "Neues Menü mit Namen, Liga und Trophäen"
+          - "Zeigt sofort, wenn ein Gegner gefunden ist"
+          - "Schließen bricht die Suche nicht ab"
   - id: "2026-12-25a"
     datum: "25.12.2026"
     titel: "Fehler behoben, Server flüssiger"

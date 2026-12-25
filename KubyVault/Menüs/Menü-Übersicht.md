@@ -22,7 +22,7 @@ Alle Spieler-Menüs mit Befehl, Art und Farbwelt (Stand Taskliste 12.10, Dialog 
 | Kisten / Schlüssel | `/keys` | alle | Vorschau-Dialog | [[Kisten]] |
 | Cosmetics | `/cosmetics` | alle | Reiter | [[Cosmetics, Pets und Möbel]] |
 | Haustiere | `/pet` | Survival | Blütenrosa | [[Cosmetics, Pets und Möbel]] |
-| Profil / Statistik | `/stats` | alle | Avatar-Kopf, Reiter | – |
+| Profil / Statistik | `/stats` | alle | Avatar-Kopf, Reiter; SMP: UI 2.0 | [[Pilot Statistik und Duo-RTP]] |
 | Freunde | `/friends` | alle | Dialog | – |
 | Support | `/support` | alle | Headset-Kopf | [[Admin]] |
 | Team | `/team` | alle | Gildenhalle Indigo | – |
@@ -38,7 +38,7 @@ Alle Spieler-Menüs mit Befehl, Art und Farbwelt (Stand Taskliste 12.10, Dialog 
 | Angeln | `/angeln` | Survival | Clip-Nachbau | [[Angeln]] |
 | Insel / Skyblock | `/insel`, `/skyblock` | Skyblock | Himmel / Wolken-Weiß | [[Skyblock]] |
 | Trophäen, Duelle, Turnier | Hauptmenü, `/duell` | SMP | Frost / Fechthalle | [[SMP]] |
-| Duo-RTP | `/rtpqueue` | SMP | Arena „VS“ | [[SMP]] |
+| Duo-RTP | `/rtpqueue` | SMP | UI 2.0, zwei Portale „VS“ | [[SMP]], [[Pilot Statistik und Duo-RTP]] |
 | Handel | `/trade` | alle | Handelstisch (Truhe) | [[Survival]] |
 | Börse | `/investments` | alle | KubyTrade | [[Cookie Clicker und Börse]] |
 | Cookie Clicker | `/cookie` | alle | Bäckerei | [[Cookie Clicker und Börse]] |

@@ -38,6 +38,8 @@ bool fxSignature(ivec2 p, ivec2 ts, ivec2 tag) {
     if (tag.y >= 240 && tag.y <= 244) return s == ivec4(255, tag.x, tag.y, 1);
     // Bewegungen im Juwelenshop: jede Kachel hat ihre eigene Nummer (252: 32 px, 251: 64 px)
     if (tag.y == 251 || tag.y == 252) return s == ivec4(255, tag.x, tag.y, 1);
+    // Statistik und Duo-RTP: 248 und 246: 32 px, 250: 64 px, 247: ziehende Wolken
+    if (tag.y == 246 || tag.y == 247 || tag.y == 248 || tag.y == 250) return s == ivec4(255, tag.x, tag.y, 1);
     if (tag.y == 249) return s == ivec4(255, tag.x, 253, 1);
     return s == ivec4(255, 0, 254, 1);
 }
@@ -56,8 +58,12 @@ void main() {
         ivec2 ts = textureSize(Sampler0, 0);
         int mark = int(round(Color.b * 255.0));
         bool rise = mark >= 240 && mark <= 244;
-        bool shop = mark == 251 || mark == 252;
-        vec2 sp = (rise ? 256.0 : mark == 251 ? 64.0 : FX_SIZE) / vec2(ts);
+        bool sky = mark == 247;
+        bool shop = sky || mark == 246 || mark == 248 || mark >= 250 && mark <= 252;
+        vec2 sp = vec2(rise ? 256.0 : mark == 250 || mark == 251 ? 64.0 : FX_SIZE);
+        // Wolkenbilder: Masse wie in tools/build_ui2_duo.py (WOLKEN), 0 Duo-RTP, 1 Statistik
+        if (sky) sp = Color.g < 0.002 ? vec2(704.0, 112.0) : vec2(336.0, 128.0);
+        sp /= vec2(ts);
         vec2 corner = vec2(-1.0);
         ivec2 p0 = ivec2(0);
         for (int i = 0; i < 4; i++) {
@@ -103,6 +109,15 @@ void main() {
                 fxParam = vec4(size, 0.0, 0.0);
                 fxColor = vec4(cells.rg / vec2(ts), 0.0, 0.0);
                 fxUv = vec4(vec2(p0 + ivec2(0, 1)) / vec2(ts), sp);
+                if (sky) {
+                    // (6,0) Breite in zwei Stellen und Hoehe, (7,0) Laenge des Wolkenbands. Die Uhr blendet zwischen vier Bildern
+                    // ueber: Rot steigt, Gruen steigt, Rot faellt, Gruen faellt, je ein Viertel des Umlaufs
+                    vec4 band = round(texelFetch(Sampler0, p0 + ivec2(7, 0), 0) * 255.0);
+                    float run = clock.g < 0.002 ? clock.r : clock.r > 0.998 ? 1.0 + clock.g : clock.g > 0.998 ? 3.0 - clock.r : 4.0 - clock.g;
+                    fxColor = vec4(cells.r * 256.0 + cells.g, cells.b, band.r * 256.0 + band.g, 0.0);
+                    fxParam.z = fract(run * 0.25) * fxColor.b;
+                    fxUv = vec4(vec2(p0 + ivec2(0, 1)), sp);
+                }
             }
         }
     }

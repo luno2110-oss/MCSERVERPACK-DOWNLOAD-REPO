@@ -524,6 +524,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   `main` (Luca: „Ja, übernehmen“). Test: vorher 5 von 12 Besuchen ohne Tafel, danach 0 von 28
 - [x] **Pack-Reparatur** (24.12., aus `ui2-audit-performance`): neun Menü-Schriften laden wieder, Blöcke in der Ferne flimmern nicht
   mehr, Pack 60 statt 71 MB. Die weiteren Fehlerbehebungen dieses Zweigs sind noch nicht in `main`
+- [~] **Statistik (SMP) und Duo-RTP in UI 2.0** (25.12., Luca, Archiv „Kuby-Stats-Duo-RTP“ von Astra; Testzweig `ui2-stats-duo`, wartet
+  auf Lucas Test): `/stats` mit Liga, Fortschritt und sechs Werten, Duo-RTP mit sieben Zuständen, die sich im offenen Fenster von
+  selbst ändern, Namen fahren beim Öffnen und beim Treffer herein. Notiz: `KubyVault/UI-Neu/Pilot Statistik und Duo-RTP.md`
 - [x] **Itemshop im SMP in UI 2.0** (24.12., Luca, Archiv „Kuby-Itemshop“ von Astra; auf dem Testserver angesehen,
   Luca „Passt, mergen“, seit 24.12. in `main`): Übersicht mit Daily Shop und Wochenende als Marktstände, vier Bereiche, eigene Suchseite, Rückfrage vor
   Wieder-Aufnehmen und Neuwurf, Anzahl an der Abholbox. Notiz: `KubyVault/UI-Neu/Pilot Itemshop.md`

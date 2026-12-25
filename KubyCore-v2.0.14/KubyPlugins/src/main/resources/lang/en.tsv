@@ -245,6 +245,7 @@ $ zum Gründen	$ to found
 1 Token	1 token
 1 Token und 3 Köder	1 token and 3 bait
 1 erledigter Tagesauftrag und 10 Minuten aktive Spielzeit.	1 completed daily order and 10 minutes of active play.
+1 gegen 1	1 vs 1
 10 Blöcke abbauen	Mine 10 blocks
 10 mal den One-Block abbauen	Mine the one-block 10 times
 100 Stufen, Quests und Belohnungen	100 levels, quests and rewards
@@ -2501,6 +2502,7 @@ Baumstämme fällen	Chop logs
 Baut zusammen 400 Erze ab	Mine 400 ores together
 Bauwelt	Build world
 Bearbeiten	Edit
+Beende zuerst deine aktuelle Aktion.	Finish what you are doing first.
 Befehl mit %player%	Command with %player%
 Befehle	Commands
 Begleiter	Companion
@@ -2547,6 +2549,7 @@ Belohnungen und Abholbox abholen	Claim rewards and pickup box
 Belohnungs-NPC für Arena <white>{}</white> erstellt.	Reward NPC for arena <white>{}</white> created.
 Benutzen	Use
 Benötigt Battlepass-Stufe {}.	Requires battle pass level {}.
+Bereit zum Duell?	Ready to duel?
 Bereit!	Ready!
 Bergarbeiter	Miner
 Bergwerk	Mine
@@ -2666,6 +2669,7 @@ Casino-Musik aussuchen	Choose casino music
 Casino-Musik: <#F2DA90>{}</#F2DA90> läuft in Dauerschleife	Casino music: <#F2DA90>{}</#F2DA90> plays on repeat
 Casino-Musik: <white>alle Songs</white> im Wechsel	Casino music: <white>all songs</white> taking turns
 Casino-Rangliste	Casino ranking
+Casino-Statistik	Casino stats
 Chance	Chance
 Chance auf zwei Fische auf einmal	Chance of two fish at once
 Chance auf zwei Fische: {} %	Chance of two fish: {} %
@@ -2896,6 +2900,7 @@ Der Helfer bekommt 1 Punkt plus die Sterne.	The helper gets 1 point plus the sta
 Der Herausforderer hat nicht mehr genug$.	The challenger doesn't have enough $ anymore.
 Der Herausforderer ist offline.	The challenger is offline.
 Der Hocker ist besetzt.	The stool is taken.
+Der Kampf beginnt direkt nach dem Zufallsteleport.	The fight starts right after the random teleport.
 Der Knopf am Bedienfeld wählt den Einsatz: Klick erhöht, Schleichen + Klick senkt (10 bis 5.000 Chips).	The button on the panel chooses the bet: click raises, sneak + click lowers (10 to 5,000 chips).
 Der Kürbiskönig	The Pumpkin King
 Der Laden ist gerade geschlossen.	The shop is closed right now.
@@ -3115,7 +3120,9 @@ Du bist Helfer	You are a helper
 Du bist an der Bank: Ein- und Auszahlen ohne Grenze.	You are at the bank: deposit and withdraw without limit.
 Du bist aufgestanden.	You stood up.
 Du bist aufgestanden. Die Runde wird fertig abgerechnet.	You stood up. The round will still be settled.
+Du bist bereits im Kampf	You are already in combat
 Du bist dabei ✓	You're in ✓
+Du bist gerade beschäftigt	You are busy right now
 Du bist gerade beschäftigt (Handel, Duell oder Kampf).	You are busy right now (trade, duel or fight).
 Du bist gerade beschäftigt.	You are busy right now.
 Du bist gerade im Duell.	You are in a duel right now.
@@ -3141,6 +3148,7 @@ Du bist schon in einem Team.	You are already in a team.
 Du bist schon in {} Konten mit Freunden.	You are already in {} accounts with friends.
 Du bist schon in {} Konten mit Freunden. Mehr gehen nicht.	You are already in {} accounts with friends. No more are possible.
 Du bist schon verheiratet.	You are already married.
+Du bleibst in der Warteschlange.	You stay in the queue.
 Du brauchst {} Juwelen für Stufe {}.	You need {} jewels for level {}.
 Du brauchst {} Juwelen für den Premium-Pass.	You need {} jewels for the premium pass.
 Du brauchst {} Juwelen für einen Neuwurf.	You need {} jewels for a reroll.
@@ -3366,6 +3374,7 @@ Erhöhen geht nur über {}. Mitgehen mit /poker call.	You can only raise above {
 Erlaubt sind {} bis {}.	Allowed: {} to {}.
 Erledigt	Done
 Erledigt ✓	Done ✓
+Erneut beitreten	Join again
 Ernte 150 reife Pflanzen	Harvest 150 ripe crops
 Ernte 16 Kürbisse	Harvest 16 pumpkins
 Ernte 32 reife Pflanzen	Harvest 32 ripe crops
@@ -3567,6 +3576,9 @@ GEWÖHNLICH!	COMMON!
 GRUNDSTÜCKE	PLOTS
 Gefährte	Companion
 Gegenstände verzaubern	Enchant items
+Gegner	Opponent
+Gegner gefunden	Opponent found
+Gegner gesucht	Looking for an opponent
 Geh näher an den Poker-Tisch.	Get closer to the poker table.
 Geh näher an den Roulette-Tisch.	Get closer to the roulette table.
 Geh zum Kassentisch, um Chips zu tauschen.	Go to the cashier desk to exchange chips.
@@ -3713,6 +3725,7 @@ Grünes Blatt	Green leaf
 Gut gegessen	Well fed
 Gut geholfen	Helped well
 Gute Items und Coins für den Start	Good items and coins for the start
+Guthaben	Balance
 Gürteltier	Armadillo
 HOCH	HIGH
 Hacks, X-Ray, Autoclicker und unfaire Mods sind verboten. Erlaubt sind Optik-Mods wie Shader, Minimaps ohne Höhlen- und Erzanzeige.	Hacks, X-ray, autoclickers and unfair mods are forbidden. Visual mods like shaders and minimaps without cave and ore display are allowed.
@@ -3851,6 +3864,7 @@ Hängepflanze {}	Hanging Plant {}
 Höchstanzahl Homes	Maximum number of homes
 Höchstbetrag	Maximum amount
 Höchste Karte	High card
+Höchste Liga erreicht	Highest league reached
 Höchste Liga erreicht!	Highest league reached!
 Höchste Stufe	Highest level
 Höchste Stufe erreicht	Highest level reached
@@ -3879,6 +3893,7 @@ Ich komme nicht weiter	I'm stuck
 Ich kümmere mich	I'll take care of it
 Icon aus der Hand	Icon from your hand
 Ihr habt schon ein Ehe-Konto.	You already have a marriage account.
+Ihr seid am Kampfplatz. Das Duell beginnt!	You have arrived. The duel begins!
 Ihr seid gerade in verschiedenen Modi.	You are in different modes right now.
 Ihr seid geschieden.{} Neu heiraten dürft ihr ab {}.	You are divorced.{} You may marry again from {}.
 Ihr seid keine Freunde.	You are not friends.
@@ -4023,6 +4038,7 @@ Kamera	Camera
 Kampf	Combat
 Kampf & Duelle	Combat & duels
 Kampf & Trophäen	Combat & trophies
+Kampf läuft	Fight running
 Kampftiger	Battle Tiger
 Kapitel	Chapter
 Kapitel geschafft!	Chapter done!
@@ -4061,6 +4077,7 @@ Kein Team	No team
 Kein Turnier	No tournament
 Kein Turnier aktiv.	No tournament active.
 Kein Warp passt zu deiner Suche.	No warp matches your search.
+Kein sicherer Ort gefunden	No safe place found
 Keine Anfrage unterwegs	No request pending
 Keine Anfrage von diesem Spieler.	No request from this player.
 Keine Angebote	No offers
@@ -4481,6 +4498,7 @@ NPCs entfernen	Remove NPCs
 NPCs zentrieren	Center NPCs
 Nach deiner Scheidung darfst du ab {} wieder heiraten.	After your divorce you may marry again from {}.
 Nach deiner Scheidung darfst du erst ab {} wieder heiraten.	After your divorce you may only marry again from {}.
+Nach dem Kampf kannst du wieder beitreten.	You can join again after the fight.
 Nach oben	Move up
 Nach unten	Move down
 Nach {} Sekunden steigt der Multiplikator, die Kurve wächst.	After {} seconds the multiplier rises, the curve grows.
@@ -4563,6 +4581,7 @@ Nicht jede Hexe ist so freundlich wie die am Spawn. Besiege fremde Hexen in Süm
 Nicht mehr anpinnen	Unpin
 Nicht möglich: 	Not possible:
 Niemand	Nobody
+Niemand ist beigetreten. Du kannst erneut suchen.	Nobody joined. You can search again.
 Niemand kann dir gerade Anfragen schicken	Nobody can send you requests right now
 Niemand kann gerade zu dir springen	Nobody can jump to you right now
 Niemand online	Nobody online
@@ -4590,6 +4609,7 @@ Noch niemand. Mit /claim trust <Spieler> darf jemand auf allen deinen Grundstüc
 Noch {} Punkte bis Level 	{} more points to level 
 Noch {} Tokens bis Platz 10	{} more tokens to place 10
 Noch {} Tokens bis zum nächsten Rang	{} more tokens to the next rank
+Noch {} bis {}	{} more to {}
 Nochmal klicken!	Click again!
 Nochmal klicken: Antrag an 	Click again: proposal to 
 Nochmal klicken: Guthaben wird gleichmäßig verteilt	Click again: the balance is split evenly
@@ -4876,6 +4896,7 @@ SCHLÜSSEL	KEYS
 SELFTEST FEHLER 	SELFTEST ERROR 
 SELTEN!	RARE!
 SMP und Survival zählen zusammen. Verifizieren auf unserem Discord. Gelöste Tickets bringen 1 Punkt plus die Sterne der Bewertung.	SMP and Survival count together. Verify on our Discord. Solved tickets bring 1 point plus the stars of the rating.
+SMP · Zufallsteleport für zwei	SMP · Random teleport for two
 SO GEHT'S	HOW IT WORKS
 SPAWN VERLASSEN?	LEAVE SPAWN?
 SPIELER ONLINE	PLAYERS ONLINE
@@ -5045,6 +5066,7 @@ So viele Chips hast du nicht.	You don't have that many chips.
 So viele Chips hast du nicht. Tausch sie an der Kasse.	You don't have that many chips. Exchange them at the cashier.
 So viele Coins hast du nicht.	You don't have that many coins.
 So zählt dein Streak	How your streak counts
+Sobald jemand beitritt, werdet ihr zusammen teleportiert.	As soon as someone joins, you both get teleported.
 Sofa	Sofa
 Sofort auf dein Konto	Straight to your account
 Sofort aufdecken, sofort wissen	Scratch now, know now
@@ -5190,6 +5212,8 @@ Stück pro Woche	Pieces per week
 Stühle, Bänke, Hocker	Chairs, benches, stools
 Such dir einen Platz und sichere ihn mit der Claim-Axt. Dann kann dort niemand etwas kaputt machen.	Find a spot and protect it with the claim axe. Then nobody can break anything there.
 Suche	Search
+Suche abgelaufen	Search expired
+Suche …	Searching …
 Suchen	Search
 Sumpf & Höhlen	Swamp & caves
 Sumpfhexe	Swamp Witch
@@ -5465,7 +5489,12 @@ Viele Keys, Sparpreis	Lots of keys, low price
 Viele Teile kaufst du dort mit Juwelen. Manche gibt es nur aus Kisten.	You buy many pieces there with jewels. Some only come from crates.
 Vierling	Four of a kind
 Vitrine	Display Case
+Vor 1 Stunde online	Online 1 hour ago
+Vor 1 Tag online	Online 1 day ago
 Vor jeder Überweisung mit /pay nachfragen.	Ask before every transfer with /pay.
+Vor {} Min. online	Online {} min. ago
+Vor {} Stunden online	Online {} hours ago
+Vor {} Tagen online	Online {} days ago
 Voraussetzungen	Requirements
 Voraussetzungen ansehen	View requirements
 Vorhang {}	Curtain {}
@@ -5513,6 +5542,7 @@ Warte auf Einsätze..	Waiting for bets..
 Warte auf Spieler · /poker sitzen	Waiting for players · /poker sitzen
 Warte kurz, bevor du das nächste Ticket schreibst.	Wait a moment before you write the next ticket.
 Warte noch {} Sekunden.	Wait another {} seconds.
+Warteschlange beitreten	Join the queue
 Warteschlange verlassen	Leave the queue
 Wartet …	Waiting …
 Wartezeit	Waiting time

@@ -1027,7 +1027,8 @@ final class SelfTest {
                             de.kuby.kubyplugins.ui.Canvas.Paging.sample(1))));
             canvas.accept("Investments leer", () -> de.kuby.kubyplugins.gui.ExtraScreens.investments(
                     new de.kuby.kubyplugins.gui.ExtraScreens.Portfolio(0, 0, 1000, List.of())));
-            canvas.accept("Duo-RTP", () -> de.kuby.kubyplugins.gui.ExtraScreens.rtp(false, NO, NO));
+            de.kuby.kubyplugins.gui.DuoScreen.samples(canvas);
+            de.kuby.kubyplugins.gui.StatsPage.samples(canvas);
             List<de.kuby.kubyplugins.gui.ExtraScreens.Category> qc = new ArrayList<>();
             for (int i = 0; i < 7; i++) qc.add(new de.kuby.kubyplugins.gui.ExtraScreens.Category("W".repeat(20),
                     de.kuby.kubyplugins.ui.KitData.Icon.BOOK, 99_999, i == 0, NO));

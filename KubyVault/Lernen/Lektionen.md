@@ -331,3 +331,10 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - **Datei nicht bei jeder Änderung schreiben:** `LazySave` (vormerken, alle 2 s und bei jedem Speichern schreiben).
   Neue Dienste mit großer YAML-Datei gleich so bauen.
 - **`GameRule.getByName("doMobSpawning")` liefert seit 1.21.11 null:** die Konstanten nehmen (`GameRule.DO_MOB_SPAWNING`).
+- **Shader ohne Spiel prüfen:** mit `moderngl` lässt sich `rendertype_text` auf der echten Grafikkarte übersetzen und zeichnen
+  (Vanilla-Includes aus dem Client-Jar einsetzen). Findet Tippfehler und falsche Lage vor dem ersten Test im Spiel.
+- **Lange, langsame Bewegungen** (Wolken) nicht als Bildfolge: `interpolate: true` in der `.mcmeta` überblendet auch die
+  Steuer-Pixel, daraus wird eine weiche Uhr mit vier Bildern (siehe [[Pilot Statistik und Duo-RTP]]).
+- **`lang/en.tsv` nicht sortieren:** die Datei ist nicht streng alphabetisch, ein Neusortieren ändert 1.400 Zeilen und stört
+  andere Zweige. Neue Zeilen nur einfügen.
+- **Offenes Menü und Teleport:** Live-Menüs prüfen die Blickrichtung. Meldungen vor dem Teleport schicken, danach ist sie anders.
