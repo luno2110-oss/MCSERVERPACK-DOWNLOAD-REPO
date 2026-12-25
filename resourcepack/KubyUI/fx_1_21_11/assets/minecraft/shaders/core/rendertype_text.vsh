@@ -62,7 +62,12 @@ void main() {
         bool shop = sky || mark == 246 || mark == 248 || mark >= 250 && mark <= 252;
         vec2 sp = vec2(rise ? 256.0 : mark == 250 || mark == 251 ? 64.0 : FX_SIZE);
         // Wolkenbilder: Masse wie in tools/build_ui2_duo.py (WOLKEN), 0 Duo-RTP, 1 Statistik
-        if (sky) sp = Color.g < 0.002 ? vec2(704.0, 112.0) : vec2(336.0, 128.0);
+        // und in tools/build_ui2_bug.py (Art 7): 2 Bug melden, 3 Bug-Jaeger, 4 Belohnungen
+        if (sky) {
+            int scene = int(round(Color.g * 255.0));
+            sp = scene == 0 ? vec2(704.0, 112.0) : scene == 1 ? vec2(336.0, 128.0) : scene == 2 ? vec2(576.0, 112.0)
+                    : scene == 3 ? vec2(1088.0, 416.0) : vec2(1088.0, 240.0);
+        }
         sp /= vec2(ts);
         vec2 corner = vec2(-1.0);
         ivec2 p0 = ivec2(0);
@@ -103,7 +108,7 @@ void main() {
                 vec4 rest = round(texelFetch(Sampler0, p0 + ivec2(5, 0), 0) * 255.0);
                 vec4 cells = round(texelFetch(Sampler0, p0 + ivec2(6, 0), 0) * 255.0);
                 vec4 wide = round(tint * 255.0), high = round(fxColor2 * 255.0);
-                size = vec2(wide.r + wide.g / 256.0, high.r + high.g / 256.0);
+                size = vec2(wide.r + wide.g / 256.0 + (kind.r == 7 ? high.b * 256.0 : 0.0), high.r + high.g / 256.0);
                 fxLocal = corner * size;
                 pos.xy = vec2(glyphTopLeft.x, glyphTopLeft.y + 1.0 + dy - wide.b) + rest.rg / 256.0 + fxLocal;
                 fxParam = vec4(size, 0.0, 0.0);
@@ -117,6 +122,11 @@ void main() {
                     fxColor = vec4(cells.r * 256.0 + cells.g, cells.b, band.r * 256.0 + band.g, 0.0);
                     fxParam.z = fract(run * 0.25) * fxColor.b;
                     fxUv = vec4(vec2(p0 + ivec2(0, 1)), sp);
+                    if (kind.r == 7) {
+                        // mehrere Baender: Breite, Hoehe, Schalter (1: nur die Wolken zeichnen), Zahl der Baender
+                        fxColor = vec4(fxColor.rg, float(kind.b), float(kind.g));
+                        fxParam.z = fract(run * 0.25);
+                    }
                 }
             }
         }

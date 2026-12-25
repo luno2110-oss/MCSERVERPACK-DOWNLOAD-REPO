@@ -243,6 +243,9 @@ def main():
     # UI 2.0 Statistik (SMP) und Duo-RTP: Schriften k/u*, Bewegungen unter block/fx/duo, Code-Seite ui/DuoArt.java
     import build_ui2_duo  # noqa: E402
     build_ui2_duo.apply(PACK)
+    # UI 2.0 Bug-Menü (/bug): Schriften k/v*, Bewegungen unter block/fx/bug (Nummern nach dem Duo-Satz), Code-Seite ui/BugArt.java
+    import build_ui2_bug  # noqa: E402
+    build_ui2_bug.apply(PACK)
 
 
 if __name__ == "__main__":

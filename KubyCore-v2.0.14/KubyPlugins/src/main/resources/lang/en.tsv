@@ -7405,3 +7405,85 @@ Shop bearbeiten (nur Admins)	Edit shop (admins only)
 ITEMSHOP	ITEM SHOP
 {} Artikel	{} items
 {} Treffer	{} results
+Ausgezahlte Juwelen	Jewels paid out
+Was hast du gemacht und was hast du erwartet?	What did you do and what did you expect?
+Bug gefunden?	Found a bug?
+So hilfst du beim Testen	This helps us test
+Deine Aufgabe	Your task
+je bestätigtem Bug	per confirmed bug
+Bug-Art	Bug type
+Bereich	Area
+ändern	change
+Was ist passiert?	What happened?
+Beschreibung schreiben	Write a description
+Ort, Modus, TPS und Ping werden automatisch erfasst.	Location, mode, TPS and ping are recorded automatically.
+Wird gespeichert …	Saving …
+Bug melden	Report bug
+Ersten Bug melden	Report your first bug
+Speichern fehlgeschlagen. Dein Entwurf bleibt erhalten.	Saving failed. Your draft is kept.
+Welche Art von Bug?	What kind of bug?
+Wo ist der Bug aufgetreten?	Where did the bug happen?
+Spielmechanik	Game mechanics
+Glitch	Glitch
+Exploit	Exploit
+Grafik oder Ton	Graphics or sound
+Text oder Anzeige	Text or display
+Absturz oder Kick	Crash or kick
+Lag oder Ruckeln	Lag or stutter
+Eine Spielfunktion ist kaputt.	A game feature is broken.
+Du steckst z. B. in einer Wand.	E.g. you are stuck in a wall.
+Ein Fehler bringt unfaire Vorteile.	A bug gives unfair advantages.
+Ein Bild oder ein Ton fehlt.	An image or a sound is missing.
+Ein Text oder ein Wert ist falsch.	A text or a value is wrong.
+Absturz, Kick oder Fehlermeldung.	Crash, kick or error message.
+Das Spiel reagiert verzögert.	The game reacts with a delay.
+Keine andere Art trifft zu.	No other type fits.
+Noch keine Meldungen	No reports yet
+Hier siehst du den Status deiner Bugs und deine Juwelen.	Here you see the status of your bugs and your jewels.
+{} Meldung · {} bewertet	{} report · {} rated
+{} Meldungen · {} bewertet	{} reports · {} rated
+Bug #{} gespeichert	Bug #{} saved
+Wird geprüft	In review
+Behoben	Fixed
+Doppelt	Duplicate
+Kein Bug	Not a bug
+Bestätigt	Confirmed
+Schädlich	Harmful
+Gefährlich	Dangerous
+Besonders	Special
+Normal	Normal
+Deep Exploit	Deep exploit
+Prämie offen	Reward pending
+Keine Juwelen	No jewels
+Deine Beschreibung	Your description
+Enthält {} Juwelen Aufgabenbonus	Includes a task bonus of {} jewels
+Das Team prüft deine Meldung.	The team is checking your report.
+Diesen Bug hat bereits jemand gemeldet.	Someone has already reported this bug.
+Das Team hat keinen Bug festgestellt.	The team found no bug.
+Dieser Fehler wurde behoben.	This bug has been fixed.
+Das Team hat den Bug bestätigt.	The team confirmed the bug.
+Meine Bugs	My bugs
+Melden	Report
+Bug-Jäger	Bug hunters
+Danke fürs Testen!	Thanks for testing!
+Auszahlung zum offiziellen Start	Paid out at the official launch
+Auszahlung zum Start am {}	Paid out at launch on {}
+Top 3 · Epic Tester und {} $	Top 3 · Epic Tester and {} $
+Du	You
+Du: noch kein Platz	You: no rank yet
+Seite {} / {}	Page {} / {}
+Juwelen je bestätigtem Bug	Jewels per confirmed bug
+Ausgezahlte Juwelen je Bug	Jewels paid out per bug
+für deine Aufgabe	for your task
+für Doppelfunde	for duplicates
+Limit	Limit
+Exklusiv für alle Tester	Exclusive for all testers
+Deine Abzeichen · erhalten	Your badges · received
+Beta-Tester	Beta tester
+Beta-Kappe	Beta cap
+Beta-Funken	Beta sparks
+Top 3 der Bug-Jäger	Top 3 bug hunters
+und	and
+Bitte beschreib den Bug etwas genauer (mindestens {} Zeichen).	Please describe the bug in more detail (at least {} characters).
+Kurz warten: nächste Meldung in {} s.	Please wait: next report in {} s.
+Du hast heute schon {} Bugs gemeldet. Danke! Morgen geht es weiter.	You already reported {} bugs today. Thanks! Continue tomorrow.

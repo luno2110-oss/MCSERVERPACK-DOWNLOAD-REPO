@@ -341,3 +341,7 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - **Ebenen im Spiel (1.21.11):** eine Textzeile liegt nur dann sicher über einer früheren, wenn sich ihre Rahmen schneiden. Sonst
   rutscht sie tiefer. Effekte, die UNTER etwas liegen sollen, brauchen `U+E07D` (Rahmen nach oben und unten), Effekte obenauf
   `U+E07F`. Eine Vorschau, die nur nach Zeilen zeichnet, sieht diesen Fehler nicht.
+- **Steuer-Pixel haben nur 0 bis 255:** eine Bewegung breiter als 255 GUI-Pixel lief über und lag verschoben im Bild. Die Vorschau
+  zeigte es nicht, erst der echte Shader. Neue Bewegungen immer mit `moderngl` gegen die Platte zeichnen.
+- **Neues Zeichen in der Aurora-Schrift:** sie liegt zweimal im Repo (`belohnungen/` und `menu/font/` mit `metrics.tsv`). Beide ändern,
+  dann Aurora, Menüs, Juwelenshop, Itemshop und Duo in dieser Reihenfolge neu bauen (Juwelenshop räumt den Ordner `fx/shop` leer).

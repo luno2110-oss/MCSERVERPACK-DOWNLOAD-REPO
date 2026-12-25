@@ -26,6 +26,7 @@ public final class Aurora {
         add('w',"000000002121212d12");add('u',"00000000111111110f");
         add('ü',"00000a00111111110f");add('r',"000000000b0c080808");
         add('€',"000007081e081e0807");add('’',"000001010000000000");
+        add('#',"00000a0a1f0a1f0a0a");
         StringBuilder abc=new StringBuilder(); LETTERS.keySet().forEach(abc::append);
         ABC=abc.toString();
         if (ABC.length()>128) throw new IllegalStateException("charset");

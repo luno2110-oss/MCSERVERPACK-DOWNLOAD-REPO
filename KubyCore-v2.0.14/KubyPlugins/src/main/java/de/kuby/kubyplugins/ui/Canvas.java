@@ -40,7 +40,7 @@ public final class Canvas {
 
     private static final int LINE = 9;
 
-    private enum Kind { TEXT, BG, ICON, ITEM, HEAD, FX, JEWEL, SHOP, DUO }
+    private enum Kind { TEXT, BG, ICON, ITEM, HEAD, FX, JEWEL, SHOP, DUO, BUG }
 
     private static final class Glyph {
         final Kind kind;
@@ -364,6 +364,28 @@ public final class Canvas {
             Glyph g = new Glyph(Kind.DUO, x, y, DuoArt.FLASH_W, DuoArt.FLASH_H, s.charAt(i + 2) - 0x100, Z_FX - 1,
                     s.substring(i + 1, i + 2), NamedTextColor.WHITE, false, -8, -8, y, y + DuoArt.FLASH_H);
             g.inert = true;
+            glyphs.add(g);
+        }
+    }
+
+    // ---- Bug-Menü (Archiv „Kuby-Bugmenue“): dieselbe Technik, Bilder aus BugArt (tools/build_ui2_bug.py) ----
+
+    public void bugPlate(String name) {
+        String codes = BugArt.plate(name);
+        if (codes == null) throw new IllegalArgumentException("Platte fehlt: " + name);
+        plate(Kind.BUG, codes, BugArt::tileAdvance, null);
+    }
+
+    void bugArt(int x, int y, String name, int z) {
+        shopArt(Kind.BUG, BugArt.get(name), x, y, name, z, 0);
+    }
+
+    /** Bewegung aus BugArt#fx, um dy verschoben; line und order wie bei {@link #duoFx}. */
+    public void bugFx(String scene, int dy, int line, int order) {
+        for (JewelArt.Fx f : BugArt.fx(scene)) {
+            Glyph g = new Glyph(Kind.FX, f.x(), f.y() + dy, f.w(), f.h(), 8, Z_FX + order, "bug/" + f.sprite(), NamedTextColor.WHITE, false,
+                    0, 0, f.y() + dy, f.y() + dy + f.h());
+            g.cap = line;
             glyphs.add(g);
         }
     }
@@ -1438,8 +1460,8 @@ public final class Canvas {
 
     private static String name(Glyph g) {
         if (g.plain != null || g.kind == Kind.TEXT) return "\"" + (g.plain != null ? g.plain : g.chars.strip()) + "\"";
-        if (g.kind == Kind.JEWEL || g.kind == Kind.SHOP || g.kind == Kind.DUO) for (JewelArt.Art a : (g.kind == Kind.SHOP ? ItemShopArt.all()
-                : g.kind == Kind.DUO ? DuoArt.all() : JewelArt.all()).values()) for (JewelArt.Row r : a.rows()) {
+        if (g.kind == Kind.JEWEL || g.kind == Kind.SHOP || g.kind == Kind.DUO || g.kind == Kind.BUG) for (JewelArt.Art a : (g.kind == Kind.SHOP ? ItemShopArt.all()
+                : g.kind == Kind.DUO ? DuoArt.all() : g.kind == Kind.BUG ? BugArt.all() : JewelArt.all()).values()) for (JewelArt.Row r : a.rows()) {
             if (g.chars.charAt(0) >= r.code() && g.chars.charAt(0) < r.code() + r.adv().length) return a.name();
         }
         return g.kind.toString();
@@ -1480,7 +1502,7 @@ public final class Canvas {
         }
         double span = maxY + 0.35 * maxX;
         for (Glyph g : glyphs) {
-            if ((g.kind == Kind.BG || g.kind == Kind.JEWEL || g.kind == Kind.SHOP || g.kind == Kind.DUO) && g.z <= Z_BOX) {
+            if ((g.kind == Kind.BG || g.kind == Kind.JEWEL || g.kind == Kind.SHOP || g.kind == Kind.DUO || g.kind == Kind.BUG) && g.z <= Z_BOX) {
                 c.glyphs.add(g);
                 continue;
             }
@@ -1566,7 +1588,7 @@ public final class Canvas {
         boolean allowMotes = viewer == null || motions(viewer);
         for (Glyph g : glyphs) if (g.line >= 0) {
             if (!allowMotes && g.kind == Kind.FX && (g.chars.startsWith("motes/") || g.chars.startsWith("rise/")
-                    || g.chars.startsWith("shop/") || g.chars.startsWith("duo/"))) continue;
+                    || g.chars.startsWith("shop/") || g.chars.startsWith("duo/") || g.chars.startsWith("bug/"))) continue;
             lines.get(g.line).add(g);
         }
 
@@ -1698,8 +1720,8 @@ public final class Canvas {
                     .color(TextColor.color(dy + g.h + 128, Integer.parseInt(g.chars.substring(6)), g.chars.charAt(5) == 'a' ? 252 : 251))
                     .shadowColor(ShadowColor.none());
         }
-        if (g.chars.startsWith("duo/")) {
-            // Statistik und Duo-RTP: a und d 32 px, b 64 px, c Wolken
+        if (g.chars.startsWith("duo/") || g.chars.startsWith("bug/")) {
+            // Statistik, Duo-RTP und Bug-Menü (gleich lange Ordnernamen): a und d 32 px, b 64 px, c Wolken
             int mark = switch (g.chars.charAt(4)) {
                 case 'a' -> 248;
                 case 'b' -> 250;
@@ -1758,6 +1780,7 @@ public final class Canvas {
                 case JEWEL -> "k/j" + shift;
                 case SHOP -> "k/s" + shift;
                 case DUO -> "k/u" + shift;
+                case BUG -> "k/v" + shift;
                 case FX -> "k/t0";
             });
             if (g.kind == Kind.BG) FontUsage.seen(g.chars.charAt(0), shift);

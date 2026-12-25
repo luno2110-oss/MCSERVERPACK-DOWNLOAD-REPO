@@ -13,6 +13,18 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-25c"
+    datum: "25.12.2026"
+    titel: "Neues Bug-Menü"
+    abschnitte:
+      - name: "Bugs melden (/bug)"
+        farbe: lila
+        punkte:
+          - "Neuer Look für alle Seiten"
+          - "Art und Bereich auf eigenen Seiten wählen"
+          - "Dein Text bleibt beim Blättern erhalten"
+          - "Meine Bugs: anklicken zeigt alle Details"
+          - "Bug-Jäger mit Podest und Pokalen"
   - id: "2026-12-25b"
     datum: "25.12.2026"
     titel: "Neue Statistik und neues Duo-RTP"

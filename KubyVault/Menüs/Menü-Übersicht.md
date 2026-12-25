@@ -43,7 +43,7 @@ Alle Spieler-Menüs mit Befehl, Art und Farbwelt (Stand Taskliste 12.10, Dialog 
 | Börse | `/investments` | alle | KubyTrade | [[Cookie Clicker und Börse]] |
 | Cookie Clicker | `/cookie` | alle | Bäckerei | [[Cookie Clicker und Börse]] |
 | Casino-Hilfe, Roulette, Plinko … | `/casino` | Survival | Casino-Rot | [[Casino]] |
-| Bug / Feedback | `/bug`, `/feedback` | alle | Neon violett | [[Beta]] |
+| Bug / Feedback | `/bug`, `/feedback` | alle | `/bug`: UI 2.0 (Testzweig); Feedback: Neon violett | [[Beta]], [[Pilot Bug-Menü]] |
 | Kadmin, Team-Bereich | `/kadmin`, `/tb` | Team | Casino-Look | [[Admin]] |
 | Markt, Aufträge, Abholbox, Verkaufen | `/markt`, `/orders`, `/abholbox`, `/sell` | alle | Truhe mit Symbol-Leiste (Blau, Gold) | [[Neue Truhen]] |
 

@@ -527,6 +527,9 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [~] **Statistik (SMP) und Duo-RTP in UI 2.0** (25.12., Luca, Archiv „Kuby-Stats-Duo-RTP“ von Astra; Testzweig `ui2-stats-duo`, wartet
   auf Lucas Test): `/stats` mit Liga, Fortschritt und sechs Werten, Duo-RTP mit sieben Zuständen, die sich im offenen Fenster von
   selbst ändern, Namen fahren beim Öffnen und beim Treffer herein. Notiz: `KubyVault/UI-Neu/Pilot Statistik und Duo-RTP.md`
+- [~] **Bug-Menü `/bug` in UI 2.0** (25.12., Luca, Archiv „Kuby-Bugmenue“ von Astra; Testzweig `ui2-bugmenue`, wartet auf Lucas Test):
+  Melden, Art und Bereich wählen, Meine Bugs, Einzelansicht, Bug-Jäger mit Podest, Belohnungen mit Bewegung; Entwurf bleibt
+  erhalten. Notiz: `KubyVault/UI-Neu/Pilot Bug-Menü.md`
 - [x] **Itemshop im SMP in UI 2.0** (24.12., Luca, Archiv „Kuby-Itemshop“ von Astra; auf dem Testserver angesehen,
   Luca „Passt, mergen“, seit 24.12. in `main`): Übersicht mit Daily Shop und Wochenende als Marktstände, vier Bereiche, eigene Suchseite, Rückfrage vor
   Wieder-Aufnehmen und Neuwurf, Anzahl an der Abholbox. Notiz: `KubyVault/UI-Neu/Pilot Itemshop.md`

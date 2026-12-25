@@ -5,7 +5,8 @@
 // 2 pulsierender Punkt, 3 Icon (Sprite in voller Groesse, Animation ueber .mcmeta),
 // 4 Neon-Roehre (der Rand selbst leuchtet, Schalter 1: Flackern, Schalter 2: Farbverlauf laeuft rundum),
 // 5 Bewegung im Juwelenshop (Bildfolge ueber .mcmeta, Lage auf Bruchteile eines Pixels genau),
-// 6 ziehende Wolken (Himmel mit Maske, darunter Wolkenband, darunter eine Zeile Abdunklung).
+// 6 ziehende Wolken (Himmel mit Maske, darunter Wolkenband, darunter eine Zeile Abdunklung),
+// 7 mehrere Wolkenbaender hinter einer Maske, die in einem Umlauf je einmal durchlaufen (Bug-Menue).
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -158,6 +159,45 @@ vec4 fx() {
         vec3 col = sky.rgb * (1.0 - cover) + mix(a.rgb * a.a, b.rgb * b.a, f);
         vec4 dim = texelFetch(Sampler0, at + ivec2(c.x, 2 * cells.y), 0);
         return vec4(mix(col, dim.rgb, dim.a), sky.a);
+    }
+    if (fxType == 7) {
+        // Himmel (Deckkraft: Maske), darunter die Baender, darunter eine Zeile Mondlicht (Rot). Steuer-Pixel je Band ab (7,0):
+        // Laenge in zwei Stellen und Hoehe, dann Oberkante im Himmel und Deckkraft
+        ivec2 at = ivec2(fxUv.xy);
+        ivec2 cells = ivec2(fxColor.rg);
+        int bands = int(fxColor.a);
+        ivec2 c = clamp(ivec2(floor(fxLocal / size * fxColor.rg)), ivec2(0), cells - 1);
+        vec4 sky = texelFetch(Sampler0, at + c, 0);
+        vec3 col = fxColor.b > 0.5 ? vec3(0.0) : sky.rgb;
+        float solid = fxColor.b > 0.5 ? 0.0 : 1.0;
+        int row = cells.y;
+        for (int i = 0; i < bands; i++) row += int(round(texelFetch(Sampler0, at + ivec2(7 + 2 * i, -1), 0).b * 255.0));
+        float moon = texelFetch(Sampler0, at + ivec2(c.x, row), 0).r;
+        row = cells.y;
+        for (int i = 0; i < bands; i++) {
+            vec4 a0 = round(texelFetch(Sampler0, at + ivec2(7 + 2 * i, -1), 0) * 255.0);
+            vec4 a1 = round(texelFetch(Sampler0, at + ivec2(8 + 2 * i, -1), 0) * 255.0);
+            int wrap = int(a0.r) * 256 + int(a0.g);
+            int y = c.y - int(a1.r);
+            if (y >= 0 && y < int(a0.b)) {
+                float x = float(c.x) - t * float(wrap);
+                int n = int(floor(x));
+                float f = x - float(n);
+                n = (n % wrap + wrap) % wrap;
+                vec4 a = texelFetch(Sampler0, at + ivec2(n, row + y), 0);
+                vec4 b = texelFetch(Sampler0, at + ivec2((n + 1) % wrap, row + y), 0);
+                float cover = mix(a.a, b.a, f);
+                if (cover > 0.0) {
+                    vec3 cloud = mix(a.rgb * a.a, b.rgb * b.a, f) / cover;
+                    cloud += 0.4 * moon * cloud * (1.0 - cloud);
+                    cover *= a1.g / 255.0 + 0.24 * moon;
+                    col = mix(col, cloud, cover);
+                    solid = mix(solid, 1.0, cover);
+                }
+            }
+            row += int(a0.b);
+        }
+        return vec4(col / max(solid, 0.001), solid * sky.a);
     }
     return vec4(0.0);
 }

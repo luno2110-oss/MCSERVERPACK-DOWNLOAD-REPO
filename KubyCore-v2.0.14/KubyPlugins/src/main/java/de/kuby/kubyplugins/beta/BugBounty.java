@@ -903,6 +903,7 @@ public final class BugBounty implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         lastCommands.remove(e.getPlayer().getUniqueId());
+        if (plugin.bugScreen() != null) plugin.bugScreen().forget(e.getPlayer().getUniqueId());
     }
 
     // =================================================================================================================
