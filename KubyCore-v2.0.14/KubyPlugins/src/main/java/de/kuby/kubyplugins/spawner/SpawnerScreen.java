@@ -191,9 +191,8 @@ public final class SpawnerScreen {
     public record Row(EntityType type, Quality quality, String name, int stack, int level, long items, long money, double fill, String where,
                       Consumer<Player> open) {}
 
-    public record OverviewView(List<Row> rows, int stacks, long value, Consumer<Player> collectAll, Consumer<Player> sellAll,
-                               Consumer<Player> xpAll, Consumer<Player> shop, Canvas.Paging paging, String slots,
-                               Consumer<Player> upgradeAll, Consumer<Player> back) {}
+    public record OverviewView(List<Row> rows, int stacks, long value, Consumer<Player> sellAll, Consumer<Player> shop,
+                               Canvas.Paging paging, String slots, Consumer<Player> upgradeAll, Consumer<Player> back) {}
 
     private static final Map<UUID, Integer> PAGE = new ConcurrentHashMap<>();
     static final int PER = 6;
@@ -218,13 +217,6 @@ public final class SpawnerScreen {
             rows.add(new Row(s.type, s.quality, sv.mobs().of(s.type).name(), s.stack, s.level, s.itemCount(), (long) s.money, fill,
                     s.world + " " + s.x + " " + s.y + " " + s.z, run(pl -> open(pl, s))));
         }
-        Consumer<Player> collectAll = run(pl -> {
-            boolean got = false;
-            for (Spawner s : sv.ownedBy(pl)) got |= sv.collect(pl, s) == null;
-            Sfx.play(core(), pl, got ? Sfx.Kind.SUCCESS : Sfx.Kind.ERROR);
-            if (!got) Msg.send(pl, "<gray>Alle Lager sind leer (oder dein Inventar ist voll).");
-            overview(pl);
-        });
         Consumer<Player> sellAll = run(pl -> {
             boolean sold = false;
             for (Spawner s : sv.ownedBy(pl)) sold |= sv.sell(pl, s) == null;
@@ -232,17 +224,11 @@ public final class SpawnerScreen {
             if (!sold) Msg.send(pl, "<gray>Es gibt nichts zu verkaufen.");
             overview(pl);
         });
-        Consumer<Player> xpAll = run(pl -> {
-            boolean got = false;
-            for (Spawner s : sv.ownedBy(pl)) got |= sv.takeXp(pl, s) == null;
-            if (!got) feedback(pl, "Es ist noch keine Erfahrung da.");
-            overview(pl);
-        });
         int page = PAGE.getOrDefault(p.getUniqueId(), 0);
         int[] lim = sv.limits(p), used = sv.used(p.getUniqueId());
         String slots = p.hasPermission("kuby.admin") ? "Plätze unbegrenzt (Admin)"
                 : "Plätze " + used[0] + "/" + lim[0] + " · veredelt " + used[1] + "/" + lim[1];
-        OverviewView v = new OverviewView(rows, stacks, value, collectAll, sellAll, xpAll, run(SpawnerScreen::shop),
+        OverviewView v = new OverviewView(rows, stacks, value, sellAll, run(SpawnerScreen::shop),
                 new Canvas.Paging(page, pg -> pl -> {
                     PAGE.put(pl.getUniqueId(), pg);
                     overview(pl);
@@ -310,13 +296,13 @@ public final class SpawnerScreen {
                     Quality.DIAMANT, 26_480, no, no, no, no, no, no, false, no, no)));
         List<Row> rows = new ArrayList<>();
         for (int i = 0; i < 20; i++) rows.add(new Row(EntityType.SKELETON, Quality.values()[i % 4], w, 64, 10, 999_999_999L, 999_999_999L, i / 19.0, w, no));
-        reg.accept("Spawner Übersicht", () -> SpawnerPanel.overview(new OverviewView(rows, 9999, 999_999_999_999L, no, no, no, no, Canvas.Paging.sample(1),
+        reg.accept("Spawner Übersicht", () -> SpawnerPanel.overview(new OverviewView(rows, 9999, 999_999_999_999L, no, no, Canvas.Paging.sample(1),
                 "Plätze 99/99 · veredelt 99/99", no, no)));
-        reg.accept("Spawner Übersicht leer", () -> SpawnerPanel.overview(new OverviewView(List.of(), 0, 0, no, no, no, no, Canvas.Paging.FIRST,
+        reg.accept("Spawner Übersicht leer", () -> SpawnerPanel.overview(new OverviewView(List.of(), 0, 0, no, no, Canvas.Paging.FIRST,
                 "Plätze 0/7 · veredelt 0/3", no, no)));
         // ohne eigenes Bild: Tier und Drop nur über die config möglich
         reg.accept("Spawner Übersicht fremd", () -> SpawnerPanel.overview(new OverviewView(List.of(new Row(EntityType.PANDA, Quality.GOLD, "Panda", 2, 3, 12, 0,
-                1, "smp 1 2 3", no)), 2, 5, no, no, no, no, Canvas.Paging.FIRST, "Plätze 1/7 · veredelt 0/3", no, no)));
+                1, "smp 1 2 3", no)), 2, 5, no, no, Canvas.Paging.FIRST, "Plätze 1/7 · veredelt 0/3", no, no)));
         for (int n : new int[]{2, 6, 8, 10, 14}) {
             List<FilterItem> fi = new ArrayList<>();
             for (int i = 0; i < n; i++) fi.add(new FilterItem(i % 3 == 2 ? Material.BAMBOO : Material.ROTTEN_FLESH, w, i % 2 == 0, no));

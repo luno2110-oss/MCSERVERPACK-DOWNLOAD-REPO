@@ -5,7 +5,7 @@ png	title.left	65	10	37	22	titel_lager_0	-	-
 png	title.right	102	10	37	22	titel_lager_1	-	-
 text	subtitle	66	34	145	11	COMPACT	fff5dc	Zombie-Spawner ×16 · Stufe 7/10
 png	close	323	14	26	25	schliessen	-	-
-png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	close.icon	331	21	11	11	control_close	-	-
 text	owner	237	14	84	11	STRONG	fff5dc	Gehört JustKuby
 text	rate	258	32	63	11	REGULAR	70eaff	165,1 Mobs/Min
 png	status	6	52	348	57	mine_51	-	-
@@ -26,41 +26,40 @@ png	xp.fill.2	97	95	2	4	fill_82e04a_2	-	-
 png	xp.fill.1	99	95	1	4	fill_82e04a_1	-	-
 text	premium	75	109	212	11	REGULAR	c5cfe3	Der Spawner läuft, wenn jemand in der Nähe ist.
 png	stock.0	6	124	175	30	btn_169_24_dark	-	-
-png	stock.0.icon	14	131	17	17	item_rotten_flesh	-	-
+item	stock.0.icon	14	131	17	17	minecraft:rotten_flesh	-	item_rotten_flesh
 text	stock.0.name	34	134	85	11	REGULAR	fff5dc	Verrottetes Fleisch
 text	stock.0.qty	145	134	27	11	STRONG	ffde69	8.130
 png	stock.1	179	124	175	30	btn_169_24_dark	-	-
-png	stock.1.icon	187	131	17	17	item_iron_ingot	-	-
+item	stock.1.icon	187	131	17	17	minecraft:iron_ingot	-	item_iron_ingot
 text	stock.1.name	207	134	50	11	REGULAR	fff5dc	Eisenbarren
 text	stock.1.qty	327	134	18	11	STRONG	ffde69	198
 png	stock.2	6	151	175	30	btn_169_24_dark	-	-
-png	stock.2.icon	14	158	17	17	item_carrot	-	-
+item	stock.2.icon	14	158	17	17	minecraft:carrot	-	item_carrot
 text	stock.2.name	34	161	34	11	REGULAR	fff5dc	Karotte
 text	stock.2.qty	160	161	12	11	STRONG	ffde69	72
 png	stock.3	179	151	175	30	btn_169_24_dark	-	-
-png	stock.3.icon	187	158	17	17	item_potato	-	-
+item	stock.3.icon	187	158	17	17	minecraft:potato	-	item_potato
 text	stock.3.name	207	161	40	11	REGULAR	fff5dc	Kartoffel
 text	stock.3.qty	333	161	12	11	STRONG	ffde69	50
 png	collect	6	188	117	29	btn_111_23_green	-	-
-png	collect.icon	26	193	19	19	ui_lager	-	-
+png	collect.icon	26	193	19	19	control_take	-	-
 text	collect.text	48	197	55	11	STRONG	fffeff	Einsammeln
 png	sell	122	188	117	29	btn_111_23_gold	-	-
 text	sell.text	131	197	99	11	STRONG	ffde69	Verkaufen 26.480 $
 png	xp	237	188	117	29	btn_111_23_dark	-	-
-png	xp.icon	259	193	19	19	ui_xp	-	-
+png	xp.icon	259	193	19	19	control_elixir	-	-
 text	xp.text	281	197	51	11	STRONG	70ffa1	Erfahrung
 png	upgrade	6	215	175	29	btn_169_23_gold	-	-
-png	upgrade.icon	32	220	19	19	ui_upgrade	-	-
-text	upgrade.text	54	224	101	11	STRONG	ffde69	Upgrade · 150.000 $
+png	upgrade.icon	33	221	17	17	control_level	-	-
+text	upgrade.text	53	224	101	11	STRONG	ffde69	Upgrade · 150.000 $
 png	refine	179	215	175	29	btn_169_23_violet	-	-
-png	refine.icon	202	222	13	15	juwelen	-	-
-text	refine.text	218	224	113	11	STRONG	fffeff	Veredeln · Silber · 200
+png	refine.icon	199	220	19	19	control_facet	-	-
+text	refine.text	221	224	113	11	STRONG	fffeff	Veredeln · Silber · 200
 png	all	6	251	117	29	btn_111_23_dark	-	-
-png	all.icon	27	260	8	11	links	-	-
+png	all.icon	27	260	8	11	control_prev	-	-
 text	all.text	38	260	64	11	STRONG	fffeff	Alle Spawner
 png	filter	122	251	117	29	btn_111_23_dark	-	-
-png	filter.icon	142	256	19	19	filter	-	-
+png	filter.icon	142	256	19	19	control_sieve	-	-
 text	filter.text	164	260	56	11	STRONG	fffeff	Drop-Filter
 png	hopper	237	251	117	29	btn_111_23_dark	-	-
-png	hopper.icon	252	256	19	19	hopper	-	-
-text	hopper.text	274	260	65	11	STRONG	c5cfe3	Trichter: aus
+text	hopper.text	263	260	65	11	STRONG	c5cfe3	Trichter: aus

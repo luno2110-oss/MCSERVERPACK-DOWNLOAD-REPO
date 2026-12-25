@@ -2,9 +2,7 @@ key	x	y	w	h	action	label
 close	326	18	20	18	UiDialog.close	Schließen
 row.0	13	54	165	45	rows[6].open	Kuh-Spawner ×1 · Oberwelt · 0 Items · Plätze 4/7 · veredelt 3/3
 prev	107	189	26	18	paging[0]	Vorherige Seite
-collectAll	9	207	111	36	collectAll	Items aus allen Lagern holen · Plätze 4/7 · veredelt 3/3
-sellAll	125	207	111	36	sellAll	Inhalt aller Lager verkaufen · 2.438.000 $
-xpAll	240	207	111	36	xpAll	Erfahrung aus allen Lagern holen
+sellAll	9	207	342	36	sellAll	Inhalt aller Lager verkaufen · 2.438.000 $
 back	9	243	111	36	back	Zurück zum Menü
 upgradeAll	125	243	111	36	upgradeAll	Alle Spawner aufwerten · Plätze 4/7 · veredelt 3/3
 shop	240	243	111	36	shop	Spawner-Shop öffnen · Plätze 4/7 · veredelt 3/3

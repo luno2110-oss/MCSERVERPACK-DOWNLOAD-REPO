@@ -30,6 +30,11 @@ versionen:
         punkte:
           - "Quests: Wolken, Fahnen und Umhänge bewegen sich"
           - "Battlepass: Schatzkammer mit Fackeln und Glanz"
+      - name: "Spawner (SMP)"
+        farbe: tuerkis
+        punkte:
+          - "Käfige glimmen, die Kristallmine lebt"
+          - "Übersicht: große Taste „Alle verkaufen“"
   - id: "2026-12-25b"
     datum: "25.12.2026"
     titel: "Neue Statistik und neues Duo-RTP"

@@ -1,8 +1,6 @@
 key	x	y	w	h	action	label
 close	326	18	20	18	UiDialog.close	Schließen
-collectAll	9	207	111	36	collectAll	Items aus allen Lagern holen · Plätze 0/7 · veredelt 0/3
-sellAll	125	207	111	36	sellAll	Inhalt aller Lager verkaufen · 0 $
-xpAll	240	207	111	36	xpAll	Erfahrung aus allen Lagern holen
+sellAll	9	207	342	36	sellAll	Inhalt aller Lager verkaufen · 0 $
 back	9	243	111	36	back	Zurück zum Menü
 upgradeAll	125	243	111	36	upgradeAll	Alle Spawner aufwerten · Plätze 0/7 · veredelt 0/3
 shop	240	243	111	36	shop	Spawner-Shop öffnen · Plätze 0/7 · veredelt 0/3

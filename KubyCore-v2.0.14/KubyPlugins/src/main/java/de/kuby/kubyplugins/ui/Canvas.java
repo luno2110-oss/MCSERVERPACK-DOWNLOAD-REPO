@@ -58,6 +58,12 @@ public final class Canvas {
         boolean inert;
         /** Effekte: spätestens in dieser Zeile, damit Karten und Texte aus späteren Zeilen darüber liegen. */
         int cap = Integer.MAX_VALUE;
+        /** Standbild, an dessen Stelle dieser Effekt gezeichnet wird: gleiche Zeile, gleiche Ebene. */
+        Glyph still;
+        /** Kennung des Effekts für den Shader (nur mit {@link #still}). */
+        int mark;
+        /** Teile nebeneinander, die in derselben Zeile liegen müssen, weil ein Effekt sie zusammen ersetzt. */
+        List<Glyph> row;
         /** Lesbarer Text bei Titel- und Überschrift-Schriften (für die Bedrock-Formulare). */
         String plain;
 
@@ -89,6 +95,10 @@ public final class Canvas {
             g.plain = plain;
             g.line = line;
             g.inert = inert;
+            g.motion = motion;
+            g.cap = cap;
+            g.still = still;
+            g.mark = mark;
             return g;
         }
     }
@@ -224,6 +234,26 @@ public final class Canvas {
                 gy+a.top()[i],gy+Math.max(a.top()[i],a.bot()[i]));
             g.inert=!clickable;
             glyphs.add(g);
+        }
+    }
+
+    /**
+     * Grafik, die ein Client mit Bewegungen lebendig zeigt (Käfige und Mine der Spawner, Sprite block/fx/spw/…, siehe
+     * tools/build_ui2_spawner.py): je Reihe ein Effekt genau in Zeile und Ebene des Standbilds; alle anderen sehen das Standbild.
+     */
+    void liveArt(int x,int y,String name,int z,String sprite,int mark) {
+        int from=glyphs.size();
+        ui2Art(x,y,name,z,false);
+        MenuArt.Art a=MenuArt.get(name);
+        for(int r=0;r<a.rows();r++) {
+            List<Glyph> row=new ArrayList<>(glyphs.subList(from+r*a.cols(),from+(r+1)*a.cols()));
+            for(Glyph g:row) { g.motion=-1; g.row=row; }
+            int top=y+r*a.ph();
+            Glyph fx=new Glyph(Kind.FX,x,top,a.w(),a.ph(),8,z,"spw/"+sprite,NamedTextColor.WHITE,false,0,0,top,top+a.ph());
+            fx.still=row.get(0);
+            fx.mark=mark+r;
+            fx.motion=1;
+            glyphs.add(fx);
         }
     }
 
@@ -1524,7 +1554,8 @@ public final class Canvas {
         }
         double span = maxY + 0.35 * maxX;
         for (Glyph g : glyphs) {
-            if ((g.kind == Kind.BG || g.kind == Kind.JEWEL || g.kind == Kind.SHOP || g.kind == Kind.DUO || g.kind == Kind.BUG) && g.z <= Z_BOX) {
+            Kind kind = g.still == null ? g.kind : g.still.kind;
+            if ((kind == Kind.BG || kind == Kind.JEWEL || kind == Kind.SHOP || kind == Kind.DUO || kind == Kind.BUG) && g.z <= Z_BOX) {
                 c.glyphs.add(g);
                 continue;
             }
@@ -1532,7 +1563,7 @@ public final class Canvas {
             double k = (Math.max(0, a[1]) + 0.35 * Math.max(0, a[0])) / span;
             if (k > t) continue;
             int shift = g.y - g.line * LINE;
-            boolean edge = k > t - REVEAL_EDGE && (g.kind == Kind.ICON || g.kind == Kind.ITEM || g.kind == Kind.HEAD)
+            boolean edge = k > t - REVEAL_EDGE && (kind == Kind.ICON || kind == Kind.ITEM || kind == Kind.HEAD)
                     && g.line >= 0 && shift - 2 >= g.minShift;
             Glyph out = edge ? g.moved(-2) : g;
             c.glyphs.add(out);
@@ -1580,6 +1611,10 @@ public final class Canvas {
         // nach allen Zeilen des Kastens (vorher lag er mittendrin und die späteren Zeilen deckten Teile der Röhre ab).
         for (Glyph g : glyphs) {
             if (g.kind != Kind.FX) continue;
+            if (g.still != null) {
+                g.line = g.still.line;
+                continue;
+            }
             int bottom = g.y + g.h;
             int line = Math.min(Math.min(maxLine, g.cap), Math.floorDiv(bottom - FX_DY_MIN, LINE));
             g.line = bottom - line * LINE <= FX_DY_MAX && line >= 0 ? line : -1;
@@ -1650,6 +1685,10 @@ public final class Canvas {
             // eine frühere Zeile nehmen (liegt weiter unter allem darüber; was darunter liegt, ordnet sich danach ein)
             if (g.kind == Kind.BG && FontUsage.restricted(g.chars.charAt(0))) {
                 line = FontUsage.fit(g.chars.charAt(0), g.y, line, Math.max(earliest, 0), LINE);
+            }
+            if (g.row != null) {
+                for (Glyph o : g.row) if (placed.contains(o)) line = Math.min(line, o.line);
+                for (Glyph o : g.row) if (placed.contains(o)) o.line = line;
             }
             g.line = line;
             placed.add(g);
@@ -1756,6 +1795,11 @@ public final class Canvas {
             return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
                     .color(TextColor.color(dy + g.h + 128, Integer.parseInt(g.chars.substring(5)), mark)).shadowColor(ShadowColor.none());
         }
+        if (g.still != null) {
+            // Spawner: die Nummer nennt dem Shader die Größe des Sprites, die Kennung Platz oder Streifen
+            return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
+                    .color(TextColor.color(dy + g.h + 128, Integer.parseInt(g.chars.substring(5)), g.mark)).shadowColor(ShadowColor.none());
+        }
         if (g.chars.startsWith("motes/")) {
             int tag = Integer.parseInt(g.chars.substring(6));
             return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
@@ -1848,7 +1892,7 @@ public final class Canvas {
         for (Glyph g : line) {
             if (g.kind != Kind.FX) continue;
             fx = true;
-            under |= g.cap != Integer.MAX_VALUE;
+            under |= g.cap != Integer.MAX_VALUE || g.still != null;
         }
         if (fx) b.append(under ? FX_BOUNDS_UNDER : FX_BOUNDS);
         for (int i = 0; i < styles.size(); i++) {

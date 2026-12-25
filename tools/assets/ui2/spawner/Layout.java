@@ -17,6 +17,7 @@ public class Layout {
     static final BufferedImage[] atlas=new BufferedImage[8];
     static final int WHITE=0xfffeff,CREAM=0xfff5dc,SOFT=0xc5cfe3,GOLD=0xffde69,GREEN=0x70ffa1;
     static final Map<String,BufferedImage> cache=new LinkedHashMap<>();
+    static final Map<String,String> material=new LinkedHashMap<>();
     
     static final int AQUA=0x70eaff,RED=0xff8588, DIM=0xa7b4cb;
     static final int[] tints={0xfff5dc,0xdbe7ff,0xffdb64,0x77edff};
@@ -27,6 +28,12 @@ public class Layout {
             for(var p:stream.filter(a->a.getFileName().toString().endsWith(".png")).toList()){
                 cache.put(p.getFileName().toString().replace(".png",""),ImageIO.read(p.toFile()));
             }
+        }
+        var inv=ImageIO.read(new File("ui/Inventar.png"));
+        for(var l:Files.readAllLines(Path.of("ui/Material.tsv")).stream().skip(1).toList()){
+            String[] v=l.split("\t");
+            material.put(v[0],v[1]);
+            cache.put(v[0],inv.getSubimage(Integer.parseInt(v[2]),Integer.parseInt(v[3]),Integer.parseInt(v[4]),Integer.parseInt(v[5])));
         }
         for(int i=0;i<8;i++){atlas[i]=ImageIO.read(new File("font/type"+i+".png"));adv[i][' ']=4;}
         var lines=Files.readAllLines(Path.of("font/metrics.tsv"));
@@ -96,7 +103,9 @@ public class Layout {
             var b=cache.get(asset);if(b==null)throw new AssertionError(asset);
             if(asset.equals("schliessen")||asset.startsWith("btn_")||asset.startsWith("row_")||asset.startsWith("mine_")){x-=3;y-=3;}
             g.drawImage(b,x*3,y*3,null);
-            row("png",key,x,y,b.getWidth()/3,b.getHeight()/3,asset,"-","-");
+            if(material.containsKey(asset))
+                row("item",key,x,y,b.getWidth()/3,b.getHeight()/3,material.get(asset),"-",asset);
+            else row("png",key,x,y,b.getWidth()/3,b.getHeight()/3,asset,"-","-");
         }
         void hit(String key,int x,int y,int w,int h,String action,String label){
             Rectangle rect=new Rectangle(x,y,w,h);
@@ -140,7 +149,7 @@ public class Layout {
             sprite("title.left",ti+"0",65,10);
             sprite("title.right",ti+"1",65+cache.get(ti+"0").getWidth()/3,10);
             left("subtitle",66,36,156,sub,7,tint);
-            sprite("close","schliessen",326,17);sprite("close.icon","ui_schliessen",331,21);
+            sprite("close","schliessen",326,17);sprite("close.icon","control_close",331,21);
             hit("close",326,18,20,18,"UiDialog.close","Schließen");
         }
         void meter(String key,int x,int y,int w,double amount,boolean xp){
@@ -174,7 +183,7 @@ public class Layout {
                 if(page+a>=pages||page+a<0)continue;
                 int x=mid+44*a-10;String k=a<0?"prev":"next";
                 sprite(k,"btn_20_16_dark",x,y+h/2-8);
-                mid(k+".icon",a<0?"links":"rechts",x+10,y+h/2);
+                mid(k+".icon",a<0?"control_prev":"control_next",x+10,y+h/2);
                 hit(k,x,y,20,h,"paging["+(page+a)+"]",a<0?"Vorherige Seite":"Nächste Seite");
             }
         }
@@ -205,7 +214,7 @@ public class Layout {
                 boolean live=page+a>=0&&page+a<pages;
                 int x=167+a*60;String id=a<0?"prev":"next";
                 sprite(id,live?"btn_arrow":"btn_stop",x,190);
-                mid(id+".icon",a<0?(live?"links":"prev_off"):(live?"rechts":"next_off"),x+13,197);
+                mid(id+".icon",a<0?(live?"control_prev":"control_prev_off"):(live?"control_next":"control_next_off"),x+13,197);
                 if(live)hit(id,x,189,26,18,"paging["+(page+a)+"]",a<0?"Vorherige Seite":"Nächste Seite");
             }
         }
@@ -213,7 +222,7 @@ public class Layout {
             header("cage_header","liste","Drops und Erfahrung landen im Spawner",SOFT);
             mid("amount.icon","cage_count",238,19);
             left("amount",248,15,73,num(stacks)+" Spawner",2,CREAM);
-            mid("storage.icon","gold",238,35);
+            mid("storage.icon","menu_gold",238,35);
             String cash=shortValue(value);
             int face=fitted("Lager: "+cash,2,73);
             label("storage.label",248,31,"Lager:",face,SOFT);
@@ -235,12 +244,15 @@ public class Layout {
             }
             if(rows.isEmpty())empty(76,"Noch keine Spawner","Hol dir im Spawner-Shop deinen ersten Spawner.");
             navOverview(page,rows.size());
-            btn("collectAll",9,207,111,36,"dark","action_chest","Alle einsammeln",CREAM,"collectAll","Items aus allen Lagern holen · "+slots);
-            btn("sellAll",125,207,111,36,"amber","action_coins","Alle verkaufen",CREAM,"sellAll","Inhalt aller Lager verkaufen · "+num(value)+" $");
-            btn("xpAll",240,207,111,36,"dark","action_xp","Alle Erfahrung",CREAM,"xpAll","Erfahrung aus allen Lagern holen");
-            btn("back",9,243,111,36,"dark","action_return","Menü",CREAM,"back","Zurück zum Menü");
-            btn("upgradeAll",125,243,111,36,"dark","action_anvil","Alle aufwerten",CREAM,"upgradeAll","Alle Spawner aufwerten · "+slots);
-            btn("shop",240,243,111,36,"amber","action_shop","Spawner-Shop",CREAM,"shop","Spawner-Shop öffnen · "+slots);
+            String sale="Alle verkaufen";
+            int sx=180-(21+5+width(7,sale))/2;
+            sprite("sellAll","btn_342_28_amber",9,211);
+            sprite("sellAll.icon","control_cashbag",sx,215);
+            label("sellAll.text",sx+26,221,sale,7,CREAM);
+            hit("sellAll",9,207,342,36,"sellAll","Inhalt aller Lager verkaufen · "+num(value)+" $");
+            btn("back",9,243,111,36,"dark","control_return","Menü",CREAM,"back","Zurück zum Menü");
+            btn("upgradeAll",125,243,111,36,"dark","control_smith","Alle aufwerten",CREAM,"upgradeAll","Alle Spawner aufwerten · "+slots);
+            btn("shop",240,243,111,36,"amber","control_market","Spawner-Shop",CREAM,"shop","Spawner-Shop öffnen · "+slots);
         }
         String shortDrops(String full){
             if(width(4,full)<=117)return full;
@@ -269,10 +281,10 @@ public class Layout {
                 if(o.ok){
                     center(k+".label",x+139,y+29,"Kaufen",2,41,GOLD);
                     hit(k,x,y,169,45,"offers["+(first+j)+"].buy","1 "+o.name+"-Spawner kaufen · "+num(o.price)+" $ · "+o.desc);
-                }else mid(k+".lock","ui_schloss",x+139,y+32);
+                }else mid(k+".lock","control_lock",x+139,y+32);
             }
             if(offers.isEmpty())empty(99,"Keine Angebote","Aktuell sind keine Spawner im Angebot.");
-            btn("back",9,252,111,27,"dark","links","Meine Spawner",WHITE,"back","Zurück zu deinen Spawnern");
+            btn("back",9,252,111,27,"dark","control_prev","Meine Spawner",WHITE,"back","Zurück zu deinen Spawnern");
             pager(235,252,27,page,offers.size(),8);
         }
 
@@ -301,7 +313,7 @@ public class Layout {
                 int x=9+j%cols*(cols==2?173:115), y=off+j/cols*step;
                 int bh=dense?15:24;
                 sprite(k,"btn_"+cw+"_"+bh+"_dark",x,y+1);
-                mid(k+".icon","item_"+a.icon,x+13,y+step/2);
+                mid(k+".icon",(dense?"small_":"item_")+a.icon,x+13,y+step/2);
                 String qty=num(a.count);
                 int f=fitted(qty,2,cols==2?68:47);
                 left(k+".name",x+25,y+step/2-3,cw-34-width(f,qty),a.name,3,CREAM);
@@ -312,14 +324,14 @@ public class Layout {
                 center("empty",180,142,"Noch keine Drops",1,300,CREAM);
                 center("hint",180,160,"Neue Drops landen hier im Lager.",3,300,SOFT);
             }
-            btn("collect",9,189,111,27,"green","ui_lager","Einsammeln",WHITE,"collect","Abholbare Items einsammeln");
+            btn("collect",9,189,111,27,"green","control_take","Einsammeln",WHITE,"collect","Abholbare Items einsammeln");
             btn("sell",125,189,111,27,"gold","",d.value>0?"Verkaufen "+num(d.value)+" $":"Verkaufen",GOLD,"sell","Lager verkaufen · "+num(d.value)+" $");
-            btn("xp",240,189,111,27,"dark","ui_xp","Erfahrung",GREEN,"xp","Erfahrung einsammeln");
-            btn("upgrade",9,216,169,27,d.upgrade>=0?"gold":"off","ui_upgrade",d.upgrade>=0?"Upgrade · "+num(d.upgrade)+" $":"Höchste Stufe",d.upgrade>=0?GOLD:DIM,d.upgrade>=0?"doUpgrade":null,"Stufe erhöhen · "+num(d.upgrade)+" $");
-            btn("refine",182,216,169,27,d.refineTo!=null?"violet":"off","juwelen",d.refineTo==null?"Beste Qualität":"Veredeln · "+d.refineTo+" · "+num(d.refine),d.refineTo==null?DIM:WHITE,d.refineTo==null?null:"doRefine","Stapel veredeln · "+num(d.refine)+" Juwelen");
-            btn("all",9,252,111,27,"dark","links","Alle Spawner",WHITE,"all","Zurück zu allen deinen Spawnern");
-            btn("filter",125,252,111,27,"dark","filter","Drop-Filter",WHITE,"filter","Drops an- und ausschalten");
-            btn("hopper",240,252,111,27,d.hopper?"green":"dark","hopper","Trichter: "+(d.hopper?"an":"aus"),d.hopper?GREEN:SOFT,"toggleHopper","Trichter unter dem Spawner umschalten");
+            btn("xp",240,189,111,27,"dark","control_elixir","Erfahrung",GREEN,"xp","Erfahrung einsammeln");
+            btn("upgrade",9,216,169,27,d.upgrade>=0?"gold":"off",d.upgrade>=0?"control_level":"",d.upgrade>=0?"Upgrade · "+num(d.upgrade)+" $":"Höchste Stufe",d.upgrade>=0?GOLD:DIM,d.upgrade>=0?"doUpgrade":null,"Stufe erhöhen · "+num(d.upgrade)+" $");
+            btn("refine",182,216,169,27,d.refineTo!=null?"violet":"off",d.refineTo!=null?"control_facet":"",d.refineTo==null?"Beste Qualität":"Veredeln · "+d.refineTo+" · "+num(d.refine),d.refineTo==null?DIM:WHITE,d.refineTo==null?null:"doRefine","Stapel veredeln · "+num(d.refine)+" Juwelen");
+            btn("all",9,252,111,27,"dark","control_prev","Alle Spawner",WHITE,"all","Zurück zu allen deinen Spawnern");
+            btn("filter",125,252,111,27,"dark","control_sieve","Drop-Filter",WHITE,"filter","Drops an- und ausschalten");
+            btn("hopper",240,252,111,27,d.hopper?"green":"dark","","Trichter: "+(d.hopper?"an":"aus"),d.hopper?GREEN:SOFT,"toggleHopper","Trichter unter dem Spawner umschalten");
         }
         void filter(String mob,String name,int q,List<Drop> drops,boolean hopper){
             header("filtergross","filter",quality[q]+name+"-Spawner",tints[q]);
@@ -349,7 +361,7 @@ public class Layout {
                     hit(k,x,y,169,step,"items["+j+"].toggle",a.name+(a.active?" ausschalten":" einschalten"));
                 }
             }
-            btn("back",9,252,111,27,"dark","links","Zum Lager",WHITE,"back","Zurück zum Spawner");
+            btn("back",9,252,111,27,"dark","control_prev","Zum Lager",WHITE,"back","Zurück zum Spawner");
             mid("hint.icon","hopper",147,265);
             left("hint",163,262,182,"Trichter im Lager umschalten",3,SOFT);
         }

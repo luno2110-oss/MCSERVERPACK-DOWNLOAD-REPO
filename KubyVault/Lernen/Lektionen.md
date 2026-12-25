@@ -350,3 +350,10 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
 - **Licht, das ein Entwurf addiert:** der Client kann nur normal überblenden. Ist der Untergrund bekannt, Farbe und Deckkraft je
   Bildpunkt so ausrechnen, dass dasselbe herauskommt (`licht()` in `tools/assets/ui2/schatz/ausgabe/ausgabe.js`). Deckkraft
   mindestens 28 von 255, darunter zeigt der Text-Shader nichts.
+- **Bewegung ohne Bildfolgen:** der Text-Shader von 1.21.11 darf `globals.glsl` einbinden und bekommt damit `GameTime` (Anteil von 24.000
+  Ticks, läuft auch zwischen den Ticks). Damit lassen sich Effekte je Bildpunkt rechnen, in voller Bildrate und mit wenigen MB statt
+  zehntausender Bilder. Schleifen müssen glatt in 1.200 s aufgehen (8 s, 16 s). Beispiel: `tools/build_ui2_spawner.py`.
+- **Effekt an die Stelle eines Bildes:** `Canvas.liveArt` nimmt Zeile und Ebene vom Standbild. Dann stimmt die Reihenfolge überall,
+  wo sie für das Standbild stimmt, und ohne Bewegung bleibt einfach das Bild stehen.
+- **Grafikkarten-Zeit messen:** einzelne Bilder schwanken stark (die Karte taktet herunter). Viele Wiederholungen in einem Aufruf
+  zeichnen und teilen.

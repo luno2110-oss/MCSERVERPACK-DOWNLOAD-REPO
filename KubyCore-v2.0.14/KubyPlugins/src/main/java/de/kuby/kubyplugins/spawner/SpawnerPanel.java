@@ -29,9 +29,10 @@ import static de.kuby.kubyplugins.ui.Aurora.Face.*;
 import static de.kuby.kubyplugins.ui.Ui2.*;
 
 /**
- * Zeichnet die vier Spawner-Ansichten in der UI 2.0 (Archiv „Kuby-Spawner“, ChatGPT 23.12.2026): Übersicht, Shop, Lager und
+ * Zeichnet die vier Spawner-Ansichten in der UI 2.0 (Archive „Kuby-Spawner“ 23.12.2026 und „Kuby-Spawner-Claude“ 25.12.2026, ChatGPT): Übersicht, Shop, Lager und
  * Filter auf 360 × 288. Maße und Texte nach dem Referenzrenderer tools/assets/ui2/spawner/Layout.java, Daten und Klicks kommen
- * aus {@link SpawnerScreen}. Käfige: cage_&lt;Qualität 0..3&gt;_&lt;tier&gt;, Drops: item_ (17 px) und loot_ (29 px).
+ * aus {@link SpawnerScreen}. Käfige: cage_&lt;Qualität 0..3&gt;_&lt;tier&gt;, Drops: small_ (11 px), item_ (17 px) und loot_ (29 px).
+ * Käfige und Mine bewegen sich im Client selbst ({@link Ui2#sprite}).
  */
 final class SpawnerPanel {
 
@@ -170,7 +171,7 @@ final class SpawnerPanel {
         u.header("cage_header", en() ? "YOUR SPAWNERS" : "liste", "Drops und Erfahrung landen im Spawner", SOFT);
         u.mid("cage_count", 238, 19);
         u.left(248, 15, 73, lit(plural(v.stacks())), STRONG, CREAM);
-        u.mid("gold", 238, 35);
+        u.mid("menu_gold", 238, 35);
         String label = en() ? "Store: " : "Lager: ", cash = shortValue(v.value());
         Face f = STRONG.width(label + cash) <= 73 ? STRONG : COMPACT.width(label + cash) <= 73 ? COMPACT : SMALL;
         u.left(248, f == SMALL ? 30 : 31, 73, lit(label.trim()), f, SOFT);
@@ -195,14 +196,15 @@ final class SpawnerPanel {
         }
         if (v.rows().isEmpty()) empty(u, 76, "Noch keine Spawner", "Hol dir im Spawner-Shop deinen ersten Spawner.");
         arrows(u, page, Canvas.pages(v.rows().size(), SpawnerScreen.PER), v.paging());
-        u.button(9, 207, 111, 36, "dark", "action_chest", "Alle einsammeln", CREAM, v.collectAll(), "Items aller Lager ins Inventar");
-        u.button(125, 207, 111, 36, "amber", "action_coins", "Alle verkaufen", CREAM, v.sellAll(),
-                tip("Items aller Lager zum Ankaufspreis verkaufen", num(v.value()) + " $"));
-        u.button(240, 207, 111, 36, "dark", "action_xp", "Alle Erfahrung", CREAM, v.xpAll(), "Erfahrung aller Spawner einsammeln");
-        u.button(9, 243, 111, 36, "dark", "action_return", "Menü", CREAM, v.back(), "Zurück zum Menü");
-        u.button(125, 243, 111, 36, "dark", "action_anvil", "Alle aufwerten", CREAM, v.upgradeAll(),
+        int sale = AXIS - (26 + LABEL.width(tr("Alle verkaufen"))) / 2;
+        u.sprite("btn_342_28_amber", 9, 211);
+        u.sprite("control_cashbag", sale, 215);
+        u.left(sale + 26, 221, 300, "Alle verkaufen", LABEL, CREAM);
+        u.hit(9, 207, 342, 36, v.sellAll(), tip("Items aller Lager zum Ankaufspreis verkaufen", num(v.value()) + " $"));
+        u.button(9, 243, 111, 36, "dark", "control_return", "Menü", CREAM, v.back(), "Zurück zum Menü");
+        u.button(125, 243, 111, 36, "dark", "control_smith", "Alle aufwerten", CREAM, v.upgradeAll(),
                 "Jeden Spawner um eine Stufe aufwerten, die günstigsten zuerst, so weit dein Geld reicht");
-        u.button(240, 243, 111, 36, "amber", "action_shop", "Spawner-Shop", CREAM, v.shop(), tip("Neue Spawner kaufen", v.slots()));
+        u.button(240, 243, 111, 36, "amber", "control_market", "Spawner-Shop", CREAM, v.shop(), tip("Neue Spawner kaufen", v.slots()));
         return u.canvas();
     }
 
@@ -214,7 +216,7 @@ final class SpawnerPanel {
             boolean live = page + a >= 0 && page + a < pages && paging != null && paging.goTo() != null;
             int x = 167 + a * 60;
             u.sprite(live ? "btn_arrow" : "btn_stop", x, 190);
-            u.mid(a < 0 ? live ? "links" : "prev_off" : live ? "rechts" : "next_off", x + 13, 197);
+            u.mid((a < 0 ? "control_prev" : "control_next") + (live ? "" : "_off"), x + 13, 197);
             if (live) u.hit(x, 189, 26, 18, paging.goTo().apply(page + a), a < 0 ? "Vorherige Seite" : "Nächste Seite");
         }
     }
@@ -268,12 +270,12 @@ final class SpawnerPanel {
             u.left(x + 46, y + 29, 66, lit(num(o.price()) + " $"), FIGURE, o.ok() ? GOLD : RED);
             u.sprite("btn_45_13_" + (o.ok() ? "gold" : "off"), x + 117, y + 26);
             if (o.ok()) u.center(x + 139, y + 29, "Kaufen", STRONG, 41, GOLD);
-            else u.mid("ui_schloss", x + 139, y + 32);
+            else u.mid("control_lock", x + 139, y + 32);
             u.hit(x, y, 169, 45, o.ok() ? o.buy() : null, tip(name + " · " + num(o.price()) + " $", "Drops: " + drops,
                     o.ok() ? "Klicken: 1 Spawner kaufen" : "Dafür reicht dein Geld noch nicht"));
         }
         if (v.offers().isEmpty()) empty(u, 99, "Keine Angebote", "Aktuell sind keine Spawner im Angebot.");
-        u.button(9, 252, 111, 27, "dark", "links", "Meine Spawner", WHITE, v.back(), "Zurück zu deinen Spawnern");
+        u.button(9, 252, 111, 27, "dark", "control_prev", "Meine Spawner", WHITE, v.back(), "Zurück zu deinen Spawnern");
         if (v.paging() != null && v.paging().goTo() != null)
             u.pager(235, 252, 27, page, Canvas.pages(v.offers().size(), per), v.paging().goTo());
         return u.canvas();
@@ -309,7 +311,7 @@ final class SpawnerPanel {
             Stock s = stock.get(j);
             int x = 9 + j % cols * (cols == 2 ? 173 : 115), y = top + j / cols * step;
             u.sprite("btn_" + w + "_" + (dense ? 15 : 24) + "_dark", x, y + 1);
-            material(u, "item_", s.icon(), x + 13, y + step / 2);
+            material(u, dense ? "small_" : "item_", s.icon(), x + 13, y + step / 2);
             String count = num(s.count());
             int max = cols == 2 ? 68 : 47;
             Face f = STRONG.width(count) <= max ? STRONG : COMPACT.width(count) <= max ? COMPACT : SMALL;
@@ -321,21 +323,21 @@ final class SpawnerPanel {
             u.center(AXIS, 142, "Noch keine Drops", FEATURE, 300, CREAM);
             u.center(AXIS, 160, "Neue Drops landen hier im Lager.", REGULAR, 300, SOFT);
         }
-        u.button(9, 189, 111, 27, "green", "ui_lager", "Einsammeln", WHITE, v.collect(), "Items ins Inventar (der Rest bleibt im Lager)");
+        u.button(9, 189, 111, 27, "green", "control_take", "Einsammeln", WHITE, v.collect(), "Items ins Inventar (der Rest bleibt im Lager)");
         String sell = en() ? "Sell" : "Verkaufen";
         u.button(125, 189, 111, 27, "gold", null, lit(v.value() > 0 ? sell + " " + num(v.value()) + " $" : sell), GOLD, v.sell(),
                 tip("Alle Items zum Ankaufspreis verkaufen", num(v.value()) + " $"));
-        u.button(240, 189, 111, 27, "dark", "ui_xp", "Erfahrung", GREEN, v.xp(), "Erfahrung einsammeln (Level, repariert mit Reparatur)");
+        u.button(240, 189, 111, 27, "dark", "control_elixir", "Erfahrung", GREEN, v.xp(), "Erfahrung einsammeln (Level, repariert mit Reparatur)");
         boolean up = v.upgrade() >= 0, fine = v.refineTo() != null;
-        u.button(9, 216, 169, 27, up ? "gold" : "off", "ui_upgrade", up ? lit("Upgrade · " + num(v.upgrade()) + " $") : "Höchste Stufe", up ? GOLD : DIM,
+        u.button(9, 216, 169, 27, up ? "gold" : "off", up ? "control_level" : null, up ? lit("Upgrade · " + num(v.upgrade()) + " $") : "Höchste Stufe", up ? GOLD : DIM,
                 up ? v.doUpgrade() : null, up ? tip("Nächste Stufe: schneller und größeres Lager (gilt für den ganzen Stapel)", num(v.upgrade()) + " $") : null);
-        u.button(182, 216, 169, 27, fine ? "violet" : "off", "juwelen",
+        u.button(182, 216, 169, 27, fine ? "violet" : "off", fine ? "control_facet" : null,
                 fine ? lit((en() ? "Refine · " : "Veredeln · ") + quality(v.refineTo()) + " · " + num(v.refine())) : "Beste Qualität", fine ? WHITE : DIM,
                 fine ? v.doRefine() : null, fine ? tip("Nächste Qualität für den ganzen Stapel (Stufe und Lager bleiben)",
                         num(v.refine()) + (en() ? " jewels" : " Juwelen")) : null);
-        u.button(9, 252, 111, 27, "dark", "links", "Alle Spawner", WHITE, v.all(), "Zurück zu allen deinen Spawnern (/spawner)");
-        u.button(125, 252, 111, 27, "dark", "filter", "Drop-Filter", WHITE, v.filter(), "Drops an- und ausschalten: ausgeschaltete kommen nicht ins Lager");
-        u.button(240, 252, 111, 27, v.hopper() ? "green" : "dark", "hopper", hopper(v.hopper()), v.hopper() ? GREEN : SOFT, v.toggleHopper(),
+        u.button(9, 252, 111, 27, "dark", "control_prev", "Alle Spawner", WHITE, v.all(), "Zurück zu allen deinen Spawnern (/spawner)");
+        u.button(125, 252, 111, 27, "dark", "control_sieve", "Drop-Filter", WHITE, v.filter(), "Drops an- und ausschalten: ausgeschaltete kommen nicht ins Lager");
+        u.button(240, 252, 111, 27, v.hopper() ? "green" : "dark", null, hopper(v.hopper()), v.hopper() ? GREEN : SOFT, v.toggleHopper(),
                 "Ein Trichter direkt unter dem Spawner holt Items aus dem Lager (an/aus)");
         return u.canvas();
     }
@@ -378,7 +380,7 @@ final class SpawnerPanel {
                 u.hit(x, y, 169, step, it.toggle(), tip(name, it.on() ? "Klicken: ausschalten" : "Klicken: einschalten"));
             }
         }
-        u.button(9, 252, 111, 27, "dark", "links", "Zum Lager", WHITE, v.back(), "Zurück zum Spawner");
+        u.button(9, 252, 111, 27, "dark", "control_prev", "Zum Lager", WHITE, v.back(), "Zurück zum Spawner");
         if (pages > 1 && v.paging() != null && v.paging().goTo() != null) {
             u.pager(235, 252, 27, page, pages, v.paging().goTo());
         } else {

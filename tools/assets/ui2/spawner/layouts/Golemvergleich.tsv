@@ -5,10 +5,10 @@ png	title.left	65	10	75	22	titel_liste_0	-	-
 png	title.right	140	10	75	22	titel_liste_1	-	-
 text	subtitle	66	35	140	9	SMALL	c5cfe3	Drops und Erfahrung landen im Spawner
 png	close	323	14	26	25	schliessen	-	-
-png	close.icon	331	21	11	11	ui_schliessen	-	-
+png	close.icon	331	21	11	11	control_close	-	-
 png	amount.icon	231	12	15	15	cage_count	-	-
 text	amount	248	13	73	11	STRONG	fff5dc	1.775 Spawner
-png	storage.icon	229	27	19	16	gold	-	-
+png	storage.icon	229	27	19	16	menu_gold	-	-
 text	storage.label	248	29	26	11	COMPACT	c5cfe3	Lager:
 text	value	280	29	41	11	COMPACT	ffde69	2,4 Mio. $
 png	inset	5	49	350	162	row_tray	-	-
@@ -57,24 +57,18 @@ text	row.5.bar.pct	324	174	12	9	SMALL	fffeff	16%
 png	nav	139	187	82	21	btn_pager	-	-
 text	page	153	192	55	11	STRONG	c5cfe3	Seite 1 / 7
 png	prev	104	187	32	21	btn_stop	-	-
-png	prev.icon	116	192	8	11	prev_off	-	-
+png	prev.icon	116	192	8	11	control_prev_off	-	-
 png	next	224	187	32	21	btn_arrow	-	-
-png	next.icon	236	192	8	11	rechts	-	-
-png	collectAll	6	208	117	34	btn_111_28_dark	-	-
-png	collectAll.icon	14	215	21	21	action_chest	-	-
-text	collectAll.text	38	220	77	11	STRONG	fff5dc	Alle einsammeln
-png	sellAll	122	208	117	34	btn_111_28_amber	-	-
-png	sellAll.icon	132	215	21	21	action_coins	-	-
-text	sellAll.text	156	220	74	11	STRONG	fff5dc	Alle verkaufen
-png	xpAll	237	208	117	34	btn_111_28_dark	-	-
-png	xpAll.icon	247	215	21	21	action_xp	-	-
-text	xpAll.text	271	220	73	11	STRONG	fff5dc	Alle Erfahrung
+png	next.icon	236	192	8	11	control_next	-	-
+png	sellAll	6	208	348	34	btn_342_28_amber	-	-
+png	sellAll.icon	130	215	21	21	control_cashbag	-	-
+text	sellAll.text	156	219	74	12	LABEL	fff5dc	Alle verkaufen
 png	back	6	245	117	34	btn_111_28_dark	-	-
-png	back.icon	41	252	21	21	action_return	-	-
+png	back.icon	41	252	21	21	control_return	-	-
 text	back.text	65	257	24	11	STRONG	fff5dc	Menü
 png	upgradeAll	122	245	117	34	btn_111_28_dark	-	-
-png	upgradeAll.icon	132	252	21	21	action_anvil	-	-
+png	upgradeAll.icon	132	252	21	21	control_smith	-	-
 text	upgradeAll.text	156	257	74	11	STRONG	fff5dc	Alle aufwerten
 png	shop	237	245	117	34	btn_111_28_amber	-	-
-png	shop.icon	248	252	21	21	action_shop	-	-
+png	shop.icon	248	252	21	21	control_market	-	-
 text	shop.text	272	257	71	11	STRONG	fff5dc	Spawner-Shop

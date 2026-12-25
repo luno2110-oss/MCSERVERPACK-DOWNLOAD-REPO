@@ -8,6 +8,7 @@
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
 #moj_import <minecraft:projection.glsl>
+#moj_import <minecraft:globals.glsl>
 
 in vec3 Position;
 in vec4 Color;
@@ -40,6 +41,8 @@ bool fxSignature(ivec2 p, ivec2 ts, ivec2 tag) {
     if (tag.y == 251 || tag.y == 252) return s == ivec4(255, tag.x, tag.y, 1);
     // Statistik und Duo-RTP: 248, 246, 245 (Questbanner) und 239 (Schatzkammer im Battlepass): 32 px, 250: 64 px, 247: ziehende Wolken
     if (tag.y == 239 || tag.y == 245 || tag.y == 246 || tag.y == 247 || tag.y == 248 || tag.y == 250) return s == ivec4(255, tag.x, tag.y, 1);
+    // Spawner: Kaefige mit Glut (200, die Kennung in der Farbe zaehlt den Platz im Menue dazu) und die Mine (216, dazu der Streifen)
+    if (tag.y >= 200 && tag.y <= 219) return s == ivec4(255, tag.x, tag.y >= 216 ? 216 : 200, 1);
     if (tag.y == 249) return s == ivec4(255, tag.x, 253, 1);
     return s == ivec4(255, 0, 254, 1);
 }
@@ -67,6 +70,13 @@ void main() {
             int scene = int(round(Color.g * 255.0));
             sp = scene == 0 ? vec2(704.0, 112.0) : scene == 1 ? vec2(336.0, 128.0) : scene == 2 ? vec2(576.0, 112.0)
                     : scene == 3 ? vec2(1088.0, 416.0) : scene == 4 ? vec2(1088.0, 240.0) : scene == 5 ? vec2(944.0, 208.0) : vec2(960.0, 208.0);
+        }
+        // Spawner (tools/build_ui2_spawner.py): 104 leerer Titelkaefig, 105 Zaehler, sonst Tiere; Mine 90, 63 und 51 hoch
+        bool live = mark >= 200 && mark <= 219;
+        if (live) {
+            int which = int(round(Color.g * 255.0));
+            if (mark >= 216) sp = vec2(1056.0, which == 0 ? 640.0 : which == 1 ? 480.0 : 352.0);
+            else sp = vec2(which == 104 ? 272.0 : which == 105 ? 96.0 : 240.0);
         }
         sp /= vec2(ts);
         vec2 corner = vec2(-1.0);
@@ -102,6 +112,27 @@ void main() {
             fxColor2 = texelFetch(Sampler0, p0 + ivec2(4, 0), 0);
             fxUv = vec4(vec2(p0) / vec2(ts), sp);
             fxLocal = local;
+            if (live) {
+                // Glut und Mine werden aus der Uhr des Clients berechnet (GameTime: Anteil von 24000 Ticks), nicht aus Bildfolgen.
+                // Steuer-Pixel ab (3,0): Kaefig Breite und Hoehe der Zeile, Versatz, Phase; Mine Breite, Hoehe, Streifen, Ausschnitt
+                vec4 a = round(tint * 255.0), b = round(fxColor2 * 255.0);
+                vec4 e = round(texelFetch(Sampler0, p0 + ivec2(5, 0), 0) * 255.0);
+                vec2 origin = vec2(glyphTopLeft.x, glyphTopLeft.y + 1.0 + dy);
+                if (mark < 216) {
+                    float slot = float(mark - 200);
+                    fxLocal = corner * a.r;
+                    pos.xy = origin - vec2(0.0, a.g) + fxLocal / 3.0;
+                    fxParam = vec4(a.r, fract(GameTime * 150.0) * 8.0 + (b.r * 256.0 + b.g) / 8192.0 + slot * 3.05572809, 0.0, 0.0);
+                    fxColor = vec4((e.r * 256.0 + e.g) / 65536.0 * 6.2831853 + 0.72 * slot, 0.0, 0.0, 0.0);
+                } else {
+                    vec2 whole = vec2(a.r * 256.0 + a.g, b.r * 256.0 + b.g);
+                    float top = float(mark - 216) * a.b * 3.0, part = min(whole.y - top, a.b * 3.0);
+                    pos.xy = origin - vec2(0.0, a.b) + corner * vec2(whole.x, part) / 3.0;
+                    fxLocal = vec2(corner.x * whole.x, top + corner.y * part);
+                    fxParam = vec4(whole, fract(GameTime * 75.0) * 16.0, b.b);
+                }
+                fxUv = vec4(vec2(p0 + ivec2(0, 1)), 0.0, 0.0);
+            }
             if (shop) {
                 // Groesse und Lage in Bruchteilen eines GUI-Pixels: (3,0) Breite und Hoehe der Zeile, (4,0) Hoehe, (5,0) Versatz,
                 // (6,0) Bildpunkte; das Bild selbst beginnt eine Reihe unter den Steuer-Pixeln

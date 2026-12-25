@@ -530,6 +530,10 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
 - [~] **Bug-Menü `/bug` in UI 2.0** (25.12., Luca, Archiv „Kuby-Bugmenue“ von Astra; Testzweig `ui2-bugmenue`, wartet auf Lucas Test):
   Melden, Art und Bereich wählen, Meine Bugs, Einzelansicht, Bug-Jäger mit Podest, Belohnungen mit Bewegung; Entwurf bleibt
   erhalten. Notiz: `KubyVault/UI-Neu/Pilot Bug-Menü.md`
+- [~] **Spawner-Menüs, zweite Fassung** (25.12., Luca, Archiv „Kuby-Spawner-Claude“ von Astra; Testzweig `ui2-spawner2`, wartet
+  auf Lucas Test): offene Käfige mit Glut und Funken, bewegte Kristallmine, neue Symbole, Drops im Minecraft-Look, eine breite
+  Taste „Alle verkaufen“ (Sammeltasten für Items und Erfahrung entfallen in der Übersicht). Die Bewegung rechnet der Shader
+  selbst. Notiz: `KubyVault/UI-Neu/Pilot Spawner.md`
 - [~] **Bewegte Schatzkammer im Battlepass** (25.12., Luca, Archiv „Kuby-Battlepass“ von Astra; Testzweig
   `ui2-battlepassbanner`, wartet auf Lucas Test): Fackeln, Wimpel, Vorhang, Edelsteine und Staub bei Belohnungen und Premium.
   Notiz: `KubyVault/UI-Neu/Pilot Battlepass und Quests.md`

@@ -249,6 +249,9 @@ def main():
     # Bewegungen der Questbanner im SMP: block/fx/qst, ui/QuestArt.java
     import build_ui2_quest  # noqa: E402
     build_ui2_quest.apply(PACK)
+    # Spawner mit glimmenden Käfigen und bewegter Mine: block/fx/spw, ui/SpawnerArt.java
+    import build_ui2_spawner  # noqa: E402
+    build_ui2_spawner.apply(PACK)
 
 
 if __name__ == "__main__":

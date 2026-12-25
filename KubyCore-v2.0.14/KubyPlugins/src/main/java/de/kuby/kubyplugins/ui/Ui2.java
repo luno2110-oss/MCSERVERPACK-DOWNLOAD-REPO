@@ -40,6 +40,8 @@ public final class Ui2 {
     private final List<int[]> flats = new ArrayList<>();
     private final String set;
     private boolean rows;
+    /** Käfige in Zeichenreihenfolge: jeder glimmt zu einer anderen Zeit. */
+    private int cages;
     private String frame, banner;
 
     public Ui2(String heading) {
@@ -187,10 +189,17 @@ public final class Ui2 {
         else if (name.startsWith("rail_") || name.startsWith("load_")) z = Canvas.Z_FILL;
         else if (name.equals("track")) z = Canvas.Z_BUTTON;
         // kleine Zeichen in der Ecke eines anderen Bilds
-        else if (name.equals("hinweis") || name.equals("check10") || name.equals("ui_schloss")) z = Canvas.Z_LINE;
+        else if (name.equals("hinweis") || name.equals("check10") || name.equals("ui_schloss") || name.equals("control_lock")) z = Canvas.Z_LINE;
         int d = panel || name.startsWith("btn_") || name.equals("schliessen") ? 3 : 0;
         art(name);
-        c.ui2Art(x - d, y - d, set + name, z, false);
+        String live = set.equals("spawner/") ? SpawnerArt.live(name) : null;
+        if (live == null) c.ui2Art(x - d, y - d, set + name, z, false);
+        else c.liveArt(x - d, y - d, set + name, z, live, name.startsWith("mine_") ? 216 : 200 + cages++ % 8);
+    }
+
+    /** Eigenes Zeichen des Bildersatzes, sonst das gemeinsame. */
+    private String own(String name, String common) {
+        return has(name) ? name : common;
     }
 
     /** Eigener Rahmen des Bildersatzes statt des gemeinsamen (vor {@link #header}). */
@@ -304,7 +313,7 @@ public final class Ui2 {
         }
         left(66, 36, 156, sub, LABEL, rgb);
         sprite("schliessen", 326, 17);
-        sprite("ui_schliessen", 331, 21);
+        sprite(own("control_close", "ui_schliessen"), 331, 21);
         hit(326, 18, 20, 18, UiDialog::close, "Schließen");
     }
 
@@ -359,7 +368,7 @@ public final class Ui2 {
             if (page + a < 0 || page + a >= pages) continue;
             int x = mid + 44 * a - 10;
             sprite("btn_20_16_dark", x, y + h / 2 - 8);
-            mid(a < 0 ? "links" : "rechts", x + 10, y + h / 2);
+            mid(a < 0 ? own("control_prev", "links") : own("control_next", "rechts"), x + 10, y + h / 2);
             hit(x, y, 20, h, go.apply(page + a), a < 0 ? "Vorherige Seite" : "Nächste Seite");
         }
     }
