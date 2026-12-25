@@ -345,3 +345,5 @@ also extra nachsehen). Lange Texte mit `Canvas.fit(text, bold, breite)` kürzen.
   zeigte es nicht, erst der echte Shader. Neue Bewegungen immer mit `moderngl` gegen die Platte zeichnen.
 - **Neues Zeichen in der Aurora-Schrift:** sie liegt zweimal im Repo (`belohnungen/` und `menu/font/` mit `metrics.tsv`). Beide ändern,
   dann Aurora, Menüs, Juwelenshop, Itemshop und Duo in dieser Reihenfolge neu bauen (Juwelenshop räumt den Ordner `fx/shop` leer).
+- **Bewegung in ein bestehendes `Ui2`-Menü einbauen:** der Rahmen liegt in Reihen, die im Text spät kommen, und deckt Effekte zu. Die
+  Prüfung `covered()` meldet das nicht. Rahmen und Bild als Platte bauen (Reihen bis 90 px nach oben gezogen).

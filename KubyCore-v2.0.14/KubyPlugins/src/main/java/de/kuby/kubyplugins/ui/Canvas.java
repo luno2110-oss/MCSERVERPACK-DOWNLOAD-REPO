@@ -390,6 +390,16 @@ public final class Canvas {
         }
     }
 
+    /** Bewegung eines Questbanners („tal“, „gilde“) über seinem Bild; line wie bei {@link #duoFx}. */
+    void questFx(String scene, int line) {
+        for (JewelArt.Fx f : QuestArt.fx(scene)) {
+            Glyph g = new Glyph(Kind.FX, f.x(), f.y(), f.w(), f.h(), 8, Z_FX, "qst/" + f.sprite(), NamedTextColor.WHITE, false,
+                    0, 0, f.y(), f.y() + f.h());
+            g.cap = line;
+            glyphs.add(g);
+        }
+    }
+
     private void shopFx(List<JewelArt.Fx> tiles, int ox, int oy) {
         for (JewelArt.Fx f : tiles) {
             int x = ox + f.x(), y = oy + f.y();
@@ -1588,7 +1598,7 @@ public final class Canvas {
         boolean allowMotes = viewer == null || motions(viewer);
         for (Glyph g : glyphs) if (g.line >= 0) {
             if (!allowMotes && g.kind == Kind.FX && (g.chars.startsWith("motes/") || g.chars.startsWith("rise/")
-                    || g.chars.startsWith("shop/") || g.chars.startsWith("duo/") || g.chars.startsWith("bug/"))) continue;
+                    || g.chars.startsWith("shop/") || g.chars.startsWith("duo/") || g.chars.startsWith("bug/") || g.chars.startsWith("qst/"))) continue;
             lines.get(g.line).add(g);
         }
 
@@ -1720,12 +1730,13 @@ public final class Canvas {
                     .color(TextColor.color(dy + g.h + 128, Integer.parseInt(g.chars.substring(6)), g.chars.charAt(5) == 'a' ? 252 : 251))
                     .shadowColor(ShadowColor.none());
         }
-        if (g.chars.startsWith("duo/") || g.chars.startsWith("bug/")) {
-            // Statistik, Duo-RTP und Bug-Menü (gleich lange Ordnernamen): a und d 32 px, b 64 px, c Wolken
+        if (g.chars.startsWith("duo/") || g.chars.startsWith("bug/") || g.chars.startsWith("qst/")) {
+            // Statistik, Duo-RTP, Bug-Menü und Questbanner (gleich lange Ordnernamen): a, d und e 32 px, b 64 px, c Wolken
             int mark = switch (g.chars.charAt(4)) {
                 case 'a' -> 248;
                 case 'b' -> 250;
                 case 'c' -> 247;
+                case 'e' -> 245;
                 default -> 246;
             };
             return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))

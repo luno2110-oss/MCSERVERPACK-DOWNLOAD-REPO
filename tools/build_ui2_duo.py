@@ -362,7 +362,7 @@ STERNE = [(176, 5), (230, 43), (381, 15), (418, 82), (291, 16), (298, 36), (532,
 
 class Kacheln:
     """Schreibt Bildfolgen als Atlas-Kacheln und vergibt die Nummern."""
-    SORTEN = {"a": (32, 248), "d": (32, 246), "b": (64, 250)}
+    SORTEN = {"a": (32, 248), "d": (32, 246), "b": (64, 250), "e": (32, 245)}
 
     def __init__(self, out):
         self.out, self.tags, self.texel = out, {"a": 0, "d": 0, "b": 0}, 0
@@ -394,8 +394,8 @@ class Kacheln:
                     self.texel += kosten
                     liste.append(self.schreibe(size, box, [cut[id(b)] for b in bilder], x + box[0], y + box[1]))
 
-    def schreibe(self, size, box, folge_, x, y):
-        art = "b" if size == 64 else "a" if self.tags["a"] < 256 else "d"
+    def schreibe(self, size, box, folge_, x, y, art=None):
+        art = art or ("b" if size == 64 else "a" if self.tags["a"] < 256 else "d")
         tag, mark = self.tags[art], self.SORTEN[art][1]
         self.tags[art] += 1
         if tag > 255:

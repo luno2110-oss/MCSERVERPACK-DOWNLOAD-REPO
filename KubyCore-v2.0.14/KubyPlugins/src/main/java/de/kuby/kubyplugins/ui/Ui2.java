@@ -40,7 +40,7 @@ public final class Ui2 {
     private final List<int[]> flats = new ArrayList<>();
     private final String set;
     private boolean rows;
-    private String frame;
+    private String frame, banner;
 
     public Ui2(String heading) {
         this(heading, PASS);
@@ -278,10 +278,18 @@ public final class Ui2 {
     // Bausteine
     // ---------------------------------------------------------------------------------------------------------------
 
+    /** Vor {@link #header}: Rahmen mit bewegtem Questbanner („tal“ ab y 55, „gilde“ ab y 83). Ohne Bewegung bleibt das Bild stehen. */
+    public void questBanner(String name) {
+        banner = name;
+    }
+
     /** Rahmen, Kopfbild (null: keins), Titelbild (zwei Teile; ohne Bild der Text selbst), Unterzeile und Schließen. */
     public void header(String picture, String title, String sub, int rgb) {
         // höhere Rahmenteile, wenn ein Menü viele Ebenen übereinander hat (Spawner-Übersicht)
-        if (frame != null) c.ui2Art(0, 0, set + frame, Z_FRAME, false);
+        if (banner != null) {
+            c.bugPlate("quest_" + banner);
+            c.questFx(banner, banner.equals("tal") ? 5 : 8);
+        } else if (frame != null) c.ui2Art(0, 0, set + frame, Z_FRAME, false);
         else if (has("rahmen_hoch")) c.ui2Art(0, 0, set + "rahmen_hoch", Z_FRAME, false);
         else c.ui2Frame(Z_FRAME);
         if (picture != null) mid(picture, 38, 27);

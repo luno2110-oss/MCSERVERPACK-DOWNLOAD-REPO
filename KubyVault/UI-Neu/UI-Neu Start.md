@@ -47,6 +47,7 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
 16. [[Pilot Itemshop]]: Itemshop im SMP aus dem Archiv „Kuby-Itemshop“ (seit 24.12. in `main`).
 17. [[Pilot Statistik und Duo-RTP]]: `/stats` im SMP und Duo-RTP aus dem Archiv „Kuby-Stats-Duo-RTP“ (Testzweig `ui2-stats-duo`).
 18. [[Pilot Bug-Menü]]: das ganze `/bug` aus dem Archiv „Kuby-Bugmenue“ (Testzweig `ui2-bugmenue`).
+19. Bewegte Questbanner im SMP: siehe [[Pilot Battlepass und Quests]] (Testzweig `ui2-questbanner`).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

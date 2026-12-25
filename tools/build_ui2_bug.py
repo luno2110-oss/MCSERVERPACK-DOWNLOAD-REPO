@@ -116,8 +116,8 @@ def aufnehmen(pfad):
             Image.open(os.path.join(pfad, f)).convert("RGBA").save(os.path.join(SRC, ziel, f[2:]), optimize=True)
     # Funkeln nach dem Speichern: läuft einmal ab, deshalb als Auflagen statt als Schleife
     import numpy as np
-    m = meta["f_e_saved"]
-    for i, b in enumerate(np.fromfile(os.path.join(pfad, "f_e_saved.raw"), np.uint8).reshape(m["n"], m["h"], m["w"], 4)):
+    m = meta.get("f_e_saved")
+    for i, b in enumerate(() if not m else np.fromfile(os.path.join(pfad, "f_e_saved.raw"), np.uint8).reshape(m["n"], m["h"], m["w"], 4)):
         img = Image.new("RGBA", (54, 96), (0, 0, 0, 0))
         img.paste(Image.fromarray(b), (0, 0))
         img.save(os.path.join(SRC, "auflagen", "saved_%d.png" % i), optimize=True)
@@ -181,12 +181,17 @@ def auflagen():
 
 # ---------------------------------------------------------------- Bewegungen
 
-def wolken(out, tag, szene, takt, grund):
-    """Himmel (oder nur seine Maske) mit mehreren Wolkenbändern, die in einem Umlauf je genau einmal durchlaufen."""
+# linke obere Ecke des Himmels im Fenster (Bildpunkte); die Questbanner tragen sich in tools/build_ui2_quest.py ein
+LAGE = {"n": (36, 216), "h": (0, 225), "r": (0, 480)}
+
+
+def wolken(out, tag, szene, takt, grund, links=False):
+    """Himmel (oder nur seine Maske) mit mehreren Wolkenbändern, die in einem Umlauf je genau einmal durchlaufen.
+    links: Die Uhr läuft rückwärts, die Wolken ziehen nach links."""
     maske = bild("wolken", szene + "_maske.png").getchannel("A")
-    ox, oy = {"n": (36, 216), "h": (0, 225), "r": (0, 480)}[szene]
+    ox, oy = LAGE[szene]
     x0, y0, x1, y1 = maske.getbbox()
-    x0, x1 = max(x0, 0 if szene == "n" else 31), min(x1, 1048)
+    x0, x1 = max(x0, 31 if szene in "hr" else 0), min(x1, 1048)
     cw, ch = x1 - x0, y1 - y0
     baender = []
     k = 0
@@ -234,7 +239,7 @@ def wolken(out, tag, szene, takt, grund):
         strip.append(img)
     zeiten = [round(takt * (i + 1) / 4) - round(takt * i / 4) for i in range(4)]
     U.sichern(out, "c%d" % tag, strip, {"interpolate": True, "width": w, "height": h,
-                                        "frames": [{"index": i, "time": zeiten[i]} for i in range(4)]})
+                                        "frames": [{"index": (4 - i) % 4 if links else i, "time": zeiten[i]} for i in range(4)]})
     with open(os.path.join(J.ROOT, "tools", "fx_shaders", "rendertype_text.vsh"), encoding="utf-8") as f:
         if "vec2(%d.0, %d.0)" % (w, h) not in f.read():
             raise SystemExit("Wolkenbild %d: Maße %d × %d stehen nicht im Shader (rendertype_text.vsh, Kennung 247)" % (tag, w, h))
@@ -274,6 +279,8 @@ def bewegungen(pack):
                             raise SystemExit("zu viele Bewegungen (%s)" % art)
                         folge_ = [bilder[c] for c, dauer in t["order"] for _ in range(dauer)]
                         liste.append(schreibe(k, art, t, folge_))
+    if k.tags["b"] > 128:
+        raise SystemExit("zu viele große Kacheln: ab 128 liegen die Questbanner (tools/build_ui2_quest.py)")
     print("ok Bug-Menü: Bewegungen %d + %d Kacheln (32 px), %d (64 px), %.1f Mio. Bildpunkte"
           % (k.tags["d"], k.tags["a"] - FIRST_A, k.tags["b"] - FIRST_B, texel / 1e6))
     return result
@@ -299,6 +306,14 @@ def apply(pack, write_java=True):
         b = J.Blatt()
         b.im = bild("platten", f)
         plates[f[:-4]] = b
+    # Fläche der Questseiten mit Banner (tools/build_ui2_quest.py): als Platte liegen Rahmen und Banner so früh im Text, dass die
+    # Bewegungen darüber und die Schrift darüber Platz haben
+    quelle = os.path.join(J.ROOT, "tools", "assets", "ui2", "pass", "pack")
+    for name, banner, y in (("quest_tal", "row_trail_66", 156), ("quest_gilde", "row_guild_66", 240)):
+        b = J.Blatt()
+        b.im = Image.open(os.path.join(quelle, "rahmen.png")).convert("RGBA")
+        b.im.alpha_composite(Image.open(os.path.join(quelle, banner + ".png")).convert("RGBA"), (18, y))
+        plates[name] = b
     tex = os.path.join(pack, "assets/kuby/textures/k/bug")
     shutil.rmtree(tex, ignore_errors=True)
     os.makedirs(tex)

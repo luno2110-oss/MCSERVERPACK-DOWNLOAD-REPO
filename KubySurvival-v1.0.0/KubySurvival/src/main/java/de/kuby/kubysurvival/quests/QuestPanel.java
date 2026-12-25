@@ -55,7 +55,13 @@ final class QuestPanel {
     static final String[] HELP = {"Start", "Arten", "Lohn", "Rang"};
 
     private static Ui2 page(Head h, String sub) {
+        return page(h, sub, null);
+    }
+
+    /** banner: „tal“, „gilde“ oder null. */
+    private static Ui2 page(Head h, String sub, String banner) {
         Ui2 u = new Ui2("Quests");
+        u.questBanner(banner);
         u.header("quests", "q", sub, GOLD);
         u.mid("fire15", 238, 17);
         u.wallet(13, h.streak() + (h.streak() == 1 ? " Tag" : " Tage"), FIRE);
@@ -74,8 +80,7 @@ final class QuestPanel {
 
     /** tiles: genau acht Kacheln. */
     static Canvas overview(Head h, Tracked t, List<Tile> tiles, Consumer<Player> box, Consumer<Player> streak, Consumer<Player> help) {
-        Ui2 u = page(h, "Rang " + Ui2.tr(h.rank()) + " · SMP");
-        u.sprite("row_trail_66", BANNER_X, 55);
+        Ui2 u = page(h, "Rang " + Ui2.tr(h.rank()) + " · SMP", "tal");
         if (t != null) {
             u.banner(61, t.area(), LABEL, 158, GOLD);
             u.banner(73, t.name(), FEATURE, 160, WHITE);
@@ -109,7 +114,8 @@ final class QuestPanel {
 
     static Canvas list(ListView v, IntFunction<Consumer<Player>> go, Consumer<Player> back) {
         Tile a = v.tabs().get(v.selected());
-        Ui2 u = page(v.head(), Ui2.tr(a.name()) + " · " + Ui2.tr(a.detail()));
+        boolean team = a.icon().equals("team");
+        Ui2 u = page(v.head(), Ui2.tr(a.name()) + " · " + Ui2.tr(a.detail()), team ? "gilde" : null);
         for (int i = 0; i < 6; i++) {
             Tile t = v.tabs().get(i);
             int x = 10 + i * 57;
@@ -118,9 +124,7 @@ final class QuestPanel {
             u.center(x + 28, 64, t.name(), LABEL, 49, on ? GOLD : SOFT);
             if (!on) u.hit(x, 54, 55, 27, t.click(), Ui2.tr(t.name()) + " · " + Ui2.tr(t.note()));
         }
-        boolean team = a.icon().equals("team");
         if (team) {
-            u.sprite("row_guild_66", BANNER_X, 83);
             u.mid("team30", AXIS, 103);
             u.banner(120, "Teamquest", FEATURE, 168, WHITE);
             u.banner(135, v.teamLine(), COMPACT, 164, CREAM);
@@ -192,9 +196,8 @@ final class QuestPanel {
 
     /** Höchstens sechs Stufen. */
     static Canvas streak(Head h, int best, List<Stage> stages, Consumer<Player> back) {
-        Ui2 u = page(h, "Tägliche Serie");
+        Ui2 u = page(h, "Tägliche Serie", "tal");
         int days = h.streak();
-        u.sprite("row_trail_66", BANNER_X, 55);
         u.banner(69, days + (days == 1 ? " Tag" : " Tage") + " in Folge", FEATURE, 150, WHITE);
         u.banner(86, "Dein Rekord · " + best + (best == 1 ? " Tag" : " Tage"), REGULAR, 158, GOLD);
         u.banner(101, "Erledige jeden Tag eine Quest", COMPACT, 183, CREAM);

@@ -15,7 +15,7 @@
 versionen:
   - id: "2026-12-25c"
     datum: "25.12.2026"
-    titel: "Neues Bug-Menü"
+    titel: "Neues Bug-Menü, lebendige Quests"
     abschnitte:
       - name: "Bugs melden (/bug)"
         farbe: lila
@@ -25,6 +25,10 @@ versionen:
           - "Dein Text bleibt beim Blättern erhalten"
           - "Meine Bugs: anklicken zeigt alle Details"
           - "Bug-Jäger mit Podest und Pokalen"
+      - name: "Quests (SMP)"
+        farbe: gold
+        punkte:
+          - "Banner bewegen sich: Wolken, Fahnen, Umhänge"
   - id: "2026-12-25b"
     datum: "25.12.2026"
     titel: "Neue Statistik und neues Duo-RTP"

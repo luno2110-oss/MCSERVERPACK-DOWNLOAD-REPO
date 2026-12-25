@@ -32,6 +32,15 @@ Abholbox, Hilfe).
 - Klick auf die verfolgte Hauptquest blendet sie aus (Übersicht zeigt dann den Rang).
 - Zählerstände ab 10.000 kurz („16k/50k“), wenn sie sonst abgeschnitten würden.
 
+## Bewegte Questbanner (25.12.2026, Archiv „Kuby-Quests-Claude“, Testzweig `ui2-questbanner`)
+- Nur die zwei Banner bewegen sich: Abendtal (Übersicht, Serie) und Gildenhaus (Team). Alles andere ist unverändert.
+- `tools/build_ui2_quest.py` (Teile in `tools/assets/ui2/quest/`, Aufnahme mit `ausgabe/`), Sprites `block/fx/qst`, Code-Seite
+  `ui/QuestArt.java`. Kennung 245 (32 px), 250 ab Nummer 128 (64 px), Himmel 247 mit Nummer 5 und 6. **245 ist damit voll.**
+- Rahmen und Banner sind auf diesen Seiten eine Platte (`quest_tal`, `quest_gilde` aus `build_ui2_bug.py`): sonst liegen spätere
+  Rahmenreihen über der Bewegung. Aufruf `Ui2.questBanner(...)` vor `header`.
+- Mit dem echten Shader gegen acht Bilder des Entwurfs verglichen: im Mittel 0,4 von 255 Abweichung. 20 statt 60 Bilder je Sekunde.
+- Bewegung aus (Einstellungen): das Standbild wie bisher.
+
 ## Stand
 - 23.12.2026: eingebaut. Lokal geprüft: alle 60 Ansichten ohne abweichenden Pixel zur Vorlage, Klickflächen wie in der
   Vorlage, alle 73 SMP-Aufgaben deutsch und englisch, Extremwerte. Hauptmenü und Homes unverändert. Im Spiel noch nicht

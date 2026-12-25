@@ -246,6 +246,9 @@ def main():
     # UI 2.0 Bug-Menü (/bug): Schriften k/v*, Bewegungen unter block/fx/bug (Nummern nach dem Duo-Satz), Code-Seite ui/BugArt.java
     import build_ui2_bug  # noqa: E402
     build_ui2_bug.apply(PACK)
+    # Bewegungen der Questbanner im SMP: block/fx/qst, ui/QuestArt.java
+    import build_ui2_quest  # noqa: E402
+    build_ui2_quest.apply(PACK)
 
 
 if __name__ == "__main__":

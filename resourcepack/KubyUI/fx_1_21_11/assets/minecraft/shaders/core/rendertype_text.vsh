@@ -38,8 +38,8 @@ bool fxSignature(ivec2 p, ivec2 ts, ivec2 tag) {
     if (tag.y >= 240 && tag.y <= 244) return s == ivec4(255, tag.x, tag.y, 1);
     // Bewegungen im Juwelenshop: jede Kachel hat ihre eigene Nummer (252: 32 px, 251: 64 px)
     if (tag.y == 251 || tag.y == 252) return s == ivec4(255, tag.x, tag.y, 1);
-    // Statistik und Duo-RTP: 248 und 246: 32 px, 250: 64 px, 247: ziehende Wolken
-    if (tag.y == 246 || tag.y == 247 || tag.y == 248 || tag.y == 250) return s == ivec4(255, tag.x, tag.y, 1);
+    // Statistik und Duo-RTP: 248, 246 und 245 (Questbanner): 32 px, 250: 64 px, 247: ziehende Wolken
+    if (tag.y == 245 || tag.y == 246 || tag.y == 247 || tag.y == 248 || tag.y == 250) return s == ivec4(255, tag.x, tag.y, 1);
     if (tag.y == 249) return s == ivec4(255, tag.x, 253, 1);
     return s == ivec4(255, 0, 254, 1);
 }
@@ -59,14 +59,14 @@ void main() {
         int mark = int(round(Color.b * 255.0));
         bool rise = mark >= 240 && mark <= 244;
         bool sky = mark == 247;
-        bool shop = sky || mark == 246 || mark == 248 || mark >= 250 && mark <= 252;
+        bool shop = sky || mark == 245 || mark == 246 || mark == 248 || mark >= 250 && mark <= 252;
         vec2 sp = vec2(rise ? 256.0 : mark == 250 || mark == 251 ? 64.0 : FX_SIZE);
         // Wolkenbilder: Masse wie in tools/build_ui2_duo.py (WOLKEN), 0 Duo-RTP, 1 Statistik
-        // und in tools/build_ui2_bug.py (Art 7): 2 Bug melden, 3 Bug-Jaeger, 4 Belohnungen
+        // und in tools/build_ui2_bug.py (Art 7): 2 Bug melden, 3 Bug-Jaeger, 4 Belohnungen, 5 und 6 Questbanner
         if (sky) {
             int scene = int(round(Color.g * 255.0));
             sp = scene == 0 ? vec2(704.0, 112.0) : scene == 1 ? vec2(336.0, 128.0) : scene == 2 ? vec2(576.0, 112.0)
-                    : scene == 3 ? vec2(1088.0, 416.0) : vec2(1088.0, 240.0);
+                    : scene == 3 ? vec2(1088.0, 416.0) : scene == 4 ? vec2(1088.0, 240.0) : scene == 5 ? vec2(944.0, 208.0) : vec2(960.0, 208.0);
         }
         sp /= vec2(ts);
         vec2 corner = vec2(-1.0);

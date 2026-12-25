@@ -25,6 +25,7 @@ Bereich, Meine Bugs, Einzelansicht, Bug-Jäger, dazu Bewegung für die Seite Bel
   Nummer 2 (Nacht), 3 (Bug-Jäger), 4 (Belohnungen); 32-px-Kacheln 248 ab 208 und 246, 64-px-Kacheln 250 ab 12.
 - Kacheln über 255 GUI-Pixel Breite brauchen die dritte Stelle im Steuer-Pixel (4,0). Ohne sie lag der Himmel verschoben über Schild
   und Kappe (vom Shader-Test gefunden).
+- `build_ui2_bug.py` baut auch die Platten der Questbanner ([[Pilot Battlepass und Quests]]); große Kacheln (250) enden vor 128.
 - Die Aurora-Schrift kennt jetzt `#` (Nummer 95), in beiden Kopien (`belohnungen/` und `menu/font/`).
 
 ## Abweichungen von der Vorlage
