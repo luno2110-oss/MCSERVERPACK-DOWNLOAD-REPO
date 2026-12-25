@@ -520,6 +520,8 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   Einzahlen, Abheben, Mitgliedern, Einladen, Umbenennen, Austreten, Auflösen und Verlauf; 2 Konten je Spieler, 5 Leute je
   Konto (`smp-bank` in config.yml), Bankier mit `/kp smpbank bankier`. Seit 24.12. in `main` (Luca), Test im Spiel offen
 - [x] **/rank statt /trophaeen** (23.12., Luca): öffnet „Mein Rang“; alte config.yml werden beim Start angepasst
+- [x] **Ranglisten-Tafeln fehlen manchmal** nach Teleport oder Betreten (24.12., vom Server-Test gefunden): behoben, seit 25.12. in
+  `main` (Luca: „Ja, übernehmen“). Test: vorher 5 von 12 Besuchen ohne Tafel, danach 0 von 28
 - [x] **Pack-Reparatur** (24.12., aus `ui2-audit-performance`): neun Menü-Schriften laden wieder, Blöcke in der Ferne flimmern nicht
   mehr, Pack 60 statt 71 MB. Die weiteren Fehlerbehebungen dieses Zweigs sind noch nicht in `main`
 - [x] **Itemshop im SMP in UI 2.0** (24.12., Luca, Archiv „Kuby-Itemshop“ von Astra; auf dem Testserver angesehen,

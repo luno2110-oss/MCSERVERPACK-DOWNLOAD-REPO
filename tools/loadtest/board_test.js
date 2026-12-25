@@ -94,6 +94,16 @@ async function goTo(bot, x, y, z) {
     await sleep(3000);
     console.log('TAFEL-TEST Info nach Weggehen und Wiederkommen: ' + far().length + ' Anzeigen');
   }
+  // der Fehler kam nur bei etwa jedem zweiten Mal: darum noch drei weitere ferne Tafeln, danach wieder abgebaut
+  for (const x of [6000, 9000, 12000]) {
+    await goTo(de, x + 0.5, 200, x + 0.5);
+    const t = Date.now(), ok = await until(() => far().length > 5, 10000);
+    check(ok, 'ferne Tafel bei ' + x + ' erscheint (' + far().length + ' Anzeigen, nach ' + (1500 + Date.now() - t) + ' ms)');
+    de.chat('/kp tafel waehlen trophaeen-' + x);
+    await sleep(300);
+    de.chat('/kp tafel entfernen');
+    await sleep(500);
+  }
 
   await goTo(de, ...STAND);
   await floor(0, 0);
@@ -224,4 +234,4 @@ async function goTo(bot, x, y, z) {
   console.log('TAFEL-TEST ENDE ' + errors + ' Fehler');
   setTimeout(() => process.exit(errors ? 1 : 0), 500);
 });
-setTimeout(() => { check(false, 'nach 130 s nicht fertig'); process.exit(1); }, 150000);
+setTimeout(() => { check(false, 'nach 220 s nicht fertig'); process.exit(1); }, 220000);

@@ -81,6 +81,9 @@ jobs:
           print(f"  {offline('TafelEn')}: 600")
           PY
           printf "tafeln:\n  trophaeen:\n    art: trophaeen\n    welt: world\n    x: 3000.5\n    y: 200.5\n    z: 3007.0\n    drehung: 180.0\n    groesse: 0.8\n" > plugins/KubyCore/tafeln.yml
+          for X in 6000 9000 12000; do
+            printf "  trophaeen-$X:\n    art: trophaeen\n    welt: world\n    x: $X.5\n    y: 200.5\n    z: $((X + 7)).0\n    drehung: 180.0\n    groesse: 0.8\n" >> plugins/KubyCore/tafeln.yml
+          done
 
       - name: Server starten, Selbsttest, stoppen
         working-directory: server
@@ -114,7 +117,7 @@ jobs:
         working-directory: server
         run: |
           # Selbsttest und zu hohe Menüs ([Scrollen]) auch im Job-Log, damit man sie ohne Artefakt lesen kann
-          grep -E "SELFTEST|\[Scrollen\]|\[ESC\]" server.log | sed 's/^/LOG /' || true
+          grep -E "SELFTEST|\[Scrollen\]|\[ESC\]|kam bei einem Spieler nicht an" server.log | sed 's/^/LOG /' || true
           sed 's/^/LOG /' esc.log | cut -c1-400 | head -200
           sed 's/^/LOG /' board.log | cut -c1-1600 | head -60
           sed 's/^/LOG tafeln.yml /' plugins/KubyCore/tafeln.yml || true
