@@ -19,3 +19,6 @@ Zurück: [[🏠 Start]]
 - 14.12. (später): Luca: **Geyser und Floodgate sind entfernt, der Server ist jetzt Java-only**, damit Simple Voice
   Chat ohne Komplikationen läuft. Beim Deploy das Bedrock-Pack weglassen (der Skill lädt es nur, wenn
   `plugins/Geyser-Spigot/` existiert; sonst `--no-bedrock`). Bedrock-Rückkehr später mit Voice Chat: [[Bedrock]].
+- **Live-Stand Apfelsaft (26.12.2026):** Commit `1011005` (main) hochgeladen, 6 Kuby-Jars per Größe geprüft, ohne
+  Bedrock-Dateien. Auf Lucas Wunsch **nur hochgeladen, nicht gestartet** – der Server ist aus und lädt den Stand beim
+  nächsten Start. Vorher live: `ea8d8f7` (25.12.). Pack-SHA-1 `8156412331ef…` (115 MB).
