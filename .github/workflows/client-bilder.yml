@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,15 +73,25 @@ jobs:
           curl -sSf -A "$UA" https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds -o builds.json
           URL=$(python3 -c "import json;b=json.load(open('builds.json'));print(b[0]['downloads']['server:default']['url'])")
           curl -sSfL -A "$UA" "$URL" -o paper.jar
-          # Jars genau aus dem Build, der diesen Lauf ausgelöst hat (das Release wird bei jedem Push neu angelegt)
-          WANT="${{ github.event.workflow_run.head_sha }}"
-          for i in $(seq 1 30); do
-            NOTES=$(gh release view latest -R "$GITHUB_REPOSITORY" --json body --jq .body 2>/dev/null || true)
-            if [ -z "$WANT" ] || echo "$NOTES" | grep -q "${WANT::7}"; then break; fi
-            sleep 10
-          done
-          echo "Release: $NOTES"
-          gh release download latest -p KubyPlugins.zip -R "$GITHUB_REPOSITORY" -O kuby.zip --clobber
+          # Von Hand auf einem Testzweig gestartet: Plugins aus dem letzten erfolgreichen Build dieses Zweigs statt aus
+          # "latest"; das Ergebnis geht dann nur ans Artefakt, die Releases bleiben beim Stand von main
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            RUN=$(gh run list -R "$GITHUB_REPOSITORY" -w "Build plugins" -b "$GITHUB_REF_NAME" -c "$GITHUB_SHA" -s success -L 1 --json databaseId -q '.[0].databaseId')
+            [ -n "$RUN" ] || { echo "::error::Kein erfolgreicher Build für $GITHUB_REF_NAME ($GITHUB_SHA)"; exit 1; }
+            echo "Testzweig $GITHUB_REF_NAME, Build-Lauf $RUN"
+            gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n kuby-plugins -D artefakt
+            cp artefakt/KubyPlugins.zip kuby.zip
+          else
+            # Jars genau aus dem Build, der diesen Lauf ausgelöst hat (das Release wird bei jedem Push neu angelegt)
+            WANT="${{ github.event.workflow_run.head_sha }}"
+            for i in $(seq 1 30); do
+              NOTES=$(gh release view latest -R "$GITHUB_REPOSITORY" --json body --jq .body 2>/dev/null || true)
+              if [ -z "$WANT" ] || echo "$NOTES" | grep -q "${WANT::7}"; then break; fi
+              sleep 10
+            done
+            echo "Release: $NOTES"
+            gh release download latest -p KubyPlugins.zip -R "$GITHUB_REPOSITORY" -O kuby.zip --clobber
+          fi
           unzip -q kuby.zip -d kuby
           cp kuby/*.jar plugins/
           if [ "$NEED_VIA" = "via" ]; then
@@ -467,8 +478,20 @@ jobs:
           cat summary.md >> "$GITHUB_STEP_SUMMARY"
           cat summary.md
 
+      - name: Ergebnis eines Testzweigs als Artefakt
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-bilder
+          path: |
+            server/client.log
+            server/server.log
+            server/summary.md
+            server/problems.txt
+            server/shots/*.png
+
       - name: Bilder als Release-Datei (client-bilder)
-        if: always()
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main') }}
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: server
@@ -481,4 +504,10 @@ jobs:
           [ -f client-videos.zip ] && gh release upload client-bilder client-videos.zip -R "$GITHUB_REPOSITORY" --clobber || true
           gh release upload client-bilder client.log server.log summary.md problems.txt -R "$GITHUB_REPOSITORY" --clobber
           [ -f client-bilder.zip ] && gh release upload client-bilder client-bilder.zip -R "$GITHUB_REPOSITORY" --clobber || true
-          if ! grep -q "keine Probleme" problems.txt; then cat problems.txt; exit 1; fi
+
+      - name: Probleme melden
+        if: always()
+        working-directory: server
+        run: |
+          cat problems.txt
+          grep -q "keine Probleme" problems.txt

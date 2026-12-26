@@ -16,6 +16,8 @@ Zurück: [[🏠 Start]]
 - Nach jedem Update `KubyBedrock.mcpack` und `KubyBedrock-Items.json` in die Geyser-Ordner.
 - Code `bedrock/*` (Form, Geyser-/Floodgate-Brücke, Kamera), Pack `tools/build_bedrock_pack.py`, Test
   `tools/bedrocktest`; Releases „bedrock“, „bedrock-test“, „bedrock-deps“.
+- Absichtlich unsichtbare Item-Bilder (Klickflächen wie `kuby:truhe/leer`) stehen in `INVISIBLE` im Pack-Bau und bekommen ein
+  durchsichtiges Icon, sonst sähe man auf Bedrock ein Blatt Papier.
 - Luca: Java zuerst, Bedrock zweitrangig. Stand: **auf echtem Gerät noch zu prüfen**.
 
 Verwandt: [[Pack-Aufbau]] · [[Technik]]

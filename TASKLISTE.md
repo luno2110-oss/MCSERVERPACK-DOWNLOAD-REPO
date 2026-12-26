@@ -5,6 +5,15 @@ Stand: **v2.07** (ungetestet)
 
 ---
 
+## Rote Prüfungen „Bedrock-Test“ und „Client-Bilder“ (26.12.2026, Testzweig `ci-pruefungen-gruen`, noch nicht in main)
+- [x] Bedrock-Test: `kuby:truhe/leer` (unsichtbare Klickfläche um die Laden-Knöpfe) hatte kein Bedrock-Mapping, weil ganz
+  durchsichtige Bilder beim Packen herausfallen. Jetzt bekommt es ein durchsichtiges Icon (`INVISIBLE` in
+  `tools/build_bedrock_pack.py`); andere leere Bilder meldet der Test weiter. Java-Menü unverändert
+- [x] Client-Bilder: `[Inventar-Test]` erwartete freies Droppen am Spawn. Jetzt zählen Klick, Kreativ-Menü und Droppen
+  einzeln: am Spawn und in der Lobby „gesperrt“, 5 Blöcke außerhalb von `spawn.drop-radius` „frei“. Spielregel unverändert
+- [x] Beide Abläufe lassen sich von Hand auf einem Testzweig starten und nehmen dann dessen Build statt „latest“;
+  das Ergebnis liegt als Artefakt am Lauf, die Releases bleiben unberührt
+
 ## Bug- und Performance-Prüfung (24.12.2026, Testzweig `ui2-audit-performance`, noch nicht in main)
 - [x] Pack: neun Menü-Schriften `k/h0` bis `k/h8` luden nicht (Großbuchstaben in Dateinamen); 29 Texturen mit ungerader
   Größe schalteten die Mipmaps der Welt ab (Kino-Bilder nach `textures/cinehud/`, Casino-Knöpfe aufgefüllt);

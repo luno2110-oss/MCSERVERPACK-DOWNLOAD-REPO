@@ -47,6 +47,9 @@ FIRST_PAGE = 0xE3          # glyph_E0 … E2 lässt Bedrock für eigene Zeichen 
 LAST_PAGE = 0xF8
 IMG = 64                   # Knopf-Bilder
 CELL = 32                  # Glyph-Zellen
+# Absichtlich ganz durchsichtige Item-Bilder (unsichtbare Klickflächen): bekommen ein durchsichtiges Bedrock-Icon, sonst
+# zeigt Bedrock dort ein Blatt Papier. Alle anderen leeren Bilder bleiben ohne Mapping, damit der Bedrock-Test sie meldet.
+INVISIBLE = {"kuby:truhe/leer"}
 
 
 def asset(ref, kind="textures"):
@@ -267,6 +270,8 @@ def main():
                     icon = bii.render_3d(model, tints, {"rotation": [30, 225, 0], "scale": [0.625] * 3}, "side")
                 if icon is None or icon.getbbox() is None:
                     icon = _texture_icon(textures)
+        if icon is None and ident in INVISIBLE:
+            icon = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
         if icon is None:
             continue
         key = ns + "." + path.replace("/", "_")
