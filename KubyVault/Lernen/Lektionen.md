@@ -4,6 +4,14 @@ Zurück: [[🏠 Start]]
 Was gelernt wurde – technisch und in der Zusammenarbeit. **Nach jeder Aufgabe ergänzen** (Datum, kurz, mit Grund).
 Neue Einträge oben. Veraltetes durchstreichen statt löschen.
 
+- 26.12.2026 – **Eine dauerhaft rote Prüfung ist wie keine Prüfung:** Neue Fehler fallen darin nicht auf. Wer eine Spielregel ändert, passt den
+  Test im selben Zug an (Droppen am Spawn seit 21.12. gesperrt, `[Inventar-Test]` erwartete es noch frei).
+- 26.12.2026 – **Tests mit mehreren Teilen einzeln bewerten.** Klick, Kreativ-Menü und Droppen waren ein gemeinsames Ergebnis; so war nicht zu sehen,
+  welcher Teil abweicht. In der Testwelt von „Client-Bilder“ ist `world` auch die Lobby: Droppen ist dort überall gesperrt, nicht nur im Radius.
+- 26.12.2026 – **Absichtlich unsichtbare Item-Bilder** gehören in `INVISIBLE` in `tools/build_bedrock_pack.py`, sonst fehlt das Bedrock-Mapping
+  ([[Bedrock]]).
+- 26.12.2026 – **Bedrock-Test und Client-Bilder auf einem Testzweig:** erst „Build plugins“ abwarten, dann `gh workflow run bedrock-test.yml --ref <zweig>`
+  (ebenso `client-bilder.yml`). Sie nehmen dann den Build genau dieses Commits.
 - 24.12.2026 – **Bilder, die übereinander liegen, ohne durchsichtigen Rand ausschneiden:** Im Dialog zählt die Zeile, in der ein
   Bild beginnt. 3 px leerer Rand über einer Taste reichten, und sie lag unter dem Preis statt darüber ([[Pilot Itemshop]]).
 - 24.12.2026 – **Der Server-Test läuft in einer Zufallswelt.** Über der Truhe konnte ein Block stehen, dann ging sie nicht auf. Tests räumen sich

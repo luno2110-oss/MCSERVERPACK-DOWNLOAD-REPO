@@ -18,6 +18,7 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: write
+      actions: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,6 +44,8 @@ jobs:
           node -e "console.log('bedrock-protocol', require('bedrock-protocol/package.json').version)"
 
       - name: Paper, Kuby, ViaVersion, Geyser, Floodgate holen
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p server/plugins
           cd server
@@ -50,7 +53,17 @@ jobs:
           curl -sSf -A "$UA" https://fill.papermc.io/v3/projects/paper/versions/1.21.11/builds -o builds.json
           URL=$(python3 -c "import json;b=json.load(open('builds.json'));print(b[0]['downloads']['server:default']['url'])")
           curl -sSfL -A "$UA" "$URL" -o paper.jar
-          curl -sSfL "https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/KubyPlugins.zip" -o kuby.zip
+          # Von Hand auf einem Testzweig gestartet: Plugins aus dem letzten erfolgreichen Build dieses Zweigs statt aus
+          # "latest"; das Ergebnis geht dann nur ans Artefakt, die Releases bleiben beim Stand von main
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            RUN=$(gh run list -R "$GITHUB_REPOSITORY" -w "Build plugins" -b "$GITHUB_REF_NAME" -c "$GITHUB_SHA" -s success -L 1 --json databaseId -q '.[0].databaseId')
+            [ -n "$RUN" ] || { echo "::error::Kein erfolgreicher Build für $GITHUB_REF_NAME ($GITHUB_SHA)"; exit 1; }
+            echo "Testzweig $GITHUB_REF_NAME, Build-Lauf $RUN"
+            gh run download "$RUN" -R "$GITHUB_REPOSITORY" -n kuby-plugins -D artefakt
+            cp artefakt/KubyPlugins.zip kuby.zip
+          else
+            curl -sSfL "https://github.com/${GITHUB_REPOSITORY}/releases/download/latest/KubyPlugins.zip" -o kuby.zip
+          fi
           unzip -q kuby.zip -d kuby
           cp kuby/*.jar plugins/
           J=$(curl -sSf -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/ViaVersion/ViaVersion/releases/latest" \
@@ -225,8 +238,19 @@ jobs:
             exit 1
           fi
 
+      - name: Ergebnis eines Testzweigs als Artefakt
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: bedrock-test
+          path: |
+            server/server.log
+            server/bot.log
+            server/problems.txt
+            server/summary.md
+
       - name: Ergebnis als Release-Datei (bedrock-test)
-        if: always()
+        if: ${{ always() && (github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main') }}
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: server
