@@ -255,6 +255,9 @@ def main():
     # Bewegte Arena-Banner in Duelle und Turnier: block/fx/pvp
     import build_ui2_arena  # noqa: E402
     build_ui2_arena.apply(PACK)
+    # Licht im Hauptmenü: block/fx/mnu, Code-Seite ui/MenuLight.java
+    import build_ui2_menulicht  # noqa: E402
+    build_ui2_menulicht.apply(PACK)
 
 
 if __name__ == "__main__":

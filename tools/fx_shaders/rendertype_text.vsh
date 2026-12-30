@@ -43,6 +43,8 @@ bool fxSignature(ivec2 p, ivec2 ts, ivec2 tag) {
     if (tag.y == 239 || tag.y == 245 || tag.y == 246 || tag.y == 247 || tag.y == 248 || tag.y == 250) return s == ivec4(255, tag.x, tag.y, 1);
     // Spawner: Kaefige mit Glut (200, die Kennung in der Farbe zaehlt den Platz im Menue dazu) und die Mine (216, dazu der Streifen)
     if (tag.y >= 200 && tag.y <= 219) return s == ivec4(255, tag.x, tag.y >= 216 ? 216 : 200, 1);
+    // Hauptmenue (tools/build_ui2_menulicht.py): 180 bis 187 Rahmen und Reihe, 190 bis 199 einzelne Bilder und Platz der Karte
+    if (tag.y >= 180 && tag.y <= 199) return s == ivec4(255, tag.x, 180, 1);
     // Kulissen im Juwelenshop: 220 und der Streifen, Nummer = Motiv * 32 + Ausschnitt
     if (tag.y >= 220 && tag.y <= 224) return s == ivec4(255, tag.x >> 5, 220, 1);
     if (tag.y == 249) return s == ivec4(255, tag.x, 253, 1);
@@ -76,10 +78,14 @@ void main() {
         // Spawner (tools/build_ui2_spawner.py): 104 leerer Titelkaefig, 105 Zaehler, sonst Tiere; Mine 90, 63 und 51 hoch
         // 3 und 4: Banner in Duelle und Turnier (tools/build_ui2_arena.py), in Reihen wie die Minen
         // 5: Nordlicht in "Mein Rang", ebenso
-        bool live = mark >= 200 && mark <= 219;
+        bool menu = mark >= 180 && mark <= 199;
+        bool live = menu || mark >= 200 && mark <= 219;
         if (live) {
             int which = int(round(Color.g * 255.0));
-            if (mark >= 216) sp = vec2(1056.0, which == 0 ? 640.0 : which == 1 ? 480.0 : which == 2 ? 352.0 : which == 3 ? 224.0 : which == 4 ? 320.0 : 640.0);
+            // Hauptmenue: 0 Rahmen, 1 Schwerter, 2 und 3 Marke am Reiter, 4 Hinweis, ab 5 Kartenbilder
+            if (menu) sp = which == 0 ? vec2(1088.0, 1744.0) : which == 1 ? vec2(272.0, 128.0) : which == 2 ? vec2(320.0, 64.0)
+                    : which == 3 ? vec2(256.0, 64.0) : which == 4 ? vec2(368.0, 208.0) : vec2(352.0, 144.0);
+            else if (mark >= 216) sp = vec2(1056.0, which == 0 ? 640.0 : which == 1 ? 480.0 : which == 2 ? 352.0 : which == 3 ? 224.0 : which == 4 ? 320.0 : 640.0);
             else sp = vec2(which == 104 ? 272.0 : which == 105 ? 96.0 : 240.0);
         }
         // Kulissen im Juwelenshop: GROESSE in tools/build_ui2_kulisse.py
@@ -129,7 +135,17 @@ void main() {
                 vec4 a = round(tint * 255.0), b = round(fxColor2 * 255.0);
                 vec4 e = round(texelFetch(Sampler0, p0 + ivec2(5, 0), 0) * 255.0);
                 vec2 origin = vec2(glyphTopLeft.x, glyphTopLeft.y + 1.0 + dy);
-                if (mark < 216) {
+                if (menu) {
+                    vec2 whole = vec2(a.r * 256.0 + a.g, b.r * 256.0 + b.g);
+                    float top = mark < 190 ? float(mark - 180) * a.b * 3.0 : 0.0;
+                    pos.xy = origin - vec2(0.0, a.b) + corner * vec2(whole.x / 3.0, a.b);
+                    fxLocal = vec2(corner.x * whole.x, top + corner.y * a.b * 3.0);
+                    // Umlaeufe: Himmel 40 s, Rand 30 s, Klingen und Karten 16 s (Karten je Platz versetzt), Reiter 8 s, Hinweis 4 s
+                    float phase = kind.g == 5 ? mod(7.0 * float(mark - 190) + 1.0, 10.0) / 10.0 : 0.0;
+                    float laps = kind.g == 0 ? 30.0 : kind.g == 1 || kind.g == 5 ? 75.0 : kind.g == 4 ? 300.0 : 150.0;
+                    fxParam = vec4(whole, fract(GameTime * laps + phase), float(kind.g));
+                    fxColor = vec4(fract(GameTime * 40.0), 0.0, 0.0, 0.0);
+                } else if (mark < 216) {
                     float slot = float(mark - 200);
                     fxLocal = corner * a.r;
                     pos.xy = origin - vec2(0.0, a.g) + fxLocal / 3.0;

@@ -252,6 +252,21 @@ public final class Canvas {
         liveArt(x,y,List.of(name),z,"spw/"+sprite,mark);
     }
 
+    /** Bewegungen im Hauptmenü abschalten (wie bei den PvP-Menüs). */
+    private static final boolean MENU_LIGHT=!Boolean.getBoolean("kuby.ui.noParticles");
+
+    /**
+     * Grafik des Hauptmenüs, über die ein Client mit Bewegungen Licht ziehen sieht (tools/build_ui2_menulicht.py); alle anderen und
+     * Bilder ohne Licht bleiben wie bei {@link #ui2Art}. slot: Platz der Karte auf der Seite (versetzt das Licht), sonst 0.
+     */
+    public void ui2Lit(int x,int y,String name,int z,boolean clickable,int slot) {
+        int nr=MENU_LIGHT?MenuLight.number(name):-1;
+        int from=glyphs.size();
+        if(nr<0) ui2Art(x,y,name,z,clickable);
+        else liveArt(x,y,List.of(name),z,"mnu/m"+nr,nr==0?180:190+slot%10);
+        for(int i=from;i<glyphs.size();i++) glyphs.get(i).inert=!clickable;
+    }
+
     /** names: gleich geteilte Stücke nebeneinander, die ein einziger Effekt ersetzt. */
     void liveArt(int x,int y,List<String> names,int z,String sprite,int mark) {
         liveArt(x,y,names,z,sprite,mark,Integer.MAX_VALUE);
@@ -1853,7 +1868,7 @@ public final class Canvas {
                     .color(TextColor.color(dy + g.h + 128, g.code, g.mark)).shadowColor(ShadowColor.none());
         }
         if (g.still != null) {
-            // Spawner und Arena-Banner (gleich lange Ordnernamen): die Nummer nennt dem Shader die Größe des Sprites, die Kennung
+            // Spawner, Arena-Banner und Hauptmenü (gleich lange Ordnernamen): die Nummer nennt dem Shader die Größe des Sprites, die Kennung
             // Platz oder Streifen
             return Component.object(net.kyori.adventure.text.object.ObjectContents.sprite(FX_ATLAS, Key.key("kuby", "block/fx/" + g.chars)))
                     .color(TextColor.color(dy + g.h + 128, Integer.parseInt(g.chars.substring(5)), g.mark)).shadowColor(ShadowColor.none());

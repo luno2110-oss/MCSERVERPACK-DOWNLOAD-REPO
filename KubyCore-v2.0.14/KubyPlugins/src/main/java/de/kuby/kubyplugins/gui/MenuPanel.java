@@ -100,7 +100,7 @@ public final class MenuPanel {
     /** extra: zusätzliche Bilder je Name (nur für die Testansichten, z. B. „Test 11“ mit Pokal). */
     public static Canvas render(MainScreen.View v, Map<String, String> extra) {
         Canvas c = new Canvas(Aurora.WIDTH).heading(I18n.ctx("Hauptmenü"), TextColor.color(0xF2C84A));
-        c.ui2Frame();
+        c.ui2Lit(0, 0, "rahmen", -1, false, 0);
         header(c, v);
         row(c, 54, v.quick());
         tabs(c, v, extra);
@@ -142,7 +142,7 @@ public final class MenuPanel {
     // ---------------------------------------------------------------------------------------------------------------
 
     private static void header(Canvas c, MainScreen.View v) {
-        c.ui2Art(18, 8, "schwerter", Canvas.Z_ICON);
+        c.ui2Lit(18, 8, "schwerter", Canvas.Z_ICON, true, 0);
         String lang = I18n.context() ? "en" : "de";
         c.ui2Art(66, 11, "titel_" + lang + "_0", Canvas.Z_ICON);
         c.ui2Art(132, 11, "titel_" + lang + "_1", Canvas.Z_ICON);
@@ -254,9 +254,9 @@ public final class MenuPanel {
             center(c, mid, 101, fit(tr(s.title()) + " · " + s.tiles().size(), FIGURE, tw - 10), on ? TAB_ON : TAB_OFF);
             if (on) {
                 String mark = pager ? "marke_kurz" : "marke";
-                c.ui2Art(mid - MenuArt.get(mark).w() / 2, 98, mark, Canvas.Z_LINE, false);
+                c.ui2Lit(mid - MenuArt.get(mark).w() / 2, 98, mark, Canvas.Z_LINE, false, 0);
             } else {
-                if (s.tiles().stream().anyMatch(MainScreen.Tile::alert)) c.ui2Art(x0 + tw - 18, 81, "hinweis", Canvas.Z_LINE + 1);
+                if (s.tiles().stream().anyMatch(MainScreen.Tile::alert)) c.ui2Lit(x0 + tw - 18, 81, "hinweis", Canvas.Z_LINE + 1, true, 0);
                 if (v.go() != null) c.auroraHit(x0, 81, tw, 27, v.go().apply(i, 0), tr(s.title()));
             }
         }
@@ -279,21 +279,21 @@ public final class MenuPanel {
         for (int r = 0; r < perRow.length; r++) {
             int count = perRow[r];
             int hx0 = 9 + Math.floorDiv((5 - count) * 69, 2), hy = 108 + 72 * r;
-            for (int j = 0; j < count; j++, k++) card(c, tiles.get(k), hx0 + 69 * j, hy, extra);
+            for (int j = 0; j < count; j++, k++) card(c, tiles.get(k), hx0 + 69 * j, hy, extra, k);
         }
     }
 
-    /** Karte: Klickfläche 66 × 63 bei (hx, hy), Grafik mit 3 px Schatten-Rand, Bild 58 × 47, Name darunter. */
-    private static void card(Canvas c, MainScreen.Tile t, int hx, int hy, Map<String, String> extra) {
+    /** Karte: Klickfläche 66 × 63 bei (hx, hy), Grafik mit 3 px Schatten-Rand, Bild 58 × 47, Name darunter. slot: Platz auf der Seite. */
+    private static void card(Canvas c, MainScreen.Tile t, int hx, int hy, Map<String, String> extra, int slot) {
         c.ui2Art(hx - 3, hy - 3, "karte", Canvas.Z_BUTTON);
         String name = extra.getOrDefault(t.name(), asset(t.name()));
-        if (name != null && MenuArt.get(name) != null) c.ui2Art(hx + 4, hy + 2, name, Canvas.Z_ICON);
+        if (name != null && MenuArt.get(name) != null) c.ui2Lit(hx + 4, hy + 2, name, Canvas.Z_ICON, true, slot);
         else if (t.art() != null) c.sprite(hx + 33 - t.art().width / 2, hy + 26 - t.art().height / 2, t.art());
         else c.icon(hx + 17, hy + 10, t.icon(), true);
         String label = tr(t.name());
         Fit f = FIGURE.width(label) <= 62 ? new Fit(FIGURE, label, FIGURE.width(label)) : fit(label, COMPACT, 63);
         center(c, hx + 33, hy + 59, f, TILE);
-        if (t.alert()) c.ui2Art(hx + 48, hy + 1, "hinweis", Canvas.Z_LINE + 1);
+        if (t.alert()) c.ui2Lit(hx + 48, hy + 1, "hinweis", Canvas.Z_LINE + 1, true, 0);
         c.auroraHit(hx, hy, 66, 63, t.click(), label + " · " + tr(t.desc()));
     }
 

@@ -1,0 +1,1394 @@
+{
+  "panel": [
+    360,
+    288
+  ],
+  "density": 3,
+  "loopSeconds": 1200,
+  "fps": 20,
+  "states": {
+    "Alltag": [
+      {
+        "kind": "himmel",
+        "key": "base",
+        "rect": [
+          6,
+          6,
+          348,
+          45
+        ],
+        "seconds": 40,
+        "mask": "himmel",
+        "phase": 0
+      },
+      {
+        "kind": "rand",
+        "key": "base",
+        "rect": [
+          0,
+          0,
+          360,
+          288
+        ],
+        "seconds": 30,
+        "mask": "rand",
+        "phase": 0
+      },
+      {
+        "kind": "klinge",
+        "key": "header.art",
+        "rect": [
+          18,
+          8,
+          43,
+          41
+        ],
+        "seconds": 16,
+        "mask": "schwerter",
+        "phase": 0
+      },
+      {
+        "kind": "reiter",
+        "key": "active",
+        "rect": [
+          128,
+          98,
+          104,
+          9
+        ],
+        "seconds": 8,
+        "mask": "marke",
+        "phase": 0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.0.icon",
+        "rect": [
+          13,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "shop",
+        "phase": 0.1
+      },
+      {
+        "kind": "karte",
+        "key": "tile.1.icon",
+        "rect": [
+          82,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "markt",
+        "phase": 0.8
+      },
+      {
+        "kind": "karte",
+        "key": "tile.2.icon",
+        "rect": [
+          151,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "wirtschaft",
+        "phase": 0.5
+      },
+      {
+        "kind": "karte",
+        "key": "tile.3.icon",
+        "rect": [
+          220,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "boerse",
+        "phase": 0.2
+      },
+      {
+        "kind": "karte",
+        "key": "tile.4.icon",
+        "rect": [
+          289,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "xp_shop",
+        "phase": 0.9
+      },
+      {
+        "kind": "karte",
+        "key": "tile.5.icon",
+        "rect": [
+          13,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "taeglich",
+        "phase": 0.6
+      },
+      {
+        "kind": "karte",
+        "key": "tile.6.icon",
+        "rect": [
+          82,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "team",
+        "phase": 0.3
+      },
+      {
+        "kind": "karte",
+        "key": "tile.7.icon",
+        "rect": [
+          151,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "tagespot",
+        "phase": 0.0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.8.icon",
+        "rect": [
+          220,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "freunde",
+        "phase": 0.7
+      },
+      {
+        "kind": "karte",
+        "key": "tile.9.icon",
+        "rect": [
+          289,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "gluecksrad",
+        "phase": 0.4
+      },
+      {
+        "kind": "hinweis",
+        "key": "alert.tile",
+        "rect": [
+          333,
+          181,
+          17,
+          17
+        ],
+        "seconds": 4,
+        "mask": null,
+        "phase": 0
+      }
+    ],
+    "SMP": [
+      {
+        "kind": "himmel",
+        "key": "base",
+        "rect": [
+          6,
+          6,
+          348,
+          45
+        ],
+        "seconds": 40,
+        "mask": "himmel",
+        "phase": 0
+      },
+      {
+        "kind": "rand",
+        "key": "base",
+        "rect": [
+          0,
+          0,
+          360,
+          288
+        ],
+        "seconds": 30,
+        "mask": "rand",
+        "phase": 0
+      },
+      {
+        "kind": "klinge",
+        "key": "header.art",
+        "rect": [
+          18,
+          8,
+          43,
+          41
+        ],
+        "seconds": 16,
+        "mask": "schwerter",
+        "phase": 0
+      },
+      {
+        "kind": "reiter",
+        "key": "active",
+        "rect": [
+          14,
+          98,
+          104,
+          9
+        ],
+        "seconds": 8,
+        "mask": "marke",
+        "phase": 0
+      },
+      {
+        "kind": "hinweis",
+        "key": "alert.tab",
+        "rect": [
+          219,
+          81,
+          17,
+          17
+        ],
+        "seconds": 4,
+        "mask": null,
+        "phase": 0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.0.icon",
+        "rect": [
+          13,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "spawner",
+        "phase": 0.1
+      },
+      {
+        "kind": "karte",
+        "key": "tile.1.icon",
+        "rect": [
+          82,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "quests",
+        "phase": 0.8
+      },
+      {
+        "kind": "karte",
+        "key": "tile.2.icon",
+        "rect": [
+          151,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "stats",
+        "phase": 0.5
+      },
+      {
+        "kind": "karte",
+        "key": "tile.3.icon",
+        "rect": [
+          220,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "duelle",
+        "phase": 0.2
+      },
+      {
+        "kind": "karte",
+        "key": "tile.4.icon",
+        "rect": [
+          289,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "turnier",
+        "phase": 0.9
+      },
+      {
+        "kind": "karte",
+        "key": "tile.5.icon",
+        "rect": [
+          47,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "trophaeen",
+        "phase": 0.6
+      },
+      {
+        "kind": "karte",
+        "key": "tile.6.icon",
+        "rect": [
+          116,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "versicherung",
+        "phase": 0.3
+      },
+      {
+        "kind": "karte",
+        "key": "tile.7.icon",
+        "rect": [
+          185,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "battlepass",
+        "phase": 0.0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.8.icon",
+        "rect": [
+          254,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "duo_rtp",
+        "phase": 0.7
+      }
+    ],
+    "Fortschritt": [
+      {
+        "kind": "himmel",
+        "key": "base",
+        "rect": [
+          6,
+          6,
+          348,
+          45
+        ],
+        "seconds": 40,
+        "mask": "himmel",
+        "phase": 0
+      },
+      {
+        "kind": "rand",
+        "key": "base",
+        "rect": [
+          0,
+          0,
+          360,
+          288
+        ],
+        "seconds": 30,
+        "mask": "rand",
+        "phase": 0
+      },
+      {
+        "kind": "klinge",
+        "key": "header.art",
+        "rect": [
+          18,
+          8,
+          43,
+          41
+        ],
+        "seconds": 16,
+        "mask": "schwerter",
+        "phase": 0
+      },
+      {
+        "kind": "hinweis",
+        "key": "alert.tab",
+        "rect": [
+          219,
+          81,
+          17,
+          17
+        ],
+        "seconds": 4,
+        "mask": null,
+        "phase": 0
+      },
+      {
+        "kind": "reiter",
+        "key": "active",
+        "rect": [
+          242,
+          98,
+          104,
+          9
+        ],
+        "seconds": 8,
+        "mask": "marke",
+        "phase": 0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.0.icon",
+        "rect": [
+          47,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "spielzeit",
+        "phase": 0.1
+      },
+      {
+        "kind": "karte",
+        "key": "tile.1.icon",
+        "rect": [
+          116,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "titel",
+        "phase": 0.8
+      },
+      {
+        "kind": "karte",
+        "key": "tile.2.icon",
+        "rect": [
+          185,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "kits",
+        "phase": 0.5
+      },
+      {
+        "kind": "karte",
+        "key": "tile.3.icon",
+        "rect": [
+          254,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "kosmetik",
+        "phase": 0.2
+      },
+      {
+        "kind": "karte",
+        "key": "tile.4.icon",
+        "rect": [
+          82,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "statistik",
+        "phase": 0.9
+      },
+      {
+        "kind": "karte",
+        "key": "tile.5.icon",
+        "rect": [
+          151,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "cookie_clicker",
+        "phase": 0.6
+      },
+      {
+        "kind": "karte",
+        "key": "tile.6.icon",
+        "rect": [
+          220,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "erfolge",
+        "phase": 0.3
+      }
+    ],
+    "Alltag-11-Seite1": [
+      {
+        "kind": "himmel",
+        "key": "base",
+        "rect": [
+          6,
+          6,
+          348,
+          45
+        ],
+        "seconds": 40,
+        "mask": "himmel",
+        "phase": 0
+      },
+      {
+        "kind": "rand",
+        "key": "base",
+        "rect": [
+          0,
+          0,
+          360,
+          288
+        ],
+        "seconds": 30,
+        "mask": "rand",
+        "phase": 0
+      },
+      {
+        "kind": "klinge",
+        "key": "header.art",
+        "rect": [
+          18,
+          8,
+          43,
+          41
+        ],
+        "seconds": 16,
+        "mask": "schwerter",
+        "phase": 0
+      },
+      {
+        "kind": "reiter",
+        "key": "active",
+        "rect": [
+          108,
+          98,
+          84,
+          9
+        ],
+        "seconds": 8,
+        "mask": "marke_kurz",
+        "phase": 0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.0.icon",
+        "rect": [
+          13,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "shop",
+        "phase": 0.1
+      },
+      {
+        "kind": "karte",
+        "key": "tile.1.icon",
+        "rect": [
+          82,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "markt",
+        "phase": 0.8
+      },
+      {
+        "kind": "karte",
+        "key": "tile.2.icon",
+        "rect": [
+          151,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "wirtschaft",
+        "phase": 0.5
+      },
+      {
+        "kind": "karte",
+        "key": "tile.3.icon",
+        "rect": [
+          220,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "boerse",
+        "phase": 0.2
+      },
+      {
+        "kind": "karte",
+        "key": "tile.4.icon",
+        "rect": [
+          289,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "xp_shop",
+        "phase": 0.9
+      },
+      {
+        "kind": "karte",
+        "key": "tile.5.icon",
+        "rect": [
+          13,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "taeglich",
+        "phase": 0.6
+      },
+      {
+        "kind": "karte",
+        "key": "tile.6.icon",
+        "rect": [
+          82,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "team",
+        "phase": 0.3
+      },
+      {
+        "kind": "karte",
+        "key": "tile.7.icon",
+        "rect": [
+          151,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "tagespot",
+        "phase": 0.0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.8.icon",
+        "rect": [
+          220,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "freunde",
+        "phase": 0.7
+      },
+      {
+        "kind": "karte",
+        "key": "tile.9.icon",
+        "rect": [
+          289,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "gluecksrad",
+        "phase": 0.4
+      },
+      {
+        "kind": "hinweis",
+        "key": "alert.tile",
+        "rect": [
+          333,
+          181,
+          17,
+          17
+        ],
+        "seconds": 4,
+        "mask": null,
+        "phase": 0
+      }
+    ],
+    "Alltag-11-Seite2": [
+      {
+        "kind": "himmel",
+        "key": "base",
+        "rect": [
+          6,
+          6,
+          348,
+          45
+        ],
+        "seconds": 40,
+        "mask": "himmel",
+        "phase": 0
+      },
+      {
+        "kind": "rand",
+        "key": "base",
+        "rect": [
+          0,
+          0,
+          360,
+          288
+        ],
+        "seconds": 30,
+        "mask": "rand",
+        "phase": 0
+      },
+      {
+        "kind": "klinge",
+        "key": "header.art",
+        "rect": [
+          18,
+          8,
+          43,
+          41
+        ],
+        "seconds": 16,
+        "mask": "schwerter",
+        "phase": 0
+      },
+      {
+        "kind": "reiter",
+        "key": "active",
+        "rect": [
+          108,
+          98,
+          84,
+          9
+        ],
+        "seconds": 8,
+        "mask": "marke_kurz",
+        "phase": 0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.10.icon",
+        "rect": [
+          151,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "trophaeen",
+        "phase": 0.1
+      }
+    ],
+    "Alltag-Lang": [
+      {
+        "kind": "himmel",
+        "key": "base",
+        "rect": [
+          6,
+          6,
+          348,
+          45
+        ],
+        "seconds": 40,
+        "mask": "himmel",
+        "phase": 0
+      },
+      {
+        "kind": "rand",
+        "key": "base",
+        "rect": [
+          0,
+          0,
+          360,
+          288
+        ],
+        "seconds": 30,
+        "mask": "rand",
+        "phase": 0
+      },
+      {
+        "kind": "klinge",
+        "key": "header.art",
+        "rect": [
+          18,
+          8,
+          43,
+          41
+        ],
+        "seconds": 16,
+        "mask": "schwerter",
+        "phase": 0
+      },
+      {
+        "kind": "reiter",
+        "key": "active",
+        "rect": [
+          128,
+          98,
+          104,
+          9
+        ],
+        "seconds": 8,
+        "mask": "marke",
+        "phase": 0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.0.icon",
+        "rect": [
+          13,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "shop",
+        "phase": 0.1
+      },
+      {
+        "kind": "karte",
+        "key": "tile.1.icon",
+        "rect": [
+          82,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "markt",
+        "phase": 0.8
+      },
+      {
+        "kind": "karte",
+        "key": "tile.2.icon",
+        "rect": [
+          151,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "wirtschaft",
+        "phase": 0.5
+      },
+      {
+        "kind": "karte",
+        "key": "tile.3.icon",
+        "rect": [
+          220,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "boerse",
+        "phase": 0.2
+      },
+      {
+        "kind": "karte",
+        "key": "tile.4.icon",
+        "rect": [
+          289,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "xp_shop",
+        "phase": 0.9
+      },
+      {
+        "kind": "karte",
+        "key": "tile.5.icon",
+        "rect": [
+          13,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "taeglich",
+        "phase": 0.6
+      },
+      {
+        "kind": "karte",
+        "key": "tile.6.icon",
+        "rect": [
+          82,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "team",
+        "phase": 0.3
+      },
+      {
+        "kind": "karte",
+        "key": "tile.7.icon",
+        "rect": [
+          151,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "tagespot",
+        "phase": 0.0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.8.icon",
+        "rect": [
+          220,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "freunde",
+        "phase": 0.7
+      },
+      {
+        "kind": "karte",
+        "key": "tile.9.icon",
+        "rect": [
+          289,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "gluecksrad",
+        "phase": 0.4
+      },
+      {
+        "kind": "hinweis",
+        "key": "alert.tile",
+        "rect": [
+          333,
+          181,
+          17,
+          17
+        ],
+        "seconds": 4,
+        "mask": null,
+        "phase": 0
+      }
+    ],
+    "Alltag-Null": [
+      {
+        "kind": "himmel",
+        "key": "base",
+        "rect": [
+          6,
+          6,
+          348,
+          45
+        ],
+        "seconds": 40,
+        "mask": "himmel",
+        "phase": 0
+      },
+      {
+        "kind": "rand",
+        "key": "base",
+        "rect": [
+          0,
+          0,
+          360,
+          288
+        ],
+        "seconds": 30,
+        "mask": "rand",
+        "phase": 0
+      },
+      {
+        "kind": "klinge",
+        "key": "header.art",
+        "rect": [
+          18,
+          8,
+          43,
+          41
+        ],
+        "seconds": 16,
+        "mask": "schwerter",
+        "phase": 0
+      },
+      {
+        "kind": "reiter",
+        "key": "active",
+        "rect": [
+          128,
+          98,
+          104,
+          9
+        ],
+        "seconds": 8,
+        "mask": "marke",
+        "phase": 0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.0.icon",
+        "rect": [
+          13,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "shop",
+        "phase": 0.1
+      },
+      {
+        "kind": "karte",
+        "key": "tile.1.icon",
+        "rect": [
+          82,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "markt",
+        "phase": 0.8
+      },
+      {
+        "kind": "karte",
+        "key": "tile.2.icon",
+        "rect": [
+          151,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "wirtschaft",
+        "phase": 0.5
+      },
+      {
+        "kind": "karte",
+        "key": "tile.3.icon",
+        "rect": [
+          220,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "boerse",
+        "phase": 0.2
+      },
+      {
+        "kind": "karte",
+        "key": "tile.4.icon",
+        "rect": [
+          289,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "xp_shop",
+        "phase": 0.9
+      },
+      {
+        "kind": "karte",
+        "key": "tile.5.icon",
+        "rect": [
+          13,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "taeglich",
+        "phase": 0.6
+      },
+      {
+        "kind": "karte",
+        "key": "tile.6.icon",
+        "rect": [
+          82,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "team",
+        "phase": 0.3
+      },
+      {
+        "kind": "karte",
+        "key": "tile.7.icon",
+        "rect": [
+          151,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "tagespot",
+        "phase": 0.0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.8.icon",
+        "rect": [
+          220,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "freunde",
+        "phase": 0.7
+      },
+      {
+        "kind": "karte",
+        "key": "tile.9.icon",
+        "rect": [
+          289,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "gluecksrad",
+        "phase": 0.4
+      },
+      {
+        "kind": "hinweis",
+        "key": "alert.tile",
+        "rect": [
+          333,
+          181,
+          17,
+          17
+        ],
+        "seconds": 4,
+        "mask": null,
+        "phase": 0
+      }
+    ],
+    "Alltag-OhneHinweis": [
+      {
+        "kind": "himmel",
+        "key": "base",
+        "rect": [
+          6,
+          6,
+          348,
+          45
+        ],
+        "seconds": 40,
+        "mask": "himmel",
+        "phase": 0
+      },
+      {
+        "kind": "rand",
+        "key": "base",
+        "rect": [
+          0,
+          0,
+          360,
+          288
+        ],
+        "seconds": 30,
+        "mask": "rand",
+        "phase": 0
+      },
+      {
+        "kind": "klinge",
+        "key": "header.art",
+        "rect": [
+          18,
+          8,
+          43,
+          41
+        ],
+        "seconds": 16,
+        "mask": "schwerter",
+        "phase": 0
+      },
+      {
+        "kind": "reiter",
+        "key": "active",
+        "rect": [
+          128,
+          98,
+          104,
+          9
+        ],
+        "seconds": 8,
+        "mask": "marke",
+        "phase": 0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.0.icon",
+        "rect": [
+          13,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "shop",
+        "phase": 0.1
+      },
+      {
+        "kind": "karte",
+        "key": "tile.1.icon",
+        "rect": [
+          82,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "markt",
+        "phase": 0.8
+      },
+      {
+        "kind": "karte",
+        "key": "tile.2.icon",
+        "rect": [
+          151,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "wirtschaft",
+        "phase": 0.5
+      },
+      {
+        "kind": "karte",
+        "key": "tile.3.icon",
+        "rect": [
+          220,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "boerse",
+        "phase": 0.2
+      },
+      {
+        "kind": "karte",
+        "key": "tile.4.icon",
+        "rect": [
+          289,
+          110,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "xp_shop",
+        "phase": 0.9
+      },
+      {
+        "kind": "karte",
+        "key": "tile.5.icon",
+        "rect": [
+          13,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "taeglich",
+        "phase": 0.6
+      },
+      {
+        "kind": "karte",
+        "key": "tile.6.icon",
+        "rect": [
+          82,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "team",
+        "phase": 0.3
+      },
+      {
+        "kind": "karte",
+        "key": "tile.7.icon",
+        "rect": [
+          151,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "tagespot",
+        "phase": 0.0
+      },
+      {
+        "kind": "karte",
+        "key": "tile.8.icon",
+        "rect": [
+          220,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "freunde",
+        "phase": 0.7
+      },
+      {
+        "kind": "karte",
+        "key": "tile.9.icon",
+        "rect": [
+          289,
+          182,
+          58,
+          47
+        ],
+        "seconds": 16,
+        "mask": "gluecksrad",
+        "phase": 0.4
+      }
+    ]
+  },
+  "alertFrames": "hinweis/00.png … 79.png",
+  "still": "refs/{state}.png"
+}

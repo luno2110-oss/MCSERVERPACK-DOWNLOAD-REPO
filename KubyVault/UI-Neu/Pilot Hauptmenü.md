@@ -58,4 +58,17 @@ Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, In
 - 22.12.2026 (abends): Luca hat `/menu` und `/bug` auf dem lokalen Testserver geprüft („Passt, mergen“). Zweig
   `ui2-menu` nach `main` gemergt, Changelog `2026-12-22a`. Live-Server: noch nicht aufgespielt.
 
+## Bewegtes Licht (30.12.2026, Testzweig `ui2-hauptmenue-bewegt`)
+- Archiv „Hauptmenue-Bewegung“ von ChatGPT, unverändert unter `tools/assets/ui2/menu/licht/`. Licht über den Bergen (40 s) und am Rahmen
+  (30 s), auf Klingen und Karten (16 s, je Platz versetzt), am aktiven Reiter (8 s), pulsierender Rand am Hinweis (4 s).
+- `tools/build_ui2_menulicht.py` legt je Bild ein Sprite `block/fx/mnu/m<Nummer>` an (Bild und Maske), der Text-Shader rechnet das Licht
+  aus der Uhr des Clients (Art 12, `menuLight()`; Kennung 180 bis 187 Rahmen je Reihe, 190 bis 199 Platz der Karte). Nur der Hinweis ist
+  eine Bildfolge (80 Bilder in einem Sprite). `Canvas.ui2Lit` legt den Effekt in Zeile und Ebene des Standbilds.
+- Standbild ohne Bewegungen (andere Version, kein Pack, `-Dkuby.ui.noParticles=true`): Bild für Bild das bisherige Menü.
+- Maßgeblich ist `licht.js`: Himmel und Rand fallen dort quadratisch ab (Verlauf nach „rgba(0,0,0,0)“), Einbau.md beschreibt es linear.
+- Geprüft auf einer echten Grafikkarte: 8 Zustände zu 12 Zeitpunkten gegen den Entwurf in Edge, höchstens 3 von 255 Stufen Abweichung;
+  alle Ebenen deutsch und englisch, 157 Klickflächen unverändert. Im Spiel noch nicht geprüft.
+- Offen (Entwurf): Die Himmelsmaske spart den deutschen Titel und die Textfelder aus, daneben entsteht zeitweise eine Lichtkante. Im Spiel
+  liegt der Text ohnehin darüber, eine Maske ohne diese Löcher reicht.
+
 Verwandt: [[Lektionen]] · [[Vorlieben]]

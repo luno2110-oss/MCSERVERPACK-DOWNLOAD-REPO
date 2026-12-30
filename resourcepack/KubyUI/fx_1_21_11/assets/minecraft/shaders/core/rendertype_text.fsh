@@ -12,7 +12,8 @@
 // 10 bewegte Kulissen im Juwelenshop, ebenso berechnet nach ui/scenery.js (tools/build_ui2_kulisse.py),
 // darin Kulisse 5: der Abendmarkt im Itemshop,
 // 11 Arena-Banner in Duelle und Turnier, ebenso nach Quelle/arena.js (tools/build_ui2_arena.py),
-// darin Motiv 2: Nordlicht, Wolken, Sterne und Fahnen in "Mein Rang" nach src/aurora.js (tools/assets/ui2/pvp/nord).
+// darin Motiv 2: Nordlicht, Wolken, Sterne und Fahnen in "Mein Rang" nach src/aurora.js (tools/assets/ui2/pvp/nord),
+// 12 Licht im Hauptmenue nach src/licht.js aus dem Archiv "Hauptmenue-Bewegung" (tools/build_ui2_menulicht.py).
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -1345,6 +1346,67 @@ vec4 arena() {
     return vec4(stC / 255.0, 1.0);
 }
 
+// ---- Licht im Hauptmenue (Art 12) nach src/licht.js: Bild, darunter oder daneben seine Maske (Rot, beim Rahmen Rot Rand und Gruen
+// Himmel). Das Licht liegt nur auf deckenden Bildpunkten, darum wird es gleich auf das Bild addiert.
+// fxParam: Groesse, Umlauf, Art (0 Rahmen, 1 Klingen, 2 und 3 Reiter, 4 Hinweis, 5 Karte), fxColor.r: Umlauf am Rand
+
+// Lichtstreifen, der einmal quer durchs Bild zieht und an beiden Enden ausgeblendet ist (band und Verlauf in licht.js).
+// shape: Ende im Umlauf, Breite, Neigung
+float menuBand(vec2 p, vec2 size, float u, vec3 shape) {
+    float v = u / shape.x;
+    if (v <= 0.0 || v >= 1.0) return 0.0;
+    float gain = sin(TAU * 0.5 * v);
+    float d = abs((p.x + shape.z * (p.y - size.y * 0.5)) / size.x - (-shape.y + (1.0 + 2.0 * shape.y) * v)) / shape.y;
+    return gain * gain * (d < 0.36 ? mix(1.0, 0.38, d / 0.36) : max(0.0, 0.38 * (1.0 - d) / 0.64));
+}
+
+vec4 menuLight() {
+    stSize = ivec2(fxParam.xy + 0.5);
+    stAt = ivec2(fxUv.xy);
+    ivec2 q = clamp(ivec2(floor(fxLocal)), ivec2(0), stSize - 1);
+    vec4 base = stTexel(q);
+    if (base.a < 0.1) return vec4(0.0);
+    vec2 p = vec2(q) + 0.5, size = fxParam.xy;
+    float u = fxParam.z;
+    int kind = int(fxParam.w + 0.5);
+    vec3 add = vec3(0.0);
+    if (kind == 0) {
+        vec4 mask = stTexel(q + ivec2(0, stSize.y));
+        if (mask.g > 0.0) {
+            // Himmel: 1044 x 135 ab (18, 18), je Spalte ein weiches Band ueber dem Bergkamm
+            float a = TAU * u, w = TAU * float(q.x - 18) / 1044.0;
+            float y = 49.0 + 16.0 * sin(2.0 * w - a) + 8.0 * cos(3.0 * w + 2.0 * a);
+            float f = (0.58 + 0.42 * cos(w - a)) * (0.74 + 0.26 * sin(3.0 * w + a));
+            float k = max(0.0, 1.0 - abs(p.y - 18.0 - y) / 58.0);
+            add += vec3(18.0, 54.0, 78.0) * f * k * k * mask.g;
+        }
+        if (mask.r > 0.0) {
+            // Rand: zwei gegenueberliegende Lichter auf dem Umfang
+            float whole = 2.0 * (size.x + size.y);
+            for (int i = 0; i < 2; i++) {
+                float s = fract(fxColor.r + 0.5 * float(i)) * whole;
+                vec2 at = vec2(clamp(min(s, 2.0 * size.x + size.y - s), 0.0, size.x), clamp(min(s - size.x, whole - s), 0.0, size.y));
+                float k = max(0.0, 1.0 - distance(p, at) / 168.0);
+                add += vec3(80.0, 100.0, 128.0) * k * k * mask.r;
+            }
+        }
+    } else if (kind == 4) {
+        // Hinweis: 80 Bilder zu 51 x 51, je drei in einem Feld, sieben Felder je Reihe
+        int n = min(int(u * 80.0 + 0.0001), 79), cell = 1 + n / 3;
+        vec3 mask = stTexel(q + 51 * ivec2(cell % 7, cell / 7)).rgb;
+        add = vec3(255.0, 133.0, 57.0) * (n % 3 == 0 ? mask.r : n % 3 == 1 ? mask.g : mask.b);
+    } else {
+        float mask = stTexel(q + (kind == 2 || kind == 3 ? ivec2(0, stSize.y) : ivec2(stSize.x, 0))).r;
+        if (mask > 0.0) {
+            if (kind == 1) add = vec3(64.0, 91.0, 112.0) * menuBand(p, size, u, vec3(0.32, 0.19, 0.48));
+            else if (kind == 5) add = vec3(56.0, 54.0, 46.0) * menuBand(p, size, u, vec3(0.23, 0.23, 0.36));
+            else add = vec3(68.0, 80.0, 129.0) * menuBand(p, size, u, vec3(0.55, 0.18, 0.0));
+            add *= mask;
+        }
+    }
+    return vec4(min(base.rgb + add / 255.0, vec3(1.0)), base.a);
+}
+
 vec4 fx() {
     vec2 size = fxParam.xy;
     float t = fxParam.z;
@@ -1502,6 +1564,7 @@ vec4 fx() {
     if (fxType == 9) return mine();
     if (fxType == 10) return stage();
     if (fxType == 11) return arena();
+    if (fxType == 12) return menuLight();
     return vec4(0.0);
 }
 
