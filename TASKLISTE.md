@@ -533,6 +533,11 @@ Casino muss bis dahin nicht fertig sein (Wunsch des Besitzers). Reihenfolge = Wi
   `main` (Luca: „Ja, übernehmen“). Test: vorher 5 von 12 Besuchen ohne Tafel, danach 0 von 28
 - [x] **Pack-Reparatur** (24.12., aus `ui2-audit-performance`): neun Menü-Schriften laden wieder, Blöcke in der Ferne flimmern nicht
   mehr, Pack 60 statt 71 MB. Die weiteren Fehlerbehebungen dieses Zweigs sind noch nicht in `main`
+- [x] **Hauptmenü SMP: bewegtes Licht und 26 bewegte Symbole** (30.12., Luca, Entwürfe von ChatGPT; seit 30.12. in `main`, Luca:
+  „passt“): Licht über Bergen, Rahmen, Klingen, Karten und Reiter, dazu 21 Karten und fünf kleine Symbole. Die Bewegung rechnet der
+  Shader selbst, Standbild und Klickflächen unverändert. Notiz: `KubyVault/UI-Neu/Pilot Hauptmenü.md`
+- [x] **Trophäen: bewegtes Nordlicht in „Mein Rang“ und bewegtes Podest** (30.12., Luca, Archiv „Kuby-Trophaeen-Banner-Claude“;
+  seit 30.12. in `main`, Luca: „passt“). Notiz: `KubyVault/UI-Neu/Pilot PvP.md`
 - [x] **Statistik (SMP) und Duo-RTP in UI 2.0** (25.12., Luca, Archiv „Kuby-Stats-Duo-RTP“ von Astra; seit 25.12. in `main`, Luca: „Passt“): `/stats` mit Liga, Fortschritt und sechs Werten, Duo-RTP mit sieben Zuständen, die sich im offenen Fenster von
   selbst ändern, Namen fahren beim Öffnen und beim Treffer herein. Notiz: `KubyVault/UI-Neu/Pilot Statistik und Duo-RTP.md`
 - [x] **Bug-Menü `/bug` in UI 2.0** (25.12., Luca, Archiv „Kuby-Bugmenue“ von Astra; seit 25.12. in `main`, Luca: „Passt“):

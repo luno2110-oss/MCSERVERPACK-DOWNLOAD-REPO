@@ -58,7 +58,7 @@ Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, In
 - 22.12.2026 (abends): Luca hat `/menu` und `/bug` auf dem lokalen Testserver geprüft („Passt, mergen“). Zweig
   `ui2-menu` nach `main` gemergt, Changelog `2026-12-22a`. Live-Server: noch nicht aufgespielt.
 
-## Bewegtes Licht (30.12.2026, Testzweig `ui2-hauptmenue-bewegt`)
+## Bewegtes Licht (seit 30.12.2026 in `main`, Luca: „passt“, Testzweig war `ui2-hauptmenue-bewegt`)
 - Archiv „Hauptmenue-Bewegung“ von ChatGPT, unverändert unter `tools/assets/ui2/menu/licht/`. Licht über den Bergen (40 s) und am Rahmen
   (30 s), auf Klingen und Karten (16 s, je Platz versetzt), am aktiven Reiter (8 s), pulsierender Rand am Hinweis (4 s).
 - `tools/build_ui2_menulicht.py` legt je Bild ein Sprite `block/fx/mnu/m<Nummer>` an (Bild und Maske), der Text-Shader rechnet das Licht
@@ -72,7 +72,7 @@ Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, In
   neben „MAIN MENU“. Seit der zweiten Fassung (ChatGPT, 30.12.2026) hat sie keine Löcher mehr, denn Text und Symbole liegen im Spiel
   ohnehin über dem Licht. Masken für künftige Menüs deshalb nie um Texte herum aussparen.
 
-### Bewegte Symbole (30.12.2026, gleicher Testzweig)
+### Bewegte Symbole (ebenfalls seit 30.12.2026 in `main`)
 - Wunsch von Luca zum bewegten Licht: „Die Icons könnten noch Animiert sein“. Entwurf von ChatGPT, unverändert unter `licht/icons/` und
   `licht/Icons.json`: 21 Karten und fünf kleine Symbole (Spawn, Wildnis, Homes, Enderchest, Einstellungen), 525 Einzelbilder mit 20 Bildern
   je Sekunde, gemeinsame Schleife von 10 s mit Versatz, damit höchstens zwei Karten gleichzeitig laufen. Zwölf Lichtmasken sind neu.

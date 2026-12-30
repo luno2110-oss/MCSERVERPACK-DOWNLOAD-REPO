@@ -13,6 +13,21 @@
 # kommt in einen eigenen Abschnitt mit „admin: true“: den sehen nur Spieler mit kuby.admin, rechts steht
 # „Nur für Admins sichtbar“. Hat eine Version nur Admin-Abschnitte, bekommen Spieler sie gar nicht angezeigt.
 versionen:
+  - id: "2026-12-30a"
+    datum: "30.12.2026"
+    titel: "Das Hauptmenü lebt"
+    abschnitte:
+      - name: "Hauptmenü (SMP)"
+        farbe: blau
+        punkte:
+          - "26 Symbole bewegen sich jetzt"
+          - "Das Glücksrad dreht sich, die Fackel lodert"
+          - "Licht zieht über Berge, Rahmen und Karten"
+      - name: "Trophäen (SMP)"
+        farbe: tuerkis
+        punkte:
+          - "Mein Rang: Nordlicht, Sterne und Fahnen"
+          - "Rangliste: das Podest bewegt sich"
   - id: "2026-12-25d"
     datum: "25.12.2026"
     titel: "Der Itemshop lebt"
