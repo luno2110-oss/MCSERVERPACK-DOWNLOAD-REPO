@@ -1,0 +1,55 @@
+{
+  "canvas": [
+    1080,
+    864
+  ],
+  "scale": 3,
+  "crop": "x, y, width, height relative to top left of scene",
+  "clock": "elapsed milliseconds",
+  "scenes": {
+    "halle": {
+      "src": "src/aurora.js",
+      "positionPx": [
+        18,
+        222
+      ],
+      "sizePx": [
+        1044,
+        612
+      ],
+      "crop": [
+        72,
+        16,
+        900,
+        272
+      ],
+      "periodMs": 128000,
+      "flagsMs": 8000,
+      "curtainsMs": 32000
+    },
+    "podest": {
+      "src": "src/podium.js",
+      "positionPx": [
+        18,
+        219
+      ],
+      "sizePx": [
+        1044,
+        432
+      ],
+      "crop": [
+        18,
+        17,
+        1008,
+        397
+      ],
+      "periodMs": 240000,
+      "ribbonsMs": 8000,
+      "localEffectsOriginPx": [
+        0,
+        228
+      ],
+      "replacePodiumGlintsAndLamps": true
+    }
+  }
+}

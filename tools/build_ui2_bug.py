@@ -317,6 +317,20 @@ def apply(pack, write_java=True):
         b.im = Image.open(os.path.join(quelle, "rahmen.png")).convert("RGBA")
         b.im.alpha_composite(Image.open(os.path.join(ordner, banner + ".png")).convert("RGBA"), (18, y))
         plates[name] = b
+    # Podest der Trophäen-Rangliste: dieselbe Szene wie „jaeger“, drei Bildpunkte tiefer. „podest.png“ ist das Standbild ohne die
+    # Teile, die sich bewegen (Bänder, Sterne, Himmel).
+    pvp = os.path.join(J.ROOT, "tools", "assets", "ui2", "pvp")
+    for name in ("quest_podest", "quest_podest_still"):
+        b = J.Blatt()
+        b.im = Image.open(os.path.join(pvp, "pack", "rahmen_ohne_linie.png")).convert("RGBA")
+        if name.endswith("_still"):
+            for i in range(3):
+                for j in range(2):
+                    b.im.alpha_composite(Image.open(os.path.join(pvp, "pack", "podest_%d_%d.png" % (i, j))).convert("RGBA"),
+                                         (18 + 348 * i, 219 + 306 * j))
+        else:
+            b.im.alpha_composite(Image.open(os.path.join(pvp, "nord", "podest.png")).convert("RGBA"), (18, 219))
+        plates[name] = b
     tex = os.path.join(pack, "assets/kuby/textures/k/bug")
     shutil.rmtree(tex, ignore_errors=True)
     os.makedirs(tex)

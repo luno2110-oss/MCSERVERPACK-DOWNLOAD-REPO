@@ -59,8 +59,14 @@ final class PvpPanel {
     }
 
     private static Ui2 ui(String title, String art, String english, String sub, long coins, long jewels) {
+        return ui(title, art, english, sub, coins, jewels, null);
+    }
+
+    /** banner: bewegtes Banner im Rahmen (Ui2#questBanner) oder null. */
+    private static Ui2 ui(String title, String art, String english, String sub, long coins, long jewels, String banner) {
         Ui2 u = new Ui2(title, "pvp/");
-        if (!art.equals("turnier")) u.frame("rahmen_ohne_linie");
+        if (banner != null) u.questBanner(banner);
+        else if (!art.equals("turnier")) u.frame("rahmen_ohne_linie");
         u.header(art, I18n.context() ? english : art, sub, SOFT);
         u.sprite("gold", 229, 11);
         u.wallet(16, Canvas.lit(num(coins)), GOLD);
@@ -186,7 +192,7 @@ final class PvpPanel {
     private static Canvas trophies(Trophies v, int visual, int tick) {
         String kills = num(v.kills()), deaths = num(v.deaths());
         Ui2 u = ui("Trophäen", "trophaeen", "TROPHIES", t("Kills " + kills + " · Tode " + deaths, "Kills " + kills + " · Deaths " + deaths),
-                v.coins(), v.jewels());
+                v.coins(), v.jewels(), v.tab() == BOARD && LIGHTS ? "podest" : null);
         for (int i = 0; i < 3; i++) {
             int x = 9 + 115 * i;
             boolean on = i == v.tab();
@@ -201,14 +207,14 @@ final class PvpPanel {
             case BOARD -> board(u, v);
             default -> rank(u, v, visual < 0 ? own : visual, tick);
         }
-        if (v.tab() == BOARD) u.canvas().sceneMotion(Canvas.MotionScene.PODIUM, 0, -1, LIGHTS, false);
         return u.canvas();
     }
 
     private static void rank(Ui2 u, Trophies v, int own, int tick) {
         List<Rung> rungs = v.rungs();
         Rung cur = rungs.get(own), next = own + 1 < rungs.size() ? rungs.get(own + 1) : null;
-        u.layer("halle", 6, 72);
+        // Nordlicht, Sterne, Wolken und Fahnen laufen in den oberen drei Reihen, auch während des Rangaufstiegs
+        u.layer("halle", 6, 72, LIGHTS ? "pvp/h5" : null, 3);
         u.layer("rang" + own, 115, 72);
         u.center(AXIS, 170, Canvas.lit(w(cur.name()).toUpperCase(Locale.ROOT)), TITLE, 146, TONE[own]);
         u.symbolText(AXIS, 193, "tinyCup", 6, 198, 17, t(num(v.trophies()) + " Trophäen", num(v.trophies()) + " trophies"), FEATURE, 160, WHITE);
@@ -281,7 +287,8 @@ final class PvpPanel {
     }
 
     private static void board(Ui2 u, Trophies v) {
-        for (int i = 0; i < 3; i++) for (int j = 0; j < 2; j++) u.layer("podest_" + i + "_" + j, 6 + 116 * i, 73 + 102 * j);
+        // mit Bewegungen steckt das Podest schon im Rahmen
+        if (!LIGHTS) for (int i = 0; i < 3; i++) for (int j = 0; j < 2; j++) u.layer("podest_" + i + "_" + j, 6 + 116 * i, 73 + 102 * j);
         List<TrophyBoard.Line> top = v.board().top();
         int own = v.board().own();
         int[] pos = {180, 96, 264};

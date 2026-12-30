@@ -7,6 +7,9 @@ Sprite block/fx/pvp/h<n> (3 Duelle, 4 Turnier): das Banner ohne Fahnen und Flamm
 mit einer Tabelle je Reihe, die Girlanden mit einer Tabelle je Spalte und der Bergkamm. Kennung 216 + Reihe wie bei den Minen der
 Spawner: der Effekt steht genau in Zeile und Ebene des Standbilds „pvp/banner_…“, alles darüber bleibt unberührt.
 
+Dazu h5, das Nordlicht in „Mein Rang“ (Archiv „Kuby-Trophaeen-Banner-Claude“, Motiv 2 der Art 11): Teile und Aufnahme liegen in
+tools/assets/ui2/pvp/nord/ (nach einem neuen Entwurf nord/ausgabe.py, dann NORTH_STARS aus nord/lage.txt in den Shader).
+
     python3 tools/build_ui2_arena.py resourcepack/KubyUI                    Sprites ins Pack
     python3 tools/assets/ui2/pvp/arena/ausgabe.py <Archiv> <Ausgabe>        nach einem neuen Entwurf, danach
     python3 tools/build_ui2_arena.py uebernehmen <Ausgabe>                  Zahlen für den Shader stehen dann in lage.txt
@@ -20,6 +23,7 @@ from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "tools", "assets", "ui2", "pvp", "arena")
+NORD = os.path.join(ROOT, "tools", "assets", "ui2", "pvp", "nord")
 STILL = os.path.join(ROOT, "tools", "assets", "ui2", "pvp", "pack")
 SHADER = os.path.join(ROOT, "tools", "fx_shaders", "rendertype_text.fsh")
 # Name im Entwurf, Datei, Nummer, Höhe des Sprites (auch im .vsh), Höhe einer Reihe des Standbilds (GUI-Pixel, MenuArt)
@@ -33,13 +37,15 @@ def apply(pack):
     os.makedirs(out)
     with open(SHADER, encoding="utf-8") as f:
         shader = f.read()
-    with open(os.path.join(SRC, "lage.txt"), encoding="utf-8") as f:
-        for zeile in f.read().splitlines():
-            if zeile not in shader:
-                raise SystemExit("Shader passt nicht zu lage.txt: " + zeile)
+    for ordner in (SRC, NORD):
+        with open(os.path.join(ordner, "lage.txt"), encoding="utf-8") as f:
+            for zeile in f.read().splitlines():
+                if zeile not in shader:
+                    raise SystemExit("Shader passt nicht zu lage.txt: " + zeile)
     for _, datei, nr, _, _ in BANNER:
         shutil.copyfile(os.path.join(SRC, datei + ".png"), os.path.join(out, "h%d.png" % nr))
-    print("ok Arena: 2 Banner, %.1f MB" % (sum(e.stat().st_size for e in os.scandir(out)) / 1e6))
+    shutil.copyfile(os.path.join(NORD, "halle.png"), os.path.join(out, "h5.png"))
+    print("ok Arena: 3 Banner, %.1f MB" % (sum(e.stat().st_size for e in os.scandir(out)) / 1e6))
 
 
 def uebernehmen(ausgabe):

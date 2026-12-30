@@ -29,6 +29,20 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
   bricht ab, wenn sie nicht passen), dann `build_ui2_arena.py resourcepack/KubyUI`.
 - Ohne Bewegungen, in anderen Versionen und auf Bedrock steht das bisherige Bild.
 
+## Bewegte Trophäen (Archiv `Kuby-Trophaeen-Banner-Claude.zip`, 30.12.2026)
+- Testzweig `ui2-trophaeen-banner`, noch nicht in `main`. Neu ist nur die Bewegung hinter „Mein Rang“ und „Rangliste“; Grafiken, Texte
+  und Klickflächen sind unverändert. Auftrag, Code und Teile: `tools/assets/ui2/pvp/nord/`.
+- **Mein Rang:** Nordlicht, Sterne, Wolken und Fahnen laufend im Text-Shader (Art 11, Motiv 2, Sprite `block/fx/pvp/h5`). Nur die oberen
+  drei Reihen der Halle sind bewegt (`Ui2.layer(…, live, 3)`), auch während des Rangaufstiegs. Wappenglanz und Laternen bleiben.
+- **Rangliste:** dieselbe Szene wie „Bug-Jäger“, einen GUI-Pixel tiefer. Darum keine neuen Bildfolgen: Platte `quest_podest` (aus
+  `build_ui2_bug.py`) und die Bewegungen `jaeger`. Die alten sechs Sterne und zwei Laternen (`MotionScene.PODIUM`) sind weg.
+- **Abweichung:** Umlauf des Nordlichts 32,4 statt 32 s, Wolken 133 statt 128 s. Die Uhr des Clients (GameTime) springt alle 1200 s auf
+  null, nur Teiler davon laufen ohne Ruck durch. Podest mit 20 statt 60 Bildern je Sekunde wie im Bug-Menü.
+- Nach einem neuen Entwurf: `nord/ausgabe.py <Ordner>`, `NORTH_STARS` aus `lage.txt` in den Shader, Shader ins Pack kopieren (`build_fx.py`),
+  dann `build_ui2_arena.py` und `build_ui2_bug.py`.
+- Geprüft: Nordlicht auf einer echten Grafikkarte gegen den Entwurf, 12 Zeitpunkte, höchstens 7 von 255 Stufen daneben, rund 0,1 ms je
+  Bild (RX 5700 XT). 1.184 Ansichten deutsch und englisch in richtiger Reihenfolge. Im Spiel noch nicht angesehen.
+
 ## Gelernt
 1. **Kanten an die Rahmenreihen legen:** Kulisse, Wappen und Kasten kamen in Teilen, deren Kanten versetzt zu den 36 px hohen
    Rahmenreihen lagen. Übereinander reichte der Weg von 53 px nicht. Lösung: Teile zu einem Bild zusammensetzen, das an einer

@@ -53,6 +53,7 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
 22. Juwelenshop mit bewegten Kulissen: [[Pilot Juwelenshop]] (seit 25.12.2026 in `main`).
 23. Itemshop mit bewegtem Abendmarkt: [[Pilot Itemshop]] (seit 25.12.2026 in `main`).
 24. Duelle und Turnier mit bewegten Arenen: [[Pilot PvP]] (seit 25.12.2026 in `main`).
+25. „Mein Rang“ und „Rangliste“ mit bewegtem Nordlicht und Podest: [[Pilot PvP]] (Testzweig `ui2-trophaeen-banner`, 30.12.2026).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

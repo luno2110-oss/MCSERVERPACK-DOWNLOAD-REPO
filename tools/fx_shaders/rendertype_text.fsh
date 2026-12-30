@@ -11,7 +11,8 @@
 //   "Kuby-Spawner", siehe tools/build_ui2_spawner.py,
 // 10 bewegte Kulissen im Juwelenshop, ebenso berechnet nach ui/scenery.js (tools/build_ui2_kulisse.py),
 // darin Kulisse 5: der Abendmarkt im Itemshop,
-// 11 Arena-Banner in Duelle und Turnier, ebenso nach Quelle/arena.js (tools/build_ui2_arena.py).
+// 11 Arena-Banner in Duelle und Turnier, ebenso nach Quelle/arena.js (tools/build_ui2_arena.py),
+// darin Motiv 2: Nordlicht, Wolken, Sterne und Fahnen in "Mein Rang" nach src/aurora.js (tools/assets/ui2/pvp/nord).
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -1229,11 +1230,103 @@ void aflames(ivec2 q, float a, int from, int to) {
     }
 }
 
+// ---- Nordlicht in "Mein Rang" (Art 11, Motiv 2) nach src/aurora.js aus dem Archiv "Kuby-Trophaeen-Banner". q: Bildpunkt der Kulisse,
+// fxColor: Umlauf von Vorhang, Fahnen und Wolken. Unter dem Bild liegen im Sprite ab Reihe 324 die Fahnen (53 breit), daneben die
+// beiden Wolkenbaender, ab 464 das Rauschen je Spalte, ab 465 die Sternkarte.
+const ivec2 NORTH_STARS = ivec2(23, 167);
+
+vec3 nbyte(vec3 c) {
+    return floor(clamp(c, 0.0, 255.0) + 0.5);
+}
+
+// Vorhaenge: zwei Tiefen, gerechnet in halber Aufloesung wie im Entwurf
+vec3 nveil(ivec2 q, float p) {
+    int i = (q.x - 94) / 2, j = q.y / 2;
+    if (j < 8 || j > 87) return vec3(0.0);
+    vec3 sum = vec3(0.0), noise = stTexel(ivec2(i, 464)).rgb;
+    float x = float(i * 2 + 94), c = float(i);
+    for (int n = 0; n < 2; n++) {
+        float a = x * (n == 1 ? 0.0175 : 0.0206) - p * float(n == 1 ? 1 : 2) + 0.55 * sin(x * 0.016 + p * 2.0 + float(n)) + float(n) * 1.3;
+        float fringe = (n == 1 ? 115.0 : 79.0) + 32.0 * sin(a) + 7.0 * sin(a * 2.0 + p * 2.0) + 6.0 * sin(x * 0.01 + p * 3.0)
+                + 2.7 * sin(x * 0.12 - 8.0 * p) + 1.4 * noise.g;
+        if (float(j) >= (fringe + 22.0) * 0.5) continue;
+        float seam = max(0.0, 0.5 + 0.5 * cos(a - 3.1)), silk = 0.5 + 0.5 * cos(a + 0.85);
+        float glow = (n == 1 ? 0.38 : 1.13) * (0.15 + 0.85 * pow(seam, 1.25)) * (0.79 + 0.21 * sin(p * 4.0 + x * 0.019 + float(n)));
+        float ridge = sin(x * 0.151 - 6.0 * p + 0.95 * sin(x * 0.042 - p)) * 0.5 + 0.5;
+        float fibre = 0.59 + 0.23 * ridge + 0.10 * cos(c * 0.88 - 12.0 * p) + 0.075 * noise.r + 0.09 * sin(c * 1.616 - 14.0 * p);
+        float wide = 23.0 + 27.0 * fibre + 10.0 * cos(x * 0.046 - p * 3.0) + 8.0 * sin(a);
+        float shade = clamp(0.65 + 0.4 * sin(a + 2.0) + 0.16 * sin(p * 3.0), 0.0, 1.0);
+        float v = fringe - float(j * 2);
+        float beam = smoother(1.0 - max(v, 0.0) / wide) * smoother((v + 7.0) / 12.0);
+        float energy = glow * fibre * (0.6 * beam + 0.66 * exp(-abs(v - 3.0) * 0.153) + 0.28 * exp(-abs(v - 8.0) * 0.055));
+        float high = glow * silk * smoother(v * 0.035) * smoother(1.0 - v / (wide + 20.0)) * fibre;
+        sum = nbyte(sum + energy * vec3(4.0, 140.0 + 45.0 * shade, 96.0 - 45.0 * shade) + high * vec3(24.0, 22.0, 105.0));
+    }
+    return sum;
+}
+
+vec3 nsky(ivec2 q, float p, float drift) {
+    vec3 c = nveil(q, p);
+    if (q.y >= NORTH_STARS.x && q.y <= NORTH_STARS.y) {
+        vec4 s = round(stTexel(ivec2(q.x - 94, 465 + q.y - NORTH_STARS.x)) * 255.0);
+        if (s.a > 0.5) {
+            float v = (s.r * 256.0 + s.g) / 65536.0, b = 0.5 + 0.5 * sin(p * (5.0 + jround(v * 6.0)) + v * 196.0);
+            int part = int(s.b);
+            vec3 col = v > 0.73 ? vec3(255.0, 245.0, 206.0) : vec3(198.0, 229.0, 255.0);
+            if ((part & 1) != 0) c = mix(c, col, 0.15 + 0.78 * (0.3 + 0.7 * v) * b);
+            float flare = b > 0.69 ? 0.6 * (b - 0.69) / 0.31 : 0.0;
+            if ((part & 2) != 0) c = mix(c, col, flare);
+            if ((part & 4) != 0) c = mix(c, col, flare);
+        }
+    }
+    // Wolkenbaender: zwischen zwei Bildpunkten wird uebergeblendet
+    for (int n = 0; n < 2; n++) {
+        int y = q.y - (n == 1 ? 165 : 121), w = n == 1 ? 732 : 592;
+        if (y < 0 || y > 69) continue;
+        float t = float(w) * drift, whole = floor(t), r = t - whole;
+        int u = (q.x - 94 - int(whole) + 1 + 2 * w) % w;
+        vec4 a = stTexel(ivec2(106 + u, 324 + 70 * n + y)), b = stTexel(ivec2(106 + (u + w - 1) % w, 324 + 70 * n + y));
+        c = nbyte(c + 255.0 * (n == 1 ? 0.21 : 0.17) * (a.rgb * a.a * (1.0 - r) + b.rgb * b.a * r));
+    }
+    return c;
+}
+
+bool nflag(ivec2 q, float p, int side) {
+    int j = q.y - 151;
+    float s = float(side), a = p - s * 0.75;
+    float blow = 0.65 * sin(a * 2.0) + 0.31 * sin(a * 3.0 + 0.4) + 0.21 * cos(a * 5.0 - 0.6);
+    float tuck = jround(1.7 * abs(blow) + 0.5 + 0.45 * sin(5.0 * p + s));
+    if (j < 0 || float(j) >= 131.0 - tuck) return false;
+    float f = float(j) / (130.0 - tuck), flap = a - 1.6 * f;
+    float dx = jround((4.8 * blow * f + 2.6 * sin(3.0 * flap) + 1.2 * sin(5.0 * flap + s)) * f * f);
+    int i = q.x - (side == 1 ? 912 : 79) - int(dx);
+    if (i < 0 || i > 52) return false;
+    vec4 c = stTexel(ivec2(53 * side + i, 324 + j + int(jround(tuck * min(1.0, f * 1.6)))));
+    if (c.a < 0.5) return false;
+    float x = float(i);
+    aset(c.rgb * 255.0 * (1.0 + 0.14 * f * sin(x * 0.112 - 3.0 * flap) + 0.055 * f * sin(p * 6.0 - f * 3.0 + x * 0.22)));
+    return true;
+}
+
+void north(ivec2 q, bool sky) {
+    if (q.x < 72 || q.x >= 972 || q.y < 16 || q.y >= 288) return;
+    float a = fxColor.g * TAU;
+    if (q.x < 160 ? nflag(q, a, 0) : q.x > 890 && nflag(q, a, 1)) return;
+    if (sky) aset(stC + nsky(q, fxColor.r * TAU, fxColor.b));
+}
+
 vec4 arena() {
     stSize = ivec2(fxParam.xy + 0.5);
     stAt = ivec2(fxUv.xy);
     ivec2 q = clamp(ivec2(floor(fxLocal)), ivec2(0), stSize - 1);
     vec4 base = stTexel(q);
+    if (fxParam.w > 1.5) {
+        // die Kulisse beginnt sechs Bildpunkte unter dem Bild; durchsichtig bleibt durchsichtig, Deckkraft 254 ist Himmel
+        if (base.a < 0.1) return vec4(0.0);
+        stC = round(base.rgb * 255.0);
+        north(q - ivec2(0, 6), base.a > 0.994 && base.a < 0.998);
+        return vec4(stC / 255.0, base.a > 0.994 ? 1.0 : base.a);
+    }
     // Rand und Ecken bleiben das Standbild
     if (q.x < 17 || q.y < 17 || q.x >= stSize.x - 17 || q.y >= stSize.y - 17) return base.a < 0.1 ? vec4(0.0) : base;
     stC = round(base.rgb * 255.0);

@@ -75,10 +75,11 @@ void main() {
         }
         // Spawner (tools/build_ui2_spawner.py): 104 leerer Titelkaefig, 105 Zaehler, sonst Tiere; Mine 90, 63 und 51 hoch
         // 3 und 4: Banner in Duelle und Turnier (tools/build_ui2_arena.py), in Reihen wie die Minen
+        // 5: Nordlicht in "Mein Rang", ebenso
         bool live = mark >= 200 && mark <= 219;
         if (live) {
             int which = int(round(Color.g * 255.0));
-            if (mark >= 216) sp = vec2(1056.0, which == 0 ? 640.0 : which == 1 ? 480.0 : which == 2 ? 352.0 : which == 3 ? 224.0 : 320.0);
+            if (mark >= 216) sp = vec2(1056.0, which == 0 ? 640.0 : which == 1 ? 480.0 : which == 2 ? 352.0 : which == 3 ? 224.0 : which == 4 ? 320.0 : 640.0);
             else sp = vec2(which == 104 ? 272.0 : which == 105 ? 96.0 : 240.0);
         }
         // Kulissen im Juwelenshop: GROESSE in tools/build_ui2_kulisse.py
@@ -140,6 +141,8 @@ void main() {
                     pos.xy = origin - vec2(0.0, a.b) + corner * vec2(whole.x, part) / 3.0;
                     fxLocal = vec2(corner.x * whole.x, top + corner.y * part);
                     fxParam = vec4(whole, fract(GameTime * 75.0) * 16.0, b.b);
+                    // Nordlicht: Vorhang 32,4 s, Fahnen 8 s, Wolken 133 s (ganze Teiler der 1200 s von GameTime, sonst springt es)
+                    if (b.b > 1.5) fxColor = vec4(fract(GameTime * 37.0), fract(GameTime * 150.0), fract(GameTime * 9.0), 0.0);
                 }
                 fxUv = vec4(vec2(p0 + ivec2(0, 1)), 0.0, 0.0);
             }

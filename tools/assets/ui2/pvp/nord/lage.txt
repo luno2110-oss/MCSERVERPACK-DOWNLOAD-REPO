@@ -1,0 +1,1 @@
+const ivec2 NORTH_STARS = ivec2(23, 167);

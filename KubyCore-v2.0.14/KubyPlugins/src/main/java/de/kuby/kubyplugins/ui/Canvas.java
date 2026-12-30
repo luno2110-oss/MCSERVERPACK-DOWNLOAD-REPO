@@ -254,6 +254,11 @@ public final class Canvas {
 
     /** names: gleich geteilte Stücke nebeneinander, die ein einziger Effekt ersetzt. */
     void liveArt(int x,int y,List<String> names,int z,String sprite,int mark) {
+        liveArt(x,y,names,z,sprite,mark,Integer.MAX_VALUE);
+    }
+
+    /** liveRows: nur so viele Reihen von oben ersetzt der Effekt, darunter bleibt das Bild. */
+    void liveArt(int x,int y,List<String> names,int z,String sprite,int mark,int liveRows) {
         MenuArt.Art a=MenuArt.get(names.get(0));
         List<List<Glyph>> rows=new ArrayList<>();
         for(int r=0;r<a.rows();r++) rows.add(new ArrayList<>());
@@ -266,7 +271,7 @@ public final class Canvas {
             for(int r=0;r<b.rows();r++) rows.get(r).addAll(glyphs.subList(from+r*b.cols(),from+(r+1)*b.cols()));
             w+=b.w();
         }
-        for(int r=0;r<a.rows();r++) {
+        for(int r=0;r<Math.min(a.rows(),liveRows);r++) {
             List<Glyph> row=rows.get(r);
             for(Glyph g:row) { g.motion=-1; g.row=row; }
             int top=y+r*a.ph();
@@ -1779,7 +1784,7 @@ public final class Canvas {
         return this;
     }
 
-    public enum MotionScene { RANK, REWARDS, PODIUM }
+    public enum MotionScene { RANK, REWARDS }
     public void rankFlash(int target, int tick) {
         if (target < 1 || target > 5 || tick < 40 || tick > 98) return;
         glyphs.add(new Glyph(Kind.FX, 52, 30, 256, 256, 8, Z_FX, "rise/" + target + "_" + tick,
@@ -1810,10 +1815,6 @@ public final class Canvas {
                 }
                 if (sweep) moteGrid(183 + 4 * tier,22,207,24,24,2,2);
             }
-            case PODIUM -> sparkAt(Spark.STAR_A,154,87).sparkAt(Spark.STAR_B,205,87)
-                    .sparkAt(Spark.STAR_B,114,111).sparkAt(Spark.STAR_C,70,144)
-                    .sparkAt(Spark.STAR_C,245,114).sparkAt(Spark.STAR_A,288,149)
-                    .sparkAt(Spark.LANTERN_A,32,159).sparkAt(Spark.LANTERN_B,328,159);
         }
         return this;
     }

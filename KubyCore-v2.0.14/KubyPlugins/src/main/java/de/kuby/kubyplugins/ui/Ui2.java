@@ -31,6 +31,8 @@ public final class Ui2 {
     /** Banner und breite Reihen: linker Rand, gemeinsame Mittelachse. */
     public static final int BANNER_X = 9, AXIS = 180;
     private static final String PASS = "pass/";
+    /** Letzte Textzeile für die Bewegungen am Podest: Schilder, Platznummern und Liste stehen alle in späteren Zeilen. */
+    private static final int PODIUM_LINE = 13;
     private static final Consumer<Player> NOTHING = p -> { };
 
     /** Ebene des Rahmens; darüber kommen die Flächen, jede über allen früheren, die sie (auch nur mit dem Schatten) berührt. */
@@ -232,6 +234,19 @@ public final class Ui2 {
         else for (int i = 0; i < 3; i++) c.ui2Art(x + i * w / 3, y, parts.get(i), z, false);
     }
 
+    /**
+     * Große Fläche wie {@link #layer}, deren obere Reihen ein Client mit Bewegungen als Effekt sieht (tools/build_ui2_arena.py).
+     * live null: immer das Standbild.
+     */
+    public void layer(String name, int x, int y, String live, int liveRows) {
+        if (live == null) {
+            layer(name, x, y);
+            return;
+        }
+        rows = true;
+        c.liveArt(x, y, java.util.List.of(set + name), flat(x, y, art(name)), live, 216, liveRows);
+    }
+
     /** Bild auf einer festen Ebene (Canvas.Z_…). */
     public void at(String name, int x, int y, int z) {
         art(name);
@@ -306,7 +321,8 @@ public final class Ui2 {
     // ---------------------------------------------------------------------------------------------------------------
 
     /**
-     * Vor {@link #header}: Rahmen mit bewegtem Banner („tal“ ab y 55, „gilde“ ab y 83, „schatz“ und „schatz_hoch“ ab y 82). Ohne
+     * Vor {@link #header}: Rahmen mit bewegtem Banner („tal“ ab y 55, „gilde“ ab y 83, „schatz“ und „schatz_hoch“ ab y 82, „podest“
+     * ab y 73). Ohne
      * Bewegung bleibt das Bild stehen.
      */
     public void questBanner(String name) {
@@ -318,7 +334,9 @@ public final class Ui2 {
         // höhere Rahmenteile, wenn ein Menü viele Ebenen übereinander hat (Spawner-Übersicht)
         if (banner != null) {
             c.bannerPlate("quest_" + banner);
-            c.questFx(banner, banner.equals("tal") ? 5 : 8);
+            // Podest der Trophäen: Bewegungen der Seite „Bug-Jäger“, einen Pixel tiefer
+            if (banner.equals("podest")) BugUi.scene(c, "jaeger", 1, PODIUM_LINE);
+            else c.questFx(banner, banner.equals("tal") ? 5 : 8);
         } else if (frame != null) c.ui2Art(0, 0, set + frame, Z_FRAME, false);
         else if (has("rahmen_hoch")) c.ui2Art(0, 0, set + "rahmen_hoch", Z_FRAME, false);
         else c.ui2Frame(Z_FRAME);
