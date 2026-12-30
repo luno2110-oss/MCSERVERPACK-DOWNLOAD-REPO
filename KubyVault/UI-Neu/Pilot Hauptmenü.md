@@ -68,7 +68,8 @@ Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, In
 - Maßgeblich ist `licht.js`: Himmel und Rand fallen dort quadratisch ab (Verlauf nach „rgba(0,0,0,0)“), Einbau.md beschreibt es linear.
 - Geprüft auf einer echten Grafikkarte: 8 Zustände zu 12 Zeitpunkten gegen den Entwurf in Edge, höchstens 3 von 255 Stufen Abweichung;
   alle Ebenen deutsch und englisch, 157 Klickflächen unverändert. Im Spiel noch nicht geprüft.
-- Offen (Entwurf): Die Himmelsmaske spart den deutschen Titel und die Textfelder aus, daneben entsteht zeitweise eine Lichtkante. Im Spiel
-  liegt der Text ohnehin darüber, eine Maske ohne diese Löcher reicht.
+- Himmelsmaske: Die erste Fassung sparte den deutschen Titel und die Textfelder aus, dadurch stand auf Englisch zeitweise ein dunkler Kasten
+  neben „MAIN MENU“. Seit der zweiten Fassung (ChatGPT, 30.12.2026) hat sie keine Löcher mehr, denn Text und Symbole liegen im Spiel
+  ohnehin über dem Licht. Masken für künftige Menüs deshalb nie um Texte herum aussparen.
 
 Verwandt: [[Lektionen]] · [[Vorlieben]]
