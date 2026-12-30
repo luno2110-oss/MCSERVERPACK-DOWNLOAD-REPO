@@ -33,11 +33,35 @@ function makeNorth(source) {
  }
  // Remove the printed lights above the skyline. Preserve the masonry on its pixel contour.
  const lights=[],left=94,right=950,skyWidth=right-left;
- // Exact stepped roofline keeps the glow behind the battlements, even at the upper corners.
- const boundary=y=>y<32?94:y<34?159:y<39?160+round((y-33)*1.5):y<51?166:y<61?181+round((y-51)*1.55):y<118?194:y<120?188:y<133?178:y<136?177:y<151?167:y<156?165:y<173?160:y<187?159:y<205?172:186;
+ // Pixel contours in pack/halle.png, cropped at y=6. Distances from each
+ // outside edge. Each span in the scene is [start, end), in native pixels.
+ const roof=[156,158,160,162,163,165,166];
+ const farRoof=[181,183,184,186,187,189,190,192,193,194];
+ const boundary=y=>y<32?94:y<39?roof[y-32]:y<51?166:y<61?farRoof[y-51]:
+   y<67?195:y<118?194:y<120?188:y===120?180:y<134?178:y<136?177:
+   y<139?173:y<140?172:y<141?171:y<153?167:y<155?165:y<173?160:
+   y<185?159:y<187?165:y<205?172:186;
+ function skySpans(y){
+   if(y<17||y>=226)return [];
+   if(y<32)return [[left,right]];
+   const l=boundary(y);
+   const r=y<39?[156,157,159,161,163,165,166][y-32]:
+     y>=51&&y<61?[180,182,183,185,187,188,190,191,193,194][y-51]:
+     y>=61&&y<67?194:l;
+   const spans=[[l,1044-r]];
+   // Openings above the sloping gold parapets on either side.
+   if(y<=65){
+     const a=y<56?94:[97,99,103,106,109,111,115,118,121,123][y-56];
+     const b=y<35?[147,135,126][y-32]:y>=38&&y<42?124:125;
+     const c=y<35?[145,132,125][y-32]:y<42?124:125;
+     spans.unshift([a,b]);
+     if(y<65)spans.push([1044-c,1044-(y===56?96:a)]);
+   }
+   if(y===51)spans.push([166,175],[870,878]);
+   return spans;
+ }
  for(let y=17;y<=182;y++){
-  const wall=boundary(y);
-  for(let x=wall;x<1044-wall;x++){
+  for(const [start,end] of skySpans(y))for(let x=start;x<end;x++){
    const k=idx(x,y),edge=blend((187-y)/32),u=(x-522)/350;
    if(y<55&&(orig[k]>20&&orig[k+2]<98||orig[k+2]<39))continue;
    if(orig[k]>90&&orig[k+2]>112&&y<155){
@@ -55,8 +79,7 @@ function makeNorth(source) {
  for(let i=0;i<38;i++)lights.push({x:round(206+seeded(10*i+2)*630),y:round(26+seeded(i+9)*144),v:seeded(13*i+22)*.9});
  const sky=ctx(skyWidth,226),matte=ctx(skyWidth,226);
  for(let y=17;y<226;y++){
-   let trim=boundary(y);
-   matte.fillRect(trim-left,y,1044-2*trim,1);
+   for(const [start,end] of skySpans(y))matte.fillRect(start-left,y,end-start,1);
  }
  const rays=ctx(skyWidth/2,88),b=rays.createImageData(skyWidth/2,88),d=b.data;
  // Two curtains at different depths. Phase travels along folded sheets, with slower vertical rays.
@@ -159,4 +182,3 @@ function makeNorth(source) {
   return out.canvas;
  };
 }
-

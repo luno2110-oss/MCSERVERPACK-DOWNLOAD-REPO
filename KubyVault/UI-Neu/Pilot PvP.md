@@ -42,6 +42,10 @@ Schimmer ist ein Zusatz zum PvP-Menü, darum sind beide zusammen eingebaut.
   dann `build_ui2_arena.py` und `build_ui2_bug.py`.
 - Geprüft: Nordlicht auf einer echten Grafikkarte gegen den Entwurf, 12 Zeitpunkte, höchstens 7 von 255 Stufen daneben, rund 0,1 ms je
   Bild (RX 5700 XT). 1.184 Ansichten deutsch und englisch in richtiger Reihenfolge. Im Spiel noch nicht angesehen.
+- **Himmel zwischen den Zinnen** (30.12.2026, `aurora.js` von ChatGPT korrigiert): die alte Himmelsmaske kannte je Reihe nur einen
+  gespiegelten Rand, das Nordlicht endete zwischen den Türmen rechts an einer waagerechten Kante. Jetzt liefert `skySpans(y)` mehrere
+  Abschnitte je Reihe, links und rechts eigene; `nord/ausgabe.py` setzt daraus die Deckkraft 254 im Sprite. Shader und `NORTH_STARS`
+  unverändert. Wieder 12 Zeitpunkte gegen den Entwurf: höchstens 7 von 255 Stufen daneben, höchstens 7 Bildpunkte je Bild über 2 Stufen.
 
 ## Gelernt
 1. **Kanten an die Rahmenreihen legen:** Kulisse, Wappen und Kasten kamen in Teilen, deren Kanten versetzt zu den 36 px hohen

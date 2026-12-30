@@ -8,7 +8,7 @@ pack = os.path.join(hier, '..', 'pack')
 VOR = 'return (ms,particlesOn=true,clothOn=true)=>{'
 code = open(os.path.join(hier, 'aurora.js'), encoding='utf-8').read()
 if code.count(VOR) != 1: raise SystemExit('aurora.js sieht anders aus als erwartet')
-code = code.replace(VOR, 'makeNorth.innen={base,cloth,lights,banks,seeded,boundary};' + VOR)
+code = code.replace(VOR, 'makeNorth.innen={base,cloth,lights,banks,seeded,skySpans};' + VOR)
 podium = open(sys.argv[2], encoding='utf-8').read() if len(sys.argv) > 2 else ''
 ZEITEN = [0, 1.3, 2.9, 4.4, 6.1, 7.7, 11.2, 17.5, 23.8, 30.9, 55.3, 101.7]
 quelle = {'halle': Image.new('RGBA', (1044, 612)), 'podest': Image.new('RGBA', (1044, 432))}
@@ -28,7 +28,7 @@ const TAU=Math.PI*2,makeCanvas=(w,h)=>{const c=document.createElement('canvas');
   await post('grund.png',await png(m.base.canvas));
   for(const [i,b] of m.banks.entries())await post('wolke'+i+'.png',await png(b));
   for(const [i,c] of m.cloth.entries()){const b=makeCanvas(c.w,c.h);b.getContext('2d').putImageData(new ImageData(c.strip,c.w,c.h),0,0);await post('fahne'+i+'.png',await png(b))}
-  await post('teile.json',JSON.stringify({sterne:m.lights,rand:Array.from({length:226},(_,y)=>m.boundary(y)),
+  await post('teile.json',JSON.stringify({sterne:m.lights,himmel:Array.from({length:226},(_,y)=>m.skySpans(y)),
    rauschen:Array.from({length:428},(_,i)=>[m.seeded(Math.floor(i*.6)),m.seeded(Math.floor(i*.35))])}));
   for(const t of ZEITEN)await post('szene_'+t+'.png',await png(render(t*1000)));
   if(typeof makePodium==='function'){const p=makePodium(await lade('podest'));for(const t of ZEITEN)await post('podest_'+t+'.png',await png(p(t*1000)))}
@@ -67,9 +67,11 @@ img = Image.new('RGBA', (BREIT, HOCH), (0, 0, 0, 0))
 for i, c in enumerate([(255, 5, 216), (128, 255, 0), (11, 0, 0), (W >> 8, W & 255, 36), (H >> 8, H & 255, 2)]): img.putpixel((i, 0), c + (1,))
 feld = still.crop((0, 0, W, H)); innen = grund.crop((72, 16, 972, 288)); assert innen.getextrema()[3] == (255, 255)
 feld.paste(innen, (72, 22))
-for y in range(17, 226):        # Deckkraft 254: hier ist Himmel
-    for x in range(max(94, teile['rand'][y]), 1044 - max(94, teile['rand'][y])):
-        r, g, b, _ = feld.getpixel((x, y + 6)); feld.putpixel((x, y + 6), (r, g, b, 254))
+for y, stuecke in enumerate(teile['himmel']):        # Deckkraft 254: hier ist Himmel, je Reihe mehrere Abschnitte [von, bis)
+    for von, bis in stuecke:
+        assert 94 <= von < bis <= 950, (y, von, bis)
+        for x in range(von, bis):
+            r, g, b, _ = feld.getpixel((x, y + 6)); feld.putpixel((x, y + 6), (r, g, b, 254))
 img.paste(feld, (0, 1)); z = 1 + H
 for i in (0, 1): img.paste(Image.open(os.path.join(out, 'fahne%d.png' % i)).convert('RGBA'), (53 * i, z))
 for i in (0, 1): img.paste(Image.open(os.path.join(out, 'wolke%d.png' % i)).convert('RGBA'), (106, z + 70 * i))
@@ -83,6 +85,7 @@ for s in teile['sterne']:
     if v > .72:
         for k in range(-2, 4): mein[x + k, y] = mein.get((x + k, y), 0) | 2; mein[x, y + k] = mein.get((x, y + k), 0) | 4
     for p_, f in mein.items():
+        if not 94 <= p_[0] < 950: continue        # Strahlen am Rand, dort ist nie Himmel
         doppelt += p_ in karte; karte[p_] = (v, f)
 oben, unten = min(y for _, y in karte), max(y for _, y in karte); assert z + 141 + unten - oben < HOCH, (oben, unten)
 for (x, y), (v, f) in karte.items():
