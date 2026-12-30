@@ -6,7 +6,7 @@ import java.util.List;
 final class MenuLight {
     private MenuLight() {}
 
-    private static final List<String> NAMES = List.of("rahmen", "schwerter", "marke", "marke_kurz", "hinweis", "spawner", "quests", "stats", "duelle", "turnier", "trophaeen", "versicherung", "battlepass", "duo_rtp", "shop", "markt", "wirtschaft", "boerse", "xp_shop", "taeglich", "team", "tagespot", "freunde", "gluecksrad", "spielzeit", "titel", "kits", "kosmetik", "statistik", "cookie_clicker", "erfolge");
+    private static final List<String> NAMES = List.of("rahmen", "schwerter", "marke", "marke_kurz", "hinweis", "spawner", "quests", "stats", "duelle", "turnier", "trophaeen", "versicherung", "battlepass", "duo_rtp", "shop", "markt", "wirtschaft", "boerse", "xp_shop", "taeglich", "team", "tagespot", "freunde", "gluecksrad", "spielzeit", "titel", "kits", "kosmetik", "statistik", "cookie_clicker", "erfolge", "spawn", "wildnis", "homes", "enderchest", "einstellungen");
 
     /** Nummer des Sprites unter block/fx/mnu/m…, -1: steht still. */
     static int number(String name) {

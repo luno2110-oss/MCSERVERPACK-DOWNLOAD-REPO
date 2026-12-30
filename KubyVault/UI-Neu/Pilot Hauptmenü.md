@@ -72,4 +72,14 @@ Live-Server bleiben unverändert. Grafiken in dreifacher Dichte unverändert, In
   neben „MAIN MENU“. Seit der zweiten Fassung (ChatGPT, 30.12.2026) hat sie keine Löcher mehr, denn Text und Symbole liegen im Spiel
   ohnehin über dem Licht. Masken für künftige Menüs deshalb nie um Texte herum aussparen.
 
+### Bewegte Symbole (30.12.2026, gleicher Testzweig)
+- Wunsch von Luca zum bewegten Licht: „Die Icons könnten noch Animiert sein“. Entwurf von ChatGPT, unverändert unter `licht/icons/` und
+  `licht/Icons.json`: 21 Karten und fünf kleine Symbole (Spawn, Wildnis, Homes, Enderchest, Einstellungen), 525 Einzelbilder mit 20 Bildern
+  je Sekunde, gemeinsame Schleife von 10 s mit Versatz, damit höchstens zwei Karten gleichzeitig laufen. Zwölf Lichtmasken sind neu.
+- Die Einzelbilder liegen im Sprite unter Bild und Maske, dazu je Tick die Nummer des Bilds. `rendertype_text.vsh` wählt das Einzelbild aus der
+  Uhr des Clients, `menuLight()` ersetzt damit den Ausschnitt und legt danach das Licht darauf. Kleine Symbole: Art 6, kein Licht.
+- Neue oder geänderte Symbole: `python tools/build_ui2_menulicht.py`. Passt `MENU_SIZE` im Shader nicht, bricht der Bau ab und nennt die Zeile.
+- Geprüft mit dem Spiel-Shader auf einer echten Grafikkarte: jeder der 200 Ticks gegen den Entwurf (deutsch und englisch, höchstens 1 von 255
+  Stufen Abweichung), dazu das Licht wie oben (höchstens 3), Standbild pixelgleich, 157 Klickflächen unverändert. Im Spiel noch nicht geprüft.
+
 Verwandt: [[Lektionen]] · [[Vorlieben]]

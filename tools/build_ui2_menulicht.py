@@ -7,11 +7,17 @@ menu/licht bleiben unverändert. Sprites block/fx/mnu/m<Nummer>:
 - 0 Rahmen (darunter Rot: Maske Rand, Grün: Maske Himmel), Kennung 180 + Reihe des Standbilds
 - 1 Schwerter, ab 5 Kartenbilder (daneben die Maske), 2 und 3 Marke am Reiter (darunter die Maske), Kennung 190 + Platz der Karte
 - 4 Hinweis, dahinter die Deckkraft der 80 Bilder, je drei in Rot, Grün und Blau eines Felds
-Neue Größen oder Nummern unter 5 auch in rendertype_text.vsh eintragen, neue Kartenbilder hinten anhängen.
+- ab 31 kleine Symbole der Tasten (Art 6, ohne Licht)
+Bewegte Motive (Entwurf ChatGPT, licht/Icons.json und licht/icons, 30.12.2026): Unter dem Bild liegen die Einzelbilder ab 01 als Raster,
+sie ersetzen den Ausschnitt x, y, w, h ganz. Bild 00 ist das Bild selbst. Steuer-Pixel (5,0) x, y, w und (6,0) h, Spalten, ab (8,0) je Tick
+der gemeinsamen Schleife (200 Ticks, Versatz eingerechnet) die Nummer des Einzelbilds.
+Neue Bilder hinten anhängen. Die Größen stehen als MENU_SIZE in rendertype_text.vsh, der Bau vergleicht sie und nennt die richtige Zeile.
 
     python3 tools/build_ui2_menulicht.py resourcepack/KubyUI          Sprites und ui/MenuLight.java
 """
+import json
 import os
+import re
 import shutil
 import sys
 
@@ -26,9 +32,14 @@ JAVA = os.path.join(os.path.dirname(M.JAVA), "MenuLight.java")
 NAMEN = ["rahmen", "schwerter", "marke", "marke_kurz", "hinweis",
          "spawner", "quests", "stats", "duelle", "turnier", "trophaeen", "versicherung", "battlepass", "duo_rtp",
          "shop", "markt", "wirtschaft", "boerse", "xp_shop", "taeglich", "team", "tagespot", "freunde", "gluecksrad",
-         "spielzeit", "titel", "kits", "kosmetik", "statistik", "cookie_clicker", "erfolge"]
-# Größe des Sprites wie in rendertype_text.vsh, ab Nummer 5 immer die letzte
-SEITEN = [(1088, 1744), (272, 128), (320, 64), (256, 64), (368, 208), (352, 144)]
+         "spielzeit", "titel", "kits", "kosmetik", "statistik", "cookie_clicker", "erfolge",
+         "spawn", "wildnis", "homes", "enderchest", "einstellungen"]
+KLEIN = 31  # ab hier Symbole der Tasten
+SEITEN = [(1088, 1744), (272, 128), (320, 64), (256, 64), (368, 208)]  # ab Nummer 5 rechnet seite()
+RUNDE = 200  # Ticks je Schleife, wie in rendertype_text.vsh
+SHADER = os.path.join(M.ROOT, "tools", "fx_shaders", "rendertype_text.vsh")
+with open(os.path.join(LICHT, "Icons.json"), encoding="utf-8") as f:
+    ICONS = json.load(f)
 HIMMEL = (18, 18)
 FARBE = (255, 133, 57)  # Hinweis, steht im Shader
 
@@ -48,12 +59,48 @@ def deckend(name, bild, m, x=0, y=0):
         raise SystemExit("%s: Maske liegt auf durchscheinenden Bildpunkten" % name)
 
 
+def seite(nr):
+    """Kleinstes Sprite (Vielfache von 16) für Bild, Maske und Einzelbilder: Breite, Höhe, Spalten des Rasters."""
+    if nr < 5:
+        return SEITEN[nr] + (0,)
+    w, h = lade(BILD, NAMEN[nr] + ".png").size
+    breit = max(8 + RUNDE, w if nr >= KLEIN else 2 * w)
+    icon = ICONS.get(NAMEN[nr])
+    if not icon:
+        return -(-breit // 16) * 16, -(-(1 + h) // 16) * 16, 0
+    n, wahl = max(b for b, _ in icon["playlist"]), []
+    for b in range(-(-breit // 16) * 16, 1025, 16):
+        spalten = b // icon["w"]
+        hoch = -(-(1 + h - (-n // spalten) * icon["h"]) // 16) * 16
+        wahl.append((b * hoch, b, hoch, spalten))
+    return min(wahl)[1:]
+
+
+def bewegung(name, bild, m):
+    """Einzelbilder und je Tick ihre Nummer, geprüft gegen Bild und Maske."""
+    icon = ICONS[name]
+    x, y, w, h = (icon[k] for k in "xywh")
+    folge = [lade(LICHT, "icons", name, "%02d.png" % i) for i in range(1 + max(b for b, _ in icon["playlist"]))]
+    if any(f.size != (w, h) for f in folge) or folge[0].tobytes() != bild.crop((x, y, x + w, y + h)).tobytes():
+        raise SystemExit("%s: Einzelbilder passen nicht zum Bild" % name)
+    if m:
+        for f in folge:
+            ganz = bild.copy()
+            ganz.paste(f, (x, y))
+            deckend(name, ganz, m)
+    ticks = [b for b, dauer in icon["playlist"] for _ in range(dauer)]
+    if len(ticks) != RUNDE:
+        raise SystemExit("%s: Schleife hat %d Ticks" % (name, len(ticks)))
+    return folge, [ticks[(t + icon["offset"]) % RUNDE] for t in range(RUNDE)]
+
+
 def sprite(nr):
     name = NAMEN[nr]
     bild = lade(BILD, name + ".png")
     w, h = bild.size
-    art = min(nr, 5)
-    img = Image.new("RGBA", SEITEN[art], (0, 0, 0, 0))
+    art = 6 if nr >= KLEIN else min(nr, 5)
+    breit, hoch, spalten = seite(nr)
+    img = Image.new("RGBA", (breit, hoch), (0, 0, 0, 0))
     voll = Image.new("L", (w, h), 255)
     null = Image.new("L", (w, h), 0)
     felder = [((0, 0), bild)]
@@ -73,12 +120,21 @@ def sprite(nr):
             k = 1 + i // 3
             teile = [f.getchannel("A") for f in folge[i:i + 3]]
             felder.append(((k % 7 * w, k // 7 * h), Image.merge("RGBA", teile + [null] * (3 - len(teile)) + [voll])))
-    else:
+    elif art < 6:
         m = maske(name)
         deckend(name, bild, m)
         felder.append(((0, h) if art in (2, 3) else (w, 0), Image.merge("RGBA", (m, null, null, voll))))
+    steuer = []
+    if name in ICONS:
+        folge, ticks = bewegung(name, bild, m if art == 5 else None)
+        x, y, fw, fh = (ICONS[name][k] for k in "xywh")
+        steuer = [(x, y, fw), (fh, spalten, 0), (0, 0, 0)] + [(t, 0, 0) for t in ticks]
+        for i, f in enumerate(folge[1:]):
+            felder.append(((i % spalten * fw, h + i // spalten * fh), f))
+    if h % 3:
+        raise SystemExit("%s: Höhe ist kein Vielfaches von 3" % name)
     reihe = h // 3 // (8 if art == 0 else 1)
-    for i, c in enumerate([(255, nr, 180), (128, 255, 0), (12, art, 0), (w >> 8, w & 255, reihe), (h >> 8, h & 255, 0)]):
+    for i, c in enumerate([(255, nr, 180), (128, 255, 0), (12, art, 0), (w >> 8, w & 255, reihe), (h >> 8, h & 255, 0)] + steuer):
         img.putpixel((i, 0), c + (1,))
     for (x, y), teil in felder:
         assert x + teil.width <= img.width and 1 + y + teil.height <= img.height, name
@@ -86,7 +142,17 @@ def sprite(nr):
     return img
 
 
+def groessen():
+    """MENU_SIZE im Shader muss zu den Sprites passen, sonst findet er seine Ecken nicht."""
+    soll = ["ivec2(%d, %d)" % seite(nr)[:2] for nr in range(len(NAMEN))]
+    with open(SHADER, encoding="utf-8") as f:
+        ist = re.search(r"MENU_SIZE\[(\d+)\] = ivec2\[\]\((.*?)\);", f.read(), re.S)
+    if not ist or int(ist[1]) != len(soll) or re.findall(r"ivec2\(\d+, \d+\)", ist[2]) != soll:
+        raise SystemExit("rendertype_text.vsh: MENU_SIZE[%d] = ivec2[](%s);" % (len(soll), ", ".join(soll)))
+
+
 def apply(pack, write_java=True):
+    groessen()
     out = os.path.join(pack, "assets/kuby/textures/block/fx/mnu")
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)

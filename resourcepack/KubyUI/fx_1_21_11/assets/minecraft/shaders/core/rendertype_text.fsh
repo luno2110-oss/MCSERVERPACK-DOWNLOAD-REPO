@@ -1348,7 +1348,8 @@ vec4 arena() {
 
 // ---- Licht im Hauptmenue (Art 12) nach src/licht.js: Bild, darunter oder daneben seine Maske (Rot, beim Rahmen Rot Rand und Gruen
 // Himmel). Das Licht liegt nur auf deckenden Bildpunkten, darum wird es gleich auf das Bild addiert.
-// fxParam: Groesse, Umlauf, Art (0 Rahmen, 1 Klingen, 2 und 3 Reiter, 4 Hinweis, 5 Karte), fxColor.r: Umlauf am Rand
+// fxParam: Groesse, Umlauf, Art (0 Rahmen, 1 Klingen, 2 und 3 Reiter, 4 Hinweis, 5 Karte, 6 Symbol einer Taste ohne Licht), fxColor.r: Umlauf am Rand
+// Bewegte Motive (licht/Icons.json): fxColor2 ist der Ausschnitt x, y, w, h, den das Einzelbild ab fxColor.gb ganz ersetzt (w 0: keins)
 
 // Lichtstreifen, der einmal quer durchs Bild zieht und an beiden Enden ausgeblendet ist (band und Verlauf in licht.js).
 // shape: Ende im Umlauf, Breite, Neigung
@@ -1364,7 +1365,9 @@ vec4 menuLight() {
     stSize = ivec2(fxParam.xy + 0.5);
     stAt = ivec2(fxUv.xy);
     ivec2 q = clamp(ivec2(floor(fxLocal)), ivec2(0), stSize - 1);
-    vec4 base = stTexel(q);
+    ivec2 cut = q - ivec2(fxColor2.xy + 0.5), cell = ivec2(fxColor2.zw + 0.5);
+    bool moved = all(greaterThanEqual(cut, ivec2(0))) && all(lessThan(cut, cell));
+    vec4 base = stTexel(moved ? cut + ivec2(fxColor.gb + 0.5) : q);
     if (base.a < 0.1) return vec4(0.0);
     vec2 p = vec2(q) + 0.5, size = fxParam.xy;
     float u = fxParam.z;
@@ -1395,7 +1398,7 @@ vec4 menuLight() {
         int n = min(int(u * 80.0 + 0.0001), 79), cell = 1 + n / 3;
         vec3 mask = stTexel(q + 51 * ivec2(cell % 7, cell / 7)).rgb;
         add = vec3(255.0, 133.0, 57.0) * (n % 3 == 0 ? mask.r : n % 3 == 1 ? mask.g : mask.b);
-    } else {
+    } else if (kind < 6) {
         float mask = stTexel(q + (kind == 2 || kind == 3 ? ivec2(0, stSize.y) : ivec2(stSize.x, 0))).r;
         if (mask > 0.0) {
             if (kind == 1) add = vec3(64.0, 91.0, 112.0) * menuBand(p, size, u, vec3(0.32, 0.19, 0.48));

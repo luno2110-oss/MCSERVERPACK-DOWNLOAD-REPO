@@ -224,7 +224,7 @@ public final class MenuPanel {
             }
             int center = bx + 44;
             int start = Math.floorDiv(2 * center - (iw + gap + f.width()), 2);
-            if (icon != null) c.ui2Art(start, y + (29 - icon.h()) / 2, name, Canvas.Z_ICON);
+            if (icon != null) c.ui2Lit(start, y + (29 - icon.h()) / 2, name, Canvas.Z_ICON, true, 0);
             else if (q.art() != null) c.sprite(start + (16 - q.art().width) / 2, y + 6 + (16 - q.art().height) / 2, q.art());
             else c.icon(start, y + 6, q.icon(), false);
             put(c, start + iw + gap, y + 21, f, CREAM);

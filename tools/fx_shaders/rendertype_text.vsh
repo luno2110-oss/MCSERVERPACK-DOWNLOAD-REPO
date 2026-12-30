@@ -32,6 +32,15 @@ out vec2 fxLocal;
 
 const float FX_SIZE = 32.0;
 
+// Hauptmenue: Groesse je Sprite, vom Bau geprueft (tools/build_ui2_menulicht.py)
+const ivec2 MENU_SIZE[36] = ivec2[](
+        ivec2(1088, 1744), ivec2(272, 128), ivec2(320, 64), ivec2(256, 64), ivec2(368, 208), ivec2(512, 368), ivec2(352, 224),
+        ivec2(352, 752), ivec2(352, 144), ivec2(352, 624), ivec2(352, 144), ivec2(352, 144), ivec2(368, 1024), ivec2(512, 1056),
+        ivec2(432, 368), ivec2(352, 336), ivec2(432, 608), ivec2(416, 544), ivec2(368, 656), ivec2(352, 144), ivec2(352, 144),
+        ivec2(384, 336), ivec2(384, 208), ivec2(352, 896), ivec2(352, 256), ivec2(352, 896), ivec2(368, 304), ivec2(448, 624),
+        ivec2(400, 448), ivec2(416, 400), ivec2(416, 560), ivec2(208, 256), ivec2(256, 192), ivec2(208, 144), ivec2(224, 240),
+        ivec2(208, 224));
+
 bool fxSignature(ivec2 p, ivec2 ts, ivec2 tag) {
     if (p.x < 0 || p.y < 0 || p.x + 5 > ts.x || p.y >= ts.y) return false;
     ivec4 s = ivec4(round(texelFetch(Sampler0, p, 0) * 255.0));
@@ -82,9 +91,8 @@ void main() {
         bool live = menu || mark >= 200 && mark <= 219;
         if (live) {
             int which = int(round(Color.g * 255.0));
-            // Hauptmenue: 0 Rahmen, 1 Schwerter, 2 und 3 Marke am Reiter, 4 Hinweis, ab 5 Kartenbilder
-            if (menu) sp = which == 0 ? vec2(1088.0, 1744.0) : which == 1 ? vec2(272.0, 128.0) : which == 2 ? vec2(320.0, 64.0)
-                    : which == 3 ? vec2(256.0, 64.0) : which == 4 ? vec2(368.0, 208.0) : vec2(352.0, 144.0);
+            // Hauptmenue: 0 Rahmen, 1 Schwerter, 2 und 3 Marke am Reiter, 4 Hinweis, ab 5 Kartenbilder, ab 31 Symbole der Tasten
+            if (menu) sp = vec2(MENU_SIZE[min(which, MENU_SIZE.length() - 1)]);
             else if (mark >= 216) sp = vec2(1056.0, which == 0 ? 640.0 : which == 1 ? 480.0 : which == 2 ? 352.0 : which == 3 ? 224.0 : which == 4 ? 320.0 : 640.0);
             else sp = vec2(which == 104 ? 272.0 : which == 105 ? 96.0 : 240.0);
         }
@@ -145,6 +153,19 @@ void main() {
                     float laps = kind.g == 0 ? 30.0 : kind.g == 1 || kind.g == 5 ? 75.0 : kind.g == 4 ? 300.0 : 150.0;
                     fxParam = vec4(whole, fract(GameTime * laps + phase), float(kind.g));
                     fxColor = vec4(fract(GameTime * 40.0), 0.0, 0.0, 0.0);
+                    fxColor2 = vec4(0.0);
+                    if (kind.g >= 5) {
+                        // bewegtes Motiv: Einzelbild dieses Ticks (Schleife 200 Ticks), sein Ausschnitt im Bild und seine Lage im Raster
+                        // darunter. Bild 0 ist das Bild selbst. Der kleine Zuschlag faengt die Rundung von GameTime an der Tick-Grenze ab
+                        vec4 grid = round(texelFetch(Sampler0, p0 + ivec2(6, 0), 0) * 255.0);
+                        int tick = int(floor(GameTime * 24000.0 + 0.01)) % 200;
+                        int shot = e.b > 0.0 ? int(round(texelFetch(Sampler0, p0 + ivec2(8 + tick, 0), 0).r * 255.0)) - 1 : -1;
+                        if (shot >= 0) {
+                            int columns = int(grid.g);
+                            fxColor2 = vec4(e.rgb, grid.r);
+                            fxColor.gb = vec2(float(shot % columns) * e.b, whole.y + float(shot / columns) * grid.r);
+                        }
+                    }
                 } else if (mark < 216) {
                     float slot = float(mark - 200);
                     fxLocal = corner * a.r;
