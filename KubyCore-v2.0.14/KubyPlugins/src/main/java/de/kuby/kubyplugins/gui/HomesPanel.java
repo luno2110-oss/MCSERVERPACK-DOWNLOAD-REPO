@@ -69,7 +69,8 @@ public final class HomesPanel {
             case "edit", "loeschen", "sicher" -> Canvas.Z_FILL;
             default -> Canvas.Z_ICON;
         };
-        c.ui2Art(g.x(), g.y(), SHARED.contains(g.asset()) ? g.asset() : "homes/" + g.asset(), z, false);
+        // Haus, „Mehr Homes“ und Flasche bewegen sich (tools/assets/ui2/homes/licht), alle anderen Bilder stehen still
+        c.ui2Lit(g.x(), g.y(), SHARED.contains(g.asset()) ? g.asset() : "homes/" + g.asset(), z, false, 0);
     }
 
     private static void text(Canvas c, HomesLayout.Text t) {

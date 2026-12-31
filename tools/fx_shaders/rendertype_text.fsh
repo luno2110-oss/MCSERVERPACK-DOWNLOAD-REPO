@@ -13,7 +13,8 @@
 // darin Kulisse 5: der Abendmarkt im Itemshop,
 // 11 Arena-Banner in Duelle und Turnier, ebenso nach Quelle/arena.js (tools/build_ui2_arena.py),
 // darin Motiv 2: Nordlicht, Wolken, Sterne und Fahnen in "Mein Rang" nach src/aurora.js (tools/assets/ui2/pvp/nord),
-// 12 Licht im Hauptmenue nach src/licht.js aus dem Archiv "Hauptmenue-Bewegung" (tools/build_ui2_menulicht.py).
+// 12 Licht im Hauptmenue nach src/licht.js aus dem Archiv "Hauptmenue-Bewegung" (tools/build_ui2_menulicht.py),
+// darin Art 7: Abend am See in /homes nach tools/assets/ui2/homes/licht/src/licht.js.
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -1361,10 +1362,44 @@ float menuBand(vec2 p, vec2 size, float u, vec3 shape) {
     return gain * gain * (d < 0.36 ? mix(1.0, 0.38, d / 0.36) : max(0.0, 0.38 * (1.0 - d) / 0.64));
 }
 
+// /homes (Art 7): Bild, darunter die Maske (Rot See, Gruen Sterne, Blau Nummer des Motivs), darunter je Motiv eine Zeile:
+// (0) x und y, (1) w, h, Spalten, (2) Zeile seines Rasters, (3) Ticks der Schleife, ab (8) je Tick die Nummer des Einzelbilds (0: das Bild selbst).
+// Ein Einzelbild ersetzt seinen Ausschnitt ganz, auch wo es durchsichtig ist. fxColor.r: Tick in der Runde von 2400
+vec4 homesLight(ivec2 q) {
+    float tick = fxColor.r;
+    vec4 mask = stTexel(q + ivec2(0, stSize.y));
+    int motif = int(mask.b * 255.0 + 0.5) - 1;
+    ivec2 from = q;
+    if (motif >= 0) {
+        ivec2 row = ivec2(0, 2 * stSize.y + motif);
+        ivec3 a = ivec3(round(stTexel(row).rgb * 255.0)), b = ivec3(round(stTexel(row + ivec2(1, 0)).rgb * 255.0));
+        ivec3 c = ivec3(round(stTexel(row + ivec2(2, 0)).rgb * 255.0)), d = ivec3(round(stTexel(row + ivec2(3, 0)).rgb * 255.0));
+        int shot = int(round(stTexel(row + ivec2(8 + int(tick) % d.r, 0)).r * 255.0)) - 1;
+        if (shot >= 0) from = q - ivec2(a.r * 256 + a.g, a.b) + ivec2(shot % b.b * b.r, c.r * 256 + c.g + shot / b.b * b.g);
+    }
+    vec4 base = stTexel(from);
+    if (base.a < 0.1) return vec4(0.0);
+    vec3 add = vec3(0.0);
+    float x = float(q.x), y = float(q.y);
+    if (mask.g > 0.0) {
+        float a = TAU * mod(tick + 91.0, 240.0) / 240.0;
+        add += vec3(52.0, 60.0, 66.0) * mask.g * pow(0.5 + 0.5 * cos(a * 2.0 + x * 0.12 + y * 0.05), 4.0);
+    }
+    if (mask.r > 0.0) {
+        float a = TAU * mod(tick + 37.0, 240.0) / 240.0, row = floor(y / 2.0);
+        float crest = pow(0.5 + 0.5 * cos(0.102 * x + row * 2.7 - 3.0 * a), 5.0);
+        float drift = 0.5 + 0.5 * sin(0.041 * x + row * 0.65 + a);
+        float g = (x - 597.0 - 5.0 * sin(a + row)) / 16.0;
+        add += vec3(22.0, 26.0, 46.0) * mask.r * crest * drift * (0.55 + 0.45 * sin(row * 13.4)) * (1.0 + exp(-g * g));
+    }
+    return vec4(min(base.rgb + add / 255.0, vec3(1.0)), base.a);
+}
+
 vec4 menuLight() {
     stSize = ivec2(fxParam.xy + 0.5);
     stAt = ivec2(fxUv.xy);
     ivec2 q = clamp(ivec2(floor(fxLocal)), ivec2(0), stSize - 1);
+    if (fxParam.w > 6.5) return homesLight(q);
     ivec2 cut = q - ivec2(fxColor2.xy + 0.5), cell = ivec2(fxColor2.zw + 0.5);
     bool moved = all(greaterThanEqual(cut, ivec2(0))) && all(lessThan(cut, cell));
     vec4 base = stTexel(moved ? cut + ivec2(fxColor.gb + 0.5) : q);

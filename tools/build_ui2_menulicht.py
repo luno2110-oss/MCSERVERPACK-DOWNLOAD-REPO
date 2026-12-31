@@ -8,6 +8,7 @@ menu/licht bleiben unverändert. Sprites block/fx/mnu/m<Nummer>:
 - 1 Schwerter, ab 5 Kartenbilder (daneben die Maske), 2 und 3 Marke am Reiter (darunter die Maske), Kennung 190 + Platz der Karte
 - 4 Hinweis, dahinter die Deckkraft der 80 Bilder, je drei in Rot, Grün und Blau eines Felds
 - ab 31 kleine Symbole der Tasten (Art 6, ohne Licht)
+- ab 36 Bilder aus /homes (Art 7, Archiv „Homes-Bewegung“, ChatGPT, 31.12.2026, unverändert unter homes/licht), siehe homes()
 Bewegte Motive (Entwurf ChatGPT, licht/Icons.json und licht/icons, 30.12.2026): Unter dem Bild liegen die Einzelbilder ab 01 als Raster,
 sie ersetzen den Ausschnitt x, y, w, h ganz. Bild 00 ist das Bild selbst. Steuer-Pixel (5,0) x, y, w und (6,0) h, Spalten, ab (8,0) je Tick
 der gemeinsamen Schleife (200 Ticks, Versatz eingerechnet) die Nummer des Einzelbilds.
@@ -33,13 +34,20 @@ NAMEN = ["rahmen", "schwerter", "marke", "marke_kurz", "hinweis",
          "spawner", "quests", "stats", "duelle", "turnier", "trophaeen", "versicherung", "battlepass", "duo_rtp",
          "shop", "markt", "wirtschaft", "boerse", "xp_shop", "taeglich", "team", "tagespot", "freunde", "gluecksrad",
          "spielzeit", "titel", "kits", "kosmetik", "statistik", "cookie_clicker", "erfolge",
-         "spawn", "wildnis", "homes", "enderchest", "einstellungen"]
+         "spawn", "wildnis", "homes", "enderchest", "einstellungen",
+         "homes/homes", "homes/meer", "homes/ui_xp"]
 KLEIN = 31  # ab hier Symbole der Tasten
+HOMES = 36  # ab hier /homes
 SEITEN = [(1088, 1744), (272, 128), (320, 64), (256, 64), (368, 208)]  # ab Nummer 5 rechnet seite()
 RUNDE = 200  # Ticks je Schleife, wie in rendertype_text.vsh
+RUNDE_HOMES = 2400  # gemeinsame Runde der Schleifen in /homes, ebenso
+HREIHEN = {"homes/meer": 2}  # Reihen des Standbilds, wie SETS in build_ui2_menu.py
 SHADER = os.path.join(M.ROOT, "tools", "fx_shaders", "rendertype_text.vsh")
 with open(os.path.join(LICHT, "Icons.json"), encoding="utf-8") as f:
     ICONS = json.load(f)
+HLICHT = os.path.join(M.UI2, "homes", "licht")
+with open(os.path.join(HLICHT, "Bewegung.json"), encoding="utf-8") as f:
+    HPLAN = json.load(f)
 HIMMEL = (18, 18)
 FARBE = (255, 133, 57)  # Hinweis, steht im Shader
 
@@ -59,8 +67,60 @@ def deckend(name, bild, m, x=0, y=0):
         raise SystemExit("%s: Maske liegt auf durchscheinenden Bildpunkten" % name)
 
 
+def homes(nr):
+    """Bild aus /homes: darunter die Maske (Rot See, Grün Sterne, Blau Nummer des Motivs), darunter je Motiv eine Zeile und sein Raster
+    mit den Einzelbildern ab 01. Zeile: x (zwei Stellen) und y; w, h, Spalten; Zeile des Rasters (zwei Stellen); Ticks der Schleife;
+    ab 8 je Tick (Versatz eingerechnet) die Nummer des Einzelbilds, 0 ist das Bild selbst."""
+    name = NAMEN[nr].split("/")[1]
+    bild = lade(M.UI2, "homes", "pack", name + ".png")
+    w, h = bild.size
+    motive = [(k, v) for k, v in HPLAN["icons"].items() if v["source"] == name]
+    mind = -(-max(w, 8 + max(sum(d for _, d in v["playlist"]) for _, v in motive)) // 16) * 16
+
+    def flaeche(b):  # kleinstes Sprite wie in seite()
+        return b * -(-(1 + 2 * h + len(motive) + sum(-(-max(n for n, _ in v["playlist"]) // min(b // v["w"], 255)) * v["h"]
+                                                     for _, v in motive)) // 16) * 16
+    breit = min(range(mind, max(mind, 1024) + 1, 16), key=flaeche)
+    see, sterne, nummer = (Image.new("L", (w, h), 0) for _ in range(3))
+    for l in HPLAN["licht"]:
+        if l["source"] != name:
+            continue
+        m = Image.open(os.path.join(HLICHT, l["mask"])).convert("L")
+        deckend(l["mask"], bild, m)
+        {"see": see, "sterne": sterne}[l["kind"]].paste(m)
+        if RUNDE_HOMES % l["ticks"]:
+            raise SystemExit("%s: Umlauf passt nicht in die Runde" % l["kind"])
+    felder, zeilen, unten = [((0, 0), bild)], [], 2 * h + len(motive)
+    for i, (k, v) in enumerate(motive):
+        x, y, fw, fh = (v[s] for s in "xywh")
+        folge = [lade(HLICHT, "icons", k, "%02d.png" % n) for n in range(1 + max(n for n, _ in v["playlist"]))]
+        if any(f.size != (fw, fh) for f in folge) or folge[0].tobytes() != bild.crop((x, y, x + fw, y + fh)).tobytes():
+            raise SystemExit("%s: Einzelbilder passen nicht zum Bild" % k)
+        for m in (see, sterne, nummer):
+            if m.crop((x, y, x + fw, y + fh)).getbbox():
+                raise SystemExit("%s: Ausschnitt liegt auf Licht oder einem anderen Motiv" % k)
+        nummer.paste(i + 1, (x, y, x + fw, y + fh))
+        ticks = [n for n, dauer in v["playlist"] for _ in range(dauer)]
+        runde, spalten = len(ticks), min(breit // fw, 255)
+        if runde > 255 or RUNDE_HOMES % runde:
+            raise SystemExit("%s: Schleife hat %d Ticks" % (k, runde))
+        zeilen.append([(x >> 8, x & 255, y), (fw, fh, spalten), (unten >> 8, unten & 255, 0), (runde, 0, 0)] + [(0, 0, 0)] * 4
+                      + [(ticks[(t + v["offset"]) % runde], 0, 0) for t in range(runde)])
+        for n, f in enumerate(folge[1:]):
+            felder.append(((n % spalten * fw, unten + n // spalten * fh), f))
+        unten += -(-(len(folge) - 1) // spalten) * fh
+    felder.append(((0, h), Image.merge("RGBA", (see, sterne, nummer, Image.new("L", (w, h), 255)))))
+    img = Image.new("RGBA", (breit, -(-(1 + unten) // 16) * 16), (0, 0, 0, 0))
+    for i, zeile in enumerate(zeilen):
+        for t, c in enumerate(zeile):
+            img.putpixel((t, 1 + 2 * h + i), c + (255,))
+    return img, felder, (w, h)
+
+
 def seite(nr):
     """Kleinstes Sprite (Vielfache von 16) für Bild, Maske und Einzelbilder: Breite, Höhe, Spalten des Rasters."""
+    if nr >= HOMES:
+        return homes(nr)[0].size + (0,)
     if nr < 5:
         return SEITEN[nr] + (0,)
     w, h = lade(BILD, NAMEN[nr] + ".png").size
@@ -95,6 +155,9 @@ def bewegung(name, bild, m):
 
 
 def sprite(nr):
+    if nr >= HOMES:
+        img, felder, (w, h) = homes(nr)
+        return fertig(nr, img, felder, w, h, 7, HREIHEN.get(NAMEN[nr], 1), [])
     name = NAMEN[nr]
     bild = lade(BILD, name + ".png")
     w, h = bild.size
@@ -131,9 +194,15 @@ def sprite(nr):
         steuer = [(x, y, fw), (fh, spalten, 0), (0, 0, 0)] + [(t, 0, 0) for t in ticks]
         for i, f in enumerate(folge[1:]):
             felder.append(((i % spalten * fw, h + i // spalten * fh), f))
-    if h % 3:
-        raise SystemExit("%s: Höhe ist kein Vielfaches von 3" % name)
-    reihe = h // 3 // (8 if art == 0 else 1)
+    return fertig(nr, img, felder, w, h, art, 8 if art == 0 else 1, steuer)
+
+
+def fertig(nr, img, felder, w, h, art, reihen, steuer):
+    """Steuer-Pixel in die oberste Zeile, darunter die Felder."""
+    name = NAMEN[nr]
+    if h % (3 * reihen):
+        raise SystemExit("%s: Höhe ist kein Vielfaches von %d" % (name, 3 * reihen))
+    reihe = h // 3 // reihen
     for i, c in enumerate([(255, nr, 180), (128, 255, 0), (12, art, 0), (w >> 8, w & 255, reihe), (h >> 8, h & 255, 0)] + steuer):
         img.putpixel((i, 0), c + (1,))
     for (x, y), teil in felder:
@@ -158,7 +227,7 @@ def apply(pack, write_java=True):
     os.makedirs(out)
     for nr in range(len(NAMEN)):
         sprite(nr).save(os.path.join(out, "m%d.png" % nr), optimize=True)
-    print("ok Licht im Hauptmenü: %d Bilder, %.1f MB" % (len(NAMEN), sum(e.stat().st_size for e in os.scandir(out)) / 1e6))
+    print("ok Licht im Hauptmenü und in /homes: %d Bilder, %.1f MB" % (len(NAMEN), sum(e.stat().st_size for e in os.scandir(out)) / 1e6))
     if not write_java:
         return
     with open(JAVA, "w", encoding="utf-8", newline="\n") as f:
@@ -166,7 +235,7 @@ def apply(pack, write_java=True):
 
 import java.util.List;
 
-/** Bilder des Hauptmenüs mit bewegtem Licht. ERZEUGT von tools/build_ui2_menulicht.py, nicht von Hand ändern. */
+/** Bilder des Hauptmenüs und der Homes-Seite mit bewegtem Licht. ERZEUGT von tools/build_ui2_menulicht.py, nicht von Hand ändern. */
 final class MenuLight {
     private MenuLight() {}
 

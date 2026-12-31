@@ -256,14 +256,14 @@ public final class Canvas {
     private static final boolean MENU_LIGHT=!Boolean.getBoolean("kuby.ui.noParticles");
 
     /**
-     * Grafik des Hauptmenüs, über die ein Client mit Bewegungen Licht ziehen sieht (tools/build_ui2_menulicht.py); alle anderen und
+     * Grafik des Hauptmenüs oder der Homes-Seite, die ein Client mit Bewegungen lebendig sieht (tools/build_ui2_menulicht.py); alle anderen und
      * Bilder ohne Licht bleiben wie bei {@link #ui2Art}. slot: Platz der Karte auf der Seite (versetzt das Licht), sonst 0.
      */
     public void ui2Lit(int x,int y,String name,int z,boolean clickable,int slot) {
         int nr=MENU_LIGHT?MenuLight.number(name):-1;
         int from=glyphs.size();
         if(nr<0) ui2Art(x,y,name,z,clickable);
-        else liveArt(x,y,List.of(name),z,"mnu/m"+nr,nr==0?180:190+slot%10);
+        else liveArt(x,y,List.of(name),z,"mnu/m"+nr,MenuArt.get(name).rows()>1?180:190+slot%10);
         for(int i=from;i<glyphs.size();i++) glyphs.get(i).inert=!clickable;
     }
 
