@@ -33,3 +33,6 @@ beiden Shadern, `NAMEN` in `build_ui2_menulicht.py` und die Plätze `m36` aufwä
   höchstens 2 von 255 (Ausnahme: Schatten am X-Knopf bis 5, so auch im Hauptmenü), 176 Klickflächen wie im Entwurf
   und wie vorher, Schleife ohne Sprung. 42 Seiten durchgeklickt, jede Taste löst ihre eigene Funktion aus. Hauptmenü
   pixelgleich mit `main`. Noch nicht im echten Spiel angesehen.
+- 02.01.2027: GitHub grün für Commit 54a2bfeb: Build, Server-Test (1185 Dialoge, 0 Fehler) und UI2-Skalen (Atlas
+  8192 x 8192 in allen GUI-Größen, 0 Meldungen). UI2-Skalen öffnet `/bug`, nicht die Bank.
+- Die Vorschau im Entwurf grenzt das Licht nur in Rechtecken ab, Schrift leuchtet dort leicht mit. Im Spiel nicht.
