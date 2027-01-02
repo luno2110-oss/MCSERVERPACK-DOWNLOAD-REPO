@@ -1,0 +1,21 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	59	20	TITLE	ffdb79	Invite
+text	t4	62	33	57	12	LABEL	b5cbe4	Shop-Kasse
+text	t5	262	12	58	12	LABEL	b5cbe4	Your money
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	304	30	16	12	FIGURE	ffdb79	0 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+text	t10	22	57	112	11	STRONG	6af4e1	Players in SMP · 4 left
+png	leer11	9	87	342	150	leer	-	-
+png	brief4512	158	103	45	45	brief45	-	-
+text	t13	139	158	83	15	FEATURE	edf6ff	Nobody here
+text	t14	73	183	215	11	REGULAR	b5cbe4	There is nobody in SMP you can invite right now.
+png	name	240	252	111	27	cyan111	-	-
+text	t16	267	260	57	11	STRONG	6af4e1	Enter name
+png	back	9	252	84	27	blue84	-	-
+png	links1618	15	257	16	16	links16	-	-
+text	t19	50	260	23	11	STRONG	edf6ff	Back

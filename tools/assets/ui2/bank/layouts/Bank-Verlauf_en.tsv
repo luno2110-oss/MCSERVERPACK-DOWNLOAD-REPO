@@ -1,0 +1,47 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	71	20	TITLE	ffdb79	History
+text	t4	62	33	57	12	LABEL	b5cbe4	Shop-Kasse
+text	t5	262	12	58	12	LABEL	b5cbe4	Your money
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	277	30	43	12	FIGURE	ffdb79	25.400 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+text	t10	14	56	24	12	LABEL	6af4e1	When
+text	t11	65	56	23	12	LABEL	6af4e1	What
+text	t12	221	56	36	12	LABEL	6af4e1	Amount
+text	t13	320	56	27	12	LABEL	6af4e1	After
+png	zeile014	9	72	342	16	zeile0	-	-
+text	t15	14	76	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t16	65	75	72	11	COMPACT	edf6ff	Steve withdraws
+text	t17	217	75	40	11	COMPACT	ff998a	-50.000 $
+text	t18	299	75	48	11	COMPACT	ffdb79	1.250.000 $
+png	zeile119	9	88	342	16	zeile1	-	-
+text	t20	14	92	42	9	SMALL	b5cbe4	23.12. 05:16
+text	t21	65	91	58	11	COMPACT	edf6ff	Alex deposits
+text	t22	211	91	46	11	COMPACT	6af4e1	+300.000 $
+text	t23	299	91	48	11	COMPACT	ffdb79	1.300.000 $
+png	zeile024	9	104	342	16	zeile0	-	-
+text	t25	14	108	42	9	SMALL	b5cbe4	23.12. 02:56
+text	t26	65	107	65	11	COMPACT	edf6ff	Steve deposits
+text	t27	204	107	53	11	COMPACT	6af4e1	+1.000.000 $
+text	t28	299	107	48	11	COMPACT	ffdb79	1.000.000 $
+png	zeile129	9	120	342	16	zeile1	-	-
+text	t30	14	124	42	9	SMALL	b5cbe4	23.12. 02:46
+text	t31	65	123	49	11	COMPACT	edf6ff	Steve joins
+text	t32	333	123	14	11	COMPACT	ffdb79	0 $
+png	zeile033	9	136	342	16	zeile0	-	-
+text	t34	14	140	42	9	SMALL	b5cbe4	23.12. 02:41
+text	t35	65	139	52	11	COMPACT	edf6ff	Alex opened
+text	t36	333	139	14	11	COMPACT	ffdb79	0 $
+png	zeile137	9	152	342	16	zeile1	-	-
+png	zeile038	9	168	342	16	zeile0	-	-
+png	zeile139	9	184	342	16	zeile1	-	-
+png	zeile040	9	200	342	16	zeile0	-	-
+png	zeile141	9	216	342	16	zeile1	-	-
+text	t42	202	260	146	11	REGULAR	b5cbe4	The last 10 entries, newest first
+png	back	9	252	84	27	blue84	-	-
+png	links1644	15	257	16	16	links16	-	-
+text	t45	50	260	23	11	STRONG	edf6ff	Back

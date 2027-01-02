@@ -4,7 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“), Spawner („spawner/…“), PvP („pvp/…“). ERZEUGT von
+ * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“), Spawner („spawner/…“), PvP („pvp/…“), SMP-Bank („bank/…“). ERZEUGT von
  * tools/build_ui2_menu.py aus tools/assets/ui2/, nicht von Hand ändern: Codepunkte, Größen in GUI-Pixeln und der tatsächliche Vorschub
  * je Teil (letzte deckende Spalte) passen genau zu den Schriften im Pack.
  */
@@ -41,6 +41,7 @@ public final class MenuArt {
         pass();
         spawner();
         pvp();
+        bank();
     }
 
     private static void menu() {
@@ -837,6 +838,53 @@ public final class MenuArt {
         put(new Art("pvp/karten3", true, 0xEDAF, 345, 108, 5, 69, 36, new int[]{70, 70, 70, 70, 68, 70, 70, 70, 70, 68, 70, 70, 70, 70, 68}, new int[]{11, 11, 6, 6, 11, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 33, 33, 33, 33, 33}));
         put(new Art("pvp/karten4", true, 0xEDBE, 345, 108, 5, 69, 36, new int[]{70, 70, 70, 70, 68, 70, 70, 70, 70, 68, 70, 70, 70, 70, 68}, new int[]{11, 11, 11, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 33, 33, 33, 33, 33}));
         put(new Art("pvp/karten5", true, 0xEDCD, 345, 108, 5, 69, 36, new int[]{70, 70, 70, 70, 68, 70, 70, 70, 70, 68, 70, 70, 70, 70, 68}, new int[]{11, 11, 11, 11, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 33, 33, 33, 33, 33}));
+    }
+
+    private static void bank() {
+        put(new Art("bank/wand", true, 0xEF37, 342, 216, 6, 57, 36, new int[]{58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58}, new int[]{18, 18, 18, 18, 18, 18, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 36, 30, 30, 30, 30, 30, 30}));
+        put(new Art("bank/reihe", true, 0xEF5B, 342, 34, 6, 57, 34, new int[]{58, 58, 58, 58, 58, 58}, new int[]{0, 0, 0, 0, 0, 0}, new int[]{34, 34, 34, 34, 34, 34}));
+        put(new Art("bank/saldo", true, 0xEF61, 342, 42, 6, 57, 42, new int[]{58, 58, 58, 58, 58, 58}, new int[]{0, 0, 0, 0, 0, 0}, new int[]{42, 42, 42, 42, 42, 42}));
+        put(new Art("bank/zeile0", true, 0xEF67, 342, 16, 6, 57, 16, new int[]{58, 58, 58, 58, 58, 58}, new int[]{0, 0, 0, 0, 0, 0}, new int[]{16, 16, 16, 16, 16, 16}));
+        put(new Art("bank/zeile1", true, 0xEF6D, 342, 16, 6, 57, 16, new int[]{58, 58, 58, 58, 58, 58}, new int[]{0, 0, 0, 0, 0, 0}, new int[]{16, 16, 16, 16, 16, 16}));
+        put(new Art("bank/leer", true, 0xEF73, 342, 150, 6, 57, 25, new int[]{58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58}, new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25, 25}));
+        put(new Art("bank/frage", true, 0xEF97, 342, 150, 6, 57, 30, new int[]{58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58, 58}, new int[]{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}, new int[]{30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30}));
+        put(new Art("bank/gastfeld", true, 0xEFB5, 168, 26, 2, 84, 26, new int[]{85, 85}, new int[]{0, 0}, new int[]{26, 26}));
+        put(new Art("bank/blue20", true, 0xEFB7, 20, 27, 1, 20, 27, new int[]{21}, new int[]{0}, new int[]{27}));
+        put(new Art("bank/blue84", true, 0xEFB8, 84, 27, 1, 84, 27, new int[]{85}, new int[]{0}, new int[]{27}));
+        put(new Art("bank/blue111", true, 0xEFB9, 111, 27, 3, 37, 27, new int[]{38, 38, 38}, new int[]{0, 0, 0}, new int[]{27, 27, 27}));
+        put(new Art("bank/cyan72", true, 0xEFBC, 72, 27, 1, 72, 27, new int[]{73}, new int[]{0}, new int[]{27}));
+        put(new Art("bank/cyan84", true, 0xEFBD, 84, 27, 1, 84, 27, new int[]{85}, new int[]{0}, new int[]{27}));
+        put(new Art("bank/cyan111", true, 0xEFBE, 111, 27, 3, 37, 27, new int[]{38, 38, 38}, new int[]{0, 0, 0}, new int[]{27, 27, 27}));
+        put(new Art("bank/gold72", true, 0xEFC1, 72, 27, 1, 72, 27, new int[]{73}, new int[]{0}, new int[]{27}));
+        put(new Art("bank/gold84", true, 0xEFC2, 84, 27, 1, 84, 27, new int[]{85}, new int[]{0}, new int[]{27}));
+        put(new Art("bank/red84", true, 0xEFC3, 84, 27, 1, 84, 27, new int[]{85}, new int[]{0}, new int[]{27}));
+        put(new Art("bank/red111", true, 0xEFC4, 111, 27, 3, 37, 27, new int[]{38, 38, 38}, new int[]{0, 0, 0}, new int[]{27, 27, 27}));
+        put(new Art("bank/off111", true, 0xEFC7, 111, 27, 3, 37, 27, new int[]{38, 38, 38}, new int[]{0, 0, 0}, new int[]{27, 27, 27}));
+        put(new Art("bank/tresor", false, 0xED64, 42, 42, 1, 42, 42, new int[]{41}, new int[]{2}, new int[]{41}));
+        put(new Art("bank/barren16", false, 0xED65, 16, 16, 1, 16, 16, new int[]{16}, new int[]{3}, new int[]{16}));
+        put(new Art("bank/konto", false, 0xED66, 24, 24, 1, 24, 24, new int[]{23}, new int[]{5}, new int[]{24}));
+        put(new Art("bank/neu", false, 0xED67, 24, 24, 1, 24, 24, new int[]{23}, new int[]{2}, new int[]{24}));
+        put(new Art("bank/brief", false, 0xED68, 24, 24, 1, 24, 24, new int[]{24}, new int[]{4}, new int[]{20}));
+        put(new Art("bank/ein", false, 0xED69, 24, 24, 1, 24, 24, new int[]{23}, new int[]{3}, new int[]{23}));
+        put(new Art("bank/aus", false, 0xED6A, 24, 24, 1, 24, 24, new int[]{23}, new int[]{1}, new int[]{23}));
+        put(new Art("bank/mitglied", false, 0xED6B, 24, 24, 1, 24, 24, new int[]{22}, new int[]{2}, new int[]{22}));
+        put(new Art("bank/besitzer", false, 0xED6C, 24, 24, 1, 24, 24, new int[]{24}, new int[]{2}, new int[]{22}));
+        put(new Art("bank/buch", false, 0xED6D, 24, 24, 1, 24, 24, new int[]{22}, new int[]{2}, new int[]{23}));
+        put(new Art("bank/gast16", false, 0xED6E, 16, 16, 1, 16, 16, new int[]{16}, new int[]{1}, new int[]{15}));
+        put(new Art("bank/mitglied16", false, 0xED6F, 16, 16, 1, 16, 16, new int[]{15}, new int[]{1}, new int[]{15}));
+        put(new Art("bank/buch16", false, 0xED70, 16, 16, 1, 16, 16, new int[]{15}, new int[]{1}, new int[]{15}));
+        put(new Art("bank/brief16", false, 0xED71, 16, 16, 1, 16, 16, new int[]{16}, new int[]{3}, new int[]{14}));
+        put(new Art("bank/briefoff", false, 0xED72, 16, 16, 1, 16, 16, new int[]{16}, new int[]{3}, new int[]{14}));
+        put(new Art("bank/stift16", false, 0xED73, 16, 16, 1, 16, 16, new int[]{15}, new int[]{2}, new int[]{15}));
+        put(new Art("bank/stiftoff", false, 0xED74, 16, 16, 1, 16, 16, new int[]{15}, new int[]{2}, new int[]{15}));
+        put(new Art("bank/raus16", false, 0xED75, 16, 16, 1, 16, 16, new int[]{15}, new int[]{1}, new int[]{15}));
+        put(new Art("bank/rausoff", false, 0xED76, 16, 16, 1, 16, 16, new int[]{15}, new int[]{1}, new int[]{15}));
+        put(new Art("bank/warnung16", false, 0xED77, 16, 16, 1, 16, 16, new int[]{17}, new int[]{0}, new int[]{15}));
+        put(new Art("bank/warnungoff", false, 0xED78, 16, 16, 1, 16, 16, new int[]{17}, new int[]{0}, new int[]{15}));
+        put(new Art("bank/links16", false, 0xED79, 16, 16, 1, 16, 16, new int[]{12}, new int[]{1}, new int[]{15}));
+        put(new Art("bank/rechts16", false, 0xED7A, 16, 16, 1, 16, 16, new int[]{15}, new int[]{1}, new int[]{15}));
+        put(new Art("bank/brief45", false, 0xED7B, 45, 45, 1, 45, 15, new int[]{44, 44, 44}, new int[]{8, 0, 0}, new int[]{15, 15, 8}));
+        put(new Art("bank/warnung45", false, 0xED7E, 45, 45, 1, 45, 15, new int[]{31, 39, 45}, new int[]{1, 0, 0}, new int[]{15, 15, 12}));
     }
 
     /** Grafik nach Dateiname (ohne .png, weitere Menüs mit Vorsatz wie „homes/“), null wenn unbekannt. */

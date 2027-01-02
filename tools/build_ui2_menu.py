@@ -2,7 +2,7 @@
 """UI 2.0: Bauteile der Menüs aus den ChatGPT-Archiven ins KubyUI-Pack legen: Hauptmenü (/menu im SMP, Archiv
 „Kuby-Menu-Test“), Homes (/homes, Archiv „Kuby-Homes“), beide 22.12.2026, dazu Battlepass und Quests im SMP (Archiv
 „Kuby-Battlepass-Schatzkammer“, 23.12.2026), die Spawner (/spawner, Archiv „Kuby-Spawner“, 23.12.2026) und Duelle, Turnier
-und Trophäen im SMP (Archiv „Kuby-PvP-V2“, 23.12.2026).
+und Trophäen im SMP (Archiv „Kuby-PvP-V2“, 23.12.2026) und die SMP-Bank (/bank, Archiv „SMP-Bank-Tresorraum“, 31.12.2026).
 
 Die Grafiken aus tools/assets/ui2/menu/assets/ und tools/assets/ui2/homes/pack/ werden unverändert übernommen (dreifache Dichte, keine Neuberechnung)
 und als Bitmap-Zeichen eingebunden:
@@ -61,6 +61,16 @@ HOMES_BG = [("home", 3, 1), ("home_rot", 3, 1), ("frei", 3, 1), ("neu", 3, 1), (
             ("fassung", 1, 1)]
 HOMES_HEAD = ["homes", "titel", "ui_bett", "ui_frei", "ui_plus", "ui_xp", "ui_stift", "ui_papierkorb", "hinweis",
               "ui_zurueck", "ui_zurueck_inaktiv", "ui_weiter", "ui_weiter_inaktiv", "gold", "kerbe"]
+
+# SMP-Bank: Spalten wie Teile.tsv im Archiv. Rahmen und Schließen-Feld kommen vom Hauptmenü. Die Wand (ab y 54) bekommt oben 18 px
+# durchsichtigen Rand und liegt so in den Reihen des Rahmens (36 px), sonst reicht der Weg des Rahmens darunter nicht. Aus demselben
+# Grund stehen die hohen Kästen in Reihen zu 25 und 30 px und die großen Symbole in dreien zu 15 px.
+BANK_BG = [("wand", 6, 6, 216, 18), ("reihe", 6, 1), ("saldo", 6, 1), ("zeile0", 6, 1), ("zeile1", 6, 1), ("leer", 6, 6), ("frage", 6, 5),
+           ("gastfeld", 2, 1), ("blue20", 1, 1), ("blue84", 1, 1), ("blue111", 3, 1), ("cyan72", 1, 1), ("cyan84", 1, 1),
+           ("cyan111", 3, 1), ("gold72", 1, 1), ("gold84", 1, 1), ("red84", 1, 1), ("red111", 3, 1), ("off111", 3, 1)]
+BANK_HEAD = ["tresor", "barren16", "konto", "neu", "brief", "ein", "aus", "mitglied", "besitzer", "buch", "gast16", "mitglied16",
+             "buch16", "brief16", "briefoff", "stift16", "stiftoff", "raus16", "rausoff", "warnung16", "warnungoff", "links16",
+             "rechts16", ("brief45", 1, 3), ("warnung45", 1, 3)]
 
 
 
@@ -146,9 +156,10 @@ SETS = [("", "menu/assets", "k/ui2menu", BG, HEAD, None), ("homes/", "homes/pack
         ("pass/", "pass/pack", "k/ui2pass", *_folder("pass"), 0xF600),
         ("spawner/", "spawner/pack", "k/ui2spawner", *_folder("spawner"), 0xF6C5),
         ("pvp/", "pvp/pack", "k/ui2pvp", *_folder("pvp"), 0xEE37),
-        ("pvp/", "pvp/karten", "k/ui2pvp", [("karten%d" % i, 5, 3, 108) for i in range(6)], [], 0xED82)]
+        ("pvp/", "pvp/karten", "k/ui2pvp", [("karten%d" % i, 5, 3, 108) for i in range(6)], [], 0xED82),
+        ("bank/", "bank/assets", "k/ui2bank", BANK_BG, BANK_HEAD, 0xEF37)]
 BG_END = 0xF7AF
-ENDS = {"pvp/pack": 0xEF35, "pvp/karten": 0xEE35}  # U+EE36 und U+EF36 sind in k/b* belegt
+ENDS = {"pvp/pack": 0xEF35, "pvp/karten": 0xEE35, "bank/assets": 0xEFFF}  # U+EE36 und U+EF36 sind in k/b* belegt
 INK_ICONS = ("gold10", "check12", "juwelen12")  # stehen mit Text zusammen mittig (Ui2.start)
 
 
@@ -179,7 +190,7 @@ def _sprites():
                 # Client die ganze Schrift verwerfen. Der Name im Code (MenuArt) bleibt, nur die Datei wird klein
                 s = dict(name=prefix + name, src=path, file="%s/%s.png" % (tex, name.lower()), bg=bg, cols=cols,
                          rows=rows,
-                         high=entry[3] if len(entry) > 3 else None)
+                         high=entry[3] if len(entry) > 3 else None, lead=entry[4] if len(entry) > 4 else 0)
                 with Image.open(path) as img:
                     key = (img.size, img.convert("RGBA").tobytes())
                 twin = known.get(key) if base is not None and name not in OWN else None
@@ -206,7 +217,7 @@ def _sprites():
             # Minecraft lehnt Zeichen ab, deren ascent (bis 7) größer als die Höhe ist: unten durchsichtig auffüllen
             # (auch damit sich hohe Flächen in gleich hohe Reihen teilen lassen)
             tall = Image.new("RGBA", (img.width, high), (0, 0, 0, 0))
-            tall.paste(img, (0, 0))
+            tall.paste(img, (0, 3 * s["lead"]))
             img = s["padded"] = tall
         pw, ph = img.width // s["cols"], img.height // s["rows"]
         if pw * s["cols"] != img.width or ph * s["rows"] != img.height or pw > 256 or ph > 256:
@@ -322,7 +333,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“), Spawner („spawner/…“), PvP („pvp/…“). ERZEUGT von
+ * Zeichen der UI-2.0-Grafiken: Hauptmenü (Name ohne Vorsatz), Homes („homes/…“), Battlepass und Quests („pass/…“), Spawner („spawner/…“), PvP („pvp/…“), SMP-Bank („bank/…“). ERZEUGT von
  * tools/build_ui2_menu.py aus tools/assets/ui2/, nicht von Hand ändern: Codepunkte, Größen in GUI-Pixeln und der tatsächliche Vorschub
  * je Teil (letzte deckende Spalte) passen genau zu den Schriften im Pack.
  */

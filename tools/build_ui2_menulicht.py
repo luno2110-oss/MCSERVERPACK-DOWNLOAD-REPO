@@ -8,6 +8,8 @@ menu/licht bleiben unverändert. Sprites block/fx/mnu/m<Nummer>:
 - 1 Schwerter, ab 5 Kartenbilder (daneben die Maske), 2 und 3 Marke am Reiter (darunter die Maske), Kennung 190 + Platz der Karte
 - 4 Hinweis, dahinter die Deckkraft der 80 Bilder, je drei in Rot, Grün und Blau eines Felds
 - ab 31 kleine Symbole der Tasten (Art 6, ohne Licht)
+- „bank/…“ Bilder der SMP-Bank (Archiv „SMP-Bank-Tresorraum“, ChatGPT, 31.12.2026, unverändert unter ui2/bank): Tresorrad und
+  Münzen wie die Symbole (Art 6), die Wand mit Lampen und blauem Schein (Art 8, darunter die Maske), Kennung 180 + Reihe
 Bewegte Motive (Entwurf ChatGPT, licht/Icons.json und licht/icons, 30.12.2026): Unter dem Bild liegen die Einzelbilder ab 01 als Raster,
 sie ersetzen den Ausschnitt x, y, w, h ganz. Bild 00 ist das Bild selbst. Steuer-Pixel (5,0) x, y, w und (6,0) h, Spalten, ab (8,0) je Tick
 der gemeinsamen Schleife (200 Ticks, Versatz eingerechnet) die Nummer des Einzelbilds.
@@ -33,13 +35,19 @@ NAMEN = ["rahmen", "schwerter", "marke", "marke_kurz", "hinweis",
          "spawner", "quests", "stats", "duelle", "turnier", "trophaeen", "versicherung", "battlepass", "duo_rtp",
          "shop", "markt", "wirtschaft", "boerse", "xp_shop", "taeglich", "team", "tagespot", "freunde", "gluecksrad",
          "spielzeit", "titel", "kits", "kosmetik", "statistik", "cookie_clicker", "erfolge",
-         "spawn", "wildnis", "homes", "enderchest", "einstellungen"]
+         "spawn", "wildnis", "homes", "enderchest", "einstellungen",
+         "bank/tresor", "bank/barren16", "bank/wand"]
 KLEIN = 31  # ab hier Symbole der Tasten
+WAND = "bank/wand"
+REIHEN = {"rahmen": 8, WAND: 6}  # Reihen des Standbilds, wie in build_ui2_menu.py
 SEITEN = [(1088, 1744), (272, 128), (320, 64), (256, 64), (368, 208)]  # ab Nummer 5 rechnet seite()
 RUNDE = 200  # Ticks je Schleife, wie in rendertype_text.vsh
 SHADER = os.path.join(M.ROOT, "tools", "fx_shaders", "rendertype_text.vsh")
 with open(os.path.join(LICHT, "Icons.json"), encoding="utf-8") as f:
     ICONS = json.load(f)
+BANK = os.path.join(M.UI2, "bank")
+with open(os.path.join(BANK, "licht", "Icons.json"), encoding="utf-8") as f:
+    ICONS.update(("bank/" + k, v) for k, v in json.load(f).items())
 HIMMEL = (18, 18)
 FARBE = (255, 133, 57)  # Hinweis, steht im Shader
 
@@ -48,8 +56,27 @@ def lade(*p):
     return Image.open(os.path.join(*p)).convert("RGBA")
 
 
+def im_raster(bild):
+    """Wand der Bank mit demselben durchsichtigen Rand wie in build_ui2_menu.py."""
+    hoch, oben = next(e[3:] for e in M.BANK_BG if e[0] == "wand")
+    ganz = Image.new(bild.mode, (bild.width, 3 * hoch))
+    ganz.paste(bild, (0, 3 * oben))
+    return ganz
+
+
+def standbild(name):
+    bild = lade(BANK, "assets", name[5:] + ".png") if name.startswith("bank/") else lade(BILD, name + ".png")
+    return im_raster(bild) if name == WAND else bild
+
+
+def licht(name):
+    """Ordner mit Masken und Einzelbildern, Name darin."""
+    return (os.path.join(BANK, "licht"), name[5:]) if name.startswith("bank/") else (LICHT, name)
+
+
 def maske(name):
-    return lade(LICHT, "masken", name + ".png").getchannel("A")
+    ordner, name = licht(name)
+    return lade(ordner, "masken", name + ".png").getchannel("A")
 
 
 def deckend(name, bild, m, x=0, y=0):
@@ -63,7 +90,9 @@ def seite(nr):
     """Kleinstes Sprite (Vielfache von 16) für Bild, Maske und Einzelbilder: Breite, Höhe, Spalten des Rasters."""
     if nr < 5:
         return SEITEN[nr] + (0,)
-    w, h = lade(BILD, NAMEN[nr] + ".png").size
+    w, h = standbild(NAMEN[nr]).size
+    if NAMEN[nr] == WAND:
+        return -(-w // 16) * 16, -(-(1 + 2 * h) // 16) * 16, 0
     breit = max(8 + RUNDE, w if nr >= KLEIN else 2 * w)
     icon = ICONS.get(NAMEN[nr])
     if not icon:
@@ -80,7 +109,7 @@ def bewegung(name, bild, m):
     """Einzelbilder und je Tick ihre Nummer, geprüft gegen Bild und Maske."""
     icon = ICONS[name]
     x, y, w, h = (icon[k] for k in "xywh")
-    folge = [lade(LICHT, "icons", name, "%02d.png" % i) for i in range(1 + max(b for b, _ in icon["playlist"]))]
+    folge = [lade(licht(name)[0], "icons", licht(name)[1], "%02d.png" % i) for i in range(1 + max(b for b, _ in icon["playlist"]))]
     if any(f.size != (w, h) for f in folge) or folge[0].tobytes() != bild.crop((x, y, x + w, y + h)).tobytes():
         raise SystemExit("%s: Einzelbilder passen nicht zum Bild" % name)
     if m:
@@ -96,9 +125,9 @@ def bewegung(name, bild, m):
 
 def sprite(nr):
     name = NAMEN[nr]
-    bild = lade(BILD, name + ".png")
+    bild = standbild(name)
     w, h = bild.size
-    art = 6 if nr >= KLEIN else min(nr, 5)
+    art = 8 if name == WAND else 6 if nr >= KLEIN else min(nr, 5)
     breit, hoch, spalten = seite(nr)
     img = Image.new("RGBA", (breit, hoch), (0, 0, 0, 0))
     voll = Image.new("L", (w, h), 255)
@@ -120,10 +149,10 @@ def sprite(nr):
             k = 1 + i // 3
             teile = [f.getchannel("A") for f in folge[i:i + 3]]
             felder.append(((k % 7 * w, k // 7 * h), Image.merge("RGBA", teile + [null] * (3 - len(teile)) + [voll])))
-    elif art < 6:
-        m = maske(name)
+    elif art != 6:
+        m = im_raster(maske(name)) if art == 8 else maske(name)
         deckend(name, bild, m)
-        felder.append(((0, h) if art in (2, 3) else (w, 0), Image.merge("RGBA", (m, null, null, voll))))
+        felder.append(((0, h) if art in (2, 3, 8) else (w, 0), Image.merge("RGBA", (m, null, null, voll))))
     steuer = []
     if name in ICONS:
         folge, ticks = bewegung(name, bild, m if art == 5 else None)
@@ -131,9 +160,10 @@ def sprite(nr):
         steuer = [(x, y, fw), (fh, spalten, 0), (0, 0, 0)] + [(t, 0, 0) for t in ticks]
         for i, f in enumerate(folge[1:]):
             felder.append(((i % spalten * fw, h + i // spalten * fh), f))
-    if h % 3:
-        raise SystemExit("%s: Höhe ist kein Vielfaches von 3" % name)
-    reihe = h // 3 // (8 if art == 0 else 1)
+    reihen = REIHEN.get(name, 1)
+    if h % (3 * reihen):
+        raise SystemExit("%s: Höhe ist kein Vielfaches von %d" % (name, 3 * reihen))
+    reihe = h // 3 // reihen
     for i, c in enumerate([(255, nr, 180), (128, 255, 0), (12, art, 0), (w >> 8, w & 255, reihe), (h >> 8, h & 255, 0)] + steuer):
         img.putpixel((i, 0), c + (1,))
     for (x, y), teil in felder:
@@ -158,7 +188,7 @@ def apply(pack, write_java=True):
     os.makedirs(out)
     for nr in range(len(NAMEN)):
         sprite(nr).save(os.path.join(out, "m%d.png" % nr), optimize=True)
-    print("ok Licht im Hauptmenü: %d Bilder, %.1f MB" % (len(NAMEN), sum(e.stat().st_size for e in os.scandir(out)) / 1e6))
+    print("ok Licht im Hauptmenü und in der SMP-Bank: %d Bilder, %.1f MB" % (len(NAMEN), sum(e.stat().st_size for e in os.scandir(out)) / 1e6))
     if not write_java:
         return
     with open(JAVA, "w", encoding="utf-8", newline="\n") as f:
@@ -166,7 +196,7 @@ def apply(pack, write_java=True):
 
 import java.util.List;
 
-/** Bilder des Hauptmenüs mit bewegtem Licht. ERZEUGT von tools/build_ui2_menulicht.py, nicht von Hand ändern. */
+/** Bilder des Hauptmenüs und der SMP-Bank mit bewegtem Licht. ERZEUGT von tools/build_ui2_menulicht.py, nicht von Hand ändern. */
 final class MenuLight {
     private MenuLight() {}
 

@@ -1,0 +1,20 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	48	20	TITLE	ffdb79	Bank
+text	t4	62	33	133	12	LABEL	b5cbe4	Gemeinsame Konten im SMP
+text	t5	274	12	46	12	LABEL	b5cbe4	Dein Geld
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	304	30	16	12	FIGURE	ffdb79	0 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+text	t10	22	57	94	11	STRONG	6af4e1	Deine Konten · 0/2
+png	c0	9	73	342	34	reihe	-	-
+png	neu12	15	78	24	24	neu	-	-
+text	t13	48	79	78	11	STRONG	edf6ff	Konto eröffnen
+text	t14	48	92	100	11	COMPACT	6af4e1	Noch 2 frei · kostenlos
+png	create	274	77	72	27	cyan72	-	-
+text	t16	288	85	45	11	STRONG	6af4e1	Eröffnen
+text	t17	38	253	284	11	REGULAR	b5cbe4	Jeder kann in 2 Konten sein, jedes Konto hat Platz für 5 Leute.
+text	t18	40	266	280	11	REGULAR	b5cbe4	Dein eigenes Geld steht oben rechts und gehört nicht zur Bank.

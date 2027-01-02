@@ -1,0 +1,55 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	60	20	TITLE	ffdb79	Konto
+text	t4	62	33	144	12	LABEL	b5cbe4	Besitzer: _WWWWWWWWWWWWWWW
+text	t5	274	12	46	12	LABEL	b5cbe4	Dein Geld
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	244	32	76	9	SMALL	ffdb79	999.999.999.999.999 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+png	saldo10	9	54	342	42	saldo	-	-
+png	konto11	15	63	24	24	konto	-	-
+text	t12	48	63	144	11	STRONG	edf6ff	WWWWWWWWWWWWWWWWWWWWWWWW
+text	t13	48	79	77	11	REGULAR	6af4e1	99 von 99 Leuten
+text	t14	284	60	57	12	LABEL	b5cbe4	Kontostand
+text	t15	229	77	112	12	FIGURE	ffdb79	999.999.999.999.999 $
+png	reihe16	9	100	342	34	reihe	-	-
+png	ein17	15	105	24	24	ein	-	-
+text	t18	48	106	47	11	STRONG	edf6ff	Einzahlen
+text	t19	48	120	107	9	SMALL	b5cbe4	Du hast 999.999.999.999.999 $
+png	ein	174	104	84	27	cyan84	-	-
+text	t21	199	112	34	11	STRONG	6af4e1	Betrag
+png	einAll	262	104	84	27	blue84	-	-
+text	t23	293	112	23	11	STRONG	edf6ff	Alles
+png	reihe24	9	136	342	34	reihe	-	-
+png	aus25	15	141	24	24	aus	-	-
+text	t26	48	142	42	11	STRONG	edf6ff	Abheben
+text	t27	48	156	102	9	SMALL	b5cbe4	Konto: 999.999.999.999.999 $
+png	aus	174	140	84	27	gold84	-	-
+text	t29	199	148	34	11	STRONG	ffdb79	Betrag
+png	ausAll	262	140	84	27	blue84	-	-
+text	t31	293	148	23	11	STRONG	edf6ff	Alles
+png	mitglied	10	180	111	27	blue111	-	-
+png	mitglied1633	16	185	16	16	mitglied16	-	-
+text	t34	51	188	49	11	STRONG	edf6ff	Mitglieder
+png	buch	124	180	111	27	blue111	-	-
+png	buch1636	130	185	16	16	buch16	-	-
+text	t37	171	188	37	11	STRONG	edf6ff	Verlauf
+png	brief	238	180	111	27	blue111	-	-
+png	brief1639	244	185	16	16	brief16	-	-
+text	t40	264	188	78	11	COMPACT	edf6ff	Einladen (99 frei)
+png	stift	10	207	111	27	blue111	-	-
+png	stift1642	16	212	16	16	stift16	-	-
+text	t43	45	215	61	11	STRONG	edf6ff	Umbenennen
+png	raus	124	207	111	27	blue111	-	-
+png	raus1645	130	212	16	16	raus16	-	-
+text	t46	164	215	50	11	STRONG	edf6ff	Austreten
+png	warnung	238	207	111	27	red111	-	-
+png	warnung1648	244	212	16	16	warnung16	-	-
+text	t49	282	215	43	11	STRONG	ff998a	Auflösen
+text	t50	149	260	199	11	REGULAR	b5cbe4	Alle Mitglieder dürfen einzahlen und abheben.
+png	back	9	252	84	27	blue84	-	-
+png	links1652	15	257	16	16	links16	-	-
+text	t53	44	260	34	11	STRONG	edf6ff	Zurück

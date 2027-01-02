@@ -1,0 +1,62 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	71	20	TITLE	ffdb79	Verlauf
+text	t4	62	33	144	12	LABEL	b5cbe4	WWWWWWWWWWWWWWWWWWWWWWWW
+text	t5	274	12	46	12	LABEL	b5cbe4	Dein Geld
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	244	32	76	9	SMALL	ffdb79	999.999.999.999.999 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+text	t10	14	56	24	12	LABEL	6af4e1	Wann
+text	t11	65	56	17	12	LABEL	6af4e1	Was
+text	t12	223	56	34	12	LABEL	6af4e1	Betrag
+text	t13	312	56	35	12	LABEL	6af4e1	Danach
+png	zeile014	9	72	342	16	zeile0	-	-
+text	t15	14	76	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t16	65	75	121	11	COMPACT	edf6ff	_WWWWWWWWWWWWWWW eröffnet
+text	t17	265	75	82	11	COMPACT	ffdb79	1.000.000.000.000 $
+png	zeile118	9	88	342	16	zeile1	-	-
+text	t19	14	92	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t20	65	92	99	9	SMALL	edf6ff	_WWWWWWWWWWWWWWW zahlt ein
+text	t21	170	91	87	11	COMPACT	6af4e1	+1.000.000.000.000 $
+text	t22	265	91	82	11	COMPACT	ffdb79	1.000.000.000.000 $
+png	zeile023	9	104	342	16	zeile0	-	-
+text	t24	14	108	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t25	65	108	96	9	SMALL	edf6ff	_WWWWWWWWWWWWWWW hebt ab
+text	t26	171	107	86	11	COMPACT	ff998a	-1.000.000.000.000 $
+text	t27	265	107	82	11	COMPACT	ffdb79	1.000.000.000.000 $
+png	zeile128	9	120	342	16	zeile1	-	-
+text	t29	14	124	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t30	65	123	123	11	COMPACT	edf6ff	_WWWWWWWWWWWWWWW tritt bei
+text	t31	265	123	82	11	COMPACT	ffdb79	1.000.000.000.000 $
+png	zeile032	9	136	342	16	zeile0	-	-
+text	t33	14	140	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t34	65	139	124	11	COMPACT	edf6ff	_WWWWWWWWWWWWWWW tritt aus
+text	t35	265	139	82	11	COMPACT	ffdb79	1.000.000.000.000 $
+png	zeile136	9	152	342	16	zeile1	-	-
+text	t37	14	156	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t38	65	155	122	11	COMPACT	edf6ff	_WWWWWWWWWWWWWWW entfernt
+text	t39	265	155	82	11	COMPACT	ffdb79	1.000.000.000.000 $
+png	zeile040	9	168	342	16	zeile0	-	-
+text	t41	14	172	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t42	65	171	135	11	COMPACT	edf6ff	_WWWWWWWWWWWWWWW ist Besitzer
+text	t43	265	171	82	11	COMPACT	ffdb79	1.000.000.000.000 $
+png	zeile144	9	184	342	16	zeile1	-	-
+text	t45	14	188	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t46	65	187	134	11	COMPACT	edf6ff	_WWWWWWWWWWWWWWW benennt um
+text	t47	265	187	82	11	COMPACT	ffdb79	1.000.000.000.000 $
+png	zeile048	9	200	342	16	zeile0	-	-
+text	t49	14	204	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t50	65	203	121	11	COMPACT	edf6ff	_WWWWWWWWWWWWWWW eröffnet
+text	t51	265	203	82	11	COMPACT	ffdb79	1.000.000.000.000 $
+png	zeile152	9	216	342	16	zeile1	-	-
+text	t53	14	220	42	9	SMALL	b5cbe4	23.12. 05:26
+text	t54	65	220	99	9	SMALL	edf6ff	_WWWWWWWWWWWWWWW zahlt ein
+text	t55	170	219	87	11	COMPACT	6af4e1	+1.000.000.000.000 $
+text	t56	265	219	82	11	COMPACT	ffdb79	1.000.000.000.000 $
+text	t57	179	260	169	11	REGULAR	b5cbe4	Die letzten 10 Einträge, neueste oben
+png	back	9	252	84	27	blue84	-	-
+png	links1659	15	257	16	16	links16	-	-
+text	t60	44	260	34	11	STRONG	edf6ff	Zurück

@@ -55,6 +55,7 @@ machst das Ganze erst möglich. Ich bewerte und gebe frei. Das ist ein stabiler 
 24. Duelle und Turnier mit bewegten Arenen: [[Pilot PvP]] (seit 25.12.2026 in `main`).
 25. „Mein Rang“ und „Rangliste“ mit bewegtem Nordlicht und Podest: [[Pilot PvP]] (seit 30.12.2026 in `main`).
 26. Hauptmenü mit bewegtem Licht und bewegten Symbolen: [[Pilot Hauptmenü]] (seit 30.12.2026 in `main`).
+27. SMP-Bank als bewegter Tresorraum: [[Pilot SMP-Bank]] (Zweig `ui2-smp-bank`, noch nicht in `main`).
 
 ## Zahlen (Code, 21.12.2026)
 - 73 Dateien mit Grafik-Dialogen (Canvas) und 155 Bildschirm-Methoden; der Server-Test baut 786 Dialog-Varianten.

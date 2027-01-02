@@ -1,0 +1,50 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	82	20	TITLE	ffdb79	Members
+text	t4	62	33	144	12	LABEL	b5cbe4	WWWWWWWWWWWWWWWWWWWWWWWW
+text	t5	262	12	58	12	LABEL	b5cbe4	Your money
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	244	32	76	9	SMALL	ffdb79	999.999.999.999.999 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+png	reihe10	9	55	342	34	reihe	-	-
+png	mitglied11	15	60	24	24	mitglied	-	-
+text	t12	48	61	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+text	t13	48	74	30	11	COMPACT	b5cbe4	Member
+text	t14	225	67	29	11	COMPACT	b5cbe4	offline
+png	remove0	262	59	84	27	red84	-	-
+text	t16	286	67	37	11	STRONG	ff998a	Remove
+png	reihe17	9	91	342	34	reihe	-	-
+png	mitglied18	15	96	24	24	mitglied	-	-
+text	t19	48	97	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+text	t20	48	110	30	11	COMPACT	b5cbe4	Member
+text	t21	225	103	29	11	COMPACT	b5cbe4	offline
+png	reihe22	9	127	342	34	reihe	-	-
+png	brief23	15	132	24	24	brief	-	-
+text	t24	48	133	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+text	t25	48	146	100	11	COMPACT	6af4e1	Invited, no answer yet
+png	revoke2	262	131	84	27	red84	-	-
+text	t27	279	139	51	11	STRONG	ff998a	Take back
+png	reihe28	9	163	342	34	reihe	-	-
+png	mitglied29	15	168	24	24	mitglied	-	-
+text	t30	48	169	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+text	t31	48	182	30	11	COMPACT	b5cbe4	Member
+text	t32	225	175	29	11	COMPACT	b5cbe4	offline
+png	remove3	262	167	84	27	red84	-	-
+text	t34	286	175	37	11	STRONG	ff998a	Remove
+png	reihe35	9	199	342	34	reihe	-	-
+png	mitglied36	15	204	24	24	mitglied	-	-
+text	t37	48	205	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+text	t38	48	218	30	11	COMPACT	b5cbe4	Member
+text	t39	225	211	29	11	COMPACT	b5cbe4	offline
+text	t40	279	260	69	11	REGULAR	b5cbe4	99 of 99 people
+png	back	9	252	84	27	blue84	-	-
+png	links1642	15	257	16	16	links16	-	-
+text	t43	50	260	23	11	STRONG	edf6ff	Back
+png	links	126	252	20	27	blue20	-	-
+png	links1645	128	257	16	16	links16	-	-
+png	rechts	214	252	20	27	blue20	-	-
+png	rechts1647	216	257	16	16	rechts16	-	-
+text	t48	168	260	25	11	STRONG	ffdb79	2 / 3

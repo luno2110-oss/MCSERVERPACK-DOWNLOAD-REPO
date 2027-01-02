@@ -1,0 +1,22 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	71	20	TITLE	ffdb79	History
+text	t4	62	33	17	12	LABEL	b5cbe4	abc
+text	t5	262	12	58	12	LABEL	b5cbe4	Your money
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	304	30	16	12	FIGURE	ffdb79	0 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+text	t10	14	56	24	12	LABEL	6af4e1	When
+text	t11	65	56	23	12	LABEL	6af4e1	What
+text	t12	221	56	36	12	LABEL	6af4e1	Amount
+text	t13	320	56	27	12	LABEL	6af4e1	After
+png	leer14	9	69	342	150	leer	-	-
+png	buch15	168	114	24	24	buch	-	-
+text	t16	142	150	76	11	STRONG	b5cbe4	No entries yet.
+text	t17	202	260	146	11	REGULAR	b5cbe4	The last 10 entries, newest first
+png	back	9	252	84	27	blue84	-	-
+png	links1619	15	257	16	16	links16	-	-
+text	t20	50	260	23	11	STRONG	edf6ff	Back

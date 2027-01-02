@@ -1,0 +1,36 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	48	20	TITLE	ffdb79	Bank
+text	t4	62	33	118	12	LABEL	b5cbe4	Shared accounts in SMP
+text	t5	262	12	58	12	LABEL	b5cbe4	Your money
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	277	30	43	12	FIGURE	ffdb79	25.400 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+text	t10	22	57	99	11	STRONG	6af4e1	Your accounts · 1/2
+png	a0	9	73	342	34	reihe	-	-
+png	konto12	15	78	24	24	konto	-	-
+text	t13	48	79	57	11	STRONG	edf6ff	Shop-Kasse
+text	t14	48	92	59	11	COMPACT	b5cbe4	3 of 5 people
+text	t15	124	93	45	9	SMALL	6af4e1	Your account
+text	t16	211	81	58	12	FIGURE	ffdb79	1.250.000 $
+png	opena0	274	77	72	27	gold72	-	-
+text	t18	298	85	24	11	STRONG	ffdb79	Open
+png	b1	9	109	342	34	reihe	-	-
+png	brief20	15	114	24	24	brief	-	-
+text	t21	48	115	54	11	STRONG	edf6ff	Clan-Kasse
+text	t22	48	128	73	11	COMPACT	6af4e1	Invited by Notch
+png	acceptb1	174	113	84	27	cyan84	-	-
+text	t24	200	121	33	11	STRONG	6af4e1	Accept
+png	declineb1	262	113	84	27	blue84	-	-
+text	t26	287	121	35	11	STRONG	edf6ff	Decline
+png	c2	9	145	342	34	reihe	-	-
+png	neu28	15	150	24	24	neu	-	-
+text	t29	48	151	83	11	STRONG	edf6ff	Open an account
+text	t30	48	164	100	11	COMPACT	6af4e1	1 left · free of charge
+png	create	274	149	72	27	cyan72	-	-
+text	t32	298	157	24	11	STRONG	6af4e1	Open
+text	t33	31	253	298	11	REGULAR	b5cbe4	Everyone can be in 2 accounts, each account has room for 5 people.
+text	t34	22	266	317	11	REGULAR	b5cbe4	Your own money is shown at the top right and is not part of the bank.

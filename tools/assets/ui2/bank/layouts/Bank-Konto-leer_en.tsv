@@ -1,0 +1,51 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	80	20	TITLE	ffdb79	Account
+text	t4	62	33	58	12	LABEL	b5cbe4	Owner: Alex
+text	t5	262	12	58	12	LABEL	b5cbe4	Your money
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	304	30	16	12	FIGURE	ffdb79	0 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+png	saldo10	9	54	342	42	saldo	-	-
+png	konto11	15	63	24	24	konto	-	-
+text	t12	48	61	77	15	FEATURE	edf6ff	Shop-Kasse
+text	t13	48	79	59	11	REGULAR	6af4e1	1 of 5 people
+text	t14	303	60	38	12	LABEL	b5cbe4	Balance
+text	t15	325	77	16	12	FIGURE	ffdb79	0 $
+png	reihe16	9	100	342	34	reihe	-	-
+png	ein17	15	105	24	24	ein	-	-
+text	t18	48	106	37	11	STRONG	edf6ff	Deposit
+text	t19	48	119	57	11	COMPACT	b5cbe4	You have 0 $
+png	einoff	235	104	111	27	off111	-	-
+text	t21	267	112	47	11	STRONG	899eb6	No money
+png	reihe22	9	136	342	34	reihe	-	-
+png	aus23	15	141	24	24	aus	-	-
+text	t24	48	142	44	11	STRONG	edf6ff	Withdraw
+text	t25	48	155	52	11	COMPACT	b5cbe4	Balance: 0 $
+png	ausoff	235	140	111	27	off111	-	-
+text	t27	248	148	85	11	STRONG	899eb6	Account is empty
+png	mitglied	10	180	111	27	blue111	-	-
+png	mitglied1629	16	185	16	16	mitglied16	-	-
+text	t30	55	188	41	11	STRONG	edf6ff	Members
+png	buch	124	180	111	27	blue111	-	-
+png	buch1632	130	185	16	16	buch16	-	-
+text	t33	171	188	36	11	STRONG	edf6ff	History
+png	brief	238	180	111	27	off111	-	-
+png	briefoff35	244	185	16	16	briefoff	-	-
+text	t36	265	188	76	11	STRONG	899eb6	Invite (4 free)
+png	stift	10	207	111	27	off111	-	-
+png	stiftoff38	16	212	16	16	stiftoff	-	-
+text	t39	57	215	37	11	STRONG	899eb6	Rename
+png	raus	124	207	111	27	off111	-	-
+png	rausoff41	130	212	16	16	rausoff	-	-
+text	t42	174	215	30	11	STRONG	899eb6	Leave
+png	warnung	238	207	111	27	off111	-	-
+png	warnungoff44	244	212	16	16	warnungoff	-	-
+text	t45	283	215	40	11	STRONG	899eb6	Dissolve
+text	t46	180	260	168	11	REGULAR	b5cbe4	All members can deposit and withdraw.
+png	back	9	252	84	27	blue84	-	-
+png	links1648	15	257	16	16	links16	-	-
+text	t49	50	260	23	11	STRONG	edf6ff	Back

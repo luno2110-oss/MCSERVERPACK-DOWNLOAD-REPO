@@ -1,0 +1,55 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	80	20	TITLE	ffdb79	Account
+text	t4	62	33	94	12	LABEL	b5cbe4	You are the owner
+text	t5	262	12	58	12	LABEL	b5cbe4	Your money
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	277	30	43	12	FIGURE	ffdb79	25.400 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+png	saldo10	9	54	342	42	saldo	-	-
+png	konto11	15	63	24	24	konto	-	-
+text	t12	48	61	77	15	FEATURE	edf6ff	Shop-Kasse
+text	t13	48	79	59	11	REGULAR	6af4e1	3 of 5 people
+text	t14	303	60	38	12	LABEL	b5cbe4	Balance
+text	t15	283	77	58	12	FIGURE	ffdb79	1.250.000 $
+png	reihe16	9	100	342	34	reihe	-	-
+png	ein17	15	105	24	24	ein	-	-
+text	t18	48	106	37	11	STRONG	edf6ff	Deposit
+text	t19	48	119	79	11	COMPACT	b5cbe4	You have 25.400 $
+png	ein	174	104	84	27	cyan84	-	-
+text	t21	198	112	36	11	STRONG	6af4e1	Amount
+png	einAll	262	104	84	27	blue84	-	-
+text	t23	298	112	12	11	STRONG	edf6ff	All
+png	reihe24	9	136	342	34	reihe	-	-
+png	aus25	15	141	24	24	aus	-	-
+text	t26	48	142	44	11	STRONG	edf6ff	Withdraw
+text	t27	48	155	86	11	COMPACT	b5cbe4	Balance: 1.250.000 $
+png	aus	174	140	84	27	gold84	-	-
+text	t29	198	148	36	11	STRONG	ffdb79	Amount
+png	ausAll	262	140	84	27	blue84	-	-
+text	t31	298	148	12	11	STRONG	edf6ff	All
+png	mitglied	10	180	111	27	blue111	-	-
+png	mitglied1633	16	185	16	16	mitglied16	-	-
+text	t34	55	188	41	11	STRONG	edf6ff	Members
+png	buch	124	180	111	27	blue111	-	-
+png	buch1636	130	185	16	16	buch16	-	-
+text	t37	171	188	36	11	STRONG	edf6ff	History
+png	brief	238	180	111	27	blue111	-	-
+png	brief1639	244	185	16	16	brief16	-	-
+text	t40	265	188	76	11	STRONG	edf6ff	Invite (2 free)
+png	stift	10	207	111	27	blue111	-	-
+png	stift1642	16	212	16	16	stift16	-	-
+text	t43	57	215	37	11	STRONG	edf6ff	Rename
+png	raus	124	207	111	27	blue111	-	-
+png	raus1645	130	212	16	16	raus16	-	-
+text	t46	174	215	30	11	STRONG	edf6ff	Leave
+png	warnung	238	207	111	27	red111	-	-
+png	warnung1648	244	212	16	16	warnung16	-	-
+text	t49	283	215	40	11	STRONG	ff998a	Dissolve
+text	t50	180	260	168	11	REGULAR	b5cbe4	All members can deposit and withdraw.
+png	back	9	252	84	27	blue84	-	-
+png	links1652	15	257	16	16	links16	-	-
+text	t53	50	260	23	11	STRONG	edf6ff	Back

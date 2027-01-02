@@ -13,7 +13,8 @@
 // darin Kulisse 5: der Abendmarkt im Itemshop,
 // 11 Arena-Banner in Duelle und Turnier, ebenso nach Quelle/arena.js (tools/build_ui2_arena.py),
 // darin Motiv 2: Nordlicht, Wolken, Sterne und Fahnen in "Mein Rang" nach src/aurora.js (tools/assets/ui2/pvp/nord),
-// 12 Licht im Hauptmenue nach src/licht.js aus dem Archiv "Hauptmenue-Bewegung" (tools/build_ui2_menulicht.py).
+// 12 Licht im Hauptmenue nach src/licht.js aus dem Archiv "Hauptmenue-Bewegung" (tools/build_ui2_menulicht.py),
+// darin Art 8: Tresorwand der SMP-Bank nach tools/assets/ui2/bank/licht/src/licht.js.
 
 #moj_import <minecraft:fog.glsl>
 #moj_import <minecraft:dynamictransforms.glsl>
@@ -1405,6 +1406,23 @@ vec4 menuLight() {
             else if (kind == 5) add = vec3(56.0, 54.0, 46.0) * menuBand(p, size, u, vec3(0.23, 0.23, 0.36));
             else add = vec3(68.0, 80.0, 129.0) * menuBand(p, size, u, vec3(0.55, 0.18, 0.0));
             add *= mask;
+        }
+    } else if (kind == 8) {
+        // Tresorwand: vier Lampen und ein blauer Schein, der hin und her zieht. Deckung nacheinander wie auf der Zeichenflaeche des Entwurfs,
+        // die 54 Bildpunkte unter dem durchsichtigen Rand beginnt
+        float mask = stTexel(q + ivec2(0, stSize.y)).r, a = TAU * u;
+        if (mask > 0.0) {
+            for (int i = 0; i < 4; i++) {
+                vec2 at = vec2(i < 2 ? 9.0 : size.x - 10.0, i % 2 == 0 ? 59.0 : 551.0);
+                float d = distance(p - vec2(0.0, 54.0), at) / 163.0;
+                if (d >= 1.0) continue;
+                float gain = 0.68 - 0.28 * cos(2.0 * a + at.x * 0.006 + at.y * 0.002) - 0.04 * sin(5.0 * a);
+                vec4 mid = vec4(255.0, 142.0, 51.0, 0.09 * gain);
+                vec4 c = d < 0.47 ? mix(vec4(255.0, 157.0, 49.0, 0.31 * gain), mid, d / 0.47) : mix(mid, vec4(253.0, 144.0, 36.0, 0.0), (d - 0.47) / 0.53);
+                add = c.rgb * c.a + add * (1.0 - c.a);
+            }
+            float k = 0.089 * max(0.0, 1.0 - abs(p.x - size.x * (0.5 - 0.72 * cos(a))) / 105.0);
+            add = (vec3(98.0, 184.0, 255.0) * k + add * (1.0 - k)) * mask;
         }
     }
     return vec4(min(base.rgb + add / 255.0, vec3(1.0)), base.a);

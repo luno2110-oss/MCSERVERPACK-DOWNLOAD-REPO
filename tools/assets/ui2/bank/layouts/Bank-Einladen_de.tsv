@@ -1,0 +1,58 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	78	20	TITLE	ffdb79	Einladen
+text	t4	62	33	144	12	LABEL	b5cbe4	WWWWWWWWWWWWWWWWWWWWWWWW
+text	t5	274	12	46	12	LABEL	b5cbe4	Dein Geld
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	244	32	76	9	SMALL	ffdb79	999.999.999.999.999 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+text	t10	22	57	144	11	STRONG	6af4e1	Spieler im SMP · noch 99 frei
+png	guest0	9	72	168	26	gastfeld	-	-
+png	gast1612	17	77	16	16	gast16	-	-
+text	t13	39	80	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest1	183	72	168	26	gastfeld	-	-
+png	gast1615	191	77	16	16	gast16	-	-
+text	t16	213	80	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest2	9	99	168	26	gastfeld	-	-
+png	gast1618	17	104	16	16	gast16	-	-
+text	t19	39	107	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest3	183	99	168	26	gastfeld	-	-
+png	gast1621	191	104	16	16	gast16	-	-
+text	t22	213	107	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest4	9	126	168	26	gastfeld	-	-
+png	gast1624	17	131	16	16	gast16	-	-
+text	t25	39	134	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest5	183	126	168	26	gastfeld	-	-
+png	gast1627	191	131	16	16	gast16	-	-
+text	t28	213	134	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest6	9	153	168	26	gastfeld	-	-
+png	gast1630	17	158	16	16	gast16	-	-
+text	t31	39	161	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest7	183	153	168	26	gastfeld	-	-
+png	gast1633	191	158	16	16	gast16	-	-
+text	t34	213	161	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest8	9	180	168	26	gastfeld	-	-
+png	gast1636	17	185	16	16	gast16	-	-
+text	t37	39	188	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest9	183	180	168	26	gastfeld	-	-
+png	gast1639	191	185	16	16	gast16	-	-
+text	t40	213	188	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest10	9	207	168	26	gastfeld	-	-
+png	gast1642	17	212	16	16	gast16	-	-
+text	t43	39	215	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	guest11	183	207	168	26	gastfeld	-	-
+png	gast1645	191	212	16	16	gast16	-	-
+text	t46	213	215	96	11	STRONG	edf6ff	_WWWWWWWWWWWWWWW
+png	name	240	252	111	27	cyan111	-	-
+text	t48	258	260	74	11	STRONG	6af4e1	Name eingeben
+png	back	9	252	84	27	blue84	-	-
+png	links1650	15	257	16	16	links16	-	-
+text	t51	44	260	34	11	STRONG	edf6ff	Zurück
+png	links	126	252	20	27	blue20	-	-
+png	links1653	128	257	16	16	links16	-	-
+png	rechts	214	252	20	27	blue20	-	-
+png	rechts1655	216	257	16	16	rechts16	-	-
+text	t56	168	260	25	11	STRONG	ffdb79	2 / 3

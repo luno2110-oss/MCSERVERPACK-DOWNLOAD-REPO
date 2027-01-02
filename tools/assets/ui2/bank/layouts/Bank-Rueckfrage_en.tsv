@@ -1,0 +1,23 @@
+kind	key	x	y	w	h	asset_or_face	tint	content
+png	rahmen0	0	0	360	288	rahmen	-	-
+png	wand1	9	54	342	192	wand	-	-
+png	tresor2	14	6	42	42	tresor	-	-
+text	t3	62	10	74	20	TITLE	ffdb79	Dissolve
+text	t4	62	33	73	12	LABEL	b5cbe4	Please confirm
+text	t5	262	12	58	12	LABEL	b5cbe4	Your money
+png	barren166	232	10	16	16	barren16	-	-
+text	t7	244	32	76	9	SMALL	ffdb79	999.999.999.999.999 $
+png	close	323	14	26	25	schliessen	-	-
+png	ui_schliessen9	331	21	11	11	ui_schliessen	-	-
+png	frage10	9	70	342	150	frage	-	-
+png	warnung4511	158	76	45	45	warnung45	-	-
+text	t12	52	126	256	15	FEATURE	edf6ff	Dissolve WWWWWWWWWWWWWWWWWWWWWWWW?
+text	t13	42	148	276	11	REGULAR	ffdb79	The 999.999.999.999.999 $ are split equally between 99 people.
+text	t14	103	163	155	11	REGULAR	b5cbe4	Everyone gets 10.101.010.101.010 $.
+text	t15	117	178	127	11	REGULAR	b5cbe4	The remaining 9 $ go to you.
+text	t16	58	193	244	11	REGULAR	b5cbe4	Anyone who is away gets it on their next visit to SMP.
+png	yes	240	252	111	27	red111	-	-
+text	t18	275	260	40	11	STRONG	ff998a	Dissolve
+png	back	9	252	84	27	blue84	-	-
+png	links1620	15	257	16	16	links16	-	-
+text	t21	50	260	23	11	STRONG	edf6ff	Back
